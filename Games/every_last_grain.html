@@ -6,6 +6,110 @@
   <title>EVERY LAST GRAIN — Desert Sector 04 Excavation</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__cloudStorage = {
+      ready: false,
+      db: null,
+      userId: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'every-last-grain-sector04',
+      saveKey: 'every_last_grain_sector04_v3',
+      loadLocal: function () {
+        try {
+          const raw = localStorage.getItem(this.saveKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          console.warn('Local save load failed:', err);
+          return null;
+        }
+      },
+      saveLocal: function (payload) {
+        try {
+          localStorage.setItem(this.saveKey, JSON.stringify(payload));
+          return true;
+        } catch (err) {
+          console.warn('Local save failed:', err);
+          return false;
+        }
+      },
+      purgeLocal: function () {
+        try {
+          localStorage.removeItem(this.saveKey);
+          return true;
+        } catch (err) {
+          console.warn('Local save purge failed:', err);
+          return false;
+        }
+      },
+      init: async function () {
+        if (this.ready) return true;
+        try {
+          if (typeof __firebase_config === 'undefined') return false;
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          const auth = getAuth(app);
+          this.db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          this.userId = auth.currentUser?.uid || null;
+          this.ready = Boolean(this.db && this.userId);
+          return this.ready;
+        } catch (err) {
+          console.warn('Cloud save unavailable:', err);
+          return false;
+        }
+      },
+      load: async function () {
+        const ok = await this.init();
+        if (!ok || !this.userId) return this.loadLocal();
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.userId, 'saves', 'sector04');
+          const snap = await getDoc(ref);
+          return snap.exists() ? snap.data() : this.loadLocal();
+        } catch (err) {
+          console.warn('Load failed:', err);
+          return this.loadLocal();
+        }
+      },
+      save: async function (payload) {
+        const localSaved = this.saveLocal(payload);
+        const ok = await this.init();
+        if (!ok || !this.userId) return { cloudSaved: false, localSaved };
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.userId, 'saves', 'sector04');
+          await setDoc(ref, { ...payload, updatedAt: Date.now() });
+          return { cloudSaved: true, localSaved };
+        } catch (err) {
+          console.warn('Save failed:', err);
+          return { cloudSaved: false, localSaved };
+        }
+      },
+      purge: async function () {
+        const localPurged = this.purgeLocal();
+        const cloudConfigured = typeof __firebase_config !== 'undefined';
+        const ok = await this.init();
+        if (!ok || !this.userId) {
+          return { cloudConfigured, cloudPurged: !cloudConfigured, localPurged };
+        }
+        try {
+          const ref = doc(this.db, 'artifacts', this.appId, 'users', this.userId, 'saves', 'sector04');
+          await deleteDoc(ref);
+          return { cloudConfigured, cloudPurged: true, localPurged };
+        } catch (err) {
+          console.warn('Cloud save purge failed:', err);
+          return { cloudConfigured, cloudPurged: false, localPurged };
+        }
+      }
+    };
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -423,11 +527,16 @@
 
       <div class="flex items-center justify-between">
         <button id="btn-reset-save" class="text-[11px] text-[#d95326] hover:underline uppercase cursor-pointer">
-          PURGE LOCAL SAVE DATA
+          PURGE CLOUD SAVE DATA
         </button>
-        <button id="btn-resume-game" class="btn-industrial px-5 py-2 text-xs font-bold uppercase">
-          RETURN TO FIELD
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-manual-save" class="btn-industrial px-4 py-2 text-xs font-bold uppercase text-[#6c8c58] border-[#6c8c58]/60">
+            SAVE PROGRESS
+          </button>
+          <button id="btn-resume-game" class="btn-industrial px-5 py-2 text-xs font-bold uppercase">
+            RETURN TO FIELD
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -822,8 +931,6 @@
     // =========================================================================
     // 4. GAME STATE & SAVE SYSTEM
     // =========================================================================
-    const SAVE_KEY = 'every_last_grain_sector04_v3';
-
     const state = {
       cash: 0,
       totalEarned: 0,
@@ -837,7 +944,8 @@
       elapsedSeconds: 0,
       activeShopTab: 'tools',
       isModalOpen: false,
-      started: false
+      started: false,
+      loadedTerrain: false
     };
 
     function getMultiplier() {
@@ -852,39 +960,139 @@
       return 8.5 + state.gear.reach * 1.8;
     }
 
-    function saveGame() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({
-          cash: state.cash,
-          totalEarned: state.totalEarned,
-          totalKgSold: state.totalKgSold,
-          bagLoad: state.bagLoad,
-          toolIndex: state.toolIndex,
-          bagIndex: state.bagIndex,
-          gear: state.gear,
-          foundRelics: state.foundRelics,
-          sandstorms: state.sandstorms,
-          elapsedSeconds: state.elapsedSeconds
-        }));
-      } catch (e) {}
+    // Run-length encode quantized sand thickness (centimeters) so full 201x201 terrain fits compactly
+    function encodeSandGrid(arr) {
+      if (!arr || arr.length === 0) return '';
+      let out = [];
+      let prev = Math.round(arr[0] * 100);
+      let count = 1;
+      for (let i = 1; i < arr.length; i++) {
+        const val = Math.round(arr[i] * 100);
+        if (val === prev) {
+          count++;
+        } else {
+          out.push(count > 1 ? `${prev}x${count}` : `${prev}`);
+          prev = val;
+          count = 1;
+        }
+      }
+      out.push(count > 1 ? `${prev}x${count}` : `${prev}`);
+      return out.join(',');
     }
 
-    function loadGame() {
+    function decodeSandGrid(str, targetArr) {
+      if (!str || typeof str !== 'string') return false;
+      const decoded = new Float32Array(targetArr.length);
+      const tokens = str.split(',');
+      let idx = 0;
+      for (let i = 0; i < tokens.length; i++) {
+        const parts = /^(-?\d+)(?:x(\d+))?$/.exec(tokens[i]);
+        if (!parts) return false;
+        const val = Number(parts[1]) / 100;
+        const count = parts[2] ? Number(parts[2]) : 1;
+        if (!Number.isFinite(val) || val < 0 || !Number.isInteger(count) || count < 1 || idx + count > decoded.length) return false;
+        decoded.fill(val, idx, idx + count);
+        idx += count;
+      }
+      if (idx !== targetArr.length) return false;
+      targetArr.set(decoded);
+      return true;
+    }
+
+    let saveInFlight = false;
+    let saveQueued = false;
+    let queuedSaveNeedsNotice = false;
+    let isPurgingSave = false;
+    async function saveGame(notify = false) {
+      if (isPurgingSave || !window.__cloudStorage) return;
+      if (saveInFlight) {
+        saveQueued = true;
+        queuedSaveNeedsNotice ||= notify;
+        return;
+      }
+      saveInFlight = true;
+      let notifyThisSave = notify;
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (typeof data.cash === 'number') state.cash = data.cash;
-        if (typeof data.totalEarned === 'number') state.totalEarned = data.totalEarned;
-        if (typeof data.totalKgSold === 'number') state.totalKgSold = data.totalKgSold;
-        if (typeof data.bagLoad === 'number') state.bagLoad = data.bagLoad;
-        if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, data.toolIndex));
-        if (typeof data.bagIndex === 'number') state.bagIndex = Math.min(BAGS.length - 1, Math.max(0, data.bagIndex));
-        if (data.gear) state.gear = Object.assign({ boots: 0, reach: 0, sifter: 0, radar: 0 }, data.gear);
-        if (Array.isArray(data.foundRelics)) state.foundRelics = data.foundRelics;
-        if (typeof data.sandstorms === 'number') state.sandstorms = data.sandstorms;
-        if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
-      } catch (e) {}
+        do {
+          saveQueued = false;
+          notifyThisSave ||= queuedSaveNeedsNotice;
+          queuedSaveNeedsNotice = false;
+          const payload = {
+            cash: state.cash,
+            totalEarned: state.totalEarned,
+            totalKgSold: state.totalKgSold,
+            bagLoad: state.bagLoad,
+            toolIndex: state.toolIndex,
+            bagIndex: state.bagIndex,
+            gear: state.gear,
+            foundRelics: state.foundRelics,
+            sandstorms: state.sandstorms,
+            elapsedSeconds: state.elapsedSeconds,
+            playerPos: { x: Number(player.pos.x.toFixed(2)), z: Number(player.pos.z.toFixed(2)), yaw: Number(player.yaw.toFixed(3)) },
+            sandRle: encodeSandGrid(sandThickness),
+            initialSandRle: encodeSandGrid(initialSandThickness)
+          };
+          const result = await window.__cloudStorage.save(payload);
+          if (notifyThisSave) {
+            const message = result.cloudSaved
+              ? 'SURVEY PROGRESS SAVED TO CLOUD'
+              : result.localSaved
+                ? 'SURVEY PROGRESS SAVED LOCALLY'
+                : 'SAVE FAILED';
+            addToast(message, result.cloudSaved || result.localSaved ? 'accent' : 'warn');
+            notifyThisSave = false;
+          }
+        } while (saveQueued && !isPurgingSave);
+      } finally {
+        saveInFlight = false;
+      }
+    }
+
+    async function loadGame() {
+      if (!window.__cloudStorage) return false;
+      const data = await window.__cloudStorage.load();
+      if (!data) return false;
+
+      if (typeof data.cash === 'number') state.cash = data.cash;
+      if (typeof data.totalEarned === 'number') state.totalEarned = data.totalEarned;
+      if (typeof data.totalKgSold === 'number') state.totalKgSold = data.totalKgSold;
+      if (typeof data.bagLoad === 'number') state.bagLoad = data.bagLoad;
+      if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, data.toolIndex));
+      if (typeof data.bagIndex === 'number') state.bagIndex = Math.min(BAGS.length - 1, Math.max(0, data.bagIndex));
+      if (data.gear) state.gear = Object.assign({ boots: 0, reach: 0, sifter: 0, radar: 0 }, data.gear);
+      if (Array.isArray(data.foundRelics)) state.foundRelics = data.foundRelics;
+      if (typeof data.sandstorms === 'number') state.sandstorms = data.sandstorms;
+      if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
+
+      if (data.playerPos && typeof data.playerPos.x === 'number' && typeof data.playerPos.z === 'number') {
+        player.pos.x = data.playerPos.x;
+        player.pos.z = data.playerPos.z;
+        if (typeof data.playerPos.yaw === 'number') player.yaw = data.playerPos.yaw;
+      }
+
+      if (data.sandRle && data.initialSandRle) {
+        const restoredSand = new Float32Array(TOTAL_VERTICES);
+        const restoredInitialSand = new Float32Array(TOTAL_VERTICES);
+        const okCur = decodeSandGrid(data.sandRle, restoredSand);
+        const okInit = decodeSandGrid(data.initialSandRle, restoredInitialSand);
+        if (okCur && okInit) {
+          sandThickness.set(restoredSand);
+          initialSandThickness.set(restoredInitialSand);
+          initialSandSum = 0;
+          currentSandSum = 0;
+          activeSlideCells.clear();
+          for (let i = 0; i < TOTAL_VERTICES; i++) {
+            initialSandSum += initialSandThickness[i];
+            currentSandSum += sandThickness[i];
+            updateSandVertexVisual(i);
+          }
+          markDirtyRect(0, GRID_W - 1, 0, GRID_W - 1);
+          flushSandGeometryUpdates();
+          sandGeo.computeBoundingSphere();
+          state.loadedTerrain = true;
+        }
+      }
+      return true;
     }
 
     // =========================================================================
@@ -2430,9 +2638,36 @@
 
     document.getElementById('btn-trigger-sandstorm').addEventListener('click', triggerSandstorm);
 
-    document.getElementById('btn-reset-save').addEventListener('click', () => {
-      localStorage.removeItem(SAVE_KEY);
+    document.getElementById('btn-manual-save').addEventListener('click', () => {
+      saveGame(true);
+    });
+
+    document.getElementById('btn-reset-save').addEventListener('click', async () => {
+      isPurgingSave = true;
+      while (saveInFlight) {
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+      if (!window.__cloudStorage) {
+        isPurgingSave = false;
+        addToast('SAVE STORAGE UNAVAILABLE', 'warn');
+        return;
+      }
+      const result = await window.__cloudStorage.purge();
+      if (!result.localPurged || (result.cloudConfigured && !result.cloudPurged)) {
+        const retryQueuedSave = saveQueued;
+        const retrySaveNeedsNotice = queuedSaveNeedsNotice;
+        saveQueued = false;
+        queuedSaveNeedsNotice = false;
+        isPurgingSave = false;
+        addToast(result.localPurged ? 'CLOUD SAVE PURGE FAILED' : 'SAVE PURGE FAILED', 'warn');
+        if (retryQueuedSave) saveGame(retrySaveNeedsNotice);
+        return;
+      }
       window.location.reload();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (!isPurgingSave) saveGame(false);
     });
 
     function handleResize() {
@@ -2527,12 +2762,16 @@
       renderer.render(scene, camera);
     }
 
-    window.onload = function () {
-      loadGame();
+    window.onload = async function () {
+      const hasSave = await loadGame();
       rebuildEquippedToolMesh();
       placeRelics();
       handleResize();
       updateHUD();
+      if (hasSave) {
+        document.getElementById('btn-start-game').textContent = 'RESUME SAVED EXPEDITION';
+        addToast('PREVIOUS SURVEY DATA RESTORED', 'accent');
+      }
       requestAnimationFrame(animate);
     };
   </script>
