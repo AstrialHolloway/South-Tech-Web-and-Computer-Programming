@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVERY LAST GRAIN — Desert Sector 04 Excavation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-slate: #191815;
+      --bg-panel: rgba(25, 24, 21, 0.90);
+      --paper: #efe6d5;
+      --paper-dim: #bfb5a2;
+      --brass: #c88d32;
+      --orange: #d95326;
+      --olive: #6c8c58;
+      --border-hairline: rgba(239, 230, 213, 0.22);
+      --border-strong: rgba(239, 230, 213, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #141311;
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.06em;
+    }
+
+    /* Survey Instrumentation Panels */
+    .survey-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .survey-subbox {
+      background: rgba(16, 15, 13, 0.72);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stamp-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+    }
+
+    .btn-industrial {
+      background: #24221e;
+      border: 1px solid var(--border-strong);
+      color: var(--paper);
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      cursor: pointer;
+    }
+    .btn-industrial:hover:not(:disabled) {
+      background: var(--paper);
+      color: #161512;
+      border-color: var(--paper);
+    }
+    .btn-industrial:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .btn-primary-orange {
+      background: var(--orange);
+      border: 1px solid #f07449;
+      color: #fff8f0;
+      font-weight: 700;
+      transition: filter 0.12s ease;
+      cursor: pointer;
+    }
+    .btn-primary-orange:hover:not(:disabled) {
+      filter: brightness(1.12);
+    }
+    .btn-primary-orange:disabled {
+      background: #2b2925;
+      border-color: #3e3b35;
+      color: #787267;
+      cursor: not-allowed;
+    }
+
+    /* Compass Tape */
+    #compass-tape-wrap {
+      mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
+    }
+
+    /* Toast Log Feed */
+    @keyframes logSlide {
+      0% { opacity: 0; transform: translateX(12px); }
+      10% { opacity: 1; transform: translateX(0); }
+      85% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+    .log-entry {
+      animation: logSlide 3.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141311;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #575146;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- TOP-LEFT: TELEMETRY & PAYLOAD GAUGE -->
+  <div class="fixed top-3 left-3 z-20 flex flex-col gap-2 pointer-events-none w-[275px] sm:w-[305px]">
+    <div class="survey-box p-3 pointer-events-auto">
+      <div class="flex items-center justify-between border-b border-[#efe6d5]/15 pb-1.5 mb-2">
+        <span class="text-[10px] tracking-[0.14em] uppercase text-[#bfb5a2]">SECTOR 04 // TELEMETRY</span>
+        <span id="hud-clock" class="text-[11px] text-[#c88d32] font-semibold">00:00:00</span>
+      </div>
+
+      <!-- Funds & Multiplier -->
+      <div class="flex items-baseline justify-between mb-2.5">
+        <div>
+          <div class="text-[9px] uppercase tracking-widest text-[#bfb5a2]">CONTRACT FUNDS</div>
+          <div id="hud-cash" class="font-display text-3xl font-bold text-[#efe6d5] tracking-wide">$0.00</div>
+        </div>
+        <div class="text-right">
+          <div class="text-[9px] uppercase tracking-widest text-[#bfb5a2]">RATE / MULT</div>
+          <div class="text-xs font-semibold text-[#c88d32]">
+            <span id="hud-rate">0.9</span> kg/s · <span id="hud-mult">×1.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hopper / Pack Payload Gauge -->
+      <div class="mb-2.5">
+        <div class="flex justify-between text-[10px] mb-1">
+          <span class="uppercase tracking-wider text-[#bfb5a2]">CARRIED PAYLOAD</span>
+          <span id="hud-bag-text" class="font-semibold text-[#efe6d5]">0.0 / 4.0 KG</span>
+        </div>
+        <div class="w-full h-3 bg-[#11100e] border border-[#efe6d5]/30 p-[2px]">
+          <div id="hud-bag-bar" class="h-full bg-[#c88d32] transition-all duration-75" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Lot Cleared Progress -->
+      <div>
+        <div class="flex justify-between text-[10px] mb-1">
+          <span class="uppercase tracking-wider text-[#bfb5a2]">LOT EXCAVATED</span>
+          <span id="hud-percent" class="font-bold text-[#d95326]">0.000%</span>
+        </div>
+        <div class="w-full h-2 bg-[#11100e] border border-[#efe6d5]/25">
+          <div id="hud-percent-bar" class="h-full bg-[#6c8c58] transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full Pack / Storm Readiness Warning Strip -->
+    <div id="hud-alert-strip" class="hidden survey-box border-[#d95326] bg-[#2a1610]/95 px-3 py-2">
+      <div id="hud-alert-title" class="text-[11px] font-bold tracking-wider uppercase text-[#ff8b66]">HOPPER CAPACITY REACHED</div>
+      <div id="hud-alert-sub" class="text-[10px] text-[#efe6d5]/85 mt-0.5">Follow CAMP bearing on compass to offload sand.</div>
+    </div>
+  </div>
+
+  <!-- TOP-CENTER: SURVEYOR BEARING COMPASS -->
+  <div class="fixed top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center">
+    <div class="survey-box px-2 py-1.5 w-[260px] sm:w-[340px] overflow-hidden relative">
+      <div class="w-[2px] h-2.5 bg-[#d95326] mx-auto mb-0.5"></div>
+      <div id="compass-tape-wrap" class="relative w-full h-6 overflow-hidden">
+        <div id="compass-strip" class="absolute top-0 left-0 h-full flex items-center whitespace-nowrap text-[11px] font-semibold text-[#bfb5a2]"></div>
+        <div id="compass-camp-marker" class="absolute top-0 -translate-x-1/2 flex flex-col items-center text-[9px] font-bold text-[#d95326]">
+          <span>▼</span>
+          <span class="bg-[#191815] px-1 border border-[#d95326]/60 leading-tight">CAMP</span>
+        </div>
+        <div id="compass-relic-marker" class="hidden absolute top-0 -translate-x-1/2 flex flex-col items-center text-[9px] font-bold text-[#c88d32]">
+          <span>◆</span>
+          <span class="bg-[#191815] px-1 border border-[#c88d32]/60 leading-tight">SPEC</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 text-[10px] text-[#efe6d5]/85 bg-[#191815]/85 px-2.5 py-0.5 border-x border-b border-[#efe6d5]/20">
+      <span id="hud-camp-dist">BASE CAMP: 0M</span>
+      <span class="text-[#efe6d5]/25">|</span>
+      <span id="hud-geiger-dist" class="text-[#c88d32]">MAG: --M</span>
+    </div>
+  </div>
+
+  <!-- TOP-RIGHT: FIELD EVENT LOG FEED -->
+  <div id="toast-container" class="fixed top-3 right-3 z-20 flex flex-col items-end gap-1.5 pointer-events-none max-w-[290px]"></div>
+
+  <!-- CENTER: DIEGETIC SURVEY RETICLE & DEPTH SENSOR -->
+  <div class="fixed inset-0 z-10 pointer-events-none flex flex-col items-center justify-center">
+    <div class="relative w-7 h-7 flex items-center justify-center">
+      <div class="absolute top-0 w-[1px] h-1.5 bg-[#efe6d5]/80"></div>
+      <div class="absolute bottom-0 w-[1px] h-1.5 bg-[#efe6d5]/80"></div>
+      <div class="absolute left-0 h-[1px] w-1.5 bg-[#efe6d5]/80"></div>
+      <div class="absolute right-0 h-[1px] w-1.5 bg-[#efe6d5]/80"></div>
+      <div id="reticle-dot" class="w-1 h-1 bg-[#d95326]"></div>
+    </div>
+
+    <div id="reticle-readout" class="mt-3 px-2.5 py-1 bg-[#191815]/88 border border-[#efe6d5]/30 text-[10px] tracking-wider uppercase text-[#efe6d5] opacity-0 transition-opacity duration-100 text-center">
+      <div id="reticle-depth" class="text-[#c88d32] font-semibold">SAND DEPTH: 1.45M</div>
+      <div id="reticle-action" class="text-[#efe6d5] mt-0.5">[LMB] EXCAVATE</div>
+    </div>
+
+    <div id="pointer-hint" class="mt-2 px-2.5 py-1 bg-[#191815]/80 border border-[#efe6d5]/20 text-[10px] text-[#bfb5a2]">
+      CLICK VIEWPORT FOR MOUSE LOOK · OR HOLD RIGHT-CLICK + DRAG
+    </div>
+  </div>
+
+  <!-- MOBILE / TOUCH CONTROLS -->
+  <div id="mobile-controls" class="fixed bottom-14 left-3 right-3 z-20 flex justify-between items-end pointer-events-none md:hidden">
+    <div class="grid grid-cols-3 gap-1 w-32 h-32 pointer-events-auto">
+      <div></div>
+      <button data-key="KeyW" class="touch-btn survey-box flex items-center justify-center text-sm font-bold active:bg-[#c88d32] active:text-black">W</button>
+      <div></div>
+      <button data-key="KeyA" class="touch-btn survey-box flex items-center justify-center text-sm font-bold active:bg-[#c88d32] active:text-black">A</button>
+      <button data-key="KeyS" class="touch-btn survey-box flex items-center justify-center text-sm font-bold active:bg-[#c88d32] active:text-black">S</button>
+      <button data-key="KeyD" class="touch-btn survey-box flex items-center justify-center text-sm font-bold active:bg-[#c88d32] active:text-black">D</button>
+    </div>
+    <div class="flex flex-col gap-2 pointer-events-auto">
+      <button id="touch-dig" class="btn-primary-orange px-4 py-3.5 text-xs tracking-wider uppercase">
+        [HOLD] EXCAVATE
+      </button>
+      <button id="touch-interact" class="btn-industrial px-4 py-2 text-xs tracking-wider uppercase">
+        [E] INTERACT
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM BAR: EQUIPPED RIG & COMMAND KEYS -->
+  <div class="fixed bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="survey-box px-3 py-1.5 text-[10px] text-[#bfb5a2] hidden sm:flex items-center gap-3 pointer-events-auto">
+      <span>RIG: <strong id="hud-tool-name" class="text-[#efe6d5]">BRASS SOUP SPOON</strong></span>
+      <span class="text-[#efe6d5]/25">|</span>
+      <span>PACK: <strong id="hud-bag-name" class="text-[#efe6d5]">CANVAS FIELD POUCH</strong></span>
+      <span class="text-[#efe6d5]/25">|</span>
+      <span><strong class="text-[#c88d32]">WASD</strong> MOVE · <strong class="text-[#c88d32]">SPACE</strong> JUMP · <strong class="text-[#c88d32]">SHIFT</strong> SPRINT</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 ml-auto pointer-events-auto">
+      <button id="btn-open-shop" class="btn-industrial px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase">
+        [B] SUPPLY DEPOT
+      </button>
+      <button id="btn-open-finds" class="btn-industrial px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase">
+        [F] ARTIFACTS (<span id="hud-finds-count">0</span>/24)
+      </button>
+      <button id="btn-open-menu" class="btn-industrial px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase">
+        [P] SANDSTORM / LOG
+      </button>
+      <button id="btn-mute" class="btn-industrial px-2.5 py-1.5 text-[11px] font-semibold uppercase" title="Toggle Audio [M]">
+        SFX: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTRACT BRIEFING MODAL (START SCREEN) -->
+  <div id="modal-welcome" class="fixed inset-0 z-50 bg-[#12110f]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="survey-box max-w-xl w-full p-6 sm:p-8 border-[#c88d32]">
+      <div class="flex items-center justify-between border-b border-[#efe6d5]/20 pb-3 mb-5">
+        <span class="stamp-tag text-[#c88d32]">WORK ORDER #04-882</span>
+        <span class="text-[11px] text-[#bfb5a2]">GRID AREA: 260M × 260M (67,600 M²)</span>
+      </div>
+
+      <h1 class="font-display text-4xl sm:text-5xl font-bold uppercase text-[#efe6d5] tracking-wider mb-3">
+        EVERY LAST GRAIN
+      </h1>
+      <p class="text-xs sm:text-sm text-[#bfb5a2] leading-relaxed mb-5">
+        Private Syndicate Mandate: Strip <strong class="text-[#efe6d5]">100% of wind-blown overburden sand</strong> across Canyon Sector 04 down to the undulating volcanic basalt bedrock (up to 10m deep in ancient craters). Sand obeys natural angle-of-repose gravity—deep trenches trigger surrounding dune slumps.
+      </p>
+
+      <div class="survey-subbox p-4 text-xs space-y-2 mb-6">
+        <div class="flex justify-between border-b border-[#efe6d5]/10 pb-1.5">
+          <span class="text-[#c88d32] font-bold">01 // EXCAVATE</span>
+          <span class="text-[#efe6d5]">Hold <strong>Left Mouse</strong> on dunes to carve deep pits to bedrock</span>
+        </div>
+        <div class="flex justify-between border-b border-[#efe6d5]/10 pb-1.5">
+          <span class="text-[#c88d32] font-bold">02 // WEIGH &amp; SELL</span>
+          <span class="text-[#efe6d5]">Step onto the <strong>Hopper Grate</strong> at Base Camp to cash out</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-[#c88d32] font-bold">03 // REQUISITION</span>
+          <span class="text-[#efe6d5]">Press <strong>[B]</strong> for augers, chisels, vacuums &amp; magnetometer</span>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="btn-primary-orange w-full py-3.5 text-sm tracking-[0.12em] uppercase">
+        ACKNOWLEDGE WORK ORDER &amp; DEPLOY
+      </button>
+    </div>
+  </div>
+
+  <!-- SUPPLY DEPOT MODAL ([B]) -->
+  <div id="modal-shop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="survey-box max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe6d5]/20 flex items-center justify-between bg-[#141311]">
+        <div>
+          <div class="text-[10px] tracking-[0.15em] text-[#c88d32] uppercase">BASE CAMP QUARTERMASTER</div>
+          <h2 class="font-display text-2xl font-bold uppercase text-[#efe6d5]">EQUIPMENT REQUISITION DEPOT</h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[9px] uppercase text-[#bfb5a2]">AVAILABLE FUNDS</div>
+            <div id="shop-cash-display" class="font-display text-2xl font-bold text-[#6c8c58]">$0.00</div>
+          </div>
+          <button id="btn-close-shop" class="btn-industrial px-3 py-1.5 text-xs font-bold">ESC</button>
+        </div>
+      </div>
+
+      <div class="flex border-b border-[#efe6d5]/20 bg-[#141311] px-5 pt-2 gap-1.5">
+        <button data-tab="tools" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-[#efe6d5]/35 bg-[#191815] text-[#c88d32] cursor-pointer">
+          01. EXCAVATION TOOLS
+        </button>
+        <button data-tab="bags" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
+          02. HAULAGE PACKS
+        </button>
+        <button data-tab="gear" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
+          03. SURVEY GEAR
+        </button>
+      </div>
+
+      <div id="shop-items-container" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 24 ARTIFACTS MANIFEST MODAL ([F]) -->
+  <div id="modal-finds" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="survey-box max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe6d5]/20 flex items-center justify-between bg-[#141311]">
+        <div>
+          <div class="text-[10px] tracking-[0.15em] text-[#c88d32] uppercase">SUB-SURFACE ARCHAEOLOGY LOG</div>
+          <h2 class="font-display text-2xl font-bold uppercase text-[#efe6d5]">
+            RECOVERED SPECIMENS (<span id="finds-modal-count">0</span> / 24)
+          </h2>
+        </div>
+        <button id="btn-close-finds" class="btn-industrial px-3 py-1.5 text-xs font-bold">ESC</button>
+      </div>
+      <div id="finds-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- SANDSTORM PRESTIGE & SURVEY LOG MODAL ([P]) -->
+  <div id="modal-menu" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="survey-box max-w-xl w-full p-6">
+      <div class="flex items-center justify-between border-b border-[#efe6d5]/20 pb-3 mb-5">
+        <div>
+          <div class="text-[10px] tracking-[0.15em] text-[#c88d32] uppercase">SECTOR 04 // OPERATIONS</div>
+          <h2 class="font-display text-2xl font-bold uppercase text-[#efe6d5]">SURVEY STATUS &amp; HABOOB PROTOCOL</h2>
+        </div>
+        <button id="btn-close-menu" class="btn-industrial px-3 py-1.5 text-xs font-bold">ESC</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5 text-xs">
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">LOT CLEARED</div>
+          <div id="stat-cleared" class="font-display text-xl font-bold text-[#efe6d5]">0.000%</div>
+        </div>
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">SAND SOLD</div>
+          <div id="stat-kg" class="font-display text-xl font-bold text-[#efe6d5]">0.0 KG</div>
+        </div>
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">GROSS PAYOUT</div>
+          <div id="stat-earned" class="font-display text-xl font-bold text-[#6c8c58]">$0.00</div>
+        </div>
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">SPECIMENS</div>
+          <div id="stat-relics" class="font-display text-xl font-bold text-[#c88d32]">0 / 24</div>
+        </div>
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">HABOOB CYCLES</div>
+          <div id="stat-storms" class="font-display text-xl font-bold text-[#d95326]">0</div>
+        </div>
+        <div class="survey-subbox p-3">
+          <div class="text-[9px] text-[#bfb5a2] uppercase">PAYOUT MULT</div>
+          <div id="stat-mult" class="font-display text-xl font-bold text-[#6c8c58]">×1.00</div>
+        </div>
+      </div>
+
+      <div class="survey-subbox border-[#d95326]/60 p-4 mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-display text-base font-bold uppercase text-[#d95326]">TRIGGER HABOOB SANDSTORM (RESET LOT)</span>
+          <span id="storm-req-badge" class="stamp-tag text-[#bfb5a2]">REQ: 35.0% CLEARED</span>
+        </div>
+        <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3.5">
+          Seeds atmospheric front to redeposit fresh silica dunes across Sector 04. You retain <strong>all equipment, funds, and specimens</strong>, and earn a permanent <strong class="text-[#6c8c58]">+0.50× payout multiplier</strong> (+1.25× if 99.5%+ cleared).
+        </p>
+        <button id="btn-trigger-sandstorm" disabled class="btn-primary-orange w-full py-2.5 text-xs tracking-wider uppercase">
+          CLEAR 35.0% OF SECTOR TO AUTHORIZE SANDSTORM
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <button id="btn-reset-save" class="text-[11px] text-[#d95326] hover:underline uppercase cursor-pointer">
+          PURGE LOCAL SAVE DATA
+        </button>
+        <button id="btn-resume-game" class="btn-industrial px-5 py-2 text-xs font-bold uppercase">
+          RETURN TO FIELD
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * EVERY LAST GRAIN — Desert Sector 04 Excavation
+     *  - 260m x 260m (67,600 m²) desert canyon floor
+     *  - 200 x 200 deformable sand & bedrock heightmap with contiguous GPU buffer uploads
+     *  - Real-time Angle-of-Repose cellular sand avalanche & slump simulation
+     *  - Procedural PBR Canvas Textures (Albedo + Bump)
+     *  - Articulated multi-part 3D first-person tools with welded shaft/head attachments
+     */
+
+    // =========================================================================
+    // 1. PROCEDURAL PBR TEXTURE GENERATOR (Canvas -> Three.CanvasTexture)
+    // =========================================================================
+    function createSandTextures() {
+      const size = 512;
+      const albedoCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      albedoCanvas.width = bumpCanvas.width = size;
+      albedoCanvas.height = bumpCanvas.height = size;
+
+      const aCtx = albedoCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+      const aImg = aCtx.createImageData(size, size);
+      const bImg = bCtx.createImageData(size, size);
+
+      const hash = (x, y) => {
+        const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      };
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const u = (x / size) * Math.PI * 2;
+          const v = (y / size) * Math.PI * 2;
+
+          const warp = Math.sin(u * 2 + Math.cos(v * 2)) * 0.45;
+          const primaryRipple = Math.sin(u * 14 + v * 5 + warp * 3.0);
+          const secondaryRipple = Math.sin(u * 28 - v * 9 + warp * 1.5) * 0.35;
+          const grain = (hash(x, y) - 0.5) * 0.45;
+          const glint = hash(x + 71, y + 29) > 0.992 ? 0.32 : 0;
+
+          const heightVal = Math.max(0, Math.min(1, 0.5 + primaryRipple * 0.28 + secondaryRipple * 0.14 + grain * 0.22));
+
+          const r = Math.min(255, Math.round(218 + heightVal * 32 + glint * 60));
+          const g = Math.min(255, Math.round(182 + heightVal * 28 + glint * 55));
+          const b = Math.min(255, Math.round(132 + heightVal * 22 + glint * 45));
+
+          const idx = (y * size + x) * 4;
+          aImg.data[idx] = r;
+          aImg.data[idx + 1] = g;
+          aImg.data[idx + 2] = b;
+          aImg.data[idx + 3] = 255;
+
+          const bumpByte = Math.round(heightVal * 255);
+          bImg.data[idx] = bumpByte;
+          bImg.data[idx + 1] = bumpByte;
+          bImg.data[idx + 2] = bumpByte;
+          bImg.data[idx + 3] = 255;
+        }
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      bCtx.putImageData(bImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(albedoCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(36, 36);
+      bumpMap.repeat.set(36, 36);
+
+      return { map, bumpMap };
+    }
+
+    function createBasaltTextures() {
+      const size = 512;
+      const albedoCanvas = document.createElement('canvas');
+      const bumpCanvas = document.createElement('canvas');
+      albedoCanvas.width = bumpCanvas.width = size;
+      albedoCanvas.height = bumpCanvas.height = size;
+
+      const aCtx = albedoCanvas.getContext('2d');
+      const bCtx = bumpCanvas.getContext('2d');
+      const aImg = aCtx.createImageData(size, size);
+      const bImg = bCtx.createImageData(size, size);
+
+      const hash = (x, y) => {
+        const n = Math.sin(x * 91.3 + y * 247.9) * 19283.31;
+        return n - Math.floor(n);
+      };
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const u = (x / size) * Math.PI * 2;
+          const v = (y / size) * Math.PI * 2;
+
+          const strata = Math.sin(u * 4 + Math.sin(v * 3) * 1.6) * 0.5 + 0.5;
+          const crack = Math.abs(Math.sin(u * 9 + v * 7 + Math.cos(u * 5) * 1.4));
+          const crackFactor = crack < 0.09 ? 0.15 : 1.0;
+          const grit = hash(x, y) * 0.25;
+
+          const val = Math.max(0.08, Math.min(1, (0.35 + strata * 0.35 + grit) * crackFactor));
+
+          const idx = (y * size + x) * 4;
+          aImg.data[idx] = Math.round(34 + val * 44);
+          aImg.data[idx + 1] = Math.round(31 + val * 39);
+          aImg.data[idx + 2] = Math.round(30 + val * 35);
+          aImg.data[idx + 3] = 255;
+
+          const bVal = Math.round(val * 255);
+          bImg.data[idx] = bVal;
+          bImg.data[idx + 1] = bVal;
+          bImg.data[idx + 2] = bVal;
+          bImg.data[idx + 3] = 255;
+        }
+      }
+
+      aCtx.putImageData(aImg, 0, 0);
+      bCtx.putImageData(bImg, 0, 0);
+
+      const map = new THREE.CanvasTexture(albedoCanvas);
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(36, 36);
+      bumpMap.repeat.set(36, 36);
+
+      return { map, bumpMap };
+    }
+
+    function createCorrugatedMetalTexture(baseHex = '#524c44') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let x = 0; x < 256; x += 16) {
+        const grad = ctx.createLinearGradient(x, 0, x + 16, 0);
+        grad.addColorStop(0, 'rgba(0,0,0,0.32)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+        grad.addColorStop(1, 'rgba(0,0,0,0.32)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, 0, 16, 256);
+      }
+
+      for (let i = 0; i < 650; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(168, 102, 46, 0.08)' : 'rgba(20, 18, 15, 0.08)';
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL WEB AUDIO ENGINE
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.noiseBuffer = null;
+        this.lastScoopTime = 0;
+        this.lastSlideTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          const bufferSize = this.ctx.sampleRate * 2;
+          this.noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const output = this.noiseBuffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.0990460;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.14;
+          }
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playScoop(isVacuum = false) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        if (now - this.lastScoopTime < (isVacuum ? 0.085 : 0.14)) return;
+        this.lastScoopTime = now;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(isVacuum ? 640 : 1180 + Math.random() * 350, now);
+        filter.Q.setValueAtTime(isVacuum ? 2.6 : 1.5, now);
+
+        const gain = this.ctx.createGain();
+        const dur = isVacuum ? 0.1 : 0.13;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(isVacuum ? 0.13 : 0.2, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, Math.random() * 1.4, dur);
+      }
+
+      playAvalancheHiss() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSlideTime < 0.22) return;
+        this.lastSlideTime = now;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, Math.random(), 0.24);
+      }
+
+      playDeposit() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.05);
+          gain.gain.linearRampToValueAtTime(0.13, now + idx * 0.05 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.22);
+        });
+      }
+
+      playUpgrade() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.13);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      playRelicFound() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [392, 493.88, 587.33, 783.99, 987.77].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.065);
+          gain.gain.setValueAtTime(0.001, now + i * 0.065);
+          gain.gain.linearRampToValueAtTime(0.12, now + i * 0.065 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.065 + 0.65);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.065);
+          osc.stop(now + i * 0.065 + 0.7);
+        });
+      }
+
+      playSandstorm() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, now);
+        filter.frequency.exponentialRampToValueAtTime(920, now + 0.8);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 2.3);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start(now, 0, 2.45);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 3. EQUIPMENT & ARTIFACT CATALOG
+    // =========================================================================
+    const TOOLS = [
+      { id: 0, name: 'BRASS SOUP SPOON', cost: 0, rate: 0.9, radius: 1.65, isVac: false, desc: 'Hammered brass mess-kit spoon soldered to a tapered walnut handle.' },
+      { id: 1, name: 'PERFORATED BEACH SCOOP', cost: 16, rate: 2.8, radius: 2.35, isVac: false, desc: 'Curved perforated steel scoop welded into a brass collar sleeve.' },
+      { id: 2, name: 'STEEL TRENCH SHOVEL', cost: 72, rate: 8.5, radius: 3.3, isVac: false, desc: 'D-grip ash shaft locked into a riveted steel spade socket.' },
+      { id: 3, name: 'PNEUMATIC SAND CHISEL', cost: 290, rate: 25.0, radius: 4.5, isVac: true, desc: 'Twin-handle percussion hammer driving a hardened steel chisel bit.' },
+      { id: 4, name: 'ROTARY HELICAL AUGER', cost: 1250, rate: 80.0, radius: 6.2, isVac: true, desc: 'Gearbox-driven central steel shaft wrapped in twin helical blades.' },
+      { id: 5, name: 'SOLAR VORTEX HARVESTER', cost: 4900, rate: 275.0, radius: 8.6, isVac: true, desc: 'Tri-strut magnetic containment ring focusing a cyclonic plasma core.' }
+    ];
+
+    const BAGS = [
+      { id: 0, name: 'CANVAS FIELD POUCH', cost: 0, capacity: 4.0, desc: 'Standard belt-mounted survey sample bag.' },
+      { id: 1, name: 'REINFORCED DUFFEL', cost: 14, capacity: 14.0, desc: 'Heavy waxed-cotton pack with brass grommets.' },
+      { id: 2, name: 'EXTERNAL-FRAME RUCKSACK', cost: 58, capacity: 45.0, desc: 'Tubular aluminum pack frame for deep basin runs.' },
+      { id: 3, name: 'PRESSURIZED SILICA DRUM', cost: 240, capacity: 140.0, desc: 'Pneumatic compaction cylinder that densifies loose grains.' },
+      { id: 4, name: 'GYRO-STABILIZED HOPPER POD', cost: 980, capacity: 450.0, desc: 'Self-leveling dorsal cargo tank with rapid-dump chute.' },
+      { id: 5, name: 'SINGULARITY CONTAINMENT RIG', cost: 3900, capacity: 1600.0, desc: 'Gravitational compression core capable of holding whole craters.' }
+    ];
+
+    const GEAR_UPGRADES = [
+      { id: 'boots', code: 'GEAR-01', name: 'ALL-TERRAIN SURVEY BOOTS', maxLevel: 5, baseCost: 22, costMult: 2.5, desc: 'Vibram lug soles for soft-sand traction (+20% movement speed per rank).' },
+      { id: 'reach', code: 'GEAR-02', name: 'TELESCOPIC BOOM EXTENSION', maxLevel: 5, baseCost: 28, costMult: 2.6, desc: 'Extends effective excavation reach (+1.8m working distance per rank).' },
+      { id: 'sifter', code: 'GEAR-03', name: 'CYCLONIC GOLD SEPARATOR', maxLevel: 6, baseCost: 40, costMult: 2.7, desc: 'Recovers placer gold dust during collection (+25% $/kg payout per rank).' },
+      { id: 'radar', code: 'GEAR-04', name: 'SUB-SURFACE MAGNETOMETER', maxLevel: 1, baseCost: 130, costMult: 1, desc: 'Projects vertical telemetry beacons above all 24 buried artifacts.' }
+    ];
+
+    const RELIC_DEFS = [
+      { id: 0, code: 'SPEC-01', name: 'SUN-BLEACHED DOUBLOON', bonus: 20, color: 0xd49b35, lore: '17th-century stamped gold coin lost along an old salt-flat trail.' },
+      { id: 1, code: 'SPEC-02', name: 'BRASS SURVEYOR COMPASS', bonus: 32, color: 0xb87333, lore: 'Liquid-damped gimbal compass whose needle dips straight toward bedrock.' },
+      { id: 2, code: 'SPEC-03', name: 'SILICIFIED AMMONITE SHELL', bonus: 48, color: 0xc28e5c, lore: 'Iridescent spiral cephalopod fossil from the Cretaceous interior seaway.' },
+      { id: 3, code: 'SPEC-04', name: 'FULGURITE LIGHTNING GLASS', bonus: 70, color: 0x7dd3fc, lore: 'Hollow branched silica tube fused instantaneously by a desert cloud-to-ground strike.' },
+      { id: 4, code: 'SPEC-05', name: 'SANDSTONE OBELISK FRAGMENT', bonus: 95, color: 0xd97706, lore: 'Weathered stele inscribed with tally marks and a crude hand-shovel glyph.' },
+      { id: 5, code: 'SPEC-06', name: 'CAMBRIAN TRILOBITE SLAB', bonus: 130, color: 0x94a3b8, lore: 'Complete articulated exoskeleton preserved in dark shale.' },
+      { id: 6, code: 'SPEC-07', name: 'CLOCKWORK PLANISPHERE', bonus: 175, color: 0xeab308, lore: 'Engraved brass star-chart wheel with seized escapement gears.' },
+      { id: 7, code: 'SPEC-08', name: 'SERPENTINE SCARAB SEAL', bonus: 225, color: 0x4d7c0f, lore: 'Carved greenstone amulet bearing geometric cartouche markings.' },
+      { id: 8, code: 'SPEC-09', name: 'AMETHYST GEODE CLUSTER', bonus: 290, color: 0xa855f7, lore: 'Volcanic basalt cavity lined with deep violet quartz terminations.' },
+      { id: 9, code: 'SPEC-10', name: 'GILDED SOLAR ASTROLABE', bonus: 360, color: 0xfacc15, lore: 'Precision sighting alidade calibrated for 34 degrees north latitude.' },
+      { id: 10, code: 'SPEC-11', name: 'WIDMANSTATTEN METEORITE', bonus: 440, color: 0x64748b, lore: 'Dense nickel-iron siderite core with fusion-crusted regmaglypts.' },
+      { id: 11, code: 'SPEC-12', name: 'COPPER ALCHEMICAL CENSER', bonus: 530, color: 0xea580c, lore: 'Perforated bronze vessel emitting faint static discharge when handled.' },
+      { id: 12, code: 'SPEC-13', name: 'BASALT CYLINDER SEAL', bonus: 640, color: 0x78716c, lore: 'Intaglio-carved stone roller depicting twin desert rivers.' },
+      { id: 13, code: 'SPEC-14', name: 'QUARTZ PENDULUM BOB', bonus: 760, color: 0x38bdf8, lore: 'Hexagonal rock-crystal plumb bob suspended in a brass cage.' },
+      { id: 14, code: 'SPEC-15', name: 'IRON PYRITE SUN DISC', bonus: 900, color: 0xfbbf24, lore: 'Naturally radiated marcasite dollar polished by windblown grit.' },
+      { id: 15, code: 'SPEC-16', name: 'OBSIDIAN LANCEHEAD', bonus: 1050, color: 0x334155, lore: 'Pressure-flaked volcanic glass point recovered from deep river gravel.' },
+      { id: 16, code: 'SPEC-17', name: 'BRONZE THEODOLITE RING', bonus: 1220, color: 0xd97706, lore: 'Vernier-graduated azimuth circle from an early railway expedition.' },
+      { id: 17, code: 'SPEC-18', name: 'PETRIFIED ARAUCARIA CONE', bonus: 1400, color: 0xa16207, lore: 'Agatized conifer cone preserving cellular scales in red jasper.' },
+      { id: 18, code: 'SPEC-19', name: 'TURQUOISE INLAY GORGET', bonus: 1600, color: 0x14b8a6, lore: 'Mosaic-set sky-stone pectoral mounted on hammered silver.' },
+      { id: 19, code: 'SPEC-20', name: 'CELESTIAL ARMILLARY SPHERE', bonus: 1850, color: 0xf59e0b, lore: 'Nested equatorial and ecliptic rings rotating on a polar axis.' },
+      { id: 20, code: 'SPEC-21', name: 'PALLASITE STONY-IRON SLICE', bonus: 2150, color: 0x84cc16, lore: 'Translucent olivine crystals suspended in a nickel-iron matrix.' },
+      { id: 21, code: 'SPEC-22', name: 'ARCHIVE TELEMETRY CYLINDER', bonus: 2500, color: 0xef4444, lore: 'Sealed titanium core containing magnetic tape from Sector 01.' },
+      { id: 22, code: 'SPEC-23', name: 'FOUNDER\'S GOLDEN TROWEL', bonus: 3000, color: 0xfde047, lore: 'Ceremonial presentation blade engraved: "TO THE LAST GRAIN — 1924."' },
+      { id: 23, code: 'SPEC-24', name: 'TEKTITE RESONANCE CORE', bonus: 3800, color: 0x10b981, lore: 'Vitreous black impactite polyhedron humming at 60 Hz.' }
+    ];
+
+    // =========================================================================
+    // 4. GAME STATE & SAVE SYSTEM
+    // =========================================================================
+    const SAVE_KEY = 'every_last_grain_sector04_v3';
+
+    const state = {
+      cash: 0,
+      totalEarned: 0,
+      totalKgSold: 0,
+      bagLoad: 0,
+      toolIndex: 0,
+      bagIndex: 0,
+      gear: { boots: 0, reach: 0, sifter: 0, radar: 0 },
+      foundRelics: [],
+      sandstorms: 0,
+      elapsedSeconds: 0,
+      activeShopTab: 'tools',
+      isModalOpen: false,
+      started: false
+    };
+
+    function getMultiplier() {
+      return (1 + state.sandstorms * 0.5) * (1 + state.gear.sifter * 0.25);
+    }
+
+    function getMoveSpeed() {
+      return 12.5 * (1 + state.gear.boots * 0.20);
+    }
+
+    function getDigReach() {
+      return 8.5 + state.gear.reach * 1.8;
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          cash: state.cash,
+          totalEarned: state.totalEarned,
+          totalKgSold: state.totalKgSold,
+          bagLoad: state.bagLoad,
+          toolIndex: state.toolIndex,
+          bagIndex: state.bagIndex,
+          gear: state.gear,
+          foundRelics: state.foundRelics,
+          sandstorms: state.sandstorms,
+          elapsedSeconds: state.elapsedSeconds
+        }));
+      } catch (e) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.cash === 'number') state.cash = data.cash;
+        if (typeof data.totalEarned === 'number') state.totalEarned = data.totalEarned;
+        if (typeof data.totalKgSold === 'number') state.totalKgSold = data.totalKgSold;
+        if (typeof data.bagLoad === 'number') state.bagLoad = data.bagLoad;
+        if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, data.toolIndex));
+        if (typeof data.bagIndex === 'number') state.bagIndex = Math.min(BAGS.length - 1, Math.max(0, data.bagIndex));
+        if (data.gear) state.gear = Object.assign({ boots: 0, reach: 0, sifter: 0, radar: 0 }, data.gear);
+        if (Array.isArray(data.foundRelics)) state.foundRelics = data.foundRelics;
+        if (typeof data.sandstorms === 'number') state.sandstorms = data.sandstorms;
+        if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. THREE.JS SCENE, RENDERER & LIGHTING
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdcc39e);
+    scene.fog = new THREE.FogExp2(0xdcc39e, 0.0046);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.08, 650);
+    camera.rotation.order = 'YXZ';
+    scene.add(camera);
+
+    const hemiLight = new THREE.HemisphereLight(0xfff5e0, 0x7d5d3b, 0.72);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.35);
+    sunLight.position.set(110, 145, 75);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 20;
+    sunLight.shadow.camera.far = 380;
+    const dCam = 145;
+    sunLight.shadow.camera.left = -dCam;
+    sunLight.shadow.camera.right = dCam;
+    sunLight.shadow.camera.top = dCam;
+    sunLight.shadow.camera.bottom = -dCam;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const sandTextures = createSandTextures();
+    const basaltTextures = createBasaltTextures();
+    const corrugatedTex = createCorrugatedMetalTexture('#575148');
+    const rustyOrangeTex = createCorrugatedMetalTexture('#944324');
+
+    // =========================================================================
+    // 6. 260M x 260M DEFORMABLE SAND & DEEP BEDROCK GEOLOGY
+    // =========================================================================
+    const LOT_SIZE = 260;
+    const HALF_LOT = LOT_SIZE / 2;
+    const SEGMENTS = 200;
+    const GRID_W = SEGMENTS + 1;
+    const CELL_SIZE = LOT_SIZE / SEGMENTS;
+    const TOTAL_VERTICES = GRID_W * GRID_W;
+    const CAMP_Z = -112;
+
+    const bedrockGrid = new Float32Array(TOTAL_VERTICES);
+    const sandThickness = new Float32Array(TOTAL_VERTICES);
+    const initialSandThickness = new Float32Array(TOTAL_VERTICES);
+
+    let initialSandSum = 0;
+    let currentSandSum = 0;
+
+    // Undulating geological basalt floor with deep craters & ancient river bed
+    function computeBedrockElevation(wx, wz) {
+      let y = -1.25
+        + Math.sin(wx * 0.024) * 0.65
+        + Math.cos(wz * 0.021) * 0.65
+        + Math.sin((wx + wz) * 0.045) * 0.25;
+
+      // Winding ancient river channel
+      const riverCenterX = Math.sin(wz * 0.026) * 44 + Math.cos(wz * 0.013) * 18;
+      const distRiver = Math.abs(wx - riverCenterX);
+      if (distRiver < 24) {
+        const t = 1 - distRiver / 24;
+        y -= 2.4 * t * t;
+      }
+
+      // 7 deep volcanic/meteoritic craters across the 260m canyon
+      const craters = [
+        [-68, -45, 32, 6.8],
+        [72, -32, 36, 7.4],
+        [-25, 28, 42, 8.2],
+        [84, 68, 34, 6.5],
+        [-88, 76, 38, 7.1],
+        [15, -72, 26, 5.2],
+        [45, 102, 30, 6.0]
+      ];
+
+      for (let i = 0; i < craters.length; i++) {
+        const [cx, cz, rad, depth] = craters[i];
+        const dist = Math.hypot(wx - cx, wz - cz);
+        if (dist < rad) {
+          const norm = dist / rad;
+          const bowl = (1 - norm * norm);
+          y -= depth * bowl * bowl;
+        }
+      }
+
+      // Keep Base Camp pad approach shallow & level
+      const distCamp = Math.hypot(wx, wz - CAMP_Z);
+      if (distCamp < 22) {
+        const blend = Math.max(0, Math.min(1, (distCamp - 10) / 12));
+        y = -0.15 * (1 - blend) + y * blend;
+      }
+
+      return y;
+    }
+
+    // Populate bedrock geometry
+    const bedrockGeo = new THREE.PlaneGeometry(LOT_SIZE, LOT_SIZE, SEGMENTS, SEGMENTS);
+    bedrockGeo.rotateX(-Math.PI / 2);
+    const bedPosAttr = bedrockGeo.attributes.position;
+    for (let i = 0; i < TOTAL_VERTICES; i++) {
+      const wx = bedPosAttr.getX(i);
+      const wz = bedPosAttr.getZ(i);
+      const by = computeBedrockElevation(wx, wz);
+      bedrockGrid[i] = by;
+      bedPosAttr.setY(i, by);
+    }
+    bedrockGeo.computeVertexNormals();
+
+    const bedrockMesh = new THREE.Mesh(
+      bedrockGeo,
+      new THREE.MeshStandardMaterial({
+        map: basaltTextures.map,
+        bumpMap: basaltTextures.bumpMap,
+        bumpScale: 0.14,
+        roughness: 0.94,
+        metalness: 0.08
+      })
+    );
+    bedrockMesh.receiveShadow = true;
+    scene.add(bedrockMesh);
+
+    // Canyon Perimeter Sandstone Cliffs
+    const cliffMat = new THREE.MeshStandardMaterial({
+      color: 0x9c6b43,
+      bumpMap: basaltTextures.bumpMap,
+      bumpScale: 0.25,
+      roughness: 0.92
+    });
+    const cliffConfigs = [
+      { pos: [0, 9, -HALF_LOT - 5], size: [LOT_SIZE + 20, 22, 10] },
+      { pos: [0, 9, HALF_LOT + 5], size: [LOT_SIZE + 20, 22, 10] },
+      { pos: [-HALF_LOT - 5, 9, 0], size: [10, 22, LOT_SIZE + 20] },
+      { pos: [HALF_LOT + 5, 9, 0], size: [10, 22, LOT_SIZE + 20] }
+    ];
+    cliffConfigs.forEach(cfg => {
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(...cfg.size), cliffMat);
+      wall.position.set(...cfg.pos);
+      wall.receiveShadow = true;
+      scene.add(wall);
+    });
+
+    // Deformable Sand Mesh with Vertex Color Stratification
+    const sandGeo = new THREE.PlaneGeometry(LOT_SIZE, LOT_SIZE, SEGMENTS, SEGMENTS);
+    sandGeo.rotateX(-Math.PI / 2);
+    const sandPosAttr = sandGeo.attributes.position;
+    const sandColors = new Float32Array(TOTAL_VERTICES * 3);
+    sandGeo.setAttribute('color', new THREE.BufferAttribute(sandColors, 3));
+
+    const sandMesh = new THREE.Mesh(
+      sandGeo,
+      new THREE.MeshStandardMaterial({
+        map: sandTextures.map,
+        bumpMap: sandTextures.bumpMap,
+        bumpScale: 0.07,
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.02
+      })
+    );
+    sandMesh.receiveShadow = true;
+    sandMesh.castShadow = true;
+    scene.add(sandMesh);
+
+    // Dirty region tracking for fast partial GPU uploads
+    let dirtyMinRow = GRID_W;
+    let dirtyMaxRow = -1;
+    let dirtyMinCol = GRID_W;
+    let dirtyMaxCol = -1;
+    const activeSlideCells = new Set();
+
+    function markDirtyRect(minR, maxR, minC, maxC) {
+      dirtyMinRow = Math.min(dirtyMinRow, Math.max(0, minR));
+      dirtyMaxRow = Math.max(dirtyMaxRow, Math.min(GRID_W - 1, maxR));
+      dirtyMinCol = Math.min(dirtyMinCol, Math.max(0, minC));
+      dirtyMaxCol = Math.max(dirtyMaxCol, Math.min(GRID_W - 1, maxC));
+    }
+
+    function updateSandVertexVisual(idx) {
+      const thick = sandThickness[idx];
+      const by = bedrockGrid[idx];
+      // Sink slightly below bedrock when cleared so basalt pokes cleanly through
+      const sy = thick > 0.015 ? by + thick : by - 0.06;
+      sandPosAttr.setY(idx, sy);
+
+      // Depth-based mineral coloration: pale windblown crest -> warm ochre -> damp terracotta
+      const cIdx = idx * 3;
+      if (thick > 3.5) {
+        sandColors[cIdx] = 1.0;
+        sandColors[cIdx + 1] = 0.94;
+        sandColors[cIdx + 2] = 0.82;
+      } else if (thick > 1.0) {
+        const t = (thick - 1.0) / 2.5;
+        sandColors[cIdx] = 0.93 + t * 0.07;
+        sandColors[cIdx + 1] = 0.81 + t * 0.13;
+        sandColors[cIdx + 2] = 0.65 + t * 0.17;
+      } else {
+        const t = Math.max(0, thick);
+        sandColors[cIdx] = 0.78 + t * 0.15;
+        sandColors[cIdx + 1] = 0.62 + t * 0.19;
+        sandColors[cIdx + 2] = 0.46 + t * 0.19;
+      }
+    }
+
+    function flushSandGeometryUpdates() {
+      if (dirtyMaxRow < dirtyMinRow || dirtyMaxCol < dirtyMinCol) return;
+
+      const r0 = Math.max(0, dirtyMinRow - 1);
+      const r1 = Math.min(GRID_W - 1, dirtyMaxRow + 1);
+      const c0 = Math.max(0, dirtyMinCol - 1);
+      const c1 = Math.min(GRID_W - 1, dirtyMaxCol + 1);
+
+      const normAttr = sandGeo.attributes.normal;
+      for (let r = r0; r <= r1; r++) {
+        for (let c = c0; c <= c1; c++) {
+          const idx = r * GRID_W + c;
+          const idxL = r * GRID_W + Math.max(0, c - 1);
+          const idxR = r * GRID_W + Math.min(GRID_W - 1, c + 1);
+          const idxU = Math.max(0, r - 1) * GRID_W + c;
+          const idxD = Math.min(GRID_W - 1, r + 1) * GRID_W + c;
+
+          const hL = sandPosAttr.getY(idxL);
+          const hR = sandPosAttr.getY(idxR);
+          const hU = sandPosAttr.getY(idxU);
+          const hD = sandPosAttr.getY(idxD);
+
+          let nx = hL - hR;
+          let ny = 2.0 * CELL_SIZE;
+          let nz = hU - hD;
+          const invLen = 1 / Math.hypot(nx, ny, nz);
+          normAttr.setXYZ(idx, nx * invLen, ny * invLen, nz * invLen);
+        }
+      }
+
+      const startVert = r0 * GRID_W;
+      const vertCount = (r1 - r0 + 1) * GRID_W;
+      const offsetFloats = startVert * 3;
+      const countFloats = vertCount * 3;
+
+      sandPosAttr.updateRange.offset = offsetFloats;
+      sandPosAttr.updateRange.count = countFloats;
+      sandPosAttr.needsUpdate = true;
+
+      normAttr.updateRange.offset = offsetFloats;
+      normAttr.updateRange.count = countFloats;
+      normAttr.needsUpdate = true;
+
+      const colAttr = sandGeo.attributes.color;
+      colAttr.updateRange.offset = offsetFloats;
+      colAttr.updateRange.count = countFloats;
+      colAttr.needsUpdate = true;
+
+      dirtyMinRow = GRID_W;
+      dirtyMaxRow = -1;
+      dirtyMinCol = GRID_W;
+      dirtyMaxCol = -1;
+    }
+
+    function generateInitialDunes() {
+      initialSandSum = 0;
+      currentSandSum = 0;
+      activeSlideCells.clear();
+
+      const phaseA = Math.random() * Math.PI * 2;
+      const phaseB = Math.random() * Math.PI * 2;
+
+      for (let r = 0; r < GRID_W; r++) {
+        for (let c = 0; c < GRID_W; c++) {
+          const idx = r * GRID_W + c;
+          const wx = sandPosAttr.getX(idx);
+          const wz = sandPosAttr.getZ(idx);
+          const by = bedrockGrid[idx];
+
+          // Smooth wind-blown dune surface elevation above craters
+          const surfaceWave = 1.65
+            + Math.sin(wx * 0.032 + phaseA) * 0.85
+            + Math.cos(wz * 0.029 + phaseB) * 0.85
+            + Math.sin((wx - wz) * 0.055) * 0.42;
+
+          let thick = Math.max(0.55, surfaceWave - by);
+
+          // Clear around Base Camp pad
+          const distCamp = Math.hypot(wx, wz - CAMP_Z);
+          if (distCamp < 11.5) {
+            thick = 0;
+          } else if (distCamp < 19.0) {
+            thick *= (distCamp - 11.5) / 7.5;
+          }
+
+          sandThickness[idx] = thick;
+          initialSandThickness[idx] = thick;
+          initialSandSum += thick;
+          currentSandSum += thick;
+          updateSandVertexVisual(idx);
+        }
+      }
+
+      markDirtyRect(0, GRID_W - 1, 0, GRID_W - 1);
+      flushSandGeometryUpdates();
+      sandGeo.computeBoundingSphere();
+    }
+
+    generateInitialDunes();
+
+    function worldToGrid(wx, wz) {
+      const c = Math.round((wx + HALF_LOT) / CELL_SIZE);
+      const r = Math.round((wz + HALF_LOT) / CELL_SIZE);
+      return {
+        r: Math.max(0, Math.min(GRID_W - 1, r)),
+        c: Math.max(0, Math.min(GRID_W - 1, c))
+      };
+    }
+
+    function getSandThicknessAt(wx, wz) {
+      const { r, c } = worldToGrid(wx, wz);
+      return sandThickness[r * GRID_W + c];
+    }
+
+    function getSurfaceHeightAt(wx, wz) {
+      const { r, c } = worldToGrid(wx, wz);
+      const idx = r * GRID_W + c;
+      return bedrockGrid[idx] + sandThickness[idx];
+    }
+
+    function getClearedPercentage() {
+      if (initialSandSum <= 0.001) return 100;
+      const cleared = Math.max(0, Math.min(100, ((initialSandSum - currentSandSum) / initialSandSum) * 100));
+      return cleared;
+    }
+
+    // Angle-of-repose sand slump / avalanche simulation
+    const REPOSE_MAX_DIFF = CELL_SIZE * 0.68; // ~34 degrees repose slope
+    function simulateSandAvalanche(dt) {
+      if (activeSlideCells.size === 0) return;
+
+      const batch = Array.from(activeSlideCells).slice(0, 420);
+      let totalSlumped = 0;
+      let samplePos = null;
+
+      for (let i = 0; i < batch.length; i++) {
+        const idx = batch[i];
+        activeSlideCells.delete(idx);
+
+        const r = Math.floor(idx / GRID_W);
+        const c = idx % GRID_W;
+        const myThick = sandThickness[idx];
+        if (myThick <= 0.04) continue;
+
+        const myElev = bedrockGrid[idx] + myThick;
+        const neighbors = [
+          r > 0 ? idx - GRID_W : -1,
+          r < GRID_W - 1 ? idx + GRID_W : -1,
+          c > 0 ? idx - 1 : -1,
+          c < GRID_W - 1 ? idx + 1 : -1
+        ];
+
+        for (let n = 0; n < 4; n++) {
+          const nIdx = neighbors[n];
+          if (nIdx < 0) continue;
+
+          const nElev = bedrockGrid[nIdx] + sandThickness[nIdx];
+          const diff = myElev - nElev;
+          if (diff > REPOSE_MAX_DIFF) {
+            const transfer = Math.min(myThick * 0.45, (diff - REPOSE_MAX_DIFF) * 0.34);
+            if (transfer > 0.003) {
+              sandThickness[idx] -= transfer;
+              sandThickness[nIdx] += transfer;
+              totalSlumped += transfer;
+
+              updateSandVertexVisual(idx);
+              updateSandVertexVisual(nIdx);
+
+              const nr = Math.floor(nIdx / GRID_W);
+              const nc = nIdx % GRID_W;
+              markDirtyRect(Math.min(r, nr), Math.max(r, nr), Math.min(c, nc), Math.max(c, nc));
+
+              // Propagate instability uphill
+              if (r > 0) activeSlideCells.add(idx - GRID_W);
+              if (r < GRID_W - 1) activeSlideCells.add(idx + GRID_W);
+              if (c > 0) activeSlideCells.add(idx - 1);
+              if (c < GRID_W - 1) activeSlideCells.add(idx + 1);
+              activeSlideCells.add(nIdx);
+
+              if (!samplePos && Math.random() < 0.08) {
+                samplePos = new THREE.Vector3(sandPosAttr.getX(nIdx), bedrockGrid[nIdx] + sandThickness[nIdx], sandPosAttr.getZ(nIdx));
+              }
+            }
+          }
+        }
+      }
+
+      if (totalSlumped > 0.025 && samplePos) {
+        sfx.playAvalancheHiss();
+        if (Math.random() < 0.35) {
+          spawnSandParticles(samplePos, 2, false);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. BASE CAMP STRUCTURES (HOPPER, DIAL SCALE, RADIO MAST & DEPOT)
+    // =========================================================================
+    const campGroup = new THREE.Group();
+    scene.add(campGroup);
+
+    const HOPPER_WORLD_POS = new THREE.Vector3(-4.2, 0.25, CAMP_Z);
+    const SHOP_WORLD_POS = new THREE.Vector3(4.5, 0.25, CAMP_Z);
+
+    const campPad = new THREE.Mesh(
+      new THREE.BoxGeometry(17.5, 0.45, 8.2),
+      new THREE.MeshStandardMaterial({ color: 0x6e6a63, roughness: 0.92 })
+    );
+    campPad.position.set(0, 0.02, CAMP_Z);
+    campPad.receiveShadow = true;
+    campGroup.add(campPad);
+
+    const bollardMat = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.45 });
+    [
+      [-8.3, CAMP_Z - 3.7],
+      [8.3, CAMP_Z - 3.7],
+      [-8.3, CAMP_Z + 3.7],
+      [8.3, CAMP_Z + 3.7]
+    ].forEach(([bx, bz]) => {
+      const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 1.05, 10), bollardMat);
+      bollard.position.set(bx, 0.72, bz);
+      campGroup.add(bollard);
+    });
+
+    const hopperSteelMat = new THREE.MeshStandardMaterial({ color: 0x2f2d2a, metalness: 0.75, roughness: 0.35 });
+    const hopperFrame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.65, 3.2), hopperSteelMat);
+    hopperFrame.position.set(HOPPER_WORLD_POS.x, 0.48, HOPPER_WORLD_POS.z);
+    campGroup.add(hopperFrame);
+
+    const hopperFunnel = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.45, 0.55, 0.55, 4),
+      new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.4, metalness: 0.4 })
+    );
+    hopperFunnel.rotation.y = Math.PI / 4;
+    hopperFunnel.position.set(HOPPER_WORLD_POS.x, 0.62, HOPPER_WORLD_POS.z);
+    campGroup.add(hopperFunnel);
+
+    for (let g = -1.0; g <= 1.0; g += 0.4) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.06, 0.06), hopperSteelMat);
+      bar.position.set(HOPPER_WORLD_POS.x, 0.88, HOPPER_WORLD_POS.z + g);
+      campGroup.add(bar);
+    }
+
+    const depositRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.85, 2.08, 36),
+      new THREE.MeshBasicMaterial({ color: 0xd99b26, side: THREE.DoubleSide })
+    );
+    depositRing.rotation.x = -Math.PI / 2;
+    depositRing.position.set(HOPPER_WORLD_POS.x, 0.27, HOPPER_WORLD_POS.z);
+    campGroup.add(depositRing);
+
+    const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 2.2, 10), hopperSteelMat);
+    scalePost.position.set(HOPPER_WORLD_POS.x - 1.9, 1.3, HOPPER_WORLD_POS.z);
+    campGroup.add(scalePost);
+
+    const scaleDial = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.48, 0.48, 0.14, 24),
+      new THREE.MeshStandardMaterial({ color: 0xefe6d5, roughness: 0.3 })
+    );
+    scaleDial.rotation.x = Math.PI / 2;
+    scaleDial.position.set(HOPPER_WORLD_POS.x - 1.9, 2.25, HOPPER_WORLD_POS.z);
+    campGroup.add(scaleDial);
+
+    const scaleNeedle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.36, 0.04),
+      new THREE.MeshBasicMaterial({ color: 0xd95326 })
+    );
+    scaleNeedle.position.set(HOPPER_WORLD_POS.x - 1.9, 2.25, HOPPER_WORLD_POS.z - 0.08);
+    campGroup.add(scaleNeedle);
+
+    const depotBody = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 2.6, 3.0),
+      new THREE.MeshStandardMaterial({ map: corrugatedTex, roughness: 0.72, metalness: 0.35 })
+    );
+    depotBody.position.set(SHOP_WORLD_POS.x, 1.54, SHOP_WORLD_POS.z + 0.5);
+    depotBody.castShadow = true;
+    campGroup.add(depotBody);
+
+    const depotRoof = new THREE.Mesh(
+      new THREE.BoxGeometry(4.1, 0.22, 3.6),
+      new THREE.MeshStandardMaterial({ map: rustyOrangeTex, roughness: 0.65, metalness: 0.4 })
+    );
+    depotRoof.position.set(SHOP_WORLD_POS.x, 2.92, SHOP_WORLD_POS.z + 0.4);
+    depotRoof.rotation.x = 0.08;
+    campGroup.add(depotRoof);
+
+    const depotCounter = new THREE.Mesh(
+      new THREE.BoxGeometry(2.8, 0.95, 0.75),
+      new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.8 })
+    );
+    depotCounter.position.set(SHOP_WORLD_POS.x, 0.72, SHOP_WORLD_POS.z - 1.15);
+    campGroup.add(depotCounter);
+
+    const shopRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.75, 1.98, 36),
+      new THREE.MeshBasicMaterial({ color: 0x6c8c58, side: THREE.DoubleSide })
+    );
+    shopRing.rotation.x = -Math.PI / 2;
+    shopRing.position.set(SHOP_WORLD_POS.x, 0.27, SHOP_WORLD_POS.z - 1.35);
+    campGroup.add(shopRing);
+
+    const mastPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 18.0, 8), hopperSteelMat);
+    mastPole.position.set(7.6, 9.2, CAMP_Z + 2.8);
+    campGroup.add(mastPole);
+
+    const mastBeacon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xd95326 })
+    );
+    mastBeacon.position.set(7.6, 18.3, CAMP_Z + 2.8);
+    campGroup.add(mastBeacon);
+
+    // =========================================================================
+    // 8. 24 BURIED ARTIFACTS ACROSS THE 260M x 260M CANYON BASIN
+    // =========================================================================
+    const relicMeshes = [];
+    const relicGroup = new THREE.Group();
+    scene.add(relicGroup);
+
+    function placeRelics() {
+      while (relicGroup.children.length > 0) {
+        relicGroup.remove(relicGroup.children[0]);
+      }
+      relicMeshes.length = 0;
+
+      RELIC_DEFS.forEach((def, i) => {
+        const angle = i * 2.39996 + 0.4; // Golden angle spiral
+        const radius = 26 + (i / RELIC_DEFS.length) * 92;
+        const rx = Math.cos(angle) * radius;
+        const rz = Math.sin(angle) * radius + 8;
+
+        const { r, c } = worldToGrid(rx, rz);
+        const idx = r * GRID_W + c;
+        const by = bedrockGrid[idx];
+        const baseY = by + 0.28;
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: def.color,
+          emissive: def.color,
+          emissiveIntensity: 0.35,
+          metalness: 0.65,
+          roughness: 0.28
+        });
+
+        const geo = i % 3 === 0
+          ? new THREE.OctahedronGeometry(0.38, 0)
+          : i % 3 === 1
+            ? new THREE.TorusGeometry(0.32, 0.11, 10, 20)
+            : new THREE.DodecahedronGeometry(0.36, 0);
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(rx, baseY, rz);
+        mesh.visible = false;
+        relicGroup.add(mesh);
+
+        // Magnetometer vertical beam (shown when GEAR-04 is owned)
+        const beacon = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.05, 0.05, 22, 8),
+          new THREE.MeshBasicMaterial({ color: 0xc88d32, transparent: true, opacity: 0.35 })
+        );
+        beacon.position.set(rx, baseY + 11, rz);
+        beacon.visible = false;
+        relicGroup.add(beacon);
+
+        relicMeshes.push({
+          def,
+          x: rx,
+          z: rz,
+          baseY,
+          mesh,
+          beacon,
+          found: state.foundRelics.includes(def.id)
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. ARTICULATED FIRST-PERSON TOOL VIEWMODELS (WELDED UNIFIED AXIS)
+    // =========================================================================
+    const toolPivot = new THREE.Group();
+    toolPivot.position.set(0.36, -0.32, -0.52);
+    camera.add(toolPivot);
+
+    let toolSwingPhase = 0;
+
+    function rebuildEquippedToolMesh() {
+      while (toolPivot.children.length > 0) {
+        toolPivot.remove(toolPivot.children[0]);
+      }
+
+      const id = state.toolIndex;
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.78 });
+      const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x2c2b29, metalness: 0.82, roughness: 0.32 });
+      const brightSteelMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.88, roughness: 0.22 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xc88d32, metalness: 0.85, roughness: 0.26 });
+      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xd95326, metalness: 0.45, roughness: 0.45 });
+
+      // All tools built along unified negative-Z forward axis so shaft & head weld flush
+      const rig = new THREE.Group();
+      rig.rotation.set(0.28, 0.14, 0);
+
+      if (id === 0) {
+        // 0: BRASS SOUP SPOON (Walnut handle -> Brass ferrule -> Soldered spoon bowl)
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.32, 12), woodMat);
+        handle.rotation.x = Math.PI / 2;
+        handle.position.z = 0.04;
+        rig.add(handle);
+
+        const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.04, 12), brassMat);
+        ferrule.rotation.x = Math.PI / 2;
+        ferrule.position.z = -0.13;
+        rig.add(ferrule);
+
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.006, 0.07), brassMat);
+        neck.position.z = -0.18;
+        rig.add(neck);
+
+        const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.042, 16, 12, 0, Math.PI * 2, Math.PI * 0.48, Math.PI * 0.52), brassMat);
+        bowl.scale.set(0.78, 0.45, 1.35);
+        bowl.position.set(0, 0.008, -0.255);
+        rig.add(bowl);
+
+      } else if (id === 1) {
+        // 1: PERFORATED BEACH SCOOP (Grip -> Brass collar -> Welded cylindrical scoop bucket)
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.26, 12), woodMat);
+        grip.rotation.x = Math.PI / 2;
+        grip.position.z = 0.06;
+        rig.add(grip);
+
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.05, 12), brassMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.z = -0.09;
+        rig.add(collar);
+
+        const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.22, 16, 1, false, 0, Math.PI * 1.35), brightSteelMat);
+        bucket.rotation.set(Math.PI / 2, 0, Math.PI * 0.82);
+        bucket.position.set(0, -0.01, -0.21);
+        rig.add(bucket);
+
+        const backCap = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.012, 16), darkSteelMat);
+        backCap.rotation.x = Math.PI / 2;
+        backCap.position.set(0, -0.01, -0.105);
+        rig.add(backCap);
+
+      } else if (id === 2) {
+        // 2: STEEL TRENCH SHOVEL (Ash shaft -> Riveted socket -> Curved spade blade)
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.021, 0.46, 12), woodMat);
+        shaft.rotation.x = Math.PI / 2;
+        shaft.position.z = 0.06;
+        rig.add(shaft);
+
+        const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.022, 0.11, 12), darkSteelMat);
+        socket.rotation.x = Math.PI / 2;
+        socket.position.z = -0.20;
+        rig.add(socket);
+
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.014, 0.22), brightSteelMat);
+        blade.position.set(0, -0.005, -0.34);
+        rig.add(blade);
+
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.09, 4), brightSteelMat);
+        tip.rotation.set(-Math.PI / 2, Math.PI / 4, 0);
+        tip.scale.set(1.4, 1, 0.14);
+        tip.position.set(0, -0.005, -0.48);
+        rig.add(tip);
+
+      } else if (id === 3) {
+        // 3: PNEUMATIC SAND CHISEL (Housing -> Nose chuck -> Hardened chisel bit)
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.34, 14), orangeMat);
+        body.rotation.x = Math.PI / 2;
+        body.position.z = -0.04;
+        rig.add(body);
+
+        const sideHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), darkSteelMat);
+        sideHandle.rotation.z = Math.PI / 2;
+        sideHandle.position.set(-0.08, 0.01, 0.04);
+        rig.add(sideHandle);
+
+        const chuck = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.09, 12), darkSteelMat);
+        chuck.rotation.x = Math.PI / 2;
+        chuck.position.z = -0.25;
+        rig.add(chuck);
+
+        const bitShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), brightSteelMat);
+        bitShaft.rotation.x = Math.PI / 2;
+        bitShaft.position.z = -0.39;
+        rig.add(bitShaft);
+
+        const chiselTip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.06), brightSteelMat);
+        chiselTip.position.z = -0.51;
+        rig.add(chiselTip);
+
+      } else if (id === 4) {
+        // 4: ROTARY HELICAL AUGER (Motor gearbox -> Central steel shaft -> Helical blades)
+        const motor = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.22), orangeMat);
+        motor.position.z = 0.02;
+        rig.add(motor);
+
+        const gearbox = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.07, 14), darkSteelMat);
+        gearbox.rotation.x = Math.PI / 2;
+        gearbox.position.z = -0.12;
+        rig.add(gearbox);
+
+        const coreShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.46, 12), darkSteelMat);
+        coreShaft.rotation.x = Math.PI / 2;
+        coreShaft.position.z = -0.36;
+        rig.add(coreShaft);
+
+        for (let k = 0; k < 5; k++) {
+          const flight = new THREE.Mesh(new THREE.TorusGeometry(0.058 - k * 0.004, 0.011, 8, 18), brightSteelMat);
+          flight.rotation.y = k * 0.55;
+          flight.position.z = -0.20 - k * 0.075;
+          rig.add(flight);
+        }
+
+      } else {
+        // 5: SOLAR VORTEX HARVESTER (Core housing -> Tri-struts -> Emitter collar -> Plasma ring)
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.28, 16), darkSteelMat);
+        core.rotation.x = Math.PI / 2;
+        core.position.z = 0.02;
+        rig.add(core);
+
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.05, 16), brassMat);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.z = -0.14;
+        rig.add(collar);
+
+        for (let s = 0; s < 3; s++) {
+          const ang = (s / 3) * Math.PI * 2;
+          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.26, 8), brightSteelMat);
+          strut.rotation.x = Math.PI / 2;
+          strut.position.set(Math.cos(ang) * 0.065, Math.sin(ang) * 0.065, -0.27);
+          rig.add(strut);
+        }
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.016, 12, 24), brassMat);
+        ring.position.z = -0.40;
+        rig.add(ring);
+
+        const plasma = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 12, 12),
+          new THREE.MeshBasicMaterial({ color: 0xff8c42 })
+        );
+        plasma.position.z = -0.40;
+        rig.add(plasma);
+      }
+
+      toolPivot.add(rig);
+    }
+
+    function updateToolAnimation(dt, activeDig) {
+      if (activeDig) {
+        toolSwingPhase += dt * (TOOLS[state.toolIndex].isVac ? 28 : 13);
+        const punch = Math.sin(toolSwingPhase);
+        toolPivot.position.z = -0.52 - Math.max(0, punch) * 0.14;
+        toolPivot.rotation.x = -Math.max(0, punch) * 0.28;
+      } else {
+        toolSwingPhase = 0;
+        toolPivot.position.z += (-0.52 - toolPivot.position.z) * Math.min(1, dt * 12);
+        toolPivot.rotation.x += (0 - toolPivot.rotation.x) * Math.min(1, dt * 12);
+      }
+    }
+
+    // =========================================================================
+    // 10. EXCAVATION TARGETING RING & SAND PARTICLES
+    // =========================================================================
+    const cursorRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.88, 1.0, 40),
+      new THREE.MeshBasicMaterial({ color: 0xd95326, side: THREE.DoubleSide })
+    );
+    cursorRing.rotation.x = -Math.PI / 2;
+    cursorRing.visible = false;
+    scene.add(cursorRing);
+
+    const particlePool = [];
+    const particleGeo = new THREE.BoxGeometry(0.075, 0.075, 0.075);
+    const particleMat = new THREE.MeshLambertMaterial({ color: 0xd9b37c });
+
+    function spawnSandParticles(origin, count, isVac) {
+      for (let i = 0; i < count; i++) {
+        if (particlePool.length > 90) break;
+        const m = new THREE.Mesh(particleGeo, particleMat);
+        m.position.copy(origin);
+        m.position.x += (Math.random() - 0.5) * 0.8;
+        m.position.z += (Math.random() - 0.5) * 0.8;
+        scene.add(m);
+
+        particlePool.push({
+          mesh: m,
+          vel: new THREE.Vector3(
+            (Math.random() - 0.5) * (isVac ? 2.5 : 4.2),
+            isVac ? 3.2 + Math.random() * 2.5 : 2.6 + Math.random() * 3.0,
+            (Math.random() - 0.5) * (isVac ? 2.5 : 4.2)
+          ),
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = particlePool.length - 1; i >= 0; i--) {
+        const p = particlePool[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          particlePool.splice(i, 1);
+          continue;
+        }
+        p.vel.y -= 13.5 * dt;
+        p.mesh.position.addScaledVector(p.vel, dt);
+      }
+    }
+
+    // =========================================================================
+    // 11. PLAYER & CAMERA STATE
+    // =========================================================================
+    const player = {
+      pos: new THREE.Vector3(0, 0.25, CAMP_Z + 5.5),
+      velY: 0,
+      onGround: true,
+      yaw: Math.PI, // Face south into the 260m canyon basin
+      pitch: -0.18,
+      eyeHeight: 1.72,
+      bobTimer: 0
+    };
+
+    const keys = {};
+    let isDigging = false;
+    let isRightDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    // =========================================================================
+    // 12. RAYCASTING & EXCAVATION CARVING
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const screenCenter = new THREE.Vector2(0, 0);
+
+    function updateTargetingAndExcavation(dt) {
+      const reticleReadout = document.getElementById('reticle-readout');
+      const reticleDepth = document.getElementById('reticle-depth');
+      const reticleAction = document.getElementById('reticle-action');
+
+      if (!state.started || state.isModalOpen) {
+        cursorRing.visible = false;
+        reticleReadout.style.opacity = '0';
+        return null;
+      }
+
+      raycaster.setFromCamera(screenCenter, camera);
+      raycaster.far = getDigReach();
+
+      const hits = raycaster.intersectObject(sandMesh, false);
+      if (hits.length === 0) {
+        cursorRing.visible = false;
+        reticleReadout.style.opacity = '0';
+        return null;
+      }
+
+      const hit = hits[0];
+      const tool = TOOLS[state.toolIndex];
+      const bag = BAGS[state.bagIndex];
+      const localThick = getSandThicknessAt(hit.point.x, hit.point.z);
+
+      cursorRing.visible = true;
+      cursorRing.position.set(hit.point.x, hit.point.y + 0.04, hit.point.z);
+      cursorRing.scale.setScalar(tool.radius);
+
+      reticleReadout.style.opacity = '1';
+      reticleDepth.textContent = `SAND DEPTH: ${localThick.toFixed(2)}M`;
+
+      if (state.bagLoad >= bag.capacity - 0.01) {
+        cursorRing.material.color.setHex(0xd95326);
+        reticleAction.textContent = 'PACK FULL — RETURN TO CAMP HOPPER';
+        return hit;
+      } else if (localThick <= 0.02) {
+        cursorRing.material.color.setHex(0x6c8c58);
+        reticleAction.textContent = 'VOLCANIC BEDROCK EXPOSED';
+      } else {
+        cursorRing.material.color.setHex(0xc88d32);
+        reticleAction.textContent = `[HOLD LMB] EXCAVATE (${tool.rate} KG/S)`;
+      }
+
+      if (isDigging && state.bagLoad < bag.capacity) {
+        const radiusCells = Math.ceil(tool.radius / CELL_SIZE);
+        const center = worldToGrid(hit.point.x, hit.point.z);
+
+        let totalRemovedDepth = 0;
+        const rMin = Math.max(0, center.r - radiusCells);
+        const rMax = Math.min(GRID_W - 1, center.r + radiusCells);
+        const cMin = Math.max(0, center.c - radiusCells);
+        const cMax = Math.min(GRID_W - 1, center.c + radiusCells);
+
+        // Compute weighted volume in brush
+        let weightSum = 0;
+        const targets = [];
+        for (let r = rMin; r <= rMax; r++) {
+          for (let c = cMin; c <= cMax; c++) {
+            const idx = r * GRID_W + c;
+            const thick = sandThickness[idx];
+            if (thick <= 0.001) continue;
+            const wx = sandPosAttr.getX(idx);
+            const wz = sandPosAttr.getZ(idx);
+            const dist = Math.hypot(wx - hit.point.x, wz - hit.point.z);
+            if (dist <= tool.radius) {
+              const falloff = Math.cos((dist / tool.radius) * (Math.PI * 0.5));
+              weightSum += falloff;
+              targets.push({ idx, r, c, falloff });
+            }
+          }
+        }
+
+        if (weightSum > 0) {
+          const remainingBag = bag.capacity - state.bagLoad;
+          const desiredKg = Math.min(remainingBag, tool.rate * dt);
+          // Convert kg to vertex depth units
+          const depthBudget = desiredKg * 0.34;
+
+          for (let i = 0; i < targets.length; i++) {
+            const t = targets[i];
+            const share = (t.falloff / weightSum) * depthBudget * 2.2;
+            const actualCut = Math.min(sandThickness[t.idx], share);
+            if (actualCut > 0) {
+              sandThickness[t.idx] -= actualCut;
+              currentSandSum = Math.max(0, currentSandSum - actualCut);
+              totalRemovedDepth += actualCut;
+              updateSandVertexVisual(t.idx);
+
+              // Queue surrounding cells for angle-of-repose avalanche check
+              activeSlideCells.add(t.idx);
+              if (t.r > 0) activeSlideCells.add(t.idx - GRID_W);
+              if (t.r < GRID_W - 1) activeSlideCells.add(t.idx + GRID_W);
+              if (t.c > 0) activeSlideCells.add(t.idx - 1);
+              if (t.c < GRID_W - 1) activeSlideCells.add(t.idx + 1);
+            }
+          }
+
+          if (totalRemovedDepth > 0) {
+            const harvestedKg = Math.min(remainingBag, totalRemovedDepth / 0.34);
+            state.bagLoad = Math.min(bag.capacity, state.bagLoad + harvestedKg);
+            markDirtyRect(rMin, rMax, cMin, cMax);
+            sfx.playScoop(tool.isVac);
+            spawnSandParticles(hit.point, tool.isVac ? 3 : 2, tool.isVac);
+          }
+        }
+      }
+
+      flushSandGeometryUpdates();
+      return hit;
+    }
+
+    // =========================================================================
+    // 13. SURVEYOR TAPE COMPASS & MAGNETOMETER TELEMETRY
+    // =========================================================================
+    const compassStrip = document.getElementById('compass-strip');
+    const compassCampMarker = document.getElementById('compass-camp-marker');
+    const compassRelicMarker = document.getElementById('compass-relic-marker');
+
+    (function buildCompassTape() {
+      const labels = ['N', '030', '060', 'E', '120', '150', 'S', '210', '240', 'W', '300', '330'];
+      let html = '';
+      for (let rep = 0; rep < 3; rep++) {
+        labels.forEach(lbl => {
+          const isCard = ['N', 'E', 'S', 'W'].includes(lbl);
+          html += `<span class="inline-block w-[45px] text-center ${isCard ? 'text-[#efe6d5] font-bold' : 'text-[#bfb5a2]/65'}">${lbl}</span>`;
+        });
+      }
+      compassStrip.innerHTML = html;
+    })();
+
+    function updateCompass() {
+      // Heading in degrees (0 = North -Z, 90 = East +X)
+      let deg = ((-player.yaw * 180) / Math.PI) % 360;
+      if (deg < 0) deg += 360;
+
+      const pxPerDeg = 1.5; // 540px per 360 deg
+      const wrapWidth = compassStrip.parentElement.clientWidth || 300;
+      const offset = wrapWidth / 2 - (540 + deg * pxPerDeg);
+      compassStrip.style.transform = `translateX(${offset}px)`;
+
+      // Camp bearing
+      const dxCamp = HOPPER_WORLD_POS.x - player.pos.x;
+      const dzCamp = HOPPER_WORLD_POS.z - player.pos.z;
+      const distCamp = Math.hypot(dxCamp, dzCamp);
+      document.getElementById('hud-camp-dist').textContent = `BASE CAMP: ${Math.round(distCamp)}M`;
+
+      let campAngle = (Math.atan2(dxCamp, -dzCamp) * 180) / Math.PI;
+      if (campAngle < 0) campAngle += 360;
+      let relCamp = ((campAngle - deg + 540) % 360) - 180;
+      const campX = Math.max(12, Math.min(wrapWidth - 12, wrapWidth / 2 + relCamp * pxPerDeg));
+      compassCampMarker.style.left = `${campX}px`;
+
+      // Nearest uncollected specimen bearing
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (let i = 0; i < relicMeshes.length; i++) {
+        const item = relicMeshes[i];
+        if (item.found) continue;
+        const d = Math.hypot(item.x - player.pos.x, item.z - player.pos.z);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = item;
+        }
+      }
+
+      const geigerEl = document.getElementById('hud-geiger-dist');
+      if (nearest) {
+        geigerEl.textContent = `MAG: ${Math.round(nearestDist)}M`;
+        compassRelicMarker.classList.remove('hidden');
+        let specAngle = (Math.atan2(nearest.x - player.pos.x, -(nearest.z - player.pos.z)) * 180) / Math.PI;
+        if (specAngle < 0) specAngle += 360;
+        let relSpec = ((specAngle - deg + 540) % 360) - 180;
+        const specX = Math.max(12, Math.min(wrapWidth - 12, wrapWidth / 2 + relSpec * pxPerDeg));
+        compassRelicMarker.style.left = `${specX}px`;
+      } else {
+        geigerEl.textContent = 'MAG: ALL LOGGED';
+        compassRelicMarker.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 14. MODALS: SUPPLY DEPOT, 24 ARTIFACTS & HABOOB PROTOCOL
+    // =========================================================================
+    function renderShop() {
+      document.getElementById('shop-cash-display').textContent = `$${state.cash.toFixed(2)}`;
+      const container = document.getElementById('shop-items-container');
+      container.innerHTML = '';
+
+      if (state.activeShopTab === 'tools') {
+        TOOLS.forEach(tool => {
+          const owned = state.toolIndex >= tool.id;
+          const equipped = state.toolIndex === tool.id;
+          const canBuy = !owned && state.cash >= tool.cost;
+
+          const card = document.createElement('div');
+          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${equipped ? 'border-[#c88d32]' : ''}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${tool.name}</span>
+                ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">${tool.rate} KG/S · ${tool.radius.toFixed(1)}M BORE RADIUS</div>
+              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${tool.desc}</p>
+            </div>
+            <button ${owned || !canBuy ? 'disabled' : ''} data-buy-tool="${tool.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
+              ${equipped ? 'ACTIVE RIG' : owned ? 'SUPERSEDED' : `REQUISITION — $${tool.cost.toLocaleString()}`}
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      } else if (state.activeShopTab === 'bags') {
+        BAGS.forEach(bag => {
+          const owned = state.bagIndex >= bag.id;
+          const equipped = state.bagIndex === bag.id;
+          const canBuy = !owned && state.cash >= bag.cost;
+
+          const card = document.createElement('div');
+          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${equipped ? 'border-[#c88d32]' : ''}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${bag.name}</span>
+                ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#6c8c58] font-semibold mb-1.5">MAX PAYLOAD: ${bag.capacity.toLocaleString()} KG</div>
+              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${bag.desc}</p>
+            </div>
+            <button ${owned || !canBuy ? 'disabled' : ''} data-buy-bag="${bag.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
+              ${equipped ? 'ACTIVE PACK' : owned ? 'SUPERSEDED' : `REQUISITION — $${bag.cost.toLocaleString()}`}
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      } else if (state.activeShopTab === 'gear') {
+        GEAR_UPGRADES.forEach(item => {
+          const lvl = state.gear[item.id] || 0;
+          const maxed = lvl >= item.maxLevel;
+          const cost = Math.round(item.baseCost * Math.pow(item.costMult, lvl));
+          const canBuy = !maxed && state.cash >= cost;
+
+          const card = document.createElement('div');
+          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${maxed ? 'border-[#6c8c58]/60' : ''}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] text-[#bfb5a2]">${item.code}</span>
+                <span class="stamp-tag ${maxed ? 'text-[#6c8c58]' : 'text-[#c88d32]'}">RANK ${lvl} / ${item.maxLevel}</span>
+              </div>
+              <div class="font-display text-base font-bold text-[#efe6d5] uppercase mb-1">${item.name}</div>
+              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${item.desc}</p>
+            </div>
+            <button ${maxed || !canBuy ? 'disabled' : ''} data-buy-gear="${item.id}" data-cost="${cost}" class="${maxed ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
+              ${maxed ? 'MAX SPECIFICATION' : `UPGRADE — $${cost.toLocaleString()}`}
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      container.querySelectorAll('[data-buy-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.buyTool);
+          const tool = TOOLS[id];
+          if (state.cash >= tool.cost && state.toolIndex < id) {
+            state.cash -= tool.cost;
+            state.toolIndex = id;
+            rebuildEquippedToolMesh();
+            sfx.playUpgrade();
+            addToast(`EQUIPPED: ${tool.name}`);
+            saveGame();
+            renderShop();
+            updateHUD();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-buy-bag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.buyBag);
+          const bag = BAGS[id];
+          if (state.cash >= bag.cost && state.bagIndex < id) {
+            state.cash -= bag.cost;
+            state.bagIndex = id;
+            sfx.playUpgrade();
+            addToast(`EQUIPPED: ${bag.name}`);
+            saveGame();
+            renderShop();
+            updateHUD();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-buy-gear]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gearId = btn.dataset.buyGear;
+          const cost = Number(btn.dataset.cost);
+          const def = GEAR_UPGRADES.find(g => g.id === gearId);
+          if (def && state.gear[gearId] < def.maxLevel && state.cash >= cost) {
+            state.cash -= cost;
+            state.gear[gearId]++;
+            sfx.playUpgrade();
+            addToast(`UPGRADED: ${def.name} [RANK ${state.gear[gearId]}]`);
+            saveGame();
+            renderShop();
+            updateHUD();
+          }
+        });
+      });
+    }
+
+    function renderFinds() {
+      document.getElementById('finds-modal-count').textContent = state.foundRelics.length;
+      const grid = document.getElementById('finds-grid');
+      grid.innerHTML = '';
+
+      RELIC_DEFS.forEach(def => {
+        const found = state.foundRelics.includes(def.id);
+        const card = document.createElement('div');
+        card.className = `survey-subbox p-3 ${found ? 'border-[#c88d32]/70' : 'opacity-60'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-bold text-[#c88d32]">${def.code}</span>
+            <span class="text-[10px] font-bold ${found ? 'text-[#6c8c58]' : 'text-[#bfb5a2]'}">
+              ${found ? `RECOVERED (+$${def.bonus})` : 'SUB-SURFACE'}
+            </span>
+          </div>
+          <div class="font-display text-sm font-bold uppercase text-[#efe6d5] mb-1">
+            ${found ? def.name : 'UNIDENTIFIED SIGNAL'}
+          </div>
+          <p class="text-[10px] text-[#bfb5a2] leading-relaxed">
+            ${found ? def.lore : 'Excavate deep sand pockets or follow magnetometer bearing to uncover.'}
+          </p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderMenu() {
+      const pct = getClearedPercentage();
+      document.getElementById('stat-cleared').textContent = `${pct.toFixed(3)}%`;
+      document.getElementById('stat-kg').textContent = `${state.totalKgSold.toFixed(1)} KG`;
+      document.getElementById('stat-earned').textContent = `$${state.totalEarned.toFixed(2)}`;
+      document.getElementById('stat-relics').textContent = `${state.foundRelics.length} / 24`;
+      document.getElementById('stat-storms').textContent = state.sandstorms;
+      document.getElementById('stat-mult').textContent = `×${getMultiplier().toFixed(2)}`;
+
+      const stormBtn = document.getElementById('btn-trigger-sandstorm');
+      const badge = document.getElementById('storm-req-badge');
+      if (pct >= 35.0) {
+        stormBtn.disabled = false;
+        badge.textContent = pct >= 99.5 ? 'FULL CLEAR (+1.25×)' : 'AUTHORIZED (+0.50×)';
+        badge.className = 'stamp-tag text-[#6c8c58]';
+        stormBtn.textContent = pct >= 99.5
+          ? 'AUTHORIZE FULL-CLEAR HABOOB (+1.25× MULT)'
+          : 'AUTHORIZE HABOOB SANDSTORM (+0.50× MULT)';
+      } else {
+        stormBtn.disabled = true;
+        badge.textContent = `REQ: 35.0% (${pct.toFixed(1)}%)`;
+        badge.className = 'stamp-tag text-[#bfb5a2]';
+        stormBtn.textContent = `CLEAR 35.0% OF SECTOR TO AUTHORIZE (${pct.toFixed(1)}%)`;
+      }
+    }
+
+    function triggerSandstorm() {
+      const pct = getClearedPercentage();
+      if (pct < 35.0) return;
+
+      const bonusMult = pct >= 99.5 ? 2.5 : 1;
+      state.sandstorms += bonusMult;
+      sfx.playSandstorm();
+
+      scene.fog.density = 0.045;
+      generateInitialDunes();
+      placeRelics();
+      saveGame();
+      closeAllModals();
+      updateHUD();
+      addToast(`HABOOB COMPLETE! PAYOUT MULTIPLIER NOW ×${getMultiplier().toFixed(2)}`, 'accent');
+
+      setTimeout(() => {
+        scene.fog.density = 0.0046;
+      }, 1600);
+    }
+
+    // =========================================================================
+    // 15. HUD, TOAST FEED & MODAL CONTROLS
+    // =========================================================================
+    function addToast(msg, tone = 'normal') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const borderCol = tone === 'warn' ? 'border-[#d95326]' : tone === 'accent' ? 'border-[#c88d32]' : 'border-[#efe6d5]/40';
+      el.className = `log-entry survey-box ${borderCol} px-3 py-1.5 text-[11px] font-medium text-[#efe6d5]`;
+      el.textContent = `> ${msg}`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3300);
+    }
+
+    function updateHUD() {
+      const tool = TOOLS[state.toolIndex];
+      const bag = BAGS[state.bagIndex];
+      const pct = getClearedPercentage();
+
+      document.getElementById('hud-cash').textContent = `$${state.cash.toFixed(2)}`;
+      document.getElementById('hud-rate').textContent = tool.rate.toFixed(1);
+      document.getElementById('hud-mult').textContent = `×${getMultiplier().toFixed(2)}`;
+      document.getElementById('hud-bag-text').textContent = `${state.bagLoad.toFixed(1)} / ${bag.capacity.toFixed(1)} KG`;
+
+      const bagRatio = Math.min(100, (state.bagLoad / bag.capacity) * 100);
+      const bagBar = document.getElementById('hud-bag-bar');
+      bagBar.style.width = `${bagRatio}%`;
+      bagBar.style.backgroundColor = bagRatio >= 99 ? '#d95326' : '#c88d32';
+
+      document.getElementById('hud-percent').textContent = `${pct.toFixed(3)}%`;
+      document.getElementById('hud-percent-bar').style.width = `${Math.min(100, pct)}%`;
+
+      document.getElementById('hud-tool-name').textContent = tool.name;
+      document.getElementById('hud-bag-name').textContent = bag.name;
+      document.getElementById('hud-finds-count').textContent = state.foundRelics.length;
+
+      const alertStrip = document.getElementById('hud-alert-strip');
+      if (state.bagLoad >= bag.capacity - 0.01) {
+        alertStrip.classList.remove('hidden');
+        document.getElementById('hud-alert-title').textContent = 'HOPPER CAPACITY REACHED';
+        document.getElementById('hud-alert-sub').textContent = 'Follow CAMP bearing on compass to offload sand.';
+      } else if (pct >= 35.0) {
+        alertStrip.classList.remove('hidden');
+        document.getElementById('hud-alert-title').textContent = 'HABOOB PROTOCOL AUTHORIZED';
+        document.getElementById('hud-alert-sub').textContent = 'Press [P] to trigger Sandstorm for permanent multiplier.';
+      } else {
+        alertStrip.classList.add('hidden');
+      }
+
+      const hrs = String(Math.floor(state.elapsedSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((state.elapsedSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(Math.floor(state.elapsedSeconds % 60)).padStart(2, '0');
+      document.getElementById('hud-clock').textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    function openModal(id) {
+      closeAllModals();
+      state.isModalOpen = true;
+      isDigging = false;
+      if (document.pointerLockElement === canvas) {
+        document.exitPointerLock();
+      }
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'modal-shop') renderShop();
+      if (id === 'modal-finds') renderFinds();
+      if (id === 'modal-menu') renderMenu();
+    }
+
+    function closeAllModals() {
+      ['modal-shop', 'modal-finds', 'modal-menu'].forEach(m => {
+        document.getElementById(m).classList.add('hidden');
+      });
+      state.isModalOpen = false;
+    }
+
+    // =========================================================================
+    // 16. PLAYER MOVEMENT & PHYSICS
+    // =========================================================================
+    function updatePlayer(dt) {
+      if (!state.started || state.isModalOpen) return;
+
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+
+      const forward = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+      const right = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+
+      const sprintMult = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.55 : 1.0;
+      const moveSpeed = getMoveSpeed() * sprintMult;
+
+      const moveDir = new THREE.Vector3();
+      if (keys['KeyW'] || keys['ArrowUp']) moveDir.add(forward);
+      if (keys['KeyS'] || keys['ArrowDown']) moveDir.sub(forward);
+      if (keys['KeyD'] || keys['ArrowRight']) moveDir.add(right);
+      if (keys['KeyA'] || keys['ArrowLeft']) moveDir.sub(right);
+
+      if (moveDir.lengthSq() > 0) {
+        moveDir.normalize();
+        player.pos.x += moveDir.x * moveSpeed * dt;
+        player.pos.z += moveDir.z * moveSpeed * dt;
+        player.bobTimer += dt * (sprintMult > 1 ? 13.5 : 9.5);
+      } else {
+        player.bobTimer = 0;
+      }
+
+      const bound = HALF_LOT - 1.5;
+      player.pos.x = Math.max(-bound, Math.min(bound, player.pos.x));
+      player.pos.z = Math.max(-bound, Math.min(bound, player.pos.z));
+
+      let groundY = getSurfaceHeightAt(player.pos.x, player.pos.z);
+      if (Math.abs(player.pos.x) < 8.8 && Math.abs(player.pos.z - CAMP_Z) < 4.2) {
+        groundY = Math.max(groundY, 0.25);
+      }
+
+      if (keys['Space'] && player.onGround) {
+        player.velY = 8.4;
+        player.onGround = false;
+      }
+
+      player.velY -= 21.0 * dt;
+      player.pos.y += player.velY * dt;
+
+      if (player.pos.y <= groundY) {
+        player.pos.y = groundY;
+        player.velY = 0;
+        player.onGround = true;
+      }
+
+      const headBob = player.onGround && player.bobTimer > 0 ? Math.sin(player.bobTimer) * 0.065 : 0;
+      camera.position.set(player.pos.x, player.pos.y + player.eyeHeight + headBob, player.pos.z);
+    }
+
+    // =========================================================================
+    // 17. INPUT LISTENERS & MAIN ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+
+      if (e.code === 'Escape') {
+        if (state.isModalOpen) closeAllModals();
+        return;
+      }
+
+      if (!state.started) return;
+
+      if (e.code === 'KeyB') {
+        state.isModalOpen && !document.getElementById('modal-shop').classList.contains('hidden')
+          ? closeAllModals()
+          : openModal('modal-shop');
+      } else if (e.code === 'KeyF') {
+        state.isModalOpen && !document.getElementById('modal-finds').classList.contains('hidden')
+          ? closeAllModals()
+          : openModal('modal-finds');
+      } else if (e.code === 'KeyP') {
+        state.isModalOpen && !document.getElementById('modal-menu').classList.contains('hidden')
+          ? closeAllModals()
+          : openModal('modal-menu');
+      } else if (e.code === 'KeyM') {
+        const muted = sfx.toggleMute();
+        document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+      } else if (e.code === 'KeyE') {
+        if (player.pos.distanceTo(SHOP_WORLD_POS) < 5.5) {
+          openModal('modal-shop');
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!state.started || state.isModalOpen) return;
+      sfx.init();
+
+      if (e.button === 0) {
+        isDigging = true;
+        if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+      } else if (e.button === 2) {
+        isRightDragging = true;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) isDigging = false;
+      if (e.button === 2) isRightDragging = false;
+    });
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    window.addEventListener('mousemove', (e) => {
+      if (!state.started || state.isModalOpen) return;
+
+      if (document.pointerLockElement === canvas) {
+        player.yaw -= e.movementX * 0.0022;
+        player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - e.movementY * 0.0022));
+      } else if (isRightDragging) {
+        const dx = e.clientX - lastMouseX;
+        const dy = e.clientY - lastMouseY;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+        player.yaw -= dx * 0.0045;
+        player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - dy * 0.0045));
+      }
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      const hint = document.getElementById('pointer-hint');
+      if (document.pointerLockElement === canvas) {
+        hint.classList.add('hidden');
+      } else if (state.started && !state.isModalOpen) {
+        hint.classList.remove('hidden');
+      }
+    });
+
+    let touchLookId = null;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!state.started || state.isModalOpen) return;
+      sfx.init();
+      const t = e.changedTouches[0];
+      touchLookId = t.identifier;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (touchLookId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === touchLookId) {
+          player.yaw -= (t.clientX - lastTouchX) * 0.005;
+          player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - (t.clientY - lastTouchY) * 0.005));
+          lastTouchX = t.clientX;
+          lastTouchY = t.clientY;
+        }
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchLookId) touchLookId = null;
+      }
+    });
+
+    document.querySelectorAll('.touch-btn').forEach(btn => {
+      const k = btn.dataset.key;
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[k] = true; });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[k] = false; });
+    });
+
+    const touchDigBtn = document.getElementById('touch-dig');
+    touchDigBtn.addEventListener('touchstart', (e) => { e.preventDefault(); isDigging = true; });
+    touchDigBtn.addEventListener('touchend', (e) => { e.preventDefault(); isDigging = false; });
+
+    document.getElementById('touch-interact').addEventListener('click', () => {
+      if (player.pos.distanceTo(SHOP_WORLD_POS) < 6.0) openModal('modal-shop');
+    });
+
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      sfx.init();
+      state.started = true;
+      document.getElementById('modal-welcome').classList.add('hidden');
+      if (canvas.requestPointerLock) {
+        canvas.requestPointerLock();
+      }
+    });
+
+    document.getElementById('btn-open-shop').addEventListener('click', () => openModal('modal-shop'));
+    document.getElementById('btn-close-shop').addEventListener('click', closeAllModals);
+
+    document.getElementById('btn-open-finds').addEventListener('click', () => openModal('modal-finds'));
+    document.getElementById('btn-close-finds').addEventListener('click', closeAllModals);
+
+    document.getElementById('btn-open-menu').addEventListener('click', () => openModal('modal-menu'));
+    document.getElementById('btn-close-menu').addEventListener('click', closeAllModals);
+    document.getElementById('btn-resume-game').addEventListener('click', closeAllModals);
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      const muted = sfx.toggleMute();
+      document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+    });
+
+    document.querySelectorAll('.shop-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        state.activeShopTab = tabBtn.dataset.tab;
+        document.querySelectorAll('.shop-tab').forEach(t => {
+          const active = t.dataset.tab === state.activeShopTab;
+          t.className = active
+            ? 'shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-[#efe6d5]/35 bg-[#191815] text-[#c88d32] cursor-pointer'
+            : 'shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer';
+        });
+        renderShop();
+      });
+    });
+
+    document.getElementById('btn-trigger-sandstorm').addEventListener('click', triggerSandstorm);
+
+    document.getElementById('btn-reset-save').addEventListener('click', () => {
+      localStorage.removeItem(SAVE_KEY);
+      window.location.reload();
+    });
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', handleResize);
+
+    // =========================================================================
+    // 18. INITIALIZATION & FRAME LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+    let autoSaveTimer = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (state.started && !state.isModalOpen) {
+        state.elapsedSeconds += dt;
+      }
+
+      updatePlayer(dt);
+
+      const targetHit = updateTargetingAndExcavation(dt);
+      simulateSandAvalanche(dt);
+
+      updateToolAnimation(dt, isDigging && targetHit !== null);
+      updateParticles(dt);
+
+      const distToHopper = Math.hypot(player.pos.x - HOPPER_WORLD_POS.x, player.pos.z - HOPPER_WORLD_POS.z);
+      depositRing.scale.setScalar(1 + Math.sin(now * 0.004) * 0.04);
+      shopRing.scale.setScalar(1 + Math.cos(now * 0.004) * 0.04);
+      mastBeacon.material.color.setHex(Math.sin(now * 0.006) > 0 ? 0xd95326 : 0x591c0b);
+
+      const loadRatio = Math.min(1, state.bagLoad / BAGS[state.bagIndex].capacity);
+      scaleNeedle.rotation.z = 1.2 - loadRatio * 2.4;
+
+      if (distToHopper < 2.8 && state.bagLoad > 0.01) {
+        const kgSold = state.bagLoad;
+        const payout = kgSold * 1.25 * getMultiplier();
+        state.cash += payout;
+        state.totalEarned += payout;
+        state.totalKgSold += kgSold;
+        state.bagLoad = 0;
+        sfx.playDeposit();
+        addToast(`OFFLOADED ${kgSold.toFixed(1)} KG → +$${payout.toFixed(2)}`, 'accent');
+        saveGame();
+      }
+
+      relicMeshes.forEach(item => {
+        if (item.found) return;
+        const sandAbove = getSandThicknessAt(item.x, item.z);
+        const isExposed = sandAbove <= 0.16;
+
+        item.mesh.visible = isExposed;
+        if (isExposed) {
+          item.mesh.rotation.y += dt * 1.4;
+          item.mesh.position.y = item.baseY + Math.sin(now * 0.004 + item.def.id) * 0.08;
+
+          if (player.pos.distanceTo(item.mesh.position) < 2.6) {
+            item.found = true;
+            item.mesh.visible = false;
+            item.beacon.visible = false;
+            state.foundRelics.push(item.def.id);
+            const reward = Math.round(item.def.bonus * getMultiplier());
+            state.cash += reward;
+            state.totalEarned += reward;
+            sfx.playRelicFound();
+            addToast(`SPECIMEN LOGGED: ${item.def.name} (+$${reward})`, 'accent');
+            saveGame();
+          }
+        }
+
+        item.beacon.visible = !item.found && state.gear.radar > 0;
+      });
+
+      updateCompass();
+      updateHUD();
+
+      autoSaveTimer += dt;
+      if (autoSaveTimer > 15) {
+        autoSaveTimer = 0;
+        saveGame();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      loadGame();
+      rebuildEquippedToolMesh();
+      placeRelics();
+      handleResize();
+      updateHUD();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
