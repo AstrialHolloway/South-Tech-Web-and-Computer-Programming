@@ -262,7 +262,7 @@
         <div class="text-right">
           <div class="text-[9px] uppercase tracking-widest text-[#bfb5a2]">RATE / MULT</div>
           <div class="text-xs font-semibold text-[#c88d32]">
-            <span id="hud-rate">0.9</span> kg/s · <span id="hud-mult">×1.00</span>
+            <span id="hud-rate">4</span> grains/s · <span id="hud-mult">×1.00</span>
           </div>
         </div>
       </div>
@@ -271,7 +271,7 @@
       <div class="mb-2.5">
         <div class="flex justify-between text-[10px] mb-1">
           <span class="uppercase tracking-wider text-[#bfb5a2]">CARRIED PAYLOAD</span>
-          <span id="hud-bag-text" class="font-semibold text-[#efe6d5]">0.0 / 4.0 KG</span>
+          <span id="hud-bag-text" class="font-semibold text-[#efe6d5]">0 / 50 GRAINS</span>
         </div>
         <div class="w-full h-3 bg-[#11100e] border border-[#efe6d5]/30 p-[2px]">
           <div id="hud-bag-bar" class="h-full bg-[#c88d32] transition-all duration-75" style="width: 0%"></div>
@@ -287,6 +287,7 @@
         <div class="w-full h-2 bg-[#11100e] border border-[#efe6d5]/25">
           <div id="hud-percent-bar" class="h-full bg-[#6c8c58] transition-all duration-150" style="width: 0%"></div>
         </div>
+        <div id="hud-grains-left" class="text-[9px] text-[#bfb5a2] mt-1">1.60T / 1.60T GRAINS</div>
       </div>
     </div>
 
@@ -366,7 +367,7 @@
   <!-- BOTTOM BAR: EQUIPPED RIG & COMMAND KEYS -->
   <div class="fixed bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="survey-box px-3 py-1.5 text-[10px] text-[#bfb5a2] hidden sm:flex items-center gap-3 pointer-events-auto">
-      <span>RIG: <strong id="hud-tool-name" class="text-[#efe6d5]">BRASS SOUP SPOON</strong></span>
+      <span>RIG: <strong id="hud-tool-name" class="text-[#efe6d5]">HANDS</strong></span>
       <span class="text-[#efe6d5]/25">|</span>
       <span>PACK: <strong id="hud-bag-name" class="text-[#efe6d5]">CANVAS FIELD POUCH</strong></span>
       <span class="text-[#efe6d5]/25">|</span>
@@ -415,7 +416,7 @@
         </div>
         <div class="flex justify-between">
           <span class="text-[#c88d32] font-bold">03 // REQUISITION</span>
-          <span class="text-[#efe6d5]">Press <strong>[B]</strong> for augers, chisels, vacuums &amp; magnetometer</span>
+          <span class="text-[#efe6d5]">Press <strong>[B]</strong> for tools, tool upgrades, packs &amp; vehicles</span>
         </div>
       </div>
 
@@ -449,8 +450,11 @@
         <button data-tab="bags" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
           02. HAULAGE PACKS
         </button>
+        <button data-tab="vehicles" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
+          03. HEAVY VEHICLES
+        </button>
         <button data-tab="gear" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
-          03. SURVEY GEAR
+          04. SURVEY GEAR
         </button>
       </div>
 
@@ -491,8 +495,8 @@
           <div id="stat-cleared" class="font-display text-xl font-bold text-[#efe6d5]">0.000%</div>
         </div>
         <div class="survey-subbox p-3">
-          <div class="text-[9px] text-[#bfb5a2] uppercase">SAND SOLD</div>
-          <div id="stat-kg" class="font-display text-xl font-bold text-[#efe6d5]">0.0 KG</div>
+          <div class="text-[9px] text-[#bfb5a2] uppercase">GRAINS SOLD</div>
+          <div id="stat-grains" class="font-display text-xl font-bold text-[#efe6d5]">0 GRAINS</div>
         </div>
         <div class="survey-subbox p-3">
           <div class="text-[9px] text-[#bfb5a2] uppercase">GROSS PAYOUT</div>
@@ -527,7 +531,7 @@
 
       <div class="flex items-center justify-between">
         <button id="btn-reset-save" class="text-[11px] text-[#d95326] hover:underline uppercase cursor-pointer">
-          PURGE CLOUD SAVE DATA
+          RESET MY SAVE DATA
         </button>
         <div class="flex items-center gap-2">
           <button id="btn-manual-save" class="btn-industrial px-4 py-2 text-xs font-bold uppercase text-[#6c8c58] border-[#6c8c58]/60">
@@ -876,28 +880,36 @@
     // =========================================================================
     // 3. EQUIPMENT & ARTIFACT CATALOG
     // =========================================================================
+    const TOTAL_TARGET_GRAINS = 1.6e12;
+
     const TOOLS = [
-      { id: 0, name: 'BRASS SOUP SPOON', cost: 0, rate: 0.9, radius: 1.65, isVac: false, desc: 'Hammered brass mess-kit spoon soldered to a tapered walnut handle.' },
-      { id: 1, name: 'PERFORATED BEACH SCOOP', cost: 16, rate: 2.8, radius: 2.35, isVac: false, desc: 'Curved perforated steel scoop welded into a brass collar sleeve.' },
-      { id: 2, name: 'STEEL TRENCH SHOVEL', cost: 72, rate: 8.5, radius: 3.3, isVac: false, desc: 'D-grip ash shaft locked into a riveted steel spade socket.' },
-      { id: 3, name: 'PNEUMATIC SAND CHISEL', cost: 290, rate: 25.0, radius: 4.5, isVac: true, desc: 'Twin-handle percussion hammer driving a hardened steel chisel bit.' },
-      { id: 4, name: 'ROTARY HELICAL AUGER', cost: 1250, rate: 80.0, radius: 6.2, isVac: true, desc: 'Gearbox-driven central steel shaft wrapped in twin helical blades.' },
-      { id: 5, name: 'SOLAR VORTEX HARVESTER', cost: 4900, rate: 275.0, radius: 8.6, isVac: true, desc: 'Tri-strut magnetic containment ring focusing a cyclonic plasma core.' }
+      { id: 'hands', name: 'HANDS', baseRate: 1, baseRadius: 0.75, depth: 0.35, cooldown: 0.25, cost: 0, hiddenInShop: true, desc: 'Collect one grain per scoop by hand.', handSizes: [1, 2, 3, 5, 7, 10], upgradeBaseCost: 3 },
+      { id: 'teaspoon', name: 'TEASPOON', baseRate: 25, baseRadius: 1.05, depth: 0.48, cooldown: 0.22, cost: 33, desc: 'A small spoon for faster sample collection.', upgradeBaseCost: 22 },
+      { id: 'trowel', name: 'TROWEL', baseRate: 375, baseRadius: 1.45, depth: 0.72, cooldown: 0.19, cost: 1375, desc: 'Fifteen times faster than a teaspoon.', upgradeBaseCost: 750 },
+      { id: 'shovel', name: 'SHOVEL', baseRate: 2625, baseRadius: 2.05, depth: 1.05, cooldown: 0.16, cost: 120000, desc: 'Seven times faster than a trowel.', upgradeBaseCost: 60000 },
+      { id: 'backpack_vac', name: 'BACKPACK VACUUM', baseRate: 14500, baseRadius: 3.1, depth: 1.45, cooldown: 0.08, cost: 2000000, baseStorageGrains: 200000, autoWalkSuck: true, desc: 'Siphons sand as you walk and holds up to 200,000 grains.', upgradeBaseCost: 850000 }
     ];
 
     const BAGS = [
-      { id: 0, name: 'CANVAS FIELD POUCH', cost: 0, capacity: 4.0, desc: 'Standard belt-mounted survey sample bag.' },
-      { id: 1, name: 'REINFORCED DUFFEL', cost: 14, capacity: 14.0, desc: 'Heavy waxed-cotton pack with brass grommets.' },
-      { id: 2, name: 'EXTERNAL-FRAME RUCKSACK', cost: 58, capacity: 45.0, desc: 'Tubular aluminum pack frame for deep basin runs.' },
-      { id: 3, name: 'PRESSURIZED SILICA DRUM', cost: 240, capacity: 140.0, desc: 'Pneumatic compaction cylinder that densifies loose grains.' },
-      { id: 4, name: 'GYRO-STABILIZED HOPPER POD', cost: 980, capacity: 450.0, desc: 'Self-leveling dorsal cargo tank with rapid-dump chute.' },
-      { id: 5, name: 'SINGULARITY CONTAINMENT RIG', cost: 3900, capacity: 1600.0, desc: 'Gravitational compression core capable of holding whole craters.' }
+      { id: 0, name: 'CANVAS FIELD POUCH', cost: 0, capacity: 50, desc: 'Standard belt-mounted pouch; holds 50 grains.' },
+      { id: 1, name: 'REINFORCED DUFFEL', cost: 90, capacity: 250, desc: 'Reinforced canvas frame pack with wide shoulder straps.' },
+      { id: 2, name: 'PNEUMATIC WHEELBARROW', cost: 850, capacity: 2500, desc: 'Heavy steel tub carrier for dense sand.' },
+      { id: 3, name: 'TRACKED MULE CART', cost: 7500, capacity: 22000, desc: 'Motorized caterpillar hauler for long field runs.' },
+      { id: 4, name: 'MOBILE SILO TRAILER', cost: 68000, capacity: 150000, desc: 'Pressurized hopper rig with an automated transfer auger.' },
+      { id: 5, name: 'COMPRESSION CONTAINMENT POD', cost: 520000, capacity: 1200000, desc: 'Magnetic sand compressor for massive haul runs.' }
+    ];
+
+    const VEHICLES = [
+      { id: 'buggy_hose', name: 'BUGGY HOSE', cost: 12000000, storageM3: 4, speed: 25, turnSpeed: 2.3, hoseRange: 16, hoseRadius: 4.5, suckRate: 1400, parkPos: new THREE.Vector3(-22, 0, -126), desc: 'Light hose buggy with a 4 m³ trailer.' },
+      { id: 'dune_sucker', name: 'DUNE SUCKER', cost: 50000000, storageM3: 20000, speed: 17, turnSpeed: 1.5, hoseRange: 28, hoseRadius: 8.5, suckRate: 420000, parkPos: new THREE.Vector3(-32, 0, -126), desc: 'Heavy tanker that siphons dunes in large sections.' },
+      { id: 'sand_barge', name: 'SAND BARGE', cost: 120000000000, storageM3: 150000, speed: 15, turnSpeed: 1.25, hoseRange: 22, hoseRadius: 11.5, suckRate: 3800000, autoDriveDig: true, parkPos: new THREE.Vector3(-44, 0, -126), desc: 'Tracked industrial barge that cuts a wide canyon.' },
+      { id: 'desert_eater', name: 'DESERT EATER', cost: 700000000000, storageM3: 250000, speed: 14, turnSpeed: 1.15, hoseRange: 26, hoseRadius: 15, suckRate: 9500000, autoDriveDig: true, parkPos: new THREE.Vector3(-58, 0, -126), desc: 'Colossal rotary excavator capable of stripping to basalt.' }
     ];
 
     const GEAR_UPGRADES = [
       { id: 'boots', code: 'GEAR-01', name: 'ALL-TERRAIN SURVEY BOOTS', maxLevel: 5, baseCost: 22, costMult: 2.5, desc: 'Vibram lug soles for soft-sand traction (+20% movement speed per rank).' },
       { id: 'reach', code: 'GEAR-02', name: 'TELESCOPIC BOOM EXTENSION', maxLevel: 5, baseCost: 28, costMult: 2.6, desc: 'Extends effective excavation reach (+1.8m working distance per rank).' },
-      { id: 'sifter', code: 'GEAR-03', name: 'CYCLONIC GOLD SEPARATOR', maxLevel: 6, baseCost: 40, costMult: 2.7, desc: 'Recovers placer gold dust during collection (+25% $/kg payout per rank).' },
+      { id: 'sifter', code: 'GEAR-03', name: 'CYCLONIC GOLD SEPARATOR', maxLevel: 6, baseCost: 40, costMult: 2.7, desc: 'Recovers placer gold dust during collection (+35% payout per rank).' },
       { id: 'radar', code: 'GEAR-04', name: 'SUB-SURFACE MAGNETOMETER', maxLevel: 1, baseCost: 130, costMult: 1, desc: 'Projects vertical telemetry beacons above all 24 buried artifacts.' }
     ];
 
@@ -934,13 +946,25 @@
     const state = {
       cash: 0,
       totalEarned: 0,
-      totalKgSold: 0,
+      totalGrainsSold: 0,
       bagLoad: 0,
       toolIndex: 0,
+      unlockedTools: [0],
+      toolUpgrades: {
+        hands: { size: 0 },
+        teaspoon: { speed: 0, size: 0 },
+        trowel: { speed: 0, size: 0 },
+        shovel: { speed: 0, size: 0 },
+        backpack_vac: { speed: 0, size: 0 }
+      },
       bagIndex: 0,
       gear: { boots: 0, reach: 0, sifter: 0, radar: 0 },
       foundRelics: [],
       sandstorms: 0,
+      sandstormBonus: 0,
+      ownedVehicles: [],
+      vehicleLoads: { buggy_hose: 0, dune_sucker: 0, sand_barge: 0, desert_eater: 0 },
+      activeVehicleId: null,
       elapsedSeconds: 0,
       activeShopTab: 'tools',
       isModalOpen: false,
@@ -949,7 +973,7 @@
     };
 
     function getMultiplier() {
-      return (1 + state.sandstorms * 0.5) * (1 + state.gear.sifter * 0.25);
+      return (1 + state.sandstormBonus) * (1 + state.gear.sifter * 0.35);
     }
 
     function getMoveSpeed() {
@@ -958,6 +982,77 @@
 
     function getDigReach() {
       return 8.5 + state.gear.reach * 1.8;
+    }
+
+    function getToolStats(index = state.toolIndex) {
+      const tool = TOOLS[index];
+      const upgrades = state.toolUpgrades[tool.id] || { speed: 0, size: 0 };
+      if (tool.id === 'hands') {
+        const sizeLevel = Math.min(5, upgrades.size || 0);
+        const sizeMult = tool.handSizes[sizeLevel];
+        return {
+          rate: tool.baseRate * sizeMult / tool.cooldown,
+          radius: tool.baseRadius * Math.pow(1.22, sizeLevel),
+          cooldown: tool.cooldown,
+          depth: tool.depth,
+          sizeMult
+        };
+      }
+
+      const speedLevel = Math.min(5, upgrades.speed || 0);
+      const sizeLevel = Math.min(5, upgrades.size || 0);
+      const speedMult = Math.pow(1.2, speedLevel);
+      const scoopSizeMult = Math.pow(1.5, sizeLevel);
+      return {
+        rate: tool.baseRate * speedMult * scoopSizeMult,
+        radius: tool.baseRadius * Math.pow(1.5, sizeLevel * 0.55),
+        cooldown: tool.cooldown / speedMult,
+        depth: tool.depth * Math.pow(1.15, sizeLevel),
+        speedMult,
+        scoopSizeMult
+      };
+    }
+
+    function getActivePlayerCapGrains() {
+      const tool = TOOLS[state.toolIndex];
+      return tool.baseStorageGrains ? Math.max(BAGS[state.bagIndex].capacity, tool.baseStorageGrains) : BAGS[state.bagIndex].capacity;
+    }
+
+    function getGrainsPerCubicMeter() {
+      const initialVolume = initialSandSum * CELL_SIZE * CELL_SIZE;
+      return initialVolume > 0 ? TOTAL_TARGET_GRAINS / initialVolume : 0;
+    }
+
+    function getVehicleCapacityGrains(vehicle) {
+      return vehicle.storageM3 * getGrainsPerCubicMeter();
+    }
+
+    function formatCash(amount) {
+      if (amount >= 1e12) return `$${(amount / 1e12).toFixed(2)}T`;
+      if (amount >= 1e9) return `$${(amount / 1e9).toFixed(2)}B`;
+      if (amount >= 1e6) return `$${(amount / 1e6).toFixed(2)}M`;
+      if (amount >= 1e3) return `$${amount.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+      return `$${amount.toFixed(2)}`;
+    }
+
+    function formatLargeNumber(amount) {
+      if (amount >= 1e12) return `${(amount / 1e12).toFixed(2)}T`;
+      if (amount >= 1e9) return `${(amount / 1e9).toFixed(2)}B`;
+      if (amount >= 1e6) return `${(amount / 1e6).toFixed(2)}M`;
+      if (amount >= 1e3) return `${(amount / 1e3).toFixed(1)}K`;
+      return Math.round(amount).toLocaleString();
+    }
+
+    function formatGrains(grains) {
+      return `${Math.floor(grains).toLocaleString('en-US')} GRAINS`;
+    }
+
+    function formatCubicMeters(volume) {
+      return `${volume.toLocaleString('en-US', { maximumFractionDigits: 2 })} M³`;
+    }
+
+    function getActiveVehicle() {
+      return VEHICLES.find(v => v.id === state.activeVehicleId) || null;
     }
 
     // Run-length encode quantized sand thickness (centimeters) so full 201x201 terrain fits compactly
@@ -1020,13 +1115,26 @@
           const payload = {
             cash: state.cash,
             totalEarned: state.totalEarned,
-            totalKgSold: state.totalKgSold,
+            totalGrainsSold: state.totalGrainsSold,
             bagLoad: state.bagLoad,
             toolIndex: state.toolIndex,
+            unlockedTools: state.unlockedTools,
+            toolUpgrades: state.toolUpgrades,
             bagIndex: state.bagIndex,
             gear: state.gear,
             foundRelics: state.foundRelics,
             sandstorms: state.sandstorms,
+            sandstormBonus: state.sandstormBonus,
+            ownedVehicles: state.ownedVehicles,
+            vehicleLoads: state.vehicleLoads,
+            vehicleTransforms: Object.fromEntries(VEHICLES.map(vehicle => {
+              const inst = vehicleInstances[vehicle.id];
+              return inst ? [vehicle.id, {
+                x: Number(inst.pos.x.toFixed(2)),
+                z: Number(inst.pos.z.toFixed(2)),
+                yaw: Number(inst.yaw.toFixed(3))
+              }] : [vehicle.id, null];
+            })),
             elapsedSeconds: state.elapsedSeconds,
             playerPos: { x: Number(player.pos.x.toFixed(2)), z: Number(player.pos.z.toFixed(2)), yaw: Number(player.yaw.toFixed(3)) },
             sandRle: encodeSandGrid(sandThickness),
@@ -1055,13 +1163,58 @@
 
       if (typeof data.cash === 'number') state.cash = data.cash;
       if (typeof data.totalEarned === 'number') state.totalEarned = data.totalEarned;
-      if (typeof data.totalKgSold === 'number') state.totalKgSold = data.totalKgSold;
+      if (typeof data.totalGrainsSold === 'number') state.totalGrainsSold = data.totalGrainsSold;
+      else if (typeof data.totalKgSold === 'number') state.totalGrainsSold = data.totalKgSold;
       if (typeof data.bagLoad === 'number') state.bagLoad = data.bagLoad;
-      if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, data.toolIndex));
+      if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, Math.floor(data.toolIndex)));
+      if (Array.isArray(data.unlockedTools)) {
+        state.unlockedTools = [...new Set(data.unlockedTools.filter(index => Number.isInteger(index) && index >= 0 && index < TOOLS.length))];
+      } else {
+        state.unlockedTools = TOOLS.map((_, index) => index).filter(index => index <= state.toolIndex);
+      }
+      if (!state.unlockedTools.includes(0)) state.unlockedTools.unshift(0);
+      if (!state.unlockedTools.includes(state.toolIndex)) state.toolIndex = 0;
+      if (data.toolUpgrades && typeof data.toolUpgrades === 'object') {
+        Object.keys(state.toolUpgrades).forEach(id => {
+          const upgrades = data.toolUpgrades[id];
+          if (!upgrades || typeof upgrades !== 'object') return;
+          ['speed', 'size'].forEach(key => {
+            if (Number.isInteger(upgrades[key])) {
+              state.toolUpgrades[id][key] = Math.max(0, Math.min(5, upgrades[key]));
+            }
+          });
+        });
+      }
       if (typeof data.bagIndex === 'number') state.bagIndex = Math.min(BAGS.length - 1, Math.max(0, data.bagIndex));
       if (data.gear) state.gear = Object.assign({ boots: 0, reach: 0, sifter: 0, radar: 0 }, data.gear);
       if (Array.isArray(data.foundRelics)) state.foundRelics = data.foundRelics;
       if (typeof data.sandstorms === 'number') state.sandstorms = data.sandstorms;
+      if (Array.isArray(data.ownedVehicles)) state.ownedVehicles = data.ownedVehicles.filter(id => VEHICLES.some(v => v.id === id));
+      if (data.vehicleLoads) {
+        state.vehicleLoads = Object.assign({ buggy_hose: 0, dune_sucker: 0, sand_barge: 0, desert_eater: 0 }, data.vehicleLoads);
+      }
+      if (data.vehicleTransforms) {
+        VEHICLES.forEach(vehicle => {
+          const saved = data.vehicleTransforms[vehicle.id];
+          const inst = vehicleInstances[vehicle.id];
+          if (saved && inst && typeof saved.x === 'number' && typeof saved.z === 'number') {
+            inst.pos.set(saved.x, getSurfaceHeightAt(saved.x, saved.z), saved.z);
+            if (typeof saved.yaw === 'number') inst.yaw = saved.yaw;
+            inst.model.root.position.copy(inst.pos);
+            inst.model.root.rotation.y = inst.yaw;
+          }
+        });
+      }
+      VEHICLES.forEach(vehicle => {
+        const inst = vehicleInstances[vehicle.id];
+        if (inst) inst.model.root.visible = state.ownedVehicles.includes(vehicle.id);
+      });
+      if (typeof data.sandstormBonus === 'number') {
+        state.sandstormBonus = data.sandstormBonus;
+      } else if (typeof data.sandstorms === 'number') {
+        // Backward compatibility for saves created before cycle/bonus accounting was separated.
+        state.sandstormBonus = data.sandstorms * 0.5;
+      }
       if (typeof data.elapsedSeconds === 'number') state.elapsedSeconds = data.elapsedSeconds;
 
       if (data.playerPos && typeof data.playerPos.x === 'number' && typeof data.playerPos.z === 'number') {
@@ -1150,7 +1303,8 @@
     const CAMP_Z = -112;
 
     const bedrockGrid = new Float32Array(TOTAL_VERTICES);
-    const sandThickness = new Float32Array(TOTAL_VERTICES);
+    // Individual grains remove less depth than Float32 can reliably represent.
+    const sandThickness = new Float64Array(TOTAL_VERTICES);
     const initialSandThickness = new Float32Array(TOTAL_VERTICES);
 
     let initialSandSum = 0;
@@ -1623,6 +1777,86 @@
     campGroup.add(mastBeacon);
 
     // =========================================================================
+    // 7B. MOTOR POOL VEHICLES
+    // =========================================================================
+    const vehicleInstances = {};
+
+    function createVehicleModel(spec) {
+      const root = new THREE.Group();
+      const body = new THREE.MeshStandardMaterial({
+        color: spec.id === 'desert_eater' ? 0x36312c : spec.id === 'sand_barge' ? 0x5c6b4d : spec.id === 'dune_sucker' ? 0xd96b27 : 0xd99b26,
+        roughness: 0.48,
+        metalness: 0.55
+      });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x201d1a, roughness: 0.82, metalness: 0.5 });
+      const tank = new THREE.MeshStandardMaterial({ color: 0x8f8578, roughness: 0.4, metalness: 0.75 });
+
+      const scale = spec.id === 'desert_eater' ? 1.55 : spec.id === 'sand_barge' ? 1.35 : spec.id === 'dune_sucker' ? 1.05 : 0.75;
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.2 * scale, 0.9 * scale, 5.8 * scale), dark);
+      chassis.position.y = 0.9 * scale;
+      chassis.castShadow = true;
+      root.add(chassis);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.4 * scale, 1.7 * scale, 2.2 * scale), body);
+      cabin.position.set(0, 2.05 * scale, 1.45 * scale);
+      cabin.castShadow = true;
+      root.add(cabin);
+
+      const storage = new THREE.Mesh(
+        spec.id === 'buggy_hose' ? new THREE.BoxGeometry(2.5 * scale, 1.1 * scale, 2.8 * scale) : new THREE.CylinderGeometry(1.35 * scale, 1.35 * scale, 3.8 * scale, 16),
+        spec.id === 'buggy_hose' ? dark : tank
+      );
+      storage.rotation.x = spec.id === 'buggy_hose' ? 0 : Math.PI / 2;
+      storage.position.set(0, 2.15 * scale, -1.7 * scale);
+      storage.castShadow = true;
+      root.add(storage);
+
+      const wheelRadius = 0.65 * scale;
+      [[-1.55 * scale, 0.65 * scale, 2.1 * scale], [1.55 * scale, 0.65 * scale, 2.1 * scale],
+       [-1.55 * scale, 0.65 * scale, -1.8 * scale], [1.55 * scale, 0.65 * scale, -1.8 * scale]].forEach(([x, y, z]) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius, wheelRadius, 0.42 * scale, 12), dark);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, y, z);
+        wheel.castShadow = true;
+        root.add(wheel);
+      });
+
+      const hose = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 2.2 * scale, 2.8 * scale),
+          new THREE.Vector3(0, 1.2 * scale, 5.5 * scale),
+          new THREE.Vector3(0, 0.35 * scale, 7.5 * scale)
+        ]), 12, 0.18 * scale, 8, false),
+        dark
+      );
+      root.add(hose);
+
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.55 * scale, 0.75 * scale, 10), body);
+      nozzle.position.set(0, 0.35 * scale, 7.5 * scale);
+      root.add(nozzle);
+
+      return { root, hose, nozzle, anchor: new THREE.Vector3(0, 2.2 * scale, 2.8 * scale), scale };
+    }
+
+    function initVehicles() {
+      VEHICLES.forEach(spec => {
+        const model = createVehicleModel(spec);
+        const y = getSurfaceHeightAt(spec.parkPos.x, spec.parkPos.z);
+        model.root.position.set(spec.parkPos.x, y, spec.parkPos.z);
+        model.root.visible = state.ownedVehicles.includes(spec.id);
+        scene.add(model.root);
+        vehicleInstances[spec.id] = {
+          spec,
+          model,
+          pos: new THREE.Vector3(spec.parkPos.x, y, spec.parkPos.z),
+          yaw: 0
+        };
+      });
+    }
+
+    initVehicles();
+
+    // =========================================================================
     // 8. 24 BURIED ARTIFACTS ACROSS THE 260M x 260M CANYON BASIN
     // =========================================================================
     const relicMeshes = [];
@@ -1686,6 +1920,26 @@
       });
     }
 
+    function checkRelicDiscovery(target) {
+      const activeVehicle = getActiveVehicle();
+      const toolRadius = activeVehicle ? activeVehicle.hoseRadius : getToolStats().radius;
+      for (const item of relicMeshes) {
+        if (item.found || Math.hypot(item.x - target.x, item.z - target.z) > toolRadius) continue;
+        if (getSandThicknessAt(item.x, item.z) > 0.16) continue;
+
+        item.found = true;
+        item.mesh.visible = false;
+        item.beacon.visible = false;
+        state.foundRelics.push(item.def.id);
+        const reward = Math.round(item.def.bonus * getMultiplier());
+        state.cash += reward;
+        state.totalEarned += reward;
+        sfx.playRelicFound();
+        addToast(`SPECIMEN LOGGED: ${item.def.name} (+${formatCash(reward)})`, 'accent');
+        saveGame();
+      }
+    }
+
     // =========================================================================
     // 9. ARTICULATED FIRST-PERSON TOOL VIEWMODELS (WELDED UNIFIED AXIS)
     // =========================================================================
@@ -1700,7 +1954,7 @@
         toolPivot.remove(toolPivot.children[0]);
       }
 
-      const id = state.toolIndex;
+      const id = TOOLS[state.toolIndex].id;
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x6e472b, roughness: 0.78 });
       const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x2c2b29, metalness: 0.82, roughness: 0.32 });
       const brightSteelMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.88, roughness: 0.22 });
@@ -1711,7 +1965,13 @@
       const rig = new THREE.Group();
       rig.rotation.set(0.28, 0.14, 0);
 
-      if (id === 0) {
+      if (id === 'hands') {
+        toolPivot.visible = false;
+        return;
+      }
+      toolPivot.visible = !state.activeVehicleId;
+
+      if (id === 'teaspoon') {
         // 0: BRASS SOUP SPOON (Walnut handle -> Brass ferrule -> Soldered spoon bowl)
         const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.019, 0.32, 12), woodMat);
         handle.rotation.x = Math.PI / 2;
@@ -1732,7 +1992,7 @@
         bowl.position.set(0, 0.008, -0.255);
         rig.add(bowl);
 
-      } else if (id === 1) {
+      } else if (id === 'trowel') {
         // 1: PERFORATED BEACH SCOOP (Grip -> Brass collar -> Welded cylindrical scoop bucket)
         const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 0.26, 12), woodMat);
         grip.rotation.x = Math.PI / 2;
@@ -1754,7 +2014,7 @@
         backCap.position.set(0, -0.01, -0.105);
         rig.add(backCap);
 
-      } else if (id === 2) {
+      } else if (id === 'shovel') {
         // 2: STEEL TRENCH SHOVEL (Ash shaft -> Riveted socket -> Curved spade blade)
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.021, 0.46, 12), woodMat);
         shaft.rotation.x = Math.PI / 2;
@@ -1776,85 +2036,24 @@
         tip.position.set(0, -0.005, -0.48);
         rig.add(tip);
 
-      } else if (id === 3) {
-        // 3: PNEUMATIC SAND CHISEL (Housing -> Nose chuck -> Hardened chisel bit)
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.34, 14), orangeMat);
-        body.rotation.x = Math.PI / 2;
-        body.position.z = -0.04;
-        rig.add(body);
+      } else if (id === 'backpack_vac') {
+        const hoseCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.12, -0.25, 0.45),
+          new THREE.Vector3(0.05, -0.1, 0.25),
+          new THREE.Vector3(0, 0, 0.08)
+        ]);
+        const hose = new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 14, 0.028, 10, false), darkSteelMat);
+        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.16, 12), orangeMat);
+        handle.rotation.x = Math.PI / 2;
+        handle.position.z = 0.02;
+        const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.34, 12), darkSteelMat);
+        wand.rotation.x = Math.PI / 2;
+        wand.position.z = -0.22;
+        const nozzle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.09), orangeMat);
+        nozzle.rotation.x = 0.25;
+        nozzle.position.set(0, -0.015, -0.42);
+        rig.add(hose, handle, wand, nozzle);
 
-        const sideHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), darkSteelMat);
-        sideHandle.rotation.z = Math.PI / 2;
-        sideHandle.position.set(-0.08, 0.01, 0.04);
-        rig.add(sideHandle);
-
-        const chuck = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.045, 0.09, 12), darkSteelMat);
-        chuck.rotation.x = Math.PI / 2;
-        chuck.position.z = -0.25;
-        rig.add(chuck);
-
-        const bitShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), brightSteelMat);
-        bitShaft.rotation.x = Math.PI / 2;
-        bitShaft.position.z = -0.39;
-        rig.add(bitShaft);
-
-        const chiselTip = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.012, 0.06), brightSteelMat);
-        chiselTip.position.z = -0.51;
-        rig.add(chiselTip);
-
-      } else if (id === 4) {
-        // 4: ROTARY HELICAL AUGER (Motor gearbox -> Central steel shaft -> Helical blades)
-        const motor = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.13, 0.22), orangeMat);
-        motor.position.z = 0.02;
-        rig.add(motor);
-
-        const gearbox = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.07, 14), darkSteelMat);
-        gearbox.rotation.x = Math.PI / 2;
-        gearbox.position.z = -0.12;
-        rig.add(gearbox);
-
-        const coreShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.015, 0.46, 12), darkSteelMat);
-        coreShaft.rotation.x = Math.PI / 2;
-        coreShaft.position.z = -0.36;
-        rig.add(coreShaft);
-
-        for (let k = 0; k < 5; k++) {
-          const flight = new THREE.Mesh(new THREE.TorusGeometry(0.058 - k * 0.004, 0.011, 8, 18), brightSteelMat);
-          flight.rotation.y = k * 0.55;
-          flight.position.z = -0.20 - k * 0.075;
-          rig.add(flight);
-        }
-
-      } else {
-        // 5: SOLAR VORTEX HARVESTER (Core housing -> Tri-struts -> Emitter collar -> Plasma ring)
-        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.28, 16), darkSteelMat);
-        core.rotation.x = Math.PI / 2;
-        core.position.z = 0.02;
-        rig.add(core);
-
-        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.05, 16), brassMat);
-        collar.rotation.x = Math.PI / 2;
-        collar.position.z = -0.14;
-        rig.add(collar);
-
-        for (let s = 0; s < 3; s++) {
-          const ang = (s / 3) * Math.PI * 2;
-          const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.26, 8), brightSteelMat);
-          strut.rotation.x = Math.PI / 2;
-          strut.position.set(Math.cos(ang) * 0.065, Math.sin(ang) * 0.065, -0.27);
-          rig.add(strut);
-        }
-
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.016, 12, 24), brassMat);
-        ring.position.z = -0.40;
-        rig.add(ring);
-
-        const plasma = new THREE.Mesh(
-          new THREE.SphereGeometry(0.045, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xff8c42 })
-        );
-        plasma.position.z = -0.40;
-        rig.add(plasma);
       }
 
       toolPivot.add(rig);
@@ -1862,7 +2061,7 @@
 
     function updateToolAnimation(dt, activeDig) {
       if (activeDig) {
-        toolSwingPhase += dt * (TOOLS[state.toolIndex].isVac ? 28 : 13);
+        toolSwingPhase += dt * (TOOLS[state.toolIndex].id === 'backpack_vac' ? 28 : 13);
         const punch = Math.sin(toolSwingPhase);
         toolPivot.position.z = -0.52 - Math.max(0, punch) * 0.14;
         toolPivot.rotation.x = -Math.max(0, punch) * 0.28;
@@ -1938,6 +2137,8 @@
 
     const keys = {};
     let isDigging = false;
+    let queuedHandScoops = 0;
+    let digCooldownTimer = 0;
     let isRightDragging = false;
     let lastMouseX = 0;
     let lastMouseY = 0;
@@ -1947,6 +2148,7 @@
     // =========================================================================
     const raycaster = new THREE.Raycaster();
     const screenCenter = new THREE.Vector2(0, 0);
+    const pointerNDC = new THREE.Vector2(0, 0);
 
     function updateTargetingAndExcavation(dt) {
       const reticleReadout = document.getElementById('reticle-readout');
@@ -1959,11 +2161,53 @@
         return null;
       }
 
+      const activeVehicle = getActiveVehicle();
+      if (activeVehicle) {
+        queuedHandScoops = 0;
+        raycaster.setFromCamera(pointerNDC, camera);
+        raycaster.far = activeVehicle.hoseRange;
+        const hits = raycaster.intersectObject(sandMesh, false);
+        if (hits.length === 0) {
+          cursorRing.visible = false;
+          reticleReadout.style.opacity = '0';
+          return null;
+        }
+        const hit = hits[0];
+        const inst = vehicleInstances[activeVehicle.id];
+        const dx = hit.point.x - inst.pos.x;
+        const dz = hit.point.z - inst.pos.z;
+        const distance = Math.hypot(dx, dz);
+        let target = hit.point;
+        if (distance > activeVehicle.hoseRange) {
+          const inv = distance > 0 ? activeVehicle.hoseRange / distance : 0;
+          target = new THREE.Vector3(
+            THREE.MathUtils.clamp(inst.pos.x + dx * inv, -HALF_LOT + 2, HALF_LOT - 2),
+            0,
+            THREE.MathUtils.clamp(inst.pos.z + dz * inv, -HALF_LOT + 2, HALF_LOT - 2)
+          );
+          target.y = getSurfaceHeightAt(target.x, target.z);
+        }
+
+        const localThick = getSandThicknessAt(target.x, target.z);
+        cursorRing.visible = true;
+        cursorRing.position.set(target.x, target.y + 0.04, target.z);
+        cursorRing.scale.setScalar(activeVehicle.hoseRadius);
+        reticleReadout.style.opacity = '1';
+        reticleDepth.textContent = `SAND DEPTH: ${localThick.toFixed(2)}M`;
+        reticleAction.textContent = localThick > 0.02
+          ? `[HOLD LMB] SIPHON (${activeVehicle.suckRate.toLocaleString()} GRAINS/S)`
+          : 'VOLCANIC BEDROCK EXPOSED';
+
+        if (isDigging) performVehicleSuck(dt, target);
+        return target;
+      }
+
       raycaster.setFromCamera(screenCenter, camera);
       raycaster.far = getDigReach();
 
       const hits = raycaster.intersectObject(sandMesh, false);
       if (hits.length === 0) {
+        queuedHandScoops = 0;
         cursorRing.visible = false;
         reticleReadout.style.opacity = '0';
         return null;
@@ -1971,17 +2215,19 @@
 
       const hit = hits[0];
       const tool = TOOLS[state.toolIndex];
-      const bag = BAGS[state.bagIndex];
+      const stats = getToolStats();
+      const activeCap = getActivePlayerCapGrains();
       const localThick = getSandThicknessAt(hit.point.x, hit.point.z);
 
       cursorRing.visible = true;
       cursorRing.position.set(hit.point.x, hit.point.y + 0.04, hit.point.z);
-      cursorRing.scale.setScalar(tool.radius);
+      cursorRing.scale.setScalar(stats.radius);
 
       reticleReadout.style.opacity = '1';
       reticleDepth.textContent = `SAND DEPTH: ${localThick.toFixed(2)}M`;
 
-      if (state.bagLoad >= bag.capacity - 0.01) {
+      if (state.bagLoad >= activeCap - 0.01) {
+        queuedHandScoops = 0;
         cursorRing.material.color.setHex(0xd95326);
         reticleAction.textContent = 'PACK FULL — RETURN TO CAMP HOPPER';
         return hit;
@@ -1990,11 +2236,14 @@
         reticleAction.textContent = 'VOLCANIC BEDROCK EXPOSED';
       } else {
         cursorRing.material.color.setHex(0xc88d32);
-        reticleAction.textContent = `[HOLD LMB] EXCAVATE (${tool.rate} KG/S)`;
+        reticleAction.textContent = tool.id === 'hands'
+          ? `[CLICK OR HOLD LMB] SCOOP (${stats.sizeMult} GRAIN${stats.sizeMult === 1 ? '' : 'S'}/SCOOP)`
+          : `[HOLD LMB] EXCAVATE (${stats.rate.toLocaleString()} GRAINS/S)`;
       }
 
-      if (isDigging && state.bagLoad < bag.capacity) {
-        const radiusCells = Math.ceil(tool.radius / CELL_SIZE);
+      if ((isDigging || (tool.id === 'hands' && queuedHandScoops > 0)) && state.bagLoad < activeCap && digCooldownTimer <= 0) {
+        if (tool.id === 'hands' && queuedHandScoops > 0) queuedHandScoops--;
+        const radiusCells = Math.ceil(stats.radius / CELL_SIZE);
         const center = worldToGrid(hit.point.x, hit.point.z);
 
         let totalRemovedDepth = 0;
@@ -2014,8 +2263,8 @@
             const wx = sandPosAttr.getX(idx);
             const wz = sandPosAttr.getZ(idx);
             const dist = Math.hypot(wx - hit.point.x, wz - hit.point.z);
-            if (dist <= tool.radius) {
-              const falloff = Math.cos((dist / tool.radius) * (Math.PI * 0.5));
+            if (dist <= stats.radius) {
+              const falloff = Math.cos((dist / stats.radius) * (Math.PI * 0.5));
               weightSum += falloff;
               targets.push({ idx, r, c, falloff });
             }
@@ -2023,15 +2272,18 @@
         }
 
         if (weightSum > 0) {
-          const remainingBag = bag.capacity - state.bagLoad;
-          const desiredKg = Math.min(remainingBag, tool.rate * dt);
-          // Convert kg to vertex depth units
-          const depthBudget = desiredKg * 0.34;
+          const remainingBag = activeCap - state.bagLoad;
+          const desiredGrains = Math.min(remainingBag, tool.id === 'hands' ? stats.sizeMult : stats.rate * dt);
+          const depthPerGrain = tool.id === 'hands'
+            ? 1 / (getGrainsPerCubicMeter() * CELL_SIZE * CELL_SIZE)
+            : stats.depth * 0.34;
+          const depthBudget = desiredGrains * depthPerGrain;
 
           for (let i = 0; i < targets.length; i++) {
             const t = targets[i];
-            const share = (t.falloff / weightSum) * depthBudget * 2.2;
-            const actualCut = Math.min(sandThickness[t.idx], share);
+            const share = (t.falloff / weightSum) * depthBudget * (tool.id === 'hands' ? 1 : 2.2);
+            const remainingDepth = Math.max(0, desiredGrains * depthPerGrain - totalRemovedDepth);
+            const actualCut = Math.min(sandThickness[t.idx], share, remainingDepth);
             if (actualCut > 0) {
               sandThickness[t.idx] -= actualCut;
               currentSandSum = Math.max(0, currentSandSum - actualCut);
@@ -2048,17 +2300,125 @@
           }
 
           if (totalRemovedDepth > 0) {
-            const harvestedKg = Math.min(remainingBag, totalRemovedDepth / 0.34);
-            state.bagLoad = Math.min(bag.capacity, state.bagLoad + harvestedKg);
+            const harvestedGrains = tool.id === 'hands' && totalRemovedDepth >= depthBudget * (1 - 1e-9)
+              ? desiredGrains
+              : Math.min(remainingBag, totalRemovedDepth / depthPerGrain);
+            state.bagLoad = Math.min(activeCap, state.bagLoad + harvestedGrains);
             markDirtyRect(rMin, rMax, cMin, cMax);
-            sfx.playScoop(tool.isVac);
-            spawnSandParticles(hit.point, tool.isVac ? 3 : 2, tool.isVac);
+            const isVac = tool.id === 'backpack_vac';
+            sfx.playScoop(isVac);
+            spawnSandParticles(hit.point, isVac ? 3 : 2, isVac);
+            checkRelicDiscovery(hit.point);
+            digCooldownTimer = stats.cooldown;
           }
         }
       }
 
       flushSandGeometryUpdates();
       return hit;
+    }
+
+    function performVehicleSuck(dt, target) {
+      const activeVehicle = getActiveVehicle();
+      if (!activeVehicle) return false;
+
+      const currentLoad = state.vehicleLoads[activeVehicle.id] || 0;
+      const capacity = getVehicleCapacityGrains(activeVehicle);
+      const remaining = capacity - currentLoad;
+      if (remaining <= 0.01) return false;
+
+      const radiusCells = Math.ceil(activeVehicle.hoseRadius / CELL_SIZE);
+      const center = worldToGrid(target.x, target.z);
+      const rMin = Math.max(0, center.r - radiusCells);
+      const rMax = Math.min(GRID_W - 1, center.r + radiusCells);
+      const cMin = Math.max(0, center.c - radiusCells);
+      const cMax = Math.min(GRID_W - 1, center.c + radiusCells);
+      const desiredGrains = Math.min(remaining, activeVehicle.suckRate * dt);
+      const depthBudget = desiredGrains * 0.34;
+      let removedDepth = 0;
+
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          const idx = r * GRID_W + c;
+          const wx = sandPosAttr.getX(idx);
+          const wz = sandPosAttr.getZ(idx);
+          const dist = Math.hypot(wx - target.x, wz - target.z);
+          if (dist > activeVehicle.hoseRadius || sandThickness[idx] <= 0.001) continue;
+
+          const falloff = Math.cos((dist / activeVehicle.hoseRadius) * Math.PI * 0.5);
+          const share = (falloff * falloff / (activeVehicle.hoseRadius * activeVehicle.hoseRadius)) * depthBudget;
+          const maxDepthByCapacity = Math.max(0, (desiredGrains * 0.34) - removedDepth);
+          const depthCut = Math.min(sandThickness[idx], share, maxDepthByCapacity);
+          if (depthCut > 0) {
+            sandThickness[idx] = Math.max(0, sandThickness[idx] - depthCut);
+            removedDepth += depthCut;
+            currentSandSum = Math.max(0, currentSandSum - depthCut);
+            updateSandVertexVisual(idx);
+            activeSlideCells.add(idx);
+          }
+        }
+      }
+
+      if (removedDepth <= 0) return false;
+      const harvestedGrains = Math.min(remaining, desiredGrains, removedDepth / 0.34);
+      state.vehicleLoads[activeVehicle.id] = Math.min(capacity, currentLoad + harvestedGrains);
+      markDirtyRect(rMin, rMax, cMin, cMax);
+      flushSandGeometryUpdates();
+      spawnSandParticles(target, 5, true);
+      checkRelicDiscovery(target);
+      return true;
+    }
+
+    function performWalkSuction(target, stats, dt) {
+      const maxCap = getActivePlayerCapGrains();
+      const remaining = maxCap - state.bagLoad;
+      if (remaining <= 0.01) return 0;
+
+      const radius = stats.radius;
+      const center = worldToGrid(target.x, target.z);
+      const radiusCells = Math.ceil(radius / CELL_SIZE);
+      const rMin = Math.max(0, center.r - radiusCells);
+      const rMax = Math.min(GRID_W - 1, center.r + radiusCells);
+      const cMin = Math.max(0, center.c - radiusCells);
+      const cMax = Math.min(GRID_W - 1, center.c + radiusCells);
+      const targets = [];
+      let weightSum = 0;
+
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          const idx = r * GRID_W + c;
+          if (sandThickness[idx] <= 0.001) continue;
+          const dx = sandPosAttr.getX(idx) - target.x;
+          const dz = sandPosAttr.getZ(idx) - target.z;
+          const distance = Math.hypot(dx, dz);
+          if (distance > radius) continue;
+          const falloff = Math.cos((distance / radius) * Math.PI * 0.5);
+          weightSum += falloff;
+          targets.push({ idx, r, c, falloff });
+        }
+      }
+
+      if (weightSum <= 0) return 0;
+      const desiredGrains = Math.min(remaining, stats.rate * 0.35 * dt);
+      const depthPerGrain = stats.depth * 0.22 * 0.34;
+      const depthBudget = desiredGrains * depthPerGrain;
+      let removedDepth = 0;
+      for (const cell of targets) {
+        const remainingDepth = Math.max(0, desiredGrains * depthPerGrain - removedDepth);
+        const cut = Math.min(sandThickness[cell.idx], (cell.falloff / weightSum) * depthBudget * 2.2, remainingDepth);
+        if (cut <= 0) continue;
+        sandThickness[cell.idx] -= cut;
+        currentSandSum = Math.max(0, currentSandSum - cut);
+        removedDepth += cut;
+        updateSandVertexVisual(cell.idx);
+        activeSlideCells.add(cell.idx);
+      }
+
+      if (removedDepth <= 0) return 0;
+      markDirtyRect(rMin, rMax, cMin, cMax);
+      flushSandGeometryUpdates();
+      spawnSandParticles(target, 3, true);
+      return Math.min(remaining, desiredGrains, removedDepth / depthPerGrain);
     }
 
     // =========================================================================
@@ -2134,31 +2494,111 @@
     // 14. MODALS: SUPPLY DEPOT, 24 ARTIFACTS & HABOOB PROTOCOL
     // =========================================================================
     function renderShop() {
-      document.getElementById('shop-cash-display').textContent = `$${state.cash.toFixed(2)}`;
+      document.getElementById('shop-cash-display').textContent = formatCash(state.cash);
       const container = document.getElementById('shop-items-container');
       container.innerHTML = '';
 
       if (state.activeShopTab === 'tools') {
-        TOOLS.forEach(tool => {
-          const owned = state.toolIndex >= tool.id;
-          const equipped = state.toolIndex === tool.id;
-          const canBuy = !owned && state.cash >= tool.cost;
+        const header = document.createElement('div');
+        header.className = 'text-[10px] font-bold tracking-widest text-[#c88d32] uppercase pb-1 border-b border-[#efe6d5]/15';
+        header.textContent = 'EXCAVATION TOOLS';
+        container.appendChild(header);
 
+        TOOLS.forEach((tool, idx) => {
+          if (tool.hiddenInShop) return;
+          const owned = state.unlockedTools.includes(idx);
+          const equipped = idx === state.toolIndex;
+          const canBuy = state.cash >= tool.cost;
+          const stats = getToolStats(idx);
           const card = document.createElement('div');
           card.className = `survey-subbox p-3.5 flex flex-col justify-between ${equipped ? 'border-[#c88d32]' : ''}`;
           card.innerHTML = `
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${tool.name}</span>
+                <span class="font-display text-base font-bold text-[#efe6d5]">${tool.name}</span>
                 ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
               </div>
-              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">${tool.rate} KG/S · ${tool.radius.toFixed(1)}M BORE RADIUS</div>
+              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">
+                ${Math.round(stats.rate).toLocaleString()} GRAINS/S · ${stats.radius.toFixed(2)}M RADIUS
+                ${tool.baseStorageGrains ? ` · STORAGE: ${formatGrains(tool.baseStorageGrains)}` : ''}
+              </div>
               <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${tool.desc}</p>
             </div>
-            <button ${owned || !canBuy ? 'disabled' : ''} data-buy-tool="${tool.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
-              ${equipped ? 'ACTIVE RIG' : owned ? 'SUPERSEDED' : `REQUISITION — $${tool.cost.toLocaleString()}`}
+            <button ${!owned && !canBuy ? 'disabled' : ''} class="tool-purchase btn-industrial w-full py-2 text-xs tracking-wider uppercase">
+              ${owned ? (equipped ? 'ACTIVE TOOL' : 'EQUIP') : `REQUISITION — ${formatCash(tool.cost)}`}
             </button>
           `;
+          card.querySelector('.tool-purchase').addEventListener('click', () => {
+            if (owned) {
+              state.toolIndex = idx;
+            } else {
+              if (state.cash < tool.cost) return;
+              state.cash -= tool.cost;
+              state.unlockedTools.push(idx);
+              state.toolIndex = idx;
+              addToast(`ACQUIRED: ${tool.name}`, 'accent');
+              saveGame();
+            }
+            rebuildEquippedToolMesh();
+            renderShop();
+            updateHUD();
+          });
+          container.appendChild(card);
+        });
+
+        const upgradesHeader = document.createElement('div');
+        upgradesHeader.className = 'text-[10px] font-bold tracking-widest text-[#c88d32] uppercase pt-3 pb-1 border-b border-[#efe6d5]/15';
+        upgradesHeader.textContent = 'OWNED TOOLS · UPGRADES (MAX RANK 5)';
+        container.appendChild(upgradesHeader);
+
+        TOOLS.forEach((tool, idx) => {
+          if (!state.unlockedTools.includes(idx)) return;
+          const upgrade = state.toolUpgrades[tool.id];
+          const stats = getToolStats(idx);
+          const card = document.createElement('div');
+          card.className = 'survey-subbox p-3.5 space-y-2.5';
+          const handTool = tool.id === 'hands';
+          const speedLevel = upgrade.speed || 0;
+          const sizeLevel = upgrade.size || 0;
+          const speedCost = Math.round(tool.upgradeBaseCost * Math.pow(2.2, speedLevel));
+          const sizeCost = Math.round((handTool ? tool.upgradeBaseCost : tool.upgradeBaseCost * 1.25) * Math.pow(handTool ? 2.4 : 2.35, sizeLevel));
+          card.innerHTML = `
+            <div class="font-display text-sm font-bold text-[#efe6d5]">${tool.name} <span class="text-[10px] text-[#c88d32]">${Math.round(stats.rate).toLocaleString()} GRAINS/S</span></div>
+            ${handTool ? `
+              <div class="flex items-center justify-between text-[11px]">
+                <span>HAND SCOOP SIZE · RANK ${sizeLevel}/5 · ${tool.handSizes[sizeLevel]} GRAIN${tool.handSizes[sizeLevel] === 1 ? '' : 'S'}/SCOOP</span>
+                <button class="upgrade-size btn-industrial px-3 py-1.5" ${sizeLevel >= 5 || state.cash < sizeCost ? 'disabled' : ''}>${sizeLevel >= 5 ? 'MAXED' : formatCash(sizeCost)}</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span>SPEED · RANK ${speedLevel}/5 · ×${stats.speedMult.toFixed(2)}</span>
+                  <button class="upgrade-speed btn-industrial px-2.5 py-1.5" ${speedLevel >= 5 || state.cash < speedCost ? 'disabled' : ''}>${speedLevel >= 5 ? 'MAX' : formatCash(speedCost)}</button>
+                </div>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span>SCOOP SIZE · RANK ${sizeLevel}/5 · ×${stats.scoopSizeMult.toFixed(2)}</span>
+                  <button class="upgrade-size btn-industrial px-2.5 py-1.5" ${sizeLevel >= 5 || state.cash < sizeCost ? 'disabled' : ''}>${sizeLevel >= 5 ? 'MAX' : formatCash(sizeCost)}</button>
+                </div>
+              </div>
+            `}
+          `;
+          const speedButton = card.querySelector('.upgrade-speed');
+          if (speedButton) speedButton.addEventListener('click', () => {
+            if (upgrade.speed >= 5 || state.cash < speedCost) return;
+            state.cash -= speedCost;
+            upgrade.speed++;
+            saveGame();
+            renderShop();
+            updateHUD();
+          });
+          card.querySelector('.upgrade-size').addEventListener('click', () => {
+            if (upgrade.size >= 5 || state.cash < sizeCost) return;
+            state.cash -= sizeCost;
+            upgrade.size++;
+            saveGame();
+            renderShop();
+            updateHUD();
+          });
           container.appendChild(card);
         });
       } else if (state.activeShopTab === 'bags') {
@@ -2175,11 +2615,36 @@
                 <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${bag.name}</span>
                 ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
               </div>
-              <div class="text-[11px] text-[#6c8c58] font-semibold mb-1.5">MAX PAYLOAD: ${bag.capacity.toLocaleString()} KG</div>
+              <div class="text-[11px] text-[#6c8c58] font-semibold mb-1.5">MAX PAYLOAD: ${formatGrains(bag.capacity)}</div>
               <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${bag.desc}</p>
             </div>
             <button ${owned || !canBuy ? 'disabled' : ''} data-buy-bag="${bag.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
               ${equipped ? 'ACTIVE PACK' : owned ? 'SUPERSEDED' : `REQUISITION — $${bag.cost.toLocaleString()}`}
+            </button>
+          `;
+          container.appendChild(card);
+        });
+      } else if (state.activeShopTab === 'vehicles') {
+        VEHICLES.forEach(vehicle => {
+          const owned = state.ownedVehicles.includes(vehicle.id);
+          const isActive = state.activeVehicleId === vehicle.id;
+          const canBuy = !owned && state.cash >= vehicle.cost;
+          const card = document.createElement('div');
+          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${owned ? 'border-[#6c8c58]/60' : ''}`;
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${vehicle.name}</span>
+                ${owned ? '<span class="stamp-tag text-[#6c8c58]">MOTOR POOL</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">
+                ${vehicle.storageM3.toLocaleString()} M³ · ${vehicle.hoseRadius.toFixed(1)}M HOSE
+              </div>
+              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${vehicle.desc}</p>
+              ${owned ? `<div class="text-[10px] text-[#6c8c58] mb-2">${formatCubicMeters((state.vehicleLoads[vehicle.id] || 0) / getGrainsPerCubicMeter())} / ${formatCubicMeters(vehicle.storageM3)} CARGO</div>` : ''}
+            </div>
+            <button ${owned ? '' : !canBuy ? 'disabled' : ''} data-buy-vehicle="${vehicle.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
+              ${owned ? (isActive ? 'CURRENTLY DEPLOYED' : 'DEPLOY VEHICLE') : `REQUISITION — ${formatCash(vehicle.cost)}`}
             </button>
           `;
           container.appendChild(card);
@@ -2209,23 +2674,6 @@
           container.appendChild(card);
         });
       }
-
-      container.querySelectorAll('[data-buy-tool]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.buyTool);
-          const tool = TOOLS[id];
-          if (state.cash >= tool.cost && state.toolIndex < id) {
-            state.cash -= tool.cost;
-            state.toolIndex = id;
-            rebuildEquippedToolMesh();
-            sfx.playUpgrade();
-            addToast(`EQUIPPED: ${tool.name}`);
-            saveGame();
-            renderShop();
-            updateHUD();
-          }
-        });
-      });
 
       container.querySelectorAll('[data-buy-bag]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2257,6 +2705,35 @@
             renderShop();
             updateHUD();
           }
+        });
+      });
+
+      container.querySelectorAll('[data-buy-vehicle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vehicleId = btn.dataset.buyVehicle;
+          const vehicle = VEHICLES.find(v => v.id === vehicleId);
+          if (!vehicle) return;
+          if (!state.ownedVehicles.includes(vehicleId)) {
+            if (state.cash < vehicle.cost) return;
+            state.cash -= vehicle.cost;
+            state.ownedVehicles.push(vehicleId);
+            const inst = vehicleInstances[vehicleId];
+            if (inst) inst.model.root.visible = true;
+            sfx.playUpgrade();
+            addToast(`DELIVERED TO MOTOR POOL: ${vehicle.name}`);
+            saveGame();
+            renderShop();
+            updateHUD();
+            return;
+          }
+
+          closeAllModals();
+          if (state.activeVehicleId === vehicleId) return;
+          if (state.activeVehicleId) toggleVehicle();
+          const inst = vehicleInstances[vehicleId];
+          if (!inst) return;
+          player.pos.set(inst.pos.x - 4, getSurfaceHeightAt(inst.pos.x - 4, inst.pos.z) + player.eyeHeight, inst.pos.z);
+          toggleVehicle();
         });
       });
     }
@@ -2291,7 +2768,7 @@
     function renderMenu() {
       const pct = getClearedPercentage();
       document.getElementById('stat-cleared').textContent = `${pct.toFixed(3)}%`;
-      document.getElementById('stat-kg').textContent = `${state.totalKgSold.toFixed(1)} KG`;
+      document.getElementById('stat-grains').textContent = formatGrains(state.totalGrainsSold);
       document.getElementById('stat-earned').textContent = `$${state.totalEarned.toFixed(2)}`;
       document.getElementById('stat-relics').textContent = `${state.foundRelics.length} / 24`;
       document.getElementById('stat-storms').textContent = state.sandstorms;
@@ -2318,8 +2795,8 @@
       const pct = getClearedPercentage();
       if (pct < 35.0) return;
 
-      const bonusMult = pct >= 99.5 ? 2.5 : 1;
-      state.sandstorms += bonusMult;
+      state.sandstorms += 1;
+      state.sandstormBonus += pct >= 99.5 ? 1.25 : 0.5;
       sfx.playSandstorm();
 
       scene.fog.density = 0.045;
@@ -2349,29 +2826,42 @@
     }
 
     function updateHUD() {
+      const activeVehicle = getActiveVehicle();
       const tool = TOOLS[state.toolIndex];
+      const toolStats = getToolStats();
       const bag = BAGS[state.bagIndex];
       const pct = getClearedPercentage();
 
-      document.getElementById('hud-cash').textContent = `$${state.cash.toFixed(2)}`;
-      document.getElementById('hud-rate').textContent = tool.rate.toFixed(1);
+      document.getElementById('hud-cash').textContent = formatCash(state.cash);
+      document.getElementById('hud-rate').textContent = activeVehicle
+        ? `${activeVehicle.suckRate.toLocaleString()}`
+        : Math.round(toolStats.rate).toLocaleString();
       document.getElementById('hud-mult').textContent = `×${getMultiplier().toFixed(2)}`;
-      document.getElementById('hud-bag-text').textContent = `${state.bagLoad.toFixed(1)} / ${bag.capacity.toFixed(1)} KG`;
+      if (activeVehicle) {
+        const load = state.vehicleLoads[activeVehicle.id] || 0;
+        document.getElementById('hud-bag-text').textContent = `${formatCubicMeters(load / getGrainsPerCubicMeter())} / ${formatCubicMeters(activeVehicle.storageM3)}`;
+      } else {
+        document.getElementById('hud-bag-text').textContent = `${formatGrains(state.bagLoad)} / ${formatGrains(getActivePlayerCapGrains())}`;
+      }
 
-      const bagRatio = Math.min(100, (state.bagLoad / bag.capacity) * 100);
+      const bagRatio = activeVehicle
+        ? Math.min(100, ((state.vehicleLoads[activeVehicle.id] || 0) / getVehicleCapacityGrains(activeVehicle)) * 100)
+        : Math.min(100, (state.bagLoad / getActivePlayerCapGrains()) * 100);
       const bagBar = document.getElementById('hud-bag-bar');
       bagBar.style.width = `${bagRatio}%`;
       bagBar.style.backgroundColor = bagRatio >= 99 ? '#d95326' : '#c88d32';
 
       document.getElementById('hud-percent').textContent = `${pct.toFixed(3)}%`;
       document.getElementById('hud-percent-bar').style.width = `${Math.min(100, pct)}%`;
+      document.getElementById('hud-grains-left').textContent = `${formatLargeNumber(TOTAL_TARGET_GRAINS * Math.max(0, 1 - pct / 100))} / 1.60T GRAINS`;
 
-      document.getElementById('hud-tool-name').textContent = tool.name;
+      document.getElementById('hud-tool-name').textContent = activeVehicle ? activeVehicle.name : tool.name;
       document.getElementById('hud-bag-name').textContent = bag.name;
       document.getElementById('hud-finds-count').textContent = state.foundRelics.length;
 
       const alertStrip = document.getElementById('hud-alert-strip');
-      if (state.bagLoad >= bag.capacity - 0.01) {
+      if ((!activeVehicle && state.bagLoad >= getActivePlayerCapGrains() - 0.01) ||
+          (activeVehicle && (state.vehicleLoads[activeVehicle.id] || 0) >= getVehicleCapacityGrains(activeVehicle) - 0.01)) {
         alertStrip.classList.remove('hidden');
         document.getElementById('hud-alert-title').textContent = 'HOPPER CAPACITY REACHED';
         document.getElementById('hud-alert-sub').textContent = 'Follow CAMP bearing on compass to offload sand.';
@@ -2393,6 +2883,7 @@
       closeAllModals();
       state.isModalOpen = true;
       isDigging = false;
+      queuedHandScoops = 0;
       if (document.pointerLockElement === canvas) {
         document.exitPointerLock();
       }
@@ -2413,7 +2904,7 @@
     // 16. PLAYER MOVEMENT & PHYSICS
     // =========================================================================
     function updatePlayer(dt) {
-      if (!state.started || state.isModalOpen) return;
+      if (!state.started || state.isModalOpen || state.activeVehicleId) return;
 
       camera.rotation.y = player.yaw;
       camera.rotation.x = player.pitch;
@@ -2430,7 +2921,8 @@
       if (keys['KeyD'] || keys['ArrowRight']) moveDir.add(right);
       if (keys['KeyA'] || keys['ArrowLeft']) moveDir.sub(right);
 
-      if (moveDir.lengthSq() > 0) {
+      const isMoving = moveDir.lengthSq() > 0;
+      if (isMoving) {
         moveDir.normalize();
         player.pos.x += moveDir.x * moveSpeed * dt;
         player.pos.z += moveDir.z * moveSpeed * dt;
@@ -2446,6 +2938,19 @@
       let groundY = getSurfaceHeightAt(player.pos.x, player.pos.z);
       if (Math.abs(player.pos.x) < 8.8 && Math.abs(player.pos.z - CAMP_Z) < 4.2) {
         groundY = Math.max(groundY, 0.25);
+      }
+
+      const activeTool = TOOLS[state.toolIndex];
+      if (activeTool.autoWalkSuck && isMoving && digCooldownTimer <= 0) {
+        const stats = getToolStats();
+        const walkPoint = new THREE.Vector3(player.pos.x, groundY, player.pos.z);
+        const grainsSucked = performWalkSuction(walkPoint, stats, Math.max(dt, stats.cooldown));
+        if (grainsSucked > 0) {
+          state.bagLoad = Math.min(getActivePlayerCapGrains(), state.bagLoad + grainsSucked);
+          checkRelicDiscovery(walkPoint);
+          sfx.playScoop(true);
+        }
+        digCooldownTimer = stats.cooldown;
       }
 
       if (keys['Space'] && player.onGround) {
@@ -2464,6 +2969,93 @@
 
       const headBob = player.onGround && player.bobTimer > 0 ? Math.sin(player.bobTimer) * 0.065 : 0;
       camera.position.set(player.pos.x, player.pos.y + player.eyeHeight + headBob, player.pos.z);
+    }
+
+    function toggleVehicle() {
+      if (state.activeVehicleId) {
+        const inst = vehicleInstances[state.activeVehicleId];
+        if (inst) {
+          player.pos.set(
+            THREE.MathUtils.clamp(inst.pos.x - 4.5, -HALF_LOT + 3, HALF_LOT - 3),
+            getSurfaceHeightAt(inst.pos.x - 4.5, inst.pos.z) + player.eyeHeight,
+            inst.pos.z
+          );
+        }
+        state.activeVehicleId = null;
+        toolPivot.visible = TOOLS[state.toolIndex].id !== 'hands';
+        addToast('EXITED VEHICLE', 'accent');
+        return;
+      }
+
+      let nearest = null;
+      let nearestDistance = 8.5;
+      state.ownedVehicles.forEach(id => {
+        const inst = vehicleInstances[id];
+        if (!inst) return;
+        const distance = Math.hypot(player.pos.x - inst.pos.x, player.pos.z - inst.pos.z);
+        if (distance < nearestDistance) {
+          nearest = inst;
+          nearestDistance = distance;
+        }
+      });
+
+      if (nearest) {
+        state.activeVehicleId = nearest.spec.id;
+        toolPivot.visible = false;
+        if (document.pointerLockElement === canvas) document.exitPointerLock();
+        addToast(`DEPLOYED ${nearest.spec.name}`, 'accent');
+      } else {
+        addToast('NO OWNED VEHICLE WITHIN BOARDING RANGE', 'warn');
+      }
+    }
+
+    function updateVehicles(dt) {
+      const active = getActiveVehicle();
+      VEHICLES.forEach(spec => {
+        const inst = vehicleInstances[spec.id];
+        if (!inst || !inst.model.root.visible) return;
+        const isActive = active && active.id === spec.id;
+
+        if (isActive) {
+          let throttle = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) throttle += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) throttle -= 0.75;
+          let steering = 0;
+          if (keys['KeyA'] || keys['ArrowLeft']) steering += 1;
+          if (keys['KeyD'] || keys['ArrowRight']) steering -= 1;
+
+          if (throttle !== 0) inst.yaw += steering * spec.turnSpeed * dt * Math.sign(throttle);
+          else inst.yaw += steering * spec.turnSpeed * 0.45 * dt;
+
+          inst.pos.x += Math.sin(inst.yaw) * throttle * spec.speed * dt;
+          inst.pos.z += Math.cos(inst.yaw) * throttle * spec.speed * dt;
+          inst.pos.x = THREE.MathUtils.clamp(inst.pos.x, -HALF_LOT + 5, HALF_LOT - 5);
+          inst.pos.z = THREE.MathUtils.clamp(inst.pos.z, -HALF_LOT + 5, HALF_LOT - 5);
+
+          if (spec.autoDriveDig && Math.abs(throttle) > 0.05) {
+            const frontDistance = spec.id === 'desert_eater' ? 7 : 5.4;
+            const frontPoint = new THREE.Vector3(
+              inst.pos.x + Math.sin(inst.yaw) * frontDistance,
+              0,
+              inst.pos.z + Math.cos(inst.yaw) * frontDistance
+            );
+            frontPoint.y = getSurfaceHeightAt(frontPoint.x, frontPoint.z);
+            performVehicleSuck(dt * 1.15, frontPoint);
+          }
+        }
+
+        inst.pos.y = getSurfaceHeightAt(inst.pos.x, inst.pos.z);
+        inst.model.root.position.copy(inst.pos);
+        inst.model.root.rotation.y = inst.yaw;
+      });
+
+      if (!active) return;
+      const inst = vehicleInstances[active.id];
+      const offset = new THREE.Vector3(0, 8 + active.hoseRadius * 0.25, -14 - active.hoseRadius * 0.5).applyAxisAngle(new THREE.Vector3(0, 1, 0), inst.yaw);
+      const desired = inst.pos.clone().add(offset);
+      desired.y = Math.max(getSurfaceHeightAt(desired.x, desired.z) + 2.5, desired.y);
+      camera.position.lerp(desired, Math.min(1, dt * 7));
+      camera.lookAt(inst.pos.x + Math.sin(inst.yaw) * 8, inst.pos.y + 2, inst.pos.z + Math.cos(inst.yaw) * 8);
     }
 
     // =========================================================================
@@ -2495,8 +3087,12 @@
         const muted = sfx.toggleMute();
         document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
       } else if (e.code === 'KeyE') {
-        if (player.pos.distanceTo(SHOP_WORLD_POS) < 5.5) {
+        if (state.activeVehicleId) {
+          toggleVehicle();
+        } else if (player.pos.distanceTo(SHOP_WORLD_POS) < 5.5) {
           openModal('modal-shop');
+        } else {
+          toggleVehicle();
         }
       }
     });
@@ -2511,7 +3107,8 @@
 
       if (e.button === 0) {
         isDigging = true;
-        if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+        if (!state.activeVehicleId && TOOLS[state.toolIndex].id === 'hands') queuedHandScoops++;
+        if (!state.activeVehicleId && document.pointerLockElement !== canvas && canvas.requestPointerLock) {
           canvas.requestPointerLock();
         }
       } else if (e.button === 2) {
@@ -2530,6 +3127,12 @@
 
     window.addEventListener('mousemove', (e) => {
       if (!state.started || state.isModalOpen) return;
+
+      if (state.activeVehicleId) {
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        return;
+      }
 
       if (document.pointerLockElement === canvas) {
         player.yaw -= e.movementX * 0.0022;
@@ -2592,8 +3195,14 @@
     });
 
     const touchDigBtn = document.getElementById('touch-dig');
-    touchDigBtn.addEventListener('touchstart', (e) => { e.preventDefault(); isDigging = true; });
+    touchDigBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!state.started || state.isModalOpen) return;
+      isDigging = true;
+      if (!state.activeVehicleId && TOOLS[state.toolIndex].id === 'hands') queuedHandScoops++;
+    });
     touchDigBtn.addEventListener('touchend', (e) => { e.preventDefault(); isDigging = false; });
+    touchDigBtn.addEventListener('touchcancel', (e) => { e.preventDefault(); isDigging = false; });
 
     document.getElementById('touch-interact').addEventListener('click', () => {
       if (player.pos.distanceTo(SHOP_WORLD_POS) < 6.0) openModal('modal-shop');
@@ -2643,12 +3252,19 @@
     });
 
     document.getElementById('btn-reset-save').addEventListener('click', async () => {
+      if (isPurgingSave) return;
+      const confirmed = window.confirm('Reset your expedition save? This permanently deletes your local and cloud save data and cannot be undone.');
+      if (!confirmed) return;
+
       isPurgingSave = true;
+      const resetButton = document.getElementById('btn-reset-save');
+      resetButton.disabled = true;
       while (saveInFlight) {
         await new Promise(resolve => setTimeout(resolve, 25));
       }
       if (!window.__cloudStorage) {
         isPurgingSave = false;
+        resetButton.disabled = false;
         addToast('SAVE STORAGE UNAVAILABLE', 'warn');
         return;
       }
@@ -2659,6 +3275,7 @@
         saveQueued = false;
         queuedSaveNeedsNotice = false;
         isPurgingSave = false;
+        resetButton.disabled = false;
         addToast(result.localPurged ? 'CLOUD SAVE PURGE FAILED' : 'SAVE PURGE FAILED', 'warn');
         if (retryQueuedSave) saveGame(retrySaveNeedsNotice);
         return;
@@ -2690,12 +3307,14 @@
 
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
       lastFrameTime = now;
+      digCooldownTimer = Math.max(0, digCooldownTimer - dt);
 
       if (state.started && !state.isModalOpen) {
         state.elapsedSeconds += dt;
       }
 
       updatePlayer(dt);
+      updateVehicles(dt);
 
       const targetHit = updateTargetingAndExcavation(dt);
       simulateSandAvalanche(dt);
@@ -2708,19 +3327,36 @@
       shopRing.scale.setScalar(1 + Math.cos(now * 0.004) * 0.04);
       mastBeacon.material.color.setHex(Math.sin(now * 0.006) > 0 ? 0xd95326 : 0x591c0b);
 
-      const loadRatio = Math.min(1, state.bagLoad / BAGS[state.bagIndex].capacity);
+      const loadRatio = Math.min(1, state.bagLoad / getActivePlayerCapGrains());
       scaleNeedle.rotation.z = 1.2 - loadRatio * 2.4;
 
       if (distToHopper < 2.8 && state.bagLoad > 0.01) {
-        const kgSold = state.bagLoad;
-        const payout = kgSold * 1.25 * getMultiplier();
+        const grainsSold = state.bagLoad;
+        const payout = grainsSold * getMultiplier();
         state.cash += payout;
         state.totalEarned += payout;
-        state.totalKgSold += kgSold;
+        state.totalGrainsSold += grainsSold;
         state.bagLoad = 0;
         sfx.playDeposit();
-        addToast(`OFFLOADED ${kgSold.toFixed(1)} KG → +$${payout.toFixed(2)}`, 'accent');
+        addToast(`OFFLOADED ${formatGrains(grainsSold)} → +${formatCash(payout)}`, 'accent');
         saveGame();
+      }
+
+      const activeVehicle = getActiveVehicle();
+      if (activeVehicle) {
+        const inst = vehicleInstances[activeVehicle.id];
+        const distToVehicleHopper = Math.hypot(inst.pos.x - HOPPER_WORLD_POS.x, inst.pos.z - HOPPER_WORLD_POS.z);
+        const vehicleLoad = state.vehicleLoads[activeVehicle.id] || 0;
+        if (distToVehicleHopper < 11.5 && vehicleLoad > 0.01) {
+          const payout = vehicleLoad * getMultiplier();
+          state.cash += payout;
+          state.totalEarned += payout;
+          state.totalGrainsSold += vehicleLoad;
+          state.vehicleLoads[activeVehicle.id] = 0;
+          sfx.playDeposit();
+          addToast(`${activeVehicle.name} OFFLOADED ${formatGrains(vehicleLoad)} → ${formatCash(payout)}`, 'accent');
+          saveGame();
+        }
       }
 
       relicMeshes.forEach(item => {
