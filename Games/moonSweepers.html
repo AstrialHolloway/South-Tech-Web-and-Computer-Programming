@@ -1,0 +1,2986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Moon Sweepers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #05070c;
+      font-family: 'Inter', sans-serif;
+      color: #f1f5f9;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* Custom subtle scrollbars for drawers */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.8);
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.7); }
+    }
+    .glow-active {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden bg-[#05070c]">
+
+  <!-- Main Game Viewport Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD BAR -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none p-2 sm:p-3 flex flex-wrap items-center justify-between gap-2">
+    <!-- Left Stats Pill -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-slate-900/90 backdrop-blur-md border border-slate-700/70 rounded-2xl px-3 py-2 shadow-xl">
+      <!-- Cash -->
+      <div class="flex items-center gap-1.5 pr-2 border-r border-slate-700/70">
+        <div class="w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-bold text-sm">$</div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Credits</div>
+          <div id="hudCash" class="font-mono-num text-sm sm:text-base font-bold text-emerald-400 leading-tight">$0</div>
+        </div>
+      </div>
+
+      <!-- Hopper / Canister -->
+      <div class="flex flex-col min-w-[115px] sm:min-w-[155px]">
+        <div class="flex justify-between items-center text-[11px] mb-1">
+          <span class="text-slate-300 font-semibold flex items-center gap-1">
+            <span id="hopperIcon">🎒</span> <span id="hudHopperLabel">Canister</span>
+          </span>
+          <span id="hudHopperText" class="font-mono-num text-slate-200 font-bold">0.00 / 0.50 kg</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/80 p-0.5">
+          <div id="hudHopperBar" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-100" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Moon Progress -->
+      <div class="hidden md:flex items-center gap-2 pl-2 border-l border-slate-700/70">
+        <div class="w-7 h-7 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 text-sm">🌕</div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Moon Cleaned</div>
+          <div id="hudMoonPct" class="font-mono-num text-sm font-bold text-indigo-300 leading-tight">0.0%</div>
+        </div>
+      </div>
+
+      <!-- Planetary Compass & Coordinates -->
+      <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-700/70">
+        <div id="hudCompassArrow" class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 text-xs font-bold">🧭</div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Nearest Pole</div>
+          <div id="hudNearestPole" class="font-mono-num text-xs font-bold text-amber-300 leading-tight">N • 1520m</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Active Rig & Sector Pill -->
+    <div class="pointer-events-auto hidden xl:flex items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-2 shadow-xl">
+      <div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Active Rig</div>
+        <div id="hudActiveRig" class="text-xs font-bold text-sky-300">Starter Toothbrush (12cm)</div>
+      </div>
+      <div class="h-6 w-px bg-slate-700/70"></div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Current Sector</div>
+        <div id="hudCurrentSector" class="text-xs font-bold text-amber-300">Tranquility Base • 0%</div>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+      <button id="btnMountToggle" onclick="toggleVehicleMount()" class="hidden items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 text-amber-300 border border-amber-400/50 rounded-xl px-3 py-2 text-xs font-bold transition shadow-lg">
+        <span>🚜</span> <span id="btnMountText">Drive Vehicle (E)</span>
+      </button>
+
+      <button id="btnSectorMap" onclick="toggleSectorMap()" title="Open 8x8 Lunar Sector Map (M)" class="bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-semibold text-indigo-300 transition shadow-lg flex items-center gap-1">
+        <span>🗺️</span> <span class="hidden sm:inline">Map (M)</span>
+      </button>
+
+      <button id="btnCurvature" onclick="toggleCurvature()" title="Toggle Subtle Planetary Horizon Curvature" class="bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-semibold text-sky-300 transition shadow-lg flex items-center gap-1">
+        <span>🌐</span> <span id="btnCurvatureText" class="hidden md:inline">Curvature: On</span>
+      </button>
+
+      <button id="btnRecall" onclick="teleportToBase()" title="Return to Lunar Base" class="bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-200 transition shadow-lg flex items-center gap-1">
+        <span>🏠</span> <span class="hidden sm:inline">Base</span>
+      </button>
+
+      <button id="btnMute" onclick="toggleSound()" title="Toggle Audio" class="bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 rounded-xl p-2 text-xs font-semibold text-slate-200 transition shadow-lg">
+        🔊
+      </button>
+
+      <button id="btnReset" onclick="promptResetSave()" title="Reset Progress" class="bg-slate-900/90 hover:bg-rose-950/80 active:scale-95 border border-slate-700/80 hover:border-rose-500/50 rounded-xl p-2 text-xs font-semibold text-slate-400 hover:text-rose-300 transition shadow-lg">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST / NOTIFICATION BANNER -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center gap-1.5 w-full max-w-md px-4"></div>
+
+  <!-- BOTTOM NAVIGATION TABS (4 STATIONS) -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 p-1.5 rounded-2xl shadow-2xl max-w-[96vw]">
+    <button onclick="toggleDrawer('supply')" id="tab-supply" class="station-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800 transition">
+      <span>🧹</span> <span>Supply Wall</span>
+    </button>
+    <button onclick="toggleDrawer('matrix')" id="tab-matrix" class="station-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800 transition">
+      <span>🧬</span> <span>Upgrade Matrix</span>
+    </button>
+    <button onclick="toggleDrawer('garage')" id="tab-garage" class="station-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800 transition">
+      <span>🚜</span> <span>Garage</span>
+    </button>
+    <button onclick="toggleDrawer('automation')" id="tab-automation" class="station-tab flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-800 transition">
+      <span>🤖</span> <span>Automation</span>
+    </button>
+  </nav>
+
+  <!-- MOBILE BOOST BUTTON (Shown when Jetpack or Vehicle Turbo is installed) -->
+  <button id="btnMobileBoost" onclick="triggerBoost()" class="hidden fixed bottom-20 right-4 z-20 bg-sky-500/90 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs px-4 py-3 rounded-2xl shadow-2xl border border-sky-200/70">
+    🚀 BOOST
+  </button>
+
+  <!-- STATION DRAWER PANEL -->
+  <section id="stationDrawer" class="hidden fixed inset-x-2 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 bottom-16 sm:bottom-20 z-30 w-auto sm:w-[680px] max-w-[96vw] max-h-[68vh] bg-slate-900/95 backdrop-blur-xl border border-slate-700/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-slate-800 bg-slate-950/60">
+      <div class="flex items-center gap-2.5">
+        <span id="drawerIcon" class="text-xl">🧹</span>
+        <div>
+          <h2 id="drawerTitle" class="text-sm sm:text-base font-extrabold text-white leading-tight">Station</h2>
+          <p id="drawerSubtitle" class="text-[11px] text-slate-400">Upgrades & Equipment</p>
+        </div>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+    </div>
+    <div id="drawerBody" class="p-4 overflow-y-auto space-y-4"></div>
+  </section>
+
+  <!-- CUSTOM MODAL FOR 8x8 LUNAR SECTOR MAP -->
+  <div id="sectorMapModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-950/70">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🗺️</span>
+          <div>
+            <h3 class="text-base font-extrabold text-white">Orbital Lunar Survey (8×8 Toroidal Grid)</h3>
+            <p class="text-xs text-slate-400">Travel straight in any direction to loop around the Moon • Visit all 4 Cardinal Poles</p>
+          </div>
+        </div>
+        <button onclick="closeSectorMap()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold transition">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800">
+          <span>🧑‍🚀 You</span>
+          <span>🏠 Tranquility Base (4,4)</span>
+          <span>🧭 Poles (N / S / E / W)</span>
+          <span class="text-emerald-400 font-semibold">100% Clear unlocks neighbors</span>
+        </div>
+        <div id="sectorMapGrid" class="grid grid-cols-8 gap-1.5 sm:gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM MODAL FOR RESET CONFIRMATION (No window.confirm!) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+      <div class="text-3xl">🌑</div>
+      <h3 class="text-lg font-extrabold text-white">Reset Lunar Operation?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">This will wipe your credits, unlocked sectors, tools, vehicles, and robot fleet, covering the Moon in fresh regolith dust.</p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">Cancel</button>
+        <button onclick="confirmResetSave()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition">Wipe & Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * MOON SWEEPERS — "I Clean The Moon, You Sleep"
+     * Complete 2D Top-Down Lunar Cleaning Incremental & Automation Game
+     * ============================================================================
+     */
+
+    // ============================================================================
+    // 1. AUDIO SYNTHESIZER (Web Audio API - Zero External Assets)
+    // ============================================================================
+    const SoundEngine = {
+      ctx: null,
+      muted: false,
+      lastSweepTime: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playSweep(intensity = 0.5) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSweepTime < 0.085) return;
+        this.lastSweepTime = now;
+
+        // Filtered white noise burst for soft lunar bristle / vacuum swish
+        const duration = 0.09;
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(550 + intensity * 450, now);
+        filter.Q.setValueAtTime(1.8, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.055 * Math.min(1, intensity), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      },
+
+      playCash() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [587.33, 880, 1174.66]; // D5, A5, D6
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.23);
+        });
+      },
+
+      playUpgrade() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.09, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.26);
+        });
+      },
+
+      playSectorClear() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.06);
+          gain.gain.setValueAtTime(0.09, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.36);
+        });
+      },
+
+      playBoost() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      },
+
+      playRocketLaunch() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.45);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+    };
+
+    function toggleSound() {
+      SoundEngine.muted = !SoundEngine.muted;
+      document.getElementById('btnMute').textContent = SoundEngine.muted ? '🔇' : '🔊';
+    }
+
+    // ============================================================================
+    // 2. GAME CATALOGS & WORLD CONSTANTS
+    // ============================================================================
+    const TOOLS = [
+      { id: 'toothbrush', name: 'Starter Toothbrush', widthCm: 12, radius: 14, capKg: 0.5, cost: 0, desc: 'Standard issue astronaut bristle brush. Humble beginnings.' },
+      { id: 'broom', name: 'Lunar Push Broom', widthCm: 36, radius: 24, capKg: 1.5, cost: 18, desc: 'Wide synthetic regolith bristles with triple canister capacity.' },
+      { id: 'widebroom', name: 'Heavy Regolith Sweeper', widthCm: 64, radius: 36, capKg: 4.5, cost: 65, desc: 'Reinforced wide broom head for clearing craters rapidly.' },
+      { id: 'handvac', name: 'Portable Dust Vac', widthCm: 88, radius: 48, capKg: 12.0, cost: 180, desc: 'Battery-powered suction nozzle with pressurized dust canister.' },
+      { id: 'turbovac', name: 'Cryo-Turbine Vacuum', widthCm: 125, radius: 66, capKg: 32.0, cost: 480, desc: 'High-suction orbital vacuum wand for deep regolith extraction.' }
+    ];
+
+    const SUIT_UPGRADES = [
+      { id: 'jetpack', name: 'Thruster Jetpack', cost: 120, desc: 'Double-tap Space or press Shift to jet-dash across craters.' },
+      { id: 'nightvision', name: 'Orbital Night-Vision Visor', cost: 240, desc: 'Expands your lunar headlamp & terrain visibility radius by 75%.' }
+    ];
+
+    const MATRIX_UPGRADES = [
+      { id: 'wideHeads', name: 'Wide Brush Heads', baseCost: 25, mult: 1.55, maxLv: 10, desc: '+10% manual sweeping width per level.' },
+      { id: 'dustCompactor', name: 'Dust Compactor', baseCost: 30, mult: 1.6, maxLv: 10, desc: '+20% backpack canister capacity per level.' },
+      { id: 'servoStride', name: 'Servo Exoskeleton', baseCost: 35, mult: 1.6, maxLv: 8, desc: '+12% astronaut movement speed per level.' },
+      { id: 'rapidTransfer', name: 'Rapid Depot Chute', baseCost: 40, mult: 1.65, maxLv: 8, desc: '+35% faster dust unloading speed at the Launch Depot.' },
+      { id: 'regionBounty', name: 'Survey Grant Multiplier', baseCost: 75, mult: 1.8, maxLv: 8, desc: '+25% cash bounty when clearing any sector to 100%.' }
+    ];
+
+    const CONTRACT_UPGRADES = [
+      { id: 'contract1', name: 'Artemis Sample Contract', cost: 90, req: null, desc: '+6% cash value for all sold lunar regolith.' },
+      { id: 'contract2', name: 'Orbital Refinery Deal', cost: 320, req: 'contract1', desc: '+15% cash value for all sold lunar regolith.' },
+      { id: 'contract3', name: 'Helium-3 Extraction Charter', cost: 1100, req: 'contract2', desc: '+25% cash value for all sold lunar regolith.' },
+      { id: 'lunarExchange', name: 'Lunar Commodity Exchange', cost: 3500, req: 'contract3', desc: '+25% global market rate on all regolith & relics.' }
+    ];
+
+    const VEHICLES = [
+      { id: 'push', name: 'Motorized Push Sweeper', radius: 64, capKg: 45, speed: 230, cost: 350, color: '#38bdf8', desc: 'Walk-behind motorized rotary sweeper with 45 kg hopper.' },
+      { id: 'rideon', name: 'Ride-On Crater Sweeper', radius: 92, capKg: 140, speed: 275, cost: 1250, color: '#fbbf24', desc: 'Agile lunar buggy equipped with dual front rotary brushes.' },
+      { id: 'lunar', name: 'Heavy Lunar Vacuum Rover', radius: 130, capKg: 450, speed: 315, cost: 4500, color: '#34d399', desc: 'Industrial 4x4 regolith harvester with massive storage hopper.' },
+      { id: 'megarover', name: 'Titan Regolith Harvester', radius: 185, capKg: 1600, speed: 350, cost: 14000, color: '#f43f5e', desc: 'Colossal wide-swath harvester built to strip entire sectors fast.' }
+    ];
+
+    const VEHICLE_UPGRADES = [
+      { id: 'tunedMotors', name: 'Tuned Drive Motors', baseCost: 220, mult: 1.65, maxLv: 8, desc: '+14% vehicle top speed per level.' },
+      { id: 'bigHopper', name: 'Expanded Cargo Hopper', baseCost: 260, mult: 1.7, maxLv: 8, desc: '+30% vehicle hopper capacity per level.' },
+      { id: 'suctionControl', name: 'Wide Suction Intake', baseCost: 300, mult: 1.75, maxLv: 8, desc: '+14% vehicle sweeping swath radius per level.' },
+      { id: 'quickRelease', name: 'Pneumatic Dump Valves', baseCost: 240, mult: 1.7, maxLv: 6, desc: '+45% faster vehicle unloading at the Launch Depot.' },
+      { id: 'turboKit', name: 'Thruster Turbo Kit', baseCost: 450, mult: 2.1, maxLv: 4, desc: 'Unlocks vehicle boost (Shift / Double-Space) & increases boost speed.' }
+    ];
+
+    // Grid & Sector World Setup (8x8 Seamless Wrapping Toroidal Lunar Surface)
+    const SECTOR_COLS = 8;
+    const SECTOR_ROWS = 8;
+    const SECTOR_SIZE = 540; // world units per sector => 4320 x 4320 seamless Moon
+    const WORLD_W = SECTOR_COLS * SECTOR_SIZE;
+    const WORLD_H = SECTOR_ROWS * SECTOR_SIZE;
+
+    // Dust grid resolution per sector (18x18 cells per sector => 30x30 px per cell)
+    const CELLS_PER_SECTOR = 18;
+    const CELL_SIZE = SECTOR_SIZE / CELLS_PER_SECTOR;
+    const GRID_COLS = SECTOR_COLS * CELLS_PER_SECTOR; // 144
+    const GRID_ROWS = SECTOR_ROWS * CELLS_PER_SECTOR; // 144
+
+    // Base Depot position centered in Sector (4, 4) — Tranquility Base
+    const BASE_SECTOR_C = 4;
+    const BASE_SECTOR_R = 4;
+    const BASE_X = BASE_SECTOR_C * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+    const BASE_Y = BASE_SECTOR_R * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+    const DEPOT_X = BASE_X + 105;
+    const DEPOT_Y = BASE_Y;
+    const DEPOT_RADIUS = 56;
+
+    // Toroidal Wrap Helpers
+    function wrapX(x) {
+      return ((x % WORLD_W) + WORLD_W) % WORLD_W;
+    }
+
+    function wrapY(y) {
+      return ((y % WORLD_H) + WORLD_H) % WORLD_H;
+    }
+
+    // Shortest signed toroidal delta from x1 to x2 in [-WORLD_W/2, +WORLD_W/2]
+    function wrapDeltaX(x1, x2) {
+      let dx = x2 - x1;
+      if (dx > WORLD_W * 0.5) dx -= WORLD_W;
+      if (dx < -WORLD_W * 0.5) dx += WORLD_W;
+      return dx;
+    }
+
+    function wrapDeltaY(y1, y2) {
+      let dy = y2 - y1;
+      if (dy > WORLD_H * 0.5) dy -= WORLD_H;
+      if (dy < -WORLD_H * 0.5) dy += WORLD_H;
+      return dy;
+    }
+
+    function wrapDist(x1, y1, x2, y2) {
+      return Math.hypot(wrapDeltaX(x1, x2), wrapDeltaY(y1, y2));
+    }
+
+    // 4 Cardinal Pole Survey Landmarks placed at distinct planetary latitudes & longitudes
+    const POLE_MARKERS = [
+      { id: 'north', label: 'NORTH POLE', short: 'N', x: wrapX(BASE_X), y: wrapY(BASE_Y - WORLD_H * 0.38), color: '#38bdf8', icon: '⬆️' },
+      { id: 'south', label: 'SOUTH POLE', short: 'S', x: wrapX(BASE_X), y: wrapY(BASE_Y + WORLD_H * 0.38), color: '#f43f5e', icon: '⬇️' },
+      { id: 'east',  label: 'EAST POLE',  short: 'E', x: wrapX(BASE_X + WORLD_W * 0.38), y: wrapY(BASE_Y), color: '#fbbf24', icon: '➡️' },
+      { id: 'west',  label: 'WEST POLE',  short: 'W', x: wrapX(BASE_X - WORLD_W * 0.38), y: wrapY(BASE_Y), color: '#34d399', icon: '⬅️' }
+    ];
+
+    const SECTOR_PREFIXES = [
+      'Mare', 'Crater', 'Sinus', 'Oceanus', 'Lacus', 'Palus', 'Vallis', 'Mons'
+    ];
+    const SECTOR_ROOTS = [
+      'Frigoris', 'Plato', 'Archimedes', 'Serenitatis', 'Copernicus', 'Tranquillitatis',
+      'Vaporum', 'Tycho', 'Kepler', 'Fra Mauro', 'Ptolemaeus', 'Nectaris',
+      'Procellarum', 'Grimaldi', 'Clavius', 'Aitken', 'Aristarchus', 'Humboldt',
+      'Crisium', 'Fecunditatis', 'Smythii', 'Marginis', 'Imbrium', 'Nubium'
+    ];
+
+    const SECTOR_NAMES = Array.from({ length: SECTOR_ROWS }, (_, sr) =>
+      Array.from({ length: SECTOR_COLS }, (_, sc) => {
+        if (sr === BASE_SECTOR_R && sc === BASE_SECTOR_C) return 'Tranquility Base';
+        const p = SECTOR_PREFIXES[(sr * 3 + sc * 5) % SECTOR_PREFIXES.length];
+        const r = SECTOR_ROOTS[(sr * 7 + sc * 11) % SECTOR_ROOTS.length];
+        return `${p} ${r} (${sc},${sr})`;
+      })
+    );
+
+    // ============================================================================
+    // 3. GAME STATE & PERSISTENCE
+    // ============================================================================
+    const SAVE_KEY = 'moon_sweepers_save_v2_torus';
+
+    function createDefaultState() {
+      // Unlock starting sector (4,4) and immediate cardinal neighbor sectors
+      const unlockedSectors = Array.from({ length: SECTOR_ROWS }, () => Array(SECTOR_COLS).fill(false));
+      unlockedSectors[BASE_SECTOR_R][BASE_SECTOR_C] = true;
+      unlockedSectors[BASE_SECTOR_R - 1][BASE_SECTOR_C] = true;
+      unlockedSectors[BASE_SECTOR_R + 1][BASE_SECTOR_C] = true;
+      unlockedSectors[BASE_SECTOR_R][BASE_SECTOR_C - 1] = true;
+      unlockedSectors[BASE_SECTOR_R][BASE_SECTOR_C + 1] = true;
+
+      const clearedSectors = Array.from({ length: SECTOR_ROWS }, () => Array(SECTOR_COLS).fill(false));
+
+      return {
+        cash: 0,
+        totalEarned: 0,
+        dustCarried: 0, // kg
+        equippedTool: 'toothbrush',
+        ownedTools: ['toothbrush'],
+        suitUpgrades: {
+          jetpack: false,
+          nightvision: false
+        },
+        matrix: {
+          wideHeads: 0,
+          dustCompactor: 0,
+          servoStride: 0,
+          rapidTransfer: 0,
+          regionBounty: 0
+        },
+        contracts: {
+          contract1: false,
+          contract2: false,
+          contract3: false,
+          lunarExchange: false
+        },
+        garageBuilt: false,
+        ownedVehicles: [],
+        activeVehicle: null,
+        inVehicle: false,
+        vehicleUpgrades: {
+          tunedMotors: 0,
+          bigHopper: 0,
+          suctionControl: 0,
+          quickRelease: 0,
+          turboKit: 0
+        },
+        buildingToolOwned: false,
+        packagerLevel: 0,
+        robotMk1Count: 0,
+        robotMk2Count: 0,
+        joonasOwned: false,
+        curvatureEnabled: true,
+        visitedPoles: { north: false, south: false, east: false, west: false },
+        unlockedSectors,
+        clearedSectors,
+        playerX: BASE_X - 40,
+        playerY: BASE_Y + 20,
+        playerAngle: 0
+      };
+    }
+
+    let state = createDefaultState();
+
+    // Dust grid: Uint8Array of length GRID_COLS * GRID_ROWS (0 = clean, 255 = full thick regolith)
+    let dustGrid = new Uint8Array(GRID_COLS * GRID_ROWS);
+    let worldCraters = [];
+    let worldRelics = [];
+
+    function generateWorldFeatures() {
+      worldCraters = [];
+      worldRelics = [];
+      let seed = 19690720;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      // Generate lunar craters across all 64 sectors
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          const sx = sc * SECTOR_SIZE;
+          const sy = sr * SECTOR_SIZE;
+          const count = 6 + Math.floor(rand() * 5);
+          for (let i = 0; i < count; i++) {
+            const cx = sx + 45 + rand() * (SECTOR_SIZE - 90);
+            const cy = sy + 45 + rand() * (SECTOR_SIZE - 90);
+            if (wrapDist(cx, cy, BASE_X, BASE_Y) < 165) continue;
+            // Keep immediate pole pads clear
+            if (POLE_MARKERS.some(p => wrapDist(cx, cy, p.x, p.y) < 75)) continue;
+            worldCraters.push({
+              x: cx,
+              y: cy,
+              r: 16 + rand() * 38,
+              shade: 0.12 + rand() * 0.16
+            });
+          }
+
+          // Place 1-2 buried lunar relics per sector
+          const relicCount = (sr + sc) % 2 === 0 ? 2 : 1;
+          for (let r = 0; r < relicCount; r++) {
+            const rx = sx + 70 + rand() * (SECTOR_SIZE - 140);
+            const ry = sy + 70 + rand() * (SECTOR_SIZE - 140);
+            if (wrapDist(rx, ry, BASE_X, BASE_Y) < 150) continue;
+            const distFromBase = Math.hypot(
+              wrapDeltaX(BASE_X, rx) / SECTOR_SIZE,
+              wrapDeltaY(BASE_Y, ry) / SECTOR_SIZE
+            );
+            const types = ['🚩', '🛰️', '💎', '🛸'];
+            worldRelics.push({
+              id: `relic_${sr}_${sc}_${r}`,
+              x: rx,
+              y: ry,
+              icon: types[(sr + sc + r) % types.length],
+              collected: false,
+              value: Math.round((20 + distFromBase * 38) * (1 + rand() * 0.4))
+            });
+          }
+        }
+      }
+    }
+
+    function initFreshDustGrid() {
+      dustGrid.fill(255);
+      // Clear starting pad around Lunar Base
+      clearDustCircle(BASE_X, BASE_Y, 130, true);
+      // Clear small survey ring around each of the 4 Cardinal Poles so their beacons shine through
+      for (const pole of POLE_MARKERS) {
+        clearDustCircle(pole.x, pole.y, 52, true);
+      }
+    }
+
+    // Offscreen terrain + dust layer canvases
+    const terrainCanvas = document.createElement('canvas');
+    terrainCanvas.width = WORLD_W;
+    terrainCanvas.height = WORLD_H;
+    const terrainCtx = terrainCanvas.getContext('2d');
+
+    const dustCanvas = document.createElement('canvas');
+    dustCanvas.width = WORLD_W;
+    dustCanvas.height = WORLD_H;
+    const dustCtx = dustCanvas.getContext('2d');
+
+    function renderStaticTerrain() {
+      terrainCtx.fillStyle = '#9aa5b4';
+      terrainCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      let s = 424242;
+      const rand = () => {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        return s / 4294967296;
+      };
+      for (let i = 0; i < 16000; i++) {
+        const x = rand() * WORLD_W;
+        const y = rand() * WORLD_H;
+        const sz = 2 + rand() * 6;
+        terrainCtx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.09)' : 'rgba(30,41,59,0.08)';
+        terrainCtx.fillRect(x, y, sz, sz);
+      }
+
+      // Draw craters (including wrapped ghost copies near seams so craters never clip!)
+      for (const c of worldCraters) {
+        for (let ox = -WORLD_W; ox <= WORLD_W; ox += WORLD_W) {
+          if (c.x + ox < -c.r || c.x + ox > WORLD_W + c.r) continue;
+          for (let oy = -WORLD_H; oy <= WORLD_H; oy += WORLD_H) {
+            if (c.y + oy < -c.r || c.y + oy > WORLD_H + c.r) continue;
+            const cx = c.x + ox;
+            const cy = c.y + oy;
+            const grad = terrainCtx.createRadialGradient(
+              cx - c.r * 0.2, cy - c.r * 0.2, c.r * 0.1,
+              cx, cy, c.r
+            );
+            grad.addColorStop(0, 'rgba(51, 65, 85, 0.36)');
+            grad.addColorStop(0.75, 'rgba(71, 85, 105, 0.22)');
+            grad.addColorStop(0.92, 'rgba(226, 232, 240, 0.45)');
+            grad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+            terrainCtx.fillStyle = grad;
+            terrainCtx.beginPath();
+            terrainCtx.arc(cx, cy, c.r, 0, Math.PI * 2);
+            terrainCtx.fill();
+          }
+        }
+      }
+    }
+
+    function rebuildDustCanvasFromGrid() {
+      dustCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const val = dustGrid[r * GRID_COLS + c];
+          if (val > 5) {
+            const alpha = (val / 255) * 0.92;
+            const shade = ((r * 7 + c * 13) % 14) + 26; // subtle dark charcoal variation
+            dustCtx.fillStyle = `rgba(${shade}, ${shade + 4}, ${shade + 12}, ${alpha.toFixed(3)})`;
+            dustCtx.fillRect(c * CELL_SIZE, r * CELL_SIZE, CELL_SIZE + 0.6, CELL_SIZE + 0.6);
+          }
+        }
+      }
+    }
+
+    function saveGame() {
+      try {
+        // Compress dustGrid as base64-like string or array of run-lengths for compact localStorage
+        const payload = {
+          state,
+          collectedRelics: worldRelics.filter(r => r.collected).map(r => r.id),
+          dustRLE: encodeDustRLE(dustGrid)
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    function encodeDustRLE(arr) {
+      let out = [];
+      let prev = arr[0];
+      let count = 1;
+      for (let i = 1; i < arr.length; i++) {
+        if (arr[i] === prev && count < 4096) {
+          count++;
+        } else {
+          out.push(prev, count);
+          prev = arr[i];
+          count = 1;
+        }
+      }
+      out.push(prev, count);
+      return out;
+    }
+
+    function decodeDustRLE(rle, targetArr) {
+      let idx = 0;
+      for (let i = 0; i < rle.length; i += 2) {
+        const val = rle[i];
+        const count = rle[i + 1];
+        for (let k = 0; k < count && idx < targetArr.length; k++) {
+          targetArr[idx++] = val;
+        }
+      }
+    }
+
+    function loadGame() {
+      generateWorldFeatures();
+      renderStaticTerrain();
+      initFreshDustGrid();
+
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.state) {
+            const def = createDefaultState();
+            state = Object.assign(def, parsed.state);
+            state.suitUpgrades = Object.assign(def.suitUpgrades, parsed.state.suitUpgrades);
+            state.matrix = Object.assign(def.matrix, parsed.state.matrix);
+            state.contracts = Object.assign(def.contracts, parsed.state.contracts);
+            state.vehicleUpgrades = Object.assign(def.vehicleUpgrades, parsed.state.vehicleUpgrades);
+            state.visitedPoles = Object.assign(def.visitedPoles, parsed.state.visitedPoles);
+            if (!Array.isArray(state.unlockedSectors) || state.unlockedSectors.length !== SECTOR_ROWS) {
+              state.unlockedSectors = def.unlockedSectors;
+            }
+            if (!Array.isArray(state.clearedSectors) || state.clearedSectors.length !== SECTOR_ROWS) {
+              state.clearedSectors = def.clearedSectors;
+            }
+          }
+          if (parsed && Array.isArray(parsed.dustRLE) && parsed.dustRLE.length > 0) {
+            decodeDustRLE(parsed.dustRLE, dustGrid);
+          }
+          if (parsed && Array.isArray(parsed.collectedRelics)) {
+            const set = new Set(parsed.collectedRelics);
+            worldRelics.forEach(r => { if (set.has(r.id)) r.collected = true; });
+          }
+        }
+      } catch (e) {
+        console.warn('Starting fresh save:', e);
+      }
+
+      rebuildDustCanvasFromGrid();
+      syncBotFleet();
+    }
+
+    // ============================================================================
+    // 4. DERIVED STATS & GAMEPLAY FORMULAS
+    // ============================================================================
+    function getActiveToolObj() {
+      return TOOLS.find(t => t.id === state.equippedTool) || TOOLS[0];
+    }
+
+    function getActiveVehicleObj() {
+      if (!state.activeVehicle) return null;
+      return VEHICLES.find(v => v.id === state.activeVehicle) || null;
+    }
+
+    function getSweepRadius() {
+      if (state.inVehicle && getActiveVehicleObj()) {
+        const v = getActiveVehicleObj();
+        const mult = 1 + state.vehicleUpgrades.suctionControl * 0.14;
+        return v.radius * mult;
+      }
+      const tool = getActiveToolObj();
+      const mult = 1 + state.matrix.wideHeads * 0.10;
+      return tool.radius * mult;
+    }
+
+    function getSweepWidthCm() {
+      if (state.inVehicle && getActiveVehicleObj()) {
+        return Math.round(getSweepRadius() * 2.2);
+      }
+      const tool = getActiveToolObj();
+      return Math.round(tool.widthCm * (1 + state.matrix.wideHeads * 0.10));
+    }
+
+    function getHopperCapacity() {
+      if (state.inVehicle && getActiveVehicleObj()) {
+        const v = getActiveVehicleObj();
+        return v.capKg * Math.pow(1.30, state.vehicleUpgrades.bigHopper);
+      }
+      const tool = getActiveToolObj();
+      return tool.capKg * (1 + state.matrix.dustCompactor * 0.20);
+    }
+
+    function getMoveSpeed() {
+      if (state.inVehicle && getActiveVehicleObj()) {
+        const v = getActiveVehicleObj();
+        return v.speed * (1 + state.vehicleUpgrades.tunedMotors * 0.14);
+      }
+      return 190 * (1 + state.matrix.servoStride * 0.12);
+    }
+
+    function getUnloadRateKgPerSec() {
+      if (state.inVehicle && getActiveVehicleObj()) {
+        const cap = getHopperCapacity();
+        return Math.max(45, cap * 0.45) * (1 + state.vehicleUpgrades.quickRelease * 0.45);
+      }
+      const cap = getHopperCapacity();
+      return Math.max(2.5, cap * 0.85) * (1 + state.matrix.rapidTransfer * 0.35);
+    }
+
+    function getCashPerKgMultiplier() {
+      let mult = 4.0; // Base $4 per kg so $0.50kg = $2.00 first trip (fast, snappy early loop!)
+      if (state.contracts.contract1) mult *= 1.06;
+      if (state.contracts.contract2) mult *= 1.15;
+      if (state.contracts.contract3) mult *= 1.25;
+      if (state.contracts.lunarExchange) mult *= 1.25;
+      if (state.packagerLevel === 1) mult *= 1.5;
+      if (state.packagerLevel === 2) mult *= 2.2;
+      return mult;
+    }
+
+    function getRegionBountyMultiplier() {
+      return 1 + state.matrix.regionBounty * 0.25;
+    }
+
+    function getVisibilityRadius() {
+      let base = state.suitUpgrades.nightvision ? 560 : 320;
+      if (state.inVehicle) base += 110;
+      return base;
+    }
+
+    // ============================================================================
+    // 5. DUST CLEANING, SECTOR COMPLETION & RELICS
+    // ============================================================================
+    let sectorStatsCache = Array.from({ length: SECTOR_ROWS }, () =>
+      Array.from({ length: SECTOR_COLS }, () => ({ cleanedRatio: 0 }))
+    );
+
+    function recalculateAllSectorStats() {
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          let total = 0;
+          let clean = 0;
+          const rStart = sr * CELLS_PER_SECTOR;
+          const cStart = sc * CELLS_PER_SECTOR;
+          for (let r = rStart; r < rStart + CELLS_PER_SECTOR; r++) {
+            for (let c = cStart; c < cStart + CELLS_PER_SECTOR; c++) {
+              const v = dustGrid[r * GRID_COLS + c];
+              total += 255;
+              clean += (255 - v);
+            }
+          }
+          sectorStatsCache[sr][sc].cleanedRatio = clean / total;
+        }
+      }
+    }
+
+    function getTotalMoonCleanedPct() {
+      let sum = 0;
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          sum += sectorStatsCache[sr][sc].cleanedRatio;
+        }
+      }
+      return (sum / (SECTOR_ROWS * SECTOR_COLS)) * 100;
+    }
+
+    function clearDustCircle(wx, wy, radius, freeClear = false, maxKgAvailable = Infinity) {
+      if (!freeClear && maxKgAvailable <= 0.0001) return 0;
+
+      const minC = Math.floor((wx - radius) / CELL_SIZE);
+      const maxC = Math.floor((wx + radius) / CELL_SIZE);
+      const minR = Math.floor((wy - radius) / CELL_SIZE);
+      const maxR = Math.floor((wy + radius) / CELL_SIZE);
+
+      let kgCollected = 0;
+      const rSq = radius * radius;
+      const dirtySectors = new Set();
+
+      for (let rawR = minR; rawR <= maxR; rawR++) {
+        const r = ((rawR % GRID_ROWS) + GRID_ROWS) % GRID_ROWS;
+        const sr = Math.floor(r / CELLS_PER_SECTOR);
+        for (let rawC = minC; rawC <= maxC; rawC++) {
+          const c = ((rawC % GRID_COLS) + GRID_COLS) % GRID_COLS;
+          const sc = Math.floor(c / CELLS_PER_SECTOR);
+
+          // Only allow cleaning unlocked sectors
+          if (!freeClear && !state.unlockedSectors[sr][sc]) continue;
+
+          const idx = r * GRID_COLS + c;
+          const currentDust = dustGrid[idx];
+          if (currentDust === 0) continue;
+
+          const cx = (c + 0.5) * CELL_SIZE;
+          const cy = (r + 0.5) * CELL_SIZE;
+          const dx = wrapDeltaX(wx, cx);
+          const dy = wrapDeltaY(wy, cy);
+          const dSq = dx * dx + dy * dy;
+
+          if (dSq <= rSq) {
+            const distRatio = Math.sqrt(dSq) / radius;
+            const removeAmt = distRatio < 0.72 ? currentDust : Math.min(currentDust, 175);
+            const cellKg = (removeAmt / 255) * 0.035;
+
+            if (!freeClear && kgCollected + cellKg > maxKgAvailable) {
+              continue;
+            }
+
+            dustGrid[idx] = currentDust - removeAmt;
+            kgCollected += cellKg;
+            dirtySectors.add(`${sr}_${sc}`);
+
+            // Erase from offscreen dust canvas (and wrap seam edge if near boundary)
+            const alpha = removeAmt / 255;
+            eraseDustDotOnCanvas(cx, cy, CELL_SIZE * 0.72, alpha);
+          }
+        }
+      }
+
+      // Check uncovered relics near swept position (toroidal distance)
+      if (!freeClear) {
+        for (const relic of worldRelics) {
+          if (relic.collected) continue;
+          const sCol = Math.floor(relic.x / SECTOR_SIZE);
+          const sRow = Math.floor(relic.y / SECTOR_SIZE);
+          if (!state.unlockedSectors[sRow][sCol]) continue;
+          if (wrapDist(relic.x, relic.y, wx, wy) <= radius + 16) {
+            const gc = Math.floor(relic.x / CELL_SIZE) % GRID_COLS;
+            const gr = Math.floor(relic.y / CELL_SIZE) % GRID_ROWS;
+            if (dustGrid[gr * GRID_COLS + gc] < 90) {
+              relic.collected = true;
+              const bonus = Math.round(relic.value * getCashPerKgMultiplier() * 0.35);
+              addCash(bonus);
+              SoundEngine.playCash();
+              spawnFloatingText(relic.x, relic.y - 18, `${relic.icon} Relic +$${formatNumber(bonus)}`, '#fbbf24');
+              showToast(`Uncovered Lunar Relic! +$${formatNumber(bonus)}`, 'amber');
+            }
+          }
+        }
+      }
+
+      if (dirtySectors.size > 0) {
+        dirtySectors.forEach(key => {
+          const [sr, sc] = key.split('_').map(Number);
+          updateSingleSectorProgress(sr, sc);
+        });
+      }
+
+      return kgCollected;
+    }
+
+    function eraseDustDotOnCanvas(cx, cy, r, alpha) {
+      dustCtx.save();
+      dustCtx.globalCompositeOperation = 'destination-out';
+      dustCtx.fillStyle = `rgba(0,0,0,${alpha.toFixed(2)})`;
+      const xs = [cx];
+      if (cx < r * 2) xs.push(cx + WORLD_W);
+      if (cx > WORLD_W - r * 2) xs.push(cx - WORLD_W);
+      const ys = [cy];
+      if (cy < r * 2) ys.push(cy + WORLD_H);
+      if (cy > WORLD_H - r * 2) ys.push(cy - WORLD_H);
+
+      for (const px of xs) {
+        for (const py of ys) {
+          dustCtx.beginPath();
+          dustCtx.arc(px, py, r, 0, Math.PI * 2);
+          dustCtx.fill();
+        }
+      }
+      dustCtx.restore();
+    }
+
+    function updateSingleSectorProgress(sr, sc) {
+      let total = 0;
+      let clean = 0;
+      const rStart = sr * CELLS_PER_SECTOR;
+      const cStart = sc * CELLS_PER_SECTOR;
+      for (let r = rStart; r < rStart + CELLS_PER_SECTOR; r++) {
+        for (let c = cStart; c < cStart + CELLS_PER_SECTOR; c++) {
+          const v = dustGrid[r * GRID_COLS + c];
+          total += 255;
+          clean += (255 - v);
+        }
+      }
+      const ratio = clean / total;
+      sectorStatsCache[sr][sc].cleanedRatio = ratio;
+
+      // Auto-complete at 99.4% so players never hunt for 1 invisible pixel
+      if (ratio >= 0.994 && !state.clearedSectors[sr][sc]) {
+        // Snap remaining dust in sector to 0
+        for (let r = rStart; r < rStart + CELLS_PER_SECTOR; r++) {
+          for (let c = cStart; c < cStart + CELLS_PER_SECTOR; c++) {
+            dustGrid[r * GRID_COLS + c] = 0;
+          }
+        }
+        dustCtx.clearRect(sc * SECTOR_SIZE, sr * SECTOR_SIZE, SECTOR_SIZE, SECTOR_SIZE);
+        // Award Region Bounty using toroidal sector distance from Tranquility Base
+        const dCol = Math.min(Math.abs(sc - BASE_SECTOR_C), SECTOR_COLS - Math.abs(sc - BASE_SECTOR_C));
+        const dRow = Math.min(Math.abs(sr - BASE_SECTOR_R), SECTOR_ROWS - Math.abs(sr - BASE_SECTOR_R));
+        const dist = dCol + dRow;
+        const baseBounty = 45 + dist * 65;
+        const bounty = Math.round(baseBounty * getRegionBountyMultiplier());
+        addCash(bounty);
+        SoundEngine.playSectorClear();
+
+        const cx = sc * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+        const cy = sr * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+        spawnFloatingText(cx, cy, `100% SECTOR CLEARED! +$${formatNumber(bounty)}`, '#34d399');
+        showToast(`${SECTOR_NAMES[sr][sc]} 100% Cleared! +$${formatNumber(bounty)} Bounty`, 'emerald');
+
+        // Toroidally unlock adjacent sectors (N, S, E, W — wraps around Moon edges!)
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        let unlockedAny = false;
+        for (const [dr, dc] of dirs) {
+          const nr = (sr + dr + SECTOR_ROWS) % SECTOR_ROWS;
+          const nc = (sc + dc + SECTOR_COLS) % SECTOR_COLS;
+          if (!state.unlockedSectors[nr][nc]) {
+            state.unlockedSectors[nr][nc] = true;
+            unlockedAny = true;
+          }
+        }
+        if (unlockedAny) {
+          showToast('New adjacent Moon sectors unlocked!', 'sky');
+        }
+        if (!document.getElementById('sectorMapModal').classList.contains('hidden')) {
+          renderSectorMap();
+        }
+      }
+    }
+
+    // ============================================================================
+    // 6. AUTONOMOUS ROBOTS & J.O.O.N.A.S. MEGA-ROVER
+    // ============================================================================
+    let bots = [];
+
+    function syncBotFleet() {
+      const targetMk1 = state.robotMk1Count;
+      const targetMk2 = state.robotMk2Count;
+      const hasJoonas = state.joonasOwned;
+
+      const curMk1 = bots.filter(b => b.type === 'mk1');
+      const curMk2 = bots.filter(b => b.type === 'mk2');
+      const curJoonas = bots.filter(b => b.type === 'joonas');
+
+      while (curMk1.length < targetMk1) {
+        const b = createBot('mk1', curMk1.length);
+        bots.push(b);
+        curMk1.push(b);
+      }
+      while (curMk2.length < targetMk2) {
+        const b = createBot('mk2', curMk2.length);
+        bots.push(b);
+        curMk2.push(b);
+      }
+      if (hasJoonas && curJoonas.length === 0) {
+        bots.push(createBot('joonas', 0));
+      }
+    }
+
+    function createBot(type, idx) {
+      const angle = (idx * 1.1) % (Math.PI * 2);
+      if (type === 'mk1') {
+        return {
+          type: 'mk1',
+          x: DEPOT_X + Math.cos(angle) * 45,
+          y: DEPOT_Y + Math.sin(angle) * 45,
+          angle,
+          radius: 26,
+          speed: 135,
+          capKg: 8,
+          carried: 0,
+          mode: 'roam', // 'roam' | 'return'
+          targetX: BASE_X + (Math.random() - 0.5) * 400,
+          targetY: BASE_Y + (Math.random() - 0.5) * 400,
+          retargetTimer: 0
+        };
+      } else if (type === 'mk2') {
+        return {
+          type: 'mk2',
+          x: DEPOT_X + Math.cos(angle) * 55,
+          y: DEPOT_Y + Math.sin(angle) * 55,
+          angle,
+          radius: 40,
+          speed: 195,
+          capKg: 28,
+          carried: 0,
+          mode: 'roam',
+          targetX: BASE_X + (Math.random() - 0.5) * 550,
+          targetY: BASE_Y + (Math.random() - 0.5) * 550,
+          retargetTimer: 0
+        };
+      } else {
+        // J.O.O.N.A.S. Autonomous Mega-Rover (launches capsules directly to orbit!)
+        return {
+          type: 'joonas',
+          x: BASE_X,
+          y: BASE_Y - 120,
+          angle: 0,
+          radius: 135,
+          speed: 260,
+          capKg: 500,
+          carried: 0,
+          mode: 'roam',
+          targetX: BASE_X + 300,
+          targetY: BASE_Y - 200,
+          retargetTimer: 0
+        };
+      }
+    }
+
+    function findDirtySpotForBot(bot) {
+      // Sample 14 random points across unlocked sectors and pick one with heavy dust
+      let bestX = BASE_X + (Math.random() - 0.5) * 500;
+      let bestY = BASE_Y + (Math.random() - 0.5) * 500;
+      let bestScore = -1;
+
+      const unlockedList = [];
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          if (state.unlockedSectors[sr][sc] && !state.clearedSectors[sr][sc]) {
+            unlockedList.push({ sr, sc });
+          }
+        }
+      }
+      if (unlockedList.length === 0) return { x: BASE_X, y: BASE_Y };
+
+      for (let i = 0; i < 16; i++) {
+        const pick = unlockedList[Math.floor(Math.random() * unlockedList.length)];
+        const px = pick.sc * SECTOR_SIZE + 40 + Math.random() * (SECTOR_SIZE - 80);
+        const py = pick.sr * SECTOR_SIZE + 40 + Math.random() * (SECTOR_SIZE - 80);
+        const gc = Math.floor(px / CELL_SIZE) % GRID_COLS;
+        const gr = Math.floor(py / CELL_SIZE) % GRID_ROWS;
+        const dustVal = dustGrid[gr * GRID_COLS + gc] || 0;
+        const distPenalty = wrapDist(px, py, bot.x, bot.y) * 0.04;
+        const score = dustVal - distPenalty;
+        if (score > bestScore) {
+          bestScore = score;
+          bestX = px;
+          bestY = py;
+        }
+      }
+      return { x: bestX, y: bestY };
+    }
+
+    function updateBots(dt) {
+      for (const bot of bots) {
+        if (bot.mode === 'return') {
+          const dx = wrapDeltaX(bot.x, DEPOT_X);
+          const dy = wrapDeltaY(bot.y, DEPOT_Y);
+          const dist = Math.hypot(dx, dy);
+          if (dist < DEPOT_RADIUS * 0.75) {
+            if (bot.carried > 0.01) {
+              const earned = bot.carried * getCashPerKgMultiplier();
+              addCash(earned);
+              spawnFloatingText(DEPOT_X, DEPOT_Y - 25, `🤖 +$${formatNumber(earned)}`, '#38bdf8');
+              launchRocketCapsule(DEPOT_X, DEPOT_Y);
+              bot.carried = 0;
+            }
+            bot.mode = 'roam';
+            const next = findDirtySpotForBot(bot);
+            bot.targetX = next.x;
+            bot.targetY = next.y;
+          } else {
+            bot.angle = Math.atan2(dy, dx);
+            bot.x = wrapX(bot.x + Math.cos(bot.angle) * bot.speed * dt);
+            bot.y = wrapY(bot.y + Math.sin(bot.angle) * bot.speed * dt);
+          }
+        } else {
+          bot.retargetTimer -= dt;
+          const dx = wrapDeltaX(bot.x, bot.targetX);
+          const dy = wrapDeltaY(bot.y, bot.targetY);
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < 28 || bot.retargetTimer <= 0) {
+            const next = findDirtySpotForBot(bot);
+            bot.targetX = next.x;
+            bot.targetY = next.y;
+            bot.retargetTimer = 2.8 + Math.random() * 2.0;
+          } else {
+            bot.angle = Math.atan2(dy, dx);
+            bot.x = wrapX(bot.x + Math.cos(bot.angle) * bot.speed * dt);
+            bot.y = wrapY(bot.y + Math.sin(bot.angle) * bot.speed * dt);
+          }
+
+          // Sweep dust under bot
+          const spaceLeft = bot.capKg - bot.carried;
+          if (spaceLeft > 0.01) {
+            const collected = clearDustCircle(bot.x, bot.y, bot.radius, false, spaceLeft);
+            if (collected > 0) {
+              bot.carried += collected;
+              if (Math.random() < 0.25) {
+                spawnDustParticle(bot.x, bot.y, 1);
+              }
+            }
+          }
+
+          if (bot.carried >= bot.capKg * 0.96) {
+            if (bot.type === 'joonas') {
+              // J.O.O.N.A.S. launches dust capsules directly into orbit on the spot!
+              const earned = bot.carried * getCashPerKgMultiplier();
+              addCash(earned);
+              spawnFloatingText(bot.x, bot.y - 40, `🛰️ J.O.O.N.A.S. +$${formatNumber(earned)}`, '#c084fc');
+              launchRocketCapsule(bot.x, bot.y);
+              SoundEngine.playRocketLaunch();
+              bot.carried = 0;
+            } else {
+              bot.mode = 'return';
+            }
+          }
+        }
+      }
+    }
+
+    // ============================================================================
+    // 7. PARTICLES, FLOATING TEXTS & ROCKET LAUNCHES
+    // ============================================================================
+    let particles = [];
+    let floatingTexts = [];
+    let rockets = [];
+
+    function spawnDustParticle(x, y, count = 2) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 18 + Math.random() * 42;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 3 + Math.random() * 4.5,
+          alpha: 0.75,
+          color: '#cbd5e1',
+          life: 0.35 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function spawnThrusterParticle(x, y, angle) {
+      const spread = (Math.random() - 0.5) * 0.7;
+      const spd = 90 + Math.random() * 80;
+      particles.push({
+        x,
+        y,
+        vx: -Math.cos(angle + spread) * spd,
+        vy: -Math.sin(angle + spread) * spd,
+        size: 4 + Math.random() * 4,
+        alpha: 0.95,
+        color: Math.random() > 0.4 ? '#38bdf8' : '#fbbf24',
+        life: 0.28 + Math.random() * 0.15
+      });
+    }
+
+    function spawnFloatingText(x, y, text, color = '#34d399') {
+      floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 1.35,
+        maxLife: 1.35
+      });
+    }
+
+    function launchRocketCapsule(x, y) {
+      rockets.push({
+        x,
+        y,
+        vy: -60,
+        life: 1.4
+      });
+    }
+
+    function updateEffects(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        p.alpha = Math.max(0, p.life * 2.2);
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 32 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rk = rockets[i];
+        rk.vy -= 420 * dt;
+        rk.y += rk.vy * dt;
+        rk.life -= dt;
+        if (Math.random() < 0.75) {
+          particles.push({
+            x: rk.x + (Math.random() - 0.5) * 8,
+            y: rk.y + 14,
+            vx: (Math.random() - 0.5) * 25,
+            vy: 60 + Math.random() * 50,
+            size: 4 + Math.random() * 4,
+            alpha: 0.9,
+            color: '#fb923c',
+            life: 0.3
+          });
+        }
+        if (rk.life <= 0) rockets.splice(i, 1);
+      }
+    }
+
+    // ============================================================================
+    // 8. INPUT HANDLING (WASD, Arrows, Pointer Drag, Boost, Mount Toggle)
+    // ============================================================================
+    const keys = {};
+    let pointerActive = false;
+    let pointerTargetScreen = { x: 0, y: 0 };
+    let boostTimer = 0;
+    let boostCooldown = 0;
+    let lastSpaceTapTime = 0;
+
+    window.addEventListener('keydown', (e) => {
+      const code = e.code;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+        e.preventDefault();
+      }
+      if (!keys[code]) {
+        if (code === 'Space') {
+          const now = performance.now();
+          if (now - lastSpaceTapTime < 300) {
+            triggerBoost();
+          }
+          lastSpaceTapTime = now;
+        }
+        if (code === 'ShiftLeft' || code === 'ShiftRight') {
+          triggerBoost();
+        }
+        if (code === 'KeyE') {
+          toggleVehicleMount();
+        }
+        if (code === 'KeyM') {
+          toggleSectorMap();
+        }
+        if (code === 'Escape') {
+          closeDrawer();
+          closeSectorMap();
+        }
+      }
+      keys[code] = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Offscreen viewport buffer used to apply subtle planetary edge curvature
+    const flatViewCanvas = document.createElement('canvas');
+    const flatCtx = flatViewCanvas.getContext('2d');
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.target !== canvas) return;
+      SoundEngine.init();
+      pointerActive = true;
+      pointerTargetScreen.x = e.clientX;
+      pointerTargetScreen.y = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerActive) return;
+      pointerTargetScreen.x = e.clientX;
+      pointerTargetScreen.y = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      pointerActive = false;
+    });
+
+    function triggerBoost() {
+      const canJetpack = !state.inVehicle && state.suitUpgrades.jetpack;
+      const canTurbo = state.inVehicle && state.vehicleUpgrades.turboKit > 0;
+      if (!canJetpack && !canTurbo) return;
+      if (boostCooldown > 0) return;
+
+      boostTimer = 0.34;
+      boostCooldown = 1.1;
+      SoundEngine.playBoost();
+    }
+
+    function toggleVehicleMount() {
+      if (!state.activeVehicle) return;
+      state.inVehicle = !state.inVehicle;
+      const maxCap = getHopperCapacity();
+      if (state.dustCarried > maxCap) state.dustCarried = maxCap;
+      showToast(state.inVehicle ? `Mounted ${getActiveVehicleObj().name}` : 'Exited Vehicle (On Foot)', 'amber');
+      updateHUD();
+    }
+
+    function teleportToBase() {
+      state.playerX = BASE_X - 35;
+      state.playerY = BASE_Y + 25;
+      showToast('Returned to Lunar Base', 'sky');
+    }
+
+    // ============================================================================
+    // 9. PLAYER MOVEMENT, SWEEPING & DEPOT UNLOADING
+    // ============================================================================
+    let unloadAccumulatorKg = 0;
+    let unloadSoundTimer = 0;
+
+    function updatePlayer(dt) {
+      if (boostTimer > 0) boostTimer = Math.max(0, boostTimer - dt);
+      if (boostCooldown > 0) boostCooldown = Math.max(0, boostCooldown - dt);
+
+      let vx = 0;
+      let vy = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) vy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) vy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) vx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) vx += 1;
+
+      if (vx === 0 && vy === 0 && pointerActive) {
+        const dx = pointerTargetScreen.x - canvas.width / 2;
+        const dy = pointerTargetScreen.y - canvas.height / 2;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 14) {
+          vx = dx / dist;
+          vy = dy / dist;
+        }
+      } else if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx /= len;
+        vy /= len;
+      }
+
+      const isMoving = Math.hypot(vx, vy) > 0.05;
+      if (isMoving) {
+        let speed = getMoveSpeed();
+        if (boostTimer > 0) {
+          const boostMult = state.inVehicle ? (1.65 + state.vehicleUpgrades.turboKit * 0.25) : 2.35;
+          speed *= boostMult;
+          spawnThrusterParticle(
+            state.playerX - Math.cos(state.playerAngle) * 18,
+            state.playerY - Math.sin(state.playerAngle) * 18,
+            state.playerAngle
+          );
+        }
+
+        const nextX = wrapX(state.playerX + vx * speed * dt);
+        const nextY = wrapY(state.playerY + vy * speed * dt);
+
+        // Allow movement across any unlocked sector (with seamless toroidal wrap-around!)
+        state.playerX = clampToUnlockedWorldX(nextX, state.playerY);
+        state.playerY = clampToUnlockedWorldY(state.playerX, nextY);
+        state.playerAngle = Math.atan2(vy, vx);
+      }
+
+      // Check discovery of the 4 Cardinal Poles
+      for (const pole of POLE_MARKERS) {
+        if (!state.visitedPoles[pole.id] && wrapDist(state.playerX, state.playerY, pole.x, pole.y) < 95) {
+          state.visitedPoles[pole.id] = true;
+          const discoveryBonus = 150;
+          addCash(discoveryBonus);
+          SoundEngine.playSectorClear();
+          spawnFloatingText(pole.x, pole.y - 45, `${pole.label} SURVEYED! +$${discoveryBonus}`, pole.color);
+          showToast(`Reached the ${pole.label}! +$${discoveryBonus} Survey Grant`, 'amber');
+        }
+      }
+
+      // Sweep dust beneath player / active vehicle
+      const maxCap = getHopperCapacity();
+      const spaceLeft = maxCap - state.dustCarried;
+      const sweepRadius = getSweepRadius();
+
+      // Vehicles sweep ahead of their front bumper; astronaut sweeps around self
+      const sweepOffset = state.inVehicle ? sweepRadius * 0.42 : sweepRadius * 0.25;
+      const sweepX = wrapX(state.playerX + Math.cos(state.playerAngle) * sweepOffset);
+      const sweepY = wrapY(state.playerY + Math.sin(state.playerAngle) * sweepOffset);
+
+      if (spaceLeft > 0.0005) {
+        const collected = clearDustCircle(sweepX, sweepY, sweepRadius, false, spaceLeft);
+        if (collected > 0) {
+          state.dustCarried = Math.min(maxCap, state.dustCarried + collected);
+          SoundEngine.playSweep(state.inVehicle ? 0.95 : 0.6);
+          if (Math.random() < 0.45) {
+            spawnDustParticle(sweepX, sweepY, state.inVehicle ? 3 : 1);
+          }
+        }
+      }
+
+      // Check Lunar Base Launch Depot Unloading (toroidal distance)
+      const distToDepot = wrapDist(state.playerX, state.playerY, DEPOT_X, DEPOT_Y);
+      if (distToDepot <= DEPOT_RADIUS + 18 && state.dustCarried > 0.001) {
+        const rate = getUnloadRateKgPerSec();
+        const unloaded = Math.min(state.dustCarried, rate * dt);
+        state.dustCarried -= unloaded;
+        unloadAccumulatorKg += unloaded;
+        unloadSoundTimer += dt;
+
+        // Sell in crisp chunks or immediately when emptied
+        if (state.dustCarried <= 0.001 || unloadSoundTimer >= 0.22) {
+          if (state.dustCarried <= 0.001) state.dustCarried = 0;
+          const payout = unloadAccumulatorKg * getCashPerKgMultiplier();
+          if (payout > 0.01) {
+            addCash(payout);
+            SoundEngine.playCash();
+            spawnFloatingText(DEPOT_X, DEPOT_Y - 28, `+$${formatNumber(payout)}`, '#34d399');
+            if (state.dustCarried === 0) {
+              launchRocketCapsule(DEPOT_X, DEPOT_Y);
+              SoundEngine.playRocketLaunch();
+            }
+          }
+          unloadAccumulatorKg = 0;
+          unloadSoundTimer = 0;
+        }
+      }
+    }
+
+    function clampToUnlockedWorldX(nx, curY) {
+      nx = wrapX(nx);
+      const sc = Math.floor(nx / SECTOR_SIZE) % SECTOR_COLS;
+      const sr = Math.floor(wrapY(curY) / SECTOR_SIZE) % SECTOR_ROWS;
+      if (state.unlockedSectors[sr][sc]) {
+        return nx;
+      }
+      return state.playerX;
+    }
+
+    function clampToUnlockedWorldY(curX, ny) {
+      ny = wrapY(ny);
+      const sc = Math.floor(wrapX(curX) / SECTOR_SIZE) % SECTOR_COLS;
+      const sr = Math.floor(ny / SECTOR_SIZE) % SECTOR_ROWS;
+      if (state.unlockedSectors[sr][sc]) {
+        return ny;
+      }
+      return state.playerY;
+    }
+
+    function addCash(amount) {
+      state.cash += amount;
+      state.totalEarned += amount;
+    }
+
+    // ============================================================================
+    // 10. RENDERING ENGINE (Toroidal Tiling, Poles & Subtle Planetary Curvature)
+    // ============================================================================
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flatViewCanvas.width = canvas.width;
+      flatViewCanvas.height = canvas.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function toggleCurvature() {
+      state.curvatureEnabled = !state.curvatureEnabled;
+      const btnText = document.getElementById('btnCurvatureText');
+      if (btnText) btnText.textContent = `Curvature: ${state.curvatureEnabled ? 'On' : 'Off'}`;
+      showToast(`Planetary Curvature ${state.curvatureEnabled ? 'Enabled' : 'Disabled'}`, 'sky');
+      saveGame();
+    }
+
+    // Helper: invoke drawFn(renderX, renderY) for all toroidal wrapped instances visible in camera
+    function forEachWrappedInstance(wx, wy, margin, drawFn) {
+      const halfW = flatViewCanvas.width * 0.5 + margin;
+      const halfH = flatViewCanvas.height * 0.5 + margin;
+      const dxBase = wrapDeltaX(state.playerX, wx);
+      const dyBase = wrapDeltaY(state.playerY, wy);
+
+      for (let ox = -WORLD_W; ox <= WORLD_W; ox += WORLD_W) {
+        const rx = state.playerX + dxBase + ox;
+        if (Math.abs(rx - state.playerX) > halfW) continue;
+        for (let oy = -WORLD_H; oy <= WORLD_H; oy += WORLD_H) {
+          const ry = state.playerY + dyBase + oy;
+          if (Math.abs(ry - state.playerY) > halfH) continue;
+          drawFn(rx, ry);
+        }
+      }
+    }
+
+    // Pre-generate background stars
+    const stars = Array.from({ length: 180 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.7 + Math.random() * 1.6,
+      alpha: 0.3 + Math.random() * 0.7
+    }));
+
+    function renderGame(timeSec) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const target = state.curvatureEnabled ? flatCtx : ctx;
+
+      // 1. Deep Space Starfield Backdrop
+      target.fillStyle = '#04060b';
+      target.fillRect(0, 0, w, h);
+
+      for (const st of stars) {
+        const twinkle = 0.75 + 0.25 * Math.sin(timeSec * 2 + st.x * 20);
+        target.fillStyle = `rgba(226, 232, 240, ${(st.alpha * twinkle).toFixed(2)})`;
+        target.beginPath();
+        target.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+        target.fill();
+      }
+
+      // Camera centered on player in virtual unwrapped coordinates
+      const camX = Math.round(state.playerX - w / 2);
+      const camY = Math.round(state.playerY - h / 2);
+
+      target.save();
+      target.translate(-camX, -camY);
+
+      // 2. Seamless Toroidal Tiling of Silver Bedrock + Regolith Dust Layer
+      const minTileX = Math.floor(camX / WORLD_W);
+      const maxTileX = Math.floor((camX + w) / WORLD_W);
+      const minTileY = Math.floor(camY / WORLD_H);
+      const maxTileY = Math.floor((camY + h) / WORLD_H);
+
+      for (let tx = minTileX; tx <= maxTileX; tx++) {
+        const tileWorldX = tx * WORLD_W;
+        for (let ty = minTileY; ty <= maxTileY; ty++) {
+          const tileWorldY = ty * WORLD_H;
+          target.drawImage(terrainCanvas, tileWorldX, tileWorldY);
+          target.drawImage(dustCanvas, tileWorldX, tileWorldY);
+        }
+      }
+
+      // 3. Draw Buried Relics (toroidally wrapped)
+      target.font = '24px Inter, sans-serif';
+      target.textAlign = 'center';
+      target.textBaseline = 'middle';
+      for (const relic of worldRelics) {
+        if (relic.collected) continue;
+        const gc = Math.floor(relic.x / CELL_SIZE) % GRID_COLS;
+        const gr = Math.floor(relic.y / CELL_SIZE) % GRID_ROWS;
+        const dustVal = dustGrid[gr * GRID_COLS + gc] || 0;
+        if (dustVal < 190) {
+          const visibility = 1 - dustVal / 190;
+          forEachWrappedInstance(relic.x, relic.y, 40, (rx, ry) => {
+            target.save();
+            target.globalAlpha = Math.max(0.25, visibility);
+            target.beginPath();
+            target.arc(rx, ry, 18, 0, Math.PI * 2);
+            target.fillStyle = 'rgba(251, 191, 36, 0.25)';
+            target.fill();
+            target.fillText(relic.icon, rx, ry);
+            target.restore();
+          });
+        }
+      }
+
+      // 4. Sector Grid Borders, Completion Labels & Locked Sector Fog (toroidally wrapped)
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          const secCenterX = sc * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+          const secCenterY = sr * SECTOR_SIZE + SECTOR_SIZE * 0.5;
+          const unlocked = state.unlockedSectors[sr][sc];
+          const cleared = state.clearedSectors[sr][sc];
+          const pct = Math.floor(sectorStatsCache[sr][sc].cleanedRatio * 100);
+
+          forEachWrappedInstance(secCenterX, secCenterY, SECTOR_SIZE * 0.65, (cx, cy) => {
+            const sx = cx - SECTOR_SIZE * 0.5;
+            const sy = cy - SECTOR_SIZE * 0.5;
+
+            if (!unlocked) {
+              target.fillStyle = 'rgba(5, 8, 17, 0.84)';
+              target.fillRect(sx, sy, SECTOR_SIZE, SECTOR_SIZE);
+              target.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+              target.lineWidth = 2;
+              target.strokeRect(sx + 1, sy + 1, SECTOR_SIZE - 2, SECTOR_SIZE - 2);
+
+              target.fillStyle = '#64748b';
+              target.font = '700 13px Inter, sans-serif';
+              target.textAlign = 'center';
+              target.fillText(`🔒 ${SECTOR_NAMES[sr][sc]}`, cx, cy - 8);
+              target.font = '500 11px Inter, sans-serif';
+              target.fillText('Clean adjacent sector to 100% to unlock', cx, cy + 12);
+            } else {
+              target.strokeStyle = cleared ? 'rgba(52, 211, 153, 0.45)' : 'rgba(148, 163, 184, 0.25)';
+              target.lineWidth = cleared ? 3 : 1.5;
+              target.setLineDash(cleared ? [] : [8, 8]);
+              target.strokeRect(sx + 2, sy + 2, SECTOR_SIZE - 4, SECTOR_SIZE - 4);
+              target.setLineDash([]);
+
+              target.fillStyle = cleared ? 'rgba(52, 211, 153, 0.85)' : 'rgba(226, 232, 240, 0.65)';
+              target.font = '700 12px Inter, sans-serif';
+              target.textAlign = 'left';
+              target.fillText(
+                `${SECTOR_NAMES[sr][sc]} • ${cleared ? '100% CLEARED ✓' : pct + '% Cleaned'}`,
+                sx + 16,
+                sy + 24
+              );
+            }
+          });
+        }
+      }
+
+      // 5. Draw 4 Cardinal Pole Survey Monuments (NORTH, SOUTH, EAST, WEST POLES)
+      for (const pole of POLE_MARKERS) {
+        forEachWrappedInstance(pole.x, pole.y, 120, (px, py) => {
+          drawPoleMonument(target, px, py, pole, timeSec);
+        });
+      }
+
+      // 6. Draw Lunar Base Structures & Launch Depot Pad (toroidally wrapped)
+      forEachWrappedInstance(BASE_X, BASE_Y, 220, (bx, by) => {
+        drawLunarBaseAt(target, bx, by, timeSec);
+      });
+
+      // 7. Draw Autonomous Bots & J.O.O.N.A.S. (toroidally wrapped)
+      drawBotsOn(target, timeSec);
+
+      // 8. Draw Parked Vehicle (if owned and player is currently on foot)
+      if (state.activeVehicle && !state.inVehicle) {
+        const v = getActiveVehicleObj();
+        if (v) {
+          forEachWrappedInstance(wrapX(BASE_X - 115), wrapY(BASE_Y - 60), 90, (vx, vy) => {
+            drawVehicleSpriteOn(target, vx, vy, -Math.PI / 4, v, false);
+          });
+        }
+      }
+
+      // 9. Draw Player (Astronaut or Active Vehicle) + Sweep Swath Indicator
+      drawPlayerAndSwathOn(target, timeSec);
+
+      // 10. Draw Particles & Launching Rocket Capsules (toroidally wrapped)
+      for (const p of particles) {
+        forEachWrappedInstance(p.x, p.y, 20, (px, py) => {
+          target.save();
+          target.globalAlpha = p.alpha;
+          target.fillStyle = p.color;
+          target.beginPath();
+          target.arc(px, py, p.size, 0, Math.PI * 2);
+          target.fill();
+          target.restore();
+        });
+      }
+
+      for (const rk of rockets) {
+        forEachWrappedInstance(rk.x, rk.y, 40, (rx, ry) => {
+          target.save();
+          target.translate(rx, ry);
+          target.fillStyle = '#f8fafc';
+          target.beginPath();
+          target.roundRect(-8, -16, 16, 28, 6);
+          target.fill();
+          target.fillStyle = '#38bdf8';
+          target.fillRect(-5, -10, 10, 6);
+          target.restore();
+        });
+      }
+
+      target.restore(); // back to screen space
+
+      // 11. Atmospheric Day/Night Lunar Lighting Vignette centered around Player
+      const visR = getVisibilityRadius();
+      const lightGrad = target.createRadialGradient(w / 2, h / 2, visR * 0.45, w / 2, h / 2, visR * 1.45);
+      lightGrad.addColorStop(0, 'rgba(5, 8, 17, 0)');
+      lightGrad.addColorStop(0.68, 'rgba(5, 8, 17, 0.36)');
+      lightGrad.addColorStop(1, 'rgba(3, 5, 12, 0.82)');
+      target.fillStyle = lightGrad;
+      target.fillRect(0, 0, w, h);
+
+      // 12. Draw Floating World-Space Text Popups & Cardinal Edge Compass Pointers
+      target.save();
+      target.translate(-camX, -camY);
+      for (const ft of floatingTexts) {
+        const alpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
+        forEachWrappedInstance(ft.x, ft.y, 120, (fx, fy) => {
+          target.save();
+          target.globalAlpha = alpha;
+          target.font = '800 14px Inter, sans-serif';
+          target.textAlign = 'center';
+          target.fillStyle = '#0f172a';
+          target.fillText(ft.text, fx + 1, fy + 1);
+          target.fillStyle = ft.color;
+          target.fillText(ft.text, fx, fy);
+          target.restore();
+        });
+      }
+      target.restore();
+
+      // Draw subtle edge-of-screen directional indicators toward the 4 Cardinal Poles
+      drawPoleEdgeIndicators(target, w, h);
+
+      // 13. Apply Subtle Planetary Surface Curvature Post-Pass to Screen Edges
+      if (state.curvatureEnabled) {
+        applyPlanetaryCurvaturePass(w, h);
+      }
+    }
+
+    function applyPlanetaryCurvaturePass(w, h) {
+      ctx.fillStyle = '#020409';
+      ctx.fillRect(0, 0, w, h);
+
+      const slices = 56;
+      const sliceH = Math.ceil(h / slices);
+      const k = 0.055;
+
+      for (let i = 0; i < slices; i++) {
+        const dy = i * sliceH;
+        const sh = Math.min(sliceH, h - dy);
+        if (sh <= 0) continue;
+
+        const ny = ((dy + sh * 0.5) / h) * 2 - 1;
+        const rowCurve = 1 - k * (ny * ny) * 0.85;
+        const srcCenterY = ((ny * (1 - k * 0.35 * (1 - ny * ny))) + 1) * 0.5 * h;
+        const sy = Math.max(0, Math.min(h - sh, srcCenterY - sh * 0.5));
+
+        const destW = w * rowCurve;
+        const destX = (w - destW) * 0.5;
+
+        ctx.drawImage(
+          flatViewCanvas,
+          0, sy, w, sh,
+          destX, dy, destW, sh
+        );
+      }
+
+      const rimGrad = ctx.createRadialGradient(
+        w * 0.5, h * 0.5, Math.min(w, h) * 0.42,
+        w * 0.5, h * 0.5, Math.max(w, h) * 0.72
+      );
+      rimGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      rimGrad.addColorStop(0.82, 'rgba(14, 165, 233, 0.04)');
+      rimGrad.addColorStop(0.95, 'rgba(2, 6, 23, 0.42)');
+      rimGrad.addColorStop(1, 'rgba(2, 4, 9, 0.88)');
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawPoleMonument(c, x, y, pole, timeSec) {
+      const pulse = 0.85 + 0.15 * Math.sin(timeSec * 3.5);
+      c.save();
+      c.translate(x, y);
+
+      c.strokeStyle = pole.color;
+      c.globalAlpha = 0.35 * pulse;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, 56 * pulse, 0, Math.PI * 2);
+      c.stroke();
+
+      c.globalAlpha = 0.22;
+      c.fillStyle = pole.color;
+      c.beginPath();
+      c.arc(0, 0, 42, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 1;
+
+      c.fillStyle = '#1e293b';
+      c.strokeStyle = pole.color;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.arc(0, 0, 26, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.strokeStyle = '#f8fafc';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, 8);
+      c.lineTo(0, -28);
+      c.stroke();
+
+      c.fillStyle = pole.color;
+      c.beginPath();
+      c.moveTo(0, -28);
+      c.lineTo(22, -21);
+      c.lineTo(0, -14);
+      c.closePath();
+      c.fill();
+
+      c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      c.beginPath();
+      c.roundRect(-54, 30, 108, 22, 8);
+      c.fill();
+      c.strokeStyle = pole.color;
+      c.lineWidth = 1.5;
+      c.stroke();
+
+      c.fillStyle = '#f8fafc';
+      c.font = '800 10px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText(`${pole.icon} ${pole.label}`, 0, 44);
+
+      c.restore();
+    }
+
+    function drawPoleEdgeIndicators(c, w, h) {
+      const margin = 46;
+      for (const pole of POLE_MARKERS) {
+        const dx = wrapDeltaX(state.playerX, pole.x);
+        const dy = wrapDeltaY(state.playerY, pole.y);
+        const dist = Math.hypot(dx, dy);
+        if (Math.abs(dx) < w * 0.44 && Math.abs(dy) < h * 0.44) continue;
+
+        const angle = Math.atan2(dy, dx);
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const maxX = w * 0.5 - margin;
+        const maxY = h * 0.5 - margin - 24;
+        const t = Math.min(
+          Math.abs(cos) > 0.001 ? maxX / Math.abs(cos) : Infinity,
+          Math.abs(sin) > 0.001 ? maxY / Math.abs(sin) : Infinity
+        );
+        const ix = w * 0.5 + cos * t;
+        const iy = h * 0.5 + sin * t;
+
+        c.save();
+        c.translate(ix, iy);
+        c.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        c.strokeStyle = pole.color;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.roundRect(-24, -13, 48, 26, 9);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = pole.color;
+        c.font = '800 10px JetBrains Mono, monospace';
+        c.textAlign = 'center';
+        c.fillText(`${pole.short} ${Math.round(dist)}m`, 0, 4);
+        c.restore();
+      }
+    }
+
+    function drawLunarBaseAt(c, bx, by, timeSec) {
+      const depotOffsetX = DEPOT_X - BASE_X;
+      const depotOffsetY = DEPOT_Y - BASE_Y;
+
+      c.save();
+      c.translate(bx - 35, by - 45);
+      c.fillStyle = '#334155';
+      c.beginPath();
+      c.arc(0, 0, 44, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#94a3b8';
+      c.lineWidth = 3;
+      c.stroke();
+
+      c.fillStyle = '#0ea5e9';
+      c.globalAlpha = 0.35;
+      c.beginPath();
+      c.arc(0, 0, 28, 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 1;
+      c.fillStyle = '#e2e8f0';
+      c.font = '700 10px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText('LUNAR HAB', 0, 4);
+      c.restore();
+
+      if (state.packagerLevel > 0) {
+        c.save();
+        c.translate(bx + depotOffsetX, by + depotOffsetY - 82);
+        c.fillStyle = state.packagerLevel === 2 ? '#4c1d95' : '#1e3a8a';
+        c.strokeStyle = state.packagerLevel === 2 ? '#c084fc' : '#60a5fa';
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.roundRect(-34, -20, 68, 40, 10);
+        c.fill();
+        c.stroke();
+        c.fillStyle = '#f8fafc';
+        c.font = '700 9px Inter, sans-serif';
+        c.textAlign = 'center';
+        c.fillText(state.packagerLevel === 2 ? 'CHAMBER 2.2x' : 'PACKAGER 1.5x', 0, 3);
+        c.restore();
+      }
+
+      if (state.garageBuilt) {
+        c.save();
+        c.translate(bx - 115, by - 60);
+        c.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        c.lineWidth = 2;
+        c.setLineDash([6, 4]);
+        c.strokeRect(-42, -32, 84, 64);
+        c.setLineDash([]);
+        c.fillStyle = '#fbbf24';
+        c.font = '700 9px Inter, sans-serif';
+        c.textAlign = 'center';
+        c.fillText('GARAGE PAD', 0, -38);
+        c.restore();
+      }
+
+      const pulse = 0.88 + 0.12 * Math.sin(timeSec * 4);
+      c.save();
+      c.translate(bx + depotOffsetX, by + depotOffsetY);
+
+      const padGrad = c.createRadialGradient(0, 0, 10, 0, 0, DEPOT_RADIUS * pulse);
+      padGrad.addColorStop(0, 'rgba(52, 211, 153, 0.45)');
+      padGrad.addColorStop(0.7, 'rgba(16, 185, 129, 0.22)');
+      padGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      c.fillStyle = padGrad;
+      c.beginPath();
+      c.arc(0, 0, DEPOT_RADIUS * 1.15, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = '#34d399';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, DEPOT_RADIUS, 0, Math.PI * 2);
+      c.stroke();
+
+      c.fillStyle = '#ecfdf5';
+      c.font = '800 11px Inter, sans-serif';
+      c.textAlign = 'center';
+      c.fillText('LAUNCH DEPOT', 0, -4);
+      c.font = '600 9px Inter, sans-serif';
+      c.fillStyle = '#6ee7b7';
+      c.fillText('SELL DUST ($)', 0, 10);
+      c.restore();
+    }
+
+    function drawBotsOn(c, timeSec) {
+      for (const bot of bots) {
+        forEachWrappedInstance(bot.x, bot.y, bot.radius + 40, (bx, by) => {
+          c.save();
+          c.translate(bx, by);
+
+          c.strokeStyle = bot.type === 'joonas' ? 'rgba(192, 132, 252, 0.35)' : 'rgba(56, 189, 248, 0.28)';
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.arc(0, 0, bot.radius, 0, Math.PI * 2);
+          c.stroke();
+
+          c.rotate(bot.angle);
+          if (bot.type === 'joonas') {
+            c.fillStyle = '#1e1b4b';
+            c.strokeStyle = '#c084fc';
+            c.lineWidth = 3;
+            c.beginPath();
+            c.roundRect(-48, -36, 96, 72, 16);
+            c.fill();
+            c.stroke();
+
+            c.fillStyle = '#a855f7';
+            c.fillRect(36, -30, 16, 22);
+            c.fillRect(36, 8, 16, 22);
+
+            c.rotate(-bot.angle);
+            c.fillStyle = '#f3e8ff';
+            c.font = '800 10px Inter, sans-serif';
+            c.textAlign = 'center';
+            c.fillText('J.O.O.N.A.S.', 0, 3);
+          } else {
+            const r = bot.type === 'mk2' ? 18 : 13;
+            c.fillStyle = bot.type === 'mk2' ? '#0284c7' : '#334155';
+            c.strokeStyle = bot.type === 'mk2' ? '#7dd3fc' : '#38bdf8';
+            c.lineWidth = 2.5;
+            c.beginPath();
+            c.arc(0, 0, r, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            c.fillStyle = bot.mode === 'return' ? '#fbbf24' : '#34d399';
+            c.beginPath();
+            c.arc(r * 0.45, 0, 3.5, 0, Math.PI * 2);
+            c.fill();
+          }
+          c.restore();
+        });
+      }
+    }
+
+    function drawVehicleSpriteOn(c, x, y, angle, v, isOccupied) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+
+      const scale = v.id === 'megarover' ? 1.55 : v.id === 'lunar' ? 1.25 : v.id === 'rideon' ? 1.05 : 0.9;
+      c.scale(scale, scale);
+
+      c.fillStyle = '#0f172a';
+      c.fillRect(-18, -20, 12, 6);
+      c.fillRect(8, -20, 12, 6);
+      c.fillRect(-18, 14, 12, 6);
+      c.fillRect(8, 14, 12, 6);
+
+      c.fillStyle = v.color;
+      c.strokeStyle = '#0f172a';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.roundRect(-22, -15, 44, 30, 8);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#e2e8f0';
+      c.beginPath();
+      c.roundRect(20, -22, 8, 44, 4);
+      c.fill();
+
+      if (isOccupied) {
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(-2, 0, 8, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = '#38bdf8';
+        c.beginPath();
+        c.arc(1, 0, 5, -0.8, 0.8);
+        c.fill();
+      }
+
+      c.restore();
+    }
+
+    function drawPlayerAndSwathOn(c, timeSec) {
+      const sweepRadius = getSweepRadius();
+      const sweepOffset = state.inVehicle ? sweepRadius * 0.42 : sweepRadius * 0.25;
+      const sweepX = state.playerX + Math.cos(state.playerAngle) * sweepOffset;
+      const sweepY = state.playerY + Math.sin(state.playerAngle) * sweepOffset;
+
+      c.save();
+      c.strokeStyle = state.dustCarried >= getHopperCapacity() * 0.99
+        ? 'rgba(251, 113, 133, 0.55)'
+        : 'rgba(56, 189, 248, 0.35)';
+      c.lineWidth = 1.5;
+      c.setLineDash([5, 5]);
+      c.beginPath();
+      c.arc(sweepX, sweepY, sweepRadius, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+
+      if (state.inVehicle && getActiveVehicleObj()) {
+        drawVehicleSpriteOn(c, state.playerX, state.playerY, state.playerAngle, getActiveVehicleObj(), true);
+        return;
+      }
+
+      c.save();
+      c.translate(state.playerX, state.playerY);
+      c.rotate(state.playerAngle);
+
+      const brushHalfW = Math.min(48, sweepRadius * 0.85);
+      c.strokeStyle = '#94a3b8';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(4, 4);
+      c.lineTo(18, 0);
+      c.stroke();
+
+      c.fillStyle = '#fbbf24';
+      c.beginPath();
+      c.roundRect(15, -brushHalfW, 6, brushHalfW * 2, 3);
+      c.fill();
+
+      c.fillStyle = '#475569';
+      c.strokeStyle = '#cbd5e1';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.roundRect(-13, -9, 8, 18, 3);
+      c.fill();
+      c.stroke();
+
+      c.fillStyle = '#f8fafc';
+      c.beginPath();
+      c.roundRect(-7, -12, 14, 24, 6);
+      c.fill();
+
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(1, 0, 9.5, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = '#0284c7';
+      c.beginPath();
+      c.arc(4, 0, 6.2, -0.95, 0.95);
+      c.fill();
+
+      c.restore();
+    }
+
+    // ============================================================================
+    // 11. UI & 4 PROGRESSION STATIONS DRAWER SYSTEM
+    // ============================================================================
+    let activeTab = null;
+
+    function formatNumber(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+      if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+      if (n >= 100) return Math.round(n).toLocaleString();
+      return n.toFixed(n % 1 === 0 ? 0 : 2);
+    }
+
+    function showToast(msg, color = 'sky') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const palette = {
+        sky: 'bg-slate-900/95 border-sky-400/60 text-sky-200',
+        emerald: 'bg-slate-900/95 border-emerald-400/60 text-emerald-200',
+        amber: 'bg-slate-900/95 border-amber-400/60 text-amber-200',
+        rose: 'bg-slate-900/95 border-rose-400/60 text-rose-200'
+      };
+      el.className = `${palette[color] || palette.sky} border px-4 py-2 rounded-2xl text-xs font-bold shadow-xl backdrop-blur-md transition-all duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function toggleDrawer(tab) {
+      if (activeTab === tab) {
+        closeDrawer();
+        return;
+      }
+      closeSectorMap();
+      activeTab = tab;
+      document.getElementById('stationDrawer').classList.remove('hidden');
+      document.querySelectorAll('.station-tab').forEach(btn => {
+        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border', 'border-sky-400/40');
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-sky-500/20', 'text-sky-300', 'border', 'border-sky-400/40');
+      }
+      renderDrawerContent();
+    }
+
+    function closeDrawer() {
+      activeTab = null;
+      document.getElementById('stationDrawer').classList.add('hidden');
+      document.querySelectorAll('.station-tab').forEach(btn => {
+        btn.classList.remove('bg-sky-500/20', 'text-sky-300', 'border', 'border-sky-400/40');
+      });
+    }
+
+    function renderDrawerContent() {
+      if (!activeTab) return;
+      const titleEl = document.getElementById('drawerTitle');
+      const subEl = document.getElementById('drawerSubtitle');
+      const iconEl = document.getElementById('drawerIcon');
+      const bodyEl = document.getElementById('drawerBody');
+
+      if (activeTab === 'supply') {
+        iconEl.textContent = '🧹';
+        titleEl.textContent = 'Supply Wall';
+        subEl.textContent = 'Manual sweeping brushes, regolith canisters & astronaut suit gear';
+
+        let html = `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Manual Sweeping Tools</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const t of TOOLS) {
+          const owned = state.ownedTools.includes(t.id);
+          const equipped = state.equippedTool === t.id && !state.inVehicle;
+          const canAfford = state.cash >= t.cost;
+          html += `
+            <div class="p-3 rounded-2xl border ${equipped ? 'bg-sky-950/50 border-sky-400/70' : 'bg-slate-800/60 border-slate-700/70'} flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-start gap-2">
+                  <span class="font-bold text-sm text-white">${t.name}</span>
+                  <span class="font-mono-num text-xs font-bold ${owned ? 'text-sky-300' : 'text-emerald-400'}">${owned ? 'OWNED' : '$' + formatNumber(t.cost)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${t.desc}</p>
+                <div class="flex gap-3 mt-2 text-[11px] font-mono-num text-slate-300">
+                  <span>↔ ${t.widthCm} cm</span>
+                  <span>🎒 ${t.capKg.toFixed(2)} kg</span>
+                </div>
+              </div>
+              <button onclick="buyOrEquipTool('${t.id}')" ${!owned && !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                equipped
+                  ? 'bg-sky-500/30 text-sky-200 border border-sky-400/50'
+                  : owned
+                    ? 'bg-slate-700 hover:bg-slate-600 text-white'
+                    : canAfford
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${equipped ? 'Equipped' : owned ? 'Equip Tool' : 'Buy Tool — $' + formatNumber(t.cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+
+        html += `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Astronaut Suit Gear</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const s of SUIT_UPGRADES) {
+          const owned = state.suitUpgrades[s.id];
+          const canAfford = state.cash >= s.cost;
+          html += `
+            <div class="p-3 rounded-2xl border ${owned ? 'bg-indigo-950/50 border-indigo-400/60' : 'bg-slate-800/60 border-slate-700/70'} flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="font-bold text-sm text-white">${s.name}</span>
+                  <span class="font-mono-num text-xs font-bold ${owned ? 'text-indigo-300' : 'text-emerald-400'}">${owned ? 'INSTALLED' : '$' + formatNumber(s.cost)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${s.desc}</p>
+              </div>
+              <button onclick="buySuitUpgrade('${s.id}')" ${owned || !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                owned
+                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/40'
+                  : canAfford
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${owned ? 'Installed ✓' : 'Install — $' + formatNumber(s.cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+        bodyEl.innerHTML = html;
+      }
+
+      else if (activeTab === 'matrix') {
+        iconEl.textContent = '🧬';
+        titleEl.textContent = 'Upgrade Matrix';
+        subEl.textContent = 'Global efficiency multipliers, logistics & orbital market contracts';
+
+        let html = `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Suit & Depot Multipliers</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const m of MATRIX_UPGRADES) {
+          const lv = state.matrix[m.id] || 0;
+          const maxed = lv >= m.maxLv;
+          const cost = Math.round(m.baseCost * Math.pow(m.mult, lv));
+          const canAfford = state.cash >= cost;
+          html += `
+            <div class="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/70 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-sm text-white">${m.name}</span>
+                  <span class="font-mono-num text-xs font-bold text-sky-300">Lv ${lv}/${m.maxLv}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${m.desc}</p>
+              </div>
+              <button onclick="buyMatrixUpgrade('${m.id}')" ${maxed || !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                maxed
+                  ? 'bg-slate-700/60 text-slate-400'
+                  : canAfford
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${maxed ? 'MAX LEVEL' : 'Upgrade — $' + formatNumber(cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+
+        html += `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Market Contracts & Lunar Exchange</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const c of CONTRACT_UPGRADES) {
+          const owned = state.contracts[c.id];
+          const prereqMet = !c.req || state.contracts[c.req];
+          const canAfford = state.cash >= c.cost && prereqMet;
+          html += `
+            <div class="p-3 rounded-2xl border ${owned ? 'bg-emerald-950/40 border-emerald-500/50' : 'bg-slate-800/60 border-slate-700/70'} flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-sm text-white">${c.name}</span>
+                  <span class="font-mono-num text-xs font-bold ${owned ? 'text-emerald-300' : 'text-amber-300'}">${owned ? 'SIGNED' : '$' + formatNumber(c.cost)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${c.desc}</p>
+              </div>
+              <button onclick="buyContract('${c.id}')" ${owned || !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                owned
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                  : !prereqMet
+                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                    : canAfford
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${owned ? 'Active Contract ✓' : !prereqMet ? 'Requires Previous Contract' : 'Sign Contract — $' + formatNumber(c.cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+        bodyEl.innerHTML = html;
+      }
+
+      else if (activeTab === 'garage') {
+        iconEl.textContent = '🚜';
+        titleEl.textContent = 'Garage & Vehicle Fleet';
+        subEl.textContent = 'Heavy motorized sweepers & industrial lunar vacuum rovers';
+
+        if (!state.garageBuilt) {
+          const canAfford = state.cash >= 200;
+          bodyEl.innerHTML = `
+            <div class="p-6 rounded-3xl bg-slate-800/70 border border-slate-700 text-center space-y-3">
+              <div class="text-4xl">🏗️</div>
+              <h3 class="text-base font-extrabold text-white">Construct Lunar Garage Bay</h3>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">Build the vehicle maintenance bay at Tranquility Base to unlock Push Sweepers, Ride-On Sweepers, and Mega Vacuum Rovers.</p>
+              <button onclick="buildGarage()" ${!canAfford ? 'disabled' : ''} class="px-6 py-3 rounded-2xl text-xs font-extrabold transition ${
+                canAfford ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+              }">
+                Build Garage — $200
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        let html = `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Fleet Vehicles (Press E to Drive / Exit)</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const v of VEHICLES) {
+          const owned = state.ownedVehicles.includes(v.id);
+          const isActive = state.activeVehicle === v.id;
+          const canAfford = state.cash >= v.cost;
+          html += `
+            <div class="p-3 rounded-2xl border ${isActive ? 'bg-amber-950/40 border-amber-400/70' : 'bg-slate-800/60 border-slate-700/70'} flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-sm text-white">${v.name}</span>
+                  <span class="font-mono-num text-xs font-bold ${owned ? 'text-amber-300' : 'text-emerald-400'}">${owned ? 'IN FLEET' : '$' + formatNumber(v.cost)}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${v.desc}</p>
+                <div class="flex gap-3 mt-2 text-[11px] font-mono-num text-slate-300">
+                  <span>↔ ${Math.round(v.radius * 2.2)} cm</span>
+                  <span>📦 ${v.capKg} kg</span>
+                </div>
+              </div>
+              <button onclick="buyOrSelectVehicle('${v.id}')" ${!owned && !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                isActive && state.inVehicle
+                  ? 'bg-amber-500 text-slate-950'
+                  : owned
+                    ? 'bg-slate-700 hover:bg-slate-600 text-white'
+                    : canAfford
+                      ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${isActive && state.inVehicle ? 'Currently Driving (Click to Exit)' : owned ? 'Board & Drive' : 'Purchase — $' + formatNumber(v.cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+
+        html += `<div><h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Vehicle Engineering Upgrades</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+        for (const vu of VEHICLE_UPGRADES) {
+          const lv = state.vehicleUpgrades[vu.id] || 0;
+          const maxed = lv >= vu.maxLv;
+          const cost = Math.round(vu.baseCost * Math.pow(vu.mult, lv));
+          const canAfford = state.cash >= cost;
+          html += `
+            <div class="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/70 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-sm text-white">${vu.name}</span>
+                  <span class="font-mono-num text-xs font-bold text-amber-300">Lv ${lv}/${vu.maxLv}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">${vu.desc}</p>
+              </div>
+              <button onclick="buyVehicleUpgrade('${vu.id}')" ${maxed || !canAfford ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+                maxed
+                  ? 'bg-slate-700/60 text-slate-400'
+                  : canAfford
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+              }">
+                ${maxed ? 'MAX LEVEL' : 'Upgrade — $' + formatNumber(cost)}
+              </button>
+            </div>
+          `;
+        }
+        html += `</div></div>`;
+        bodyEl.innerHTML = html;
+      }
+
+      else if (activeTab === 'automation') {
+        iconEl.textContent = '🤖';
+        titleEl.textContent = 'Automation & Base Building';
+        subEl.textContent = '"I Clean The Moon, You Sleep" — Deploy autonomous vacuum bots & capsule compressors';
+
+        if (!state.buildingToolOwned) {
+          const canAfford = state.cash >= 50;
+          bodyEl.innerHTML = `
+            <div class="p-6 rounded-3xl bg-slate-800/70 border border-slate-700 text-center space-y-3">
+              <div class="text-4xl">🛠️</div>
+              <h3 class="text-base font-extrabold text-white">Unlock Lunar Building Tool</h3>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">Acquire the Base Fabrication Console to construct Dust Packagers, autonomous Robot Vacuums, and the J.O.O.N.A.S. Mega-Rover.</p>
+              <button onclick="buyBuildingTool()" ${!canAfford ? 'disabled' : ''} class="px-6 py-3 rounded-2xl text-xs font-extrabold transition ${
+                canAfford ? 'bg-sky-500 hover:bg-sky-400 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+              }">
+                Unlock Building Tool — $50
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const mk1Cost = Math.round(250 * Math.pow(1.35, state.robotMk1Count));
+        const mk2Cost = Math.round(500 * Math.pow(1.4, state.robotMk2Count));
+
+        let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+
+        const nextPkgCost = state.packagerLevel === 0 ? 100 : state.packagerLevel === 1 ? 500 : 0;
+        const pkgTitle = state.packagerLevel === 0 ? 'Build Dust Packager' : state.packagerLevel === 1 ? 'Upgrade to Pressure Chamber' : 'Pressure Chamber Maxed';
+        const pkgDesc = state.packagerLevel === 0
+          ? 'Compresses deposited dust into high-density orbital capsules (1.5x cash value).'
+          : state.packagerLevel === 1
+            ? 'Super-compresses dust into diamond-grade regolith bricks (2.2x cash value).'
+            : 'All deposited regolith sells at a massive 2.2x capsule multiplier!';
+
+        html += `
+          <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/70 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">📦 ${pkgTitle}</span>
+                <span class="font-mono-num text-xs font-bold text-indigo-300">Lv ${state.packagerLevel}/2</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${pkgDesc}</p>
+            </div>
+            <button onclick="upgradePackager()" ${state.packagerLevel >= 2 || state.cash < nextPkgCost ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              state.packagerLevel >= 2
+                ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/40'
+                : state.cash >= nextPkgCost
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+              ${state.packagerLevel >= 2 ? 'Pressure Chamber Active ✓' : 'Construct — $' + formatNumber(nextPkgCost)}
+            </button>
+          </div>
+        `;
+
+        html += `
+          <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/70 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">🤖 Robot Vacuum Mk1</span>
+                <span class="font-mono-num text-xs font-bold text-sky-300">${state.robotMk1Count} / 6</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Autonomous lunar roomba that patrols unlocked sectors, sweeps dust, and deposits cash at the depot.</p>
+            </div>
+            <button onclick="buyRobotMk1()" ${state.robotMk1Count >= 6 || state.cash < mk1Cost ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              state.robotMk1Count >= 6
+                ? 'bg-slate-700/60 text-slate-400'
+                : state.cash >= mk1Cost
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+              ${state.robotMk1Count >= 6 ? 'Max Fleet Deployed' : 'Deploy Mk1 Bot — $' + formatNumber(mk1Cost)}
+            </button>
+          </div>
+        `;
+
+        html += `
+          <div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/70 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-white">🛸 Robot Vacuum Mk2</span>
+                <span class="font-mono-num text-xs font-bold text-sky-300">${state.robotMk2Count} / 6</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Heavy-duty autonomous sweeper with +55% swath width, faster turbines, and 28 kg hopper.</p>
+            </div>
+            <button onclick="buyRobotMk2()" ${state.robotMk2Count >= 6 || state.cash < mk2Cost ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              state.robotMk2Count >= 6
+                ? 'bg-slate-700/60 text-slate-400'
+                : state.cash >= mk2Cost
+                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+              ${state.robotMk2Count >= 6 ? 'Max Fleet Deployed' : 'Deploy Mk2 Bot — $' + formatNumber(mk2Cost)}
+            </button>
+          </div>
+        `;
+
+        html += `
+          <div class="p-3.5 rounded-2xl border ${state.joonasOwned ? 'bg-purple-950/40 border-purple-400/60' : 'bg-slate-800/60 border-slate-700/70'} flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="font-bold text-sm text-purple-200">👑 J.O.O.N.A.S. Mega-Rover</span>
+                <span class="font-mono-num text-xs font-bold text-purple-300">${state.joonasOwned ? 'ONLINE' : '$20,000'}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Endgame autonomous titan. Roams the entire Moon cleaning massive swaths and launching capsules straight to orbit!</p>
+            </div>
+            <button onclick="buyJoonas()" ${state.joonasOwned || state.cash < 20000 ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              state.joonasOwned
+                ? 'bg-purple-500/20 text-purple-300 border border-purple-400/40'
+                : state.cash >= 20000
+                  ? 'bg-purple-600 hover:bg-purple-500 text-white'
+                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+            }">
+              ${state.joonasOwned ? 'J.O.O.N.A.S. Patrolling Moon ✓' : 'Commission J.O.O.N.A.S. — $20,000'}
+            </button>
+          </div>
+        `;
+
+        html += `</div>`;
+        bodyEl.innerHTML = html;
+      }
+    }
+
+    // ============================================================================
+    // 12. PURCHASE & ACTION HANDLERS
+    // ============================================================================
+    function buyOrEquipTool(id) {
+      const tool = TOOLS.find(t => t.id === id);
+      if (!tool) return;
+      if (!state.ownedTools.includes(id)) {
+        if (state.cash < tool.cost) return;
+        state.cash -= tool.cost;
+        state.ownedTools.push(id);
+        SoundEngine.playUpgrade();
+        showToast(`Purchased ${tool.name}!`, 'emerald');
+      }
+      state.equippedTool = id;
+      state.inVehicle = false;
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buySuitUpgrade(id) {
+      const item = SUIT_UPGRADES.find(s => s.id === id);
+      if (!item || state.suitUpgrades[id] || state.cash < item.cost) return;
+      state.cash -= item.cost;
+      state.suitUpgrades[id] = true;
+      SoundEngine.playUpgrade();
+      showToast(`Installed ${item.name}!`, 'sky');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyMatrixUpgrade(id) {
+      const item = MATRIX_UPGRADES.find(m => m.id === id);
+      if (!item) return;
+      const lv = state.matrix[id] || 0;
+      if (lv >= item.maxLv) return;
+      const cost = Math.round(item.baseCost * Math.pow(item.mult, lv));
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.matrix[id] = lv + 1;
+      SoundEngine.playUpgrade();
+      showToast(`${item.name} upgraded to Lv ${lv + 1}!`, 'sky');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyContract(id) {
+      const c = CONTRACT_UPGRADES.find(x => x.id === id);
+      if (!c || state.contracts[id] || state.cash < c.cost) return;
+      if (c.req && !state.contracts[c.req]) return;
+      state.cash -= c.cost;
+      state.contracts[id] = true;
+      SoundEngine.playUpgrade();
+      showToast(`Signed ${c.name}!`, 'emerald');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buildGarage() {
+      if (state.garageBuilt || state.cash < 200) return;
+      state.cash -= 200;
+      state.garageBuilt = true;
+      SoundEngine.playUpgrade();
+      showToast('Lunar Garage Constructed!', 'amber');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyOrSelectVehicle(id) {
+      const v = VEHICLES.find(x => x.id === id);
+      if (!v) return;
+      if (!state.ownedVehicles.includes(id)) {
+        if (state.cash < v.cost) return;
+        state.cash -= v.cost;
+        state.ownedVehicles.push(id);
+        state.activeVehicle = id;
+        state.inVehicle = true;
+        SoundEngine.playUpgrade();
+        showToast(`Purchased & boarded ${v.name}!`, 'amber');
+      } else {
+        if (state.activeVehicle === id) {
+          toggleVehicleMount();
+        } else {
+          state.activeVehicle = id;
+          state.inVehicle = true;
+          SoundEngine.playUpgrade();
+          showToast(`Switched to ${v.name}!`, 'amber');
+        }
+      }
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyVehicleUpgrade(id) {
+      const vu = VEHICLE_UPGRADES.find(x => x.id === id);
+      if (!vu) return;
+      const lv = state.vehicleUpgrades[id] || 0;
+      if (lv >= vu.maxLv) return;
+      const cost = Math.round(vu.baseCost * Math.pow(vu.mult, lv));
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.vehicleUpgrades[id] = lv + 1;
+      SoundEngine.playUpgrade();
+      showToast(`${vu.name} upgraded to Lv ${lv + 1}!`, 'amber');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyBuildingTool() {
+      if (state.buildingToolOwned || state.cash < 50) return;
+      state.cash -= 50;
+      state.buildingToolOwned = true;
+      SoundEngine.playUpgrade();
+      showToast('Building Tool Unlocked!', 'sky');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function upgradePackager() {
+      const cost = state.packagerLevel === 0 ? 100 : 500;
+      if (state.packagerLevel >= 2 || state.cash < cost) return;
+      state.cash -= cost;
+      state.packagerLevel += 1;
+      SoundEngine.playUpgrade();
+      showToast(state.packagerLevel === 1 ? 'Dust Packager Built (1.5x Value)!' : 'Pressure Chamber Built (2.2x Value)!', 'emerald');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyRobotMk1() {
+      const cost = Math.round(250 * Math.pow(1.35, state.robotMk1Count));
+      if (state.robotMk1Count >= 6 || state.cash < cost) return;
+      state.cash -= cost;
+      state.robotMk1Count += 1;
+      syncBotFleet();
+      SoundEngine.playUpgrade();
+      showToast(`Robot Vacuum Mk1 #${state.robotMk1Count} Deployed!`, 'sky');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyRobotMk2() {
+      const cost = Math.round(500 * Math.pow(1.4, state.robotMk2Count));
+      if (state.robotMk2Count >= 6 || state.cash < cost) return;
+      state.cash -= cost;
+      state.robotMk2Count += 1;
+      syncBotFleet();
+      SoundEngine.playUpgrade();
+      showToast(`Robot Vacuum Mk2 #${state.robotMk2Count} Deployed!`, 'sky');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    function buyJoonas() {
+      if (state.joonasOwned || state.cash < 20000) return;
+      state.cash -= 20000;
+      state.joonasOwned = true;
+      syncBotFleet();
+      SoundEngine.playSectorClear();
+      showToast('J.O.O.N.A.S. Autonomous Mega-Rover Online!', 'emerald');
+      renderDrawerContent();
+      updateHUD();
+    }
+
+    // ============================================================================
+    // 13. HUD UPDATE & SAVE RESET MODAL
+    // ============================================================================
+    let lastDrawnCash = -1;
+
+    function updateHUD() {
+      document.getElementById('hudCash').textContent = '$' + formatNumber(state.cash);
+
+      const maxCap = getHopperCapacity();
+      const pct = Math.min(100, (state.dustCarried / maxCap) * 100);
+      document.getElementById('hudHopperText').textContent = `${state.dustCarried.toFixed(maxCap >= 100 ? 0 : 2)} / ${maxCap.toFixed(maxCap >= 100 ? 0 : 2)} kg`;
+      document.getElementById('hudHopperLabel').textContent = state.inVehicle ? 'Hopper' : 'Canister';
+      document.getElementById('hopperIcon').textContent = state.inVehicle ? '📦' : '🎒';
+      const bar = document.getElementById('hudHopperBar');
+      bar.style.width = pct + '%';
+      bar.className = pct >= 99
+        ? 'h-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full transition-all duration-100'
+        : 'h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-100';
+
+      document.getElementById('hudMoonPct').textContent = getTotalMoonCleanedPct().toFixed(1) + '%';
+
+      if (state.inVehicle && getActiveVehicleObj()) {
+        document.getElementById('hudActiveRig').textContent = `${getActiveVehicleObj().name} (${getSweepWidthCm()}cm)`;
+      } else {
+        document.getElementById('hudActiveRig').textContent = `${getActiveToolObj().name} (${getSweepWidthCm()}cm)`;
+      }
+
+      const sc = Math.min(SECTOR_COLS - 1, Math.max(0, Math.floor(wrapX(state.playerX) / SECTOR_SIZE)));
+      const sr = Math.min(SECTOR_ROWS - 1, Math.max(0, Math.floor(wrapY(state.playerY) / SECTOR_SIZE)));
+      const secPct = Math.floor(sectorStatsCache[sr][sc].cleanedRatio * 100);
+      document.getElementById('hudCurrentSector').textContent = `${SECTOR_NAMES[sr][sc]} • ${secPct}%`;
+
+      // Update Nearest Cardinal Pole HUD readout
+      let nearest = POLE_MARKERS[0];
+      let nearestDist = Infinity;
+      for (const p of POLE_MARKERS) {
+        const d = wrapDist(state.playerX, state.playerY, p.x, p.y);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = p;
+        }
+      }
+      const poleHud = document.getElementById('hudNearestPole');
+      const arrowHud = document.getElementById('hudCompassArrow');
+      if (poleHud && arrowHud) {
+        poleHud.textContent = `${nearest.short} Pole • ${Math.round(nearestDist)}m`;
+        arrowHud.textContent = nearest.icon;
+      }
+
+      // Show Drive/Exit Vehicle toggle if player owns at least one vehicle
+      const mountBtn = document.getElementById('btnMountToggle');
+      if (state.activeVehicle) {
+        mountBtn.classList.remove('hidden');
+        mountBtn.classList.add('flex');
+        document.getElementById('btnMountText').textContent = state.inVehicle ? 'Exit Vehicle (E)' : 'Drive Vehicle (E)';
+      } else {
+        mountBtn.classList.add('hidden');
+        mountBtn.classList.remove('flex');
+      }
+
+      // Show mobile Boost button if Jetpack or Turbo is unlocked
+      const boostBtn = document.getElementById('btnMobileBoost');
+      const hasBoost = (!state.inVehicle && state.suitUpgrades.jetpack) || (state.inVehicle && state.vehicleUpgrades.turboKit > 0);
+      if (hasBoost) {
+        boostBtn.classList.remove('hidden');
+      } else {
+        boostBtn.classList.add('hidden');
+      }
+
+      // Refresh open drawer button affordability states if cash changed noticeably
+      if (activeTab && Math.floor(state.cash) !== lastDrawnCash) {
+        lastDrawnCash = Math.floor(state.cash);
+        renderDrawerContent();
+      }
+    }
+
+    function toggleSectorMap() {
+      const modal = document.getElementById('sectorMapModal');
+      if (modal.classList.contains('hidden')) {
+        closeDrawer();
+        renderSectorMap();
+        modal.classList.remove('hidden');
+      } else {
+        closeSectorMap();
+      }
+    }
+
+    function closeSectorMap() {
+      document.getElementById('sectorMapModal').classList.add('hidden');
+    }
+
+    function renderSectorMap() {
+      const grid = document.getElementById('sectorMapGrid');
+      if (!grid) return;
+      const pCol = Math.floor(wrapX(state.playerX) / SECTOR_SIZE) % SECTOR_COLS;
+      const pRow = Math.floor(wrapY(state.playerY) / SECTOR_SIZE) % SECTOR_ROWS;
+
+      let html = '';
+      for (let sr = 0; sr < SECTOR_ROWS; sr++) {
+        for (let sc = 0; sc < SECTOR_COLS; sc++) {
+          const unlocked = state.unlockedSectors[sr][sc];
+          const cleared = state.clearedSectors[sr][sc];
+          const pct = Math.floor(sectorStatsCache[sr][sc].cleanedRatio * 100);
+          const isPlayerHere = sr === pRow && sc === pCol;
+          const isBase = sr === BASE_SECTOR_R && sc === BASE_SECTOR_C;
+
+          const poleHere = POLE_MARKERS.find(p =>
+            (Math.floor(p.x / SECTOR_SIZE) % SECTOR_COLS) === sc &&
+            (Math.floor(p.y / SECTOR_SIZE) % SECTOR_ROWS) === sr
+          );
+
+          let bg = 'bg-slate-950/90 border-slate-800 text-slate-600';
+          if (cleared) bg = 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200';
+          else if (unlocked) bg = 'bg-slate-800/80 border-slate-600 text-slate-200';
+          if (isPlayerHere) bg += ' ring-2 ring-sky-400';
+
+          html += `
+            <div class="aspect-square rounded-xl border ${bg} p-1 flex flex-col items-center justify-between text-center select-none">
+              <div class="text-[9px] font-mono-num opacity-75">${sc},${sr}</div>
+              <div class="text-xs sm:text-sm leading-none">
+                ${isPlayerHere ? '🧑‍🚀' : isBase ? '🏠' : poleHere ? poleHere.icon : unlocked ? (cleared ? '✓' : '🌑') : '🔒'}
+              </div>
+              <div class="text-[9px] font-mono-num font-bold">
+                ${poleHere ? poleHere.short + ' POLE' : unlocked ? pct + '%' : 'LOCK'}
+              </div>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function promptResetSave() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetSave() {
+      localStorage.removeItem(SAVE_KEY);
+      state = createDefaultState();
+      bots = [];
+      particles = [];
+      floatingTexts = [];
+      rockets = [];
+      worldRelics.forEach(r => r.collected = false);
+      initFreshDustGrid();
+      rebuildDustCanvasFromGrid();
+      recalculateAllSectorStats();
+      closeResetModal();
+      closeDrawer();
+      updateHUD();
+      showToast('Lunar surface reset. Ready to sweep!', 'sky');
+    }
+
+    // ============================================================================
+    // 14. MAIN ANIMATION & FIXED-STEP SIMULATION LOOP
+    // ============================================================================
+    let lastFrameTime = 0;
+    let autoSaveTimer = 0;
+
+    function gameLoop(timestamp) {
+      if (!lastFrameTime) lastFrameTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+      lastFrameTime = timestamp;
+
+      updatePlayer(dt);
+      updateBots(dt);
+      updateEffects(dt);
+      updateHUD();
+      renderGame(timestamp / 1000);
+
+      autoSaveTimer += dt;
+      if (autoSaveTimer >= 6) {
+        autoSaveTimer = 0;
+        saveGame();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      loadGame();
+      recalculateAllSectorStats();
+      const curvBtn = document.getElementById('btnCurvatureText');
+      if (curvBtn) curvBtn.textContent = `Curvature: ${state.curvatureEnabled ? 'On' : 'Off'}`;
+      updateHUD();
+      showToast('8×8 Wrapping Moon Active! Travel straight to loop around & visit all 4 Poles.', 'sky');
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

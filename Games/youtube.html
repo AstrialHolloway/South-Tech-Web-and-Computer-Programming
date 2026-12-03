@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube - Static Visual Clone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            ytBg: '#0f0f0f',
+            ytSurface: '#272727',
+            ytSurfaceHover: '#3f3f3f',
+            ytBorder: '#303030',
+            ytText: '#f1f1f1',
+            ytTextSecondary: '#aaaaaa',
+            ytRed: '#ff0000',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar matching YouTube dark theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #717171;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #909090;
+    }
+    /* Hide scrollbar for horizontal category pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Line clamping */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    /* Custom Range Slider for Fake Video Player */
+    input[type="range"].yt-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.25);
+      height: 4px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    input[type="range"].yt-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ff0000;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"].yt-scrubber:hover::-webkit-slider-thumb {
+      transform: scale(1.25);
+    }
+  </style>
+</head>
+<body class="bg-ytBg text-ytText font-sans antialiased selection:bg-blue-500/30 selection:text-white overflow-x-hidden">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-ytBg/95 backdrop-blur-md z-50 px-4 flex items-center justify-between gap-2">
+    <!-- Left: Hamburger & YouTube Logo -->
+    <div class="flex items-center gap-4 shrink-0">
+      <button id="sidebar-toggle" aria-label="Toggle Menu" class="p-2 rounded-full hover:bg-ytSurface transition-colors active:scale-95">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M21 6H3V5h18v1zm0 5H3v1h18v-1zm0 6H3v1h18v-1z"></path>
+        </svg>
+      </button>
+      <a href="#" id="logo-home-btn" class="flex items-center gap-1 group focus:outline-none">
+        <div class="relative flex items-center justify-center w-8 h-6 bg-ytRed rounded-[7px] group-hover:brightness-110 transition">
+          <svg class="w-3.5 h-3.5 fill-white ml-0.5" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-bold tracking-tighter text-white font-sans">YouTube</span>
+        <span class="text-[10px] text-ytTextSecondary self-start -mt-0.5 ml-0.5 font-normal">CLONE</span>
+      </a>
+    </div>
+
+    <!-- Center: Search Bar & Voice Mic -->
+    <div class="flex items-center justify-center flex-1 max-w-[720px] mx-2 sm:mx-6 gap-3">
+      <form id="search-form" class="flex flex-1 items-center max-w-[600px]">
+        <div class="flex flex-1 items-center bg-[#121212] border border-ytBorder focus-within:border-[#1c62b9] rounded-l-full px-4 h-10 shadow-inner">
+          <svg id="search-prefix-icon" class="w-4 h-4 fill-ytTextSecondary mr-3 hidden sm:block shrink-0" viewBox="0 0 24 24">
+            <path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"></path>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search"
+            autocomplete="off"
+            class="w-full bg-transparent text-ytText placeholder-[#888888] text-base focus:outline-none"
+          />
+          <button type="button" id="clear-search-btn" title="Clear search" class="hidden p-1 text-ytTextSecondary hover:text-white">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+            </svg>
+          </button>
+        </div>
+        <button
+          type="submit"
+          title="Search"
+          class="h-10 px-5 bg-[#222222] hover:bg-ytSurface border border-l-0 border-ytBorder rounded-r-full flex items-center justify-center transition-colors"
+        >
+          <svg class="w-5 h-5 fill-current text-ytText" viewBox="0 0 24 24">
+            <path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"></path>
+          </svg>
+        </button>
+      </form>
+      <button
+        type="button"
+        id="voice-search-btn"
+        title="Search with your voice"
+        class="w-10 h-10 rounded-full bg-[#181818] hover:bg-ytSurface flex items-center justify-center shrink-0 transition-colors hidden sm:flex"
+      >
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <path d="M12 3c-1.66 0-3 1.37-3 3.07v5.86c0 1.7 1.34 3.07 3 3.07s3-1.37 3-3.07V6.07C15 4.37 13.66 3 12 3zm6.5 9h-1c0 3.03-2.47 5.5-5.5 5.5S6.5 15.03 6.5 12h-1c0 3.24 2.39 5.93 5.5 6.41V21h2v-2.59c3.11-.48 5.5-3.17 5.5-6.41z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Right: Create, Notifications, Profile Avatar -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button
+        type="button"
+        id="open-custom-url-modal-btn"
+        title="Load any YouTube URL or Video ID"
+        class="p-2 rounded-full hover:bg-ytSurface transition-colors flex items-center gap-1.5 sm:px-3 sm:bg-ytSurface/70"
+      >
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <path d="M14 13h-3v3H9v-3H6v-2h3V8h2v3h3v2zm3-7H3v12h14v-6.39l4 1.83V8.56l-4 1.83V6m1-1v3.83L22 7v8l-4-1.83V19H2V5h16z"></path>
+        </svg>
+        <span class="text-sm font-medium hidden md:inline">Load URL</span>
+      </button>
+
+      <button
+        type="button"
+        data-toast="You have 9+ unread mock notifications"
+        title="Notifications"
+        class="relative p-2 rounded-full hover:bg-ytSurface transition-colors"
+      >
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M10 20h4c0 1.1-.9 2-2 2s-2-.9-2-2zm10-2.65V19H4v-1.65l2-1.88v-5.15C6 7.4 7.56 5.1 10 4.34v-.38c0-1.42 1.49-2.5 2.99-1.76.65.32 1.01 1.03 1.01 1.76v.39c2.44.75 4 3.06 4 5.98v5.15l2 1.87zm-1 .42-2-1.88v-5.47c0-2.47-1.19-4.36-3.13-5.1-1.26-.53-2.64-.5-3.84.03C8.15 6.11 7 7.99 7 10.42v5.47l-2 1.88V18h14v-.23z"></path>
+        </svg>
+        <span class="absolute top-1.5 right-1 bg-[#cc0000] text-white text-[10px] font-bold px-1 rounded-full leading-tight border border-ytBg">
+          9+
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-toast="Signed in as Alex Mercer (@alexdev)"
+        title="Account"
+        class="ml-1 w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-sm font-bold text-white shadow ring-1 ring-white/10 hover:ring-white/30 transition"
+      >
+        A
+      </button>
+    </div>
+  </header>
+
+  <!-- APP BODY WRAPPER -->
+  <div class="pt-14 flex min-h-screen">
+
+    <!-- LEFT COLLAPSIBLE SIDEBAR (EXPANDED STATE) -->
+    <aside
+      id="sidebar-expanded"
+      class="fixed top-14 left-0 bottom-0 w-60 bg-ytBg overflow-y-auto px-3 py-2 z-40 transition-transform duration-200 border-r border-transparent"
+    >
+      <!-- Main Section -->
+      <div class="pb-3 border-b border-ytBorder space-y-1">
+        <button data-nav="home" class="sidebar-nav-item w-full flex items-center gap-5 px-3 py-2.5 rounded-xl bg-ytSurface text-white font-medium text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M4 21V10.08l8-6.96 8 6.96V21h-6v-6h-4v6H4z"></path>
+          </svg>
+          <span class="truncate">Home</span>
+        </button>
+        <button data-toast="Shorts view disabled in static clone" class="sidebar-nav-item w-full flex items-center gap-5 px-3 py-2.5 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zm-.23 5.86-8.5 4.5c-1.34.71-3.01.2-3.72-1.14-.71-1.34-.2-3.01 1.14-3.72l2.04-1.08v-1.21l-.69-.28-1.11-.46c-.99-.41-1.65-1.35-1.7-2.41-.05-1.06.52-2.06 1.46-2.56l8.5-4.5c1.34-.71 3.01-.2 3.72 1.14.71 1.34.2 3.01-1.14 3.72L15.5 9.26v1.21l1.8.74c.99.41 1.65 1.35 1.7 2.41.05 1.06-.52 2.06-1.46 2.56z"></path>
+          </svg>
+          <span class="truncate">Shorts</span>
+        </button>
+        <button data-filter-cat="All" data-toast="Showing Subscriptions feed" class="sidebar-nav-item w-full flex items-center gap-5 px-3 py-2.5 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"></path>
+          </svg>
+          <span class="truncate">Subscriptions</span>
+        </button>
+      </div>
+
+      <!-- You Section -->
+      <div class="py-3 border-b border-ytBorder space-y-1">
+        <div class="px-3 py-1.5 flex items-center gap-2 text-base font-medium text-white">
+          <span>You</span>
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M9.4 18.4l-.7-.7 5.6-5.6-5.7-5.7.7-.7 6.4 6.4-6.3 6.3z"></path>
+          </svg>
+        </div>
+        <button data-toast="Watch History is empty in demo mode" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M14.97 16.95 10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM22 12c0 5.51-4.49 10-10 10S2 17.51 2 12h1c0 4.96 4.04 9 9 9s9-4.04 9-9-4.04-9-9-9C8.81 3 5.92 4.64 4.28 7.38c-.11.18-.22.37-.31.56L3.94 8H8v1H2V3h1v4.74c.04-.09.07-.17.11-.25.11-.22.23-.42.35-.63C5.22 3.86 8.51 2 12 2c5.51 0 10 4.49 10 10z"></path>
+          </svg>
+          <span class="truncate">History</span>
+        </button>
+        <button data-toast="Playlists view disabled in static clone" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z"></path>
+          </svg>
+          <span class="truncate">Playlists</span>
+        </button>
+        <button data-toast="Your videos: 0 uploads" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="m10 8 6 4-6 4V8zm11-5v18H3V3h18zm-1 1H4v16h16V4z"></path>
+          </svg>
+          <span class="truncate">Your videos</span>
+        </button>
+        <button data-toast="Watch later: 4 saved videos" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M14.97 16.95 10 13.87V7h2v5.76l4.03 2.49-1.06 1.7zM12 3c-4.96 0-9 4.04-9 9s4.04 9 9 9 9-4.04 9-9-4.04-9-9-9m0-1c5.52 0 10 4.48 10 10s-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path>
+          </svg>
+          <span class="truncate">Watch later</span>
+        </button>
+        <button data-toast="Liked videos: 128 videos" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M18.77,11h-4.23l1.52-4.94C16.38,5.03,15.54,4,14.38,4c-0.58,0-1.14,0.24-1.52,0.65L7,11H3v10h4h1h9.43 c1.06,0,1.98-0.67,2.19-1.61l1.34-6C21.23,12.15,20.18,11,18.77,11z M7,20H4v-8h3V20z M19.98,13.17l-1.34,6 C18.54,19.65,18.03,20,17.43,20H8v-8.61l5.6-6.06C13.79,5.12,14.08,5,14.38,5c0.26,0,0.5,0.11,0.63,0.3 c0.07,0.1,0.15,0.26,0.09,0.47l-1.52,4.94L13.18,12h1.35h4.23c0.41,0,0.8,0.17,1.03,0.46C19.92,12.61,20.05,12.86,19.98,13.17z"></path>
+          </svg>
+          <span class="truncate">Liked videos</span>
+        </button>
+      </div>
+
+      <!-- Subscriptions Section -->
+      <div class="py-3 border-b border-ytBorder space-y-1">
+        <div class="px-3 py-1.5 text-base font-medium text-white">Subscriptions</div>
+        <div id="sidebar-subscriptions-list" class="space-y-0.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Explore Section -->
+      <div class="py-3 space-y-1">
+        <div class="px-3 py-1.5 text-base font-medium text-white">Explore</div>
+        <button data-filter-cat="All" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M11 11.8V15c0 2.2 1.8 4 4 4s4-1.8 4-4c0-1.6-.9-3-2.3-3.6-.3-.1-.7 0-.8.3-.2.3 0 .7.3.8 1 .5 1.7 1.5 1.7 2.6 0 1.7-1.3 3-3 3s-3-1.3-3-3v-3.2c0-.3-.2-.6-.5-.6-.3 0-.5.3-.5.6zM15 2c-3.9 0-7 3.1-7 7v6c0 3.9 3.1 7 7 7s7-3.1 7-7V9c0-3.9-3.1-7-7-7zm6 13c0 3.3-2.7 6-6 6s-6-2.7-6-6V9c0-3.3 2.7-6 6-6s6 2.7 6 6v6z"></path>
+          </svg>
+          <span class="truncate">Trending</span>
+        </button>
+        <button data-filter-cat="Music" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M12 4v9.38c-.73-.84-1.8-1.38-3-1.38-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V8h6V4h-7z"></path>
+          </svg>
+          <span class="truncate">Music</span>
+        </button>
+        <button data-filter-cat="Gaming" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M10 12H8v2H6v-2H4v-2h2V8h2v2h2v2zm7 .5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5.67 1.5 1.5 1.5 1.5-.67 1.5-1.5zm3-3c0-.83-.67-1.5-1.5-1.5S17 8.67 17 9.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5zm-3.03-4.35-4.5 2.53-.49.27-.49-.27-4.5-2.53L3 7.39v6.43l8.98 5.04 8.98-5.04V7.39l-3.99-2.24m0-1.15 4.99 2.8v7.6L11.98 20 2 14.4V6.8L6.99 4l4.99 2.8L16.97 4z"></path>
+          </svg>
+          <span class="truncate">Gaming</span>
+        </button>
+        <button data-filter-cat="Live" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M11 11v6H7v-6h4m1-1H6v8h6v-8zM3 3.03V21h14l4-4V3.03H3zm13 13V19H4V4.03h16v11h-4v1zM18 7H6v1h12V7zm0 3h-5v1h5v-1zm0 3h-5v1h5v-1z"></path>
+          </svg>
+          <span class="truncate">News</span>
+        </button>
+        <button data-filter-cat="Programming" class="w-full flex items-center gap-5 px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors">
+          <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <path d="M18 5V2H6v3H3v6l3.23 1.61c.7 2.5 2.97 4.34 5.69 4.38L8 19v3h8v-3l-3.92-2.01c2.72-.04 4.99-1.88 5.69-4.38L21 11V5h-3zM6 11.38l-2-1V6h2v5.38zM15 21H9v-1.39l3-1.54 3 1.54V21zm2-10c0 2.76-2.24 5-5 5s-5-2.24-5-5V3h10v8zm3-.62-2 1V6h2v4.38z"></path>
+          </svg>
+          <span class="truncate">Sports</span>
+        </button>
+      </div>
+
+      <div class="px-3 py-4 text-xs text-[#717171] space-y-2">
+        <p>About Press Copyright Contact us Creators Advertise Developers</p>
+        <p>© 2026 YouTube Static Clone</p>
+      </div>
+    </aside>
+
+    <!-- LEFT MINI SIDEBAR (COLLAPSED STATE) -->
+    <aside
+      id="sidebar-mini"
+      class="hidden fixed top-14 left-0 bottom-0 w-[72px] bg-ytBg flex-col items-center py-2 z-40 space-y-1"
+    >
+      <button data-nav="home" class="w-16 py-4 rounded-xl hover:bg-ytSurface flex flex-col items-center justify-center gap-1.5 text-white transition-colors">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M4 21V10.08l8-6.96 8 6.96V21h-6v-6h-4v6H4z"></path>
+        </svg>
+        <span class="text-[10px]">Home</span>
+      </button>
+      <button data-toast="Shorts view disabled in static clone" class="w-16 py-4 rounded-xl hover:bg-ytSurface flex flex-col items-center justify-center gap-1.5 text-ytText transition-colors">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M10 14.65v-5.3L15 12l-5 2.65zm7.77-4.33-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zm-.23 5.86-8.5 4.5c-1.34.71-3.01.2-3.72-1.14-.71-1.34-.2-3.01 1.14-3.72l2.04-1.08v-1.21l-.69-.28-1.11-.46c-.99-.41-1.65-1.35-1.7-2.41-.05-1.06.52-2.06 1.46-2.56l8.5-4.5c1.34-.71 3.01-.2 3.72 1.14.71 1.34.2 3.01-1.14 3.72L15.5 9.26v1.21l1.8.74c.99.41 1.65 1.35 1.7 2.41.05 1.06-.52 2.06-1.46 2.56z"></path>
+        </svg>
+        <span class="text-[10px]">Shorts</span>
+      </button>
+      <button data-filter-cat="All" class="w-16 py-4 rounded-xl hover:bg-ytSurface flex flex-col items-center justify-center gap-1.5 text-ytText transition-colors">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="M10 18v-6l5 3-5 3zm7-15H7v1h10V3zm3 3H4v1h16V6zm2 3H2v12h20V9zM3 10h18v10H3V10z"></path>
+        </svg>
+        <span class="text-[10px]">Subscriptions</span>
+      </button>
+      <button data-toast="You Library view disabled in static clone" class="w-16 py-4 rounded-xl hover:bg-ytSurface flex flex-col items-center justify-center gap-1.5 text-ytText transition-colors">
+        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <path d="m11 7 6 3.5-6 3.5V7zm7 13H4V6H3v15h15v-1zm3-2H6V3h15v15zM7 17h13V4H7v13z"></path>
+        </svg>
+        <span class="text-[10px]">You</span>
+      </button>
+    </aside>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main id="main-content" class="flex-1 md:ml-60 transition-all duration-200 min-w-0">
+
+      <!-- =========================================================
+           VIEW 1: HOME VIDEO GRID & CATEGORY PILLS
+           ========================================================= -->
+      <div id="home-view" class="pb-12">
+        <!-- Sticky Category Filter Pills Bar -->
+        <div class="sticky top-14 bg-ytBg/95 backdrop-blur-md z-30 px-4 sm:px-6 py-3 flex items-center gap-3 overflow-x-auto no-scrollbar">
+          <div id="category-pills" class="flex items-center gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Active Filter / Search Status Banner (Hidden unless searching) -->
+        <div id="search-status-bar" class="hidden px-4 sm:px-6 pt-2 pb-1 flex items-center justify-between text-sm text-ytTextSecondary">
+          <span id="search-status-text"></span>
+          <button id="reset-filters-btn" class="text-blue-400 hover:text-blue-300 font-medium">Clear filters</button>
+        </div>
+
+        <!-- Responsive Video Grid -->
+        <div id="video-grid" class="px-4 sm:px-6 pt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8">
+          <!-- Video cards injected dynamically by JS -->
+        </div>
+
+        <!-- Empty State when no videos match search/category -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-24 px-4 text-center">
+          <svg class="w-16 h-16 fill-ytTextSecondary mb-4 opacity-60" viewBox="0 0 24 24">
+            <path d="M20.87 20.17l-5.59-5.59C16.35 13.35 17 11.75 17 10c0-3.87-3.13-7-7-7s-7 3.13-7 7 3.13 7 7 7c1.75 0 3.35-.65 4.58-1.71l5.59 5.59.7-.71zM10 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"></path>
+          </svg>
+          <h3 class="text-lg font-medium text-white mb-1">No videos found</h3>
+          <p class="text-sm text-ytTextSecondary mb-4">Try different keywords or remove search filters.</p>
+          <button id="empty-reset-btn" class="px-4 py-2 bg-ytSurface hover:bg-ytSurfaceHover text-white text-sm font-medium rounded-full transition">
+            Show all videos
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           VIEW 2: MOCK WATCH PAGE VIEW
+           ========================================================= -->
+      <div id="watch-view" class="hidden max-w-[1750px] mx-auto px-4 sm:px-6 pt-6 pb-16">
+        <div class="flex flex-col lg:flex-row gap-6">
+
+          <!-- Left Column: Real YouTube Iframe Player, Title, Channel Bar, Description, Comments -->
+          <div class="flex-1 min-w-0">
+            <!-- Responsive 16:9 YouTube Embed Container -->
+            <div id="player-container" class="relative w-full aspect-video bg-black rounded-xl overflow-hidden shadow-2xl border border-white/10">
+              <div id="yt-iframe-player" class="w-full h-full"></div>
+              <div id="yt-fallback-note" class="hidden absolute inset-x-0 bottom-0 bg-black/80 text-white text-sm p-3 text-center"></div>
+            </div>
+
+            <!-- Video Title -->
+            <h1 id="watch-title" class="text-lg sm:text-xl font-bold text-white mt-3.5 leading-snug">
+              Video Title Placeholder
+            </h1>
+
+            <!-- Channel Info & Action Buttons Row -->
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <!-- Channel Avatar, Name, Subs, Subscribe Button -->
+              <div class="flex items-center gap-3">
+                <div id="watch-channel-avatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0"></div>
+                <div class="mr-2">
+                  <div class="flex items-center gap-1">
+                    <span id="watch-channel-name" class="font-medium text-white text-base">Channel Name</span>
+                    <svg id="watch-verified-badge" class="w-3.5 h-3.5 fill-ytTextSecondary" viewBox="0 0 24 24">
+                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"></path>
+                    </svg>
+                  </div>
+                  <p id="watch-channel-subs" class="text-xs text-ytTextSecondary">1.24M subscribers</p>
+                </div>
+                <button
+                  id="subscribe-btn"
+                  class="px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-200 font-medium text-sm transition-colors cursor-pointer"
+                >
+                  Subscribe
+                </button>
+              </div>
+
+              <!-- Like / Dislike / Share / More Actions -->
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- Pill Group: Like + Dislike -->
+                <div class="flex items-center bg-ytSurface rounded-full overflow-hidden">
+                  <button
+                    id="like-btn"
+                    class="flex items-center gap-2 px-4 py-2 hover:bg-ytSurfaceHover text-sm font-medium transition-colors border-r border-white/10"
+                  >
+                    <svg id="like-icon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M18.77,11h-4.23l1.52-4.94C16.38,5.03,15.54,4,14.38,4c-0.58,0-1.14,0.24-1.52,0.65L7,11H3v10h4h1h9.43 c1.06,0,1.98-0.67,2.19-1.61l1.34-6C21.23,12.15,20.18,11,18.77,11z M7,20H4v-8h3V20z M19.98,13.17l-1.34,6 C18.54,19.65,18.03,20,17.43,20H8v-8.61l5.6-6.06C13.79,5.12,14.08,5,14.38,5c0.26,0,0.5,0.11,0.63,0.3 c0.07,0.1,0.15,0.26,0.09,0.47l-1.52,4.94L13.18,12h1.35h4.23c0.41,0,0.8,0.17,1.03,0.46C19.92,12.61,20.05,12.86,19.98,13.17z"></path>
+                    </svg>
+                    <span id="like-count">24K</span>
+                  </button>
+                  <button
+                    id="dislike-btn"
+                    title="I dislike this"
+                    class="px-3.5 py-2 hover:bg-ytSurfaceHover transition-colors"
+                  >
+                    <svg id="dislike-icon" class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                      <path d="M17,4h-1H6.57C5.5,4,4.59,4.67,4.38,5.61l-1.34,6C2.77,12.85,3.82,14,5.23,14h4.23l-1.52,4.94C7.62,19.97,8.46,21,9.62,21 c0.58,0,1.14-0.24,1.52-0.65L17,14h4V4H17z M10.4,19.67C10.21,19.88,9.92,20,9.62,20c-0.26,0-0.5-0.11-0.63-0.3 c-0.07-0.1-0.15-0.26-0.09-0.47l1.52-4.94l0.4-1.29H9.46H5.23c-0.41,0-0.8-0.17-1.03-0.46c-0.12-0.15-0.25-0.4-0.18-0.72l1.34-6 C5.46,5.35,5.97,5,6.57,5H16v8.61L10.4,19.67z M20,13h-3V5h3V13z"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <!-- Share Button -->
+                <button
+                  id="share-btn"
+                  class="flex items-center gap-2 px-4 py-2 bg-ytSurface hover:bg-ytSurfaceHover rounded-full text-sm font-medium transition-colors"
+                >
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M15 5.63 20.66 12 15 18.37V14h-1c-3.96 0-7.14 1-9.75 3.09 1.84-4.07 5.11-6.4 9.89-7.1l.86-.13V5.63M14 3v6C6.22 10.13 3.11 15.33 2 21c2.78-3.97 6.44-6 12-6v6l8-9-8-9z"></path>
+                  </svg>
+                  <span>Share</span>
+                </button>
+
+                <!-- Save Button -->
+                <button
+                  data-toast="Saved to Watch Later playlist"
+                  class="flex items-center gap-2 px-4 py-2 bg-ytSurface hover:bg-ytSurfaceHover rounded-full text-sm font-medium transition-colors"
+                >
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M22 13h-4v4h-2v-4h-4v-2h4V7h2v4h4v2zm-8-6H2v1h12V7zM2 12h8v-1H2v1zm0 4h8v-1H2v1z"></path>
+                  </svg>
+                  <span>Save</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Expandable Description Box -->
+            <div id="description-box" class="mt-4 bg-ytSurface hover:bg-ytSurfaceHover/80 rounded-xl p-3.5 text-sm transition-colors cursor-pointer">
+              <div class="font-medium text-white mb-1 flex items-center gap-2">
+                <span id="watch-views-date">482K views • 3 days ago</span>
+                <span id="watch-category-tag" class="text-blue-400 text-xs font-normal">#Programming</span>
+              </div>
+              <p id="watch-description-text" class="text-ytText whitespace-pre-line leading-relaxed">
+                Description text...
+              </p>
+              <button id="description-toggle-btn" class="mt-2 font-medium text-white hover:underline">
+                Show less
+              </button>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="mt-6">
+              <div class="flex items-center gap-6 mb-5">
+                <h2 class="text-lg font-bold text-white"><span id="comments-count">4</span> Comments</h2>
+                <button data-toast="Sorted by Top comments" class="flex items-center gap-2 text-sm font-medium text-ytText hover:text-white">
+                  <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                    <path d="M21 6H3V5h18v1zm-6 5H3v1h12v-1zm-6 6H3v1h6v-1z"></path>
+                  </svg>
+                  <span>Sort by</span>
+                </button>
+              </div>
+
+              <!-- Interactive Add a Comment Input -->
+              <form id="comment-form" class="flex items-start gap-3.5 mb-7">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center text-sm font-bold text-white shrink-0">
+                  A
+                </div>
+                <div class="flex-1">
+                  <input
+                    type="text"
+                    id="comment-input"
+                    placeholder="Add a comment..."
+                    class="w-full bg-transparent border-b border-ytBorder focus:border-white pb-1.5 text-sm text-white placeholder-ytTextSecondary focus:outline-none transition-colors"
+                  />
+                  <div id="comment-actions" class="hidden justify-end gap-2 mt-2.5">
+                    <button type="button" id="cancel-comment-btn" class="px-3.5 py-1.5 rounded-full text-sm font-medium text-white hover:bg-ytSurface transition">
+                      Cancel
+                    </button>
+                    <button type="submit" id="submit-comment-btn" class="px-4 py-1.5 rounded-full text-sm font-medium bg-[#3ea6ff] text-black hover:bg-[#65b8ff] transition">
+                      Comment
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Comments List -->
+              <div id="comments-list" class="space-y-5">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Up Next Recommended Videos Sidebar -->
+          <div class="w-full lg:w-[400px] shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm font-medium text-white">Up next</span>
+              <div class="flex items-center gap-3">
+                <button id="watch-load-url-btn" class="text-xs text-ytTextSecondary hover:text-white transition">
+                  + Paste YouTube URL
+                </button>
+                <button id="back-to-grid-btn" class="text-xs text-blue-400 hover:underline">
+                  ← Back to Home Grid
+                </button>
+              </div>
+            </div>
+            <div id="recommended-list" class="space-y-3">
+              <!-- Recommended video cards injected by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION MESSAGE BOX (Replaces alert()) -->
+  <div
+    id="toast-box"
+    class="fixed bottom-5 left-5 z-50 bg-[#212121] text-white text-sm px-4 py-3 rounded-lg shadow-2xl border border-white/15 flex items-center gap-3 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300"
+  >
+    <span id="toast-message">Action triggered</span>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    /**
+     * MOCK DATASET: 16 Realistic Videos with Custom SVG Thumbnail Artwork
+     */
+    const CATEGORIES = [
+      'All', 'Music', 'Live', 'Science', 'Tech', 'Coding', 'Entertainment', '4K HDR'
+    ];
+
+    const SUBSCRIPTIONS = [
+      { name: 'Lofi Girl', color: 'from-pink-500 to-rose-600', initials: 'LG', live: true },
+      { name: 'YouTube Developers', color: 'from-red-600 to-rose-700', initials: 'YD', live: false },
+      { name: 'Blender Foundation', color: 'from-orange-500 to-amber-600', initials: 'BF', live: false },
+      { name: 'Queen Official', color: 'from-purple-600 to-indigo-700', initials: 'QO', live: false },
+      { name: 'Jacob + Katie Schwarz', color: 'from-emerald-600 to-teal-600', initials: 'JK', live: false },
+      { name: 'The Muppets', color: 'from-green-600 to-emerald-700', initials: 'TM', live: false }
+    ];
+
+    const VIDEOS = [
+      {
+        id: 'jfKfPfyJRdk',
+        title: 'lofi hip hop radio 📚 - beats to relax/study to',
+        channel: 'Lofi Girl',
+        channelInitials: 'LG',
+        channelColor: 'from-pink-500 to-rose-600',
+        verified: true,
+        subs: '14.6M subscribers',
+        views: '42K watching',
+        timestamp: 'Live 24/7',
+        duration: 'LIVE',
+        isLive: true,
+        category: 'Music',
+        tags: ['Music', 'Live', 'Study Beats'],
+        likes: '1.4M',
+        fallbackGradient: 'from-pink-600 to-rose-700',
+        description: 'Lofi hip hop radio - beats to relax and study to. 24/7 live stream of chill beats.'
+      },
+      {
+        id: 'LXb3EKWsInQ',
+        title: 'COSTA RICA IN 4K 60fps',
+        channel: 'Travel in Her Shoes',
+        channelInitials: 'TH',
+        channelColor: 'from-green-500 to-emerald-600',
+        verified: true,
+        subs: '890K subscribers',
+        views: '2.3M views',
+        timestamp: '1 month ago',
+        duration: '50:32',
+        isLive: false,
+        category: '4K HDR',
+        tags: ['4K', 'Travel', 'Nature'],
+        likes: '45K',
+        fallbackGradient: 'from-green-600 to-emerald-700',
+        description: 'Beautiful 4K video showcase of Costa Rica exploring stunning landscapes and wildlife.'
+      },
+      {
+        id: 'aqz-KE-bpKQ',
+        title: 'Big Buck Bunny 4K',
+        channel: 'Blender Project',
+        channelInitials: 'BP',
+        channelColor: 'from-orange-500 to-amber-600',
+        verified: true,
+        subs: '1.2M subscribers',
+        views: '890K views',
+        timestamp: '2 years ago',
+        duration: '9:56',
+        isLive: false,
+        category: '4K HDR',
+        tags: ['4K', '3D Animation', 'Demo'],
+        likes: '28K',
+        fallbackGradient: 'from-orange-600 to-amber-700',
+        description: 'Big Buck Bunny - an open-source 4K animated short film showcasing stunning visuals and animation.'
+      },
+      {
+        id: 'M7lc1UVf-VE',
+        title: 'YouTube Developers Live',
+        channel: 'YouTube Developers',
+        channelInitials: 'YD',
+        channelColor: 'from-red-500 to-pink-600',
+        verified: true,
+        subs: '450K subscribers',
+        views: '125K views',
+        timestamp: 'Scheduled live',
+        duration: 'LIVE',
+        isLive: true,
+        category: 'Tech',
+        tags: ['Live', 'Tech', 'Development'],
+        likes: '8.5K',
+        fallbackGradient: 'from-red-600 to-pink-700',
+        description: 'YouTube Developers live stream discussing the latest developer features and best practices.'
+      },
+      {
+        id: '4xDzrJKXOOY',
+        title: 'synthwave radio 🌆 - beats to chill/code to',
+        channel: 'Synthwave Vibes',
+        channelInitials: 'SV',
+        channelColor: 'from-purple-600 to-indigo-600',
+        verified: true,
+        subs: '2.1M subscribers',
+        views: '890K watching',
+        timestamp: 'Live now',
+        duration: 'LIVE',
+        isLive: true,
+        category: 'Music',
+        tags: ['Music', 'Live', 'Synthwave'],
+        likes: '450K',
+        fallbackGradient: 'from-purple-700 to-indigo-700',
+        description: 'Synthwave radio - vaporwave and synthwave beats for coding and relaxation.'
+      },
+      {
+        id: 'fJ9rUzIMcZQ',
+        title: 'Queen - Bohemian Rhapsody (Official Video)',
+        channel: 'Queen Official',
+        channelInitials: 'QO',
+        channelColor: 'from-yellow-600 to-orange-600',
+        verified: true,
+        subs: '28.5M subscribers',
+        views: '890M views',
+        timestamp: '10 years ago',
+        duration: '5:55',
+        isLive: false,
+        category: 'Music',
+        tags: ['Music', 'Classic', 'Official Video'],
+        likes: '12M',
+        fallbackGradient: 'from-yellow-700 to-orange-700',
+        description: 'Queen - Bohemian Rhapsody (Official Video). One of the greatest songs in music history.'
+      },
+      {
+        id: 'jNQXAC9IVRw',
+        title: 'Me at the zoo',
+        channel: 'jawed',
+        channelInitials: 'JA',
+        channelColor: 'from-red-500 to-pink-600',
+        verified: true,
+        subs: '12.3M subscribers',
+        views: '230M views',
+        timestamp: 'April 23, 2005',
+        duration: '0:18',
+        isLive: false,
+        category: 'Entertainment',
+        tags: ['Historic', 'First Video', 'Classic'],
+        likes: '2.3M',
+        fallbackGradient: 'from-red-600 to-pink-700',
+        description: 'The first video uploaded to YouTube. Historical footage from the San Diego Zoo.'
+      },
+      {
+        id: 'dQw4w9WgXcQ',
+        title: 'Rick Astley - Never Gonna Give You Up',
+        channel: 'Rick Astley Official',
+        channelInitials: 'RA',
+        channelColor: 'from-blue-600 to-cyan-600',
+        verified: true,
+        subs: '14.2M subscribers',
+        views: '1.4B views',
+        timestamp: '8 years ago',
+        duration: '3:33',
+        isLive: false,
+        category: 'Music',
+        tags: ['Music', 'Classic', '80s'],
+        likes: '14M',
+        fallbackGradient: 'from-blue-700 to-cyan-700',
+        description: 'Rick Astley - Never Gonna Give You Up. The legendary music video that started the rickroll meme.'
+      },
+      {
+        id: 'tgbNymZ7vqY',
+        title: 'The Muppets - Bohemian Rhapsody',
+        channel: 'The Muppets Official',
+        channelInitials: 'MO',
+        channelColor: 'from-green-500 to-teal-600',
+        verified: true,
+        subs: '3.8M subscribers',
+        views: '188M views',
+        timestamp: '12 years ago',
+        duration: '5:49',
+        isLive: false,
+        category: 'Entertainment',
+        tags: ['Entertainment', 'Comedy', 'Music'],
+        likes: '1.2M',
+        fallbackGradient: 'from-green-600 to-teal-700',
+        description: 'The Muppets perform Queen\'s Bohemian Rhapsody with hilarious antics.'
+      },
+      {
+        id: '9bZkp7q19f0',
+        title: 'PSY - GANGNAM STYLE',
+        channel: 'officialpsy',
+        channelInitials: 'PS',
+        channelColor: 'from-indigo-600 to-purple-600',
+        verified: true,
+        subs: '44.1M subscribers',
+        views: '4.9B views',
+        timestamp: '14 years ago',
+        duration: '4:13',
+        isLive: false,
+        category: 'Music',
+        tags: ['Music', 'Pop', 'Dance'],
+        likes: '14M',
+        fallbackGradient: 'from-indigo-700 to-purple-700',
+        description: 'PSY - GANGNAM STYLE - The viral sensation that became a global phenomenon.'
+      },
+      {
+        id: 'eRsGyueVLvQ',
+        title: 'Sintel - Blender Open Movie Project',
+        channel: 'Blender Project',
+        channelInitials: 'BP',
+        channelColor: 'from-orange-500 to-amber-600',
+        verified: true,
+        subs: '1.2M subscribers',
+        views: '45M views',
+        timestamp: '15 years ago',
+        duration: '14:48',
+        isLive: false,
+        category: 'Animation',
+        tags: ['3D Animation', 'Open Source', 'Demo'],
+        likes: '890K',
+        fallbackGradient: 'from-orange-600 to-amber-700',
+        description: 'Sintel - an open-source 3D animated fantasy film created with Blender.'
+      },
+      {
+        id: 'Bey4XXJAqS8',
+        title: '4K HDR Video Test & Calibration',
+        channel: 'Tech Channel',
+        channelInitials: 'TC',
+        channelColor: 'from-slate-600 to-gray-700',
+        verified: true,
+        subs: '450K subscribers',
+        views: '890K views',
+        timestamp: '1 year ago',
+        duration: '8:32',
+        isLive: false,
+        category: '4K HDR',
+        tags: ['4K', 'HDR', 'Test Pattern'],
+        likes: '45K',
+        fallbackGradient: 'from-slate-700 to-gray-800',
+        description: '4K HDR calibration and demonstration video for testing display quality.'
+      },
+      {
+        id: 'rfscVS0vtbw',
+        title: 'Learn Python - Full Course for Beginners',
+        channel: 'freeCodeCamp.org',
+        channelInitials: 'FC',
+        channelColor: 'from-blue-600 to-indigo-600',
+        verified: true,
+        subs: '8.9M subscribers',
+        views: '45M views',
+        timestamp: '3 years ago',
+        duration: '4:26:41',
+        isLive: false,
+        category: 'Coding',
+        tags: ['Python', 'Tutorial', 'Programming'],
+        likes: '890K',
+        fallbackGradient: 'from-blue-700 to-indigo-700',
+        description: 'Complete Python tutorial for beginners - learn Python programming from scratch.'
+      },
+      {
+        id: 'ysz5S6PUM-U',
+        title: 'Big Buck Bunny 1080p Trailer',
+        channel: 'Blender Project',
+        channelInitials: 'BP',
+        channelColor: 'from-orange-500 to-amber-600',
+        verified: true,
+        subs: '1.2M subscribers',
+        views: '5.4M views',
+        timestamp: '15 years ago',
+        duration: '1:32',
+        isLive: false,
+        category: 'Animation',
+        tags: ['Animation', 'Trailer', 'HD'],
+        likes: '125K',
+        fallbackGradient: 'from-orange-600 to-amber-700',
+        description: 'Big Buck Bunny - 1080p HD trailer of the open-source animated short film.'
+      },
+      {
+        id: 'C0DPdy98e4c',
+        title: 'Broadcast Calibration Test Video',
+        channel: 'Media Test',
+        channelInitials: 'MT',
+        channelColor: 'from-indigo-700 to-purple-800',
+        verified: true,
+        subs: '125K subscribers',
+        views: '2.1M views',
+        timestamp: '8 years ago',
+        duration: '5:40',
+        isLive: false,
+        category: 'Tech',
+        tags: ['Test', 'Calibration', 'Professional'],
+        likes: '12K',
+        fallbackGradient: 'from-indigo-800 to-purple-900',
+        description: 'Professional broadcast calibration test video for color and display testing.'
+      },
+      {
+        id: '2Vv-BfVoq4g',
+        title: 'Ed Sheeran - Perfect',
+        channel: 'Ed Sheeran Official',
+        channelInitials: 'ES',
+        channelColor: 'from-rose-600 to-pink-600',
+        verified: true,
+        subs: '89.3M subscribers',
+        views: '3.2B views',
+        timestamp: '8 years ago',
+        duration: '4:23',
+        isLive: false,
+        category: 'Music',
+        tags: ['Music', 'Official Video', 'Pop'],
+        likes: '28M',
+        fallbackGradient: 'from-rose-700 to-pink-700',
+        description: 'Ed Sheeran - Perfect. Official music video for one of the most popular songs.'
+      }
+    ];
+
+    /**
+     * APPLICATION STATE
+     */
+    const state = {
+      sidebarCollapsed: false,
+      activeCategory: 'All',
+      searchQuery: '',
+      currentView: 'home', // 'home' | 'watch'
+      currentVideo: VIDEOS[0],
+      subscribedChannels: new Set(['Lofi Girl', 'Blender']),
+      likedVideos: new Set(),
+      dislikedVideos: new Set(),
+      comments: [
+        {
+          id: 'c1',
+          author: '@dev_wanderer',
+          initials: 'DW',
+          color: 'from-emerald-600 to-teal-600',
+          time: '2 hours ago',
+          text: 'The attention to detail in this breakdown is unmatched. Bookmarked for future reference!',
+          likes: 342
+        },
+        {
+          id: 'c2',
+          author: '@sarah_codes',
+          initials: 'SC',
+          color: 'from-pink-600 to-rose-600',
+          time: '5 hours ago',
+          text: 'Came here for a quick overview and ended up watching the entire thing without skipping once.',
+          likes: 128
+        },
+        {
+          id: 'c3',
+          author: '@pixel_architect',
+          initials: 'PA',
+          color: 'from-amber-600 to-orange-600',
+          time: '1 day ago',
+          text: 'Honestly, this dark mode UI aesthetic is super clean. Shoutout to everyone watching in 2026!',
+          likes: 89
+        }
+      ]
+    };
+
+    /**
+     * REAL YOUTUBE THUMBNAILS
+     * Falls back to the video's gradient if the image can't load.
+     */
+    function generateThumbnailSVG(video) {
+      return `
+        <div class="relative w-full h-full bg-gradient-to-br ${video.fallbackGradient}">
+          <img
+            src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg"
+            alt=""
+            loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover"
+            onerror="this.style.display='none'"
+          />
+        </div>
+      `;
+    }
+
+    /**
+     * TOAST NOTIFICATION HELPER
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    /**
+     * RENDER SIDEBAR SUBSCRIPTIONS
+     */
+    function renderSubscriptions() {
+      const container = document.getElementById('sidebar-subscriptions-list');
+      container.innerHTML = SUBSCRIPTIONS.map(sub => `
+        <button
+          data-channel-filter="${sub.name}"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-ytSurface text-ytText text-sm transition-colors group"
+        >
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-6 h-6 rounded-full bg-gradient-to-br ${sub.color} flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+              ${sub.initials}
+            </div>
+            <span class="truncate group-hover:text-white">${sub.name}</span>
+          </div>
+          ${sub.live ? `
+            <span class="w-2 h-2 rounded-full bg-ytRed shrink-0" title="Live now"></span>
+          ` : `
+            <span class="w-1.5 h-1.5 rounded-full bg-[#3ea6ff] opacity-80 shrink-0"></span>
+          `}
+        </button>
+      `).join('');
+
+      container.querySelectorAll('[data-channel-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chName = btn.getAttribute('data-channel-filter');
+          state.searchQuery = chName;
+          document.getElementById('search-input').value = chName;
+          document.getElementById('clear-search-btn').classList.remove('hidden');
+          switchToHome();
+          renderVideoGrid();
+        });
+      });
+    }
+
+    /**
+     * RENDER CATEGORY PILLS BAR
+     */
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeCategory === cat;
+        return `
+          <button
+            data-category="${cat}"
+            class="px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+              isActive
+                ? 'bg-white text-black'
+                : 'bg-ytSurface text-ytText hover:bg-ytSurfaceHover'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-category]').forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.activeCategory = pill.getAttribute('data-category');
+          renderCategoryPills();
+          renderVideoGrid();
+        });
+      });
+    }
+
+    /**
+     * FILTER & RENDER HOME VIDEO GRID
+     */
+    function getFilteredVideos() {
+      return VIDEOS.filter(video => {
+        const matchesCategory =
+          state.activeCategory === 'All' ||
+          video.category === state.activeCategory ||
+          (video.tags && video.tags.includes(state.activeCategory));
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          video.title.toLowerCase().includes(q) ||
+          video.channel.toLowerCase().includes(q) ||
+          video.category.toLowerCase().includes(q);
+
+        return matchesCategory && matchesSearch;
+      });
+    }
+
+    function renderVideoGrid() {
+      const grid = document.getElementById('video-grid');
+      const emptyState = document.getElementById('empty-state');
+      const statusBar = document.getElementById('search-status-bar');
+      const statusText = document.getElementById('search-status-text');
+
+      const filtered = getFilteredVideos();
+
+      // Update search status banner
+      if (state.searchQuery.trim() !== '') {
+        statusBar.classList.remove('hidden');
+        statusText.textContent = `Showing ${filtered.length} result${filtered.length === 1 ? '' : 's'} for "${state.searchQuery}"`;
+      } else {
+        statusBar.classList.add('hidden');
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+
+      grid.innerHTML = filtered.map(video => `
+        <article
+          data-video-id="${video.id}"
+          class="video-card group cursor-pointer flex flex-col"
+        >
+          <!-- Thumbnail Container -->
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-ytSurface mb-3">
+            <div class="w-full h-full transition-transform duration-300 group-hover:scale-105">
+              ${generateThumbnailSVG(video)}
+            </div>
+
+            <!-- Hover Preview Hint -->
+            <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity bg-black/80 text-white text-xs font-medium px-2.5 py-1 rounded-md border border-white/15">
+                Click to open Watch Page
+              </span>
+            </div>
+
+            <!-- Duration or LIVE Badge -->
+            ${video.isLive ? `
+              <span class="absolute bottom-2 right-2 bg-[#cc0000] text-white text-[11px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 tracking-wide">
+                <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4"></circle>
+                </svg>
+                LIVE
+              </span>
+            ` : `
+              <span class="absolute bottom-2 right-2 bg-black/85 text-white text-xs font-medium px-1.5 py-0.5 rounded">
+                ${video.duration}
+              </span>
+            `}
+          </div>
+
+          <!-- Metadata Row -->
+          <div class="flex gap-3 pr-2">
+            <!-- Channel Avatar -->
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br ${video.channelColor} flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5">
+              ${video.channelInitials}
+            </div>
+
+            <!-- Title, Channel, Views & Timestamp -->
+            <div class="flex-1 min-w-0">
+              <h3 class="text-white font-medium text-[15px] leading-snug line-clamp-2 group-hover:text-white mb-1">
+                ${video.title}
+              </h3>
+              <div class="flex items-center gap-1 text-ytTextSecondary text-xs hover:text-white transition-colors">
+                <span class="truncate">${video.channel}</span>
+                ${video.verified ? `
+                  <svg class="w-3.5 h-3.5 fill-ytTextSecondary shrink-0" viewBox="0 0 24 24" title="Verified">
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"></path>
+                  </svg>
+                ` : ''}
+              </div>
+              <div class="text-ytTextSecondary text-xs mt-0.5">
+                <span>${video.views}</span>
+                <span class="mx-1">•</span>
+                <span>${video.timestamp}</span>
+              </div>
+            </div>
+
+            <!-- 3-dot Menu Icon -->
+            <button
+              type="button"
+              data-card-menu="${video.title}"
+              class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 -mr-1 self-start text-ytText hover:text-white rounded-full hover:bg-ytSurface transition"
+              title="More actions"
+            >
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zM10.5 12c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5zm0-6c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5z"></path>
+              </svg>
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      // Attach click events to open Watch Page
+      grid.querySelectorAll('.video-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          const menuBtn = e.target.closest('[data-card-menu]');
+          if (menuBtn) {
+            e.stopPropagation();
+            showToast('Added to queue (Simulated)');
+            return;
+          }
+          const videoId = card.getAttribute('data-video-id');
+          const video = VIDEOS.find(v => v.id === videoId);
+          if (video) openWatchPage(video);
+        });
+      });
+    }
+
+    /**
+     * SWITCH BETWEEN HOME GRID AND WATCH PAGE
+     */
+    /**
+     * PLAYER WITH AUTOMATIC FALLBACK
+     * If YouTube reports a video as unavailable / not embeddable, skip to the
+     * next video that works so the user never sits on a dead player.
+     */
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let pendingVideo = null;
+    const failedIds = new Set();
+
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      const opts = { autoplay: 1, rel: 0 };
+      if (location.protocol.startsWith('http')) opts.origin = location.origin;
+      ytPlayer = new YT.Player('yt-iframe-player', {
+        width: '100%',
+        height: '100%',
+        playerVars: opts,
+        events: {
+          onReady: () => { if (pendingVideo) loadPlayable(pendingVideo); },
+          onError: (e) => handlePlayerError(e && e.data)
+        }
+      });
+    };
+
+    function loadPlayable(video) {
+      state.currentVideo = video;
+      document.getElementById('yt-fallback-note')?.classList.add('hidden');
+      if (!ytApiReady || !ytPlayer || !ytPlayer.loadVideoById) {
+        pendingVideo = video;
+        return;
+      }
+      pendingVideo = null;
+      ytPlayer.loadVideoById(video.id);
+    }
+
+    function handlePlayerError(code) {
+      const bad = state.currentVideo;
+      const note = document.getElementById('yt-fallback-note');
+      // Errors 150/152/153 on a file:// page mean YouTube got no referrer, not that the video is bad
+      if (location.protocol === 'file:' && code !== 100) {
+        if (note) {
+          note.innerHTML = `Embeds are blocked when this page is opened as a local file. Open it from your hosted site or a local server, or <a class="underline text-blue-400" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${bad ? bad.id : ''}">watch on YouTube</a>.`;
+          note.classList.remove('hidden');
+        }
+        return;
+      }
+      if (bad) failedIds.add(bad.id);
+      const next = VIDEOS.find(v => !failedIds.has(v.id) && !v.isLive);
+      if (!next) {
+        if (note) {
+          note.innerHTML = `This video can't be embedded here. <a class="underline text-blue-400" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${bad ? bad.id : ''}">Watch on YouTube</a>`;
+          note.classList.remove('hidden');
+        }
+        return;
+      }
+      openWatchPage(next);
+      showToast && showToast(`"${bad ? bad.title : 'Video'}" was unavailable — playing "${next.title}" instead`);
+    }
+
+    function switchToHome() {
+      state.currentView = 'home';
+      if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+      document.getElementById('watch-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      updateSidebarLayout();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWatchPage(video) {
+      state.currentView = 'watch';
+      state.currentVideo = video;
+
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('watch-view').classList.remove('hidden');
+
+      // Load the real YouTube embed
+      loadPlayable(video);
+      document.getElementById('watch-title').textContent = video.title;
+      const avatarEl = document.getElementById('watch-channel-avatar');
+      avatarEl.className = `w-10 h-10 rounded-full bg-gradient-to-br ${video.channelColor} flex items-center justify-center font-bold text-white shrink-0`;
+      avatarEl.textContent = video.channelInitials;
+
+      document.getElementById('watch-channel-name').textContent = video.channel;
+      document.getElementById('watch-verified-badge').style.display = video.verified ? 'block' : 'none';
+      document.getElementById('watch-channel-subs').textContent = video.subs;
+
+      // Subscribe Button State
+      updateSubscribeButton();
+
+      // Like / Dislike State
+      updateLikeButtons();
+
+      // Description
+      document.getElementById('watch-views-date').textContent = `${video.views} • ${video.timestamp}`;
+      document.getElementById('watch-category-tag').textContent = `#${video.category.replace(/\s+/g, '')}`;
+      document.getElementById('watch-description-text').textContent = video.description;
+
+      // Render Recommended "Up Next" List
+      renderRecommendedVideos(video.id);
+
+      // Render Comments
+      renderComments();
+
+      updateSidebarLayout();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * INTERACTIVE WATCH PAGE CONTROLS (Subscribe, Like, Comments, Up Next)
+     */
+    function updateSubscribeButton() {
+      const btn = document.getElementById('subscribe-btn');
+      const isSubbed = state.subscribedChannels.has(state.currentVideo.channel);
+      if (isSubbed) {
+        btn.textContent = 'Subscribed';
+        btn.className = 'px-4 py-2 rounded-full bg-ytSurface hover:bg-ytSurfaceHover text-white font-medium text-sm transition-colors cursor-pointer';
+      } else {
+        btn.textContent = 'Subscribe';
+        btn.className = 'px-4 py-2 rounded-full bg-white text-black hover:bg-neutral-200 font-medium text-sm transition-colors cursor-pointer';
+      }
+    }
+
+    function updateLikeButtons() {
+      const vid = state.currentVideo.id;
+      const likeBtn = document.getElementById('like-btn');
+      const dislikeBtn = document.getElementById('dislike-btn');
+      const likeCount = document.getElementById('like-count');
+
+      const isLiked = state.likedVideos.has(vid);
+      const isDisliked = state.dislikedVideos.has(vid);
+
+      likeBtn.classList.toggle('text-[#3ea6ff]', isLiked);
+      dislikeBtn.classList.toggle('text-[#3ea6ff]', isDisliked);
+      likeCount.textContent = isLiked ? `${state.currentVideo.likes} +1` : state.currentVideo.likes;
+    }
+
+    function renderComments() {
+      const list = document.getElementById('comments-list');
+      document.getElementById('comments-count').textContent = state.comments.length;
+
+      list.innerHTML = state.comments.map(c => `
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br ${c.color} flex items-center justify-center text-xs font-bold text-white shrink-0">
+            ${c.initials}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-medium text-white">${c.author}</span>
+              <span class="text-xs text-ytTextSecondary">${c.time}</span>
+            </div>
+            <p class="text-sm text-ytText leading-relaxed">${c.text}</p>
+            <div class="flex items-center gap-4 mt-2 text-xs text-ytTextSecondary">
+              <button data-toast="Liked comment" class="flex items-center gap-1.5 hover:text-white transition">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M18.77,11h-4.23l1.52-4.94C16.38,5.03,15.54,4,14.38,4c-0.58,0-1.14,0.24-1.52,0.65L7,11H3v10h4h1h9.43 c1.06,0,1.98-0.67,2.19-1.61l1.34-6C21.23,12.15,20.18,11,18.77,11z M7,20H4v-8h3V20z M19.98,13.17l-1.34,6 C18.54,19.65,18.03,20,17.43,20H8v-8.61l5.6-6.06C13.79,5.12,14.08,5,14.38,5c0.26,0,0.5,0.11,0.63,0.3 c0.07,0.1,0.15,0.26,0.09,0.47l-1.52,4.94L13.18,12h1.35h4.23c0.41,0,0.8,0.17,1.03,0.46C19.92,12.61,20.05,12.86,19.98,13.17z"></path>
+                </svg>
+                <span>${c.likes}</span>
+              </button>
+              <button data-toast="Reply disabled in static clone" class="hover:text-white font-medium transition">Reply</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderRecommendedVideos(excludeId) {
+      const container = document.getElementById('recommended-list');
+      const recs = VIDEOS.filter(v => v.id !== excludeId).slice(0, 10);
+
+      container.innerHTML = recs.map(v => `
+        <div data-rec-id="${v.id}" class="flex gap-2.5 cursor-pointer group">
+          <div class="relative w-40 aspect-video rounded-lg overflow-hidden bg-ytSurface shrink-0">
+            <div class="w-full h-full group-hover:scale-105 transition-transform duration-300">
+              ${generateThumbnailSVG(v)}
+            </div>
+            ${v.isLive ? `
+              <span class="absolute bottom-1 right-1 bg-[#cc0000] text-white text-[10px] font-bold px-1 rounded">LIVE</span>
+            ` : `
+              <span class="absolute bottom-1 right-1 bg-black/85 text-white text-[11px] font-medium px-1 rounded">${v.duration}</span>
+            `}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-medium text-white line-clamp-2 leading-snug group-hover:text-blue-400 transition-colors">
+              ${v.title}
+            </h4>
+            <p class="text-xs text-ytTextSecondary mt-1 flex items-center gap-1">
+              <span class="truncate">${v.channel}</span>
+              ${v.verified ? `
+                <svg class="w-3 h-3 fill-ytTextSecondary shrink-0" viewBox="0 0 24 24">
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM9.8 17.3l-4.2-4.1L7 11.8l2.8 2.7L17 7.4l1.4 1.4-8.6 8.5z"></path>
+                </svg>
+              ` : ''}
+            </p>
+            <p class="text-xs text-ytTextSecondary mt-0.5">${v.views} • ${v.timestamp}</p>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-rec-id]').forEach(el => {
+        el.addEventListener('click', () => {
+          const nextVid = VIDEOS.find(v => v.id === el.getAttribute('data-rec-id'));
+          if (nextVid) openWatchPage(nextVid);
+        });
+      });
+    }
+
+    /**
+     * SIDEBAR COLLAPSE / EXPAND MANAGEMENT
+     */
+    function updateSidebarLayout() {
+      const expanded = document.getElementById('sidebar-expanded');
+      const mini = document.getElementById('sidebar-mini');
+      const main = document.getElementById('main-content');
+      const isDesktop = window.innerWidth >= 768;
+
+      if (state.currentView === 'watch') {
+        // On Watch page, hide mini sidebar and overlay expanded sidebar when toggled
+        mini.classList.add('hidden');
+        main.classList.remove('md:ml-60', 'md:ml-[72px]');
+        if (state.sidebarCollapsed) {
+          expanded.classList.add('-translate-x-full');
+        } else {
+          expanded.classList.remove('-translate-x-full');
+          expanded.classList.add('shadow-2xl', 'border-ytBorder');
+        }
+        return;
+      }
+
+      // Home View
+      expanded.classList.remove('shadow-2xl', 'border-ytBorder');
+      if (isDesktop) {
+        if (state.sidebarCollapsed) {
+          expanded.classList.add('-translate-x-full');
+          mini.classList.remove('hidden');
+          mini.classList.add('flex');
+          main.classList.remove('md:ml-60');
+          main.classList.add('md:ml-[72px]');
+        } else {
+          expanded.classList.remove('-translate-x-full');
+          mini.classList.add('hidden');
+          mini.classList.remove('flex');
+          main.classList.remove('md:ml-[72px]');
+          main.classList.add('md:ml-60');
+        }
+      } else {
+        // Mobile drawer behavior
+        mini.classList.add('hidden');
+        main.classList.remove('md:ml-60', 'md:ml-[72px]');
+        if (state.sidebarCollapsed) {
+          expanded.classList.add('-translate-x-full');
+        } else {
+          expanded.classList.remove('-translate-x-full');
+          expanded.classList.add('shadow-2xl');
+        }
+      }
+    }
+
+    /**
+     * INITIALIZATION & EVENT LISTENERS
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Collapse sidebar by default on small viewports
+      if (window.innerWidth < 768) {
+        state.sidebarCollapsed = true;
+      }
+
+      renderSubscriptions();
+      renderCategoryPills();
+      renderVideoGrid();
+      updateSidebarLayout();
+
+      // Hamburger Toggle
+      document.getElementById('sidebar-toggle').addEventListener('click', () => {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        updateSidebarLayout();
+      });
+
+      window.addEventListener('resize', updateSidebarLayout);
+
+      // Logo & Home navigation
+      document.getElementById('logo-home-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        state.activeCategory = 'All';
+        state.searchQuery = '';
+        document.getElementById('search-input').value = '';
+        document.getElementById('clear-search-btn').classList.add('hidden');
+        renderCategoryPills();
+        renderVideoGrid();
+        switchToHome();
+      });
+
+      document.querySelectorAll('[data-nav="home"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (window.innerWidth < 768) state.sidebarCollapsed = true;
+          switchToHome();
+        });
+      });
+
+      document.getElementById('back-to-grid-btn').addEventListener('click', switchToHome);
+
+      // Sidebar Category Quick Filters
+      document.querySelectorAll('[data-filter-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-filter-cat');
+          state.activeCategory = cat;
+          renderCategoryPills();
+          renderVideoGrid();
+          if (window.innerWidth < 768) state.sidebarCollapsed = true;
+          switchToHome();
+        });
+      });
+
+      // Search Form & Input
+      const searchForm = document.getElementById('search-form');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', () => {
+        if (searchInput.value.length > 0) {
+          clearSearchBtn.classList.remove('hidden');
+        } else {
+          clearSearchBtn.classList.add('hidden');
+        }
+      });
+
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.searchQuery = searchInput.value;
+        switchToHome();
+        renderVideoGrid();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        clearSearchBtn.classList.add('hidden');
+        renderVideoGrid();
+        searchInput.focus();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        state.activeCategory = 'All';
+        clearSearchBtn.classList.add('hidden');
+        renderCategoryPills();
+        renderVideoGrid();
+      });
+
+      document.getElementById('empty-reset-btn').addEventListener('click', () => {
+        searchInput.value = '';
+        state.searchQuery = '';
+        state.activeCategory = 'All';
+        clearSearchBtn.classList.add('hidden');
+        renderCategoryPills();
+        renderVideoGrid();
+      });
+
+      // Voice Search Button
+      document.getElementById('voice-search-btn').addEventListener('click', () => {
+        showToast('Listening... (Microphone access disabled in static clone)');
+      });
+
+      // Subscribe Toggle
+      document.getElementById('subscribe-btn').addEventListener('click', () => {
+        const ch = state.currentVideo.channel;
+        if (state.subscribedChannels.has(ch)) {
+          state.subscribedChannels.delete(ch);
+          showToast(`Unsubscribed from ${ch}`);
+        } else {
+          state.subscribedChannels.add(ch);
+          showToast(`Subscribed to ${ch}`);
+        }
+        updateSubscribeButton();
+      });
+
+      // Like / Dislike Toggles
+      document.getElementById('like-btn').addEventListener('click', () => {
+        const vid = state.currentVideo.id;
+        if (state.likedVideos.has(vid)) {
+          state.likedVideos.delete(vid);
+        } else {
+          state.likedVideos.add(vid);
+          state.dislikedVideos.delete(vid);
+          showToast('Added to Liked videos');
+        }
+        updateLikeButtons();
+      });
+
+      document.getElementById('dislike-btn').addEventListener('click', () => {
+        const vid = state.currentVideo.id;
+        if (state.dislikedVideos.has(vid)) {
+          state.dislikedVideos.delete(vid);
+        } else {
+          state.dislikedVideos.add(vid);
+          state.likedVideos.delete(vid);
+          showToast('Feedback shared with the creator');
+        }
+        updateLikeButtons();
+      });
+
+      // Share Button
+      document.getElementById('share-btn').addEventListener('click', () => {
+        const dummyUrl = `https://youtu.be/${state.currentVideo.id}_demo`;
+        const tempInput = document.createElement('input');
+        tempInput.value = dummyUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`Link copied to clipboard: ${dummyUrl}`);
+      });
+
+      // Description Expand/Collapse
+      let descExpanded = true;
+      document.getElementById('description-box').addEventListener('click', () => {
+        descExpanded = !descExpanded;
+        const textEl = document.getElementById('watch-description-text');
+        const toggleBtn = document.getElementById('description-toggle-btn');
+        if (descExpanded) {
+          textEl.classList.remove('line-clamp-2');
+          toggleBtn.textContent = 'Show less';
+        } else {
+          textEl.classList.add('line-clamp-2');
+          toggleBtn.textContent = '...more';
+        }
+      });
+
+      // Add a Comment Interactive Flow
+      const commentInput = document.getElementById('comment-input');
+      const commentActions = document.getElementById('comment-actions');
+      const cancelCommentBtn = document.getElementById('cancel-comment-btn');
+      const commentForm = document.getElementById('comment-form');
+
+      commentInput.addEventListener('focus', () => {
+        commentActions.classList.remove('hidden');
+        commentActions.classList.add('flex');
+      });
+
+      cancelCommentBtn.addEventListener('click', () => {
+        commentInput.value = '';
+        commentActions.classList.add('hidden');
+        commentActions.classList.remove('flex');
+      });
+
+      commentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = commentInput.value.trim();
+        if (!text) return;
+
+        state.comments.unshift({
+          id: `c-${Date.now()}`,
+          author: '@alexdev',
+          initials: 'A',
+          color: 'from-indigo-600 to-purple-500',
+          time: 'Just now',
+          text,
+          likes: 1
+        });
+
+        commentInput.value = '';
+        commentActions.classList.add('hidden');
+        commentActions.classList.remove('flex');
+        renderComments();
+        showToast('Comment added');
+      });
+
+      // Generic Toast Delegates
+      document.body.addEventListener('click', (e) => {
+        const toastTrigger = e.target.closest('[data-toast]');
+        if (toastTrigger) {
+          showToast(toastTrigger.getAttribute('data-toast'));
+        }
+      });
+
+      // Custom YouTube URL / Video ID Modal Handlers
+      const customModal = document.getElementById('custom-url-modal');
+      const customInput = document.getElementById('custom-url-input');
+      const customError = document.getElementById('custom-url-error');
+
+      function openCustomUrlModal() {
+        customError.classList.add('hidden');
+        customInput.value = '';
+        customModal.classList.remove('hidden');
+        customModal.classList.add('flex');
+        setTimeout(() => customInput.focus(), 50);
+      }
+
+      function closeCustomUrlModal() {
+        customModal.classList.add('hidden');
+        customModal.classList.remove('flex');
+      }
+
+      document.getElementById('open-custom-url-modal-btn').addEventListener('click', openCustomUrlModal);
+      document.getElementById('watch-load-url-btn').addEventListener('click', openCustomUrlModal);
+      document.getElementById('close-custom-url-modal-btn').addEventListener('click', closeCustomUrlModal);
+      document.getElementById('cancel-custom-url-btn').addEventListener('click', closeCustomUrlModal);
+
+      customModal.addEventListener('click', (e) => {
+        if (e.target === customModal) closeCustomUrlModal();
+      });
+
+      document.getElementById('custom-url-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const extractedId = extractYouTubeId(customInput.value);
+        if (!extractedId) {
+          customError.classList.remove('hidden');
+          return;
+        }
+        closeCustomUrlModal();
+
+        // Check if video already exists in catalog, otherwise create a custom entry
+        let targetVideo = VIDEOS.find(v => v.id === extractedId);
+        if (!targetVideo) {
+          targetVideo = {
+            id: extractedId,
+            title: `Custom Embedded YouTube Video (${extractedId})`,
+            channel: 'YouTube Embed',
+            channelInitials: 'YT',
+            channelColor: 'from-red-600 to-rose-700',
+            verified: true,
+            subs: 'Embedded Player',
+            views: 'Playing now',
+            timestamp: 'Loaded via URL',
+            duration: 'HD',
+            isLive: false,
+            category: 'Entertainment',
+            tags: ['Entertainment'],
+            likes: '1.2K',
+            fallbackGradient: 'from-neutral-900 to-red-950',
+            description: `Playing custom YouTube video ID: ${extractedId}\nSource URL: https://www.youtube.com/watch?v=${extractedId}`
+          };
+          VIDEOS.unshift(targetVideo);
+          renderVideoGrid();
+        }
+        openWatchPage(targetVideo);
+        showToast(`Loaded YouTube video: ${extractedId}`);
+      });
+
+      // Helper: Extract YouTube Video ID from various URL formats or direct ID
+      function extractYouTubeId(input) {
+        const trimmed = input.trim();
+        // Direct video ID (11 chars)
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+          return trimmed;
+        }
+        // youtube.com/watch?v=...
+        const match1 = trimmed.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/);
+        if (match1) return match1[1];
+        // youtu.be/...
+        const match2 = trimmed.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+        if (match2) return match2[1];
+        // youtube.com/shorts/...
+        const match3 = trimmed.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+        if (match3) return match3[1];
+        return null;
+      }
+    });
+  </script>
+
+  <!-- CUSTOM YOUTUBE URL / VIDEO ID MODAL -->
+  <div
+    id="custom-url-modal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4"
+  >
+    <div class="bg-[#212121] border border-white/15 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-4 bg-ytRed rounded flex items-center justify-center">
+            <svg class="w-2.5 h-2.5 fill-white ml-0.5" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"></path>
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-white">Play Any YouTube Video</h3>
+        </div>
+        <button id="close-custom-url-modal-btn" class="p-1 text-ytTextSecondary hover:text-white rounded-full hover:bg-ytSurface">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-ytTextSecondary mb-3 leading-relaxed">
+        Paste a standard YouTube URL (<code class="text-white/90">youtube.com/watch?v=...</code>, <code class="text-white/90">youtu.be/...</code>, <code class="text-white/90">youtube.com/shorts/...</code>) or an 11-character Video ID to watch it directly in the player.
+      </p>
+      <form id="custom-url-form" class="space-y-3">
+        <input
+          type="text"
+          id="custom-url-input"
+          placeholder="e.g. https://www.youtube.com/watch?v=jfKfPfyJRdk"
+          class="w-full bg-[#121212] border border-ytBorder focus:border-[#3ea6ff] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#717171] focus:outline-none"
+          required
+        />
+        <p id="custom-url-error" class="hidden text-xs text-red-400">
+          Could not extract a valid 11-character YouTube Video ID. Please check the link and try again.
+        </p>
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancel-custom-url-btn"
+            class="px-4 py-2 rounded-full text-sm font-medium text-ytText hover:bg-ytSurface transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-full text-sm font-medium bg-[#3ea6ff] text-black hover:bg-[#65b8ff] transition"
+          >
+            Watch Video
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
