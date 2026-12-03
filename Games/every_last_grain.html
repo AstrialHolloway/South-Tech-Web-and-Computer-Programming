@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EVERY LAST GRAIN — Desert Sector 04 Excavation</title>
+  <title>EVERY LAST GRAIN</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script type="module">
@@ -240,6 +240,13 @@
     ::-webkit-scrollbar-thumb {
       background: #575146;
     }
+    .elg-shop-shell { background: #422512; border: 3px solid #2b1609; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.78); }
+    .elg-tab, .elg-card, .elg-owned-pill { background: #59351e; border: 2px solid #3a2010; border-radius: 10px; }
+    .elg-tab.active, .elg-card.selected { border-color: #c9483a; background: #6e4125; }
+    .elg-tab:hover, .elg-card:hover { background: #6e4125; }
+    .elg-buy-btn { background: #784b2a; border: 2px solid #472914; border-radius: 8px; color: #fff7ed; }
+    .elg-buy-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .elg-icon-box { background: #3d2211; border: 2px solid #2b1609; border-radius: 10px; }
   </style>
 </head>
 <body>
@@ -266,12 +273,13 @@
           </div>
         </div>
       </div>
+      <div id="hud-furnace-status" class="hidden text-[10px] text-[#c88d32] mb-2"></div>
 
       <!-- Hopper / Pack Payload Gauge -->
       <div class="mb-2.5">
         <div class="flex justify-between text-[10px] mb-1">
           <span class="uppercase tracking-wider text-[#bfb5a2]">CARRIED PAYLOAD</span>
-          <span id="hud-bag-text" class="font-semibold text-[#efe6d5]">0 / 50 GRAINS</span>
+          <span id="hud-bag-text" class="font-semibold text-[#efe6d5]">0 / 1 GRAIN</span>
         </div>
         <div class="w-full h-3 bg-[#11100e] border border-[#efe6d5]/30 p-[2px]">
           <div id="hud-bag-bar" class="h-full bg-[#c88d32] transition-all duration-75" style="width: 0%"></div>
@@ -369,7 +377,7 @@
     <div class="survey-box px-3 py-1.5 text-[10px] text-[#bfb5a2] hidden sm:flex items-center gap-3 pointer-events-auto">
       <span>RIG: <strong id="hud-tool-name" class="text-[#efe6d5]">HANDS</strong></span>
       <span class="text-[#efe6d5]/25">|</span>
-      <span>PACK: <strong id="hud-bag-name" class="text-[#efe6d5]">CANVAS FIELD POUCH</strong></span>
+      <span>PACK: <strong id="hud-bag-name" class="text-[#efe6d5]">BARE HANDS</strong></span>
       <span class="text-[#efe6d5]/25">|</span>
       <span><strong class="text-[#c88d32]">WASD</strong> MOVE · <strong class="text-[#c88d32]">SPACE</strong> JUMP · <strong class="text-[#c88d32]">SHIFT</strong> SPRINT</span>
     </div>
@@ -412,11 +420,11 @@
         </div>
         <div class="flex justify-between border-b border-[#efe6d5]/10 pb-1.5">
           <span class="text-[#c88d32] font-bold">02 // WEIGH &amp; SELL</span>
-          <span class="text-[#efe6d5]">Step onto the <strong>Hopper Grate</strong> at Base Camp to cash out</span>
+          <span class="text-[#efe6d5]">Tip sand into the <strong>Furnace</strong> at Base Camp to smelt it</span>
         </div>
         <div class="flex justify-between">
           <span class="text-[#c88d32] font-bold">03 // REQUISITION</span>
-          <span class="text-[#efe6d5]">Press <strong>[B]</strong> for tools, tool upgrades, packs &amp; vehicles</span>
+          <span class="text-[#efe6d5]">Press <strong>[B]</strong> for upgrades and buy a Pocket to unlock tools</span>
         </div>
       </div>
 
@@ -428,11 +436,12 @@
 
   <!-- SUPPLY DEPOT MODAL ([B]) -->
   <div id="modal-shop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="survey-box max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#efe6d5]/20 flex items-center justify-between bg-[#141311]">
+    <div class="elg-shop-shell max-w-5xl w-full max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe6d5]/20 flex items-center justify-between">
         <div>
           <div class="text-[10px] tracking-[0.15em] text-[#c88d32] uppercase">BASE CAMP QUARTERMASTER</div>
-          <h2 class="font-display text-2xl font-bold uppercase text-[#efe6d5]">EQUIPMENT REQUISITION DEPOT</h2>
+          <h2 class="font-display text-2xl font-bold text-[#efe6d5]">Shop</h2>
+          <div id="shop-rate-display" class="text-xs text-[#e6d3c1]">$1.00 per grain</div>
         </div>
         <div class="flex items-center gap-4">
           <div class="text-right">
@@ -443,22 +452,19 @@
         </div>
       </div>
 
-      <div class="flex border-b border-[#efe6d5]/20 bg-[#141311] px-5 pt-2 gap-1.5">
-        <button data-tab="tools" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-[#efe6d5]/35 bg-[#191815] text-[#c88d32] cursor-pointer">
-          01. EXCAVATION TOOLS
-        </button>
-        <button data-tab="bags" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
-          02. HAULAGE PACKS
-        </button>
-        <button data-tab="vehicles" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
-          03. HEAVY VEHICLES
-        </button>
-        <button data-tab="gear" class="shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer">
-          04. SURVEY GEAR
-        </button>
+      <div class="grid grid-cols-2 sm:grid-cols-4 px-5 pt-2 gap-2">
+        <button data-tab="tools" class="shop-tab elg-tab active px-3 py-2 text-sm font-bold">Tools</button>
+        <button data-tab="carriers" class="shop-tab elg-tab px-3 py-2 text-sm font-bold">Carriers</button>
+        <button data-tab="tool_upgrades" class="shop-tab elg-tab px-3 py-2 text-sm font-bold">Tool upgrades</button>
+        <button data-tab="body_furnace" class="shop-tab elg-tab px-3 py-2 text-sm font-bold">Body and furnace</button>
       </div>
-
-      <div id="shop-items-container" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div class="p-5 overflow-y-auto">
+        <div class="text-xs font-bold mb-2">FOR SALE</div>
+        <div id="shop-items-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div class="text-xs font-bold mt-4 mb-2">OWNED</div>
+        <div id="shop-owned-container" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+      <div class="px-5 pb-4 text-xs text-[#e6d3c1]">ARROWS: CHOOSE · TAB / 1–4: TABS · ENTER: BUY · B / ESC: CLOSE</div>
     </div>
   </div>
 
@@ -883,11 +889,11 @@
     const TOTAL_TARGET_GRAINS = 1.6e12;
 
     const TOOLS = [
-      { id: 'hands', name: 'HANDS', baseRate: 1, baseRadius: 0.75, depth: 0.35, cooldown: 0.25, cost: 0, hiddenInShop: true, desc: 'Collect one grain per scoop by hand.', handSizes: [1, 2, 3, 5, 7, 10], upgradeBaseCost: 3 },
+      { id: 'hands', name: 'HANDS', baseRate: 1, baseRadius: 0.75, depth: 0.35, cooldown: 0.25, cost: 0, hiddenInShop: true, desc: 'Collect one grain per scoop by hand.', handSizes: [1, 2, 3, 4, 7, 10], upgradeBaseCost: 3 },
       { id: 'teaspoon', name: 'TEASPOON', baseRate: 25, baseRadius: 1.05, depth: 0.48, cooldown: 0.22, cost: 33, desc: 'A small spoon for faster sample collection.', upgradeBaseCost: 22 },
       { id: 'trowel', name: 'TROWEL', baseRate: 375, baseRadius: 1.45, depth: 0.72, cooldown: 0.19, cost: 1375, desc: 'Fifteen times faster than a teaspoon.', upgradeBaseCost: 750 },
       { id: 'shovel', name: 'SHOVEL', baseRate: 2625, baseRadius: 2.05, depth: 1.05, cooldown: 0.16, cost: 120000, desc: 'Seven times faster than a trowel.', upgradeBaseCost: 60000 },
-      { id: 'backpack_vac', name: 'BACKPACK VACUUM', baseRate: 14500, baseRadius: 3.1, depth: 1.45, cooldown: 0.08, cost: 2000000, baseStorageGrains: 200000, autoWalkSuck: true, desc: 'Siphons sand as you walk and holds up to 200,000 grains.', upgradeBaseCost: 850000 }
+      { id: 'backpack_vac', name: 'BACKPACK VACUUM', baseRate: 18000, baseRadius: 3.1, depth: 1.45, cooldown: 0.08, cost: 2000000, baseStorageGrains: 200000, desc: 'Siphons sand when used and holds up to 200,000 grains.', upgradeBaseCost: 850000 }
     ];
 
     const BAGS = [
@@ -899,18 +905,47 @@
       { id: 5, name: 'COMPRESSION CONTAINMENT POD', cost: 520000, capacity: 1200000, desc: 'Magnetic sand compressor for massive haul runs.' }
     ];
 
-    const VEHICLES = [
-      { id: 'buggy_hose', name: 'BUGGY HOSE', cost: 12000000, storageM3: 4, speed: 25, turnSpeed: 2.3, hoseRange: 16, hoseRadius: 4.5, suckRate: 1400, parkPos: new THREE.Vector3(-22, 0, -126), desc: 'Light hose buggy with a 4 m³ trailer.' },
-      { id: 'dune_sucker', name: 'DUNE SUCKER', cost: 50000000, storageM3: 20000, speed: 17, turnSpeed: 1.5, hoseRange: 28, hoseRadius: 8.5, suckRate: 420000, parkPos: new THREE.Vector3(-32, 0, -126), desc: 'Heavy tanker that siphons dunes in large sections.' },
-      { id: 'sand_barge', name: 'SAND BARGE', cost: 120000000000, storageM3: 150000, speed: 15, turnSpeed: 1.25, hoseRange: 22, hoseRadius: 11.5, suckRate: 3800000, autoDriveDig: true, parkPos: new THREE.Vector3(-44, 0, -126), desc: 'Tracked industrial barge that cuts a wide canyon.' },
-      { id: 'desert_eater', name: 'DESERT EATER', cost: 700000000000, storageM3: 250000, speed: 14, turnSpeed: 1.15, hoseRange: 26, hoseRadius: 15, suckRate: 9500000, autoDriveDig: true, parkPos: new THREE.Vector3(-58, 0, -126), desc: 'Colossal rotary excavator capable of stripping to basalt.' }
+    const CARRIER_ITEMS = [
+      { id: 'pocket', name: 'Pocket', desc: 'Carries 50 grains', price: 3, limit: 1, capacity: 50 },
+      { id: 'bigger_pocket', name: 'Bigger Pocket', desc: '+20% pocket capacity per rank', price: 20, limit: 5, requires: 'pocket' },
+      { id: 'bucket', name: 'Bucket', desc: 'Carries 6,000 grains', price: 220, limit: 1, capacity: 6000 },
+      { id: 'bigger_bucket', name: 'Bigger Bucket', desc: '+20% bucket capacity per rank', price: 800, limit: 5, requires: 'bucket' },
+      { id: 'wheelbarrow', name: 'Wheelbarrow', desc: 'Carries 50,000 grains', price: 30000, limit: 1, capacity: 50000 },
+      { id: 'bigger_wheelbarrow', name: 'Bigger Wheelbarrow', desc: '+20% wheelbarrow capacity per rank', price: 30000, limit: 5, requires: 'wheelbarrow' },
+      { id: 'bigger_vacuum_tank', name: 'Bigger Vacuum Tank', desc: '+20% vacuum capacity per rank', price: 300000, limit: 5, requiresTool: 'backpack_vac' }
     ];
+    const TOOL_UPGRADE_ITEMS = [
+      { toolId: 'hands', key: 'size', name: 'Fingers: More Per Pinch', desc: '2, 3, 4, 7, then 10 grains per pinch', price: 3, limit: 5 },
+      { toolId: 'teaspoon', key: 'speed', name: 'Teaspoon: Quicker', desc: '+15% scoops a second', price: 17, limit: 5 },
+      { toolId: 'teaspoon', key: 'size', name: 'Teaspoon: Heaped', desc: '×1.35 grains per scoop per rank', price: 28, limit: 5 },
+      { toolId: 'trowel', key: 'speed', name: 'Trowel: Quicker', desc: '+15% digs a second', price: 1500, limit: 5 },
+      { toolId: 'trowel', key: 'size', name: 'Trowel: Bigger Blade', desc: '×1.2 grains per dig per rank', price: 2000, limit: 5 },
+      { toolId: 'shovel', key: 'speed', name: 'Shovel: Quicker', desc: '+15% digs a second', price: 30000, limit: 5 },
+      { toolId: 'shovel', key: 'size', name: 'Shovel: Bigger Blade', desc: '×1.2 grains per dig per rank', price: 40000, limit: 5 },
+      { toolId: 'backpack_vac', key: 'speed', name: 'Vacuum: Stronger Motor', desc: '+15% suction per rank', price: 300000, limit: 5 },
+      { toolId: 'backpack_vac', key: 'hose', name: 'Vacuum: Longer Hose', desc: '+0.4m reach per rank', price: 200000, limit: 3 }
+    ];
+    const BODY_FURNACE_ITEMS = [
+      { id: 'long_stride', name: 'Long Stride', desc: '+6% walking and running speed', price: 30, limit: 5 },
+      { id: 'long_chute', name: 'Long Chute', desc: 'Tip into the furnace from 1m further', price: 80, limit: 3 },
+      { id: 'finer_glass', name: 'Finer Glass', desc: '+20% for glass sold per rank', price: 30, limit: 5 },
+      { id: 'strong_legs', name: 'Strong Legs', desc: 'Full loads slow you down 30% less per rank', price: 200, limit: 3 },
+      { id: 'hotter_furnace', name: 'Hotter Furnace', desc: 'Sand melts 15% quicker per rank', price: 2000, limit: 5 }
+    ];
+    const TAB_ORDER = ['tools', 'carriers', 'tool_upgrades', 'body_furnace'];
+    const SHOP_ICONS = {
+      hands: '🧤', teaspoon: '🥄', trowel: '🪚', shovel: '⛏️', backpack_vac: '🎒',
+      buggy_hose: '🏎️', dune_sucker: '🚛', sand_barge: '🚜', desert_eater: '⚙️',
+      pocket: '👝', bigger_pocket: '👝', bucket: '🪣', bigger_bucket: '🪣',
+      wheelbarrow: '🛒', bigger_wheelbarrow: '🛒', bigger_vacuum_tank: '🎒',
+      long_stride: '🥾', long_chute: '📐', finer_glass: '💎', strong_legs: '🦵', hotter_furnace: '🔥'
+    };
 
-    const GEAR_UPGRADES = [
-      { id: 'boots', code: 'GEAR-01', name: 'ALL-TERRAIN SURVEY BOOTS', maxLevel: 5, baseCost: 22, costMult: 2.5, desc: 'Vibram lug soles for soft-sand traction (+20% movement speed per rank).' },
-      { id: 'reach', code: 'GEAR-02', name: 'TELESCOPIC BOOM EXTENSION', maxLevel: 5, baseCost: 28, costMult: 2.6, desc: 'Extends effective excavation reach (+1.8m working distance per rank).' },
-      { id: 'sifter', code: 'GEAR-03', name: 'CYCLONIC GOLD SEPARATOR', maxLevel: 6, baseCost: 40, costMult: 2.7, desc: 'Recovers placer gold dust during collection (+35% payout per rank).' },
-      { id: 'radar', code: 'GEAR-04', name: 'SUB-SURFACE MAGNETOMETER', maxLevel: 1, baseCost: 130, costMult: 1, desc: 'Projects vertical telemetry beacons above all 24 buried artifacts.' }
+    const VEHICLES = [
+      { id: 'buggy_hose', name: 'BUGGY HOSE', cost: 12000000, storageM3: 4, speed: 25, turnSpeed: 2.3, hoseRange: 16, hoseRadius: 4.5, suckRate: 6.5e8, parkPos: new THREE.Vector3(-22, 0, -126), desc: 'Light hose buggy with a 4 m³ trailer.' },
+      { id: 'dune_sucker', name: 'DUNE SUCKER', cost: 50000000, storageM3: 20000, speed: 17, turnSpeed: 1.5, hoseRange: 28, hoseRadius: 8.5, suckRate: 4.5e11, parkPos: new THREE.Vector3(-32, 0, -126), desc: 'Heavy tanker that siphons dunes in large sections.' },
+      { id: 'sand_barge', name: 'SAND BARGE', cost: 120000000000, storageM3: 150000, speed: 15, turnSpeed: 1.25, hoseRange: 22, hoseRadius: 11.5, suckRate: 3.5e12, autoDriveDig: true, parkPos: new THREE.Vector3(-44, 0, -126), desc: 'Tracked industrial barge that cuts a wide canyon.' },
+      { id: 'desert_eater', name: 'DESERT EATER', cost: 700000000000, storageM3: 250000, speed: 14, turnSpeed: 1.15, hoseRange: 26, hoseRadius: 15, suckRate: 8.5e12, autoDriveDig: true, parkPos: new THREE.Vector3(-58, 0, -126), desc: 'Colossal rotary excavator capable of stripping to basalt.' }
     ];
 
     const RELIC_DEFS = [
@@ -948,6 +983,7 @@
       totalEarned: 0,
       totalGrainsSold: 0,
       bagLoad: 0,
+      furnaceGrains: 0,
       toolIndex: 0,
       unlockedTools: [0],
       toolUpgrades: {
@@ -955,9 +991,12 @@
         teaspoon: { speed: 0, size: 0 },
         trowel: { speed: 0, size: 0 },
         shovel: { speed: 0, size: 0 },
-        backpack_vac: { speed: 0, size: 0 }
+        backpack_vac: { speed: 0, size: 0, hose: 0 }
       },
       bagIndex: 0,
+      legacyCapacity: 0,
+      carrierLevels: Object.fromEntries(CARRIER_ITEMS.map(item => [item.id, 0])),
+      bodyFurnaceLevels: Object.fromEntries(BODY_FURNACE_ITEMS.map(item => [item.id, 0])),
       gear: { boots: 0, reach: 0, sifter: 0, radar: 0 },
       foundRelics: [],
       sandstorms: 0,
@@ -967,21 +1006,24 @@
       activeVehicleId: null,
       elapsedSeconds: 0,
       activeShopTab: 'tools',
+      selectedShopCardIdx: 0,
       isModalOpen: false,
       started: false,
       loadedTerrain: false
     };
 
     function getMultiplier() {
-      return (1 + state.sandstormBonus) * (1 + state.gear.sifter * 0.35);
+      return (1 + state.sandstormBonus) * (1 + state.gear.sifter * 0.35) * Math.pow(1.2, state.bodyFurnaceLevels.finer_glass);
     }
 
     function getMoveSpeed() {
-      return 12.5 * (1 + state.gear.boots * 0.20);
+      const loadRatio = Math.min(1, state.bagLoad / getActivePlayerCapGrains());
+      const loadPenalty = loadRatio * 0.35 * Math.pow(0.7, state.bodyFurnaceLevels.strong_legs);
+      return 12.5 * (1 + state.gear.boots * 0.20) * (1 + state.bodyFurnaceLevels.long_stride * 0.06) * (1 - loadPenalty);
     }
 
     function getDigReach() {
-      return 8.5 + state.gear.reach * 1.8;
+      return 8.5 + state.gear.reach * 1.8 + (TOOLS[state.toolIndex].id === 'backpack_vac' ? state.toolUpgrades.backpack_vac.hose * 0.4 : 0);
     }
 
     function getToolStats(index = state.toolIndex) {
@@ -1001,12 +1043,15 @@
 
       const speedLevel = Math.min(5, upgrades.speed || 0);
       const sizeLevel = Math.min(5, upgrades.size || 0);
-      const speedMult = Math.pow(1.2, speedLevel);
-      const scoopSizeMult = Math.pow(1.5, sizeLevel);
+      const speedMult = Math.pow(1.15, speedLevel);
+      const scoopSizeMult = Math.pow(tool.id === 'teaspoon' ? 1.35 : 1.2, sizeLevel);
+      const pickup = tool.baseRate * (tool.id === 'backpack_vac' ? speedMult * scoopSizeMult : scoopSizeMult);
+      const cooldown = tool.id === 'backpack_vac' ? tool.cooldown : tool.cooldown / speedMult;
       return {
-        rate: tool.baseRate * speedMult * scoopSizeMult,
-        radius: tool.baseRadius * Math.pow(1.5, sizeLevel * 0.55),
-        cooldown: tool.cooldown / speedMult,
+        rate: pickup / cooldown,
+        pickup,
+        radius: tool.id === 'backpack_vac' ? tool.baseRadius + (upgrades.hose || 0) * 0.2 : tool.baseRadius * Math.pow(1.12, sizeLevel),
+        cooldown,
         depth: tool.depth * Math.pow(1.15, sizeLevel),
         speedMult,
         scoopSizeMult
@@ -1015,7 +1060,27 @@
 
     function getActivePlayerCapGrains() {
       const tool = TOOLS[state.toolIndex];
-      return tool.baseStorageGrains ? Math.max(BAGS[state.bagIndex].capacity, tool.baseStorageGrains) : BAGS[state.bagIndex].capacity;
+      const levels = state.carrierLevels;
+      const carriers = [
+        levels.pocket ? 50 * Math.pow(1.2, levels.bigger_pocket) : TOOLS[0].baseRate * getToolStats(0).sizeMult,
+        levels.bucket ? 6000 * Math.pow(1.2, levels.bigger_bucket) : 0,
+        levels.wheelbarrow ? 50000 * Math.pow(1.2, levels.bigger_wheelbarrow) : 0,
+        state.legacyCapacity
+      ];
+      if (tool.baseStorageGrains) carriers.push(tool.baseStorageGrains * Math.pow(1.2, levels.bigger_vacuum_tank));
+      return Math.round(Math.max(...carriers));
+    }
+
+    function isToolAvailable(index) {
+      return index === 0 || state.carrierLevels.pocket > 0;
+    }
+
+    function getItemCost(price, level) {
+      return Math.round(price * Math.pow(1.8, level));
+    }
+
+    function getChuteDistance() {
+      return 6.5 + state.bodyFurnaceLevels.long_chute;
     }
 
     function getGrainsPerCubicMeter() {
@@ -1055,14 +1120,14 @@
       return VEHICLES.find(v => v.id === state.activeVehicleId) || null;
     }
 
-    // Run-length encode quantized sand thickness (centimeters) so full 201x201 terrain fits compactly
+    // Keep fine-grained excavation while accepting older centimeter-precision saves.
     function encodeSandGrid(arr) {
       if (!arr || arr.length === 0) return '';
       let out = [];
-      let prev = Math.round(arr[0] * 100);
+      let prev = Math.round(arr[0] * 1e8);
       let count = 1;
       for (let i = 1; i < arr.length; i++) {
-        const val = Math.round(arr[i] * 100);
+        const val = Math.round(arr[i] * 1e8);
         if (val === prev) {
           count++;
         } else {
@@ -1072,18 +1137,19 @@
         }
       }
       out.push(count > 1 ? `${prev}x${count}` : `${prev}`);
-      return out.join(',');
+      return `p8:${out.join(',')}`;
     }
 
     function decodeSandGrid(str, targetArr) {
       if (!str || typeof str !== 'string') return false;
-      const decoded = new Float32Array(targetArr.length);
-      const tokens = str.split(',');
+      const precise = str.startsWith('p8:');
+      const decoded = new Float64Array(targetArr.length);
+      const tokens = (precise ? str.slice(3) : str).split(',');
       let idx = 0;
       for (let i = 0; i < tokens.length; i++) {
         const parts = /^(-?\d+)(?:x(\d+))?$/.exec(tokens[i]);
         if (!parts) return false;
-        const val = Number(parts[1]) / 100;
+        const val = Number(parts[1]) / (precise ? 1e8 : 100);
         const count = parts[2] ? Number(parts[2]) : 1;
         if (!Number.isFinite(val) || val < 0 || !Number.isInteger(count) || count < 1 || idx + count > decoded.length) return false;
         decoded.fill(val, idx, idx + count);
@@ -1117,10 +1183,14 @@
             totalEarned: state.totalEarned,
             totalGrainsSold: state.totalGrainsSold,
             bagLoad: state.bagLoad,
+            furnaceGrains: state.furnaceGrains,
             toolIndex: state.toolIndex,
             unlockedTools: state.unlockedTools,
             toolUpgrades: state.toolUpgrades,
             bagIndex: state.bagIndex,
+            legacyCapacity: state.legacyCapacity,
+            carrierLevels: state.carrierLevels,
+            bodyFurnaceLevels: state.bodyFurnaceLevels,
             gear: state.gear,
             foundRelics: state.foundRelics,
             sandstorms: state.sandstorms,
@@ -1166,6 +1236,7 @@
       if (typeof data.totalGrainsSold === 'number') state.totalGrainsSold = data.totalGrainsSold;
       else if (typeof data.totalKgSold === 'number') state.totalGrainsSold = data.totalKgSold;
       if (typeof data.bagLoad === 'number') state.bagLoad = data.bagLoad;
+      if (typeof data.furnaceGrains === 'number' && Number.isFinite(data.furnaceGrains)) state.furnaceGrains = Math.max(0, data.furnaceGrains);
       if (typeof data.toolIndex === 'number') state.toolIndex = Math.min(TOOLS.length - 1, Math.max(0, Math.floor(data.toolIndex)));
       if (Array.isArray(data.unlockedTools)) {
         state.unlockedTools = [...new Set(data.unlockedTools.filter(index => Number.isInteger(index) && index >= 0 && index < TOOLS.length))];
@@ -1178,14 +1249,27 @@
         Object.keys(state.toolUpgrades).forEach(id => {
           const upgrades = data.toolUpgrades[id];
           if (!upgrades || typeof upgrades !== 'object') return;
-          ['speed', 'size'].forEach(key => {
+          ['speed', 'size', 'hose'].forEach(key => {
             if (Number.isInteger(upgrades[key])) {
-              state.toolUpgrades[id][key] = Math.max(0, Math.min(5, upgrades[key]));
+              state.toolUpgrades[id][key] = Math.max(0, Math.min(key === 'hose' ? 3 : 5, upgrades[key]));
             }
           });
         });
       }
       if (typeof data.bagIndex === 'number') state.bagIndex = Math.min(BAGS.length - 1, Math.max(0, data.bagIndex));
+      if (typeof data.legacyCapacity === 'number' && Number.isFinite(data.legacyCapacity)) {
+        state.legacyCapacity = Math.max(0, data.legacyCapacity);
+      } else if (typeof data.bagIndex === 'number') {
+        state.legacyCapacity = BAGS[Math.floor(state.bagIndex)].capacity;
+      }
+      for (const [items, field] of [[CARRIER_ITEMS, 'carrierLevels'], [BODY_FURNACE_ITEMS, 'bodyFurnaceLevels']]) {
+        if (!data[field] || typeof data[field] !== 'object') continue;
+        for (const item of items) {
+          const level = data[field][item.id];
+          if (Number.isInteger(level)) state[field][item.id] = Math.max(0, Math.min(item.limit, level));
+        }
+      }
+      if (!isToolAvailable(state.toolIndex)) state.toolIndex = 0;
       if (data.gear) state.gear = Object.assign({ boots: 0, reach: 0, sifter: 0, radar: 0 }, data.gear);
       if (Array.isArray(data.foundRelics)) state.foundRelics = data.foundRelics;
       if (typeof data.sandstorms === 'number') state.sandstorms = data.sandstorms;
@@ -1224,7 +1308,7 @@
       }
 
       if (data.sandRle && data.initialSandRle) {
-        const restoredSand = new Float32Array(TOTAL_VERTICES);
+        const restoredSand = new Float64Array(TOTAL_VERTICES);
         const restoredInitialSand = new Float32Array(TOTAL_VERTICES);
         const okCur = decodeSandGrid(data.sandRle, restoredSand);
         const okInit = decodeSandGrid(data.initialSandRle, restoredInitialSand);
@@ -2271,17 +2355,23 @@
           }
         }
 
+        if (weightSum === 0) {
+          const idx = center.r * GRID_W + center.c;
+          if (sandThickness[idx] > 0.001) {
+            weightSum = 1;
+            targets.push({ idx, r: center.r, c: center.c, falloff: 1 });
+          }
+        }
+
         if (weightSum > 0) {
           const remainingBag = activeCap - state.bagLoad;
-          const desiredGrains = Math.min(remainingBag, tool.id === 'hands' ? stats.sizeMult : stats.rate * dt);
-          const depthPerGrain = tool.id === 'hands'
-            ? 1 / (getGrainsPerCubicMeter() * CELL_SIZE * CELL_SIZE)
-            : stats.depth * 0.34;
+          const desiredGrains = Math.min(remainingBag, tool.id === 'hands' ? stats.sizeMult : stats.pickup);
+          const depthPerGrain = 1 / (getGrainsPerCubicMeter() * CELL_SIZE * CELL_SIZE);
           const depthBudget = desiredGrains * depthPerGrain;
 
           for (let i = 0; i < targets.length; i++) {
             const t = targets[i];
-            const share = (t.falloff / weightSum) * depthBudget * (tool.id === 'hands' ? 1 : 2.2);
+            const share = (t.falloff / weightSum) * depthBudget;
             const remainingDepth = Math.max(0, desiredGrains * depthPerGrain - totalRemovedDepth);
             const actualCut = Math.min(sandThickness[t.idx], share, remainingDepth);
             if (actualCut > 0) {
@@ -2334,7 +2424,19 @@
       const cMin = Math.max(0, center.c - radiusCells);
       const cMax = Math.min(GRID_W - 1, center.c + radiusCells);
       const desiredGrains = Math.min(remaining, activeVehicle.suckRate * dt);
-      const depthBudget = desiredGrains * 0.34;
+      const depthPerGrain = 1 / (CELL_SIZE * CELL_SIZE * getGrainsPerCubicMeter());
+      const depthBudget = desiredGrains * depthPerGrain;
+      let weightSum = 0;
+      for (let r = rMin; r <= rMax; r++) {
+        for (let c = cMin; c <= cMax; c++) {
+          const idx = r * GRID_W + c;
+          const dist = Math.hypot(sandPosAttr.getX(idx) - target.x, sandPosAttr.getZ(idx) - target.z);
+          if (dist <= activeVehicle.hoseRadius && sandThickness[idx] > 0.001) {
+            weightSum += Math.pow(Math.cos((dist / activeVehicle.hoseRadius) * Math.PI * 0.5), 2);
+          }
+        }
+      }
+      if (weightSum <= 0) return false;
       let removedDepth = 0;
 
       for (let r = rMin; r <= rMax; r++) {
@@ -2346,8 +2448,8 @@
           if (dist > activeVehicle.hoseRadius || sandThickness[idx] <= 0.001) continue;
 
           const falloff = Math.cos((dist / activeVehicle.hoseRadius) * Math.PI * 0.5);
-          const share = (falloff * falloff / (activeVehicle.hoseRadius * activeVehicle.hoseRadius)) * depthBudget;
-          const maxDepthByCapacity = Math.max(0, (desiredGrains * 0.34) - removedDepth);
+          const share = (falloff * falloff / weightSum) * depthBudget;
+          const maxDepthByCapacity = Math.max(0, depthBudget - removedDepth);
           const depthCut = Math.min(sandThickness[idx], share, maxDepthByCapacity);
           if (depthCut > 0) {
             sandThickness[idx] = Math.max(0, sandThickness[idx] - depthCut);
@@ -2360,65 +2462,13 @@
       }
 
       if (removedDepth <= 0) return false;
-      const harvestedGrains = Math.min(remaining, desiredGrains, removedDepth / 0.34);
+      const harvestedGrains = Math.min(remaining, desiredGrains, removedDepth / depthPerGrain);
       state.vehicleLoads[activeVehicle.id] = Math.min(capacity, currentLoad + harvestedGrains);
       markDirtyRect(rMin, rMax, cMin, cMax);
       flushSandGeometryUpdates();
       spawnSandParticles(target, 5, true);
       checkRelicDiscovery(target);
       return true;
-    }
-
-    function performWalkSuction(target, stats, dt) {
-      const maxCap = getActivePlayerCapGrains();
-      const remaining = maxCap - state.bagLoad;
-      if (remaining <= 0.01) return 0;
-
-      const radius = stats.radius;
-      const center = worldToGrid(target.x, target.z);
-      const radiusCells = Math.ceil(radius / CELL_SIZE);
-      const rMin = Math.max(0, center.r - radiusCells);
-      const rMax = Math.min(GRID_W - 1, center.r + radiusCells);
-      const cMin = Math.max(0, center.c - radiusCells);
-      const cMax = Math.min(GRID_W - 1, center.c + radiusCells);
-      const targets = [];
-      let weightSum = 0;
-
-      for (let r = rMin; r <= rMax; r++) {
-        for (let c = cMin; c <= cMax; c++) {
-          const idx = r * GRID_W + c;
-          if (sandThickness[idx] <= 0.001) continue;
-          const dx = sandPosAttr.getX(idx) - target.x;
-          const dz = sandPosAttr.getZ(idx) - target.z;
-          const distance = Math.hypot(dx, dz);
-          if (distance > radius) continue;
-          const falloff = Math.cos((distance / radius) * Math.PI * 0.5);
-          weightSum += falloff;
-          targets.push({ idx, r, c, falloff });
-        }
-      }
-
-      if (weightSum <= 0) return 0;
-      const desiredGrains = Math.min(remaining, stats.rate * 0.35 * dt);
-      const depthPerGrain = stats.depth * 0.22 * 0.34;
-      const depthBudget = desiredGrains * depthPerGrain;
-      let removedDepth = 0;
-      for (const cell of targets) {
-        const remainingDepth = Math.max(0, desiredGrains * depthPerGrain - removedDepth);
-        const cut = Math.min(sandThickness[cell.idx], (cell.falloff / weightSum) * depthBudget * 2.2, remainingDepth);
-        if (cut <= 0) continue;
-        sandThickness[cell.idx] -= cut;
-        currentSandSum = Math.max(0, currentSandSum - cut);
-        removedDepth += cut;
-        updateSandVertexVisual(cell.idx);
-        activeSlideCells.add(cell.idx);
-      }
-
-      if (removedDepth <= 0) return 0;
-      markDirtyRect(rMin, rMax, cMin, cMax);
-      flushSandGeometryUpdates();
-      spawnSandParticles(target, 3, true);
-      return Math.min(remaining, desiredGrains, removedDepth / depthPerGrain);
     }
 
     // =========================================================================
@@ -2493,248 +2543,163 @@
     // =========================================================================
     // 14. MODALS: SUPPLY DEPOT, 24 ARTIFACTS & HABOOB PROTOCOL
     // =========================================================================
+    let currentShopActions = [];
+    let shopRefreshAtCash = Infinity;
+
+    function setShopTab(tab) {
+      state.activeShopTab = tab;
+      state.selectedShopCardIdx = 0;
+      renderShop();
+    }
+
     function renderShop() {
       document.getElementById('shop-cash-display').textContent = formatCash(state.cash);
+      document.getElementById('shop-rate-display').textContent = `${formatCash(getMultiplier())} per grain`;
+      document.querySelectorAll('.shop-tab').forEach(button => button.classList.toggle('active', button.dataset.tab === state.activeShopTab));
       const container = document.getElementById('shop-items-container');
+      const ownedContainer = document.getElementById('shop-owned-container');
       container.innerHTML = '';
+      ownedContainer.innerHTML = '';
+      const cards = [];
+      const owned = [];
+      const equipTool = index => {
+        if (!isToolAvailable(index)) return;
+        if (state.activeVehicleId) toggleVehicle();
+        state.toolIndex = index;
+        rebuildEquippedToolMesh();
+        saveGame();
+        renderShop();
+        updateHUD();
+      };
+      const buyLevel = (item, levels, requires = true) => {
+        const level = levels[item.id];
+        const cost = getItemCost(item.price, level);
+        cards.push({ icon: SHOP_ICONS[item.id], name: item.name, desc: item.desc, level: `${level} / ${item.limit}`, price: cost,
+          label: level >= item.limit ? 'MAXED' : !requires ? 'LOCKED' : 'BUY',
+          enabled: requires && level < item.limit && state.cash >= cost,
+          action: () => {
+            if (!requires || levels[item.id] >= item.limit || state.cash < cost) return;
+            state.cash -= cost;
+            levels[item.id]++;
+            sfx.playUpgrade();
+            addToast(`UPGRADED: ${item.name.toUpperCase()}`, 'accent');
+            saveGame();
+            renderShop();
+            updateHUD();
+          }
+        });
+      };
 
       if (state.activeShopTab === 'tools') {
-        const header = document.createElement('div');
-        header.className = 'text-[10px] font-bold tracking-widest text-[#c88d32] uppercase pb-1 border-b border-[#efe6d5]/15';
-        header.textContent = 'EXCAVATION TOOLS';
-        container.appendChild(header);
-
-        TOOLS.forEach((tool, idx) => {
+        TOOLS.forEach((tool, index) => {
+          const isOwned = state.unlockedTools.includes(index);
+          const equipped = state.toolIndex === index && !state.activeVehicleId;
           if (tool.hiddenInShop) return;
-          const owned = state.unlockedTools.includes(idx);
-          const equipped = idx === state.toolIndex;
-          const canBuy = state.cash >= tool.cost;
-          const stats = getToolStats(idx);
-          const card = document.createElement('div');
-          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${equipped ? 'border-[#c88d32]' : ''}`;
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-display text-base font-bold text-[#efe6d5]">${tool.name}</span>
-                ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
-              </div>
-              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">
-                ${Math.round(stats.rate).toLocaleString()} GRAINS/S · ${stats.radius.toFixed(2)}M RADIUS
-                ${tool.baseStorageGrains ? ` · STORAGE: ${formatGrains(tool.baseStorageGrains)}` : ''}
-              </div>
-              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${tool.desc}</p>
-            </div>
-            <button ${!owned && !canBuy ? 'disabled' : ''} class="tool-purchase btn-industrial w-full py-2 text-xs tracking-wider uppercase">
-              ${owned ? (equipped ? 'ACTIVE TOOL' : 'EQUIP') : `REQUISITION — ${formatCash(tool.cost)}`}
-            </button>
-          `;
-          card.querySelector('.tool-purchase').addEventListener('click', () => {
-            if (owned) {
-              state.toolIndex = idx;
-            } else {
-              if (state.cash < tool.cost) return;
-              state.cash -= tool.cost;
-              state.unlockedTools.push(idx);
-              state.toolIndex = idx;
-              addToast(`ACQUIRED: ${tool.name}`, 'accent');
-              saveGame();
+          const available = isToolAvailable(index);
+          cards.push({ icon: SHOP_ICONS[tool.id], name: tool.name, desc: tool.desc, level: isOwned ? '1 / 1' : '0 / 1', price: tool.cost,
+            label: !available ? 'REQUIRES POCKET' : isOwned ? (equipped ? 'EQUIPPED' : 'EQUIP') : 'BUY',
+            enabled: available && (isOwned ? !equipped : state.cash >= tool.cost),
+            action: () => {
+              if (!isToolAvailable(index)) return;
+              if (!isOwned) {
+                if (state.cash < tool.cost) return;
+                state.cash -= tool.cost;
+                state.unlockedTools.push(index);
+                addToast(`ACQUIRED: ${tool.name}`, 'accent');
+              }
+              equipTool(index);
             }
-            rebuildEquippedToolMesh();
-            renderShop();
-            updateHUD();
           });
-          container.appendChild(card);
         });
-
-        const upgradesHeader = document.createElement('div');
-        upgradesHeader.className = 'text-[10px] font-bold tracking-widest text-[#c88d32] uppercase pt-3 pb-1 border-b border-[#efe6d5]/15';
-        upgradesHeader.textContent = 'OWNED TOOLS · UPGRADES (MAX RANK 5)';
-        container.appendChild(upgradesHeader);
-
-        TOOLS.forEach((tool, idx) => {
-          if (!state.unlockedTools.includes(idx)) return;
-          const upgrade = state.toolUpgrades[tool.id];
-          const stats = getToolStats(idx);
-          const card = document.createElement('div');
-          card.className = 'survey-subbox p-3.5 space-y-2.5';
-          const handTool = tool.id === 'hands';
-          const speedLevel = upgrade.speed || 0;
-          const sizeLevel = upgrade.size || 0;
-          const speedCost = Math.round(tool.upgradeBaseCost * Math.pow(2.2, speedLevel));
-          const sizeCost = Math.round((handTool ? tool.upgradeBaseCost : tool.upgradeBaseCost * 1.25) * Math.pow(handTool ? 2.4 : 2.35, sizeLevel));
-          card.innerHTML = `
-            <div class="font-display text-sm font-bold text-[#efe6d5]">${tool.name} <span class="text-[10px] text-[#c88d32]">${Math.round(stats.rate).toLocaleString()} GRAINS/S</span></div>
-            ${handTool ? `
-              <div class="flex items-center justify-between text-[11px]">
-                <span>HAND SCOOP SIZE · RANK ${sizeLevel}/5 · ${tool.handSizes[sizeLevel]} GRAIN${tool.handSizes[sizeLevel] === 1 ? '' : 'S'}/SCOOP</span>
-                <button class="upgrade-size btn-industrial px-3 py-1.5" ${sizeLevel >= 5 || state.cash < sizeCost ? 'disabled' : ''}>${sizeLevel >= 5 ? 'MAXED' : formatCash(sizeCost)}</button>
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span>SPEED · RANK ${speedLevel}/5 · ×${stats.speedMult.toFixed(2)}</span>
-                  <button class="upgrade-speed btn-industrial px-2.5 py-1.5" ${speedLevel >= 5 || state.cash < speedCost ? 'disabled' : ''}>${speedLevel >= 5 ? 'MAX' : formatCash(speedCost)}</button>
-                </div>
-                <div class="flex items-center justify-between text-[11px]">
-                  <span>SCOOP SIZE · RANK ${sizeLevel}/5 · ×${stats.scoopSizeMult.toFixed(2)}</span>
-                  <button class="upgrade-size btn-industrial px-2.5 py-1.5" ${sizeLevel >= 5 || state.cash < sizeCost ? 'disabled' : ''}>${sizeLevel >= 5 ? 'MAX' : formatCash(sizeCost)}</button>
-                </div>
-              </div>
-            `}
-          `;
-          const speedButton = card.querySelector('.upgrade-speed');
-          if (speedButton) speedButton.addEventListener('click', () => {
-            if (upgrade.speed >= 5 || state.cash < speedCost) return;
-            state.cash -= speedCost;
-            upgrade.speed++;
-            saveGame();
-            renderShop();
-            updateHUD();
-          });
-          card.querySelector('.upgrade-size').addEventListener('click', () => {
-            if (upgrade.size >= 5 || state.cash < sizeCost) return;
-            state.cash -= sizeCost;
-            upgrade.size++;
-            saveGame();
-            renderShop();
-            updateHUD();
-          });
-          container.appendChild(card);
-        });
-      } else if (state.activeShopTab === 'bags') {
-        BAGS.forEach(bag => {
-          const owned = state.bagIndex >= bag.id;
-          const equipped = state.bagIndex === bag.id;
-          const canBuy = !owned && state.cash >= bag.cost;
-
-          const card = document.createElement('div');
-          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${equipped ? 'border-[#c88d32]' : ''}`;
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${bag.name}</span>
-                ${equipped ? '<span class="stamp-tag text-[#c88d32]">EQUIPPED</span>' : owned ? '<span class="stamp-tag text-[#bfb5a2]">OWNED</span>' : ''}
-              </div>
-              <div class="text-[11px] text-[#6c8c58] font-semibold mb-1.5">MAX PAYLOAD: ${formatGrains(bag.capacity)}</div>
-              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${bag.desc}</p>
-            </div>
-            <button ${owned || !canBuy ? 'disabled' : ''} data-buy-bag="${bag.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
-              ${equipped ? 'ACTIVE PACK' : owned ? 'SUPERSEDED' : `REQUISITION — $${bag.cost.toLocaleString()}`}
-            </button>
-          `;
-          container.appendChild(card);
-        });
-      } else if (state.activeShopTab === 'vehicles') {
         VEHICLES.forEach(vehicle => {
-          const owned = state.ownedVehicles.includes(vehicle.id);
-          const isActive = state.activeVehicleId === vehicle.id;
-          const canBuy = !owned && state.cash >= vehicle.cost;
-          const card = document.createElement('div');
-          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${owned ? 'border-[#6c8c58]/60' : ''}`;
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-display text-base font-bold text-[#efe6d5] uppercase">${vehicle.name}</span>
-                ${owned ? '<span class="stamp-tag text-[#6c8c58]">MOTOR POOL</span>' : ''}
-              </div>
-              <div class="text-[11px] text-[#c88d32] font-semibold mb-1.5">
-                ${vehicle.storageM3.toLocaleString()} M³ · ${vehicle.hoseRadius.toFixed(1)}M HOSE
-              </div>
-              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${vehicle.desc}</p>
-              ${owned ? `<div class="text-[10px] text-[#6c8c58] mb-2">${formatCubicMeters((state.vehicleLoads[vehicle.id] || 0) / getGrainsPerCubicMeter())} / ${formatCubicMeters(vehicle.storageM3)} CARGO</div>` : ''}
-            </div>
-            <button ${owned ? '' : !canBuy ? 'disabled' : ''} data-buy-vehicle="${vehicle.id}" class="${owned ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
-              ${owned ? (isActive ? 'CURRENTLY DEPLOYED' : 'DEPLOY VEHICLE') : `REQUISITION — ${formatCash(vehicle.cost)}`}
-            </button>
-          `;
-          container.appendChild(card);
+          const isOwned = state.ownedVehicles.includes(vehicle.id);
+          const active = state.activeVehicleId === vehicle.id;
+          cards.push({ icon: SHOP_ICONS[vehicle.id], name: `${vehicle.name} (${vehicle.storageM3.toLocaleString()} m³)`, desc: vehicle.desc,
+            level: isOwned ? '1 / 1' : '0 / 1', price: vehicle.cost,
+            label: isOwned ? (active ? 'DRIVING' : 'DRIVE') : 'BUY',
+            enabled: isOwned ? !active : state.cash >= vehicle.cost,
+            action: () => {
+              if (!isOwned) {
+                if (state.cash < vehicle.cost) return;
+                state.cash -= vehicle.cost;
+                state.ownedVehicles.push(vehicle.id);
+                vehicleInstances[vehicle.id].model.root.visible = true;
+                addToast(`DELIVERED TO MOTOR POOL: ${vehicle.name}`, 'accent');
+                saveGame(); renderShop(); updateHUD();
+                return;
+              }
+              closeAllModals();
+              if (state.activeVehicleId) toggleVehicle();
+              const inst = vehicleInstances[vehicle.id];
+              player.pos.set(inst.pos.x - 4, getSurfaceHeightAt(inst.pos.x - 4, inst.pos.z) + player.eyeHeight, inst.pos.z);
+              toggleVehicle();
+              updateHUD();
+            }
+          });
         });
-      } else if (state.activeShopTab === 'gear') {
-        GEAR_UPGRADES.forEach(item => {
-          const lvl = state.gear[item.id] || 0;
-          const maxed = lvl >= item.maxLevel;
-          const cost = Math.round(item.baseCost * Math.pow(item.costMult, lvl));
-          const canBuy = !maxed && state.cash >= cost;
-
-          const card = document.createElement('div');
-          card.className = `survey-subbox p-3.5 flex flex-col justify-between ${maxed ? 'border-[#6c8c58]/60' : ''}`;
-          card.innerHTML = `
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] text-[#bfb5a2]">${item.code}</span>
-                <span class="stamp-tag ${maxed ? 'text-[#6c8c58]' : 'text-[#c88d32]'}">RANK ${lvl} / ${item.maxLevel}</span>
-              </div>
-              <div class="font-display text-base font-bold text-[#efe6d5] uppercase mb-1">${item.name}</div>
-              <p class="text-[11px] text-[#bfb5a2] leading-relaxed mb-3">${item.desc}</p>
-            </div>
-            <button ${maxed || !canBuy ? 'disabled' : ''} data-buy-gear="${item.id}" data-cost="${cost}" class="${maxed ? 'btn-industrial' : 'btn-primary-orange'} w-full py-2 text-xs tracking-wider uppercase">
-              ${maxed ? 'MAX SPECIFICATION' : `UPGRADE — $${cost.toLocaleString()}`}
-            </button>
-          `;
-          container.appendChild(card);
+      } else if (state.activeShopTab === 'carriers') {
+        CARRIER_ITEMS.forEach(item => {
+          const requires = (!item.requires || state.carrierLevels[item.requires] > 0) &&
+            (!item.requiresTool || state.unlockedTools.some(index => isToolAvailable(index) && TOOLS[index].id === item.requiresTool));
+          buyLevel(item, state.carrierLevels, requires);
         });
+      } else if (state.activeShopTab === 'tool_upgrades') {
+        TOOL_UPGRADE_ITEMS.forEach(item => {
+          const levels = state.toolUpgrades[item.toolId];
+          const level = levels[item.key] || 0;
+          const cost = getItemCost(item.price, level);
+          const unlocked = state.unlockedTools.some(index => isToolAvailable(index) && TOOLS[index].id === item.toolId);
+          cards.push({ icon: SHOP_ICONS[item.toolId], name: item.name, desc: item.desc, level: `${level} / ${item.limit}`, price: cost,
+            label: level >= item.limit ? 'MAXED' : !unlocked ? 'LOCKED' : 'BUY',
+            enabled: unlocked && level < item.limit && state.cash >= cost,
+            action: () => {
+              if (!unlocked || (levels[item.key] || 0) >= item.limit || state.cash < cost) return;
+              state.cash -= cost;
+              levels[item.key] = level + 1;
+              sfx.playUpgrade(); saveGame(); renderShop(); updateHUD();
+            }
+          });
+        });
+      } else if (state.activeShopTab === 'body_furnace') {
+        BODY_FURNACE_ITEMS.forEach(item => buyLevel(item, state.bodyFurnaceLevels));
       }
 
-      container.querySelectorAll('[data-buy-bag]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.dataset.buyBag);
-          const bag = BAGS[id];
-          if (state.cash >= bag.cost && state.bagIndex < id) {
-            state.cash -= bag.cost;
-            state.bagIndex = id;
-            sfx.playUpgrade();
-            addToast(`EQUIPPED: ${bag.name}`);
-            saveGame();
-            renderShop();
-            updateHUD();
-          }
+      state.selectedShopCardIdx = Math.max(0, Math.min(state.selectedShopCardIdx, cards.length - 1));
+      currentShopActions = cards.map(card => card.enabled ? card.action : null);
+      shopRefreshAtCash = Math.min(Infinity, ...cards.filter(card => card.label === 'BUY' && !card.enabled).map(card => card.price));
+      cards.forEach((card, index) => {
+        const element = document.createElement('div');
+        element.className = `elg-card p-3 flex flex-col justify-between gap-3 ${index === state.selectedShopCardIdx ? 'selected' : ''}`;
+        element.innerHTML = `<div class="flex items-start gap-3"><span class="elg-icon-box p-2 text-2xl">${card.icon}</span><div><div class="font-display font-bold text-[#fff7ed]">${card.name}</div><div class="text-xs text-[#e6d3c1] mt-1">${card.desc}</div></div></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-xs">${card.level} · ${formatCash(card.price)}</span>
+          <button class="elg-buy-btn px-3 py-1 text-xs font-bold" ${card.enabled ? '' : 'disabled'}>${card.label}</button></div>`;
+        element.addEventListener('mouseenter', () => {
+          state.selectedShopCardIdx = index;
+          container.querySelectorAll('.elg-card').forEach((el, i) => el.classList.toggle('selected', i === index));
         });
+        element.addEventListener('click', () => {
+          state.selectedShopCardIdx = index;
+          if (card.enabled) card.action();
+        });
+        container.appendChild(element);
       });
-
-      container.querySelectorAll('[data-buy-gear]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const gearId = btn.dataset.buyGear;
-          const cost = Number(btn.dataset.cost);
-          const def = GEAR_UPGRADES.find(g => g.id === gearId);
-          if (def && state.gear[gearId] < def.maxLevel && state.cash >= cost) {
-            state.cash -= cost;
-            state.gear[gearId]++;
-            sfx.playUpgrade();
-            addToast(`UPGRADED: ${def.name} [RANK ${state.gear[gearId]}]`);
-            saveGame();
-            renderShop();
-            updateHUD();
-          }
-        });
+      TOOLS.forEach((tool, index) => {
+        if (state.unlockedTools.includes(index)) owned.push({ icon: SHOP_ICONS[tool.id], name: tool.name, active: state.toolIndex === index && !state.activeVehicleId, action: () => equipTool(index), locked: !isToolAvailable(index) });
       });
-
-      container.querySelectorAll('[data-buy-vehicle]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const vehicleId = btn.dataset.buyVehicle;
-          const vehicle = VEHICLES.find(v => v.id === vehicleId);
-          if (!vehicle) return;
-          if (!state.ownedVehicles.includes(vehicleId)) {
-            if (state.cash < vehicle.cost) return;
-            state.cash -= vehicle.cost;
-            state.ownedVehicles.push(vehicleId);
-            const inst = vehicleInstances[vehicleId];
-            if (inst) inst.model.root.visible = true;
-            sfx.playUpgrade();
-            addToast(`DELIVERED TO MOTOR POOL: ${vehicle.name}`);
-            saveGame();
-            renderShop();
-            updateHUD();
-            return;
-          }
-
-          closeAllModals();
-          if (state.activeVehicleId === vehicleId) return;
-          if (state.activeVehicleId) toggleVehicle();
-          const inst = vehicleInstances[vehicleId];
-          if (!inst) return;
-          player.pos.set(inst.pos.x - 4, getSurfaceHeightAt(inst.pos.x - 4, inst.pos.z) + player.eyeHeight, inst.pos.z);
-          toggleVehicle();
-        });
+      CARRIER_ITEMS.forEach(item => {
+        if (item.capacity && state.carrierLevels[item.id]) owned.push({ icon: SHOP_ICONS[item.id], name: item.name });
+      });
+      if (state.legacyCapacity) owned.push({ icon: '🎒', name: `Legacy pack: ${formatGrains(state.legacyCapacity)}` });
+      VEHICLES.forEach(vehicle => {
+        if (state.ownedVehicles.includes(vehicle.id)) owned.push({ icon: SHOP_ICONS[vehicle.id], name: vehicle.name, active: state.activeVehicleId === vehicle.id });
+      });
+      owned.forEach(item => {
+        const element = document.createElement(item.action ? 'button' : 'div');
+        element.className = `elg-owned-pill px-3 py-2 text-sm text-left ${item.active ? 'border-[#c9483a]' : ''}`;
+        element.textContent = `${item.icon} ${item.name}${item.active ? ' · ACTIVE' : item.locked ? ' · REQUIRES POCKET' : ''}`;
+        if (item.locked) element.disabled = true;
+        if (item.action) element.addEventListener('click', item.action);
+        ownedContainer.appendChild(element);
       });
     }
 
@@ -2829,7 +2794,6 @@
       const activeVehicle = getActiveVehicle();
       const tool = TOOLS[state.toolIndex];
       const toolStats = getToolStats();
-      const bag = BAGS[state.bagIndex];
       const pct = getClearedPercentage();
 
       document.getElementById('hud-cash').textContent = formatCash(state.cash);
@@ -2837,6 +2801,9 @@
         ? `${activeVehicle.suckRate.toLocaleString()}`
         : Math.round(toolStats.rate).toLocaleString();
       document.getElementById('hud-mult').textContent = `×${getMultiplier().toFixed(2)}`;
+      const furnaceStatus = document.getElementById('hud-furnace-status');
+      furnaceStatus.classList.toggle('hidden', state.furnaceGrains <= 0);
+      furnaceStatus.textContent = `FURNACE SMELTING: ${formatGrains(state.furnaceGrains)}`;
       if (activeVehicle) {
         const load = state.vehicleLoads[activeVehicle.id] || 0;
         document.getElementById('hud-bag-text').textContent = `${formatCubicMeters(load / getGrainsPerCubicMeter())} / ${formatCubicMeters(activeVehicle.storageM3)}`;
@@ -2856,7 +2823,11 @@
       document.getElementById('hud-grains-left').textContent = `${formatLargeNumber(TOTAL_TARGET_GRAINS * Math.max(0, 1 - pct / 100))} / 1.60T GRAINS`;
 
       document.getElementById('hud-tool-name').textContent = activeVehicle ? activeVehicle.name : tool.name;
-      document.getElementById('hud-bag-name').textContent = bag.name;
+      const cap = getActivePlayerCapGrains();
+      const carrier = CARRIER_ITEMS.filter(item => item.capacity && state.carrierLevels[item.id]).reverse()
+        .find(item => Math.round(item.capacity * Math.pow(1.2, state.carrierLevels[`bigger_${item.id}`])) === cap);
+      document.getElementById('hud-bag-name').textContent = tool.baseStorageGrains && cap === Math.round(tool.baseStorageGrains * Math.pow(1.2, state.carrierLevels.bigger_vacuum_tank))
+        ? 'VACUUM TANK' : carrier ? carrier.name.toUpperCase() : state.legacyCapacity === cap ? 'LEGACY PACK' : 'BARE HANDS';
       document.getElementById('hud-finds-count').textContent = state.foundRelics.length;
 
       const alertStrip = document.getElementById('hud-alert-strip');
@@ -2940,19 +2911,6 @@
         groundY = Math.max(groundY, 0.25);
       }
 
-      const activeTool = TOOLS[state.toolIndex];
-      if (activeTool.autoWalkSuck && isMoving && digCooldownTimer <= 0) {
-        const stats = getToolStats();
-        const walkPoint = new THREE.Vector3(player.pos.x, groundY, player.pos.z);
-        const grainsSucked = performWalkSuction(walkPoint, stats, Math.max(dt, stats.cooldown));
-        if (grainsSucked > 0) {
-          state.bagLoad = Math.min(getActivePlayerCapGrains(), state.bagLoad + grainsSucked);
-          checkRelicDiscovery(walkPoint);
-          sfx.playScoop(true);
-        }
-        digCooldownTimer = stats.cooldown;
-      }
-
       if (keys['Space'] && player.onGround) {
         player.velY = 8.4;
         player.onGround = false;
@@ -3010,6 +2968,7 @@
     }
 
     function updateVehicles(dt) {
+      if (!state.started || state.isModalOpen) return;
       const active = getActiveVehicle();
       VEHICLES.forEach(spec => {
         const inst = vehicleInstances[spec.id];
@@ -3062,6 +3021,32 @@
     // 17. INPUT LISTENERS & MAIN ANIMATION LOOP
     // =========================================================================
     window.addEventListener('keydown', (e) => {
+      if (state.isModalOpen && !document.getElementById('modal-shop').classList.contains('hidden')) {
+        if (e.code === 'Tab' || /^Digit[1-4]$/.test(e.code)) {
+          e.preventDefault();
+          const index = e.code === 'Tab'
+            ? (TAB_ORDER.indexOf(state.activeShopTab) + (e.shiftKey ? -1 : 1) + TAB_ORDER.length) % TAB_ORDER.length
+            : Number(e.code.slice(-1)) - 1;
+          setShopTab(TAB_ORDER[index]);
+          return;
+        }
+        if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.code)) {
+          e.preventDefault();
+          if (currentShopActions.length) {
+            const step = e.code === 'ArrowRight' || e.code === 'ArrowDown' ? 1 : -1;
+            state.selectedShopCardIdx = (state.selectedShopCardIdx + step + currentShopActions.length) % currentShopActions.length;
+            renderShop();
+          }
+          return;
+        }
+        if (e.code === 'Enter') {
+          e.preventDefault();
+          const action = currentShopActions[state.selectedShopCardIdx];
+          if (action) action();
+          return;
+        }
+      }
+
       keys[e.code] = true;
 
       if (e.code === 'Escape') {
@@ -3086,7 +3071,7 @@
       } else if (e.code === 'KeyM') {
         const muted = sfx.toggleMute();
         document.getElementById('btn-mute').textContent = muted ? 'SFX: OFF' : 'SFX: ON';
-      } else if (e.code === 'KeyE') {
+      } else if (e.code === 'KeyE' && !state.isModalOpen) {
         if (state.activeVehicleId) {
           toggleVehicle();
         } else if (player.pos.distanceTo(SHOP_WORLD_POS) < 5.5) {
@@ -3233,16 +3218,7 @@
     });
 
     document.querySelectorAll('.shop-tab').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        state.activeShopTab = tabBtn.dataset.tab;
-        document.querySelectorAll('.shop-tab').forEach(t => {
-          const active = t.dataset.tab === state.activeShopTab;
-          t.className = active
-            ? 'shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-[#efe6d5]/35 bg-[#191815] text-[#c88d32] cursor-pointer'
-            : 'shop-tab px-4 py-2 text-xs font-bold uppercase tracking-wider border-t border-x border-transparent text-[#bfb5a2] hover:text-[#efe6d5] cursor-pointer';
-        });
-        renderShop();
-      });
+      tabBtn.addEventListener('click', () => setShopTab(tabBtn.dataset.tab));
     });
 
     document.getElementById('btn-trigger-sandstorm').addEventListener('click', triggerSandstorm);
@@ -3302,6 +3278,36 @@
     let lastFrameTime = performance.now();
     let autoSaveTimer = 0;
 
+    function updateFurnace(dt) {
+      if (!state.started) return;
+      const activeVehicle = getActiveVehicle();
+      const pos = activeVehicle ? vehicleInstances[activeVehicle.id].pos : player.pos;
+      const distance = Math.hypot(pos.x - HOPPER_WORLD_POS.x, pos.z - HOPPER_WORLD_POS.z);
+      const load = activeVehicle ? state.vehicleLoads[activeVehicle.id] : state.bagLoad;
+      if (distance < getChuteDistance() + (activeVehicle ? 5.5 : 0) && load > 0) {
+        state.furnaceGrains += load;
+        if (activeVehicle) state.vehicleLoads[activeVehicle.id] = 0;
+        else state.bagLoad = 0;
+        sfx.playDeposit();
+        addToast(`TIPPED ${formatGrains(load)} INTO FURNACE`, 'accent');
+        saveGame();
+      }
+
+      if (state.furnaceGrains > 0) {
+        const rate = Math.max(50, state.furnaceGrains * 0.45) * Math.pow(1.15, state.bodyFurnaceLevels.hotter_furnace);
+        const melted = Math.min(state.furnaceGrains, rate * dt);
+        state.furnaceGrains -= melted;
+        state.totalGrainsSold += melted;
+        const payout = melted * getMultiplier();
+        state.cash += payout;
+        state.totalEarned += payout;
+        if (!document.getElementById('modal-shop').classList.contains('hidden')) {
+          if (state.cash >= shopRefreshAtCash) renderShop();
+          else document.getElementById('shop-cash-display').textContent = formatCash(state.cash);
+        }
+      }
+    }
+
     function animate(now) {
       requestAnimationFrame(animate);
 
@@ -3322,7 +3328,6 @@
       updateToolAnimation(dt, isDigging && targetHit !== null);
       updateParticles(dt);
 
-      const distToHopper = Math.hypot(player.pos.x - HOPPER_WORLD_POS.x, player.pos.z - HOPPER_WORLD_POS.z);
       depositRing.scale.setScalar(1 + Math.sin(now * 0.004) * 0.04);
       shopRing.scale.setScalar(1 + Math.cos(now * 0.004) * 0.04);
       mastBeacon.material.color.setHex(Math.sin(now * 0.006) > 0 ? 0xd95326 : 0x591c0b);
@@ -3330,34 +3335,7 @@
       const loadRatio = Math.min(1, state.bagLoad / getActivePlayerCapGrains());
       scaleNeedle.rotation.z = 1.2 - loadRatio * 2.4;
 
-      if (distToHopper < 2.8 && state.bagLoad > 0.01) {
-        const grainsSold = state.bagLoad;
-        const payout = grainsSold * getMultiplier();
-        state.cash += payout;
-        state.totalEarned += payout;
-        state.totalGrainsSold += grainsSold;
-        state.bagLoad = 0;
-        sfx.playDeposit();
-        addToast(`OFFLOADED ${formatGrains(grainsSold)} → +${formatCash(payout)}`, 'accent');
-        saveGame();
-      }
-
-      const activeVehicle = getActiveVehicle();
-      if (activeVehicle) {
-        const inst = vehicleInstances[activeVehicle.id];
-        const distToVehicleHopper = Math.hypot(inst.pos.x - HOPPER_WORLD_POS.x, inst.pos.z - HOPPER_WORLD_POS.z);
-        const vehicleLoad = state.vehicleLoads[activeVehicle.id] || 0;
-        if (distToVehicleHopper < 11.5 && vehicleLoad > 0.01) {
-          const payout = vehicleLoad * getMultiplier();
-          state.cash += payout;
-          state.totalEarned += payout;
-          state.totalGrainsSold += vehicleLoad;
-          state.vehicleLoads[activeVehicle.id] = 0;
-          sfx.playDeposit();
-          addToast(`${activeVehicle.name} OFFLOADED ${formatGrains(vehicleLoad)} → ${formatCash(payout)}`, 'accent');
-          saveGame();
-        }
-      }
+      updateFurnace(dt);
 
       relicMeshes.forEach(item => {
         if (item.found) return;
