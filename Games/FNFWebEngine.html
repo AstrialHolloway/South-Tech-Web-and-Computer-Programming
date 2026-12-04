@@ -3979,6 +3979,7 @@
       isPlaying: false,
       currentTimeSec: 0,
       selectedNote: null,
+      activeLiveHolds: {}, // col -> note object currently being held down
       lastTickStep: -1,
       zoomPxPerSec: 260,
       cachedWidth: 0,
@@ -4216,17 +4217,38 @@
       const stepSec = (60 / bpm) * (4 / snap);
       const snappedTimeMs = Math.round(Math.round(EditorState.currentTimeSec / stepSec) * stepSec * 1000);
 
-      const exists = AppState.activeSong.notes.some(
+      let noteObj = AppState.activeSong.notes.find(
         n => n.side === side && n.lane === lane && Math.abs(n.time - snappedTimeMs) < 15
       );
-      if (!exists) {
-        const newNote = { time: snappedTimeMs, lane, side, sustain: 0 };
-        AppState.activeSong.notes.push(newNote);
+      if (!noteObj) {
+        noteObj = { time: snappedTimeMs, lane, side, sustain: 0 };
+        AppState.activeSong.notes.push(noteObj);
         AppState.activeSong.notes.sort((a, b) => a.time - b.time);
-        EditorState.selectedNote = newNote;
+        EditorState.selectedNote = noteObj;
         updateEditorStats();
       }
+      EditorState.activeLiveHolds[col] = noteObj;
       SoundEngine.playVocalNote(lane, side === 1, 0.12);
+    }
+
+    function releaseLiveEditorNote(col) {
+      const noteObj = EditorState.activeLiveHolds[col];
+      if (!noteObj) return;
+      delete EditorState.activeLiveHolds[col];
+
+      const bpm = AppState.activeSong.bpm;
+      const snap = parseInt(document.getElementById('ed-snap').value, 10);
+      const stepMs = ((60 / bpm) * (4 / snap)) * 1000;
+      const rawHoldMs = EditorState.currentTimeSec * 1000 - noteObj.time;
+
+      // Snap hold tail if held for at least half a snap step; otherwise keep as a normal tap note
+      if (rawHoldMs >= stepMs * 0.5) {
+        noteObj.sustain = Math.max(Math.round(stepMs), Math.round(Math.round(rawHoldMs / stepMs) * stepMs));
+      } else {
+        noteObj.sustain = 0;
+      }
+      EditorState.selectedNote = noteObj;
+      updateEditorStats();
     }
 
     let lastEdDomUpdate = 0;
@@ -4256,6 +4278,18 @@
 
       if (EditorState.isPlaying) {
         EditorState.currentTimeSec = MediaController.getCurrentTimeSec();
+
+        // Dynamically grow sustain tails for any keys (1-8) currently being held down
+        const holdCols = Object.keys(EditorState.activeLiveHolds);
+        if (holdCols.length > 0) {
+          const curMs = EditorState.currentTimeSec * 1000;
+          for (let i = 0; i < holdCols.length; i++) {
+            const heldNote = EditorState.activeLiveHolds[holdCols[i]];
+            if (heldNote) {
+              heldNote.sustain = Math.max(0, Math.round(curMs - heldNote.time));
+            }
+          }
+        }
 
         // Play hitsound ticks & metronome during editor playback
         const curStep = Math.floor(EditorState.currentTimeSec / stepSec);
@@ -5304,7 +5338,16 @@
         if (lane !== -1) {
           handleLaneRelease(lane);
         }
+      } else if (AppState.screen === 'editor' && StudioState.activeTab === 'chart') {
+        if (['1','2','3','4','5','6','7','8'].includes(e.key)) {
+          const col = parseInt(e.key, 10) - 1;
+          releaseLiveEditorNote(col);
+        }
       }
+    });
+
+    window.addEventListener('blur', () => {
+      Object.keys(EditorState.activeLiveHolds).forEach(col => releaseLiveEditorNote(col));
     });
   </script>
 </body>
