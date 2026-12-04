@@ -130,7 +130,7 @@
 <body class="relative w-screen h-screen overflow-hidden select-none">
 
   <!-- Hidden Audio & YouTube Media Containers -->
-  <audio id="custom-audio-player" crossorigin="anonymous" preload="auto"></audio>
+  <audio id="custom-audio-player" preload="auto"></audio>
   <div id="yt-player-wrapper" class="fixed bottom-3 right-3 z-40 rounded-xl overflow-hidden border-2 border-pink-500 shadow-2xl hidden bg-black">
     <div id="yt-player-frame"></div>
   </div>
@@ -331,12 +331,20 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Option 1: Local Audio File -->
               <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 transition-colors">
-                <div class="font-display text-sm text-emerald-400 mb-1">1. UPLOAD AUDIO FILE</div>
-                <p class="text-xs text-slate-400 mb-3">Supports .MP3, .WAV, .OGG, .M4A (100% offline capable & waveform beat detection)</p>
-                <label class="btn-fnf inline-block w-full text-center py-2.5 px-4 rounded-xl bg-emerald-500 text-black font-bold text-sm cursor-pointer">
-                  CHOOSE AUDIO FILE
-                  <input id="input-audio-file" type="file" accept="audio/*" class="hidden" />
-                </label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="font-display text-sm text-emerald-400">1. UPLOAD AUDIO FILE</div>
+                  <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">LOCAL READY</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-3">Supports .MP3, .WAV, .OGG, .M4A. Plays immediately on your device — cloud hosting is optional!</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <label class="btn-fnf flex-1 text-center py-2.5 px-3 rounded-xl bg-emerald-500 text-black font-bold text-xs cursor-pointer">
+                    CHOOSE AUDIO FILE
+                    <input id="input-audio-file" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                  <button id="btn-host-audio-cloud" type="button" title="Optional: Upload to free cloud host so friends don't need to upload the audio file themselves" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#00f0ff] text-black font-bold text-xs disabled:opacity-40" disabled>
+                    OPTIONAL: HOST LINK ☁
+                  </button>
+                </div>
                 <div id="upload-file-status" class="mt-2 text-xs font-mono-code text-emerald-300 truncate">No file selected yet</div>
               </div>
 
@@ -412,93 +420,96 @@
             <!-- Import Box -->
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-xs font-mono-code text-pink-300 font-bold">IMPORT SHARED CHART CODE OR JSON</span>
+                <span class="text-xs font-mono-code text-pink-300 font-bold">IMPORT SHARED CHART CODE OR CODENAME ENGINE JSON</span>
                 <label class="btn-fnf px-3 py-1 rounded-lg bg-slate-700 text-white font-bold text-xs cursor-pointer">
                   UPLOAD .JSON FILE
                   <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
                 </label>
               </div>
-              <textarea id="share-import-box" rows="4" placeholder="Paste a friend's FNF_CHART_V1:... code or raw JSON here..."
+              <textarea id="share-import-box" rows="4" placeholder="Paste FNF_CHART_V1:... code, Codename Engine JSON (strumLines), or raw JSON here..."
                 class="w-full p-3 rounded-xl bg-slate-900 border-2 border-slate-700 focus:border-pink-500 font-mono-code text-xs text-white outline-none resize-none"></textarea>
             </div>
           </div>
 
           <div class="flex items-center justify-between gap-3">
             <span id="share-status-msg" class="text-xs font-mono-code text-cyan-300"></span>
-            <button id="btn-import-load" class="btn-fnf px-6 py-3 rounded-xl bg-[#ff2a85] text-white font-display text-sm">
-              LOAD & PLAY IMPORTED CHART ▶
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="btn-export-codename" class="btn-fnf px-4 py-3 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
+                EXPORT CODENAME .JSON
+              </button>
+              <button id="btn-import-load" class="btn-fnf px-6 py-3 rounded-xl bg-[#ff2a85] text-white font-display text-sm">
+                LOAD & PLAY IMPORTED CHART ▶
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- PANEL D: OPTIONS & KEYBINDS -->
         <div id="panel-options" class="hidden flex-col h-full justify-between gap-4">
           <div class="space-y-4">
-            <h2 class="font-display text-2xl sm:text-3xl text-white fnf-stroke">GAMEPLAY OPTIONS</h2>
+            <h2 class="font-display text-2xl sm:text-3xl text-white fnf-stroke">OPTIONS & CONTROLS</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <!-- Keybind Preset -->
-              <div class="p-4 rounded-2xl bg-slate-900 border-2 border-slate-700">
-                <label class="block text-xs font-mono-code text-cyan-400 mb-2">CONTROL SCHEME</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <button data-keypreset="dfjk" class="keypreset-btn btn-fnf py-2.5 px-3 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
-                    D F J K (+ Arrows)
-                  </button>
-                  <button data-keypreset="wasd" class="keypreset-btn btn-fnf py-2.5 px-3 rounded-xl bg-slate-800 text-white font-display text-xs">
-                    W A S D (+ Arrows)
-                  </button>
-                </div>
-                <p class="text-xs text-slate-400 mt-2">Arrow Keys (← ↓ ↑ →) are always active alongside your chosen preset!</p>
+            <!-- Keybind Presets -->
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
+              <div class="text-xs font-mono-code text-cyan-300 font-bold">KEYBIND PRESET (OR ARROW KEYS)</div>
+              <div class="grid grid-cols-2 gap-3">
+                <button data-keypreset="dfjk" class="keypreset-btn btn-fnf py-2.5 px-3 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
+                  D - F - J - K (PRO)
+                </button>
+                <button data-keypreset="wasd" class="keypreset-btn btn-fnf py-2.5 px-3 rounded-xl bg-slate-800 text-white font-display text-xs">
+                  W - A - S - D / ARROWS
+                </button>
               </div>
+            </div>
 
-              <!-- Scroll Direction -->
-              <div class="p-4 rounded-2xl bg-slate-900 border-2 border-slate-700">
-                <label class="block text-xs font-mono-code text-pink-400 mb-2">SCROLL DIRECTION</label>
+            <!-- Scroll Direction & Speed -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
+                <div class="text-xs font-mono-code text-pink-300 font-bold">SCROLL DIRECTION</div>
                 <div class="grid grid-cols-2 gap-2">
                   <button id="opt-upscroll" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#ff2a85] text-white font-display text-xs">
-                    UPSCROLL (Classic)
+                    UPSCROLL ↑
                   </button>
                   <button id="opt-downscroll" class="btn-fnf py-2.5 px-3 rounded-xl bg-slate-800 text-white font-display text-xs">
-                    DOWNSCROLL
+                    DOWNSCROLL ↓
                   </button>
                 </div>
-                <p class="text-xs text-slate-400 mt-2">Choose whether notes rise to the top or fall to the bottom receptors.</p>
               </div>
 
-              <!-- Scroll Speed -->
-              <div class="p-4 rounded-2xl bg-slate-900 border-2 border-slate-700">
-                <div class="flex justify-between text-xs font-mono-code mb-2">
-                  <span class="text-amber-400">NOTE SCROLL SPEED</span>
-                  <span id="opt-speed-val" class="font-bold text-white">1.0x</span>
+              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
+                <div class="flex justify-between text-xs font-mono-code font-bold">
+                  <span class="text-amber-300">NOTE SPEED</span>
+                  <span id="opt-speed-val" class="text-white">1.0x</span>
                 </div>
                 <input id="opt-speed-slider" type="range" min="0.6" max="2.2" step="0.1" value="1.0" class="w-full accent-amber-400" />
               </div>
+            </div>
 
-              <!-- Audio Offset -->
-              <div class="p-4 rounded-2xl bg-slate-900 border-2 border-slate-700">
-                <div class="flex justify-between text-xs font-mono-code mb-2">
-                  <span class="text-emerald-400">AUDIO SYNC OFFSET</span>
-                  <span id="opt-offset-val" class="font-bold text-white">0 ms</span>
+            <!-- Audio Offset & Hitsounds -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
+                <div class="flex justify-between text-xs font-mono-code font-bold">
+                  <span class="text-emerald-300">AUDIO SYNC OFFSET</span>
+                  <span id="opt-offset-val" class="text-white">0 ms</span>
                 </div>
                 <input id="opt-offset-slider" type="range" min="-250" max="250" step="5" value="0" class="w-full accent-emerald-400" />
               </div>
-            </div>
 
-            <!-- Toggles -->
-            <div class="flex flex-wrap gap-4">
-              <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 border-2 border-slate-700 cursor-pointer">
-                <input id="opt-hitsounds" type="checkbox" checked class="w-4 h-4 accent-pink-500" />
-                <span class="text-sm font-bold">Hitsound Ticks</span>
-              </label>
-              <label class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-slate-900 border-2 border-slate-700 cursor-pointer">
-                <input id="opt-ghosttap" type="checkbox" checked class="w-4 h-4 accent-cyan-500" />
-                <span class="text-sm font-bold">Ghost Tapping (No Miss on Empty Press)</span>
-              </label>
+              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex flex-col justify-center gap-2">
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="opt-hitsounds" type="checkbox" checked class="w-5 h-5 accent-cyan-400 rounded" />
+                  <span class="text-sm font-bold">Enable Note Hitsound Ticks</span>
+                </label>
+                <label class="flex items-center gap-3 cursor-pointer">
+                  <input id="opt-ghosttap" type="checkbox" checked class="w-5 h-5 accent-pink-500 rounded" />
+                  <span class="text-sm font-bold">Ghost Tapping (No Miss on Empty Tap)</span>
+                </label>
+              </div>
             </div>
           </div>
 
-          <div class="text-right">
-            <span class="text-xs font-mono-code text-slate-400">Settings auto-save to browser storage</span>
+          <div class="text-xs font-mono-code text-slate-400">
+            TIP: Press <span class="text-yellow-300 font-bold">[7]</span> during any song to jump straight into the Chart Editor!
           </div>
         </div>
 
@@ -507,159 +518,155 @@
   </section>
 
   <!-- =========================================================
-       4. FNF GAMEPLAY SCREEN
+       4. GAMEPLAY SCREEN (STAGE, ARROWS, HEALTH BAR & TOUCH PAD)
        ========================================================= -->
-  <section id="screen-game" class="fixed inset-0 z-30 hidden bg-[#090712]">
-    <canvas id="game-canvas" class="w-full h-full"></canvas>
-
-    <!-- Top-Right Quick Controls Overlay -->
-    <div class="fixed top-3 right-3 z-40 flex items-center gap-2">
-      <button id="btn-game-editor" title="Open Chart Editor (7)" class="btn-fnf px-3 py-1.5 rounded-xl bg-[#ffe600] text-black font-display text-xs">
+  <section id="screen-game" class="fixed inset-0 z-30 hidden flex-col bg-[#0b0717]">
+    <!-- Top Floating Gameplay Controls -->
+    <div class="absolute top-3 right-3 z-20 flex items-center gap-2">
+      <button id="btn-game-editor" class="btn-fnf px-3 py-1.5 rounded-xl bg-[#ffe600] text-black font-display text-xs">
         [7] CHART EDITOR
       </button>
-      <button id="btn-game-pause" class="btn-fnf px-3 py-1.5 rounded-xl bg-slate-900/90 text-white font-display text-xs border-white/30">
+      <button id="btn-game-pause" class="btn-fnf px-3.5 py-1.5 rounded-xl bg-slate-800/90 text-white font-display text-xs">
         ❚❚ PAUSE
       </button>
     </div>
 
-    <!-- Mobile Touch Controls (Visible on touch devices or narrow screens) -->
-    <div id="mobile-touch-controls" class="fixed bottom-4 inset-x-4 z-40 grid grid-cols-4 gap-2 sm:hidden">
-      <button data-lane="0" class="touch-lane-btn h-16 rounded-2xl bg-purple-600/80 border-2 border-purple-300 font-display text-2xl text-white active:scale-95">←</button>
-      <button data-lane="1" class="touch-lane-btn h-16 rounded-2xl bg-cyan-600/80 border-2 border-cyan-300 font-display text-2xl text-white active:scale-95">↓</button>
-      <button data-lane="2" class="touch-lane-btn h-16 rounded-2xl bg-emerald-600/80 border-2 border-emerald-300 font-display text-2xl text-white active:scale-95">↑</button>
-      <button data-lane="3" class="touch-lane-btn h-16 rounded-2xl bg-rose-600/80 border-2 border-rose-300 font-display text-2xl text-white active:scale-95">→</button>
+    <!-- Main Rhythm Canvas -->
+    <canvas id="game-canvas" class="w-full h-full"></canvas>
+
+    <!-- Mobile / Touch Screen 4-Lane Hit Buttons (Shown on touch/narrow devices) -->
+    <div id="mobile-touch-controls" class="sm:hidden fixed bottom-2 inset-x-2 z-20 grid grid-cols-4 gap-2 h-20">
+      <button data-lane="0" class="touch-lane-btn rounded-2xl bg-[#c24bff]/30 border-2 border-[#c24bff] active:bg-[#c24bff]/70 flex items-center justify-center font-display text-2xl text-white">←</button>
+      <button data-lane="1" class="touch-lane-btn rounded-2xl bg-[#00f0ff]/30 border-2 border-[#00f0ff] active:bg-[#00f0ff]/70 flex items-center justify-center font-display text-2xl text-white">↓</button>
+      <button data-lane="2" class="touch-lane-btn rounded-2xl bg-[#26ff6b]/30 border-2 border-[#26ff6b] active:bg-[#26ff6b]/70 flex items-center justify-center font-display text-2xl text-white">↑</button>
+      <button data-lane="3" class="touch-lane-btn rounded-2xl bg-[#ff3355]/30 border-2 border-[#ff3355] active:bg-[#ff3355]/70 flex items-center justify-center font-display text-2xl text-white">→</button>
     </div>
 
     <!-- Pause Modal Overlay -->
-    <div id="modal-pause" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-      <div class="bg-[#15102b] border-4 border-[#00f0ff] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-2xl">
+    <div id="modal-pause" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+      <div class="bg-[#140f29] border-4 border-[#00f0ff] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-2xl">
         <h2 class="font-display text-4xl text-[#ffe600] fnf-stroke">PAUSED</h2>
-        <p id="pause-song-info" class="text-sm font-mono-code text-cyan-300">Bopeebo Funk - Normal</p>
+        <p id="pause-song-info" class="text-sm font-mono-code text-cyan-300">Bopeebo Funk • 120 BPM</p>
         <div class="flex flex-col gap-3 pt-2">
-          <button id="btn-pause-resume" class="btn-fnf w-full py-3.5 rounded-xl bg-[#26ff6b] text-black font-display text-lg">RESUME</button>
-          <button id="btn-pause-restart" class="btn-fnf w-full py-3.5 rounded-xl bg-[#00f0ff] text-black font-display text-lg">RESTART SONG</button>
-          <button id="btn-pause-editor" class="btn-fnf w-full py-3.5 rounded-xl bg-[#ffe600] text-black font-display text-lg">EDIT CHART [7]</button>
-          <button id="btn-pause-quit" class="btn-fnf w-full py-3.5 rounded-xl bg-[#ff2a85] text-white font-display text-lg">EXIT TO MENU</button>
+          <button id="btn-pause-resume" class="btn-fnf w-full py-3.5 rounded-2xl bg-[#26ff6b] text-black font-display text-lg">
+            RESUME SONG ▶
+          </button>
+          <button id="btn-pause-restart" class="btn-fnf w-full py-3.5 rounded-2xl bg-[#00f0ff] text-black font-display text-lg">
+            RESTART TRACK ↻
+          </button>
+          <button id="btn-pause-editor" class="btn-fnf w-full py-3.5 rounded-2xl bg-[#ffe600] text-black font-display text-lg">
+            OPEN IN CHART EDITOR ✎
+          </button>
+          <button id="btn-pause-quit" class="btn-fnf w-full py-3.5 rounded-2xl bg-[#ff3355] text-white font-display text-lg">
+            EXIT TO MENU ✕
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Song Results / Game Over Modal -->
-    <div id="modal-results" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-      <div class="bg-[#15102b] border-4 border-[#ff2a85] rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center space-y-5 shadow-2xl">
-        <div id="results-banner" class="font-display text-4xl sm:text-5xl text-[#26ff6b] fnf-stroke-lg">STAGE CLEAR!</div>
-        <div id="results-song-name" class="text-sm font-mono-code text-slate-300">Track Name</div>
-        
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/50 p-4 rounded-2xl border-2 border-slate-800">
+    <!-- Results / Stage Clear / Game Over Modal -->
+    <div id="modal-results" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+      <div class="bg-[#140f29] border-4 border-[#ff2a85] rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center space-y-5 shadow-2xl">
+        <div id="results-banner" class="font-display text-4xl sm:text-5xl text-[#26ff6b] fnf-stroke">
+          STAGE CLEAR!
+        </div>
+        <div id="results-song-name" class="font-bold text-lg text-white">Bopeebo Funk</div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-black/50 p-4 rounded-2xl border-2 border-slate-800 font-mono-code">
           <div>
-            <div class="text-xs font-mono-code text-cyan-400">SICK!</div>
-            <div id="res-sick" class="font-display text-xl text-white">0</div>
+            <div class="text-xs text-cyan-400">SICK!</div>
+            <div id="res-sick" class="text-xl font-bold text-white">0</div>
           </div>
           <div>
-            <div class="text-xs font-mono-code text-emerald-400">GOOD</div>
-            <div id="res-good" class="font-display text-xl text-white">0</div>
+            <div class="text-xs text-emerald-400">GOOD</div>
+            <div id="res-good" class="text-xl font-bold text-white">0</div>
           </div>
           <div>
-            <div class="text-xs font-mono-code text-amber-400">BAD/SHIT</div>
-            <div id="res-bad" class="font-display text-xl text-white">0</div>
+            <div class="text-xs text-amber-400">BAD</div>
+            <div id="res-bad" class="text-xl font-bold text-white">0</div>
           </div>
           <div>
-            <div class="text-xs font-mono-code text-rose-400">MISSES</div>
-            <div id="res-miss" class="font-display text-xl text-white">0</div>
+            <div class="text-xs text-rose-400">MISS</div>
+            <div id="res-miss" class="text-xl font-bold text-white">0</div>
           </div>
         </div>
 
-        <div class="flex items-center justify-around bg-slate-900/90 p-4 rounded-2xl border-2 border-pink-500/40">
+        <div class="flex items-center justify-around bg-slate-900/90 p-4 rounded-2xl border-2 border-purple-500/40">
           <div>
             <div class="text-xs font-mono-code text-slate-400">FINAL SCORE</div>
-            <div id="res-score" class="font-display text-2xl sm:text-3xl text-[#ffe600]">0</div>
+            <div id="res-score" class="font-display text-2xl text-[#ffe600]">0</div>
           </div>
           <div>
             <div class="text-xs font-mono-code text-slate-400">ACCURACY</div>
-            <div id="res-acc" class="font-display text-2xl sm:text-3xl text-[#00f0ff]">100%</div>
+            <div id="res-acc" class="font-display text-2xl text-[#00f0ff]">100%</div>
           </div>
           <div>
             <div class="text-xs font-mono-code text-slate-400">RANK</div>
-            <div id="res-rank" class="font-display text-4xl sm:text-5xl text-[#26ff6b] fnf-stroke">S</div>
+            <div id="res-rank" class="font-display text-4xl text-[#ff2a85] fnf-stroke">S</div>
           </div>
         </div>
 
         <div class="flex flex-wrap gap-3">
-          <button id="btn-res-retry" class="btn-fnf flex-1 py-3 rounded-xl bg-[#00f0ff] text-black font-display text-base">REPLAY</button>
-          <button id="btn-res-share" class="btn-fnf flex-1 py-3 rounded-xl bg-[#c24bff] text-white font-display text-base">SHARE CHART</button>
-          <button id="btn-res-menu" class="btn-fnf flex-1 py-3 rounded-xl bg-[#ff2a85] text-white font-display text-base">MAIN MENU</button>
+          <button id="btn-res-retry" class="btn-fnf flex-1 py-3 rounded-xl bg-[#00f0ff] text-black font-display text-sm">
+            REPLAY ↻
+          </button>
+          <button id="btn-res-share" class="btn-fnf flex-1 py-3 rounded-xl bg-[#c24bff] text-white font-display text-sm">
+            SHARE CHART ⇄
+          </button>
+          <button id="btn-res-menu" class="btn-fnf flex-1 py-3 rounded-xl bg-[#26ff6b] text-black font-display text-sm">
+            MAIN MENU
+          </button>
         </div>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       5. FNF CHART EDITOR / CREATOR STUDIO
+       5. FNF CREATOR STUDIO (CHART EDITOR, STAGE EDITOR, & CHARACTER EDITOR)
        ========================================================= -->
-  <section id="screen-editor" class="fixed inset-0 z-30 hidden flex-col bg-[#0d0a1a] text-white">
-    <!-- Editor Top Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#181230] border-b-4 border-[#0b0814]">
-      <div class="flex items-center gap-2">
-        <button id="btn-ed-exit" class="btn-fnf px-3 py-1.5 rounded-xl bg-slate-700 text-xs font-bold">← MENU</button>
-        <span class="font-display text-base sm:text-xl text-[#ffe600] fnf-stroke">CHART STUDIO</span>
-        <input id="ed-song-title" type="text" value="Custom Track" class="px-2.5 py-1 rounded-lg bg-black/60 border border-slate-600 text-xs sm:text-sm font-bold text-cyan-300 w-36 sm:w-48" />
+  <section id="screen-editor" class="fixed inset-0 z-30 hidden flex-col bg-[#0e0b1c]">
+    <!-- Top Studio Header -->
+    <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#16112e] border-b-4 border-[#0b0814]">
+      <div class="flex items-center gap-2.5">
+        <button id="btn-ed-exit" class="btn-fnf px-3 py-1.5 rounded-xl bg-slate-700 text-white font-bold text-xs">
+          ← MENU
+        </button>
+        <span class="font-display text-base sm:text-xl text-[#ffe600] fnf-stroke">CREATOR STUDIO</span>
+        <input id="ed-song-title" type="text" value="Custom Track"
+          class="px-3 py-1 rounded-lg bg-black/60 border border-slate-600 text-xs sm:text-sm font-bold text-white w-36 sm:w-48" />
       </div>
 
-      <!-- Playback & Grid Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-ed-playpause" class="btn-fnf px-4 py-1.5 rounded-xl bg-[#26ff6b] text-black font-display text-xs">
-          ▶ PLAY / PAUSE [SPACE]
+      <!-- Studio Mode Sub-Tabs -->
+      <div class="flex items-center gap-1.5 bg-black/60 p-1 rounded-xl border-2 border-slate-700">
+        <button id="tab-studio-chart" class="btn-fnf px-3.5 py-1 rounded-lg bg-[#ff2a85] text-white font-display text-xs">
+          CHART EDITOR
         </button>
-        <button id="btn-ed-stop" class="btn-fnf px-3 py-1.5 rounded-xl bg-rose-500 text-white font-bold text-xs">
-          ■ STOP
+        <button id="tab-studio-stage" class="btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs">
+          STAGE EDITOR
         </button>
+        <button id="tab-studio-char" class="btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs">
+          CHARACTER EDITOR
+        </button>
+      </div>
 
-        <div class="flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-xl border border-slate-700 text-xs font-mono-code">
-          <span class="text-slate-400">BPM:</span>
-          <input id="ed-bpm" type="number" min="40" max="320" value="120" class="w-14 bg-transparent text-amber-300 font-bold outline-none" />
-        </div>
-
-        <div class="flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-xl border border-slate-700 text-xs font-mono-code">
-          <span class="text-slate-400">SNAP:</span>
-          <select id="ed-snap" class="bg-transparent text-cyan-300 font-bold outline-none">
-            <option value="4">1/4</option>
-            <option value="8">1/8</option>
-            <option value="16" selected>1/16</option>
-            <option value="32">1/32</option>
-          </select>
-        </div>
-
-        <button id="btn-ed-playtest" class="btn-fnf px-4 py-1.5 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
+      <div class="flex items-center gap-2">
+        <button id="btn-ed-share" class="btn-fnf px-3 py-1.5 rounded-xl bg-[#c24bff] text-white font-display text-xs">
+          EXPORT / SHARE
+        </button>
+        <button id="btn-ed-playtest" class="btn-fnf px-4 py-1.5 rounded-xl bg-[#26ff6b] text-black font-display text-xs sm:text-sm">
           PLAYTEST SONG ▶
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Sub-Navigation Tabs inside Chart Studio -->
-    <div class="flex items-center gap-2 px-4 py-1.5 bg-[#120d26] border-b-2 border-[#0b0814]">
-      <button id="tab-studio-chart" class="btn-fnf px-3.5 py-1 rounded-lg bg-[#ff2a85] text-white font-display text-xs">
-        ♫ NOTE CHART
-      </button>
-      <button id="tab-studio-stage" class="btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs">
-        🏟 STAGE EDITOR
-      </button>
-      <button id="tab-studio-char" class="btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs">
-        🎤 CHARACTER EDITOR
-      </button>
-      <span id="studio-custom-badge" class="ml-auto text-[11px] font-mono-code text-slate-400">
-        Using Default Stage & Characters
-      </span>
-    </div>
-
-    <!-- VIEW A: Main Editor Body (Note Chart) -->
+    <!-- VIEW A: CHART EDITOR -->
     <div id="studio-view-chart" class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-      
-      <!-- Left: Interactive 8-Lane Piano Roll Canvas -->
+      <!-- Left: Interactive 8-Lane Note Grid Canvas -->
       <div class="lg:col-span-8 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
         <!-- Column Headers -->
-        <div class="grid grid-cols-2 bg-[#141026] border-b-2 border-slate-800 py-1.5 text-center font-display text-xs">
-          <div class="text-rose-400 border-r border-slate-700">OPPONENT (CPU) — LEFT | DOWN | UP | RIGHT</div>
-          <div class="text-cyan-400">PLAYER (BF) — LEFT | DOWN | UP | RIGHT</div>
+        <div class="grid grid-cols-2 text-center py-1.5 bg-[#141026] border-b-2 border-slate-800 text-xs font-display">
+          <div class="text-purple-400 border-r border-slate-700">OPPONENT (CPU) — [1 2 3 4]</div>
+          <div class="text-cyan-400">PLAYER (BF) — [5 6 7 8]</div>
         </div>
 
         <div class="relative flex-1 overflow-hidden">
@@ -667,77 +674,99 @@
         </div>
 
         <!-- Bottom Timeline Scrubber -->
-        <div class="flex items-center gap-3 px-4 py-2 bg-[#141026] border-t-2 border-slate-800 text-xs font-mono-code">
-          <span id="ed-time-display" class="text-amber-300 font-bold w-24">00:00.00</span>
-          <input id="ed-timeline-scrubber" type="range" min="0" max="120" step="0.05" value="0" class="flex-1 accent-pink-500" />
-          <span id="ed-note-count" class="text-cyan-300 font-bold">0 Notes</span>
+        <div class="px-4 py-2.5 bg-[#141026] border-t-2 border-slate-800 flex items-center gap-3">
+          <button id="btn-ed-playpause" class="btn-fnf px-4 py-1.5 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
+            PLAY / PAUSE [SPACE]
+          </button>
+          <button id="btn-ed-stop" class="btn-fnf px-3 py-1.5 rounded-xl bg-slate-700 text-white font-bold text-xs">
+            STOP
+          </button>
+          <input id="ed-timeline-scrubber" type="range" min="0" max="60" step="0.05" value="0" class="flex-1 accent-pink-500" />
+          <span id="ed-time-display" class="font-mono-code text-xs text-cyan-300 w-24 text-right">0:00.00</span>
         </div>
       </div>
 
-      <!-- Right: Chart Tools & Note Inspector -->
+      <!-- Right: Charting Tools & Controls -->
       <div class="lg:col-span-4 p-4 bg-[#120e24] overflow-y-auto space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-sm text-[#00f0ff]">GRID & TIMING</span>
+            <span id="ed-note-count" class="text-xs font-mono-code bg-pink-600 px-2 py-0.5 rounded font-bold">0 Notes</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-mono-code text-slate-400 mb-1">SONG BPM</label>
+              <input id="ed-bpm" type="number" min="40" max="320" value="120"
+                class="w-full px-3 py-1.5 rounded-lg bg-black border border-slate-600 font-mono-code text-sm font-bold text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono-code text-slate-400 mb-1">SNAP QUANTIZE</label>
+              <select id="ed-snap" class="w-full px-3 py-1.5 rounded-lg bg-black border border-slate-600 font-mono-code text-sm font-bold text-white">
+                <option value="4">1/4 Beat</option>
+                <option value="8">1/8 Beat</option>
+                <option value="16" selected>1/16 Beat (Standard)</option>
+                <option value="32">1/32 Beat</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="ed-metronome" type="checkbox" checked class="w-4 h-4 accent-yellow-400" />
+              <span>Metronome Tick</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              <input id="ed-hitsounds" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+              <span>Note Hitsounds</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Selected Note Sustain Tail Control -->
         <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
-          <div class="font-display text-sm text-[#00f0ff]">EDITOR CONTROLS</div>
-          <ul class="text-xs text-slate-300 space-y-1 font-mono-code">
-            <li>• <span class="text-white font-bold">Left Click Grid:</span> Place / Remove Note</li>
-            <li>• <span class="text-white font-bold">Q / E Keys:</span> Decrease / Increase Hold Tail</li>
-            <li>• <span class="text-white font-bold">Mouse Wheel / ↑↓:</span> Scroll Timeline</li>
-            <li>• <span class="text-white font-bold">1-8 Keys:</span> Live-Record Notes While Playing!</li>
-          </ul>
-        </div>
-
-        <!-- Selected Note Sustain Adjuster -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-amber-500/40 space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="font-display text-sm text-amber-300">HOLD / SUSTAIN LENGTH</span>
-            <span id="ed-sustain-val" class="font-mono-code text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">0 ms</span>
-          </div>
-          <div class="flex gap-2">
-            <button id="btn-ed-sus-minus" class="btn-fnf flex-1 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">- STEP [Q]</button>
-            <button id="btn-ed-sus-plus" class="btn-fnf flex-1 py-2 rounded-xl bg-amber-400 text-black font-bold text-xs">+ STEP [E]</button>
+          <div class="font-display text-sm text-[#ffe600]">SUSTAIN / HOLD TAIL</div>
+          <p class="text-xs text-slate-400">Click any placed arrow to select it, then adjust its hold length (or press Q / E):</p>
+          <div class="flex items-center gap-2">
+            <button id="btn-ed-sus-minus" class="btn-fnf flex-1 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">- SHORTER [Q]</button>
+            <span id="ed-sustain-val" class="font-mono-code text-xs text-yellow-300 px-2">0 ms</span>
+            <button id="btn-ed-sus-plus" class="btn-fnf flex-1 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">+ LONGER [E]</button>
           </div>
         </div>
 
-        <!-- Quick Chart Generators & Utilities -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-pink-500/40 space-y-2.5">
-          <div class="font-display text-sm text-pink-400">QUICK CHART TOOLS</div>
+        <!-- Quick Charting Actions -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2.5">
+          <div class="font-display text-sm text-[#26ff6b]">QUICK CHART TOOLS</div>
           <div class="grid grid-cols-2 gap-2">
-            <button id="btn-ed-autochart" class="btn-fnf py-2 px-3 rounded-xl bg-[#ff2a85] text-white font-bold text-xs">
-              AUTO-GENERATE ⚡
+            <button id="btn-ed-autochart" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#ff2a85] text-white font-bold text-xs">
+              ⚡ AUTO-GENERATE
             </button>
-            <button id="btn-ed-mirror" class="btn-fnf py-2 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
-              COPY CPU → BF
+            <button id="btn-ed-mirror" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#c24bff] text-white font-bold text-xs">
+              ⇄ MIRROR CPU → BF
             </button>
-            <button id="btn-ed-swap" class="btn-fnf py-2 px-3 rounded-xl bg-cyan-600 text-white font-bold text-xs">
-              SWAP SIDES ⇄
+            <button id="btn-ed-swap" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#00f0ff] text-black font-bold text-xs">
+              ⇆ SWAP SIDES
             </button>
-            <button id="btn-ed-clear" class="btn-fnf py-2 px-3 rounded-xl bg-rose-700 text-white font-bold text-xs">
-              CLEAR ALL 🗑
+            <button id="btn-ed-clear" class="btn-fnf py-2.5 px-3 rounded-xl bg-rose-700 text-white font-bold text-xs">
+              🗑 CLEAR ALL NOTES
             </button>
           </div>
         </div>
 
-        <!-- Audio Source & Share Shortcut -->
-        <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/40 space-y-2.5">
-          <div class="font-display text-sm text-emerald-400">AUDIO & SHARING</div>
-          <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
-            <span>Editor Hitsound Ticks</span>
-            <input id="ed-hitsounds" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
-          </label>
-          <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
-            <span>Metronome Beat Click</span>
-            <input id="ed-metronome" type="checkbox" class="w-4 h-4 accent-amber-400" />
-          </label>
-          <button id="btn-ed-share" class="btn-fnf w-full py-2.5 rounded-xl bg-[#c24bff] text-white font-display text-xs mt-1">
-            EXPORT & SHARE THIS CHART ⇄
-          </button>
+        <!-- Instructions -->
+        <div class="p-3 rounded-2xl bg-black/40 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono-code">
+          <div class="text-cyan-400 font-bold">HOW TO CHART:</div>
+          <div>• Left-Click grid to place/remove arrow</div>
+          <div>• Right-Click arrow to delete it</div>
+          <div>• Press keys [1-4] (CPU) or [5-8] (BF) while playing to tap &amp; hold notes live!</div>
+          <div>• Scroll mouse wheel to scrub timeline</div>
         </div>
       </div>
     </div>
 
     <!-- VIEW B: STAGE EDITOR -->
     <div id="studio-view-stage" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-      <!-- Left Sidebar: Draggable Z-Order Layer List -->
+      <!-- Left Sidebar: Shape Palette & Draggable Z-Order Layer List -->
       <div class="lg:col-span-3 p-3.5 bg-[#120e24] border-r-4 border-[#0b0814] flex flex-col gap-3 overflow-y-auto">
         <div class="flex items-center justify-between">
           <span class="font-display text-sm text-[#00f0ff]">STAGE LAYERS (Z-ORDER)</span>
@@ -745,9 +774,9 @@
             RESET DEFAULT
           </button>
         </div>
-        <p class="text-[11px] text-slate-400 font-mono-code">Drag items to reorder Z-depth (bottom = front). Click to edit.</p>
+        <p class="text-[11px] text-slate-400 font-mono-code">Drag layers up/down to reorder Z-depth (Top = Back, Bottom = Front).</p>
 
-        <!-- Shape Creation Toolbar -->
+        <!-- Add Shape Toolbar -->
         <div class="grid grid-cols-3 gap-1.5">
           <button data-stage-shape="circle" class="btn-add-stage-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#00f0ff] text-black font-display text-[10px]">
             + CIRCLE
@@ -779,7 +808,7 @@
       <div class="lg:col-span-6 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
         <div class="flex items-center justify-between px-4 py-1.5 bg-[#141026] border-b-2 border-slate-800 text-xs font-mono-code">
           <span class="text-cyan-300 font-bold">STAGE PREVIEW (1280×720 LOGICAL)</span>
-          <span class="text-slate-400">Drag item on canvas or use inspector →</span>
+          <span id="studio-custom-badge" class="ml-auto text-[11px] font-mono-code text-slate-400">Using Default Stage & Characters</span>
         </div>
         <div class="relative flex-1 overflow-hidden">
           <canvas id="stage-editor-canvas" class="w-full h-full cursor-move"></canvas>
@@ -788,17 +817,17 @@
 
       <!-- Right Sidebar: Selected Stage Item Properties -->
       <div class="lg:col-span-3 p-3.5 bg-[#120e24] overflow-y-auto space-y-3">
-        <div class="font-display text-sm text-[#ffe600]">ITEM PROPERTIES</div>
+        <div class="font-display text-sm text-[#ffe600]">LAYER PROPERTIES</div>
         <div id="stage-prop-empty" class="text-xs text-slate-400 font-mono-code p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-          Select a layer or character on the left to inspect and edit its transform and style.
+          Select any layer on the left or drag an element on the stage canvas to edit its X/Y position, scale, and style.
         </div>
 
         <div id="stage-prop-form" class="hidden space-y-3">
           <div class="p-3 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
             <div class="flex items-center justify-between gap-1.5">
               <input id="st-prop-name" type="text" class="w-full px-2.5 py-1 rounded-lg bg-black/60 border border-slate-600 text-xs font-bold text-white" />
-              <button id="btn-st-duplicate" title="Duplicate Layer" class="px-2 py-1 rounded-lg bg-cyan-600 text-white font-bold text-xs hidden">⧉</button>
-              <button id="btn-st-delete" title="Delete Layer" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs hidden">🗑</button>
+              <button id="btn-st-duplicate" title="Duplicate Layer" class="px-2 py-1 rounded-lg bg-cyan-600 text-white font-bold text-xs">⧉</button>
+              <button id="btn-st-delete" title="Delete Shape" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-bold text-xs">🗑</button>
             </div>
 
             <!-- Position XY -->
@@ -817,15 +846,15 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] font-mono-code text-slate-400">SCALE X</label>
-                <input id="st-prop-sx" type="number" step="0.05" min="0.05" max="15" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-emerald-300" />
+                <input id="st-prop-sx" type="number" step="0.05" min="0.05" max="20" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-emerald-300" />
               </div>
               <div>
                 <label class="block text-[10px] font-mono-code text-slate-400">SCALE Y</label>
-                <input id="st-prop-sy" type="number" step="0.05" min="0.05" max="15" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-emerald-300" />
+                <input id="st-prop-sy" type="number" step="0.05" min="0.05" max="20" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-emerald-300" />
               </div>
             </div>
 
-            <!-- Rotation & Corner Radius -->
+            <!-- Rotation & Roundness -->
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[10px] font-mono-code text-slate-400">ROTATION (°)</label>
@@ -843,13 +872,13 @@
                 <span>OPACITY</span>
                 <span id="st-prop-opacity-val" class="text-white font-bold">100%</span>
               </div>
-              <input id="st-prop-opacity" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-pink-500" />
+              <input id="st-prop-opacity" type="range" min="0" max="1" step="0.05" value="1" class="w-full accent-cyan-400" />
             </div>
           </div>
 
-          <!-- Shape-Only Style Controls -->
-          <div id="st-shape-style-box" class="hidden p-3 rounded-2xl bg-slate-900/90 border-2 border-pink-500/40 space-y-2.5">
-            <div class="font-display text-xs text-pink-400">SHAPE STYLE & CROP</div>
+          <!-- Shape-Specific Styling (Fill, Outline, Cropping) -->
+          <div id="st-shape-style-box" class="p-3 rounded-2xl bg-slate-900/90 border-2 border-pink-500/40 space-y-2.5">
+            <div class="font-display text-xs text-pink-300">SHAPE STYLE & CROP</div>
 
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -873,17 +902,17 @@
               </div>
             </div>
 
-            <!-- Crop / Half-Shape Option -->
+            <!-- Cropped / Half-Shape Toggle -->
             <div class="pt-1 border-t border-slate-800 space-y-1.5">
               <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-amber-300">
                 <input id="st-prop-cropped" type="checkbox" class="w-4 h-4 accent-amber-400" />
-                <span>Cropped / Half Shape (e.g. Cap Dome)</span>
+                <span>Cropped / Half Shape</span>
               </label>
               <div id="st-crop-dir-wrap" class="hidden">
                 <label class="block text-[10px] font-mono-code text-slate-400 mb-1">CROP ORIENTATION</label>
                 <select id="st-prop-crop-dir" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-bold text-amber-300">
-                  <option value="top">Top Half (Dome / Hat)</option>
-                  <option value="bottom">Bottom Half (Bowl / Smile)</option>
+                  <option value="top">Top Half</option>
+                  <option value="bottom">Bottom Half</option>
                   <option value="left">Left Half</option>
                   <option value="right">Right Half</option>
                 </select>
@@ -1152,6 +1181,7 @@
       // Media playback tracking
       mediaType: 'synth', // 'synth' | 'audio' | 'youtube'
       audioUrl: null,
+      uploadedFileObj: null,
       youtubeId: null,
       ytPlayer: null,
       ytReady: false,
@@ -1624,28 +1654,13 @@
             resolve({ valid: false, reason: 'Invalid audio: No audio file or URL was provided.' });
             return;
           }
-          const tester = new Audio();
-          let settled = false;
-          const finish = (res) => {
-            if (settled) return;
-            settled = true;
-            tester.src = '';
-            resolve(res);
-          };
-
-          const timer = setTimeout(() => {
-            finish({ valid: false, reason: 'Invalid audio: Timed out while trying to load the audio stream.' });
-          }, 6000);
-
-          tester.onloadedmetadata = () => {
-            clearTimeout(timer);
-            finish({ valid: true });
-          };
-          tester.onerror = () => {
-            clearTimeout(timer);
-            finish({ valid: false, reason: 'Invalid audio: The audio link or file could not be decoded or is blocked by CORS.' });
-          };
-          tester.src = song.audioUrl;
+          // Local blob URLs and standard http(s) URLs are validated directly by the main <audio> element during playback
+          // so hosts without CORS headers (like Catbox/tmpfiles/Discord) aren't falsely blocked!
+          if (song.audioUrl.startsWith('blob:') || /^https?:\/\//i.test(song.audioUrl)) {
+            resolve({ valid: true });
+            return;
+          }
+          resolve({ valid: false, reason: 'Invalid audio: URL must start with http:// or https://.' });
           return;
         }
 
@@ -1666,6 +1681,7 @@
 
         if (song.mediaType === 'audio' && song.audioUrl) {
           document.getElementById('yt-player-wrapper').classList.add('hidden');
+          htmlAudio.removeAttribute('crossorigin');
           htmlAudio.src = song.audioUrl;
           htmlAudio.currentTime = offsetSec;
           htmlAudio.onerror = () => {
@@ -1675,12 +1691,13 @@
               GameState.running = false;
               switchScreen('menu');
             }
-            showInvalidAudioError('Invalid audio: Failed to play the audio source.');
+            showInvalidAudioError('Invalid audio: The browser could not play this link (the host may block hotlinking or require downloading the file first).');
           };
-          htmlAudio.play().catch(() => {
+          htmlAudio.play().catch((err) => {
+            if (err && err.name === 'NotAllowedError') return;
             this.stopAll();
             EditorState.isPlaying = false;
-            showInvalidAudioError('Invalid audio: Playback failed or browser blocked the audio stream.');
+            showInvalidAudioError('Invalid audio: Playback failed or the host blocked embedding this audio file.');
           });
         } else if (song.mediaType === 'youtube' && song.youtubeId && AppState.ytReady && AppState.ytPlayer) {
           const wrap = document.getElementById('yt-player-wrapper');
@@ -2058,12 +2075,22 @@
       const file = e.target.files[0];
       if (!file) return;
 
+      // Revoke any previous local blob URL to keep memory clean
+      if (AppState.activeSong && AppState.activeSong.audioUrl && AppState.activeSong.audioUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(AppState.activeSong.audioUrl); } catch (_) {}
+      }
+
+      AppState.uploadedFileObj = file;
+      const cloudBtn = document.getElementById('btn-host-audio-cloud');
+      cloudBtn.disabled = false;
+      cloudBtn.textContent = 'OPTIONAL: HOST LINK ☁';
+
       const objectUrl = URL.createObjectURL(file);
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
       const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10) || 125;
 
       document.getElementById('custom-song-title').value = cleanName;
-      document.getElementById('upload-file-status').textContent = `Loaded: ${file.name}`;
+      document.getElementById('upload-file-status').textContent = `Ready locally: ${file.name} (Cloud upload optional)`;
 
       AppState.activeSong = {
         id: 'custom-' + Date.now(),
@@ -2074,6 +2101,7 @@
         duration: 90,
         mediaType: 'audio',
         audioUrl: objectUrl,
+        localBlobUrl: objectUrl,
         youtubeId: null,
         notes: []
       };
@@ -2085,14 +2113,95 @@
         const decoded = await SoundEngine.ctx.decodeAudioData(arrayBuf);
         AppState.audioBuffer = decoded;
         AppState.activeSong.duration = Math.ceil(decoded.duration);
-        showToast(`Audio decoded (${AppState.activeSong.duration}s)! Ready to Auto-Chart or Edit.`, '#26ff6b');
+        showToast(`Audio ready locally (${AppState.activeSong.duration}s)! Play now or optionally host a link.`, '#26ff6b');
       } catch (err) {
         AppState.audioBuffer = null;
-        showToast('Audio loaded! Set BPM and click Auto-Chart or Open Editor.', '#00f0ff');
+        showToast('Audio loaded locally! Ready to play or edit.', '#00f0ff');
       }
 
       AppState.activeSong.notes = runAutoChartGenerator(AppState.activeSong, 'normal');
       updateActiveSongHeader();
+    });
+
+    // --- Optional Free Cloud Audio Link Generator (Catbox.moe / Tmpfiles fallback) ---
+    document.getElementById('btn-host-audio-cloud').addEventListener('click', async () => {
+      const file = AppState.uploadedFileObj;
+      if (!file) {
+        showToast('Choose an audio file first!', '#ff2a85');
+        return;
+      }
+
+      const btn = document.getElementById('btn-host-audio-cloud');
+      const statusEl = document.getElementById('upload-file-status');
+      btn.disabled = true;
+      btn.textContent = 'UPLOADING...';
+      statusEl.textContent = `Uploading ${file.name} to optional cloud host (local playback still works)...`;
+
+      try {
+        let hostedUrl = null;
+
+        // Primary: Catbox.moe permanent free file host
+        try {
+          const formData = new FormData();
+          formData.append('reqtype', 'fileupload');
+          formData.append('fileToUpload', file);
+
+          const res = await fetch('https://catbox.moe/user/api.php', {
+            method: 'POST',
+            body: formData
+          });
+          if (res.ok) {
+            const text = (await res.text()).trim();
+            if (text.startsWith('https://')) {
+              hostedUrl = text;
+            }
+          }
+        } catch (catboxErr) {
+          console.warn('Catbox direct upload fallback triggered:', catboxErr);
+        }
+
+        // Fallback: tmpfiles.org direct download link if Catbox is unreachable
+        if (!hostedUrl) {
+          const fd2 = new FormData();
+          fd2.append('file', file);
+          const res2 = await fetch('https://tmpfiles.org/api/v1/upload', {
+            method: 'POST',
+            body: fd2
+          });
+          if (res2.ok) {
+            const json2 = await res2.json();
+            if (json2 && json2.data && json2.data.url) {
+              hostedUrl = json2.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+            }
+          }
+        }
+
+        if (!hostedUrl) {
+          throw new Error('Could not reach free hosting server');
+        }
+
+        // Attach the permanent cloud URL to the active song so Share/Export embeds it!
+        AppState.activeSong.audioUrl = hostedUrl;
+        AppState.activeSong.mediaType = 'audio';
+        document.getElementById('input-media-url').value = hostedUrl;
+        document.getElementById('upload-url-status').textContent = `Cloud Link Attached: ${hostedUrl}`;
+        statusEl.textContent = `Hosted! Link embedded for JSON sharing.`;
+        btn.textContent = 'LINK EMBEDDED ✓';
+        updateActiveSongHeader();
+        generateShareExportCode();
+        SoundEngine.playMenuSFX('confirm');
+        showToast('Audio hosted! Your Share Code & JSON now include the audio link!', '#26ff6b');
+      } catch (err) {
+        // Keep local blob playback intact if optional hosting fails or is blocked
+        if (AppState.activeSong && AppState.activeSong.localBlobUrl) {
+          AppState.activeSong.audioUrl = AppState.activeSong.localBlobUrl;
+        }
+        btn.disabled = false;
+        btn.textContent = 'OPTIONAL: HOST LINK ☁';
+        statusEl.textContent = `Ready locally: ${file.name} (Cloud host unavailable — still works locally!)`;
+        SoundEngine.playMenuSFX('cancel');
+        showToast('Cloud upload skipped/blocked — your local audio still works normally!', '#ffe600');
+      }
     });
 
     // --- Video / Audio URL Loader ---
@@ -2297,6 +2406,199 @@
       showToast('Downloaded .JSON chart file!', '#ffe600');
     });
 
+    // Export current chart in Codename Engine JSON format (strumLines)
+    function exportCodenameEngineJSON() {
+      const s = AppState.activeSong;
+      const opponentNotes = [];
+      const playerNotes = [];
+
+      s.notes.forEach(n => {
+        const entry = {
+          id: n.lane % 4,
+          sLen: n.sustain || 0,
+          time: n.time,
+          type: 0
+        };
+        if (n.side === 1) {
+          playerNotes.push(entry);
+        } else {
+          opponentNotes.push(entry);
+        }
+      });
+
+      const codenameChart = {
+        codenameChart: true,
+        events: [],
+        strumLines: [
+          {
+            keyCount: 4,
+            strumScale: 1,
+            position: 'dad',
+            notes: opponentNotes,
+            characters: [(s.opponent || 'dad').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'dad'],
+            type: 0,
+            visible: true,
+            strumSpacing: 1,
+            strumPos: [0, 50],
+            strumLinePos: 0.25,
+            vocalsSuffix: ''
+          },
+          {
+            keyCount: 4,
+            strumScale: 1,
+            position: 'boyfriend',
+            notes: playerNotes,
+            characters: ['bf'],
+            type: 1,
+            visible: true,
+            strumSpacing: 1,
+            strumPos: [0, 50],
+            strumLinePos: 0.75,
+            vocalsSuffix: ''
+          }
+        ],
+        stage: 'stage',
+        scrollSpeed: AppState.options.scrollSpeed || 1.0,
+        noteTypes: []
+      };
+
+      const jsonStr = JSON.stringify(codenameChart, null, '\t');
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${s.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_codename.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Codename Engine .JSON!', '#00f0ff');
+    }
+
+    document.getElementById('btn-export-codename').addEventListener('click', exportCodenameEngineJSON);
+
+    // Helper: Parse Codename Engine JSON (handles both complete and truncated JSON pastes)
+    function parseCodenameEngineChart(rawText) {
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        // Attempt graceful recovery if a large Codename Engine JSON paste was truncated at the end
+        const strumIdx = rawText.indexOf('"strumLines"');
+        if (strumIdx === -1) throw e;
+        const arrStart = rawText.indexOf('[', strumIdx);
+        if (arrStart === -1) throw e;
+
+        const strumLines = [];
+        let cursor = arrStart + 1;
+        while (cursor < rawText.length) {
+          const objStart = rawText.indexOf('{', cursor);
+          if (objStart === -1) break;
+
+          // Extract balanced strumline object or salvage notes array inside an incomplete strumline
+          let depth = 0;
+          let inStr = false;
+          let escape = false;
+          let objEnd = -1;
+
+          for (let i = objStart; i < rawText.length; i++) {
+            const ch = rawText[i];
+            if (escape) { escape = false; continue; }
+            if (ch === '\\') { escape = true; continue; }
+            if (ch === '"') { inStr = !inStr; continue; }
+            if (!inStr) {
+              if (ch === '{') depth++;
+              else if (ch === '}') {
+                depth--;
+                if (depth === 0) { objEnd = i; break; }
+              }
+            }
+          }
+
+          if (objEnd !== -1) {
+            try {
+              strumLines.push(JSON.parse(rawText.slice(objStart, objEnd + 1)));
+            } catch (_) {}
+            cursor = objEnd + 1;
+          } else {
+            // Salvage truncated strumline (e.g. player strumline cut off mid-notes array)
+            const partial = rawText.slice(objStart);
+            const posMatch = partial.match(/"position"\s*:\s*"([^"]+)"/);
+            const charsMatch = partial.match(/"characters"\s*:\s*\[([^\]]*)\]/);
+            const notesKeyIdx = partial.indexOf('"notes"');
+            const salvagedNotes = [];
+
+            if (notesKeyIdx !== -1) {
+              const notesArrStart = partial.indexOf('[', notesKeyIdx);
+              if (notesArrStart !== -1) {
+                const noteRegex = /\{[^{}]*"time"\s*:\s*[\d.]+[^{}]*\}/g;
+                let m;
+                while ((m = noteRegex.exec(partial.slice(notesArrStart))) !== null) {
+                  try { salvagedNotes.push(JSON.parse(m[0])); } catch (_) {}
+                }
+              }
+            }
+
+            let characters = [];
+            if (charsMatch) {
+              try { characters = JSON.parse(`[${charsMatch[1]}]`); } catch (_) {}
+            }
+
+            strumLines.push({
+              position: posMatch ? posMatch[1] : 'boyfriend',
+              characters,
+              notes: salvagedNotes
+            });
+            break;
+          }
+        }
+
+        if (strumLines.length === 0) throw e;
+        data = { strumLines };
+      }
+
+      if (!data || !Array.isArray(data.strumLines)) return null;
+
+      const convertedNotes = [];
+      let detectedOpponent = null;
+      let maxTimeMs = 0;
+
+      data.strumLines.forEach((sl, slIdx) => {
+        const pos = String(sl.position || '').toLowerCase().trim();
+        const chars = Array.isArray(sl.characters)
+          ? sl.characters.map(c => String(c).toLowerCase().trim())
+          : [];
+
+        // Rule: Any character that is named bf / boyfriend OR is in strumline index 1 goes to player side (side = 1);
+        // all other strumlines go to opponent side (side = 0).
+        const hasBfChar = chars.some(c => c === 'bf' || c.startsWith('bf-') || c === 'boyfriend');
+        const isBoyfriendPos = pos === 'boyfriend' || pos === 'bf';
+        const isPlayerSide = slIdx === 1 || hasBfChar || isBoyfriendPos;
+        const side = isPlayerSide ? 1 : 0;
+
+        if (!isPlayerSide && !detectedOpponent && sl.characters && sl.characters.length > 0) {
+          detectedOpponent = String(sl.characters[0]);
+        }
+
+        if (Array.isArray(sl.notes)) {
+          sl.notes.forEach(n => {
+            if (typeof n.time !== 'number' || typeof n.id !== 'number') return;
+            const time = Math.round(n.time);
+            const sustain = Math.max(0, Math.round(n.sLen || 0));
+            const lane = ((n.id % 4) + 4) % 4;
+            if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
+            convertedNotes.push({ time, lane, side, sustain });
+          });
+        }
+      });
+
+      convertedNotes.sort((a, b) => a.time - b.time);
+      return {
+        notes: convertedNotes,
+        opponent: detectedOpponent || 'Rival',
+        duration: Math.max(60, Math.ceil(maxTimeMs / 1000) + 3),
+        scrollSpeed: typeof data.scrollSpeed === 'number' ? data.scrollSpeed : null
+      };
+    }
+
     function importChartFromString(rawInput) {
       let clean = rawInput.trim();
       if (!clean) throw new Error('Empty chart input');
@@ -2304,6 +2606,40 @@
         const b64 = clean.slice('FNF_CHART_V1:'.length);
         clean = decodeURIComponent(escape(atob(b64)));
       }
+
+      const prevSong = AppState.activeSong;
+      const keepExistingAudio = prevSong && prevSong.mediaType !== 'synth';
+
+      // Check if input is a Codename Engine JSON chart (contains "strumLines")
+      if (clean.includes('"strumLines"')) {
+        const cn = parseCodenameEngineChart(clean);
+        if (!cn || cn.notes.length === 0) throw new Error('Codename Engine chart contains 0 notes');
+
+        if (cn.scrollSpeed && cn.scrollSpeed >= 0.6 && cn.scrollSpeed <= 2.5) {
+          AppState.options.scrollSpeed = Math.min(2.2, Math.max(0.6, cn.scrollSpeed));
+          saveOptions();
+        }
+
+        AppState.activeSong = {
+          id: 'codename-' + Date.now(),
+          title: keepExistingAudio ? prevSong.title : `Codename vs ${cn.opponent}`,
+          artist: keepExistingAudio ? prevSong.artist : 'Codename Engine Import',
+          opponent: cn.opponent,
+          bpm: (prevSong && prevSong.bpm) || 150,
+          duration: keepExistingAudio ? prevSong.duration : cn.duration,
+          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
+          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
+          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          style: 'dad',
+          notes: cn.notes,
+          customStage: null,
+          customCharacters: null
+        };
+        updateActiveSongHeader();
+        refreshMenuSongList();
+        return;
+      }
+
       const data = JSON.parse(clean);
       const notes = (data.n || data.notes || []).map(item =>
         Array.isArray(item)
@@ -2312,9 +2648,7 @@
       );
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
 
-      const prevSong = AppState.activeSong;
       const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl);
-      const keepExistingAudio = !hasEmbeddedMedia && prevSong && prevSong.mediaType !== 'synth';
 
       AppState.activeSong = {
         id: 'imported-' + Date.now(),
