@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- DO ../../../../ FOR FILES THAT ARE NOT HTML -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="keyword" content="">
+		<meta name="description" content="">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="../../CSS/gordonCS/main.css">
+		<script src="theme.js"></script>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+		<title>Gordon's Crazzed Show</title>
+	</head>
+	<body>
+		<header>
+			<h1>&lt;Gordon's Crazzed Show&gt;</h1>
+		</header>
+		<nav>
+			<a href="index.html">Home</a> <a href="menu.html">Menu</a> <a href="contact.html">Contact</a>
+		</nav>
+		<main class="contact-layout">
+			<section class="contact-panel" aria-labelledby="contact-title">
+				<figure class="chef-portrait">
+					<img
+						class="chef-photo"
+						src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Gordon_Ramsay.jpg"
+						alt="Gordon Ramsay"
+					>
+					<figcaption class="photo-credit">
+						Photo by <a href="https://commons.wikimedia.org/wiki/File:Gordon_Ramsay.jpg" target="_blank" rel="noopener noreferrer">Dave Pullig via Wikimedia Commons</a>,
+						licensed under <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. Displayed with a CSS crop.
+					</figcaption>
+				</figure>
+				<h2 id="contact-title">Contact the Show</h2>
+				<p>Want to join the show? Get in touch or apply using the signup form.</p>
+				<address>
+					<p>Email: <a href="mailto:gordon@example.com">gordon@example.com</a></p>
+					<p>Phone: <a href="tel:+12125550137">(212) 555-0137</a></p>
+				</address>
+			</section>
+
+			<form class="contact-panel" id="show-signup">
+				<h2>Sign Up for the Show</h2>
+				<p>Tell us a little about yourself for a chance to be on the show.</p>
+
+				<label for="applicant-name">Your name</label>
+				<input id="applicant-name" name="name" type="text" autocomplete="name" required>
+
+				<label for="applicant-email">Your email</label>
+				<input id="applicant-email" name="email" type="email" autocomplete="email" required>
+
+				<label for="why-join">Why should you be on the show?</label>
+				<textarea id="why-join" name="reason" rows="4" required></textarea>
+
+				<button type="submit">Apply for the Show</button>
+			</form>
+		</main>
+		<footer class="site-footer">
+			<div class="footer-inner">
+				<div class="footer-brand">
+					<h2>Gordon's Crazzed Show Kitchen</h2>
+					<p>A totally fictional home for surprise ingredients, questionable sauces, and enthusiastic taste testing.</p>
+				</div>
+				<div class="footer-columns">
+					<section class="footer-column" aria-labelledby="footer-explore-title">
+						<h3 id="footer-explore-title">Explore the Show</h3>
+						<ul>
+							<li><a href="index.html">Home kitchen</a></li>
+							<li><a href="menu.html">Experimental menu</a></li>
+							<li><a href="contact.html">Join the show</a></li>
+							<li><a href="../../../../../index.html">Main Homepage</a></li>
+						</ul>
+					</section>
+					<section class="footer-column" aria-labelledby="footer-departments-title">
+						<h3 id="footer-departments-title">Kitchen Departments</h3>
+						<ul>
+							<li>Mystery Basket Logistics</li>
+							<li>Sauce Situation Room</li>
+							<li>Department of Questionable Crunch</li>
+							<li>Napkin and Apron Coordination</li>
+						</ul>
+					</section>
+					<section class="footer-column" aria-labelledby="footer-schedule-title">
+						<h3 id="footer-schedule-title">The Very Official Schedule</h3>
+						<ul>
+							<li>Tuesday, 4:13 — Spoon inspection</li>
+							<li>Wednesday, 6:02 — Mystery bowl</li>
+							<li>Friday, 9:17 — Sauce taste tribunal</li>
+							<li>Whenever the oven beeps — Emergency meeting</li>
+						</ul>
+					</section>
+					<section class="footer-column" aria-labelledby="footer-bulletin-title">
+						<h3 id="footer-bulletin-title">Kitchen Bulletin Board</h3>
+						<ul>
+							<li>Official spatula: Kevin</li>
+							<li>Current spoon count: 37 and a half</li>
+							<li>Fridge status: humming in B minor</li>
+							<li>Secret ingredient: still classified</li>
+						</ul>
+					</section>
+				</div>
+				<div class="footer-bottom">
+					<p>&copy; 2026 Asher <b>|</b> Built for fun, fueled by imaginary leftovers.</p>
+					<p>This is a fictional student project, not affiliated with Gordon Ramsay or any real restaurant. The signup form only shows a joke alert; it does not send or store applications.</p>
+				</div>
+			</div>
+		</footer>
+		<button id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+			<span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+		</button>
+		<script>
+			document.getElementById("show-signup").addEventListener("submit", (event) => {
+				event.preventDefault();
+				const name = document.getElementById("applicant-name").value.trim();
+				alert(`I don't know why you did this, ${name}, but we'll contact you if you get accepted!`);
+				event.currentTarget.reset();
+			});
+		</script>
+	</body>
+</html>

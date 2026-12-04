@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AERO-CRASH 3D // WebGL Aerodynamic & Destruction Flight Simulator</title>
+  <title>AERO-CRASH 1:1 Earth // Global Flight Simulator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -104,18 +104,21 @@
   <div class="fixed top-2 left-2 right-2 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
     <!-- Left: Scenario Presets & Repair -->
     <div class="hud-glass rounded-xl px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 pointer-events-auto text-xs">
-      <span class="text-sky-400 font-extrabold tracking-wider mr-1 hidden sm:inline">AERO-CRASH 3D</span>
-      <button onclick="loadScenario('runway')" class="btn-sim bg-slate-800/90 hover:bg-sky-700/80 border border-slate-600/60 px-2.5 py-1 rounded-lg font-semibold text-slate-100" title="8,000ft Runway 09 Takeoff">
-        🛫 Runway Takeoff
+      <span class="text-sky-400 font-extrabold tracking-wider mr-1 hidden sm:inline">AERO-CRASH 1:1 EARTH</span>
+      <button onclick="openWorldTeleportModal()" class="btn-sim bg-emerald-700/90 hover:bg-emerald-600/90 border border-emerald-400/60 px-2.5 py-1 rounded-lg font-bold text-white shadow-lg" title="Teleport anywhere on 1:1 Earth">
+        🌍 World Map / Teleport
       </button>
-      <button onclick="loadScenario('airstart')" class="btn-sim bg-slate-800/90 hover:bg-sky-700/80 border border-slate-600/60 px-2.5 py-1 rounded-lg font-semibold text-slate-100" title="Spawn at 2,500 ft in flight">
-        ✈️ Air Start (2,500ft)
+      <button onclick="loadScenario('runway')" class="btn-sim bg-slate-800/90 hover:bg-sky-700/80 border border-slate-600/60 px-2.5 py-1 rounded-lg font-semibold text-slate-100" title="St. Louis Lambert International runway takeoff">
+        🛫 KSTL Takeoff
       </button>
-      <button onclick="loadScenario('city')" class="btn-sim bg-slate-800/90 hover:bg-indigo-700/80 border border-indigo-500/50 px-2.5 py-1 rounded-lg font-semibold text-indigo-200" title="Fly through massive downtown skyscrapers">
-        🏙️ City Skyline
+      <button onclick="loadScenario('airstart')" class="btn-sim bg-slate-800/90 hover:bg-sky-700/80 border border-slate-600/60 px-2.5 py-1 rounded-lg font-semibold text-slate-100" title="High-altitude global cruise">
+        ✈️ Cruise (10,000ft)
       </button>
-      <button onclick="loadScenario('ridge')" class="btn-sim bg-slate-800/90 hover:bg-amber-700/80 border border-amber-500/50 px-2.5 py-1 rounded-lg font-semibold text-amber-200" title="High-speed low-altitude canyon pass">
-        ⛰️ Canyon Pass
+      <button onclick="loadScenario('city')" class="btn-sim bg-slate-800/90 hover:bg-indigo-700/80 border border-indigo-500/50 px-2.5 py-1 rounded-lg font-semibold text-indigo-200" title="New York Manhattan skyline">
+        🏙️ NYC Skyline
+      </button>
+      <button onclick="loadScenario('ridge')" class="btn-sim bg-slate-800/90 hover:bg-amber-700/80 border border-amber-500/50 px-2.5 py-1 rounded-lg font-semibold text-amber-200" title="Mt. Everest and the Himalayas">
+        ⛰️ Mt. Everest
       </button>
       <div class="h-4 w-px bg-slate-700 mx-0.5"></div>
       <button onclick="resetAircraft()" class="btn-sim bg-emerald-900/85 hover:bg-emerald-700/85 border border-emerald-500/50 px-2.5 py-1 rounded-lg font-semibold text-emerald-200" title="Repair Airframe (Space)">
@@ -182,6 +185,43 @@
       <span class="text-slate-400">GROUND DAMAGE:</span>
       <span id="hudGroundDamage" class="text-slate-300 font-bold">0 CRATERS / 0 m²</span>
     </div>
+    <div class="pt-1 border-t border-slate-700/80 text-[10px]">
+      <div class="flex justify-between items-center">
+        <span class="text-slate-400">1:1 EARTH GPS:</span>
+        <span id="hud-region-name" class="text-emerald-400 font-bold uppercase">ST. LOUIS INTL (KSTL)</span>
+      </div>
+      <div id="hud-gps" class="font-mono font-bold text-sky-300 mt-0.5">38.7487° N, 90.3700° W · HDG 000°</div>
+    </div>
+  </div>
+
+  <div id="world-teleport-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="hud-glass rounded-2xl max-w-2xl w-full p-5 border border-sky-500/40 shadow-2xl text-slate-100">
+      <div class="flex justify-between items-center border-b border-slate-700/80 pb-3 mb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-sky-400 tracking-wide">🌍 1:1 PLANET EARTH FLIGHT PLANNER</h2>
+          <p class="text-xs text-slate-400">Jump to a global airport or enter latitude, longitude, and altitude.</p>
+        </div>
+        <button onclick="closeWorldTeleportModal()" class="btn-sim bg-slate-800 hover:bg-rose-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Global Airports &amp; Landmarks</div>
+      <div id="global-hubs-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4 max-h-64 overflow-y-auto pr-1"></div>
+      <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-700/70">
+        <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Custom GPS Coordinates</div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+          <label class="block text-[10px] text-slate-400 font-bold">LATITUDE (-85 TO +85)
+            <input id="tp-lat" type="number" step="0.0001" value="38.7487" class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
+          </label>
+          <label class="block text-[10px] text-slate-400 font-bold">LONGITUDE (-180 TO +180)
+            <input id="tp-lon" type="number" step="0.0001" value="-90.3700" class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
+          </label>
+          <label class="block text-[10px] text-slate-400 font-bold">ALTITUDE (FEET)
+            <input id="tp-alt" type="number" step="100" min="50" value="3500" class="mt-1 w-full bg-slate-800 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" />
+          </label>
+          <button onclick="teleportCustomCoords()" class="btn-sim bg-sky-600 hover:bg-sky-500 text-white font-bold py-1.5 px-3 rounded-lg text-xs">✈️ Fly Here</button>
+        </div>
+        <p id="tp-error" class="hidden mt-2 text-xs font-semibold text-rose-400" role="alert"></p>
+      </div>
+    </div>
   </div>
 
   <!-- Pre-Flight Briefing Modal -->
@@ -192,13 +232,13 @@
           🛩️
         </div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">AERO-CRASH 3D SIMULATOR</h1>
-          <p class="text-xs text-sky-400 font-semibold uppercase tracking-wider">Three.js WebGL • 6-DOF Flight Physics • Real-Time 3D Destruction</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">AERO-CRASH 1:1 EARTH</h1>
+          <p class="text-xs text-sky-400 font-semibold uppercase tracking-wider">Global Terrain • 6-DOF Flight Physics • Real-Time 3D Destruction</p>
         </div>
       </div>
 
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Take off from a full <strong class="text-white">8,000-foot (2,400m) paved runway</strong> with plenty of room to accelerate, hear real-world <strong class="text-emerald-300">"V1... ROTATE... POSITIVE RATE"</strong> callouts, and explore a 3D mountain & forest world. High-G stress, overspeed, or terrain/tree/building collisions deform the 3D ground mesh, snap 3D trees, shatter towers, and shear off wings and tail fins.
+        Take off from a full <strong class="text-white">8,000-foot (2,400m) paved runway</strong> or fly between global airports and landmarks on streamed 1:1 Earth terrain. Hear real-world <strong class="text-emerald-300">"V1... ROTATE... POSITIVE RATE"</strong> callouts as you explore cities, mountains, forests, and oceans.
       </p>
 
       <div class="bg-slate-900/85 border border-slate-700/80 rounded-xl p-3 text-xs space-y-1.5 text-slate-300">
@@ -218,7 +258,7 @@
           🛫 START ON RUNWAY 09
         </button>
         <button id="btnStartAir" class="btn-sim py-3.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-200 font-extrabold text-xs sm:text-sm tracking-wider cursor-pointer">
-          ✈️ AIR START (2,500 FT)
+          ✈️ AIR START (10,000 FT)
         </button>
       </div>
     </div>
@@ -235,7 +275,7 @@
      *   -Z = North (Runway 36/09 aligned along -Z for intuitive forward flight!)
      *
      * Runway 09/36 runs from Z = +200m to Z = -2,200m (Total Length = 2,400m / 7,874 ft),
-     * Width = 64m (X = -32m to +32m), Elevation = 20m.
+     * Width = 64m (X = -32m to +32m), with elevation set by the selected airport.
      */
 
     const webglContainer = document.getElementById('webglContainer');
@@ -249,17 +289,85 @@
     const M_TO_FT = 3.28084;
     const MS_TO_FPM = 196.85;
 
-    // Terrain Grid Constants (10km x 10km high-detail deformable terrain)
-    const TERRAIN_SIZE = 10000;   // 10,000m x 10,000m
-    const TERRAIN_SEGMENTS = 360; // ~27.7m per vertex cell for crisp 3D craters & trenches!
-    const CELL_SIZE = TERRAIN_SIZE / TERRAIN_SEGMENTS;
-    const HALF_TERRAIN = TERRAIN_SIZE / 2;
+    const METERS_PER_DEG = 111320;
+    const TERRAIN_SIZE = 16000;
+    const TERRAIN_SEGMENTS = 160;
+    const TERRAIN_STEP = TERRAIN_SIZE / TERRAIN_SEGMENTS;
 
     // Runway Geometry Bounds (Aligned along -Z axis at X = 0)
     const RWY_START_Z = 200;
-    const RWY_END_Z = -2200;     // 2,400 meters long!
-    const RWY_HALF_W = 32;       // 64 meters wide
-    const RWY_ELEV = 20.0;
+    const RWY_END_Z = -2200;
+    const RWY_HALF_W = 32;
+    let RWY_ELEV = 184.0;
+
+    const worldOrigin = { lat0: 38.7487, lon0: -90.3700 };
+    const GLOBAL_HUBS = [
+      { id: 'KSTL', name: 'St. Louis Intl (KSTL)', lat: 38.7487, lon: -90.3700, elev: 184, hasCity: true, cityOffsetX: 16500, cityOffsetZ: 12500, biome: 'temperate' },
+      { id: 'KJFK', name: 'New York / Manhattan', lat: 40.6413, lon: -73.7781, elev: 4, hasCity: true, cityOffsetX: -18500, cityOffsetZ: -11500, biome: 'coastal' },
+      { id: 'KLAX', name: 'Los Angeles (KLAX)', lat: 33.9416, lon: -118.4085, elev: 38, hasCity: true, cityOffsetX: 14500, cityOffsetZ: -9500, biome: 'mediterranean' },
+      { id: 'EGLL', name: 'London Heathrow (EGLL)', lat: 51.4700, lon: -0.4543, elev: 25, hasCity: true, cityOffsetX: 21000, cityOffsetZ: -3500, biome: 'temperate' },
+      { id: 'LFPG', name: 'Paris / Eiffel District', lat: 49.0097, lon: 2.5479, elev: 119, hasCity: true, cityOffsetX: -14000, cityOffsetZ: 16500, biome: 'temperate' },
+      { id: 'RJTT', name: 'Tokyo Haneda (RJTT)', lat: 35.5494, lon: 139.7798, elev: 6, hasCity: true, cityOffsetX: -4500, cityOffsetZ: -12500, biome: 'coastal' },
+      { id: 'OMDB', name: 'Dubai / Burj District', lat: 25.2532, lon: 55.3657, elev: 19, hasCity: true, cityOffsetX: -11500, cityOffsetZ: 6800, biome: 'desert' },
+      { id: 'SBGL', name: 'Rio de Janeiro (SBGL)', lat: -22.8099, lon: -43.2505, elev: 9, hasCity: true, cityOffsetX: 6500, cityOffsetZ: 11500, biome: 'tropical' },
+      { id: 'HECA', name: 'Cairo & Giza Plateau', lat: 30.1219, lon: 31.4056, elev: 116, hasCity: true, cityOffsetX: -16500, cityOffsetZ: 4500, biome: 'desert' },
+      { id: 'YSSY', name: 'Sydney Harbour (YSSY)', lat: -33.9399, lon: 151.1753, elev: 6, hasCity: true, cityOffsetX: 3500, cityOffsetZ: -8500, biome: 'coastal' },
+      { id: 'VNLK', name: 'Mt. Everest / Lukla', lat: 27.6869, lon: 86.7314, elev: 2845, hasCity: false, biome: 'alpine' },
+      { id: 'LOWI', name: 'Innsbruck Alps (LOWI)', lat: 47.2602, lon: 11.3439, elev: 581, hasCity: true, cityOffsetX: 2800, cityOffsetZ: -900, biome: 'alpine' }
+    ];
+    let activeHub = GLOBAL_HUBS[0];
+    let activeCityCenter = { x: 16500, z: 12500, built: true };
+    let lastTerrainSnapX = 0;
+    let lastTerrainSnapZ = 0;
+    const terrainCraters = [];
+
+    function localMetersToLatLon(wx, wz) {
+      const lat = worldOrigin.lat0 - wz / METERS_PER_DEG;
+      const cosLat = Math.max(0.15, Math.cos(worldOrigin.lat0 * Math.PI / 180));
+      const rawLon = worldOrigin.lon0 + wx / (METERS_PER_DEG * cosLat);
+      const lon = ((((rawLon + 180) % 360) + 360) % 360) - 180;
+      return { lat: Math.max(-85, Math.min(85, lat)), lon };
+    }
+
+    function evaluateEarthGeo(lat, lon) {
+      const coastNoise = Math.sin(lat * 0.28 + lon * 0.19) * 0.14 +
+        Math.cos(lat * 0.65 - lon * 0.42) * 0.07;
+      const inBox = (laMin, laMax, loMin, loMax, feather) => {
+        const dLat = lat < laMin ? laMin - lat : (lat > laMax ? lat - laMax : 0);
+        const dLon = lon < loMin ? loMin - lon : (lon > loMax ? lon - loMax : 0);
+        return Math.max(0, 1 - Math.hypot(dLat, dLon) / feather);
+      };
+      const northAmerica = Math.max(inBox(25, 70, -165, -55, 6), inBox(15, 32, -115, -82, 4));
+      const southAmerica = Math.max(inBox(-20, 11, -80, -35, 5), inBox(-54, -18, -75, -42, 4.5));
+      const europe = Math.max(inBox(36, 70, -10, 45, 4.5), inBox(50, 58, -8, 2, 2.5));
+      const africa = Math.max(inBox(5, 37, -17, 51, 5), inBox(-34, 8, 10, 42, 4.5));
+      const asia = Math.max(inBox(10, 74, 42, 145, 6.5), inBox(31, 45, 130, 145, 2.2), inBox(-8, 8, 96, 140, 3));
+      const australia = inBox(-39, -11, 113, 154, 4.2);
+      const antarctica = inBox(-86, -66, -180, 180, 4);
+      const greenland = inBox(60, 83, -72, -18, 3.5);
+      let landScore = Math.max(northAmerica, southAmerica, europe, africa, asia, australia, antarctica, greenland) + coastNoise;
+
+      for (const hub of GLOBAL_HUBS) {
+        const lonDelta = Math.abs((((lon - hub.lon + 540) % 360) - 180) * Math.cos(lat * Math.PI / 180));
+        if (Math.hypot(lat - hub.lat, lonDelta) < 1.2) {
+          landScore = Math.max(landScore, 1 - Math.hypot(lat - hub.lat, lonDelta) * 0.4);
+        }
+      }
+
+      const himalayas = Math.exp(-((lat - 28.5) ** 2 / 14 + (lon - 86.5) ** 2 / 90)) * 5200;
+      const rockies = Math.exp(-((lat - 42) ** 2 / 140 + (lon + 111) ** 2 / 35)) * 2400;
+      const andes = Math.exp(-((lat + 22) ** 2 / 450 + (lon + 68) ** 2 / 16)) * 3200;
+      const alps = Math.exp(-((lat - 46.6) ** 2 / 6 + (lon - 10.5) ** 2 / 18)) * 2200;
+      const mtnBoost = himalayas + rockies + andes + alps;
+      const absLat = Math.abs(lat);
+      let biome = 'temperate';
+      if (absLat > 63 || mtnBoost > 1600) biome = 'alpine';
+      else if ((lat > 14 && lat < 33 && lon > -16 && lon < 62) ||
+        (lat > 22 && lat < 36 && lon > -118 && lon < -104) ||
+        (lat > -31 && lat < -18 && lon > 116 && lon < 142)) biome = 'desert';
+      else if (absLat < 16) biome = 'tropical';
+      return { isOcean: landScore < 0.36, landScore, mtnBoost, biome };
+    }
 
     // ============================================================================
     // 1. THREE.JS SCENE, RENDERER, CAMERA & LIGHTING SETUP
@@ -336,9 +444,6 @@
     // ============================================================================
     let terrainMesh = null;
     let terrainGeo = null;
-    const terrainHeights = new Float32Array((TERRAIN_SEGMENTS + 1) * (TERRAIN_SEGMENTS + 1));
-    const terrainScorch = new Float32Array((TERRAIN_SEGMENTS + 1) * (TERRAIN_SEGMENTS + 1));
-    const terrainSubsoil = new Float32Array((TERRAIN_SEGMENTS + 1) * (TERRAIN_SEGMENTS + 1));
 
     const worldObjectsGroup = new THREE.Group();
     scene.add(worldObjectsGroup);
@@ -365,108 +470,106 @@
     }
 
     function isPointInCity(wx, wz, margin = 0) {
-      return wx >= (550 - margin) && wx <= (2150 + margin) &&
-             wz >= (-2950 - margin) && wz <= (-1150 + margin);
+      if (!activeCityCenter.built) return false;
+      return Math.abs(wx - activeCityCenter.x) <= (820 + margin) &&
+             Math.abs(wz - activeCityCenter.z) <= (920 + margin);
     }
 
     function computeBaseHeight(wx, wz) {
-      // Flatten airport runway & surrounding apron corridor
-      const dxRwy = Math.max(0, Math.abs(wx) - (RWY_HALF_W + 75));
+      const { lat, lon } = localMetersToLatLon(wx, wz);
+      const geo = evaluateEarthGeo(lat, lon);
+      const dxRwy = Math.max(0, Math.abs(wx) - (RWY_HALF_W + 90));
       const dzRwy = wz > RWY_START_Z + 120
         ? wz - (RWY_START_Z + 120)
-        : (wz < RWY_END_Z - 260 ? (RWY_END_Z - 260) - wz : 0);
+        : (wz < RWY_END_Z - 280 ? (RWY_END_Z - 280) - wz : 0);
       const distFromAirport = Math.hypot(dxRwy, dzRwy);
-
-      // Flatten downtown so skyscrapers sit on a level urban grid
-      const dxCity = wx < 520 ? 520 - wx : (wx > 2180 ? wx - 2180 : 0);
-      const dzCity = wz > -1120 ? wz + 1120 : (wz < -2980 ? -2980 - wz : 0);
-      const distFromCity = Math.hypot(dxCity, dzCity);
-      const flatAirport = Math.min(1, Math.max(0, (distFromAirport - 40) / 380));
-      const flatCity = Math.min(1, Math.max(0, (distFromCity - 30) / 320));
+      const flatAirport = Math.min(1, Math.max(0, (distFromAirport - 45) / 420));
+      let flatCity = 1;
+      if (activeCityCenter.built) {
+        const dxCity = Math.max(0, Math.abs(wx - activeCityCenter.x) - 860);
+        const dzCity = Math.max(0, Math.abs(wz - activeCityCenter.z) - 960);
+        flatCity = Math.min(1, Math.max(0, (Math.hypot(dxCity, dzCity) - 40) / 360));
+      }
       const combinedFlat = Math.min(flatAirport, flatCity);
       const smoothBlend = combinedFlat * combinedFlat * (3 - 2 * combinedFlat);
-
-      // Multi-octave rolling hills & mountain ridges
+      if (geo.isOcean && combinedFlat > 0.98) return 0;
+      const absX = lon * METERS_PER_DEG * 0.78;
+      const absZ = lat * METERS_PER_DEG;
       const hills =
-        Math.sin(wx * 0.0014) * Math.cos(wz * 0.0014) * 95 +
-        Math.sin(wx * 0.0033 + 1.1) * Math.sin(wz * 0.0029 + 0.4) * 45 +
-        Math.cos((wx + wz) * 0.0065) * 18;
-
-      // Dramatic mountain peaks off to the sides and far north
-      const ridgeDist = Math.max(0, Math.abs(wx) - 1100) / 1400;
-      const northPeak = Math.max(0, (-wz - 2700) / 1800);
-      const mountains = (ridgeDist * ridgeDist + northPeak * northPeak) * 260;
-
-      const naturalH = RWY_ELEV + Math.max(-6, hills + mountains);
-      return RWY_ELEV * (1 - smoothBlend) + naturalH * smoothBlend;
+        Math.sin(absX * 0.00085) * Math.cos(absZ * 0.00085) * 110 +
+        Math.sin(absX * 0.0024 + 1.1) * Math.sin(absZ * 0.0021 + 0.4) * 52 +
+        Math.cos((absX + absZ) * 0.0052) * 20;
+      const ridgeNoise = Math.abs(Math.sin(absX * 0.00045 + Math.cos(absZ * 0.00045)));
+      const mountains = ridgeNoise * ridgeNoise * (90 + geo.mtnBoost * 0.45);
+      const baseGround = geo.isOcean ? 2 : Math.max(3, RWY_ELEV * 0.35 + hills + mountains);
+      return RWY_ELEV * (1 - smoothBlend) + baseGround * smoothBlend;
     }
 
     function getTerrainHeightAt(wx, wz) {
-      const fx = (wx + HALF_TERRAIN) / CELL_SIZE;
-      const fz = (wz + HALF_TERRAIN) / CELL_SIZE;
-      const ix = Math.max(0, Math.min(TERRAIN_SEGMENTS - 1, Math.floor(fx)));
-      const iz = Math.max(0, Math.min(TERRAIN_SEGMENTS - 1, Math.floor(fz)));
-      const tx = Math.max(0, Math.min(1, fx - ix));
-      const tz = Math.max(0, Math.min(1, fz - iz));
-
-      const stride = TERRAIN_SEGMENTS + 1;
-      const h00 = terrainHeights[iz * stride + ix];
-      const h10 = terrainHeights[iz * stride + (ix + 1)];
-      const h01 = terrainHeights[(iz + 1) * stride + ix];
-      const h11 = terrainHeights[(iz + 1) * stride + (ix + 1)];
-
-      const h0 = h00 * (1 - tx) + h10 * tx;
-      const h1 = h01 * (1 - tx) + h11 * tx;
-      return h0 * (1 - tz) + h1 * tz;
+      let height = computeBaseHeight(wx, wz);
+      for (const crater of terrainCraters) {
+        const dx = wx - crater.x;
+        const dz = wz - crater.z;
+        const norm = Math.hypot(dx, dz) / crater.radius;
+        if (norm < 1) {
+          const bowl = Math.cos(norm * Math.PI * 0.5);
+          const angle = Math.atan2(dz, dx) + crater.seed;
+          const jagged = 1 + 0.22 * Math.sin(angle * 5) * Math.cos(angle * 3) * norm;
+          height -= crater.depth * bowl * bowl * jagged;
+        } else if (norm < 1.4) {
+          height += crater.depth * 0.26 * Math.sin((norm - 1) / 0.4 * Math.PI);
+        }
+      }
+      return height;
     }
 
-    function updateTerrainVertexColors() {
-      if (!terrainGeo) return;
-      const colors = terrainGeo.attributes.color.array;
-      const totalVerts = (TERRAIN_SEGMENTS + 1) * (TERRAIN_SEGMENTS + 1);
-
-      for (let i = 0; i < totalVerts; i++) {
-        const h = terrainHeights[i];
-        const scorch = terrainScorch[i];
-        const subsoil = terrainSubsoil[i];
-
-        // Base biome color by altitude
-        let r = 0.16, g = 0.44, b = 0.18; // Lush valley grass
-        if (h > 195) {
-          // Snow-dusted mountain peaks
-          const t = Math.min(1, (h - 195) / 70);
-          r = 0.38 * (1 - t) + 0.90 * t;
-          g = 0.36 * (1 - t) + 0.93 * t;
-          b = 0.34 * (1 - t) + 0.96 * t;
-        } else if (h > 115) {
-          // Rocky alpine slope
-          const t = (h - 115) / 80;
-          r = 0.16 * (1 - t) + 0.42 * t;
-          g = 0.44 * (1 - t) + 0.39 * t;
-          b = 0.18 * (1 - t) + 0.35 * t;
-        }
-
-        // Exposed fractured subsoil / dirt / rock inside craters
-        if (subsoil > 0.01) {
-          const s = Math.min(1, subsoil);
-          r = r * (1 - s) + 0.34 * s;
-          g = g * (1 - s) + 0.23 * s;
-          b = b * (1 - s) + 0.14 * s;
-        }
-
-        // Charred black/ember scorch marks from crashes & explosions
-        if (scorch > 0.01) {
-          const sc = Math.min(1, scorch);
-          r = r * (1 - sc) + 0.09 * sc;
-          g = g * (1 - sc) + 0.08 * sc;
-          b = b * (1 - sc) + 0.08 * sc;
-        }
-
-        colors[i * 3] = r;
-        colors[i * 3 + 1] = g;
-        colors[i * 3 + 2] = b;
+    function getTerrainColor(wx, wz, height) {
+      if (isPointOnRunway(wx, wz, 2)) return new THREE.Color(0x1e242b);
+      const { lat, lon } = localMetersToLatLon(wx, wz);
+      const geo = evaluateEarthGeo(lat, lon);
+      if (geo.isOcean && height <= 0.35) return new THREE.Color(0x0369a1);
+      if (isPointInCity(wx, wz, 15)) return new THREE.Color(0x334155);
+      if (geo.biome === 'desert') return new THREE.Color(height > RWY_ELEV + 180 ? 0x9a3412 : 0xd97706);
+      if (geo.biome === 'alpine') {
+        if (height > RWY_ELEV + 160) return new THREE.Color(0xf8fafc);
+        if (height > RWY_ELEV + 65) return new THREE.Color(0x64748b);
+        return new THREE.Color(0x365314);
       }
-      terrainGeo.attributes.color.needsUpdate = true;
+      if (geo.biome === 'tropical') return new THREE.Color(height < 3.5 ? 0xfde047 : 0x15803d);
+      if (height < 3) return new THREE.Color(0xd6d3d1);
+      if (height > RWY_ELEV + 220) return new THREE.Color(0xf1f5f9);
+      if (height > RWY_ELEV + 125) return new THREE.Color(0x64748b);
+      if (height > RWY_ELEV + 50) return new THREE.Color(0x2d5a36);
+      return new THREE.Color(0x3f7a42);
+    }
+
+    function rebuildTerrainMeshAround(centerX, centerZ) {
+      const snapX = Math.round(centerX / TERRAIN_STEP) * TERRAIN_STEP;
+      const snapZ = Math.round(centerZ / TERRAIN_STEP) * TERRAIN_STEP;
+      lastTerrainSnapX = snapX;
+      lastTerrainSnapZ = snapZ;
+      terrainMesh.position.set(snapX, 0, snapZ);
+      const positions = terrainGeo.attributes.position;
+      const colors = terrainGeo.attributes.color;
+      const color = new THREE.Color();
+      for (let i = 0; i < positions.count; i++) {
+        const wx = snapX + positions.getX(i);
+        const wz = snapZ + positions.getZ(i);
+        const height = getTerrainHeightAt(wx, wz);
+        positions.setY(i, height);
+        color.copy(getTerrainColor(wx, wz, height));
+        for (const crater of terrainCraters) {
+          const dist = Math.hypot(wx - crater.x, wz - crater.z);
+          if (dist < crater.radius * 1.35) {
+            const scorch = Math.max(0, 1 - dist / (crater.radius * 1.35)) * crater.scorch;
+            color.lerp(new THREE.Color(0x090a0d), scorch);
+          }
+        }
+        colors.setXYZ(i, color.r, color.g, color.b);
+      }
+      positions.needsUpdate = true;
+      colors.needsUpdate = true;
+      terrainGeo.computeVertexNormals();
     }
 
     function buildTerrainAndRunway() {
@@ -474,43 +577,20 @@
         scene.remove(terrainMesh);
         terrainGeo.dispose();
       }
-
-      const stride = TERRAIN_SEGMENTS + 1;
-      for (let iz = 0; iz < stride; iz++) {
-        const wz = -HALF_TERRAIN + iz * CELL_SIZE;
-        for (let ix = 0; ix < stride; ix++) {
-          const wx = -HALF_TERRAIN + ix * CELL_SIZE;
-          const idx = iz * stride + ix;
-          terrainHeights[idx] = computeBaseHeight(wx, wz);
-          terrainScorch[idx] = 0;
-          terrainSubsoil[idx] = 0;
-        }
-      }
-
       terrainGeo = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, TERRAIN_SEGMENTS, TERRAIN_SEGMENTS);
       terrainGeo.rotateX(-Math.PI / 2);
-
-      const posAttr = terrainGeo.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        posAttr.setY(i, terrainHeights[i]);
-      }
-      posAttr.needsUpdate = true;
-      terrainGeo.computeVertexNormals();
-
-      const colorArr = new Float32Array(posAttr.count * 3);
-      terrainGeo.setAttribute('color', new THREE.BufferAttribute(colorArr, 3));
-      updateTerrainVertexColors();
+      terrainGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(terrainGeo.attributes.position.count * 3), 3));
 
       const terrainMat = new THREE.MeshStandardMaterial({
         vertexColors: true,
         roughness: 0.92,
         metalness: 0.04,
-        flatShading: true
+        flatShading: false
       });
-
       terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
       terrainMesh.receiveShadow = true;
       scene.add(terrainMesh);
+      rebuildTerrainMeshAround(0, 0);
     }
 
     function buildRunwaySurface() {
@@ -729,52 +809,13 @@
       const isMajorImpact = opts.isMajorImpact !== undefined ? opts.isMajorImpact : depth > 1.3;
       const energyScale = opts.energyScale || Math.max(0.6, depth / 2.2);
       const outerRadius = radius * 1.48; // Includes raised ejecta blast rim around crater!
-
-      const minIx = Math.max(0, Math.floor((wx - outerRadius + HALF_TERRAIN) / CELL_SIZE));
-      const maxIx = Math.min(TERRAIN_SEGMENTS, Math.ceil((wx + outerRadius + HALF_TERRAIN) / CELL_SIZE));
-      const minIz = Math.max(0, Math.floor((wz - outerRadius + HALF_TERRAIN) / CELL_SIZE));
-      const maxIz = Math.min(TERRAIN_SEGMENTS, Math.ceil((wz + outerRadius + HALF_TERRAIN) / CELL_SIZE));
-
-      const stride = TERRAIN_SEGMENTS + 1;
-      const posAttr = terrainGeo.attributes.position;
-      let modified = false;
-
-      for (let iz = minIz; iz <= maxIz; iz++) {
-        const vz = -HALF_TERRAIN + iz * CELL_SIZE;
-        for (let ix = minIx; ix <= maxIx; ix++) {
-          const vx = -HALF_TERRAIN + ix * CELL_SIZE;
-          const dist = Math.hypot(vx - wx, vz - wz);
-          if (dist < outerRadius) {
-            const idx = iz * stride + ix;
-            const jagged = 0.82 + 0.34 * Math.sin(vx * 0.45 + vz * 0.37);
-
-            if (dist < radius) {
-              // Carve deep jagged crater bowl
-              const norm = 1 - dist / radius;
-              const bowl = Math.pow(norm, 1.35) * depth * jagged;
-              terrainHeights[idx] -= bowl;
-              terrainSubsoil[idx] = Math.min(1.0, terrainSubsoil[idx] + norm * 1.25);
-              terrainScorch[idx] = Math.min(1.0, terrainScorch[idx] + norm * scorchIntensity);
-            } else {
-              // Push up displaced soil & rock into a raised blast rim around the crater
-              const rimT = 1 - Math.abs(dist - radius * 1.18) / (radius * 0.32);
-              if (rimT > 0) {
-                terrainHeights[idx] += rimT * depth * 0.34 * jagged;
-                terrainSubsoil[idx] = Math.min(1.0, terrainSubsoil[idx] + rimT * 0.85);
-                terrainScorch[idx] = Math.min(1.0, terrainScorch[idx] + rimT * scorchIntensity * 0.5);
-              }
-            }
-            posAttr.setY(idx, terrainHeights[idx]);
-            modified = true;
-          }
-        }
-      }
-
-      if (modified) {
-        posAttr.needsUpdate = true;
-        terrainGeo.computeVertexNormals();
-        updateTerrainVertexColors();
-      }
+      terrainCraters.push({
+        x: wx, z: wz, radius, depth, scorch: scorchIntensity,
+        isRunway: isPointOnRunway(wx, wz, radius * 0.5),
+        seed: Math.random() * Math.PI * 2
+      });
+      if (terrainCraters.length > 85) terrainCraters.shift();
+      rebuildTerrainMeshAround(lastTerrainSnapX, lastTerrainSnapZ);
 
       const groundY = getTerrainHeightAt(wx, wz);
       const onRunway = isPointOnRunway(wx, wz, radius * 0.5);
@@ -832,7 +873,9 @@
       createStructure3D(125, -560, 12, 16, 12, 'fuel', 0xdc2626);
       createStructure3D(125, -595, 12, 16, 12, 'fuel', 0xdc2626);
 
-      buildCityMetropolis();
+      if (activeCityCenter.built) {
+        buildCityMetropolis(activeCityCenter.x, activeCityCenter.z);
+      }
 
       // 2. 3D Destructible Forest (480 Trees across valleys and hills, clear of runway & city)
       const trunkGeo = new THREE.CylinderGeometry(0.45, 0.75, 5.5, 6);
@@ -850,8 +893,11 @@
         if (Math.abs(tx) < 155 && tz < 320 && tz > -2450) continue;
         if (isPointInCity(tx, tz, 65)) continue;
 
+        const { lat, lon } = localMetersToLatLon(tx, tz);
+        const geo = evaluateEarthGeo(lat, lon);
+        if (geo.isOcean || geo.biome === 'desert') continue;
         const gy = getTerrainHeightAt(tx, tz);
-        if (gy > 220) continue; // Above tree line
+        if (gy > RWY_ELEV + 210 || gy < 2.5) continue;
 
         const scale = 0.8 + Math.random() * 0.95;
         const treeGroup = new THREE.Group();
@@ -942,13 +988,13 @@
       return texture;
     }
 
-    function buildCityMetropolis() {
-      const cityMinX = 560, cityMaxX = 2140;
-      const cityMinZ = -2940, cityMaxZ = -1160;
-      const cityW = cityMaxX - cityMinX;
-      const cityD = cityMaxZ - cityMinZ;
-      const centerX = (cityMinX + cityMaxX) * 0.5;
-      const centerZ = (cityMinZ + cityMaxZ) * 0.5;
+    function buildCityMetropolis(centerX = 1350, centerZ = -2050) {
+      const cityW = 1580;
+      const cityD = 1780;
+      const cityMinX = centerX - cityW * 0.5;
+      const cityMaxX = centerX + cityW * 0.5;
+      const cityMinZ = centerZ - cityD * 0.5;
+      const cityMaxZ = centerZ + cityD * 0.5;
 
       const plaza = new THREE.Mesh(
         new THREE.BoxGeometry(cityW, 0.35, cityD),
@@ -997,7 +1043,7 @@
           buildingIndex++;
           if (buildingIndex % 17 === 0) continue;
 
-          const distCore = Math.hypot(bx - 1350, bz + 2050);
+          const distCore = Math.hypot(bx - centerX, bz - centerZ);
           const coreFactor = Math.max(0.25, 1 - distCore / 1050);
           const isSupertall = distCore < 360 && buildingIndex % 2 === 0;
           const width = isSupertall ? 44 + (buildingIndex % 3) * 8 : 32 + (buildingIndex % 4) * 7;
@@ -1604,20 +1650,18 @@
         aircraft.brakes = false;
         aircraft.onGround = true;
       } else if (mode === 'airstart') {
-        // High altitude cruise at 2,500 ft (780m) moving North (-Z) at 245 KTS
-        aircraft.pos.set(0, 780, 900);
-        aircraft.vel.set(0, 0, -126);
+        aircraft.pos.set(0, Math.max(RWY_ELEV + 2.65, getTerrainHeightAt(0, 600) + 2.65, 10000 * 0.3048), 600);
+        aircraft.vel.set(0, 0, -285 * 0.514444);
         aircraft.quat.setFromEuler(new THREE.Euler(0.03, 0, 0, 'YXZ'));
-        aircraft.throttle = 0.78;
+        aircraft.throttle = 0.84;
         aircraft.gearDown = false;
         aircraft.gearDeploy = 0.0;
         aircraft.flapsIndex = 0;
         aircraft.brakes = false;
         aircraft.onGround = false;
       } else if (mode === 'city') {
-        // Start aligned with the downtown skyscraper canyon
-        aircraft.pos.set(1350, 215, -350);
-        aircraft.vel.set(0, 0, -142);
+        aircraft.pos.set(activeCityCenter.x, RWY_ELEV + 230, activeCityCenter.z + 1850);
+        aircraft.vel.set(0, 0, -145);
         aircraft.quat.setFromEuler(new THREE.Euler(0.01, 0, 0, 'YXZ'));
         aircraft.throttle = 0.88;
         aircraft.gearDown = false;
@@ -1626,11 +1670,10 @@
         aircraft.brakes = false;
         aircraft.onGround = false;
       } else if (mode === 'ridge') {
-        // Low-altitude high-speed canyon & forest pass
-        aircraft.pos.set(-1450, 265, 1600);
-        aircraft.vel.set(22, -4, -148);
-        aircraft.quat.setFromEuler(new THREE.Euler(-0.02, -0.15, 0.12, 'YXZ'));
-        aircraft.throttle = 0.92;
+        aircraft.pos.set(0, Math.max(RWY_ELEV + 2.65, getTerrainHeightAt(0, 600) + 2.65, 14500 * 0.3048), 600);
+        aircraft.vel.set(0, 0, -270 * 0.514444);
+        aircraft.quat.setFromEuler(new THREE.Euler(0.02, 0, 0, 'YXZ'));
+        aircraft.throttle = 0.84;
         aircraft.gearDown = false;
         aircraft.gearDeploy = 0.0;
         aircraft.flapsIndex = 0;
@@ -1638,18 +1681,151 @@
         aircraft.onGround = false;
       }
       camShake = 0;
-    }
-
-    function loadScenario(mode) {
-      cockpitAudio.init();
-      resetAircraft(mode);
+      aircraftRoot.position.copy(aircraft.pos);
+      aircraftRoot.quaternion.copy(aircraft.quat);
     }
 
     function rebuildWorld() {
       cockpitAudio.init();
+      terrainCraters.length = 0;
       buildTerrainAndRunway();
       populateWorldObjects();
       resetAircraft(currentScenario);
+      rebuildTerrainMeshAround(aircraft.pos.x, aircraft.pos.z);
+    }
+
+    function jumpToEarthLocation(lat, lon, altitudeFeet, label, hub = null, airspeedKts = 250) {
+      if (!Number.isFinite(lat) || lat < -85 || lat > 85 ||
+          !Number.isFinite(lon) || lon < -180 || lon > 180 ||
+          !Number.isFinite(altitudeFeet) || altitudeFeet < 0) {
+        throw new RangeError('Latitude, longitude, or altitude is outside the supported range.');
+      }
+
+      worldOrigin.lat0 = lat;
+      worldOrigin.lon0 = lon;
+      terrainCraters.length = 0;
+      if (hub) {
+        activeHub = hub;
+        RWY_ELEV = hub.elev;
+        activeCityCenter = {
+          x: hub.hasCity ? (hub.cityOffsetX || 1350) : 0,
+          z: hub.hasCity ? (hub.cityOffsetZ || -2050) : 0,
+          built: Boolean(hub.hasCity)
+        };
+      } else {
+        activeHub = { id: 'GPS', name: label, lat, lon, elev: 0, hasCity: false };
+        const geo = evaluateEarthGeo(lat, lon);
+        RWY_ELEV = geo.isOcean ? 0 : Math.max(10, Math.round(geo.mtnBoost * 0.35 + 45));
+        activeCityCenter = { x: 0, z: 0, built: false };
+      }
+
+      const regionName = document.getElementById('hud-region-name');
+      if (regionName) regionName.textContent = label.toUpperCase();
+      rebuildTerrainMeshAround(0, 0);
+      populateWorldObjects();
+      resetAircraft('runway');
+
+      const onDeck = altitudeFeet <= 0;
+      if (onDeck) {
+        aircraft.pos.set(0, RWY_ELEV + 2.65, RWY_START_Z - 90);
+        aircraft.vel.set(0, 0, 0);
+        aircraft.quat.setFromEuler(new THREE.Euler(0.015, 0, 0, 'YXZ'));
+        aircraft.throttle = 0;
+        aircraft.gearDown = true;
+        aircraft.gearDeploy = 1;
+        aircraft.flapsIndex = 1;
+        aircraft.brakes = true;
+        aircraft.onGround = true;
+      } else {
+        aircraft.pos.set(0, Math.max(RWY_ELEV + 2.65, getTerrainHeightAt(0, 600) + 2.65, altitudeFeet * 0.3048), 600);
+        aircraft.vel.set(0, 0, -airspeedKts * 0.514444);
+        aircraft.quat.setFromEuler(new THREE.Euler(0.02, 0, 0, 'YXZ'));
+        aircraft.throttle = 0.84;
+        aircraft.gearDown = false;
+        aircraft.gearDeploy = 0;
+        aircraft.flapsIndex = 0;
+        aircraft.brakes = false;
+        aircraft.onGround = false;
+      }
+      aircraft.angVel.set(0, 0, 0);
+      aircraftRoot.position.copy(aircraft.pos);
+      aircraftRoot.quaternion.copy(aircraft.quat);
+      rebuildTerrainMeshAround(aircraft.pos.x, aircraft.pos.z);
+      closeWorldTeleportModal();
+    }
+
+    function openWorldTeleportModal() {
+      const grid = document.getElementById('global-hubs-grid');
+      if (grid.children.length === 0) {
+        for (const hub of GLOBAL_HUBS) {
+          const button = document.createElement('button');
+          button.className = 'btn-sim text-left bg-slate-800/90 hover:bg-sky-700/80 border border-slate-600/70 rounded-xl p-2.5 transition';
+          const name = document.createElement('div');
+          name.className = 'font-bold text-xs text-sky-300';
+          name.textContent = hub.name;
+          const coordinates = document.createElement('div');
+          coordinates.className = 'text-[10px] font-mono text-slate-400 mt-0.5';
+          coordinates.textContent = `${hub.lat.toFixed(2)}°, ${hub.lon.toFixed(2)}° · ${Math.round(hub.elev * M_TO_FT)} ft`;
+          button.append(name, coordinates);
+          button.addEventListener('click', () => jumpToEarthLocation(hub.lat, hub.lon, 0, hub.name, hub));
+          grid.appendChild(button);
+        }
+      }
+      const { lat, lon } = localMetersToLatLon(aircraft.pos.x, aircraft.pos.z);
+      document.getElementById('tp-lat').value = lat.toFixed(4);
+      document.getElementById('tp-lon').value = lon.toFixed(4);
+      document.getElementById('tp-error').classList.add('hidden');
+      document.getElementById('world-teleport-modal').classList.remove('hidden');
+    }
+
+    function closeWorldTeleportModal() {
+      document.getElementById('world-teleport-modal').classList.add('hidden');
+    }
+
+    function teleportCustomCoords() {
+      const lat = document.getElementById('tp-lat').valueAsNumber;
+      const lon = document.getElementById('tp-lon').valueAsNumber;
+      const altitude = document.getElementById('tp-alt').valueAsNumber;
+      const error = document.getElementById('tp-error');
+      if (!Number.isFinite(lat) || lat < -85 || lat > 85 ||
+          !Number.isFinite(lon) || lon < -180 || lon > 180 ||
+          !Number.isFinite(altitude) || altitude < 50 || altitude > 60000) {
+        error.textContent = 'Enter latitude from -85 to 85, longitude from -180 to 180, and altitude from 50 to 60,000 feet.';
+        error.classList.remove('hidden');
+        return;
+      }
+      jumpToEarthLocation(lat, lon, altitude, `GPS ${lat.toFixed(2)}°, ${lon.toFixed(2)}°`, null, 260);
+      currentScenario = 'airstart';
+    }
+
+    function loadScenario(mode) {
+      cockpitAudio.init();
+      if (mode === 'runway') {
+        const stl = GLOBAL_HUBS[0];
+        jumpToEarthLocation(stl.lat, stl.lon, 0, stl.name, stl);
+        currentScenario = 'runway';
+      } else if (mode === 'airstart') {
+        const stl = GLOBAL_HUBS[0];
+        jumpToEarthLocation(stl.lat, stl.lon, 10000, 'CRUISE OVER NORTH AMERICA', stl, 285);
+        currentScenario = 'airstart';
+      } else if (mode === 'city') {
+        const nyc = GLOBAL_HUBS[1];
+        jumpToEarthLocation(nyc.lat, nyc.lon, 0, nyc.name, nyc);
+        aircraft.pos.set(nyc.cityOffsetX, RWY_ELEV + 230, nyc.cityOffsetZ + 1850);
+        aircraft.vel.set(0, 0, -145);
+        aircraft.gearDown = false;
+        aircraft.gearDeploy = 0;
+        aircraft.flapsIndex = 0;
+        aircraft.brakes = false;
+        aircraft.onGround = false;
+        aircraftRoot.position.copy(aircraft.pos);
+        rebuildTerrainMeshAround(aircraft.pos.x, aircraft.pos.z);
+        currentScenario = 'city';
+      } else if (mode === 'ridge') {
+        const everest = GLOBAL_HUBS[10];
+        jumpToEarthLocation(everest.lat, everest.lon, 14500, 'MT. EVEREST / HIMALAYAS', everest, 270);
+        currentScenario = 'ridge';
+      }
     }
 
     // Spawn 3D Detached Aircraft Part or Debris Chunk
@@ -2031,10 +2207,6 @@
       aircraft.vel.addScaledVector(accel, dt);
       aircraft.pos.addScaledVector(aircraft.vel, dt);
 
-      // Keep within 10km world bounds
-      aircraft.pos.x = Math.max(-4700, Math.min(4700, aircraft.pos.x));
-      aircraft.pos.z = Math.max(-4700, Math.min(4700, aircraft.pos.z));
-
       // 7. Ground / Runway Collision & Terrain Deformation
       const groundH = getTerrainHeightAt(aircraft.pos.x, aircraft.pos.z);
       const clearance = (aircraft.gearDeploy > 0.75 && !aircraft.detached.gear) ? 1.85 : 1.05;
@@ -2273,6 +2445,28 @@
         p.vel.multiplyScalar(0.96);
         p.mesh.scale.addScalar(p.growth * dt);
         p.mesh.material.opacity = Math.max(0, (p.life / p.maxLife) * 0.85);
+      }
+
+      if (Math.hypot(aircraft.pos.x - lastTerrainSnapX, aircraft.pos.z - lastTerrainSnapZ) > 400) {
+        rebuildTerrainMeshAround(aircraft.pos.x, aircraft.pos.z);
+      }
+      skyDome.position.copy(aircraft.pos);
+
+      for (const cloud of clouds3D) {
+        const dx = cloud.position.x - aircraft.pos.x;
+        const dz = cloud.position.z - aircraft.pos.z;
+        if (dx > 6000) cloud.position.x -= 12000;
+        if (dx < -6000) cloud.position.x += 12000;
+        if (dz > 6000) cloud.position.z -= 12000;
+        if (dz < -6000) cloud.position.z += 12000;
+      }
+
+      const { lat, lon } = localMetersToLatLon(aircraft.pos.x, aircraft.pos.z);
+      const forwardForHeading = new THREE.Vector3(0, 0, -1).applyQuaternion(aircraft.quat);
+      const heading = (Math.round(Math.atan2(forwardForHeading.x, -forwardForHeading.z) * 180 / Math.PI) + 360) % 360;
+      const gps = document.getElementById('hud-gps');
+      if (gps) {
+        gps.textContent = `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? 'E' : 'W'} · HDG ${String(heading).padStart(3, '0')}°`;
       }
 
       // Move Directional Sun Shadow Frustum with Aircraft
