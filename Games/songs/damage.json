@@ -1368,8 +1368,8 @@
         "shape": "triangle",
         "name": "Collar",
         "partGroup": "torso",
-        "x": 1,
-        "y": -43,
+        "x": 0,
+        "y": -44,
         "scaleX": 0.56,
         "scaleY": 0.2,
         "rotation": 180,
@@ -1811,7 +1811,7 @@
         "type": "shape",
         "shape": "square",
         "name": "Square Part",
-        "partGroup": "torso",
+        "partGroup": "head",
         "x": 39,
         "y": -75,
         "scaleX": 0.44,
@@ -2047,6 +2047,16 @@
         "poseVis": "all"
       }
     ],
-    "playerPreset": "bf"
+    "playerPreset": "bf",
+    "opponentOutline": {
+      "enabled": true,
+      "color": "#6b0000",
+      "width": 6
+    },
+    "playerOutline": {
+      "enabled": true,
+      "color": "#6b0000",
+      "width": 6
+    }
   }
 }
