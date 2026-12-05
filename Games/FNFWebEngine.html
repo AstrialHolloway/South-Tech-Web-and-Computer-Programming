@@ -1043,6 +1043,21 @@
         <div id="char-layer-list" class="flex-1 space-y-1.5 overflow-y-auto pr-1">
           <!-- Populated dynamically -->
         </div>
+        <div class="p-2.5 rounded-xl bg-slate-900/95 border-2 border-cyan-500/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-cyan-300">
+              <input id="ch-outer-outline-enabled" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+              <span>CHARACTER OUTLINE</span>
+            </label>
+            <input id="ch-outer-outline-color" type="color" value="#00f0ff" title="Outer Character Outline Color"
+              class="w-7 h-6 rounded bg-black border border-slate-700 cursor-pointer" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label for="ch-outer-outline-width" class="text-[10px] font-mono-code text-slate-400">BORDER WIDTH:</label>
+            <input id="ch-outer-outline-width" type="range" min="1" max="24" step="1" value="6" class="flex-1 accent-cyan-400" />
+            <span id="ch-outer-outline-width-val" class="text-[10px] font-mono-code text-white font-bold w-8 text-right">6px</span>
+          </div>
+        </div>
       </div>
 
       <!-- Center: Stage Context + Character Builder Canvas -->
@@ -2183,6 +2198,8 @@
                         player: data.customCharacters.player || null,
                         opponentPreset: data.customCharacters.opponentPreset,
                         playerPreset: data.customCharacters.playerPreset,
+                        opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
+                        playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
                         opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
                         playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
                       }
@@ -2577,7 +2594,9 @@
           cc.player = s.customCharacters.player;
           cc.playerPreset = s.customCharacters.playerPreset;
         }
-        if (cc.opponent || cc.player) {
+        if (hasCharacterOutlineSettings(s.customCharacters.opponentOutline)) cc.opponentOutline = s.customCharacters.opponentOutline;
+        if (hasCharacterOutlineSettings(s.customCharacters.playerOutline)) cc.playerOutline = s.customCharacters.playerOutline;
+        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline) {
           payload.customCharacters = cc;
         }
       }
@@ -2895,6 +2914,8 @@
               player: data.customCharacters.player || null,
               opponentPreset: data.customCharacters.opponentPreset,
               playerPreset: data.customCharacters.playerPreset,
+              opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
+              playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
               opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
               playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
             }
@@ -3358,7 +3379,7 @@
 
     function drawCustomShapeItem(ctx, item) {
       ctx.save();
-      ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
+      ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
       ctx.translate(item.x, item.y);
       if (item.rotation) {
         ctx.rotate((item.rotation * Math.PI) / 180);
@@ -3620,7 +3641,81 @@
         !(vis === 'miss' && pose !== 4);
     }
 
-    function drawCustomCharacterShapes(ctx, shapes, x, y, pose = -1, scaleX = 1, scaleY = 1, opacity = 1, nowSec = performance.now() / 1000) {
+    function drawCharacterParts(ctx, shapes, pose, rig) {
+      for (const shape of shapes) {
+        if (!isCharacterPartVisible(shape, pose)) continue;
+        ctx.save();
+        const m = getCharacterPartRigMatrix(shape.partGroup || 'torso', rig);
+        ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+        drawCustomShapeItem(ctx, shape);
+        ctx.restore();
+      }
+    }
+
+    function drawCharacterOutline(ctx, shapes, pose, rig, outline) {
+      const visible = shapes.filter(shape => isCharacterPartVisible(shape, pose));
+      if (!visible.length) return;
+      const width = Math.max(1, Math.min(24, Number(outline.width) || 6));
+      const bounds = visible.map(shape => getShapeBounds(shape, getCharacterPartRigMatrix(shape.partGroup || 'torso', rig)));
+      const transform = ctx.getTransform();
+      const determinant = transform.a * transform.d - transform.b * transform.c;
+      if (!ctx.canvas.width || !ctx.canvas.height || !Number.isFinite(determinant) || determinant === 0) return;
+      const inverse = transform.inverse();
+      const view = [
+        new DOMPoint(0, 0), new DOMPoint(ctx.canvas.width, 0),
+        new DOMPoint(ctx.canvas.width, ctx.canvas.height), new DOMPoint(0, ctx.canvas.height)
+      ].map(point => point.matrixTransform(inverse));
+      const left = Math.floor(Math.max(Math.min(...bounds.map(b => b.cx - b.halfW)) - width - 2, Math.min(...view.map(p => p.x)) - width - 2));
+      const top = Math.floor(Math.max(Math.min(...bounds.map(b => b.cy - b.halfH)) - width - 2, Math.min(...view.map(p => p.y)) - width - 2));
+      const right = Math.ceil(Math.min(Math.max(...bounds.map(b => b.cx + b.halfW)) + width + 2, Math.max(...view.map(p => p.x)) + width + 2));
+      const bottom = Math.ceil(Math.min(Math.max(...bounds.map(b => b.cy + b.halfH)) + width + 2, Math.max(...view.map(p => p.y)) + width + 2));
+      if (right <= left || bottom <= top) return;
+
+      const sx = Math.min(2, Math.hypot(transform.a, transform.b));
+      const sy = Math.min(2, Math.hypot(transform.c, transform.d));
+      if (!sx || !sy) return;
+      const pixelWidth = Math.ceil((right - left) * sx);
+      const pixelHeight = Math.ceil((bottom - top) * sy);
+      if (!drawCharacterOutline.mask) {
+        drawCharacterOutline.mask = document.createElement('canvas');
+        drawCharacterOutline.ring = document.createElement('canvas');
+      }
+      const mask = drawCharacterOutline.mask;
+      const ring = drawCharacterOutline.ring;
+      if (mask.width !== pixelWidth || mask.height !== pixelHeight) {
+        mask.width = ring.width = pixelWidth;
+        mask.height = ring.height = pixelHeight;
+      }
+      const maskCtx = mask.getContext('2d');
+      const ringCtx = ring.getContext('2d');
+      maskCtx.setTransform(1, 0, 0, 1, 0, 0);
+      maskCtx.globalCompositeOperation = 'source-over';
+      maskCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+      maskCtx.save();
+      maskCtx.scale(sx, sy);
+      maskCtx.translate(-left, -top);
+      drawCharacterParts(maskCtx, visible, pose, rig);
+      maskCtx.restore();
+      maskCtx.globalCompositeOperation = 'source-in';
+      maskCtx.fillStyle = outline.color || '#00f0ff';
+      maskCtx.fillRect(0, 0, pixelWidth, pixelHeight);
+
+      ringCtx.setTransform(1, 0, 0, 1, 0, 0);
+      ringCtx.globalCompositeOperation = 'source-over';
+      ringCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+      for (let radius = 1; radius <= width; radius++) {
+        const steps = Math.max(8, Math.ceil(Math.PI * radius));
+        for (let i = 0; i < steps; i++) {
+          const angle = i * Math.PI * 2 / steps;
+          ringCtx.drawImage(mask, Math.cos(angle) * radius * sx, Math.sin(angle) * radius * sy);
+        }
+      }
+      ringCtx.globalCompositeOperation = 'destination-out';
+      ringCtx.drawImage(mask, 0, 0);
+      ctx.drawImage(ring, left, top, pixelWidth / sx, pixelHeight / sy);
+    }
+
+    function drawCustomCharacterShapes(ctx, shapes, x, y, pose = -1, scaleX = 1, scaleY = 1, opacity = 1, nowSec = performance.now() / 1000, outline = null) {
       ctx.save();
       ctx.globalAlpha = opacity !== undefined ? opacity : 1;
       ctx.translate(x, y);
@@ -3635,17 +3730,8 @@
       ctx.ellipse(rig.bodyX * 0.4, 75, 55 * rig.bodyScaleX, 14, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      for (let i = 0; i < shapes.length; i++) {
-        const shape = shapes[i];
-        if (!isCharacterPartVisible(shape, pose)) continue;
-
-        ctx.save();
-        const m = getCharacterPartRigMatrix(shape.partGroup || 'torso', rig);
-        ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-
-        drawCustomShapeItem(ctx, shape);
-        ctx.restore();
-      }
+      if (outline && outline.enabled) drawCharacterOutline(ctx, shapes, pose, rig, outline);
+      drawCharacterParts(ctx, shapes, pose, rig);
 
       ctx.restore();
     }
@@ -3774,7 +3860,8 @@
             item.scaleX || 1,
             item.scaleY || 1,
             item.opacity !== undefined ? item.opacity : 1,
-            nowSec
+            nowSec,
+            song && song.customCharacters ? song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'] : null
           );
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);
@@ -4755,7 +4842,9 @@
           opponentPreset: isSkidAndPumpSong(song) ? 'spooky' : 'dad',
           playerPreset: 'bf',
           opponentModified: false,
-          playerModified: false
+          playerModified: false,
+          opponentOutline: createDefaultCharacterOutline(),
+          playerOutline: createDefaultCharacterOutline()
         };
       } else {
         if (!song.customCharacters.opponent || song.customCharacters.opponent.length === 0) {
@@ -4767,22 +4856,81 @@
           song.customCharacters.playerPreset = 'bf';
         }
       }
+      if (!song.customCharacters.opponentOutline) song.customCharacters.opponentOutline = createDefaultCharacterOutline();
+      if (!song.customCharacters.playerOutline) song.customCharacters.playerOutline = createDefaultCharacterOutline();
       const presetKey = EditorState.selectedCharTarget + 'Preset';
       document.getElementById('select-char-preset').value = song.customCharacters[presetKey] || 'custom';
       const list = song.customCharacters[EditorState.selectedCharTarget];
       if ((!EditorState.selectedCharShapeId || !list.find(s => s.id === EditorState.selectedCharShapeId)) && list.length > 0) {
         EditorState.selectedCharShapeId = list[list.length - 1].id;
       }
+      syncCharOutlineUI();
       updateStudioCustomBadge();
     }
+
+    function createDefaultCharacterOutline() {
+      return { enabled: false, color: '#00f0ff', width: 6 };
+    }
+
+    function normalizeCharacterOutline(outline) {
+      if (outline === undefined || outline === null) return undefined;
+      const defaults = createDefaultCharacterOutline();
+      if (typeof outline !== 'object' || Array.isArray(outline)) {
+        console.warn('Invalid character outline settings:', outline);
+        return defaults;
+      }
+      const validEnabled = outline.enabled === undefined || typeof outline.enabled === 'boolean';
+      const validColor = outline.color === undefined || (typeof outline.color === 'string' && /^#[0-9a-f]{6}$/i.test(outline.color));
+      const validWidth = outline.width === undefined || (Number.isInteger(outline.width) && outline.width >= 1 && outline.width <= 24);
+      if (!validEnabled || !validColor || !validWidth) console.warn('Invalid character outline settings:', outline);
+      return {
+        enabled: validEnabled && outline.enabled !== undefined ? outline.enabled : defaults.enabled,
+        color: validColor && outline.color !== undefined ? outline.color.toLowerCase() : defaults.color,
+        width: validWidth && outline.width !== undefined ? outline.width : defaults.width
+      };
+    }
+
+    function hasCharacterOutlineSettings(outline) {
+      return Boolean(outline && (outline.enabled || outline.color !== '#00f0ff' || outline.width !== 6));
+    }
+
+    function syncCharOutlineUI() {
+      const characters = AppState.activeSong.customCharacters;
+      if (!characters) return;
+      const outline = characters[EditorState.selectedCharTarget + 'Outline'];
+      if (!outline) return;
+      document.getElementById('ch-outer-outline-enabled').checked = outline.enabled;
+      document.getElementById('ch-outer-outline-color').value = outline.color;
+      document.getElementById('ch-outer-outline-width').value = outline.width;
+      document.getElementById('ch-outer-outline-width-val').textContent = `${outline.width}px`;
+    }
+
+    let outlineEditInProgress = false;
+    ['ch-outer-outline-enabled', 'ch-outer-outline-color', 'ch-outer-outline-width'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        if (!outlineEditInProgress) {
+          recordStudioHistory();
+          outlineEditInProgress = true;
+        }
+        const outline = AppState.activeSong.customCharacters[EditorState.selectedCharTarget + 'Outline'];
+        if (id === 'ch-outer-outline-enabled') outline.enabled = el.checked;
+        else if (id === 'ch-outer-outline-color') outline.color = el.value;
+        else outline.width = Number(el.value);
+        syncCharOutlineUI();
+        updateStudioCustomBadge();
+      });
+      el.addEventListener('change', () => { outlineEditInProgress = false; });
+      el.addEventListener('blur', () => { outlineEditInProgress = false; });
+    });
 
     function updateStudioCustomBadge() {
       const song = AppState.activeSong;
       const badge = document.getElementById('studio-custom-badge');
       if (!badge || !song) return;
       const hasStage = song.customStage && song.customStage.modified;
-      const hasOpp = song.customCharacters && song.customCharacters.opponentModified;
-      const hasBf = song.customCharacters && song.customCharacters.playerModified;
+      const hasOpp = song.customCharacters && (song.customCharacters.opponentModified || hasCharacterOutlineSettings(song.customCharacters.opponentOutline));
+      const hasBf = song.customCharacters && (song.customCharacters.playerModified || hasCharacterOutlineSettings(song.customCharacters.playerOutline));
       const tags = [];
       if (hasStage) tags.push('Custom Stage');
       if (hasOpp) tags.push('Custom Opponent');
