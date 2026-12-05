@@ -221,7 +221,7 @@
     </header>
 
     <!-- Main Content Grid -->
-    <div class="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-6 overflow-y-auto">
+    <div class="relative z-10 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-6 overflow-y-auto">
       
       <!-- Left Column: FNF Classic Menu Modes -->
       <div class="lg:col-span-5 flex flex-col justify-center gap-3 sm:gap-4">
@@ -267,12 +267,12 @@
       </div>
 
       <!-- Right Column: Dynamic Contextual Panel (Track List / Loader / Share / Options) -->
-      <div class="lg:col-span-7 bg-[#0f0c1d]/95 border-4 border-[#0b0814] rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
+      <div class="lg:col-span-7 bg-[#0f0c1d]/95 border-4 border-[#0b0814] rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between min-h-[600px] lg:min-h-[400px] overflow-hidden">
         
         <!-- PANEL A: FREEPLAY TRACK SELECTOR (Default) -->
-        <div id="panel-freeplay" class="flex flex-col h-full justify-between gap-4">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div id="panel-freeplay" class="flex flex-col flex-1 min-h-0 justify-between">
+          <div class="flex flex-col flex-1 min-h-0 mb-[5px]">
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-4">
               <div class="flex items-center gap-2">
                 <h2 class="font-display text-2xl sm:text-3xl text-[#00f0ff] fnf-stroke">SELECT TRACK</h2>
                 <button id="btn-refresh-github-songs" title="Sync .json charts from GitHub Games/songs" class="btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-code font-bold text-cyan-300">
@@ -288,13 +288,13 @@
             </div>
 
             <!-- Song Cards List -->
-            <div id="song-list-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+            <div id="song-list-container" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 content-start gap-3 overflow-y-auto pr-1">
               <!-- Populated dynamically by JS -->
             </div>
           </div>
 
           <!-- Selected Track Preview & Launch Bar -->
-          <div class="bg-slate-900/90 border-2 border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="shrink-0 bg-slate-900/90 border-2 border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
               <div class="text-xs font-mono-code text-cyan-400 uppercase">READY TO RAP BATTLE</div>
               <div id="preview-song-title" class="font-display text-xl text-white">Bopeebo Funk</div>
@@ -312,7 +312,7 @@
         </div>
 
         <!-- PANEL B: CUSTOM SONG / AUDIO / VIDEO LOADER -->
-        <div id="panel-upload" class="hidden flex-col h-full justify-between gap-4">
+        <div id="panel-upload" class="hidden flex-col h-full justify-between gap-4 overflow-y-auto">
           <div class="space-y-4">
             <h2 class="font-display text-2xl sm:text-3xl text-[#26ff6b] fnf-stroke">CUSTOM SONG LOADER</h2>
             <p class="text-sm text-slate-300">
@@ -410,7 +410,7 @@
         </div>
 
         <!-- PANEL C: SHARE / IMPORT CHART -->
-        <div id="panel-share" class="hidden flex-col h-full justify-between gap-4">
+        <div id="panel-share" class="hidden flex-col h-full justify-between gap-4 overflow-y-auto">
           <div class="space-y-4">
             <h2 class="font-display text-2xl sm:text-3xl text-[#c24bff] fnf-stroke">SHARE & IMPORT CHARTS</h2>
             <p class="text-sm text-slate-300">
@@ -462,7 +462,7 @@
         </div>
 
         <!-- PANEL D: OPTIONS & KEYBINDS -->
-        <div id="panel-options" class="hidden flex-col h-full justify-between gap-4">
+        <div id="panel-options" class="hidden flex-col h-full justify-between gap-4 overflow-y-auto">
           <div class="space-y-4">
             <h2 class="font-display text-2xl sm:text-3xl text-white fnf-stroke">OPTIONS & CONTROLS</h2>
 
@@ -824,6 +824,14 @@
             RESET DEFAULT
           </button>
         </div>
+        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1">
+          <label for="select-stage-preset" class="block text-[10px] font-mono-code text-cyan-300 font-bold">PRE-MADE STAGE</label>
+          <select id="select-stage-preset" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white outline-none">
+            <option value="auto">Automatic (Song Default)</option>
+            <option value="main">Main Stage (Theater)</option>
+            <option value="basement">Spooky Basement</option>
+          </select>
+        </div>
         <p class="text-[11px] text-slate-400 font-mono-code">Drag layers up/down to reorder Z-depth (Top = Back, Bottom = Front).</p>
 
         <!-- Add Shape Toolbar -->
@@ -985,6 +993,16 @@
           <button id="btn-char-target-player" class="btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-xs">
             PLAYER (BF)
           </button>
+        </div>
+
+        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1">
+          <label for="select-char-preset" class="block text-[10px] font-mono-code text-purple-300 font-bold">PRE-MADE CHARACTER</label>
+          <select id="select-char-preset" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white outline-none">
+            <option value="custom" disabled>Custom / Unknown</option>
+            <option value="bf">Boyfriend</option>
+            <option value="dad">Dad (Daddy Dearest)</option>
+            <option value="spooky">Skid &amp; Pump</option>
+          </select>
         </div>
 
         <div class="flex items-center justify-between">
@@ -2159,6 +2177,8 @@
                     ? {
                         opponent: data.customCharacters.opponent || null,
                         player: data.customCharacters.player || null,
+                        opponentPreset: data.customCharacters.opponentPreset,
+                        playerPreset: data.customCharacters.playerPreset,
                         opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
                         playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
                       }
@@ -2547,9 +2567,11 @@
         const cc = {};
         if (s.customCharacters.opponent && s.customCharacters.opponent.length > 0 && s.customCharacters.opponentModified) {
           cc.opponent = s.customCharacters.opponent;
+          cc.opponentPreset = s.customCharacters.opponentPreset;
         }
         if (s.customCharacters.player && s.customCharacters.player.length > 0 && s.customCharacters.playerModified) {
           cc.player = s.customCharacters.player;
+          cc.playerPreset = s.customCharacters.playerPreset;
         }
         if (cc.opponent || cc.player) {
           payload.customCharacters = cc;
@@ -2867,6 +2889,8 @@
           ? {
               opponent: data.customCharacters.opponent || null,
               player: data.customCharacters.player || null,
+              opponentPreset: data.customCharacters.opponentPreset,
+              playerPreset: data.customCharacters.playerPreset,
               opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
               playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
             }
@@ -3039,10 +3063,10 @@
     }
 
     function createDefaultCharacterParts(role, song = AppState.activeSong) {
-      if (role !== 'player' && isSkidAndPumpSong(song)) {
+      if (role === 'spooky' || (role !== 'player' && role !== 'bf' && role !== 'dad' && isSkidAndPumpSong(song))) {
         return createSkidAndPumpParts();
       }
-      if (role === 'player') {
+      if (role === 'player' || role === 'bf') {
         return [
           { id: 'bf-shoe-l', type: 'shape', shape: 'square', name: 'Left Shoe', partGroup: 'legL', x: -20, y: 59, scaleX: 0.28, scaleY: 0.22, rotation: 0, cornerRadius: 8, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
           { id: 'bf-shoe-r', type: 'shape', shape: 'square', name: 'Right Shoe', partGroup: 'legR', x: 20, y: 59, scaleX: 0.28, scaleY: 0.22, rotation: 0, cornerRadius: 8, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
@@ -3080,14 +3104,16 @@
       ];
     }
 
-    function createDefaultStageData() {
+    function createDefaultStageData(song = AppState.activeSong) {
+      const theme = isSkidAndPumpSong(song) ? 'basement' : isDaddyDearestSong(song) ? 'main' : 'auto';
       return {
         modified: false,
+        theme,
         items: [
           {
             id: 'bg-sky',
             type: 'builtInBg',
-            name: 'Stage Backdrop & Spotlights',
+            name: theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights',
             x: 640,
             y: 360,
             scaleX: 1,
@@ -3121,7 +3147,9 @@
     }
 
     function drawBuiltInStageBackdrop(ctx, width, height, song = AppState.activeSong) {
-      if (isSkidAndPumpSong(song)) {
+      const theme = song && song.customStage && song.customStage.theme;
+      const useBasement = theme && theme !== 'auto' ? theme === 'basement' : isSkidAndPumpSong(song);
+      if (useBasement) {
         const flash = updateSpookyLightning(performance.now() / 1000);
 
         // Dark Spooky Mansion / Basement Walls
@@ -3203,7 +3231,7 @@
         return;
       }
 
-      if (isDaddyDearestSong(song)) {
+      if (theme === 'main' || ((!theme || theme === 'auto') && isDaddyDearestSong(song))) {
         // Concert Theater Backdrop for Daddy Dearest
         const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
         bgGrad.addColorStop(0, '#190a29');
@@ -3632,7 +3660,8 @@
     }
 
     function drawSpookyForegroundOverlay(ctx, width, height, song) {
-      if (!isSkidAndPumpSong(song)) return;
+      const theme = song && song.customStage && song.customStage.theme;
+      if (theme && theme !== 'auto' ? theme !== 'basement' : !isSkidAndPumpSong(song)) return;
       const flash = SpookyStageState.flashAlpha;
       const darkAlpha = Math.max(0.04, 0.46 * (1 - flash));
       ctx.save();
@@ -3718,7 +3747,7 @@
     function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1) {
       const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
         ? song.customStage
-        : createDefaultStageData();
+        : createDefaultStageData(song);
 
       const scaleXRatio = width / 1280;
       const scaleYRatio = height / 720;
@@ -3760,6 +3789,7 @@
         }
       }
 
+      drawSpookyForegroundOverlay(ctx, 1280, 720, song);
       ctx.restore();
     }
 
@@ -4643,6 +4673,15 @@
       EditorState.selectedNote = null;
       updateEditorNoteCount();
       updateStudioCustomBadge();
+      if (EditorState.activeTab === 'stage') {
+        EditorState.selectedStageId = null;
+        renderStageLayerList();
+        syncStagePropPanel();
+      } else if (EditorState.activeTab === 'char') {
+        EditorState.selectedCharShapeId = null;
+        renderCharLayerList();
+        syncCharPropPanel();
+      }
     }
 
     function performStudioUndo() {
@@ -4705,8 +4744,10 @@
     function ensureSongStageInitialized() {
       const song = AppState.activeSong;
       if (!song.customStage || !Array.isArray(song.customStage.items)) {
-        song.customStage = createDefaultStageData();
+        song.customStage = createDefaultStageData(song);
       }
+      if (!song.customStage.theme) song.customStage.theme = 'auto';
+      document.getElementById('select-stage-preset').value = song.customStage.theme;
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
         EditorState.selectedStageId = song.customStage.items[0].id;
       }
@@ -4717,19 +4758,25 @@
       const song = AppState.activeSong;
       if (!song.customCharacters) {
         song.customCharacters = {
-          opponent: createDefaultCharacterParts('opponent'),
-          player: createDefaultCharacterParts('player'),
+          opponent: createDefaultCharacterParts('opponent', song),
+          player: createDefaultCharacterParts('player', song),
+          opponentPreset: isSkidAndPumpSong(song) ? 'spooky' : 'dad',
+          playerPreset: 'bf',
           opponentModified: false,
           playerModified: false
         };
       } else {
         if (!song.customCharacters.opponent || song.customCharacters.opponent.length === 0) {
-          song.customCharacters.opponent = createDefaultCharacterParts('opponent');
+          song.customCharacters.opponent = createDefaultCharacterParts('opponent', song);
+          song.customCharacters.opponentPreset = isSkidAndPumpSong(song) ? 'spooky' : 'dad';
         }
         if (!song.customCharacters.player || song.customCharacters.player.length === 0) {
-          song.customCharacters.player = createDefaultCharacterParts('player');
+          song.customCharacters.player = createDefaultCharacterParts('player', song);
+          song.customCharacters.playerPreset = 'bf';
         }
       }
+      const presetKey = EditorState.selectedCharTarget + 'Preset';
+      document.getElementById('select-char-preset').value = song.customCharacters[presetKey] || 'custom';
       const list = song.customCharacters[EditorState.selectedCharTarget];
       if ((!EditorState.selectedCharShapeId || !list.find(s => s.id === EditorState.selectedCharShapeId)) && list.length > 0) {
         EditorState.selectedCharShapeId = list[list.length - 1].id;
@@ -5204,12 +5251,29 @@
     });
 
     document.getElementById('btn-stage-reset').addEventListener('click', () => {
-      AppState.activeSong.customStage = createDefaultStageData();
+      recordStudioHistory();
+      AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
       EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
       updateStudioCustomBadge();
       renderStageLayerList();
       syncStagePropPanel();
       showToast('Stage reset to default!', '#00f0ff');
+    });
+
+    document.getElementById('select-stage-preset').addEventListener('change', (e) => {
+      const theme = e.target.value;
+      ensureSongStageInitialized();
+      recordStudioHistory();
+      const stage = AppState.activeSong.customStage;
+      stage.theme = theme;
+      stage.modified = true;
+      const bgItem = stage.items.find(i => i.type === 'builtInBg');
+      if (bgItem) bgItem.name = theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights';
+      updateStudioCustomBadge();
+      renderStageLayerList();
+      syncStagePropPanel();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Switched stage to ${theme === 'basement' ? 'Spooky Basement' : theme === 'main' ? 'Main Stage' : 'Song Default'}!`, '#00f0ff');
     });
 
     function renderStageEditorCanvas() {
@@ -5357,6 +5421,24 @@
 
     document.getElementById('btn-char-target-opponent').addEventListener('click', () => setCharEditorTarget('opponent'));
     document.getElementById('btn-char-target-player').addEventListener('click', () => setCharEditorTarget('player'));
+
+    document.getElementById('select-char-preset').addEventListener('change', (e) => {
+      const preset = e.target.value;
+      ensureSongCharactersInitialized();
+      recordStudioHistory();
+      const target = EditorState.selectedCharTarget;
+      const parts = createDefaultCharacterParts(preset, AppState.activeSong);
+      AppState.activeSong.customCharacters[target] = parts;
+      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
+      AppState.activeSong.customCharacters[target + 'Modified'] = true;
+      EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;
+      updateStudioCustomBadge();
+      renderCharLayerList();
+      syncCharPropPanel();
+      SoundEngine.playMenuSFX('confirm');
+      const label = preset === 'bf' ? 'Boyfriend' : preset === 'spooky' ? 'Skid & Pump' : 'Dad';
+      showToast(`Loaded ${label} onto ${target.toUpperCase()}!`, '#c24bff');
+    });
 
     document.querySelectorAll('.char-pose-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -5606,8 +5688,11 @@
 
     document.getElementById('btn-char-reset').addEventListener('click', () => {
       ensureSongCharactersInitialized();
+      recordStudioHistory();
       const target = EditorState.selectedCharTarget;
-      AppState.activeSong.customCharacters[target] = createDefaultCharacterParts(target);
+      const preset = target === 'player' ? 'bf' : (isSkidAndPumpSong(AppState.activeSong) ? 'spooky' : 'dad');
+      AppState.activeSong.customCharacters[target] = createDefaultCharacterParts(preset, AppState.activeSong);
+      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
       if (target === 'player') AppState.activeSong.customCharacters.playerModified = false;
       else AppState.activeSong.customCharacters.opponentModified = false;
       EditorState.selectedCharShapeId = AppState.activeSong.customCharacters[target][0].id;
