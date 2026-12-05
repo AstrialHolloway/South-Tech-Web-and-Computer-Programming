@@ -1232,8 +1232,8 @@
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 405,
-        "y": 515,
+        "x": 356,
+        "y": 646,
         "scaleX": 3,
         "scaleY": 3,
         "opacity": 1,
@@ -1245,8 +1245,8 @@
         "type": "character",
         "role": "player",
         "name": "Player Character (BF)",
-        "x": 989,
-        "y": 517,
+        "x": 991,
+        "y": 645,
         "scaleX": 3,
         "scaleY": 3,
         "opacity": 1,
@@ -1382,27 +1382,6 @@
         "cropped": false,
         "cropDir": "top",
         "poseVis": "all"
-      },
-      {
-        "id": "opp-mouth",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Singing Mouth",
-        "partGroup": "head",
-        "x": 0,
-        "y": -68,
-        "scaleX": 0.24,
-        "scaleY": 0.18,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#0b0814",
-        "strokeColor": "#0b0814",
-        "hasOutline": false,
-        "strokeWidth": 2,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "sing"
       },
       {
         "id": "ch-part-1796507113657-345",
@@ -1607,7 +1586,7 @@
         "cornerRadius": 0,
         "opacity": 1,
         "fillColor": "#2e2e2e",
-        "strokeColor": "#0b0814",
+        "strokeColor": "#2b2b2b",
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
@@ -1655,6 +1634,27 @@
         "cropped": true,
         "cropDir": "top",
         "poseVis": "all"
+      },
+      {
+        "id": "opp-mouth",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Singing Mouth",
+        "partGroup": "head",
+        "x": 0,
+        "y": -68,
+        "scaleX": 0.24,
+        "scaleY": 0.18,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "sing"
       }
     ],
     "opponentPreset": "dad",
@@ -1811,9 +1811,9 @@
         "type": "shape",
         "shape": "square",
         "name": "Square Part",
-        "partGroup": "torso",
-        "x": 39,
-        "y": -75,
+        "partGroup": "head",
+        "x": 41,
+        "y": -76,
         "scaleX": 0.44,
         "scaleY": 0.12,
         "rotation": 0,
@@ -2047,6 +2047,16 @@
         "poseVis": "all"
       }
     ],
-    "playerPreset": "bf"
+    "playerPreset": "bf",
+    "opponentOutline": {
+      "enabled": true,
+      "color": "#800000",
+      "width": 6
+    },
+    "playerOutline": {
+      "enabled": true,
+      "color": "#800000",
+      "width": 6
+    }
   }
 }
