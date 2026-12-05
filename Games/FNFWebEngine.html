@@ -785,6 +785,9 @@
         <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2.5">
           <div class="font-display text-sm text-[#26ff6b]">QUICK CHART TOOLS</div>
           <div class="grid grid-cols-2 gap-2">
+            <button id="btn-ed-metadata" class="col-span-2 btn-fnf py-2.5 px-3 rounded-xl bg-amber-400 text-black font-display text-xs">
+              📋 SONG METADATA
+            </button>
             <button id="btn-ed-autochart" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#ff2a85] text-white font-bold text-xs">
               ⚡ AUTO-GENERATE
             </button>
@@ -1211,6 +1214,51 @@
         </div>
       </div>
     </div>
+
+    <!-- Chart Editor Song Metadata Modal -->
+    <div id="modal-ed-metadata" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+      <div class="bg-[#140f29] border-4 border-amber-400 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-2xl sm:text-3xl text-amber-400 fnf-stroke">SONG METADATA</h2>
+          <button id="btn-meta-close" class="btn-fnf px-3 py-1 rounded-xl bg-slate-800 text-white font-bold text-xs">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 font-mono-code">Configure track details, category/week grouping, and custom difficulty rating.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">SONG NAME</label>
+            <input id="meta-song-name" type="text" placeholder="Bopeebo Funk" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">OPPONENT NAME</label>
+            <input id="meta-opponent" type="text" placeholder="Daddy Dearest" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">BPM (TEMPO)</label>
+            <input id="meta-bpm" type="number" min="40" max="320" value="120" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-mono-code font-bold text-cyan-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">CATEGORY (WEEK OR MOD NAME)</label>
+            <input id="meta-category" type="text" list="meta-category-suggestions" placeholder="Week 1 / Custom Mod" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-pink-300" />
+            <datalist id="meta-category-suggestions">
+              <option value="Week 1"></option><option value="Week 2"></option><option value="Base Game"></option><option value="Custom Mods"></option><option value="GitHub Community"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">DIFFICULTY RATING (01 - 99)</label>
+            <input id="meta-diff-num" type="number" min="1" max="99" value="15" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-mono-code font-bold text-emerald-300" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono-code text-slate-400 mb-1">DIFFICULTY NAME</label>
+            <input id="meta-diff-name" type="text" placeholder="Normal / Erect / Insane" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 focus:border-amber-400 outline-none text-sm font-bold text-yellow-300" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-meta-cancel" class="btn-fnf px-4 py-2.5 rounded-xl bg-slate-700 text-white font-display text-xs">CANCEL</button>
+          <button id="btn-meta-save" class="btn-fnf px-5 py-2.5 rounded-xl bg-[#26ff6b] text-black font-display text-xs">SAVE METADATA ✓</button>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <!-- Toast Notification Banner -->
@@ -1554,6 +1602,9 @@
         title: 'Bopeebo Funk',
         artist: 'Kawai Sprite (Web Synth)',
         opponent: 'Daddy Dearest',
+        category: 'Week 1',
+        difficultyNum: 12,
+        difficultyName: 'Normal',
         bpm: 120,
         duration: 48,
         mediaType: 'synth',
@@ -1565,6 +1616,9 @@
         title: 'Spookeez Night',
         artist: 'Kawai Sprite (Web Synth)',
         opponent: 'Skid & Pump',
+        category: 'Week 2',
+        difficultyNum: 24,
+        difficultyName: 'Normal',
         bpm: 150,
         duration: 54,
         mediaType: 'synth',
@@ -1576,6 +1630,9 @@
         title: 'Dad Battle Overdrive',
         artist: 'Kawai Sprite (Web Synth)',
         opponent: 'Daddy Dearest',
+        category: 'Week 1',
+        difficultyNum: 38,
+        difficultyName: 'Hard',
         bpm: 180,
         duration: 60,
         mediaType: 'synth',
@@ -1931,14 +1988,17 @@
     function updateActiveSongHeader() {
       const s = AppState.activeSong;
       if (!s) return;
+      const diffNumStr = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15))).padStart(2, '0');
+      const diffLabel = s.difficultyName || AppState.difficulty.toUpperCase();
+      const catLabel = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
       document.getElementById('menu-active-song-name').textContent = s.title;
       document.getElementById('menu-active-bpm').textContent = `${s.bpm} BPM`;
-      document.getElementById('preview-song-title').textContent = s.title;
+      document.getElementById('preview-song-title').textContent = `${s.title} [${diffLabel} • LV.${diffNumStr}]`;
       document.getElementById('preview-song-meta').textContent =
-        `BPM: ${s.bpm} • Notes: ${s.notes.length} • Opponent: ${s.opponent || 'Rival'}`;
+        `${catLabel} • BPM: ${s.bpm} • Notes: ${s.notes.length} • vs ${s.opponent || 'Rival'}`;
     }
 
-    // Populate Built-in + Custom Song List
+    // Populate Built-in + Custom Song List grouped by Category
     function refreshMenuSongList() {
       const container = document.getElementById('song-list-container');
       container.innerHTML = '';
@@ -1948,41 +2008,49 @@
         list.unshift(AppState.activeSong);
       }
 
+      const grouped = new Map();
       list.forEach(song => {
-        const isSelected = AppState.activeSong.id === song.id;
-        const isNewGithub = Boolean(song.isGithub && song.githubKey && !AppState.playedGithubSongs.has(song.githubKey));
-        const card = document.createElement('div');
-        card.className = `p-3.5 rounded-2xl border-2 cursor-pointer transition-all relative ${
-          isSelected
-            ? 'bg-cyan-950/80 border-[#00f0ff] shadow-lg'
-            : isNewGithub
-            ? 'bg-purple-950/75 border-amber-400/80 hover:border-[#ffe600]'
-            : 'bg-slate-900/80 border-slate-700 hover:border-pink-400'
-        }`;
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              ${isNewGithub ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-[#ffe600] text-[#0b0814] font-display text-[10px] tracking-wider animate-pulse border border-black">NEW</span>` : ''}
-              <span class="font-display text-base text-white truncate">${song.title}</span>
+        const category = song.category && song.category.trim()
+          ? song.category.trim()
+          : (song.isGithub ? 'GitHub Community' : 'Custom Mods');
+        if (!grouped.has(category)) grouped.set(category, []);
+        grouped.get(category).push(song);
+      });
+
+      grouped.forEach((songs, categoryName) => {
+        const header = document.createElement('div');
+        header.className = 'col-span-1 sm:col-span-2 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/60 border border-pink-500/40 mt-1 first:mt-0';
+        header.innerHTML = `<span class="font-display text-xs sm:text-sm text-[#ffe600] tracking-wider uppercase">${categoryName}</span><span class="text-[10px] font-mono-code text-slate-400">${songs.length} TRACK${songs.length === 1 ? '' : 'S'}</span>`;
+        container.appendChild(header);
+
+        songs.forEach(song => {
+          const isSelected = AppState.activeSong.id === song.id;
+          const isNewGithub = Boolean(song.isGithub && song.githubKey && !AppState.playedGithubSongs.has(song.githubKey));
+          const diffNumStr = String(Math.min(99, Math.max(1, parseInt(song.difficultyNum, 10) || 15))).padStart(2, '0');
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border-2 cursor-pointer transition-all relative ${isSelected ? 'bg-cyan-950/80 border-[#00f0ff] shadow-lg' : isNewGithub ? 'bg-purple-950/75 border-amber-400/80 hover:border-[#ffe600]' : 'bg-slate-900/80 border-slate-700 hover:border-pink-400'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${isNewGithub ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-[#ffe600] text-[#0b0814] font-display text-[10px] tracking-wider animate-pulse border border-black">NEW</span>` : ''}
+                <span class="font-display text-base text-white truncate">${song.title}</span>
+              </div>
+              <span class="shrink-0 text-xs font-mono-code px-2 py-0.5 rounded bg-pink-600 text-white font-bold">${song.bpm} BPM</span>
             </div>
-            <span class="shrink-0 text-xs font-mono-code px-2 py-0.5 rounded bg-pink-600 text-white font-bold">${song.bpm} BPM</span>
-          </div>
-          <div class="text-xs text-slate-400 mt-1 flex items-center justify-between font-mono-code">
-            <span class="truncate">vs ${song.opponent || 'Custom Rival'}</span>
-            <span class="${song.isGithub ? 'text-emerald-300 font-bold' : 'text-cyan-300'} uppercase">${song.isGithub ? 'GITHUB' : song.mediaType}</span>
-          </div>
-        `;
-        card.addEventListener('click', () => {
-          SoundEngine.playMenuSFX('scroll');
-          const cloned = JSON.parse(JSON.stringify(song));
-          if (cloned.mediaType === 'synth' && !cloned.isGithub) {
-            cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
-          }
-          AppState.activeSong = cloned;
-          refreshMenuSongList();
-          updateActiveSongHeader();
+            <div class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2 font-mono-code">
+              <span class="truncate">vs ${song.opponent || 'Custom Rival'}</span>
+              <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${song.difficultyName || 'Normal'} • ${diffNumStr}</span>
+            </div>`;
+          card.addEventListener('click', () => {
+            SoundEngine.playMenuSFX('scroll');
+            const cloned = JSON.parse(JSON.stringify(song));
+            if (cloned.mediaType === 'synth' && !cloned.isGithub) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
+            AppState.activeSong = cloned;
+            refreshMenuSongList();
+            updateActiveSongHeader();
+          });
+          container.appendChild(card);
         });
-        container.appendChild(card);
       });
     }
 
@@ -2042,6 +2110,9 @@
                   title: baseName.replace(/[-_]+/g, ' '),
                   artist: 'GitHub Community',
                   opponent: cn.opponent || 'Rival',
+                  category: 'GitHub Community',
+                  difficultyNum: 20,
+                  difficultyName: 'Normal',
                   bpm: 150,
                   duration: cn.duration,
                   mediaType: matchedAudio ? 'audio' : 'synth',
@@ -2072,6 +2143,9 @@
                   title: data.title || baseName.replace(/[-_]+/g, ' '),
                   artist: data.artist || 'GitHub Community',
                   opponent: data.opponent || 'Rival',
+                  category: data.category || 'GitHub Community',
+                  difficultyNum: data.difficultyNum || 20,
+                  difficultyName: data.difficultyName || 'Normal',
                   bpm: data.bpm || 120,
                   duration: data.duration || Math.max(45, Math.ceil((notes[notes.length - 1].time + 3000) / 1000)),
                   mediaType: ytId ? 'youtube' : resolvedAudio ? 'audio' : 'synth',
@@ -2452,6 +2526,9 @@
         v: 1,
         title: s.title,
         opponent: s.opponent || 'Rival',
+        category: s.category || 'Custom Mods',
+        difficultyNum: Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)),
+        difficultyName: s.difficultyName || 'Normal',
         bpm: s.bpm,
         duration: s.duration,
         mediaType: s.mediaType === 'audio' && s.audioUrl && s.audioUrl.startsWith('blob:') ? 'synth' : s.mediaType,
@@ -2729,6 +2806,9 @@
           title: keepExistingAudio ? prevSong.title : `Codename vs ${cn.opponent}`,
           artist: keepExistingAudio ? prevSong.artist : 'Codename Engine Import',
           opponent: cn.opponent,
+          category: 'Custom Mods',
+          difficultyNum: 20,
+          difficultyName: 'Normal',
           bpm: (prevSong && prevSong.bpm) || 150,
           duration: keepExistingAudio ? prevSong.duration : cn.duration,
           mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
@@ -2762,6 +2842,9 @@
         title: data.title || (keepExistingAudio ? prevSong.title : 'Shared Community Chart'),
         artist: keepExistingAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
+        category: data.category || 'Custom Mods',
+        difficultyNum: data.difficultyNum || 20,
+        difficultyName: data.difficultyName || 'Normal',
         bpm: data.bpm || (prevSong && prevSong.bpm) || 120,
         duration: keepExistingAudio ? prevSong.duration : (data.duration || 60),
         mediaType: hasEmbeddedMedia
@@ -4516,6 +4599,10 @@
       return JSON.stringify({
         title: s.title,
         bpm: s.bpm,
+        opponent: s.opponent,
+        category: s.category,
+        difficultyNum: s.difficultyNum,
+        difficultyName: s.difficultyName,
         notes: s.notes,
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null
@@ -4543,11 +4630,16 @@
       const s = AppState.activeSong;
       s.title = parsed.title;
       s.bpm = parsed.bpm;
+      s.opponent = parsed.opponent || s.opponent;
+      s.category = parsed.category || s.category;
+      s.difficultyNum = parsed.difficultyNum || s.difficultyNum;
+      s.difficultyName = parsed.difficultyName || s.difficultyName;
       s.notes = parsed.notes || [];
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;
+      updateActiveSongHeader();
       EditorState.selectedNote = null;
       updateEditorNoteCount();
       updateStudioCustomBadge();
@@ -5748,6 +5840,53 @@
       updateEditorNoteCount();
       SoundEngine.playMenuSFX('cancel');
       showToast('Cleared all notes from chart.', '#ff3355');
+    });
+
+    function openMetadataModal() {
+      const s = AppState.activeSong;
+      document.getElementById('meta-song-name').value = s.title || '';
+      document.getElementById('meta-opponent').value = s.opponent || 'Rival';
+      document.getElementById('meta-bpm').value = s.bpm || 120;
+      document.getElementById('meta-category').value = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
+      document.getElementById('meta-diff-num').value = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)));
+      document.getElementById('meta-diff-name').value = s.difficultyName || 'Normal';
+      const modal = document.getElementById('modal-ed-metadata');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      SoundEngine.playMenuSFX('scroll');
+    }
+
+    function closeMetadataModal() {
+      const modal = document.getElementById('modal-ed-metadata');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-ed-metadata').addEventListener('click', openMetadataModal);
+    document.getElementById('btn-meta-close').addEventListener('click', closeMetadataModal);
+    document.getElementById('btn-meta-cancel').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('cancel');
+      closeMetadataModal();
+    });
+    document.getElementById('btn-meta-save').addEventListener('click', () => {
+      recordStudioHistory();
+      const s = AppState.activeSong;
+      const parsedBpm = parseInt(document.getElementById('meta-bpm').value, 10);
+      const rawDiffNum = parseInt(document.getElementById('meta-diff-num').value, 10);
+      s.title = document.getElementById('meta-song-name').value.trim() || 'Untitled Track';
+      s.opponent = document.getElementById('meta-opponent').value.trim() || 'Rival';
+      s.bpm = parsedBpm >= 40 && parsedBpm <= 320 ? parsedBpm : s.bpm;
+      s.category = document.getElementById('meta-category').value.trim() || 'Custom Mods';
+      s.difficultyNum = isNaN(rawDiffNum) ? 15 : Math.min(99, Math.max(1, rawDiffNum));
+      s.difficultyName = document.getElementById('meta-diff-name').value.trim() || 'Normal';
+      document.getElementById('ed-song-title').value = s.title;
+      document.getElementById('ed-bpm').value = s.bpm;
+      if (MediaController.isPlaying && MediaController.mode === 'synth') SoundEngine.startSynthBacking(s.bpm);
+      updateActiveSongHeader();
+      refreshMenuSongList();
+      closeMetadataModal();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Saved metadata (${s.category} • ${s.difficultyName} ${String(s.difficultyNum).padStart(2, '0')})!`, '#26ff6b');
     });
 
     document.getElementById('btn-ed-playtest').addEventListener('click', () => {
