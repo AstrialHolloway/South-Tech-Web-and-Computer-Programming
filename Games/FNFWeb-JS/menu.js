@@ -1,0 +1,1282 @@
+    // =========================================================================
+    // 6. MAIN MENU PANELS, SONG LOADER & SHARE CODEC
+    // =========================================================================
+    function showMenuPanel(panelId) {
+      if (panelId !== 'panel-options') listeningBind = null;
+      ['panel-freeplay', 'panel-upload', 'panel-share', 'panel-options'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === panelId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    document.getElementById('menu-btn-play').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('scroll');
+      showMenuPanel('panel-freeplay');
+      refreshMenuSongList();
+    });
+    document.getElementById('menu-btn-upload').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('scroll');
+      showMenuPanel('panel-upload');
+    });
+    document.getElementById('menu-btn-editor').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('confirm');
+      switchScreen('editor');
+    });
+    document.getElementById('menu-btn-share').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('scroll');
+      generateShareExportCode();
+      showMenuPanel('panel-share');
+    });
+    document.getElementById('menu-btn-options').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('scroll');
+      syncOptionsUI();
+      showMenuPanel('panel-options');
+    });
+
+    // Difficulty buttons
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const song = AppState.activeSong;
+        if (song.isGithub) {
+          const group = getGithubSongGroup(song);
+          const variant = group && group.githubVariants[btn.dataset.diff];
+          if (!variant) {
+            console.warn('GitHub difficulty is not available:', btn.dataset.diff);
+            return;
+          }
+          if (song.githubDifficulty === btn.dataset.diff) return;
+          AppState.activeSong = JSON.parse(JSON.stringify(variant));
+          AppState.voicesBuffer = null;
+          SoundEngine.playMenuSFX('scroll');
+          updateActiveSongHeader();
+          refreshMenuSongList();
+          return;
+        }
+        AppState.difficulty = btn.dataset.diff;
+        SoundEngine.playMenuSFX('scroll');
+
+        if (usesSelectableDifficulty(AppState.activeSong)) {
+          AppState.activeSong.notes = generateBuiltInChart(
+            AppState.activeSong.bpm,
+            AppState.activeSong.duration,
+            AppState.activeSong.style || 'bopeebo',
+            AppState.difficulty
+          );
+        }
+        updateActiveSongHeader();
+        refreshMenuSongList();
+      });
+    });
+
+    document.getElementById('btn-launch-editor-from-list').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('confirm');
+      switchScreen('editor');
+    });
+
+    function getGithubSongGroup(song) {
+      return song && song.githubGroupId
+        ? AppState.githubSongs.find(item => item.githubGroupId === song.githubGroupId && item.githubVariants)
+        : null;
+    }
+
+    function getMenuSongKey(song) {
+      return song.githubGroupId ? `group:${song.githubGroupId}` : `song:${song.id}`;
+    }
+
+    function getSongDifficultyLabel(song, fallback = 'Normal') {
+      return song.githubDifficulty
+        ? song.githubDifficulty[0].toUpperCase() + song.githubDifficulty.slice(1)
+        : (song.difficultyName || fallback);
+    }
+
+    function updateActiveSongHeader() {
+      const s = AppState.activeSong;
+      if (!s) return;
+      prepareActiveSongWaveform();
+      const diffNumStr = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15))).padStart(2, '0');
+      const diffLabel = getSongDifficultyLabel(s, AppState.difficulty.toUpperCase());
+      const catLabel = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
+      const group = s.isGithub ? getGithubSongGroup(s) : null;
+      document.getElementById('difficulty-selector').classList.toggle('hidden', Boolean(s.isGithub && !group));
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        const available = s.isGithub ? Boolean(group && group.githubVariants[btn.dataset.diff])
+          : ['easy', 'normal', 'hard'].includes(btn.dataset.diff);
+        const selected = btn.dataset.diff === (s.isGithub ? s.githubDifficulty : AppState.difficulty);
+        btn.classList.toggle('hidden', !available);
+        btn.classList.toggle('ring-2', available && selected);
+        btn.classList.toggle('ring-white', available && selected);
+      });
+      document.getElementById('menu-active-song-name').textContent = s.title;
+      document.getElementById('menu-active-bpm').textContent = `${s.bpm} BPM`;
+      document.getElementById('preview-song-title').textContent = `${s.title} [${diffLabel} • LV.${diffNumStr}]`;
+      document.getElementById('preview-song-meta').textContent =
+        `${catLabel} • BPM: ${s.bpm} • Notes: ${s.notes.length} • vs ${s.opponent || 'Rival'}`;
+    }
+
+    // Populate Built-in + Custom Song List grouped by Category
+    function refreshMenuSongList() {
+      const container = document.getElementById('song-list-container');
+      container.innerHTML = '';
+
+      const list = [...AppState.githubSongs];
+      if (!BUILT_IN_SONGS.some(s => s.id === AppState.activeSong.id) &&
+          !list.some(s => getMenuSongKey(s) === getMenuSongKey(AppState.activeSong))) {
+        list.unshift(AppState.activeSong);
+      }
+
+      const grouped = new Map();
+      list.forEach(song => {
+        const category = song.category && song.category.trim()
+          ? song.category.trim()
+          : (song.isGithub ? 'GitHub Community' : 'Custom Mods');
+        if (!grouped.has(category)) grouped.set(category, []);
+        grouped.get(category).push(song);
+      });
+
+      [...grouped, ['Default Songs', BUILT_IN_SONGS]].forEach(([categoryName, songs]) => {
+        const header = document.createElement('div');
+        header.className = 'col-span-1 sm:col-span-2 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/60 border border-pink-500/40 mt-1 first:mt-0';
+        header.innerHTML = `<span class="font-mono-code font-bold text-sm sm:text-base text-[#ffe600] tracking-wide uppercase">${categoryName}</span><span class="text-[10px] font-mono-code text-slate-400">${songs.length} TRACK${songs.length === 1 ? '' : 'S'}</span>`;
+        container.appendChild(header);
+
+        songs.forEach(song => {
+          const isSelected = getMenuSongKey(AppState.activeSong) === getMenuSongKey(song);
+          const displaySong = isSelected ? AppState.activeSong : song;
+          const variants = song.githubVariants ? Object.values(song.githubVariants) : [song];
+          const isNewGithub = variants.some(variant => variant.isGithub && variant.githubKey && !AppState.playedGithubSongs.has(variant.githubKey));
+          const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
+          const highScore = highScores.get(getHighScoreKey(displaySong));
+          const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
+            : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST';
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border-2 cursor-pointer transition-all relative ${isSelected ? 'bg-cyan-950/80 border-[#00f0ff] shadow-lg' : isNewGithub ? 'bg-purple-950/75 border-amber-400/80 hover:border-[#ffe600]' : 'bg-slate-900/80 border-slate-700 hover:border-pink-400'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                ${isNewGithub ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-[#ffe600] text-[#0b0814] font-display text-[10px] tracking-wider animate-pulse border border-black">NEW</span>` : ''}
+                <span class="font-display text-base text-white truncate">${displaySong.title}</span>
+              </div>
+              <span class="shrink-0 text-xs font-mono-code px-2 py-0.5 rounded bg-pink-600 text-white font-bold">${displaySong.bpm} BPM</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2 font-mono-code">
+              <span class="truncate">vs ${displaySong.opponent || 'Custom Rival'}</span>
+              <span class="shrink-0 flex flex-wrap justify-end items-center gap-1">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${getSongDifficultyLabel(displaySong)} • ${diffNumStr}</span>
+                <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}: ${highScore === undefined ? '—' : highScore.toLocaleString()}</span>
+              </span>
+            </div>`;
+          card.addEventListener('click', () => {
+            SoundEngine.playMenuSFX('scroll');
+            if (isSelected) return;
+            const source = song.githubVariants ? song.githubVariants[song.githubDifficulty] : song;
+            const cloned = JSON.parse(JSON.stringify(source));
+            if (usesSelectableDifficulty(cloned)) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
+            AppState.activeSong = cloned;
+            refreshMenuSongList();
+            updateActiveSongHeader();
+          });
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function groupGithubCharts(charts) {
+      const groups = new Map();
+      charts.forEach((chart, index) => {
+        const match = chart.baseName.match(/^(.+)[-_.](easy|normal|hard|erect|nightmare)$/i);
+        const base = (match ? match[1] : chart.baseName).toLowerCase();
+        if (!groups.has(base)) groups.set(base, []);
+        groups.get(base).push({ ...chart, index, difficulty: match ? match[2].toLowerCase() : 'normal', explicit: Boolean(match) });
+      });
+
+      const replacements = new Map();
+      const consumed = new Set();
+      groups.forEach((candidates, base) => {
+        const chosen = new Map();
+        candidates.slice().sort((a, b) => Number(b.explicit) - Number(a.explicit)).forEach(candidate => {
+          if (!chosen.has(candidate.difficulty)) chosen.set(candidate.difficulty, candidate);
+          else console.warn(`Duplicate GitHub ${candidate.difficulty} chart for ${base}; keeping it separate`);
+        });
+        if (chosen.size < 2) return;
+        const ordered = ['normal', 'easy', 'hard', 'erect', 'nightmare'];
+        const preferred = chosen.get(ordered.find(diff => chosen.has(diff)));
+        const title = preferred.song.title.replace(/\s*(?:[-_:]\s*|\(\s*|\s+)(easy|normal|hard|erect|nightmare)\s*\)?$/i, '').trim()
+          || base.replace(/[-_]+/g, ' ');
+        const githubGroupId = `gh-group-${base}`;
+        const variants = {};
+        chosen.forEach(candidate => {
+          consumed.add(candidate.index);
+          variants[candidate.difficulty] = {
+            ...candidate.song, title, githubGroupId, githubDifficulty: candidate.difficulty
+          };
+        });
+        const firstIndex = Math.min(...Array.from(chosen.values(), candidate => candidate.index));
+        const defaultDifficulty = preferred.difficulty;
+        replacements.set(firstIndex, { ...variants[defaultDifficulty], githubVariants: variants });
+      });
+
+      return charts.flatMap((chart, index) => replacements.has(index) ? [replacements.get(index)]
+        : consumed.has(index) ? [] : [chart.song]);
+    }
+
+    async function fetchGithubSongs(manualRefresh = false) {
+      const btn = document.getElementById('btn-refresh-github-songs');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '↻ SYNCING...';
+      }
+
+      const apiUrl = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/contents/Games/songs?ref=main';
+      try {
+        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const files = await res.json();
+        if (!Array.isArray(files)) throw new Error('Unexpected GitHub response');
+
+        // Map matching Inst/Voices files by lowercase base name
+        const audioMap = {};
+        const voicesMap = {};
+        files.forEach(f => {
+          if (f.type === 'file' && /\.(mp3|ogg|wav|m4a)$/i.test(f.name)) {
+            const base = f.name.replace(/\.[^/.]+$/, '').toLowerCase();
+            const rawFileUrl = f.download_url || `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodeURIComponent(f.name)}`;
+            if (/[-_.]voices$/i.test(base)) {
+              voicesMap[base.replace(/[-_.]voices$/i, '')] = rawFileUrl;
+            } else if (/[-_.]inst$/i.test(base)) {
+              audioMap[base.replace(/[-_.]inst$/i, '')] = rawFileUrl;
+            } else {
+              audioMap[base] = rawFileUrl;
+            }
+          }
+        });
+
+        const jsonFiles = files.filter(f => f.type === 'file' && /\.json$/i.test(f.name));
+        const loadedCharts = [];
+
+        for (const jf of jsonFiles) {
+          try {
+            const rawUrl = jf.download_url || `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodeURIComponent(jf.name)}`;
+            const chartRes = await fetch(rawUrl);
+            if (!chartRes.ok) continue;
+            const rawText = await chartRes.text();
+            const baseName = jf.name.replace(/\.json$/i, '');
+            const sharedBase = baseName.replace(/[-_.](easy|normal|hard|erect|nightmare)$/i, '').toLowerCase();
+            const matchedAudio = audioMap[baseName.toLowerCase()] || audioMap[sharedBase] || null;
+            const matchedVoices = voicesMap[baseName.toLowerCase()] || voicesMap[sharedBase] || null;
+            const githubKey = `${jf.name}:${jf.sha || jf.size || ''}`;
+
+            let parsedSong = null;
+            if (rawText.includes('"strumLines"')) {
+              const cn = parseCodenameEngineChart(rawText);
+              if (cn && cn.notes.length > 0) {
+                parsedSong = {
+                  id: `gh-${baseName}`,
+                  githubKey,
+                  isGithub: true,
+                  title: baseName.replace(/[-_]+/g, ' '),
+                  artist: 'GitHub Community',
+                  opponent: cn.opponent || 'Rival',
+                  category: 'GitHub Community',
+                  difficultyNum: 20,
+                  difficultyName: 'Normal',
+                  bpm: 150,
+                  duration: cn.duration,
+                  mediaType: matchedAudio ? 'audio' : 'synth',
+                  audioUrl: matchedAudio,
+                  voicesUrl: matchedVoices,
+                  youtubeId: null,
+                  style: 'dad',
+                  notes: cn.notes,
+                  customStage: null,
+                  customCharacters: null
+                };
+              }
+            } else {
+              const data = JSON.parse(rawText);
+              const notes = (data.n || data.notes || []).map(item =>
+                Array.isArray(item)
+                  ? { time: item[0], lane: item[1], side: item[2], sustain: item[3] || 0 }
+                  : item
+              );
+              if (notes.length > 0) {
+                const resolvedAudio = normalizeGitHubAudioUrl(data.audioUrl) || matchedAudio || null;
+                const resolvedVoices = normalizeGitHubAudioUrl(data.voicesUrl) || matchedVoices || null;
+                const ytId = data.youtubeId || (resolvedAudio ? extractYouTubeID(resolvedAudio) : null);
+                parsedSong = {
+                  id: `gh-${baseName}`,
+                  githubKey,
+                  isGithub: true,
+                  title: data.title || baseName.replace(/[-_]+/g, ' '),
+                  artist: data.artist || 'GitHub Community',
+                  opponent: data.opponent || 'Rival',
+                  category: data.category || 'GitHub Community',
+                  difficultyNum: data.difficultyNum || 20,
+                  difficultyName: data.difficultyName || 'Normal',
+                  bpm: data.bpm || 120,
+                  duration: data.duration || Math.max(45, Math.ceil((notes[notes.length - 1].time + 3000) / 1000)),
+                  mediaType: ytId ? 'youtube' : resolvedAudio ? 'audio' : 'synth',
+                  audioUrl: resolvedAudio,
+                  voicesUrl: resolvedVoices,
+                  youtubeId: ytId,
+                  style: data.style || 'fresh',
+                  synthSeed: normalizeSynthSeed(data.synthSeed),
+                  synthArrangement: normalizeSynthArrangement(data.synthArrangement),
+                  notes,
+                  customStage: data.customStage || null,
+                  healthIcons: normalizeHealthIcons(data.healthIcons),
+                  customCharacters: data.customCharacters
+                    ? {
+                        opponent: data.customCharacters.opponent || null,
+                        player: data.customCharacters.player || null,
+                        opponentPreset: data.customCharacters.opponentPreset,
+                        playerPreset: data.customCharacters.playerPreset,
+                        opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
+                        playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
+                        opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
+                        playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
+                      }
+                    : null
+                };
+              }
+            }
+
+            if (parsedSong) {
+              loadedCharts.push({ baseName, song: parsedSong });
+            }
+          } catch (fileErr) {
+            console.warn('Skipped invalid GitHub JSON:', jf.name, fileErr);
+          }
+        }
+
+        AppState.githubSongs = groupGithubCharts(loadedCharts);
+        if (AppState.activeSong && AppState.activeSong.isGithub) {
+          const group = AppState.githubSongs.find(item => item.githubVariants &&
+            Object.values(item.githubVariants).some(variant => variant.id === AppState.activeSong.id));
+          const variant = group && Object.values(group.githubVariants).find(item => item.id === AppState.activeSong.id);
+          if (variant) {
+            AppState.activeSong.githubGroupId = group.githubGroupId;
+            AppState.activeSong.githubDifficulty = variant.githubDifficulty;
+          } else {
+            delete AppState.activeSong.githubGroupId;
+            delete AppState.activeSong.githubDifficulty;
+          }
+          updateActiveSongHeader();
+        }
+        if (AppState.screen === 'menu') {
+          refreshMenuSongList();
+        }
+        if (manualRefresh) {
+          SoundEngine.playMenuSFX('confirm');
+          showToast(`Synced ${loadedCharts.length} GitHub chart(s)!`, '#26ff6b');
+        }
+      } catch (err) {
+        console.warn('GitHub song sync failed:', err);
+        if (manualRefresh) {
+          SoundEngine.playMenuSFX('cancel');
+          showToast('Could not reach GitHub folder right now.', '#ff3355');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ SYNC GITHUB';
+        }
+      }
+    }
+
+    document.getElementById('btn-refresh-github-songs').addEventListener('click', () => {
+      fetchGithubSongs(true);
+    });
+
+    // --- Local Audio File Upload & Optional Cloud Hosting ---
+    let selectedLocalAudioFile = null;
+    let selectedLocalVoicesFile = null;
+
+    document.getElementById('input-audio-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedLocalAudioFile = file;
+
+      const blobUrl = URL.createObjectURL(file);
+      const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_.]inst$/i, '');
+      const titleInput = document.getElementById('custom-song-title');
+      if (!titleInput.value || titleInput.value === 'Custom Funk Track') {
+        titleInput.value = cleanName;
+      }
+      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10) || 125;
+      const existingVoicesUrl = AppState.activeSong ? AppState.activeSong.voicesUrl : null;
+      const existingLocalVoicesBlob = AppState.activeSong ? AppState.activeSong.localVoicesBlobUrl : null;
+
+      AppState.activeSong = {
+        id: 'local-' + Date.now(),
+        title: titleInput.value.trim() || cleanName,
+        artist: 'Local Audio File',
+        opponent: 'Custom Rival',
+        bpm,
+        duration: 60,
+        mediaType: 'audio',
+        audioUrl: blobUrl,
+        localBlobUrl: blobUrl,
+        voicesUrl: existingVoicesUrl || null,
+        localVoicesBlobUrl: existingLocalVoicesBlob || null,
+        youtubeId: null,
+        notes: []
+      };
+      const song = AppState.activeSong;
+
+      const statusEl = document.getElementById('upload-file-status');
+      const hostBtn = document.getElementById('btn-host-audio-cloud');
+      statusEl.textContent = `Inst: ${file.name}`;
+      hostBtn.disabled = false;
+      hostBtn.textContent = 'OPTIONAL: HOST LINK ☁';
+
+      // Decode audio for duration & peak-based auto-charting
+      const buffer = await prepareActiveSongWaveform(file);
+      if (AppState.activeSong !== song || song.audioUrl !== blobUrl) return;
+      if (buffer) song.duration = Math.ceil(buffer.duration);
+      else statusEl.textContent = `Inst: ${file.name} (waveform unavailable)`;
+
+      AppState.activeSong.notes = runAutoChartGenerator(AppState.activeSong, 'normal');
+      updateActiveSongHeader();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Loaded "${file.name}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
+    });
+
+    document.getElementById('input-voices-file').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedLocalVoicesFile = file;
+      const blobUrl = URL.createObjectURL(file);
+      if (!AppState.activeSong) AppState.activeSong = JSON.parse(JSON.stringify(BUILT_IN_SONGS[0]));
+      AppState.activeSong.voicesUrl = blobUrl;
+      AppState.activeSong.localVoicesBlobUrl = blobUrl;
+      document.getElementById('upload-voices-status').textContent = `Voices: ${file.name}`;
+      try {
+        const ctx = SoundEngine.ensureContext();
+        if (ctx) {
+          AppState.voicesBuffer = await ctx.decodeAudioData(await file.arrayBuffer());
+          if (!AppState.waveformPeaks) AppState.waveformPeaks = buildWaveformPeaksFromBuffer(AppState.voicesBuffer, 100);
+        }
+      } catch (_) {}
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Attached optional Voices track: "${file.name}"!`, '#ff2a85');
+    });
+
+    document.getElementById('btn-host-audio-cloud').addEventListener('click', async () => {
+      const file = selectedLocalAudioFile;
+      if (!file) return;
+
+      const btn = document.getElementById('btn-host-audio-cloud');
+      const statusEl = document.getElementById('upload-file-status');
+      btn.disabled = true;
+      btn.textContent = 'UPLOADING...';
+      statusEl.textContent = `Uploading ${file.name} to cloud host...`;
+
+      try {
+        let hostedUrl = null;
+        try {
+          const fd = new FormData();
+          fd.append('reqtype', 'fileupload');
+          fd.append('fileToUpload', file);
+          const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
+          if (res.ok) {
+            const text = (await res.text()).trim();
+            if (text.startsWith('https://')) hostedUrl = text;
+          }
+        } catch (_) {}
+
+        if (!hostedUrl) {
+          const fd2 = new FormData();
+          fd2.append('file', file);
+          const res2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });
+          if (res2.ok) {
+            const json = await res2.json();
+            if (json && json.data && json.data.url) {
+              hostedUrl = json.data.url.replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+            }
+          }
+        }
+
+        if (!hostedUrl) {
+          throw new Error('Could not reach free hosting server');
+        }
+
+        // Attach the permanent cloud URL to the active song so Share/Export embeds it!
+        const previousAudioUrl = AppState.activeSong.audioUrl;
+        AppState.activeSong.audioUrl = hostedUrl;
+        AppState.activeSong.mediaType = 'audio';
+        if (selectedLocalAudioFile === file && previousAudioUrl === AppState.activeSong.localBlobUrl) {
+          reuseSongAudioForUrl(previousAudioUrl, hostedUrl);
+        }
+        document.getElementById('input-media-url').value = hostedUrl;
+
+        if (selectedLocalVoicesFile) {
+          try {
+            const fd = new FormData();
+            fd.append('reqtype', 'fileupload');
+            fd.append('fileToUpload', selectedLocalVoicesFile);
+            const res = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd });
+            if (res.ok) {
+              const voicesUrl = (await res.text()).trim();
+              if (voicesUrl.startsWith('https://')) {
+                AppState.activeSong.voicesUrl = voicesUrl;
+                document.getElementById('input-voices-url').value = voicesUrl;
+                document.getElementById('upload-voices-status').textContent = 'Voices Hosted ✓';
+              }
+            }
+          } catch (_) {}
+        }
+        document.getElementById('upload-url-status').textContent = `Cloud Link Attached: ${hostedUrl}`;
+        statusEl.textContent = `Hosted! Link embedded for JSON sharing.`;
+        btn.textContent = 'LINK EMBEDDED ✓';
+        updateActiveSongHeader();
+        generateShareExportCode();
+        SoundEngine.playMenuSFX('confirm');
+        showToast('Audio hosted! Your Share Code & JSON now include the audio link!', '#26ff6b');
+      } catch (err) {
+        // Keep local blob playback intact if optional hosting fails or is blocked
+        if (AppState.activeSong && AppState.activeSong.localBlobUrl) {
+          AppState.activeSong.audioUrl = AppState.activeSong.localBlobUrl;
+        }
+        if (AppState.activeSong && AppState.activeSong.localVoicesBlobUrl) {
+          AppState.activeSong.voicesUrl = AppState.activeSong.localVoicesBlobUrl;
+        }
+        btn.disabled = false;
+        btn.textContent = 'OPTIONAL: HOST LINK ☁';
+        statusEl.textContent = `Ready locally: ${file.name} (Cloud host unavailable — still works locally!)`;
+        SoundEngine.playMenuSFX('cancel');
+        showToast('Cloud upload skipped/blocked — your local audio still works normally!', '#ffe600');
+      }
+    });
+
+    // --- Video / Audio URL Loader ---
+    document.getElementById('btn-load-url').addEventListener('click', async () => {
+      const rawInputUrl = document.getElementById('input-media-url').value.trim();
+      if (!rawInputUrl) {
+        showInvalidAudioError('Please paste a valid YouTube or MP3/OGG URL first.');
+        return;
+      }
+      const url = normalizeGitHubAudioUrl(rawInputUrl);
+      document.getElementById('input-media-url').value = url;
+      const rawVoicesUrl = document.getElementById('input-voices-url').value.trim();
+      const voicesUrl = rawVoicesUrl ? normalizeGitHubAudioUrl(rawVoicesUrl) : null;
+      if (voicesUrl) document.getElementById('input-voices-url').value = voicesUrl;
+
+      const title = document.getElementById('custom-song-title').value.trim() || 'Linked Custom Track';
+      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10) || 125;
+      const ytId = extractYouTubeID(url);
+
+      if (ytId) {
+        AppState.activeSong = {
+          id: 'yt-' + ytId,
+          title,
+          artist: 'YouTube Stream',
+          opponent: 'Stream Rival',
+          bpm,
+          duration: 120,
+          mediaType: 'youtube',
+          youtubeId: ytId,
+          audioUrl: url,
+          voicesUrl,
+          notes: []
+        };
+        prepareActiveSongWaveform();
+        const check = await validateActiveMedia();
+        if (!check.valid) {
+          document.getElementById('upload-url-status').textContent = 'Invalid YouTube Video / Blocked';
+          showInvalidAudioError(check.reason);
+          return;
+        }
+        document.getElementById('upload-url-status').textContent = `YouTube Video ID: ${ytId}`;
+        showToast('YouTube link loaded! Auto-charted to BPM grid.', '#26ff6b');
+      } else {
+        AppState.activeSong = {
+          id: 'url-' + Date.now(),
+          title,
+          artist: 'Web Audio Link',
+          opponent: 'Net Rival',
+          bpm,
+          duration: 120,
+          mediaType: 'audio',
+          audioUrl: url,
+          voicesUrl,
+          youtubeId: null,
+          notes: []
+        };
+        prepareActiveSongWaveform();
+        const check = await validateActiveMedia();
+        if (!check.valid) {
+          document.getElementById('upload-url-status').textContent = 'Invalid Audio Link';
+          showInvalidAudioError(check.reason);
+          return;
+        }
+        document.getElementById('upload-url-status').textContent = `Inst URL Ready${voicesUrl ? ' + Voices' : ''}`;
+        showToast(`Audio link loaded${voicesUrl ? ' with Voices track' : ''}!`, '#00f0ff');
+      }
+
+      AppState.activeSong.notes = runAutoChartGenerator(AppState.activeSong, 'normal', false);
+      updateActiveSongHeader();
+    });
+
+    // --- Auto-Chart Generator (Audio Energy Peak Analysis + BPM Quantization) ---
+    function runAutoChartGenerator(song, densityMode = 'normal', useAudio = true) {
+      const bpm = song.bpm || 125;
+      const stepSec = (60 / bpm) / (densityMode === 'easy' ? 2 : densityMode === 'normal' ? 4 : 8);
+      const duration = song.duration || 60;
+      const notes = [];
+
+      // If we have decoded PCM samples from an uploaded audio file, detect energy peaks!
+      if (useAudio && AppState.audioBuffer && song.mediaType === 'audio') {
+        const channel = AppState.audioBuffer.getChannelData(0);
+        const sampleRate = AppState.audioBuffer.sampleRate;
+        const stepSamples = Math.floor(stepSec * sampleRate);
+        const totalSteps = Math.floor(channel.length / stepSamples);
+
+        // Compute average RMS energy
+        const energies = [];
+        let sumEnergy = 0;
+        for (let s = 0; s < totalSteps; s++) {
+          let sum = 0;
+          const start = s * stepSamples;
+          for (let i = 0; i < stepSamples; i += 16) {
+            const val = channel[start + i] || 0;
+            sum += val * val;
+          }
+          const rms = Math.sqrt(sum / (stepSamples / 16));
+          energies.push(rms);
+          sumEnergy += rms;
+        }
+        const avgEnergy = (sumEnergy / Math.max(1, totalSteps)) * (densityMode === 'hard' ? 0.75 : 1.05);
+
+        let lastLane = 0;
+        for (let s = 4; s < totalSteps - 4; s++) {
+          if (energies[s] > avgEnergy && energies[s] >= energies[s - 1]) {
+            const timeMs = Math.round(s * stepSec * 1000);
+            const side = Math.floor(s / 16) % 2; // Alternate 16-step call & response between CPU and BF!
+            const lane = (lastLane + 1 + Math.floor(energies[s] * 17)) % 4;
+            lastLane = lane;
+            const sustain = (energies[s] > avgEnergy * 1.65 && densityMode !== 'hard') ? Math.round(stepSec * 2000) : 0;
+            notes.push({ time: timeMs, lane, side, sustain });
+          }
+        }
+        if (notes.length >= 8) return notes;
+      }
+
+      // Fallback / URL / YouTube BPM-quantized pattern generator
+      return generateBuiltInChart(bpm, Math.min(duration, 120), 'fresh', densityMode);
+    }
+
+    document.getElementById('btn-generate-autochart').addEventListener('click', () => {
+      const title = document.getElementById('custom-song-title').value.trim();
+      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10);
+      if (title) AppState.activeSong.title = title;
+      if (bpm >= 40 && bpm <= 320) AppState.activeSong.bpm = bpm;
+
+      const density = document.getElementById('autochart-density').value;
+      AppState.activeSong.notes = runAutoChartGenerator(AppState.activeSong, density);
+      updateActiveSongHeader();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Generated ${AppState.activeSong.notes.length} notes!`, '#ff2a85');
+    });
+
+    document.getElementById('btn-upload-to-editor').addEventListener('click', async () => {
+      const title = document.getElementById('custom-song-title').value.trim();
+      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10);
+      if (title) AppState.activeSong.title = title;
+      if (bpm >= 40 && bpm <= 320) AppState.activeSong.bpm = bpm;
+      const check = await validateActiveMedia();
+      if (!check.valid) {
+        showInvalidAudioError(check.reason);
+        return;
+      }
+      switchScreen('editor');
+    });
+
+    document.getElementById('btn-upload-play-now').addEventListener('click', () => {
+      const title = document.getElementById('custom-song-title').value.trim();
+      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10);
+      if (title) AppState.activeSong.title = title;
+      if (bpm >= 40 && bpm <= 320) AppState.activeSong.bpm = bpm;
+      startGameplay();
+    });
+
+    // --- Share & Import Chart Codec ---
+    function generateShareExportCode() {
+      const s = AppState.activeSong;
+      const payload = {
+        v: 1,
+        title: s.title,
+        opponent: s.opponent || 'Rival',
+        category: s.category || 'Custom Mods',
+        difficultyNum: Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)),
+        difficultyName: s.difficultyName || 'Normal',
+        bpm: s.bpm,
+        duration: s.duration,
+        mediaType: s.mediaType === 'audio' && s.audioUrl && s.audioUrl.startsWith('blob:') ? 'synth' : s.mediaType,
+        audioUrl: s.audioUrl && !s.audioUrl.startsWith('blob:') ? s.audioUrl : null,
+        voicesUrl: s.voicesUrl && !s.voicesUrl.startsWith('blob:') ? s.voicesUrl : null,
+        youtubeId: s.youtubeId || null,
+        style: s.style || 'fresh',
+        // Compact note tuples: [timeMs, lane, side, sustain]
+        n: s.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])
+      };
+      if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
+      if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
+      if (s.healthIcons) payload.healthIcons = s.healthIcons;
+      // Only include customStage / customCharacters if modified from default!
+      if (s.customStage && s.customStage.modified) {
+        payload.customStage = s.customStage;
+      }
+      if (s.customCharacters) {
+        const cc = {};
+        if (s.customCharacters.opponent && s.customCharacters.opponent.length > 0 && s.customCharacters.opponentModified) {
+          cc.opponent = s.customCharacters.opponent;
+          cc.opponentPreset = s.customCharacters.opponentPreset;
+        }
+        if (s.customCharacters.player && s.customCharacters.player.length > 0 && s.customCharacters.playerModified) {
+          cc.player = s.customCharacters.player;
+          cc.playerPreset = s.customCharacters.playerPreset;
+        }
+        if (hasCharacterOutlineSettings(s.customCharacters.opponentOutline)) cc.opponentOutline = s.customCharacters.opponentOutline;
+        if (hasCharacterOutlineSettings(s.customCharacters.playerOutline)) cc.playerOutline = s.customCharacters.playerOutline;
+        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline) {
+          payload.customCharacters = cc;
+        }
+      }
+      const jsonStr = JSON.stringify(payload);
+      // Pretty-printed JSON with each note tuple formatted cleanly on its own line
+      const prettyJsonStr = JSON.stringify(payload, null, 2).replace(
+        /\[\s+(-?\d+),\s+(-?\d+),\s+(-?\d+),\s+(-?\d+)\s+\]/g,
+        '[$1, $2, $3, $4]'
+      );
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      const code = `FNF_CHART_V1:${b64}`;
+      document.getElementById('share-export-box').value = code;
+      return { code, jsonStr, prettyJsonStr };
+    }
+
+    document.getElementById('btn-copy-share-code').addEventListener('click', () => {
+      const box = document.getElementById('share-export-box');
+      box.select();
+      document.execCommand('copy');
+      SoundEngine.playMenuSFX('confirm');
+      showToast('Chart Share Code copied to clipboard!', '#00f0ff');
+    });
+
+    document.getElementById('btn-download-json').addEventListener('click', () => {
+      const { prettyJsonStr } = generateShareExportCode();
+      const blob = new Blob([prettyJsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${AppState.activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_chart.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded readable .JSON chart file!', '#ffe600');
+    });
+
+    // Export current chart in Codename Engine JSON format (strumLines)
+    function exportCodenameEngineJSON() {
+      const s = AppState.activeSong;
+      const opponentNotes = [];
+      const playerNotes = [];
+
+      s.notes.forEach(n => {
+        const entry = {
+          id: n.lane % 4,
+          sLen: n.sustain || 0,
+          time: n.time,
+          type: 0
+        };
+        if (n.side === 1) {
+          playerNotes.push(entry);
+        } else {
+          opponentNotes.push(entry);
+        }
+      });
+
+      const codenameChart = {
+        codenameChart: true,
+        events: [],
+        strumLines: [
+          {
+            keyCount: 4,
+            strumScale: 1,
+            position: 'dad',
+            notes: opponentNotes,
+            characters: [(s.opponent || 'dad').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'dad'],
+            type: 0,
+            visible: true,
+            strumSpacing: 1,
+            strumPos: [0, 50],
+            strumLinePos: 0.25,
+            vocalsSuffix: ''
+          },
+          {
+            keyCount: 4,
+            strumScale: 1,
+            position: 'boyfriend',
+            notes: playerNotes,
+            characters: ['bf'],
+            type: 1,
+            visible: true,
+            strumSpacing: 1,
+            strumPos: [0, 50],
+            strumLinePos: 0.75,
+            vocalsSuffix: ''
+          }
+        ],
+        stage: 'stage',
+        scrollSpeed: AppState.options.scrollSpeed || 1.0,
+        noteTypes: []
+      };
+
+      const jsonStr = JSON.stringify(codenameChart, null, '\t');
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${s.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_codename.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded Codename Engine .JSON!', '#00f0ff');
+    }
+
+    document.getElementById('btn-export-codename').addEventListener('click', exportCodenameEngineJSON);
+
+    // Helper: Parse Codename Engine JSON (handles both complete and truncated JSON pastes)
+    function parseCodenameEngineChart(rawText) {
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        // Attempt graceful recovery if a large Codename Engine JSON paste was truncated at the end
+        const strumIdx = rawText.indexOf('"strumLines"');
+        if (strumIdx === -1) throw e;
+        const arrStart = rawText.indexOf('[', strumIdx);
+        if (arrStart === -1) throw e;
+
+        const strumLines = [];
+        let cursor = arrStart + 1;
+        while (cursor < rawText.length) {
+          const objStart = rawText.indexOf('{', cursor);
+          if (objStart === -1) break;
+
+          // Extract balanced strumline object or salvage notes array inside an incomplete strumline
+          let depth = 0;
+          let inStr = false;
+          let escape = false;
+          let objEnd = -1;
+
+          for (let i = objStart; i < rawText.length; i++) {
+            const ch = rawText[i];
+            if (escape) { escape = false; continue; }
+            if (ch === '\\') { escape = true; continue; }
+            if (ch === '"') { inStr = !inStr; continue; }
+            if (!inStr) {
+              if (ch === '{') depth++;
+              else if (ch === '}') {
+                depth--;
+                if (depth === 0) { objEnd = i; break; }
+              }
+            }
+          }
+
+          if (objEnd !== -1) {
+            try {
+              strumLines.push(JSON.parse(rawText.slice(objStart, objEnd + 1)));
+            } catch (_) {}
+            cursor = objEnd + 1;
+          } else {
+            // Salvage truncated strumline (e.g. player strumline cut off mid-notes array)
+            const partial = rawText.slice(objStart);
+            const posMatch = partial.match(/"position"\s*:\s*"([^"]+)"/);
+            const charsMatch = partial.match(/"characters"\s*:\s*\[([^\]]*)\]/);
+            const notesKeyIdx = partial.indexOf('"notes"');
+            const salvagedNotes = [];
+
+            if (notesKeyIdx !== -1) {
+              const notesArrStart = partial.indexOf('[', notesKeyIdx);
+              if (notesArrStart !== -1) {
+                const noteRegex = /\{[^{}]*"time"\s*:\s*[\d.]+[^{}]*\}/g;
+                let m;
+                while ((m = noteRegex.exec(partial.slice(notesArrStart))) !== null) {
+                  try { salvagedNotes.push(JSON.parse(m[0])); } catch (_) {}
+                }
+              }
+            }
+
+            let characters = [];
+            if (charsMatch) {
+              try { characters = JSON.parse(`[${charsMatch[1]}]`); } catch (_) {}
+            }
+
+            strumLines.push({
+              position: posMatch ? posMatch[1] : 'boyfriend',
+              characters,
+              notes: salvagedNotes
+            });
+            break;
+          }
+        }
+
+        if (strumLines.length === 0) throw e;
+        data = { strumLines };
+      }
+
+      if (!data || !Array.isArray(data.strumLines)) return null;
+
+      const convertedNotes = [];
+      let detectedOpponent = null;
+      let maxTimeMs = 0;
+
+      data.strumLines.forEach((sl, slIdx) => {
+        const pos = String(sl.position || '').toLowerCase().trim();
+        const chars = Array.isArray(sl.characters)
+          ? sl.characters.map(c => String(c).toLowerCase().trim())
+          : [];
+
+        // Rule: Any character that is named bf / boyfriend OR is in strumline index 1 goes to player side (side = 1);
+        // all other strumlines go to opponent side (side = 0).
+        const hasBfChar = chars.some(c => c === 'bf' || c.startsWith('bf-') || c === 'boyfriend');
+        const isBoyfriendPos = pos === 'boyfriend' || pos === 'bf';
+        const isPlayerSide = slIdx === 1 || hasBfChar || isBoyfriendPos;
+        const side = isPlayerSide ? 1 : 0;
+
+        if (!isPlayerSide && !detectedOpponent && sl.characters && sl.characters.length > 0) {
+          detectedOpponent = String(sl.characters[0]);
+        }
+
+        if (Array.isArray(sl.notes)) {
+          sl.notes.forEach(n => {
+            if (typeof n.time !== 'number' || typeof n.id !== 'number') return;
+            const time = Math.round(n.time);
+            const sustain = Math.max(0, Math.round(n.sLen || 0));
+            const lane = ((n.id % 4) + 4) % 4;
+            if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
+            convertedNotes.push({ time, lane, side, sustain });
+          });
+        }
+      });
+
+      convertedNotes.sort((a, b) => a.time - b.time);
+      return {
+        notes: convertedNotes,
+        opponent: detectedOpponent || 'Rival',
+        duration: Math.max(60, Math.ceil(maxTimeMs / 1000) + 3),
+        scrollSpeed: typeof data.scrollSpeed === 'number' ? data.scrollSpeed : null
+      };
+    }
+
+    function importChartFromString(rawInput) {
+      let clean = rawInput.trim();
+      if (!clean) throw new Error('Empty chart input');
+      if (clean.startsWith('FNF_CHART_V1:')) {
+        const b64 = clean.slice('FNF_CHART_V1:'.length);
+        clean = decodeURIComponent(escape(atob(b64)));
+      }
+
+      const prevSong = AppState.activeSong;
+      const keepExistingAudio = prevSong && prevSong.mediaType !== 'synth';
+
+      // Check if input is a Codename Engine JSON chart (contains "strumLines")
+      if (clean.includes('"strumLines"')) {
+        const cn = parseCodenameEngineChart(clean);
+        if (!cn || cn.notes.length === 0) throw new Error('Codename Engine chart contains 0 notes');
+
+        if (cn.scrollSpeed && cn.scrollSpeed >= 0.6 && cn.scrollSpeed <= 3.0) {
+          AppState.options.scrollSpeed = cn.scrollSpeed;
+          saveOptions();
+        }
+
+        AppState.activeSong = {
+          id: 'codename-' + Date.now(),
+          title: keepExistingAudio ? prevSong.title : `Codename vs ${cn.opponent}`,
+          artist: keepExistingAudio ? prevSong.artist : 'Codename Engine Import',
+          opponent: cn.opponent,
+          category: 'Custom Mods',
+          difficultyNum: 20,
+          difficultyName: 'Normal',
+          bpm: (prevSong && prevSong.bpm) || 150,
+          duration: keepExistingAudio ? prevSong.duration : cn.duration,
+          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
+          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
+          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
+          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          style: 'dad',
+          notes: cn.notes,
+          customStage: null,
+          customCharacters: null
+        };
+        updateActiveSongHeader();
+        refreshMenuSongList();
+        return;
+      }
+
+      const data = JSON.parse(clean);
+      const notes = (data.n || data.notes || []).map(item =>
+        Array.isArray(item)
+          ? { time: item[0], lane: item[1], side: item[2], sustain: item[3] || 0 }
+          : item
+      );
+      if (notes.length === 0) throw new Error('Chart contains 0 notes');
+
+      const synthArrangement = normalizeSynthArrangement(data.synthArrangement);
+      const keepImportedAudio = keepExistingAudio &&
+        !(data.mediaType === 'synth' && (data.style === 'overdrive' || synthArrangement));
+      const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl);
+      const normalizedImportedAudio = normalizeGitHubAudioUrl(data.audioUrl);
+      const normalizedImportedVoices = normalizeGitHubAudioUrl(data.voicesUrl);
+
+      AppState.activeSong = {
+        id: 'imported-' + Date.now(),
+        title: data.title || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
+        artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
+        opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
+        category: data.category || 'Custom Mods',
+        difficultyNum: data.difficultyNum || 20,
+        difficultyName: data.difficultyName || 'Normal',
+        bpm: data.bpm || (prevSong && prevSong.bpm) || 120,
+        duration: keepImportedAudio ? prevSong.duration : (data.duration || 60),
+        mediaType: hasEmbeddedMedia
+          ? (data.youtubeId ? 'youtube' : 'audio')
+          : (keepImportedAudio ? prevSong.mediaType : 'synth'),
+        audioUrl: hasEmbeddedMedia
+          ? (normalizedImportedAudio || null)
+          : (keepImportedAudio ? prevSong.audioUrl : null),
+        voicesUrl: normalizedImportedVoices
+          ? normalizedImportedVoices
+          : (hasEmbeddedMedia ? null : (keepImportedAudio ? (prevSong.voicesUrl || null) : null)),
+        youtubeId: hasEmbeddedMedia
+          ? (data.youtubeId || null)
+          : (keepImportedAudio ? prevSong.youtubeId : null),
+        style: data.style || (prevSong && prevSong.style) || 'fresh',
+        synthSeed: normalizeSynthSeed(data.synthSeed),
+        synthArrangement,
+        notes,
+        // Load custom stage/characters if present in the imported chart; otherwise default
+        customStage: data.customStage || null,
+        healthIcons: normalizeHealthIcons(data.healthIcons),
+        customCharacters: data.customCharacters
+          ? {
+              opponent: data.customCharacters.opponent || null,
+              player: data.customCharacters.player || null,
+              opponentPreset: data.customCharacters.opponentPreset,
+              playerPreset: data.customCharacters.playerPreset,
+              opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
+              playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
+              opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
+              playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
+            }
+          : null
+      };
+      updateActiveSongHeader();
+      refreshMenuSongList();
+    }
+
+    document.getElementById('btn-import-load').addEventListener('click', () => {
+      try {
+        const raw = document.getElementById('share-import-box').value;
+        importChartFromString(raw);
+        SoundEngine.playMenuSFX('confirm');
+        showToast(`Loaded "${AppState.activeSong.title}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
+        startGameplay();
+      } catch (err) {
+        SoundEngine.playMenuSFX('cancel');
+        document.getElementById('share-status-msg').textContent = 'Invalid chart code or JSON format.';
+        showToast('Invalid chart code!', '#ff2a85');
+      }
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      document.getElementById('share-import-box').value = text;
+      showToast('JSON file loaded into box — click Load & Play!', '#00f0ff');
+    });
+
+    document.getElementById('btn-auto-hard').addEventListener('click', () => {
+      const levelInput = document.getElementById('hard-chart-level');
+      const durationInput = document.getElementById('hard-chart-duration');
+      if (!levelInput.reportValidity()) return;
+      if (!durationInput.reportValidity()) return;
+      AppState.activeSong = generateHardLevelChart(levelInput.valueAsNumber, durationInput.valueAsNumber);
+      AppState.audioBuffer = null;
+      AppState.voicesBuffer = null;
+      AppState.waveformPeaks = null;
+      updateActiveSongHeader();
+      startGameplay();
+    });
+
+    // --- Options UI Binding ---
+    function formatKeyCode(code) {
+      const labels = { ArrowLeft: '←', ArrowDown: '↓', ArrowUp: '↑', ArrowRight: '→', Minus: '-', Equal: '+', Space: 'SPACE' };
+      return labels[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
+    }
+
+    function syncOptionsUI() {
+      document.querySelectorAll('.keypreset-btn').forEach(btn => {
+        const active = btn.dataset.keypreset === AppState.options.keyPreset;
+        btn.className = `keypreset-btn btn-fnf py-2.5 px-3 rounded-xl font-display text-xs ${
+          active ? 'bg-[#00f0ff] text-black' : 'bg-slate-800 text-white'
+        }`;
+      });
+      document.getElementById('opt-upscroll').className = `btn-fnf py-2.5 px-3 rounded-xl font-display text-xs ${
+        !AppState.options.downscroll ? 'bg-[#ff2a85] text-white' : 'bg-slate-800 text-white'
+      }`;
+      document.getElementById('opt-downscroll').className = `btn-fnf py-2.5 px-3 rounded-xl font-display text-xs ${
+        AppState.options.downscroll ? 'bg-[#ff2a85] text-white' : 'bg-slate-800 text-white'
+      }`;
+      document.getElementById('opt-speed-slider').value = AppState.options.scrollSpeed;
+      document.getElementById('opt-speed-val').textContent = `${AppState.options.scrollSpeed.toFixed(1)}x`;
+      document.getElementById('opt-offset-slider').value = AppState.options.offsetMs;
+      document.getElementById('opt-offset-val').textContent = `${AppState.options.offsetMs} ms`;
+      const strumBgOp = AppState.options.strumBgOpacity ?? 0;
+      document.getElementById('opt-strum-bg-slider').value = strumBgOp;
+      document.getElementById('opt-strum-bg-val').textContent = `${strumBgOp}%`;
+      const strumScale = AppState.options.strumScale ?? 1.0;
+      document.getElementById('opt-strum-scale-slider').value = strumScale;
+      document.getElementById('opt-strum-scale-val').textContent = `${strumScale.toFixed(2)}x`;
+      document.getElementById('opt-hitsounds').checked = AppState.options.hitsounds;
+      document.getElementById('opt-ghosttap').checked = AppState.options.ghostTap;
+      document.getElementById('opt-middlescroll').checked = AppState.options.middleScroll;
+      document.getElementById('opt-circlenotes').checked = AppState.options.circleNotes;
+      document.getElementById('opt-disablesplashes').checked = AppState.options.disableSplashes;
+      document.getElementById('opt-hide-middle-opponent').checked = AppState.options.hideMiddleOpponent;
+      document.getElementById('opt-visualizer-position').value = AppState.options.visualizerPosition;
+      document.getElementById('opt-visualizer-controls').disabled = AppState.options.visualizerPosition === 'off';
+      document.getElementById('opt-visualizer-opacity').value = AppState.options.visualizerOpacity;
+      document.getElementById('opt-visualizer-opacity-val').textContent = `${AppState.options.visualizerOpacity}%`;
+      document.getElementById('opt-visualizer-start').value = AppState.options.visualizerColorStart;
+      document.getElementById('opt-visualizer-end').value = AppState.options.visualizerColorEnd;
+      document.getElementById('opt-volume').value = AppState.options.volume;
+      document.getElementById('lbl-volume').textContent = `${Math.round(AppState.options.volume * 100)}%`;
+      document.querySelectorAll('.bind-lane-btn').forEach(btn => {
+        const lane = Number(btn.dataset.bindLane);
+        btn.textContent = listeningBind && listeningBind.type === 'lane' && listeningBind.lane === lane
+          ? 'PRESS KEY...' : `${LANE_NAMES[lane]}: ${AppState.options.keybinds.lanes[lane].map(formatKeyCode).join(' / ')}`;
+      });
+      ['volDown', 'volUp'].forEach(type => {
+        const btn = document.getElementById(type === 'volDown' ? 'bind-vol-down' : 'bind-vol-up');
+        btn.textContent = listeningBind && listeningBind.type === type ? 'PRESS KEY...' : `${type === 'volDown' ? '-' : '+'} (${formatKeyCode(AppState.options.keybinds[type])})`;
+      });
+    }
+
+    document.querySelectorAll('.keypreset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AppState.options.keyPreset = btn.dataset.keypreset;
+        AppState.options.keybinds.lanes = KEY_PRESETS[btn.dataset.keypreset].map(lane => [...lane]);
+        const keys = AppState.options.keybinds.lanes.flat();
+        if (keys.includes(AppState.options.keybinds.volDown) || keys.includes(AppState.options.keybinds.volUp)) {
+          AppState.options.keybinds.volDown = 'Minus';
+          AppState.options.keybinds.volUp = 'Equal';
+        }
+        listeningBind = null;
+        saveOptions();
+        syncOptionsUI();
+        SoundEngine.playMenuSFX('scroll');
+      });
+    });
+
+    document.getElementById('opt-upscroll').addEventListener('click', () => {
+      AppState.options.downscroll = false;
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-downscroll').addEventListener('click', () => {
+      AppState.options.downscroll = true;
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-speed-slider').addEventListener('input', (e) => {
+      AppState.options.scrollSpeed = parseFloat(e.target.value);
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-offset-slider').addEventListener('input', (e) => {
+      AppState.options.offsetMs = parseInt(e.target.value, 10);
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-strum-bg-slider').addEventListener('input', (e) => {
+      AppState.options.strumBgOpacity = parseInt(e.target.value, 10);
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-strum-scale-slider').addEventListener('input', (e) => {
+      AppState.options.strumScale = parseFloat(e.target.value);
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-visualizer-position').addEventListener('change', e => {
+      AppState.options.visualizerPosition = e.target.value;
+      saveOptions();
+      syncOptionsUI();
+    });
+    document.getElementById('opt-visualizer-opacity').addEventListener('input', e => {
+      AppState.options.visualizerOpacity = Number(e.target.value);
+      saveOptions();
+      syncOptionsUI();
+    });
+    [['opt-visualizer-start', 'visualizerColorStart'], ['opt-visualizer-end', 'visualizerColorEnd']].forEach(([id, option]) => {
+      document.getElementById(id).addEventListener('input', e => {
+        AppState.options[option] = e.target.value;
+        saveOptions();
+      });
+    });
+
+    document.getElementById('opt-hitsounds').addEventListener('change', (e) => {
+      AppState.options.hitsounds = e.target.checked;
+      saveOptions();
+    });
+
+    document.getElementById('opt-ghosttap').addEventListener('change', (e) => {
+      AppState.options.ghostTap = e.target.checked;
+      saveOptions();
+    });
+
+    [['opt-middlescroll', 'middleScroll'], ['opt-circlenotes', 'circleNotes'],
+      ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent']].forEach(([id, option]) => {
+      document.getElementById(id).addEventListener('change', e => {
+        AppState.options[option] = e.target.checked;
+        saveOptions();
+      });
+    });
+    document.getElementById('opt-volume').addEventListener('input', e => setMasterVolume(Number(e.target.value)));
+    document.querySelectorAll('.bind-lane-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lane = Number(btn.dataset.bindLane);
+        listeningBind = { type: 'lane', lane };
+        document.getElementById('bind-prompt').textContent = `Press a key for ${LANE_NAMES[lane]} (Escape cancels).`;
+        syncOptionsUI();
+      });
+    });
+    ['volDown', 'volUp'].forEach(type => {
+      document.getElementById(type === 'volDown' ? 'bind-vol-down' : 'bind-vol-up').addEventListener('click', () => {
+        listeningBind = { type };
+        document.getElementById('bind-prompt').textContent = 'Press a volume key (Escape cancels).';
+        syncOptionsUI();
+      });
+    });
+    document.getElementById('btn-reset-binds').addEventListener('click', () => {
+      AppState.options.keyPreset = 'dfjk';
+      AppState.options.keybinds = { lanes: KEY_PRESETS.dfjk.map(lane => [...lane]), volDown: 'Minus', volUp: 'Equal' };
+      listeningBind = null;
+      document.getElementById('bind-prompt').textContent = 'Keybinds reset to default.';
+      saveOptions();
+      syncOptionsUI();
+    });
+

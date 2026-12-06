@@ -1,0 +1,1104 @@
+    // =========================================================================
+    // 9B. STAGE EDITOR & CHARACTER EDITOR INTERACTIVE LOGIC
+    // =========================================================================
+    function renderStageLayerList() {
+      const container = document.getElementById('stage-layer-list');
+      if (!container) return;
+      ensureSongStageInitialized();
+      const items = AppState.activeSong.customStage.items;
+      container.innerHTML = '';
+
+      items.forEach((item, idx) => {
+        const isSel = item.id === EditorState.selectedStageId;
+        const row = document.createElement('div');
+        row.draggable = true;
+        row.dataset.idx = idx;
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border-2 cursor-pointer text-xs font-bold transition-all ${
+          isSel ? 'bg-cyan-950/90 border-[#00f0ff] text-white' : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
+        }`;
+
+        const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.shape.toUpperCase();
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 truncate">
+            <span class="cursor-grab text-slate-500">☰</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300">${badge}</span>
+            <span class="truncate">${item.name}</span>
+          </div>
+          <span class="text-[10px] font-mono-code text-slate-500">Z:${idx + 1}</span>
+        `;
+
+        row.addEventListener('click', () => {
+          EditorState.selectedStageId = item.id;
+          renderStageLayerList();
+          syncStagePropPanel();
+        });
+
+        row.addEventListener('dragstart', () => {
+          EditorState.draggedLayerIdx = idx;
+          row.classList.add('opacity-50');
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('opacity-50');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const fromIdx = EditorState.draggedLayerIdx;
+          const toIdx = idx;
+          if (fromIdx === null || fromIdx === toIdx) return;
+          const moved = items.splice(fromIdx, 1)[0];
+          items.splice(toIdx, 0, moved);
+          AppState.activeSong.customStage.modified = true;
+          EditorState.draggedLayerIdx = null;
+          updateStudioCustomBadge();
+          renderStageLayerList();
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function getSelectedStageItem() {
+      ensureSongStageInitialized();
+      return AppState.activeSong.customStage.items.find(i => i.id === EditorState.selectedStageId) || null;
+    }
+
+    function syncStagePropPanel() {
+      const item = getSelectedStageItem();
+      const emptyEl = document.getElementById('stage-prop-empty');
+      const formEl = document.getElementById('stage-prop-form');
+      if (!item) {
+        emptyEl.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+
+      document.getElementById('st-prop-name').value = item.name;
+      document.getElementById('st-prop-x').value = Math.round(item.x);
+      document.getElementById('st-prop-y').value = Math.round(item.y);
+      document.getElementById('st-prop-sx').value = Number((item.scaleX || 1).toFixed(2));
+      document.getElementById('st-prop-sy').value = Number((item.scaleY || 1).toFixed(2));
+      document.getElementById('st-prop-rot').value = Math.round(item.rotation || 0);
+      document.getElementById('st-prop-radius').value = Math.round(item.cornerRadius || 0);
+      document.getElementById('st-radius-wrap').classList.toggle('hidden', item.shape !== 'square');
+      const op = item.opacity !== undefined ? item.opacity : 1;
+      document.getElementById('st-prop-opacity').value = op;
+      document.getElementById('st-prop-opacity-val').textContent = `${Math.round(op * 100)}%`;
+
+      const isShape = item.type === 'shape';
+      document.getElementById('st-shape-style-box').classList.toggle('hidden', !isShape);
+      document.getElementById('btn-st-delete').classList.toggle('hidden', !isShape);
+      document.getElementById('btn-st-duplicate').classList.toggle('hidden', !isShape);
+
+      if (isShape) {
+        document.getElementById('st-prop-fill').value = item.fillColor || '#ff2a85';
+        document.getElementById('st-prop-stroke').value = item.strokeColor || '#0b0814';
+        document.getElementById('st-prop-has-outline').checked = item.hasOutline !== false;
+        document.getElementById('st-prop-stroke-w').value = item.strokeWidth || 4;
+        document.getElementById('st-prop-cropped').checked = Boolean(item.cropped);
+        document.getElementById('st-crop-dir-wrap').classList.toggle('hidden', !item.cropped);
+        document.getElementById('st-prop-crop-dir').value = item.cropDir || 'top';
+      }
+    }
+
+    // Add Shape to Stage
+    document.querySelectorAll('.btn-add-stage-shape').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ensureSongStageInitialized();
+        const shape = btn.dataset.stageShape;
+        const newItem = {
+          id: 'st-shape-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          type: 'shape',
+          shape,
+          name: `${shape.charAt(0).toUpperCase() + shape.slice(1)} Layer`,
+          x: 640,
+          y: 360,
+          scaleX: shape === 'line' ? 3.5 : 1.8,
+          scaleY: shape === 'line' ? 1.0 : 1.8,
+          rotation: 0,
+          cornerRadius: 0,
+          opacity: 1,
+          fillColor: '#ff2a85',
+          strokeColor: '#0b0814',
+          hasOutline: true,
+          strokeWidth: 4,
+          cropped: false,
+          cropDir: 'top'
+        };
+        AppState.activeSong.customStage.items.push(newItem);
+        AppState.activeSong.customStage.modified = true;
+        EditorState.selectedStageId = newItem.id;
+        updateStudioCustomBadge();
+        renderStageLayerList();
+        syncStagePropPanel();
+        SoundEngine.playMenuSFX('confirm');
+      });
+    });
+
+    // Stage Property Input Listeners
+    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-cropped', 'st-prop-crop-dir'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const item = getSelectedStageItem();
+        if (!item) return;
+        item.name = document.getElementById('st-prop-name').value || item.name;
+        item.x = parseFloat(document.getElementById('st-prop-x').value) || 0;
+        item.y = parseFloat(document.getElementById('st-prop-y').value) || 0;
+        item.scaleX = parseFloat(document.getElementById('st-prop-sx').value) || 1;
+        item.scaleY = parseFloat(document.getElementById('st-prop-sy').value) || 1;
+        item.rotation = parseFloat(document.getElementById('st-prop-rot').value) || 0;
+        item.cornerRadius = Math.max(0, parseFloat(document.getElementById('st-prop-radius').value) || 0);
+        item.opacity = parseFloat(document.getElementById('st-prop-opacity').value);
+        document.getElementById('st-prop-opacity-val').textContent = `${Math.round(item.opacity * 100)}%`;
+
+        if (item.type === 'shape') {
+          item.fillColor = document.getElementById('st-prop-fill').value;
+          item.strokeColor = document.getElementById('st-prop-stroke').value;
+          item.hasOutline = document.getElementById('st-prop-has-outline').checked;
+          item.strokeWidth = parseInt(document.getElementById('st-prop-stroke-w').value, 10) || 4;
+          item.cropped = document.getElementById('st-prop-cropped').checked;
+          item.cropDir = document.getElementById('st-prop-crop-dir').value;
+          document.getElementById('st-crop-dir-wrap').classList.toggle('hidden', !item.cropped);
+        }
+
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        renderStageLayerList();
+      });
+    });
+
+    document.getElementById('btn-st-duplicate').addEventListener('click', () => {
+      const item = getSelectedStageItem();
+      if (!item || item.type !== 'shape') return;
+      const copy = JSON.parse(JSON.stringify(item));
+      copy.id = 'st-shape-' + Date.now();
+      copy.name = item.name + ' Copy';
+      copy.x += 25;
+      copy.y += 25;
+      AppState.activeSong.customStage.items.push(copy);
+      AppState.activeSong.customStage.modified = true;
+      EditorState.selectedStageId = copy.id;
+      updateStudioCustomBadge();
+      renderStageLayerList();
+      syncStagePropPanel();
+    });
+
+    document.getElementById('btn-st-delete').addEventListener('click', () => {
+      const item = getSelectedStageItem();
+      if (!item || item.type !== 'shape') return;
+      const items = AppState.activeSong.customStage.items;
+      const idx = items.indexOf(item);
+      if (idx !== -1) items.splice(idx, 1);
+      AppState.activeSong.customStage.modified = true;
+      EditorState.selectedStageId = items.length > 0 ? items[items.length - 1].id : null;
+      updateStudioCustomBadge();
+      renderStageLayerList();
+      syncStagePropPanel();
+    });
+
+    document.getElementById('btn-stage-reset').addEventListener('click', () => {
+      recordStudioHistory();
+      AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
+      EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
+      updateStudioCustomBadge();
+      renderStageLayerList();
+      syncStagePropPanel();
+      showToast('Stage reset to default!', '#00f0ff');
+    });
+
+    document.getElementById('select-stage-preset').addEventListener('change', (e) => {
+      const theme = e.target.value;
+      ensureSongStageInitialized();
+      recordStudioHistory();
+      const stage = AppState.activeSong.customStage;
+      stage.theme = theme;
+      stage.modified = true;
+      const bgItem = stage.items.find(i => i.type === 'builtInBg');
+      if (bgItem) bgItem.name = theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights';
+      updateStudioCustomBadge();
+      renderStageLayerList();
+      syncStagePropPanel();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Switched stage to ${theme === 'basement' ? 'Spooky Basement' : theme === 'main' ? 'Main Stage' : 'Song Default'}!`, '#00f0ff');
+    });
+
+    function getStageCanvasTransform(canvas) {
+      const showCamFrame = document.getElementById('chk-stage-cam-frame').checked;
+      const scale = Math.min(canvas.width / 1280, canvas.height / 720) * (showCamFrame ? 0.86 : 1);
+      return {
+        showCamFrame,
+        scale,
+        offsetX: (canvas.width - 1280 * scale) / 2,
+        offsetY: (canvas.height - 720 * scale) / 2
+      };
+    }
+
+    let stagePreviewRig = null;
+    let charPreviewRig = null;
+
+    function getShapeBounds(shape, parentMatrix = new DOMMatrix()) {
+      let minX = -50, maxX = 50, minY = -50, maxY = 50;
+      const cropDir = shape.cropDir || 'top';
+      if (shape.shape === 'polygon' && Array.isArray(shape.points) && shape.points.length) {
+        minX = Math.min(...shape.points.map(p => p[0]));
+        maxX = Math.max(...shape.points.map(p => p[0]));
+        minY = Math.min(...shape.points.map(p => p[1]));
+        maxY = Math.max(...shape.points.map(p => p[1]));
+      } else if (shape.shape === 'line') {
+        minY = maxY = 0;
+        if (shape.cropped) {
+          if (cropDir === 'left') maxX = 0;
+          else minX = 0;
+        }
+      } else if (shape.cropped && (shape.shape === 'square' || !shape.shape || shape.shape === 'circle' || shape.shape === 'arc')) {
+        if (cropDir === 'top') maxY = 0;
+        else if (cropDir === 'bottom') minY = 0;
+        else if (cropDir === 'left') maxX = 0;
+        else if (cropDir === 'right') minX = 0;
+      }
+
+      const stroke = shape.shape === 'line' ? Math.max(2, shape.strokeWidth || 4) / 2
+        : shape.shape === 'arc' ? Math.max(3, shape.strokeWidth || 4) / 2
+        : shape.hasOutline !== false ? (shape.strokeWidth || 4) / 2 : 0;
+      minX -= stroke; maxX += stroke; minY -= stroke; maxY += stroke;
+      const matrix = parentMatrix.translate(shape.x, shape.y)
+        .rotate(shape.rotation || 0).scale(shape.scaleX || 1, shape.scaleY || 1);
+      const points = [
+        new DOMPoint(minX, minY), new DOMPoint(maxX, minY),
+        new DOMPoint(maxX, maxY), new DOMPoint(minX, maxY)
+      ].map(p => p.matrixTransform(matrix));
+      const xs = points.map(p => p.x), ys = points.map(p => p.y);
+      const left = Math.min(...xs), right = Math.max(...xs);
+      const top = Math.min(...ys), bottom = Math.max(...ys);
+      return { cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 };
+    }
+
+    function getCharacterStageTransform(isPlayer) {
+      const song = AppState.activeSong;
+      const items = song.customStage && Array.isArray(song.customStage.items)
+        ? song.customStage.items : createDefaultStageData(song).items;
+      const role = isPlayer ? 'player' : 'opponent';
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        if (item.type === 'character' && item.role === role) return item;
+      }
+      return null;
+    }
+
+    function getCharacterPartMatrix(part, character, rig) {
+      return new DOMMatrix().translate(character.x, character.y)
+        .scale(character.scaleX || 1, character.scaleY || 1)
+        .multiply(getCharacterPartRigMatrix(part.partGroup || 'torso', rig));
+    }
+
+    function getCharPartBoundsInStage(part, character, rig) {
+      return getShapeBounds(part, getCharacterPartMatrix(part, character, rig));
+    }
+
+    function getStageItemBounds(item) {
+      if (item.type === 'builtInBg') {
+        return { cx: item.x, cy: item.y, halfW: 640 * Math.abs(item.scaleX || 1), halfH: 360 * Math.abs(item.scaleY || 1) };
+      }
+      if (item.type === 'character') {
+        const song = AppState.activeSong;
+        const isPlayer = item.role === 'player';
+        const custom = song.customCharacters && song.customCharacters[item.role];
+        const parts = custom && custom.length ? custom : createDefaultCharacterParts(isPlayer ? 'player' : 'opponent', song);
+        const rig = stagePreviewRig || getCharacterRigTransform(-1, performance.now() / 1000, song.bpm || 120);
+        const bounds = parts.filter(part => isCharacterPartVisible(part, -1))
+          .map(part => getCharPartBoundsInStage(part, item, rig));
+        if (bounds.length) {
+          const left = Math.min(...bounds.map(b => b.cx - b.halfW));
+          const right = Math.max(...bounds.map(b => b.cx + b.halfW));
+          const top = Math.min(...bounds.map(b => b.cy - b.halfH));
+          const bottom = Math.max(...bounds.map(b => b.cy + b.halfH));
+          return { cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 };
+        }
+      }
+      return getShapeBounds(item);
+    }
+
+    function renderStageEditorCanvas() {
+      const canvas = document.getElementById('stage-editor-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const { showCamFrame, scale, offsetX, offsetY } = getStageCanvasTransform(canvas);
+
+      ctx.fillStyle = '#07050e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      const nowSec = performance.now() / 1000;
+      stagePreviewRig = getCharacterRigTransform(-1, nowSec, AppState.activeSong.bpm || 120);
+      renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
+
+      if (showCamFrame) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+        ctx.beginPath();
+        ctx.rect(-offsetX / scale, -offsetY / scale, canvas.width / scale, canvas.height / scale);
+        ctx.rect(0, 0, 1280, 720);
+        ctx.fill('evenodd');
+
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([14, 8]);
+        ctx.strokeRect(0, 0, 1280, 720);
+
+        const zoomInsetX = (1280 - 1280 / 1.035) / 2;
+        const zoomInsetY = (720 - 720 / 1.035) / 2;
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.strokeRect(zoomInsetX, zoomInsetY, 1280 - zoomInsetX * 2, 720 - zoomInsetY * 2);
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(0, 36); ctx.lineTo(0, 0); ctx.lineTo(36, 0);
+        ctx.moveTo(1244, 0); ctx.lineTo(1280, 0); ctx.lineTo(1280, 36);
+        ctx.moveTo(0, 684); ctx.lineTo(0, 720); ctx.lineTo(36, 720);
+        ctx.moveTo(1244, 720); ctx.lineTo(1280, 720); ctx.lineTo(1280, 684);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(622, 360); ctx.lineTo(658, 360);
+        ctx.moveTo(640, 342); ctx.lineTo(640, 378);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffe600';
+        ctx.beginPath();
+        ctx.roundRect(14, -30, 250, 24, 6);
+        ctx.fill();
+        ctx.fillStyle = '#0b0814';
+        ctx.font = 'bold 13px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('GAMEPLAY CAMERA (1280×720)', 22, -13);
+        ctx.restore();
+      }
+
+      // Selection Bounding Box for Selected Stage Layer
+      const sel = getSelectedStageItem();
+      if (sel) {
+        ctx.save();
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        const b = getStageItemBounds(sel);
+        ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    // Drag & Drop directly on Stage Editor Canvas
+    const stageCanvasEl = document.getElementById('stage-editor-canvas');
+    let stageDragSnapshot = null;
+    let charDragSnapshot = null;
+    function getStageCanvasLogicalCoords(e) {
+      const rect = stageCanvasEl.getBoundingClientRect();
+      const { scale, offsetX, offsetY } = getStageCanvasTransform(stageCanvasEl);
+      return {
+        lx: ((e.clientX - rect.left) * stageCanvasEl.width / rect.width - offsetX) / scale,
+        ly: ((e.clientY - rect.top) * stageCanvasEl.height / rect.height - offsetY) / scale
+      };
+    }
+
+    stageCanvasEl.addEventListener('mousedown', (e) => {
+      const { lx, ly } = getStageCanvasLogicalCoords(e);
+
+      ensureSongStageInitialized();
+      const items = AppState.activeSong.customStage.items;
+      // Pick topmost item near cursor
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        const b = getStageItemBounds(it);
+        const pad = it.type === 'builtInBg' ? 0 : 8;
+        if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
+          stageDragSnapshot = createStudioSnapshot();
+          EditorState.selectedStageId = it.id;
+          EditorState.draggingItem = it;
+          EditorState.dragOffsetX = lx - it.x;
+          EditorState.dragOffsetY = ly - it.y;
+          renderStageLayerList();
+          syncStagePropPanel();
+          break;
+        }
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!EditorState.draggingItem) return;
+      if (EditorState.activeTab === 'stage') {
+        const { lx, ly } = getStageCanvasLogicalCoords(e);
+        const x = Math.round(lx - EditorState.dragOffsetX);
+        const y = Math.round(ly - EditorState.dragOffsetY);
+        if (x === EditorState.draggingItem.x && y === EditorState.draggingItem.y) return;
+        if (stageDragSnapshot) {
+          recordStudioHistory(stageDragSnapshot);
+          stageDragSnapshot = null;
+        }
+        EditorState.draggingItem.x = x;
+        EditorState.draggingItem.y = y;
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStagePropPanel();
+      } else if (EditorState.activeTab === 'char') {
+        const { lx, ly } = getCharCanvasLogicalCoords(e);
+        const isPlayer = EditorState.selectedCharTarget === 'player';
+        const character = getCharacterStageTransform(isPlayer);
+        if (!character || !charPreviewRig) return;
+        const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(EditorState.draggingItem, character, charPreviewRig).inverse());
+        const x = Math.round(point.x - EditorState.dragOffsetX);
+        const y = Math.round(point.y - EditorState.dragOffsetY);
+        if (x === EditorState.draggingItem.x && y === EditorState.draggingItem.y) return;
+        if (charDragSnapshot) {
+          recordStudioHistory(charDragSnapshot);
+          charDragSnapshot = null;
+        }
+        EditorState.draggingItem.x = x;
+        EditorState.draggingItem.y = y;
+        markActiveCharacterModified();
+        syncCharPropPanel();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      EditorState.draggingItem = null;
+      stageDragSnapshot = null;
+      charDragSnapshot = null;
+    });
+
+    // --- Character Editor Controls ---
+    function getActiveCharacterShapes() {
+      ensureSongCharactersInitialized();
+      return AppState.activeSong.customCharacters[EditorState.selectedCharTarget];
+    }
+
+    function getSelectedCharShape() {
+      const list = getActiveCharacterShapes();
+      return list.find(s => s.id === EditorState.selectedCharShapeId) || null;
+    }
+
+    function markActiveCharacterModified() {
+      if (!AppState.activeSong.customCharacters) return;
+      if (EditorState.selectedCharTarget === 'player') {
+        AppState.activeSong.customCharacters.playerModified = true;
+      } else {
+        AppState.activeSong.customCharacters.opponentModified = true;
+      }
+      updateStudioCustomBadge();
+    }
+
+    function setCharEditorTarget(target) {
+      EditorState.selectedCharTarget = target;
+      const list = getActiveCharacterShapes();
+      EditorState.selectedCharShapeId = list.length > 0 ? list[list.length - 1].id : null;
+
+      document.getElementById('btn-char-target-opponent').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
+        target === 'opponent' ? 'bg-[#c24bff] text-white' : 'bg-slate-800 text-slate-300'
+      }`;
+      document.getElementById('btn-char-target-player').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
+        target === 'player' ? 'bg-[#00f0ff] text-black' : 'bg-slate-800 text-slate-300'
+      }`;
+      document.getElementById('char-preview-label').textContent =
+        `EDITING: ${target === 'player' ? 'PLAYER (BF)' : 'OPPONENT'} (ON ACTIVE STAGE)`;
+
+      renderCharLayerList();
+      syncCharPropPanel();
+    }
+
+    document.getElementById('btn-char-target-opponent').addEventListener('click', () => setCharEditorTarget('opponent'));
+    document.getElementById('btn-char-target-player').addEventListener('click', () => setCharEditorTarget('player'));
+
+    document.getElementById('select-char-preset').addEventListener('change', (e) => {
+      const preset = e.target.value;
+      ensureSongCharactersInitialized();
+      recordStudioHistory();
+      const target = EditorState.selectedCharTarget;
+      const parts = createDefaultCharacterParts(preset, AppState.activeSong);
+      AppState.activeSong.customCharacters[target] = parts;
+      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
+      AppState.activeSong.customCharacters[target + 'Modified'] = true;
+      EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;
+      updateStudioCustomBadge();
+      renderCharLayerList();
+      syncCharPropPanel();
+      SoundEngine.playMenuSFX('confirm');
+      const label = preset === 'bf' ? 'Boyfriend' : preset === 'spooky' ? 'Skid & Pump' : 'Dad';
+      showToast(`Loaded ${label} onto ${target.toUpperCase()}!`, '#c24bff');
+    });
+
+    document.querySelectorAll('.char-pose-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        EditorState.charTestPose = parseInt(btn.dataset.testPose, 10);
+        document.querySelectorAll('.char-pose-btn').forEach(b => {
+          b.className = parseInt(b.dataset.testPose, 10) === EditorState.charTestPose
+            ? 'char-pose-btn px-2 py-0.5 rounded bg-pink-600 text-white font-bold'
+            : 'char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold';
+        });
+      });
+    });
+
+    function renderCharLayerList() {
+      const container = document.getElementById('char-layer-list');
+      if (!container) return;
+      const shapes = getActiveCharacterShapes();
+      container.innerHTML = '';
+
+      shapes.forEach((shape, idx) => {
+        const isSel = shape.id === EditorState.selectedCharShapeId;
+        const row = document.createElement('div');
+        row.draggable = true;
+        row.dataset.idx = idx;
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border-2 cursor-pointer text-xs font-bold transition-all ${
+          isSel ? 'bg-pink-950/90 border-[#ff2a85] text-white' : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
+        }`;
+
+        const rootTag = RIG_ROOT_NAMES[normalizeRigRoot(shape.partGroup)] || 'TORSO';
+        row.innerHTML = `
+          <div class="flex items-center gap-1.5 truncate">
+            <span class="cursor-grab text-slate-500">☰</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300">${rootTag}</span>
+            <span class="truncate">${shape.name}</span>
+          </div>
+          <span class="text-[10px] font-mono-code text-slate-500">Z:${idx + 1}</span>
+        `;
+
+        row.addEventListener('click', () => {
+          EditorState.selectedCharShapeId = shape.id;
+          renderCharLayerList();
+          syncCharPropPanel();
+        });
+
+        row.addEventListener('dragstart', () => {
+          EditorState.draggedLayerIdx = idx;
+          row.classList.add('opacity-50');
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('opacity-50');
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const fromIdx = EditorState.draggedLayerIdx;
+          const toIdx = idx;
+          if (fromIdx === null || fromIdx === toIdx) return;
+          const moved = shapes.splice(fromIdx, 1)[0];
+          shapes.splice(toIdx, 0, moved);
+          markActiveCharacterModified();
+          EditorState.draggedLayerIdx = null;
+          renderCharLayerList();
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    const RIG_ROOT_NAMES = {
+      head: 'HEAD',
+      torso: 'TORSO',
+      armL: 'LEFT ARM',
+      armR: 'RIGHT ARM',
+      legL: 'LEFT LEG',
+      legR: 'RIGHT LEG'
+    };
+
+    function normalizeRigRoot(partGroup) {
+      if (partGroup === 'legs') return 'legL';
+      if (partGroup === 'micArm') return 'armL';
+      if (partGroup === 'topHead') return 'head';
+      if (partGroup === 'topRider') return 'torso';
+      return RIG_ROOT_NAMES[partGroup] ? partGroup : 'torso';
+    }
+
+    function updateRigSelectorUI(activeRoot) {
+      const normalized = normalizeRigRoot(activeRoot);
+      const labelEl = document.getElementById('ch-prop-root-label');
+      if (labelEl) {
+        labelEl.textContent = RIG_ROOT_NAMES[normalized] || 'TORSO';
+      }
+      document.querySelectorAll('#ch-rig-selector-svg .rig-part-btn').forEach(groupEl => {
+        const isSelected = groupEl.dataset.root === normalized;
+        const rect = groupEl.querySelector('.rig-box');
+        const txt = groupEl.querySelector('.rig-text');
+        if (rect) {
+          rect.setAttribute('fill', isSelected ? '#083344' : '#0f172a');
+          rect.setAttribute('stroke', isSelected ? '#00f0ff' : '#475569');
+          rect.setAttribute('stroke-width', isSelected ? '4.5' : '3');
+        }
+        if (txt) {
+          txt.setAttribute('fill', isSelected ? '#00f0ff' : '#cbd5e1');
+        }
+      });
+    }
+
+    document.querySelectorAll('#ch-rig-selector-svg .rig-part-btn').forEach(groupEl => {
+      groupEl.addEventListener('click', () => {
+        const shape = getSelectedCharShape();
+        if (!shape) return;
+        const chosenRoot = groupEl.dataset.root;
+        shape.partGroup = chosenRoot;
+        updateRigSelectorUI(chosenRoot);
+        markActiveCharacterModified();
+        renderCharLayerList();
+        SoundEngine.playMenuSFX('scroll');
+      });
+    });
+
+    function syncCharPropPanel() {
+      const shape = getSelectedCharShape();
+      const emptyEl = document.getElementById('char-prop-empty');
+      const formEl = document.getElementById('char-prop-form');
+      if (!shape) {
+        emptyEl.classList.remove('hidden');
+        formEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+
+      document.getElementById('ch-prop-name').value = shape.name;
+      document.getElementById('ch-prop-x').value = Math.round(shape.x);
+      document.getElementById('ch-prop-y').value = Math.round(shape.y);
+      document.getElementById('ch-prop-sx').value = Number((shape.scaleX || 1).toFixed(2));
+      document.getElementById('ch-prop-sy').value = Number((shape.scaleY || 1).toFixed(2));
+      document.getElementById('ch-prop-rot').value = Math.round(shape.rotation || 0);
+      document.getElementById('ch-prop-radius').value = Math.round(shape.cornerRadius || 0);
+      document.getElementById('ch-radius-wrap').classList.toggle('hidden', shape.shape !== 'square');
+      const op = shape.opacity !== undefined ? shape.opacity : 1;
+      document.getElementById('ch-prop-opacity').value = op;
+      document.getElementById('ch-prop-opacity-val').textContent = `${Math.round(op * 100)}%`;
+
+      updateRigSelectorUI(shape.partGroup || 'torso');
+
+      document.getElementById('ch-prop-fill').value = shape.fillColor || '#00f0ff';
+      document.getElementById('ch-prop-stroke').value = shape.strokeColor || '#0b0814';
+      document.getElementById('ch-prop-has-outline').checked = shape.hasOutline !== false;
+      document.getElementById('ch-prop-stroke-w').value = shape.strokeWidth || 4;
+      document.getElementById('ch-prop-pose-vis').value = shape.poseVis || 'all';
+      document.getElementById('ch-prop-cropped').checked = Boolean(shape.cropped);
+      document.getElementById('ch-crop-dir-wrap').classList.toggle('hidden', !shape.cropped);
+      document.getElementById('ch-prop-crop-dir').value = shape.cropDir || 'top';
+    }
+
+    document.querySelectorAll('.btn-add-char-shape').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const shapeType = btn.dataset.charShape;
+        const shapes = getActiveCharacterShapes();
+        const newPart = {
+          id: 'ch-part-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          type: 'shape',
+          shape: shapeType,
+          name: `${shapeType.charAt(0).toUpperCase() + shapeType.slice(1)} Part`,
+          partGroup: 'torso',
+          x: 0,
+          y: -20,
+          scaleX: shapeType === 'line' ? 0.5 : 0.45,
+          scaleY: shapeType === 'line' ? 1.0 : 0.45,
+          rotation: 0,
+          cornerRadius: 0,
+          opacity: 1,
+          fillColor: '#00f0ff',
+          strokeColor: '#0b0814',
+          hasOutline: true,
+          strokeWidth: 4,
+          cropped: false,
+          cropDir: 'top',
+          poseVis: 'all'
+        };
+        shapes.push(newPart);
+        EditorState.selectedCharShapeId = newPart.id;
+        markActiveCharacterModified();
+        renderCharLayerList();
+        syncCharPropPanel();
+        SoundEngine.playMenuSFX('confirm');
+      });
+    });
+
+    ['ch-prop-name', 'ch-prop-x', 'ch-prop-y', 'ch-prop-sx', 'ch-prop-sy', 'ch-prop-rot', 'ch-prop-radius', 'ch-prop-opacity', 'ch-prop-fill', 'ch-prop-stroke', 'ch-prop-has-outline', 'ch-prop-stroke-w', 'ch-prop-pose-vis', 'ch-prop-cropped', 'ch-prop-crop-dir'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const shape = getSelectedCharShape();
+        if (!shape) return;
+        shape.name = document.getElementById('ch-prop-name').value || shape.name;
+        shape.x = parseFloat(document.getElementById('ch-prop-x').value) || 0;
+        shape.y = parseFloat(document.getElementById('ch-prop-y').value) || 0;
+        shape.scaleX = parseFloat(document.getElementById('ch-prop-sx').value) || 0.1;
+        shape.scaleY = parseFloat(document.getElementById('ch-prop-sy').value) || 0.1;
+        shape.rotation = parseFloat(document.getElementById('ch-prop-rot').value) || 0;
+        shape.cornerRadius = Math.max(0, parseFloat(document.getElementById('ch-prop-radius').value) || 0);
+        shape.opacity = parseFloat(document.getElementById('ch-prop-opacity').value);
+        document.getElementById('ch-prop-opacity-val').textContent = `${Math.round(shape.opacity * 100)}%`;
+
+        shape.fillColor = document.getElementById('ch-prop-fill').value;
+        shape.strokeColor = document.getElementById('ch-prop-stroke').value;
+        shape.hasOutline = document.getElementById('ch-prop-has-outline').checked;
+        shape.strokeWidth = parseInt(document.getElementById('ch-prop-stroke-w').value, 10) || 4;
+        shape.poseVis = document.getElementById('ch-prop-pose-vis').value;
+        shape.cropped = document.getElementById('ch-prop-cropped').checked;
+        shape.cropDir = document.getElementById('ch-prop-crop-dir').value;
+        document.getElementById('ch-crop-dir-wrap').classList.toggle('hidden', !shape.cropped);
+
+        markActiveCharacterModified();
+        renderCharLayerList();
+      });
+    });
+
+    document.getElementById('btn-ch-duplicate').addEventListener('click', () => {
+      const shape = getSelectedCharShape();
+      if (!shape) return;
+      const copy = JSON.parse(JSON.stringify(shape));
+      copy.id = 'ch-part-' + Date.now();
+      copy.name = shape.name + ' Copy';
+      copy.x += 12;
+      copy.y += 12;
+      getActiveCharacterShapes().push(copy);
+      EditorState.selectedCharShapeId = copy.id;
+      markActiveCharacterModified();
+      renderCharLayerList();
+      syncCharPropPanel();
+    });
+
+    document.getElementById('btn-ch-delete').addEventListener('click', () => {
+      const shape = getSelectedCharShape();
+      if (!shape) return;
+      const shapes = getActiveCharacterShapes();
+      const idx = shapes.indexOf(shape);
+      if (idx !== -1) shapes.splice(idx, 1);
+      EditorState.selectedCharShapeId = shapes.length > 0 ? shapes[shapes.length - 1].id : null;
+      markActiveCharacterModified();
+      renderCharLayerList();
+      syncCharPropPanel();
+    });
+
+    document.getElementById('btn-char-reset').addEventListener('click', () => {
+      ensureSongCharactersInitialized();
+      recordStudioHistory();
+      const target = EditorState.selectedCharTarget;
+      const preset = target === 'player' ? 'bf' : (isSkidAndPumpSong(AppState.activeSong) ? 'spooky' : 'dad');
+      AppState.activeSong.customCharacters[target] = createDefaultCharacterParts(preset, AppState.activeSong);
+      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
+      if (target === 'player') AppState.activeSong.customCharacters.playerModified = false;
+      else AppState.activeSong.customCharacters.opponentModified = false;
+      EditorState.selectedCharShapeId = AppState.activeSong.customCharacters[target][0].id;
+      updateStudioCustomBadge();
+      renderCharLayerList();
+      syncCharPropPanel();
+      showToast(`Reset ${target} to default character!`, '#26ff6b');
+    });
+
+    function renderCharEditorCanvas() {
+      const canvas = document.getElementById('char-editor-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      const scale = Math.min(canvas.width / 1280, canvas.height / 720);
+      const offsetX = (canvas.width - 1280 * scale) / 2;
+      const offsetY = (canvas.height - 720 * scale) / 2;
+
+      ctx.fillStyle = '#07050e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      const isPlayer = EditorState.selectedCharTarget === 'player';
+      const bfPose = isPlayer ? EditorState.charTestPose : -1;
+      const cpuPose = !isPlayer ? EditorState.charTestPose : -1;
+
+      // Render active stage with live characters
+      const nowSec = performance.now() / 1000;
+      charPreviewRig = getCharacterRigTransform(EditorState.charTestPose, nowSec, AppState.activeSong.bpm || 120);
+      renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec);
+
+      // Highlight selected character part
+      const selPart = getSelectedCharShape();
+      const character = getCharacterStageTransform(isPlayer);
+      if (selPart && character) {
+        const b = getCharPartBoundsInStage(selPart, character, charPreviewRig);
+        ctx.save();
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const charCanvasEl = document.getElementById('char-editor-canvas');
+    function getCharCanvasLogicalCoords(e) {
+      const rect = charCanvasEl.getBoundingClientRect();
+      const scale = Math.min(charCanvasEl.width / 1280, charCanvasEl.height / 720);
+      const offsetX = (charCanvasEl.width - 1280 * scale) / 2;
+      const offsetY = (charCanvasEl.height - 720 * scale) / 2;
+      return {
+        lx: ((e.clientX - rect.left) * charCanvasEl.width / rect.width - offsetX) / scale,
+        ly: ((e.clientY - rect.top) * charCanvasEl.height / rect.height - offsetY) / scale
+      };
+    }
+
+    charCanvasEl.addEventListener('mousedown', (e) => {
+      const { lx, ly } = getCharCanvasLogicalCoords(e);
+      const isPlayer = EditorState.selectedCharTarget === 'player';
+      const character = getCharacterStageTransform(isPlayer);
+      if (!character || !charPreviewRig) return;
+
+      const shapes = getActiveCharacterShapes();
+      for (let i = shapes.length - 1; i >= 0; i--) {
+        const s = shapes[i];
+        if (!isCharacterPartVisible(s, EditorState.charTestPose)) continue;
+        const b = getCharPartBoundsInStage(s, character, charPreviewRig);
+        if (Math.abs(lx - b.cx) <= b.halfW + 8 && Math.abs(ly - b.cy) <= b.halfH + 8) {
+          const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());
+          charDragSnapshot = createStudioSnapshot();
+          EditorState.selectedCharShapeId = s.id;
+          EditorState.draggingItem = s;
+          EditorState.dragOffsetX = point.x - s.x;
+          EditorState.dragOffsetY = point.y - s.y;
+          renderCharLayerList();
+          syncCharPropPanel();
+          break;
+        }
+      }
+    });
+
+    // Click on Editor Grid to Place or Remove Notes
+    const editorCanvas = document.getElementById('editor-canvas');
+    editorCanvas.addEventListener('mousedown', (e) => {
+      const rect = editorCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const cols = 8;
+      const colW = editorCanvas.width / cols;
+      const col = Math.floor(x / colW);
+      if (col < 0 || col >= cols) return;
+
+      const side = col >= 4 ? 1 : 0;
+      const lane = col % 4;
+
+      const song = AppState.activeSong;
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      const pxPerMs = 0.24;
+
+      const rawTimeMs = curMs + (y - playheadY) / pxPerMs;
+      if (rawTimeMs < 0) return;
+
+      const beatMs = (60 / song.bpm) * 1000;
+      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const snappedTime = Math.round(rawTimeMs / stepMs) * stepMs;
+
+      // Check if clicking an existing note near this position
+      const existingIdx = song.notes.findIndex(
+        n => n.side === side && n.lane === lane && Math.abs(n.time - snappedTime) < stepMs * 0.6
+      );
+
+      if (e.button === 2 || existingIdx !== -1) {
+        if (existingIdx !== -1) {
+          recordStudioHistory();
+          song.notes.splice(existingIdx, 1);
+          EditorState.selectedNote = null;
+          SoundEngine.playMenuSFX('cancel');
+        }
+      } else {
+        recordStudioHistory();
+        const newNote = { time: Math.round(snappedTime), lane, side, sustain: 0 };
+        song.notes.push(newNote);
+        song.notes.sort((a, b) => a.time - b.time);
+        EditorState.selectedNote = newNote;
+        document.getElementById('ed-sustain-val').textContent = '0 ms';
+        SoundEngine.playMenuSFX('hit');
+      }
+      updateEditorNoteCount();
+    });
+
+    editorCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Mouse Wheel Scrub in Editor
+    editorCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const deltaSec = (e.deltaY > 0 ? 0.35 : -0.35);
+      const next = Math.max(0, Math.min(MediaController.getDurationSec(), MediaController.getCurrentTimeSec() + deltaSec));
+      MediaController.seek(next);
+    }, { passive: false });
+
+    // Editor Controls & Buttons
+    document.getElementById('btn-ed-playpause').addEventListener('click', () => {
+      if (MediaController.isPlaying) {
+        MediaController.pause();
+      } else {
+        MediaController.play(MediaController.getCurrentTimeSec());
+      }
+    });
+
+    document.getElementById('btn-ed-stop').addEventListener('click', () => {
+      MediaController.stopAll();
+      MediaController.seek(0);
+    });
+
+    document.getElementById('ed-timeline-scrubber').addEventListener('input', (e) => {
+      MediaController.seek(parseFloat(e.target.value));
+    });
+
+    document.getElementById('ed-song-title').addEventListener('input', (e) => {
+      AppState.activeSong.title = e.target.value || 'Untitled Track';
+    });
+
+    document.getElementById('ed-bpm').addEventListener('change', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (val >= 40 && val <= 320) {
+        AppState.activeSong.bpm = val;
+        if (MediaController.isPlaying && MediaController.mode === 'synth') {
+          SoundEngine.startSynthBacking(val, MediaController.getCurrentTimeSec());
+        }
+      }
+    });
+
+    function adjustSelectedSustain(deltaMs) {
+      if (!EditorState.selectedNote) {
+        showToast('Click a note on the grid first to adjust sustain!', '#ffe600');
+        return;
+      }
+      recordStudioHistory();
+      EditorState.selectedNote.sustain = Math.max(0, (EditorState.selectedNote.sustain || 0) + deltaMs);
+      document.getElementById('ed-sustain-val').textContent = `${EditorState.selectedNote.sustain} ms`;
+    }
+
+    document.getElementById('btn-ed-sus-plus').addEventListener('click', () => adjustSelectedSustain(150));
+    document.getElementById('btn-ed-sus-minus').addEventListener('click', () => adjustSelectedSustain(-150));
+    document.getElementById('btn-ed-undo').addEventListener('click', performStudioUndo);
+    document.getElementById('btn-ed-redo').addEventListener('click', performStudioRedo);
+
+    document.getElementById('btn-ed-autochart').addEventListener('click', () => {
+      recordStudioHistory();
+      AppState.activeSong.notes = runAutoChartGenerator(AppState.activeSong, 'normal');
+      updateEditorNoteCount();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Auto-generated ${AppState.activeSong.notes.length} notes!`, '#ff2a85');
+    });
+
+    document.getElementById('btn-ed-mirror').addEventListener('click', () => {
+      recordStudioHistory();
+      const cpuNotes = AppState.activeSong.notes.filter(n => n.side === 0);
+      const beatMs = (60 / AppState.activeSong.bpm) * 1000;
+      const offset = beatMs * 4;
+      cpuNotes.forEach(n => {
+        AppState.activeSong.notes.push({
+          time: n.time + Math.round(offset),
+          lane: n.lane,
+          side: 1,
+          sustain: n.sustain
+        });
+      });
+      AppState.activeSong.notes.sort((a, b) => a.time - b.time);
+      updateEditorNoteCount();
+      showToast('Mirrored Opponent notes to Player (+1 Measure)!', '#c24bff');
+    });
+
+    document.getElementById('btn-ed-swap').addEventListener('click', () => {
+      recordStudioHistory();
+      AppState.activeSong.notes.forEach(n => {
+        n.side = n.side === 1 ? 0 : 1;
+      });
+      showToast('Swapped Opponent & Player sides!', '#00f0ff');
+    });
+
+    document.getElementById('btn-ed-clear').addEventListener('click', () => {
+      recordStudioHistory();
+      AppState.activeSong.notes = [];
+      EditorState.selectedNote = null;
+      updateEditorNoteCount();
+      SoundEngine.playMenuSFX('cancel');
+      showToast('Cleared all notes from chart.', '#ff3355');
+    });
+
+    function openMetadataModal() {
+      const s = AppState.activeSong;
+      document.getElementById('meta-song-name').value = s.title || '';
+      document.getElementById('meta-opponent').value = s.opponent || 'Rival';
+      document.getElementById('meta-bpm').value = s.bpm || 120;
+      document.getElementById('meta-category').value = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
+      document.getElementById('meta-diff-num').value = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)));
+      document.getElementById('meta-diff-name').value = s.difficultyName || 'Normal';
+      const modal = document.getElementById('modal-ed-metadata');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      SoundEngine.playMenuSFX('scroll');
+    }
+
+    function closeMetadataModal() {
+      const modal = document.getElementById('modal-ed-metadata');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-ed-metadata').addEventListener('click', openMetadataModal);
+    document.getElementById('btn-meta-close').addEventListener('click', closeMetadataModal);
+    document.getElementById('btn-meta-cancel').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('cancel');
+      closeMetadataModal();
+    });
+    document.getElementById('btn-meta-save').addEventListener('click', () => {
+      recordStudioHistory();
+      const s = AppState.activeSong;
+      const parsedBpm = parseInt(document.getElementById('meta-bpm').value, 10);
+      const rawDiffNum = parseInt(document.getElementById('meta-diff-num').value, 10);
+      s.title = document.getElementById('meta-song-name').value.trim() || 'Untitled Track';
+      s.opponent = document.getElementById('meta-opponent').value.trim() || 'Rival';
+      s.bpm = parsedBpm >= 40 && parsedBpm <= 320 ? parsedBpm : s.bpm;
+      s.category = document.getElementById('meta-category').value.trim() || 'Custom Mods';
+      s.difficultyNum = isNaN(rawDiffNum) ? 15 : Math.min(99, Math.max(1, rawDiffNum));
+      s.difficultyName = document.getElementById('meta-diff-name').value.trim() || 'Normal';
+      document.getElementById('ed-song-title').value = s.title;
+      document.getElementById('ed-bpm').value = s.bpm;
+      if (MediaController.isPlaying && MediaController.mode === 'synth') SoundEngine.startSynthBacking(s.bpm, MediaController.getCurrentTimeSec());
+      updateActiveSongHeader();
+      refreshMenuSongList();
+      closeMetadataModal();
+      SoundEngine.playMenuSFX('confirm');
+      showToast(`Saved metadata (${s.category} • ${s.difficultyName} ${String(s.difficultyNum).padStart(2, '0')})!`, '#26ff6b');
+    });
+
+    document.getElementById('btn-ed-playtest').addEventListener('click', () => {
+      MediaController.stopAll();
+      startGameplay();
+    });
+
+    document.getElementById('btn-ed-share').addEventListener('click', () => {
+      MediaController.stopAll();
+      switchScreen('menu');
+      generateShareExportCode();
+      showMenuPanel('panel-share');
+    });
+
+    document.getElementById('btn-ed-exit').addEventListener('click', () => {
+      MediaController.stopAll();
+      switchScreen('menu');
+    });
+

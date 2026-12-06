@@ -1,0 +1,325 @@
+    // =========================================================================
+    // 4. MEDIA CONTROLLER (HTML5 AUDIO + VOICES, YOUTUBE EMBED & SYNTH CLOCK)
+    // =========================================================================
+    const audioEl = document.getElementById('custom-audio-player');
+    const voicesEl = document.getElementById('custom-voices-player');
+    let volumeOsdTimeout = null;
+
+    function updateYouTubeVolume() {
+      const frame = document.querySelector('#yt-player-frame iframe');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(JSON.stringify({
+          event: 'command', func: 'setVolume', args: [Math.round(AppState.options.volume * 100)]
+        }), 'https://www.youtube.com');
+      }
+    }
+
+    function setMasterVolume(value, showOsd = false) {
+      AppState.options.volume = Math.max(0, Math.min(1, Math.round(value * 20) / 20));
+      if (SoundEngine.masterGain && SoundEngine.ctx) {
+        SoundEngine.masterGain.gain.setTargetAtTime(AppState.options.volume, SoundEngine.ctx.currentTime, 0.015);
+      }
+      audioEl.volume = AppState.options.volume;
+      voicesEl.volume = MediaController.voicesMuted ? 0 : AppState.options.volume;
+      updateYouTubeVolume();
+      const pct = Math.round(AppState.options.volume * 100);
+      document.getElementById('opt-volume').value = AppState.options.volume;
+      document.getElementById('lbl-volume').textContent = `${pct}%`;
+      saveOptions();
+      if (showOsd) {
+        const osd = document.getElementById('volume-osd');
+        const bars = document.getElementById('volume-osd-bars');
+        document.getElementById('volume-osd-text').textContent = `${pct}%`;
+        bars.replaceChildren();
+        for (let i = 1; i <= 10; i++) {
+          const bar = document.createElement('div');
+          bar.className = `w-1.5 rounded-sm ${pct >= i * 10 ? 'bg-cyan-400' : 'bg-slate-700'}`;
+          bar.style.height = `${4 + i * 1.2}px`;
+          bars.appendChild(bar);
+        }
+        osd.classList.remove('opacity-0');
+        clearTimeout(volumeOsdTimeout);
+        volumeOsdTimeout = setTimeout(() => osd.classList.add('opacity-0'), 1100);
+      }
+    }
+
+    function extractYouTubeID(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function buildWaveformPeaksFromBuffer(audioBuffer, slicesPerSec = 100) {
+      if (!audioBuffer) return null;
+      const channel = audioBuffer.getChannelData(0);
+      const stepSamples = Math.max(1, Math.floor(audioBuffer.sampleRate / slicesPerSec));
+      const totalSlices = Math.ceil(channel.length / stepSamples);
+      const peaks = new Float32Array(totalSlices);
+      let maxPeak = 0.001;
+      for (let i = 0; i < totalSlices; i++) {
+        const start = i * stepSamples;
+        const end = Math.min(channel.length, start + stepSamples);
+        let peak = 0;
+        const stride = Math.max(1, Math.floor((end - start) / 24));
+        for (let j = start; j < end; j += stride) peak = Math.max(peak, Math.abs(channel[j]));
+        peaks[i] = peak;
+        maxPeak = Math.max(maxPeak, peak);
+      }
+      for (let i = 0; i < totalSlices; i++) peaks[i] = Math.min(1, peaks[i] / maxPeak);
+      return { peaks, slicesPerSec, duration: audioBuffer.duration };
+    }
+
+    let songAudioCache = null;
+    let activeWaveformUrl = null;
+
+    function getDecodedSongAudio(url, file = null) {
+      if (songAudioCache && songAudioCache.url === url) {
+        if (songAudioCache.buffer) return Promise.resolve(songAudioCache.buffer);
+        if (songAudioCache.promise) return songAudioCache.promise;
+      }
+      if (songAudioCache && songAudioCache.controller) songAudioCache.controller.abort();
+      const entry = { url, buffer: null, peaks: null, promise: null, controller: new AbortController() };
+      songAudioCache = entry;
+      entry.promise = (async () => {
+        const ctx = SoundEngine.ensureContext();
+        if (!ctx) throw new Error('Web Audio is unavailable');
+        let bytes;
+        if (file) {
+          bytes = await file.arrayBuffer();
+        } else {
+          const response = await fetch(url, { signal: entry.controller.signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          bytes = await response.arrayBuffer();
+        }
+        const buffer = await ctx.decodeAudioData(bytes);
+        if (entry.controller.signal.aborted) throw new DOMException('Audio loading cancelled', 'AbortError');
+        entry.buffer = buffer;
+        return buffer;
+      })().finally(() => { entry.promise = null; });
+      return entry.promise;
+    }
+
+    function getCachedSongAudio(url) {
+      return songAudioCache && songAudioCache.url === url ? songAudioCache.buffer : null;
+    }
+
+    function reuseSongAudioForUrl(previousUrl, url) {
+      if (getCachedSongAudio(previousUrl)) {
+        songAudioCache.url = url;
+        activeWaveformUrl = url;
+      }
+    }
+
+    async function loadWaveformFromUrl(url, file = null) {
+      try {
+        const decoded = await getDecodedSongAudio(url, file);
+        if (activeWaveformUrl === url && AppState.activeSong &&
+            AppState.activeSong.mediaType === 'audio' && AppState.activeSong.audioUrl === url) {
+          AppState.audioBuffer = decoded;
+          if (!songAudioCache.peaks) songAudioCache.peaks = buildWaveformPeaksFromBuffer(decoded, 100);
+          AppState.waveformPeaks = songAudioCache.peaks;
+        }
+        return decoded;
+      } catch (error) {
+        if (error.name === 'AbortError') return null;
+        console.warn('Could not load song waveform:', error);
+        if (AppState.screen === 'editor' && activeWaveformUrl === url) {
+          showToast('Waveform unavailable for this audio source.', '#ffe600');
+        }
+        return null;
+      }
+    }
+
+    function prepareActiveSongWaveform(file = null) {
+      const song = AppState.activeSong;
+      const url = song && song.mediaType === 'audio' ? song.audioUrl : null;
+      if (url === activeWaveformUrl) return null;
+      activeWaveformUrl = url;
+      AppState.audioBuffer = null;
+      AppState.waveformPeaks = null;
+      if (!url) {
+        if (songAudioCache && songAudioCache.controller) songAudioCache.controller.abort();
+        songAudioCache = null;
+        return null;
+      }
+      return loadWaveformFromUrl(url, file);
+    }
+
+    const MediaController = {
+      mode: 'synth',
+      startTimePerf: 0,
+      pausedAtSec: 0,
+      isPlaying: false,
+      hasVoices: false,
+      voicesMuted: false,
+
+      play(startSec = 0) {
+        this.stopAll();
+        const song = AppState.activeSong;
+        this.pausedAtSec = startSec;
+        this.isPlaying = true;
+        this.hasVoices = Boolean(song.voicesUrl);
+        this.voicesMuted = false;
+        SoundEngine.ensureContext();
+        audioEl.volume = AppState.options.volume;
+
+        if (this.hasVoices) {
+          if (voicesEl.src !== song.voicesUrl) voicesEl.src = song.voicesUrl;
+          voicesEl.volume = AppState.options.volume;
+          voicesEl.currentTime = startSec;
+          voicesEl.play().catch(() => { this.hasVoices = false; });
+        }
+
+        if (song.mediaType === 'audio' && song.audioUrl) {
+          this.mode = 'audio';
+          if (audioEl.src !== song.audioUrl) {
+            audioEl.src = song.audioUrl;
+          }
+          audioEl.currentTime = startSec;
+          audioEl.play().catch(() => {
+            this.mode = 'synth';
+            this.startTimePerf = performance.now() - startSec * 1000;
+            SoundEngine.startSynthBacking(song.bpm, startSec);
+          });
+        } else if (song.mediaType === 'youtube' && song.youtubeId) {
+          this.mode = 'youtube';
+          const wrap = document.getElementById('yt-player-wrapper');
+          const frame = document.getElementById('yt-player-frame');
+          wrap.classList.remove('hidden');
+          frame.innerHTML = `<iframe width="240" height="135" src="https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&start=${Math.floor(startSec)}&controls=0&rel=0&enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+          frame.querySelector('iframe').addEventListener('load', () => {
+            const player = frame.querySelector('iframe');
+            if (player && player.contentWindow) {
+              player.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube.com');
+              updateYouTubeVolume();
+            }
+          });
+          this.startTimePerf = performance.now() - startSec * 1000;
+        } else {
+          this.mode = 'synth';
+          this.startTimePerf = performance.now() - startSec * 1000;
+          SoundEngine.startSynthBacking(song.bpm, startSec);
+        }
+      },
+
+      setVoicesMuted(muted) {
+        this.voicesMuted = muted;
+        voicesEl.volume = muted ? 0 : AppState.options.volume;
+      },
+
+      syncVoicesClock(masterSec) {
+        if (!this.hasVoices || !this.isPlaying || voicesEl.paused) return;
+        if (Math.abs(voicesEl.currentTime - masterSec) > 0.08) {
+          try { voicesEl.currentTime = masterSec; } catch (_) {}
+        }
+      },
+
+      pause() {
+        if (!this.isPlaying) return;
+        this.pausedAtSec = this.getCurrentTimeSec();
+        this.isPlaying = false;
+        if (this.mode === 'audio') {
+          audioEl.pause();
+        } else if (this.mode === 'youtube') {
+          document.getElementById('yt-player-frame').innerHTML = '';
+        }
+        if (this.hasVoices) voicesEl.pause();
+        SoundEngine.stopSynthBacking();
+      },
+
+      resume() {
+        if (this.isPlaying) return;
+        this.play(this.pausedAtSec);
+      },
+
+      seek(sec) {
+        this.pausedAtSec = Math.max(0, sec);
+        if (this.isPlaying) {
+          this.play(this.pausedAtSec);
+        }
+      },
+
+      stopAll() {
+        this.isPlaying = false;
+        this.hasVoices = false;
+        audioEl.pause();
+        voicesEl.pause();
+        this.voicesMuted = false;
+        voicesEl.volume = AppState.options.volume;
+        const wrap = document.getElementById('yt-player-wrapper');
+        const frame = document.getElementById('yt-player-frame');
+        if (wrap) wrap.classList.add('hidden');
+        if (frame) frame.innerHTML = '';
+        SoundEngine.stopSynthBacking();
+      },
+
+      getCurrentTimeSec() {
+        if (!this.isPlaying) return this.pausedAtSec;
+        if (this.mode === 'audio' && !audioEl.paused && !isNaN(audioEl.currentTime)) {
+          return audioEl.currentTime;
+        }
+        return (performance.now() - this.startTimePerf) / 1000;
+      },
+
+      getDurationSec() {
+        const song = AppState.activeSong;
+        if (this.mode === 'audio' && audioEl.duration && isFinite(audioEl.duration)) {
+          return audioEl.duration;
+        }
+        return song ? (song.duration || 60) : 60;
+      }
+    };
+
+    window.addEventListener('message', e => {
+      const player = document.querySelector('#yt-player-frame iframe');
+      if (e.origin !== 'https://www.youtube.com' || !player || e.source !== player.contentWindow) return;
+      let data;
+      try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      if (data && data.event === 'onReady') updateYouTubeVolume();
+    });
+
+    async function validateActiveMedia() {
+      const song = AppState.activeSong;
+      if (!song || song.mediaType === 'synth') return { valid: true };
+
+      if (song.mediaType === 'youtube') {
+        if (!song.youtubeId) return { valid: false, reason: 'Invalid YouTube video URL.' };
+        return { valid: true };
+      }
+
+      if (song.mediaType === 'audio') {
+        if (!song.audioUrl) {
+          return { valid: false, reason: 'No audio URL or local file attached to this chart.' };
+        }
+        if (song.audioUrl.startsWith('blob:')) return { valid: true };
+
+        return new Promise((resolve) => {
+          const probe = new Audio();
+          let settled = false;
+          const finish = (res) => {
+            if (settled) return;
+            settled = true;
+            probe.src = '';
+            resolve(res);
+          };
+          const timer = setTimeout(() => finish({ valid: true }), 4500);
+          probe.onloadedmetadata = () => {
+            clearTimeout(timer);
+            if (probe.duration && isFinite(probe.duration) && probe.duration > 0) {
+              song.duration = Math.ceil(probe.duration);
+            }
+            finish({ valid: true });
+          };
+          probe.onerror = () => {
+            clearTimeout(timer);
+            finish({
+              valid: false,
+              reason: 'The audio URL could not be played. Make sure the link is public and points directly to an .MP3, .OGG, or .WAV file.'
+            });
+          };
+          probe.src = song.audioUrl;
+        });
+      }
+      return { valid: true };
+    }
+

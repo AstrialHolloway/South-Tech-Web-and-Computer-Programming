@@ -1,0 +1,223 @@
+    /**
+     * FRIDAY NIGHT FUNKIN' WEB ENGINE & CHART STUDIO
+     * Rhythm engine, procedural Web Audio synthesizer,
+     * custom audio/YouTube loader, 8-lane chart editor, and share/import codec.
+     */
+
+    // =========================================================================
+    // 1. GLOBAL STATE & CONFIGURATION
+    // =========================================================================
+    const LANE_COLORS = ['#c24bff', '#00f0ff', '#26ff6b', '#ff3355']; // Left, Down, Up, Right
+    const LANE_NAMES = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
+    const LANE_ANGLES = [Math.PI, Math.PI / 2, -Math.PI / 2, 0]; // Arrow rotation angles
+    const KEY_PRESETS = {
+      dfjk: [['KeyD', 'ArrowLeft'], ['KeyF', 'ArrowDown'], ['KeyJ', 'ArrowUp'], ['KeyK', 'ArrowRight']],
+      wasd: [['KeyA', 'ArrowLeft'], ['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp'], ['KeyD', 'ArrowRight']]
+    };
+
+    const SPLASH_QUOTES = [
+      ['NEWGROUNDS FOREVER', 'WEB RHYTHM EDITION'],
+      ['BEEP BOOP SKDOO BEP', 'RAP BATTLE TIME'],
+      ['UPLOAD ANY SONG', 'CHART IT YOURSELF'],
+      ['POWERED BY WEB AUDIO', 'ZERO DOWNLOADS NEEDED'],
+      ['PRESS SEVEN IN GAME', 'TO ENTER DEBUG CHARTER'],
+      ['FUNKIN ON A THURSDAY', 'OR ANY NIGHT REALLY']
+    ];
+
+    const AppState = {
+      screen: 'splash', // 'splash' | 'title' | 'menu' | 'game' | 'editor'
+      difficulty: 'normal', // 'easy' | 'normal' | 'hard'
+      selectedMenuIdx: 0,
+      options: {
+        keyPreset: 'dfjk', // 'dfjk' | 'wasd'
+        downscroll: false,
+        scrollSpeed: 1.0,
+        offsetMs: 0,
+        strumBgOpacity: 0,
+        strumScale: 1.0,
+        hitsounds: true,
+        ghostTap: true,
+        middleScroll: false,
+        circleNotes: false,
+        disableSplashes: false,
+        hideMiddleOpponent: false,
+        visualizerPosition: 'off',
+        visualizerOpacity: 70,
+        visualizerColorStart: '#ff2a85',
+        visualizerColorEnd: '#00f0ff',
+        volume: 0.8,
+        keybinds: null
+      },
+      // Active Song & Chart Data
+      activeSong: null,
+      githubSongs: [],
+      playedGithubSongs: new Set(),
+      // Media playback tracking
+      mediaMode: 'synth', // 'synth' | 'audio' | 'youtube'
+      audioBuffer: null,
+      voicesBuffer: null,
+      waveformPeaks: null,
+      ytPlayer: null,
+      ytReady: false,
+      ytStartTime: 0,
+      synthStartTime: 0,
+      synthPauseOffset: 0
+    };
+
+    // Load saved options & completed GitHub songs
+    try {
+      const savedOpts = localStorage.getItem('fnf_web_options');
+      if (savedOpts) Object.assign(AppState.options, JSON.parse(savedOpts));
+    } catch (e) {}
+    delete AppState.options.botplay;
+    delete AppState.options.newMenuDesign;
+    if (!['off', 'top', 'bottom', 'both'].includes(AppState.options.visualizerPosition)) AppState.options.visualizerPosition = 'off';
+    if (!Number.isFinite(AppState.options.visualizerOpacity)) AppState.options.visualizerOpacity = 70;
+    AppState.options.visualizerOpacity = Math.max(0, Math.min(100, AppState.options.visualizerOpacity));
+    ['visualizerColorStart', 'visualizerColorEnd'].forEach(key => {
+      if (typeof AppState.options[key] !== 'string' || !/^#[0-9a-f]{6}$/i.test(AppState.options[key])) {
+        AppState.options[key] = key === 'visualizerColorStart' ? '#ff2a85' : '#00f0ff';
+      }
+    });
+    if (!AppState.options.keybinds || !Array.isArray(AppState.options.keybinds.lanes) ||
+        AppState.options.keybinds.lanes.length !== 4 ||
+        !AppState.options.keybinds.lanes.every(lane => Array.isArray(lane) && lane.length > 0 && lane.every(key => typeof key === 'string')) ||
+        typeof AppState.options.keybinds.volDown !== 'string' || typeof AppState.options.keybinds.volUp !== 'string') {
+      AppState.options.keybinds = {
+        lanes: (KEY_PRESETS[AppState.options.keyPreset] || KEY_PRESETS.dfjk).map(lane => [...lane]),
+        volDown: 'Minus',
+        volUp: 'Equal'
+      };
+    }
+    if (!Number.isFinite(AppState.options.volume)) AppState.options.volume = 0.8;
+    AppState.options.volume = Math.max(0, Math.min(1, AppState.options.volume));
+    let listeningBind = null;
+
+    try {
+      const savedPlayed = JSON.parse(localStorage.getItem('fnf_played_github_songs') || '[]');
+      if (Array.isArray(savedPlayed)) {
+        AppState.playedGithubSongs = new Set(savedPlayed);
+      }
+    } catch (e) {}
+
+    const highScores = new Map();
+    try {
+      const savedScores = JSON.parse(localStorage.getItem('fnf_high_scores') || '{}');
+      if (!savedScores || typeof savedScores !== 'object' || Array.isArray(savedScores)) {
+        console.warn('Invalid saved high scores');
+      } else {
+        Object.entries(savedScores).forEach(([key, score]) => {
+          if (Number.isSafeInteger(score) && score >= 0) highScores.set(key, score);
+          else console.warn('Invalid saved high score for', key);
+        });
+      }
+    } catch (e) {
+      console.warn('Could not load high scores:', e);
+    }
+
+    function usesSelectableDifficulty(song) {
+      return song && song.mediaType === 'synth' && !song.isGithub && song.style !== 'overdrive';
+    }
+
+    function getHighScoreKey(song) {
+      let identity;
+      if (BUILT_IN_SONGS.some(builtIn => builtIn.id === song.id) || song.isGithub) {
+        identity = song.id;
+      } else {
+        const chart = JSON.stringify([song.title, song.bpm, song.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])]);
+        let first = 2166136261;
+        let second = 5381;
+        for (let i = 0; i < chart.length; i++) {
+          const code = chart.charCodeAt(i);
+          first = Math.imul(first ^ code, 16777619);
+          second = Math.imul(second, 33) ^ code;
+        }
+        identity = `chart-${(first >>> 0).toString(16)}-${(second >>> 0).toString(16)}`;
+      }
+      const difficulty = usesSelectableDifficulty(song)
+        ? AppState.difficulty
+        : `${song.difficultyName || 'Normal'}:${song.difficultyNum || 0}`;
+      return JSON.stringify([identity, difficulty]);
+    }
+
+    function saveHighScore(song, score) {
+      const key = getHighScoreKey(song);
+      const previous = highScores.get(key);
+      if (previous !== undefined && previous >= score) return;
+      highScores.set(key, score);
+      try {
+        localStorage.setItem('fnf_high_scores', JSON.stringify(Object.fromEntries(highScores)));
+      } catch (e) {
+        console.warn('Could not save high score:', e);
+        showToast('High score could not be saved to this browser', '#ff3355');
+      }
+    }
+
+    function markGithubSongCompleted(song) {
+      if (!song || !song.githubKey) return;
+      AppState.playedGithubSongs.add(song.githubKey);
+      try {
+        localStorage.setItem('fnf_played_github_songs', JSON.stringify(Array.from(AppState.playedGithubSongs)));
+      } catch (e) {}
+    }
+
+    function normalizeGitHubAudioUrl(url) {
+      if (!url || typeof url !== 'string') return url;
+      const trimmed = url.trim();
+
+      // Convert github.com/{user}/{repo}/blob/{branch}/{path} or /raw/{branch}/{path}
+      // (also handles refs/heads/ and ?raw=true query parameters)
+      const ghMatch = trimmed.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(?:refs\/heads\/)?([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
+      if (ghMatch) {
+        return `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}/${ghMatch[4]}`;
+      }
+
+      // Normalize raw.githubusercontent.com/{user}/{repo}/refs/heads/{branch}/{path}
+      const rawRefsMatch = trimmed.match(/^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/refs\/heads\/([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
+      if (rawRefsMatch) {
+        return `https://raw.githubusercontent.com/${rawRefsMatch[1]}/${rawRefsMatch[2]}/${rawRefsMatch[3]}/${rawRefsMatch[4]}`;
+      }
+
+      return trimmed;
+    }
+
+    function saveOptions() {
+      try {
+        localStorage.setItem('fnf_web_options', JSON.stringify(AppState.options));
+      } catch (e) {}
+    }
+
+    function showToast(msg, borderColor = '#00f0ff') {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = borderColor;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function showInvalidAudioError(reason) {
+      const modal = document.getElementById('modal-invalid-audio');
+      const reasonEl = document.getElementById('invalid-audio-reason');
+      if (reasonEl && reason) reasonEl.textContent = reason;
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    document.getElementById('btn-invalid-close').addEventListener('click', () => {
+      const modal = document.getElementById('modal-invalid-audio');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('btn-invalid-upload-fallback').addEventListener('click', () => {
+      const modal = document.getElementById('modal-invalid-audio');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      switchScreen('menu');
+      showMenuPanel('panel-upload');
+    });
+

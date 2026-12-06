@@ -1,0 +1,1052 @@
+    // =========================================================================
+    // 7. CUSTOM STAGE & CHARACTER RENDERERS + FNF ARROW RENDERING HELPERS
+    // =========================================================================
+    function createSkidAndPumpParts() {
+      return [
+        // Pump (Bottom / Base character in dark suit with pumpkin head)
+        { id: 'sp-pump-leg-l', type: 'shape', shape: 'square', name: 'Pump Left Leg', partGroup: 'legL', x: -16, y: 45, scaleX: 0.22, scaleY: 0.50, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-leg-r', type: 'shape', shape: 'square', name: 'Pump Right Leg', partGroup: 'legR', x: 16, y: 45, scaleX: 0.22, scaleY: 0.50, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-arm-l', type: 'shape', shape: 'square', name: 'Pump Left Arm', partGroup: 'armL', x: -38, y: -4, scaleX: 0.16, scaleY: 0.42, rotation: 22, cornerRadius: 6, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-arm-r', type: 'shape', shape: 'square', name: 'Pump Right Arm', partGroup: 'armR', x: 38, y: -4, scaleX: 0.16, scaleY: 0.42, rotation: -22, cornerRadius: 6, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-body', type: 'shape', shape: 'square', name: 'Pump Suit', partGroup: 'torso', x: 0, y: 2, scaleX: 0.62, scaleY: 0.52, rotation: 0, cornerRadius: 12, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-shirt', type: 'shape', shape: 'triangle', name: 'Pump White Shirt', partGroup: 'torso', x: 0, y: -12, scaleX: 0.24, scaleY: 0.24, rotation: 180, cornerRadius: 0, opacity: 1, fillColor: '#ffffff', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-head', type: 'shape', shape: 'circle', name: 'Pump Pumpkin Head', partGroup: 'head', x: 0, y: -48, scaleX: 0.62, scaleY: 0.54, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#f97316', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-eye-l', type: 'shape', shape: 'triangle', name: 'Pump Left Eye', partGroup: 'head', x: -11, y: -52, scaleX: 0.12, scaleY: 0.12, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#fde047', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-eye-r', type: 'shape', shape: 'triangle', name: 'Pump Right Eye', partGroup: 'head', x: 11, y: -52, scaleX: 0.12, scaleY: 0.12, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#fde047', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-pump-mouth', type: 'shape', shape: 'arc', name: 'Pump Grin', partGroup: 'head', x: 0, y: -42, scaleX: 0.24, scaleY: 0.16, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#fde047', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: true, cropDir: 'bottom', poseVis: 'all' },
+
+        // Skid (Riding on Pump's shoulders in skeleton costume & skull mask!)
+        { id: 'sp-skid-arm-l', type: 'shape', shape: 'square', name: 'Skid Left Arm', partGroup: 'armL', x: -28, y: -96, scaleX: 0.13, scaleY: 0.34, rotation: 40, cornerRadius: 5, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-arm-r', type: 'shape', shape: 'square', name: 'Skid Right Arm', partGroup: 'armR', x: 28, y: -96, scaleX: 0.13, scaleY: 0.34, rotation: -40, cornerRadius: 5, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-body', type: 'shape', shape: 'square', name: 'Skid Skeleton Torso', partGroup: 'topRider', x: 0, y: -92, scaleX: 0.42, scaleY: 0.36, rotation: 0, cornerRadius: 10, opacity: 1, fillColor: '#18181b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-rib1', type: 'shape', shape: 'line', name: 'Skid Rib Top', partGroup: 'topRider', x: 0, y: -96, scaleX: 0.24, scaleY: 1, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ffffff', strokeColor: '#ffffff', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-rib2', type: 'shape', shape: 'line', name: 'Skid Rib Bottom', partGroup: 'topRider', x: 0, y: -88, scaleX: 0.20, scaleY: 1, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ffffff', strokeColor: '#ffffff', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-head', type: 'shape', shape: 'circle', name: 'Skid Skull Mask', partGroup: 'topHead', x: 0, y: -130, scaleX: 0.50, scaleY: 0.46, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ffffff', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-eye-l', type: 'shape', shape: 'circle', name: 'Skid Left Eye', partGroup: 'topHead', x: -10, y: -132, scaleX: 0.13, scaleY: 0.15, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-eye-r', type: 'shape', shape: 'circle', name: 'Skid Right Eye', partGroup: 'topHead', x: 10, y: -132, scaleX: 0.13, scaleY: 0.15, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'sp-skid-mouth', type: 'shape', shape: 'arc', name: 'Skid Smile', partGroup: 'topHead', x: 0, y: -124, scaleX: 0.20, scaleY: 0.14, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: true, cropDir: 'bottom', poseVis: 'all' }
+      ];
+    }
+
+    function isSkidAndPumpSong(song) {
+      return Boolean(song && (song.style === 'fresh' || (song.opponent && song.opponent.toLowerCase().includes('skid'))));
+    }
+
+    function isDaddyDearestSong(song) {
+      return Boolean(song && (song.style === 'bopeebo' || song.style === 'dad' || (song.opponent && song.opponent.toLowerCase().includes('daddy'))));
+    }
+
+    // Lightning state for the Spooky Basement stage
+    const SpookyStageState = {
+      flashAlpha: 0,
+      nextStrikeTime: 0
+    };
+
+    function updateSpookyLightning(nowSec) {
+      if (SpookyStageState.nextStrikeTime === 0) {
+        SpookyStageState.nextStrikeTime = nowSec + 2.5;
+      }
+      if (nowSec >= SpookyStageState.nextStrikeTime) {
+        SpookyStageState.flashAlpha = 1.0;
+        SpookyStageState.nextStrikeTime = nowSec + 4.5 + Math.random() * 5.5;
+      } else if (SpookyStageState.flashAlpha > 0) {
+        SpookyStageState.flashAlpha = Math.max(0, SpookyStageState.flashAlpha - 0.035);
+      }
+      return SpookyStageState.flashAlpha;
+    }
+
+    function createDefaultCharacterParts(role, song = AppState.activeSong) {
+      if (role === 'spooky' || (role !== 'player' && role !== 'bf' && role !== 'dad' && isSkidAndPumpSong(song))) {
+        return createSkidAndPumpParts();
+      }
+      if (role === 'player' || role === 'bf') {
+        return [
+          { id: 'bf-shoe-l', type: 'shape', shape: 'square', name: 'Left Shoe', partGroup: 'legL', x: -20, y: 59, scaleX: 0.28, scaleY: 0.22, rotation: 0, cornerRadius: 8, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-shoe-r', type: 'shape', shape: 'square', name: 'Right Shoe', partGroup: 'legR', x: 20, y: 59, scaleX: 0.28, scaleY: 0.22, rotation: 0, cornerRadius: 8, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-jeans', type: 'shape', shape: 'square', name: 'Baggy Jeans', partGroup: 'legL', x: 0, y: 33, scaleX: 0.56, scaleY: 0.42, rotation: 0, cornerRadius: 10, opacity: 1, fillColor: '#2563eb', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-arm-r', type: 'shape', shape: 'square', name: 'Right Sleeve', partGroup: 'armR', x: 34, y: -6, scaleX: 0.18, scaleY: 0.34, rotation: -15, cornerRadius: 8, opacity: 1, fillColor: '#ffffff', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-shirt', type: 'shape', shape: 'square', name: 'White Tee', partGroup: 'torso', x: 0, y: -8, scaleX: 0.60, scaleY: 0.48, rotation: 0, cornerRadius: 12, opacity: 1, fillColor: '#ffffff', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-emblem', type: 'shape', shape: 'arc', name: 'Shirt Emblem Ring', partGroup: 'torso', x: 0, y: -8, scaleX: 0.22, scaleY: 0.22, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ff2a85', strokeColor: '#ff2a85', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-head', type: 'shape', shape: 'circle', name: 'Head', partGroup: 'head', x: 0, y: -64, scaleX: 0.68, scaleY: 0.68, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ffd5b8', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-hair-crown', type: 'shape', shape: 'polygon', name: 'Spiky Cyan Hair', partGroup: 'head', x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#00f0ff', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all', points: [[-36, -68], [-46, -92], [-18, -94], [-8, -112], [14, -95], [42, -90], [34, -64]] },
+          { id: 'bf-cap', type: 'shape', shape: 'circle', name: 'Red Cap Dome', partGroup: 'head', x: 0, y: -76, scaleX: 0.64, scaleY: 0.64, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: true, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-cap-brim', type: 'shape', shape: 'square', name: 'Cap Brim', partGroup: 'head', x: 31, y: -78, scaleX: 0.34, scaleY: 0.12, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#38bdf8', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-eye-l', type: 'shape', shape: 'circle', name: 'Left Eye', partGroup: 'head', x: -12, y: -62, scaleX: 0.08, scaleY: 0.08, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'normal' },
+          { id: 'bf-eye-r', type: 'shape', shape: 'circle', name: 'Right Eye', partGroup: 'head', x: 8, y: -62, scaleX: 0.08, scaleY: 0.08, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'normal' },
+          { id: 'bf-miss-eye-l', type: 'shape', shape: 'star', name: 'Miss Eye Left (X)', partGroup: 'head', x: -12, y: -62, scaleX: 0.14, scaleY: 0.14, rotation: 45, cornerRadius: 0, opacity: 1, fillColor: '#a855f7', strokeColor: '#a855f7', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'miss' },
+          { id: 'bf-miss-eye-r', type: 'shape', shape: 'star', name: 'Miss Eye Right (X)', partGroup: 'head', x: 8, y: -62, scaleX: 0.14, scaleY: 0.14, rotation: 45, cornerRadius: 0, opacity: 1, fillColor: '#a855f7', strokeColor: '#a855f7', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'miss' },
+          { id: 'bf-mouth-sing', type: 'shape', shape: 'circle', name: 'Singing Mouth', partGroup: 'head', x: -2, y: -48, scaleX: 0.16, scaleY: 0.16, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ff3355', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 3, cropped: false, cropDir: 'top', poseVis: 'sing' },
+          { id: 'bf-mic-handle', type: 'shape', shape: 'square', name: 'Mic Handle', partGroup: 'armL', x: -46, y: -12, scaleX: 0.12, scaleY: 0.28, rotation: 0, cornerRadius: 4, opacity: 1, fillColor: '#94a3b8', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+          { id: 'bf-mic-head', type: 'shape', shape: 'circle', name: 'Mic Grille', partGroup: 'armL', x: -46, y: -30, scaleX: 0.20, scaleY: 0.20, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#334155', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' }
+        ];
+      }
+      return [
+        { id: 'opp-leg-l', type: 'shape', shape: 'square', name: 'Left Leg', partGroup: 'legL', x: -17, y: 41, scaleX: 0.22, scaleY: 0.62, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#1e1b4b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-leg-r', type: 'shape', shape: 'square', name: 'Right Leg', partGroup: 'legR', x: 17, y: 41, scaleX: 0.22, scaleY: 0.62, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#1e1b4b', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-arm-l', type: 'shape', shape: 'square', name: 'Left Arm', partGroup: 'armL', x: -44, y: -18, scaleX: 0.18, scaleY: 0.56, rotation: 10, cornerRadius: 8, opacity: 1, fillColor: '#312e81', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-arm-r', type: 'shape', shape: 'square', name: 'Right Arm (Mic)', partGroup: 'armR', x: 46, y: -22, scaleX: 0.18, scaleY: 0.52, rotation: -18, cornerRadius: 8, opacity: 1, fillColor: '#312e81', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-mic-head', type: 'shape', shape: 'circle', name: 'Opponent Mic', partGroup: 'armR', x: 54, y: -50, scaleX: 0.18, scaleY: 0.18, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#334155', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-jacket', type: 'shape', shape: 'square', name: 'Rockstar Jacket', partGroup: 'torso', x: 0, y: -20, scaleX: 0.76, scaleY: 0.72, rotation: 0, cornerRadius: 14, opacity: 1, fillColor: '#312e81', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-chest', type: 'shape', shape: 'square', name: 'Torso Shirtless', partGroup: 'torso', x: 0, y: -21, scaleX: 0.32, scaleY: 0.66, rotation: 0, cornerRadius: 6, opacity: 1, fillColor: '#d8b4fe', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-chain', type: 'shape', shape: 'arc', name: 'Gold Chain', partGroup: 'torso', x: 0, y: -34, scaleX: 0.28, scaleY: 0.28, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ffe600', strokeColor: '#ffe600', hasOutline: true, strokeWidth: 4, cropped: true, cropDir: 'bottom', poseVis: 'all' },
+        { id: 'opp-hair-crown', type: 'shape', shape: 'polygon', name: 'Devilish Purple Hair', partGroup: 'head', x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#7e22ce', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all', points: [[-34, -95], [-42, -132], [-10, -124], [0, -142], [16, -124], [42, -130], [34, -95]] },
+        { id: 'opp-head', type: 'shape', shape: 'square', name: 'Head', partGroup: 'head', x: 0, y: -84, scaleX: 0.56, scaleY: 0.56, rotation: 0, cornerRadius: 18, opacity: 1, fillColor: '#d8b4fe', strokeColor: '#0b0814', hasOutline: true, strokeWidth: 4, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-eye-l', type: 'shape', shape: 'circle', name: 'Left Eye', partGroup: 'head', x: -11, y: -86, scaleX: 0.10, scaleY: 0.10, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-eye-r', type: 'shape', shape: 'circle', name: 'Right Eye', partGroup: 'head', x: 11, y: -86, scaleX: 0.10, scaleY: 0.10, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#ff2a85', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'all' },
+        { id: 'opp-mouth', type: 'shape', shape: 'circle', name: 'Singing Mouth', partGroup: 'head', x: 0, y: -68, scaleX: 0.24, scaleY: 0.18, rotation: 0, cornerRadius: 0, opacity: 1, fillColor: '#0b0814', strokeColor: '#0b0814', hasOutline: false, strokeWidth: 2, cropped: false, cropDir: 'top', poseVis: 'sing' }
+      ];
+    }
+
+    function createDefaultStageData(song = AppState.activeSong) {
+      const theme = isSkidAndPumpSong(song) ? 'basement' : isDaddyDearestSong(song) ? 'main' : 'auto';
+      return {
+        modified: false,
+        theme,
+        items: [
+          {
+            id: 'bg-sky',
+            type: 'builtInBg',
+            name: theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights',
+            x: 640,
+            y: 360,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1
+          },
+          {
+            id: 'char-opponent',
+            type: 'character',
+            role: 'opponent',
+            name: 'Opponent Character',
+            x: 256,
+            y: 518,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1
+          },
+          {
+            id: 'char-player',
+            type: 'character',
+            role: 'player',
+            name: 'Player Character (BF)',
+            x: 1024,
+            y: 518,
+            scaleX: 1,
+            scaleY: 1,
+            opacity: 1
+          }
+        ]
+      };
+    }
+
+    function drawBuiltInStageBackdrop(ctx, width, height, song = AppState.activeSong) {
+      const theme = song && song.customStage && song.customStage.theme;
+      const useBasement = theme && theme !== 'auto' ? theme === 'basement' : isSkidAndPumpSong(song);
+      if (useBasement) {
+        const flash = updateSpookyLightning(performance.now() / 1000);
+
+        // Dark Spooky Mansion / Basement Walls
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, height);
+        wallGrad.addColorStop(0, flash > 0.2 ? '#29325c' : '#0d0c18');
+        wallGrad.addColorStop(0.75, flash > 0.2 ? '#343f70' : '#161426');
+        wallGrad.addColorStop(1, '#090812');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Wooden Wall Wainscoting & Beams
+        ctx.fillStyle = '#1b1421';
+        ctx.fillRect(0, height * 0.56, width, height * 0.20);
+        ctx.strokeStyle = '#09070d';
+        ctx.lineWidth = 3;
+        for (let x = 40; x < width; x += 90) {
+          ctx.beginPath();
+          ctx.moveTo(x, height * 0.56);
+          ctx.lineTo(x, height * 0.76);
+          ctx.stroke();
+        }
+
+        // Basement Window with Storm Sky & Lightning Bolt
+        const winW = Math.min(260, width * 0.24);
+        const winH = Math.min(180, height * 0.26);
+        const winX = width * 0.5 - winW / 2;
+        const winY = height * 0.14;
+
+        ctx.fillStyle = flash > 0.15 ? `rgba(186, 230, 253, ${0.35 + flash * 0.65})` : '#131b36';
+        ctx.fillRect(winX, winY, winW, winH);
+
+        // Jagged Lightning Bolt inside Window during Strike
+        if (flash > 0.35) {
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 4;
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(winX + winW * 0.35, winY + 8);
+          ctx.lineTo(winX + winW * 0.52, winY + winH * 0.45);
+          ctx.lineTo(winX + winW * 0.40, winY + winH * 0.48);
+          ctx.lineTo(winX + winW * 0.62, winY + winH - 10);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Window Frame & Mullions
+        ctx.strokeStyle = '#0b0814';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(winX, winY, winW, winH);
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(winX + winW / 2, winY);
+        ctx.lineTo(winX + winW / 2, winY + winH);
+        ctx.moveTo(winX, winY + winH / 2);
+        ctx.lineTo(winX + winW, winY + winH / 2);
+        ctx.stroke();
+
+        // Moonbeam / Lightning Shaft cast onto Basement Floor
+        ctx.fillStyle = `rgba(125, 211, 252, ${0.05 + flash * 0.24})`;
+        ctx.beginPath();
+        ctx.moveTo(winX, winY + winH);
+        ctx.lineTo(winX + winW, winY + winH);
+        ctx.lineTo(winX + winW + 110, height);
+        ctx.lineTo(winX - 110, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Basement Stone/Wood Floor
+        ctx.fillStyle = '#12101c';
+        ctx.fillRect(0, height * 0.76, width, height * 0.24);
+        ctx.strokeStyle = '#2c2542';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.76);
+        ctx.lineTo(width, height * 0.76);
+        ctx.stroke();
+        return;
+      }
+
+      if (theme === 'main' || ((!theme || theme === 'auto') && isDaddyDearestSong(song))) {
+        // Concert Theater Backdrop for Daddy Dearest
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+        bgGrad.addColorStop(0, '#190a29');
+        bgGrad.addColorStop(0.7, '#2d1145');
+        bgGrad.addColorStop(1, '#0e0717');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // Back Stage Wall & Speakers
+        const spkW = Math.min(130, width * 0.12);
+        const spkH = Math.min(190, height * 0.28);
+        [width * 0.34 - spkW / 2, width * 0.66 - spkW / 2].forEach(sx => {
+          const sy = height * 0.76 - spkH;
+          ctx.fillStyle = '#14111f';
+          ctx.strokeStyle = '#090710';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, spkW, spkH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Woofer cones
+          [sy + spkH * 0.3, sy + spkH * 0.72].forEach(cy => {
+            ctx.fillStyle = '#272238';
+            ctx.beginPath();
+            ctx.arc(sx + spkW / 2, cy, spkW * 0.28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        });
+
+        // Crimson Velvet Stage Curtains on Left & Right
+        ctx.fillStyle = '#7f1d1d';
+        ctx.strokeStyle = '#0b0814';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(width * 0.16, 0);
+        ctx.quadraticCurveTo(width * 0.11, height * 0.45, width * 0.15, height * 0.78);
+        ctx.lineTo(0, height * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(width, 0);
+        ctx.lineTo(width * 0.84, 0);
+        ctx.quadraticCurveTo(width * 0.89, height * 0.45, width * 0.85, height * 0.78);
+        ctx.lineTo(width, height * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Top Stage Valance Curtain
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(0, 0, width, height * 0.08);
+        ctx.strokeRect(0, 0, width, height * 0.08);
+
+        // Wooden Concert Stage Floor with Footlights
+        const floorGrad = ctx.createLinearGradient(0, height * 0.76, 0, height);
+        floorGrad.addColorStop(0, '#3b1d2a');
+        floorGrad.addColorStop(1, '#180c14');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, height * 0.76, width, height * 0.24);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.76);
+        ctx.lineTo(width, height * 0.76);
+        ctx.stroke();
+
+        // Warm Overhead Spotlights
+        ctx.fillStyle = 'rgba(255, 42, 133, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(width * 0.2, 0);
+        ctx.lineTo(width * 0.04, height * 0.82);
+        ctx.lineTo(width * 0.36, height * 0.82);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(width * 0.8, 0);
+        ctx.lineTo(width * 0.64, height * 0.82);
+        ctx.lineTo(width * 0.96, height * 0.82);
+        ctx.fill();
+        return;
+      }
+
+      // Default Neutral Stage for Custom Tracks
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#140b2e');
+      bgGrad.addColorStop(0.65, '#251047');
+      bgGrad.addColorStop(1, '#0b0717');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#18112c';
+      ctx.fillRect(0, height * 0.76, width, height * 0.24);
+      ctx.strokeStyle = '#ff2a85';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, height * 0.76);
+      ctx.lineTo(width, height * 0.76);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(width * 0.8, 0);
+      ctx.lineTo(width * 0.6, height);
+      ctx.lineTo(width, height);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 42, 133, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(width * 0.2, 0);
+      ctx.lineTo(0, height);
+      ctx.lineTo(width * 0.4, height);
+      ctx.fill();
+    }
+
+    function drawCustomShapeItem(ctx, item) {
+      ctx.save();
+      ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
+      ctx.translate(item.x, item.y);
+      if (item.rotation) {
+        ctx.rotate((item.rotation * Math.PI) / 180);
+      }
+      ctx.scale(item.scaleX || 1, item.scaleY || 1);
+
+      const size = 50;
+      const hasOutline = item.hasOutline !== false;
+      const strokeW = item.strokeWidth || 4;
+      const fillColor = item.fillColor || '#ff2a85';
+      const strokeColor = item.strokeColor || '#0b0814';
+      const cropped = Boolean(item.cropped);
+      const cropDir = item.cropDir || 'top';
+      const radius = item.cornerRadius || 0;
+
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = strokeW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (item.shape === 'polygon' && Array.isArray(item.points) && item.points.length > 0) {
+        ctx.beginPath();
+        ctx.moveTo(item.points[0][0], item.points[0][1]);
+        for (let i = 1; i < item.points.length; i++) {
+          ctx.lineTo(item.points[i][0], item.points[i][1]);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (hasOutline) ctx.stroke();
+      } else if (item.shape === 'line') {
+        const len = size;
+        ctx.beginPath();
+        if (cropped) {
+          if (cropDir === 'left') {
+            ctx.moveTo(-len, 0);
+            ctx.lineTo(0, 0);
+          } else {
+            ctx.moveTo(0, 0);
+            ctx.lineTo(len, 0);
+          }
+        } else {
+          ctx.moveTo(-len, 0);
+          ctx.lineTo(len, 0);
+        }
+        ctx.strokeStyle = hasOutline ? strokeColor : fillColor;
+        ctx.lineWidth = Math.max(2, strokeW);
+        ctx.stroke();
+      } else if (item.shape === 'square') {
+        let rx = -size;
+        let ry = -size;
+        let rw = size * 2;
+        let rh = size * 2;
+
+        if (cropped) {
+          if (cropDir === 'top') rh = size;
+          else if (cropDir === 'bottom') { ry = 0; rh = size; }
+          else if (cropDir === 'left') rw = size;
+          else if (cropDir === 'right') { rx = 0; rw = size; }
+        }
+
+        ctx.beginPath();
+        if (radius > 0 && ctx.roundRect) {
+          ctx.roundRect(rx, ry, rw, rh, radius);
+        } else {
+          ctx.rect(rx, ry, rw, rh);
+        }
+        ctx.fill();
+        if (hasOutline) ctx.stroke();
+      } else if (item.shape === 'triangle') {
+        ctx.beginPath();
+        if (cropped && cropDir === 'bottom') {
+          ctx.moveTo(0, size);
+          ctx.lineTo(-size, -size);
+          ctx.lineTo(size, -size);
+        } else {
+          ctx.moveTo(0, -size);
+          ctx.lineTo(size, size);
+          ctx.lineTo(-size, size);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (hasOutline) ctx.stroke();
+      } else if (item.shape === 'star') {
+        const spikes = 5;
+        const outerR = size;
+        const innerR = size * 0.45;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / spikes - Math.PI / 2;
+          const px = Math.cos(angle) * r;
+          const py = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (hasOutline) ctx.stroke();
+      } else if (item.shape === 'arc') {
+        let startA = 0;
+        let endA = Math.PI * 2;
+        if (cropped) {
+          if (cropDir === 'top') { startA = Math.PI; endA = 0; }
+          else if (cropDir === 'bottom') { startA = 0; endA = Math.PI; }
+          else if (cropDir === 'left') { startA = Math.PI * 0.5; endA = Math.PI * 1.5; }
+          else if (cropDir === 'right') { startA = -Math.PI * 0.5; endA = Math.PI * 0.5; }
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, size, startA, endA);
+        ctx.strokeStyle = hasOutline ? strokeColor : fillColor;
+        ctx.lineWidth = Math.max(3, strokeW);
+        ctx.stroke();
+      } else {
+        // Default: Circle / Half-Circle
+        let startA = 0;
+        let endA = Math.PI * 2;
+        if (cropped) {
+          if (cropDir === 'top') { startA = Math.PI; endA = 0; }
+          else if (cropDir === 'bottom') { startA = 0; endA = Math.PI; }
+          else if (cropDir === 'left') { startA = Math.PI * 0.5; endA = Math.PI * 1.5; }
+          else if (cropDir === 'right') { startA = -Math.PI * 0.5; endA = Math.PI * 0.5; }
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, size, startA, endA);
+        if (cropped) ctx.closePath();
+        ctx.fill();
+        if (hasOutline) ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawArrowShape(ctx, x, y, size, lane, fillColor, strokeColor = '#0b0814', alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(LANE_ANGLES[lane % 4]);
+
+      const r = size * 0.48;
+      ctx.fillStyle = fillColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(2.5, size * 0.08);
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(0, -r);
+      ctx.lineTo(0, -r * 0.42);
+      ctx.lineTo(-r * 0.92, -r * 0.42);
+      ctx.lineTo(-r * 0.92, r * 0.42);
+      ctx.lineTo(0, r * 0.42);
+      ctx.lineTo(0, r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawGameplayNote(ctx, x, y, size, lane, fillColor, strokeColor, alpha, isReceptor = false) {
+      if (!AppState.options.circleNotes) {
+        drawArrowShape(ctx, x, y, size, lane, fillColor, strokeColor, alpha);
+        return;
+      }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.44, 0, Math.PI * 2);
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(2.5, size * 0.08);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, size * (isReceptor ? 0.15 : 0.23), 0, Math.PI * 2);
+      if (isReceptor) {
+        ctx.fillStyle = LANE_COLORS[lane];
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = Math.max(1, size * 0.04);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCharacterAvatar(ctx, x, y, isPlayer, pose = -1, scale = 1) {
+      const parts = createDefaultCharacterParts(isPlayer ? 'player' : 'opponent');
+      drawCustomCharacterShapes(ctx, parts, x, y, pose, scale, scale, 1);
+    }
+
+    function getCharacterRigTransform(pose, nowSec, bpm = 120) {
+      const beatPhase = nowSec * (bpm / 60) * Math.PI;
+      const idleBounce = Math.abs(Math.sin(beatPhase));
+
+      const rig = {
+        bodyX: 0,
+        bodyY: idleBounce * 6,
+        bodyRot: 0,
+        bodyScaleX: 1 + idleBounce * 0.03,
+        bodyScaleY: 1 - idleBounce * 0.04,
+        headX: 0,
+        headY: idleBounce * 8,
+        headRot: Math.sin(beatPhase * 0.5) * 0.04,
+        armLX: 0,
+        armLY: idleBounce * 6,
+        armLRot: Math.sin(beatPhase) * 0.06,
+        armRX: 0,
+        armRY: idleBounce * 6,
+        armRRot: -Math.sin(beatPhase) * 0.06,
+        legLX: 0,
+        legLY: idleBounce * 2.5,
+        legLRot: 0,
+        legRX: 0,
+        legRY: idleBounce * 2.5,
+        legRRot: 0,
+        micX: 0,
+        micY: idleBounce * 5,
+        micRot: Math.sin(beatPhase) * 0.05,
+        topRiderX: 0,
+        topRiderY: idleBounce * 9,
+        topHeadX: 0,
+        topHeadY: idleBounce * 11,
+        topHeadRot: -Math.sin(beatPhase * 0.5) * 0.05
+      };
+
+      if (pose === 0) {
+        rig.bodyX = -10; rig.bodyRot = -0.07;
+        rig.headX = -16; rig.headRot = -0.14;
+        rig.micX = -14; rig.micY = -6; rig.micRot = -0.22;
+        rig.armLX = -12; rig.armLRot = 0.25;
+        rig.legLX = -4; rig.legLRot = -0.05;
+        rig.topRiderX = -14; rig.topHeadX = -18; rig.topHeadRot = -0.18;
+      } else if (pose === 1) {
+        rig.bodyY = 14; rig.bodyScaleX = 1.07; rig.bodyScaleY = 0.90;
+        rig.headY = 20; rig.headRot = 0.08;
+        rig.micY = 16; rig.micRot = 0.18;
+        rig.armLY = 14; rig.armRY = 14;
+        rig.legLY = 5; rig.legRY = 5;
+        rig.topRiderY = 22; rig.topHeadY = 26;
+      } else if (pose === 2) {
+        rig.bodyY = -12; rig.bodyScaleX = 0.94; rig.bodyScaleY = 1.07;
+        rig.headY = -18; rig.headRot = -0.08;
+        rig.micY = -20; rig.micRot = -0.28;
+        rig.armLY = -14; rig.armLRot = -0.3;
+        rig.armRY = -14; rig.armRRot = 0.3;
+        rig.legLY = -4; rig.legRY = -4;
+        rig.topRiderY = -18; rig.topHeadY = -24;
+      } else if (pose === 3) {
+        rig.bodyX = 10; rig.bodyRot = 0.07;
+        rig.headX = 16; rig.headRot = 0.14;
+        rig.micX = 14; rig.micY = -4; rig.micRot = 0.22;
+        rig.armRX = 12; rig.armRRot = -0.25;
+        rig.legRX = 4; rig.legRRot = 0.05;
+        rig.topRiderX = 14; rig.topHeadX = 18; rig.topHeadRot = 0.18;
+      } else if (pose === 4) {
+        rig.bodyX = -6; rig.bodyY = 8; rig.bodyRot = -0.10;
+        rig.headX = -10; rig.headY = 12; rig.headRot = -0.18;
+        rig.micY = 14; rig.micRot = 0.35;
+      }
+
+      return rig;
+    }
+
+    function getCharacterPartRigMatrix(group, rig) {
+      const m = new DOMMatrix();
+      const rotate = angle => angle * 180 / Math.PI;
+      if (group === 'legL') return m.translate(rig.legLX, rig.legLY).rotate(rotate(rig.legLRot));
+      if (group === 'legR') return m.translate(rig.legRX, rig.legRY).rotate(rotate(rig.legRRot));
+      if (group === 'legs') return m.translate(rig.bodyX * 0.35, rig.bodyY * 0.45).scale(rig.bodyScaleX, 1 - (1 - rig.bodyScaleY) * 0.5);
+      if (group === 'head') return m.translate(rig.headX, rig.headY).rotate(rotate(rig.headRot));
+      if (group === 'micArm') return m.translate(rig.micX, rig.micY).rotate(rotate(rig.micRot));
+      if (group === 'armL') return m.translate(rig.armLX, rig.armLY).rotate(rotate(rig.armLRot));
+      if (group === 'armR') return m.translate(rig.armRX, rig.armRY).rotate(rotate(rig.armRRot));
+      if (group === 'topRider') return m.translate(rig.topRiderX, rig.topRiderY).rotate(rotate(rig.bodyRot * 1.2));
+      if (group === 'topHead') return m.translate(rig.topHeadX, rig.topHeadY).rotate(rotate(rig.topHeadRot));
+      return m.translate(rig.bodyX, rig.bodyY).rotate(rotate(rig.bodyRot)).scale(rig.bodyScaleX, rig.bodyScaleY);
+    }
+
+    function isCharacterPartVisible(shape, pose) {
+      const vis = shape.poseVis || 'all';
+      return !(vis === 'idle' && pose !== -1) &&
+        !(vis === 'sing' && (pose < 0 || pose > 3)) &&
+        !(vis === 'normal' && pose === 4) &&
+        !(vis === 'miss' && pose !== 4);
+    }
+
+    function drawCharacterParts(ctx, shapes, pose, rig) {
+      for (const shape of shapes) {
+        if (!isCharacterPartVisible(shape, pose)) continue;
+        ctx.save();
+        const m = getCharacterPartRigMatrix(shape.partGroup || 'torso', rig);
+        ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+        drawCustomShapeItem(ctx, shape);
+        ctx.restore();
+      }
+    }
+
+    function drawCharacterOutline(ctx, shapes, pose, rig, outline) {
+      const visible = shapes.filter(shape => isCharacterPartVisible(shape, pose));
+      if (!visible.length) return;
+      const width = Math.max(1, Math.min(24, Number(outline.width) || 6));
+      const bounds = visible.map(shape => getShapeBounds(shape, getCharacterPartRigMatrix(shape.partGroup || 'torso', rig)));
+      const transform = ctx.getTransform();
+      const determinant = transform.a * transform.d - transform.b * transform.c;
+      if (!ctx.canvas.width || !ctx.canvas.height || !Number.isFinite(determinant) || determinant === 0) return;
+      const inverse = transform.inverse();
+      const view = [
+        new DOMPoint(0, 0), new DOMPoint(ctx.canvas.width, 0),
+        new DOMPoint(ctx.canvas.width, ctx.canvas.height), new DOMPoint(0, ctx.canvas.height)
+      ].map(point => point.matrixTransform(inverse));
+      const left = Math.floor(Math.max(Math.min(...bounds.map(b => b.cx - b.halfW)) - width - 2, Math.min(...view.map(p => p.x)) - width - 2));
+      const top = Math.floor(Math.max(Math.min(...bounds.map(b => b.cy - b.halfH)) - width - 2, Math.min(...view.map(p => p.y)) - width - 2));
+      const right = Math.ceil(Math.min(Math.max(...bounds.map(b => b.cx + b.halfW)) + width + 2, Math.max(...view.map(p => p.x)) + width + 2));
+      const bottom = Math.ceil(Math.min(Math.max(...bounds.map(b => b.cy + b.halfH)) + width + 2, Math.max(...view.map(p => p.y)) + width + 2));
+      if (right <= left || bottom <= top) return;
+
+      const sx = Math.min(2, Math.hypot(transform.a, transform.b));
+      const sy = Math.min(2, Math.hypot(transform.c, transform.d));
+      if (!sx || !sy) return;
+      const pixelWidth = Math.ceil((right - left) * sx);
+      const pixelHeight = Math.ceil((bottom - top) * sy);
+      if (!drawCharacterOutline.mask) {
+        drawCharacterOutline.mask = document.createElement('canvas');
+        drawCharacterOutline.ring = document.createElement('canvas');
+      }
+      const mask = drawCharacterOutline.mask;
+      const ring = drawCharacterOutline.ring;
+      if (mask.width !== pixelWidth || mask.height !== pixelHeight) {
+        mask.width = ring.width = pixelWidth;
+        mask.height = ring.height = pixelHeight;
+      }
+      const maskCtx = mask.getContext('2d');
+      const ringCtx = ring.getContext('2d');
+      maskCtx.setTransform(1, 0, 0, 1, 0, 0);
+      maskCtx.globalCompositeOperation = 'source-over';
+      maskCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+      maskCtx.save();
+      maskCtx.scale(sx, sy);
+      maskCtx.translate(-left, -top);
+      drawCharacterParts(maskCtx, visible, pose, rig);
+      maskCtx.restore();
+      maskCtx.globalCompositeOperation = 'source-in';
+      maskCtx.fillStyle = outline.color || '#00f0ff';
+      maskCtx.fillRect(0, 0, pixelWidth, pixelHeight);
+
+      ringCtx.setTransform(1, 0, 0, 1, 0, 0);
+      ringCtx.globalCompositeOperation = 'source-over';
+      ringCtx.clearRect(0, 0, pixelWidth, pixelHeight);
+      for (let radius = 1; radius <= width; radius++) {
+        const steps = Math.max(8, Math.ceil(Math.PI * radius));
+        for (let i = 0; i < steps; i++) {
+          const angle = i * Math.PI * 2 / steps;
+          ringCtx.drawImage(mask, Math.cos(angle) * radius * sx, Math.sin(angle) * radius * sy);
+        }
+      }
+      ringCtx.globalCompositeOperation = 'destination-out';
+      ringCtx.drawImage(mask, 0, 0);
+      ctx.drawImage(ring, left, top, pixelWidth / sx, pixelHeight / sy);
+    }
+
+    function drawCustomCharacterShapes(ctx, shapes, x, y, pose = -1, scaleX = 1, scaleY = 1, opacity = 1, nowSec = performance.now() / 1000, outline = null) {
+      ctx.save();
+      ctx.globalAlpha = opacity !== undefined ? opacity : 1;
+      ctx.translate(x, y);
+      ctx.scale(scaleX || 1, scaleY || 1);
+
+      const bpm = (AppState.activeSong && AppState.activeSong.bpm) || 120;
+      const rig = getCharacterRigTransform(pose, nowSec, bpm);
+
+      // Shadow on floor
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath();
+      ctx.ellipse(rig.bodyX * 0.4, 75, 55 * rig.bodyScaleX, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (outline && outline.enabled) drawCharacterOutline(ctx, shapes, pose, rig, outline);
+      drawCharacterParts(ctx, shapes, pose, rig);
+
+      ctx.restore();
+    }
+
+    function drawSpookyForegroundOverlay(ctx, width, height, song) {
+      const theme = song && song.customStage && song.customStage.theme;
+      if (theme && theme !== 'auto' ? theme !== 'basement' : !isSkidAndPumpSong(song)) return;
+      const flash = SpookyStageState.flashAlpha;
+      const darkAlpha = Math.max(0.04, 0.46 * (1 - flash));
+      ctx.save();
+      ctx.fillStyle = `rgba(6, 5, 16, ${darkAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, width, height);
+
+      if (flash > 0.05) {
+        ctx.fillStyle = `rgba(186, 230, 253, ${(flash * 0.22).toFixed(3)})`;
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.restore();
+    }
+
+    function renderSongCharacter(ctx, song, isPlayer, x, y, pose = -1, scaleX = 1, scaleY = 1, opacity = 1) {
+      const customList = song && song.customCharacters
+        ? (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
+        : null;
+
+      if (customList && customList.length > 0) {
+        drawCustomCharacterShapes(ctx, customList, x, y, pose, scaleX, scaleY, opacity);
+      } else if (!isPlayer && isSkidAndPumpSong(song)) {
+        drawCustomCharacterShapes(ctx, createSkidAndPumpParts(), x, y, pose, scaleX, scaleY, opacity);
+      } else {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.translate(x, y);
+        ctx.scale(scaleX, scaleY);
+        drawCharacterAvatar(ctx, 0, 0, isPlayer, pose, 1);
+        ctx.restore();
+      }
+    }
+
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1) {
+      const scaleW = width / 1280;
+      const scaleH = height / 720;
+
+      if (!song || !song.customStage || !song.customStage.modified) {
+        drawBuiltInStageBackdrop(ctx, width, height, song);
+        const charY = height * 0.72;
+        renderSongCharacter(ctx, song, false, width * 0.20, charY, cpuPose, scaleW, scaleH, 1);
+        renderSongCharacter(ctx, song, true, width * 0.80, charY, bfPose, scaleW, scaleH, 1);
+        drawSpookyForegroundOverlay(ctx, width, height, song);
+        return;
+      }
+
+      const stageData = song.customStage;
+
+      ctx.save();
+      ctx.scale(scaleW, scaleH);
+
+      for (const item of stageData.items) {
+        if (item.type === 'builtInBg') {
+          ctx.save();
+          ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
+          ctx.translate(item.x, item.y);
+          ctx.scale(item.scaleX || 1, item.scaleY || 1);
+          ctx.translate(-640, -360);
+          drawBuiltInStageBackdrop(ctx, 1280, 720, song);
+          ctx.restore();
+        } else if (item.type === 'character') {
+          const isPlayer = item.role === 'player';
+          const pose = isPlayer ? bfPose : cpuPose;
+          renderSongCharacter(
+            ctx,
+            song,
+            isPlayer,
+            item.x,
+            item.y,
+            pose,
+            item.scaleX || 1,
+            item.scaleY || 1,
+            item.opacity !== undefined ? item.opacity : 1
+          );
+        } else if (item.type === 'shape') {
+          drawCustomShapeItem(ctx, item);
+        }
+      }
+
+      drawSpookyForegroundOverlay(ctx, 1280, 720, song);
+      ctx.restore();
+    }
+
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000) {
+      const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
+        ? song.customStage
+        : createDefaultStageData(song);
+
+      const scaleXRatio = width / 1280;
+      const scaleYRatio = height / 720;
+
+      ctx.save();
+      ctx.scale(scaleXRatio, scaleYRatio);
+
+      for (const item of stageData.items) {
+        if (item.type === 'builtInBg') {
+          ctx.save();
+          ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
+          ctx.translate(item.x, item.y);
+          ctx.scale(item.scaleX || 1, item.scaleY || 1);
+          ctx.translate(-640, -360);
+          drawBuiltInStageBackdrop(ctx, 1280, 720, song);
+          ctx.restore();
+        } else if (item.type === 'character') {
+          const isPlayer = item.role === 'player';
+          const pose = isPlayer ? bfPose : cpuPose;
+          const customList = song && song.customCharacters
+            ? (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
+            : null;
+          const parts = (customList && customList.length > 0)
+            ? customList
+            : createDefaultCharacterParts(isPlayer ? 'player' : 'opponent', song);
+
+          drawCustomCharacterShapes(
+            ctx,
+            parts,
+            item.x,
+            item.y,
+            pose,
+            item.scaleX || 1,
+            item.scaleY || 1,
+            item.opacity !== undefined ? item.opacity : 1,
+            nowSec,
+            song && song.customCharacters ? song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'] : null
+          );
+        } else if (item.type === 'shape') {
+          drawCustomShapeItem(ctx, item);
+        }
+      }
+
+      drawSpookyForegroundOverlay(ctx, 1280, 720, song);
+      ctx.restore();
+    }
+
+    function normalizeHealthIcons(icons) {
+      if (icons == null) return null;
+      if (typeof icons !== 'object' || Array.isArray(icons)) {
+        console.warn('Invalid health icons:', icons);
+        return null;
+      }
+      const result = {};
+      const validImage = image => typeof image === 'string' && image.length <= 100000 &&
+        /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(image);
+      ['player', 'opponent'].forEach(side => {
+        const icon = icons[side];
+        if (icon == null) return;
+        if (typeof icon !== 'object' || !['dad', 'bf', 'spooky', 'custom'].includes(icon.preset) ||
+            (icon.image != null && !validImage(icon.image)) ||
+            (icon.preset === 'custom' && !icon.image)) {
+          console.warn(`Invalid ${side} health icon`);
+          return;
+        }
+        result[side] = { preset: icon.preset, image: icon.image || null };
+      });
+      if (icons.library != null) {
+        if (!Array.isArray(icons.library) || icons.library.length > 20) {
+          console.warn('Invalid saved health icon list');
+        } else {
+          const names = new Set();
+          result.library = icons.library.filter(icon => {
+            const valid = icon && typeof icon.name === 'string' && icon.name.trim() === icon.name &&
+              icon.name.length > 0 && icon.name.length <= 40 && !names.has(icon.name) && validImage(icon.image);
+            if (!valid) console.warn('Invalid saved health icon');
+            else names.add(icon.name);
+            return valid;
+          }).map(icon => ({ name: icon.name, image: icon.image }));
+          if (!result.library.length) delete result.library;
+        }
+      }
+      return Object.keys(result).length ? result : null;
+    }
+
+    function getHealthIcon(song, side) {
+      return song && song.healthIcons && song.healthIcons[side]
+        ? song.healthIcons[side]
+        : { preset: side === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'), image: null };
+    }
+
+    const healthIconImages = { player: null, opponent: null };
+    function getHealthIconImage(src, side) {
+      let entry = healthIconImages[side];
+      if (!entry || entry.src !== src) {
+        const image = new Image();
+        entry = { src, image };
+        healthIconImages[side] = entry;
+        image.onload = () => {
+          if (healthIconImages[side] === entry && AppState.screen === 'editor' && EditorState.activeTab === 'icon') renderIconPreview();
+        };
+        image.onerror = () => {
+          console.warn(`Could not decode ${side} health icon image`);
+          showToast(`Could not load ${side} health icon image`, '#ff3355');
+        };
+        image.src = src;
+      }
+      return entry.image;
+    }
+
+    function drawHealthBarIcon(ctx, x, y, pulseScale, isPlayer, song, isDanger) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(pulseScale, pulseScale);
+
+      const side = isPlayer ? 'player' : 'opponent';
+      const icon = getHealthIcon(song, side);
+      if (icon.preset === 'custom' && icon.image) {
+        const image = getHealthIconImage(icon.image, side);
+        if (image.complete && image.naturalWidth) {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(image, -25, -25, 50, 50);
+        }
+        ctx.restore();
+        return;
+      }
+      const isSpooky = icon.preset === 'spooky';
+      const isBf = icon.preset === 'bf';
+
+      // Outer Circle Badge
+      ctx.fillStyle = isBf ? '#00f0ff' : (isSpooky ? '#f97316' : '#a855f7');
+      ctx.strokeStyle = '#0b0814';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (isBf) {
+        // Boyfriend Cap & Hair Accent
+        ctx.fillStyle = '#ff2a85';
+        ctx.beginPath();
+        ctx.arc(0, -4, 17, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cap Brim
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(4, -7, 15, 5);
+        ctx.strokeRect(4, -7, 15, 5);
+
+        // Eyes
+        ctx.fillStyle = '#0b0814';
+        if (isDanger) {
+          // X eyes when low health
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-9, -1); ctx.lineTo(-4, 4);
+          ctx.moveTo(-4, -1); ctx.lineTo(-9, 4);
+          ctx.moveTo(3, -1); ctx.lineTo(8, 4);
+          ctx.moveTo(8, -1); ctx.lineTo(3, 4);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(-6, 2, 2.5, 0, Math.PI * 2);
+          ctx.arc(6, 2, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Mouth
+        ctx.beginPath();
+        if (isDanger) {
+          ctx.arc(0, 12, 5, Math.PI, 0);
+        } else {
+          ctx.arc(0, 7, 6, 0, Math.PI);
+        }
+        ctx.stroke();
+      } else if (isSpooky) {
+        // Skid & Pump Icon (Pumpkin + Skull Eyes)
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(-8, -4); ctx.lineTo(-4, 2); ctx.lineTo(-11, 2); ctx.closePath();
+        ctx.moveTo(8, -4); ctx.lineTo(11, 2); ctx.lineTo(4, 2); ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#0b0814';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (isDanger) {
+          ctx.arc(0, 13, 6, Math.PI, 0);
+        } else {
+          ctx.arc(0, 7, 7, 0, Math.PI);
+        }
+        ctx.stroke();
+      } else {
+        // Daddy Dearest Purple Hair & Glowing Eyes
+        ctx.fillStyle = '#581c87';
+        ctx.beginPath();
+        ctx.moveTo(-16, -6);
+        ctx.lineTo(-10, -21);
+        ctx.lineTo(0, -15);
+        ctx.lineTo(10, -21);
+        ctx.lineTo(16, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Pink Eyes
+        ctx.fillStyle = isDanger ? '#ffffff' : '#ff2a85';
+        ctx.beginPath();
+        ctx.arc(-6, 1, 3, 0, Math.PI * 2);
+        ctx.arc(6, 1, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Scowl / Grin
+        ctx.strokeStyle = '#0b0814';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (isDanger) {
+          ctx.arc(0, 13, 6, Math.PI, 0);
+        } else {
+          ctx.moveTo(-7, 9);
+          ctx.quadraticCurveTo(0, 14, 7, 9);
+        }
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+

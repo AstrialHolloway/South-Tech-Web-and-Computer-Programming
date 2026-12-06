@@ -1,0 +1,444 @@
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZER & SFX ENGINE
+    // =========================================================================
+    function normalizeSynthSeed(value) {
+      if (value === undefined || value === null) return 0;
+      if (Number.isInteger(value) && value >= 0 && value <= 0xffffffff) return value;
+      console.warn('Invalid synth seed:', value);
+      return 0;
+    }
+
+    const SYNTH_ARRANGEMENTS = {
+      overdrive: { transpose: 0, bass: 'sawtooth', pad: 'triangle', groove: 'driving' },
+      bopeebo: { transpose: 2, bass: 'triangle', pad: 'triangle', groove: 'funk' },
+      spookeez: { transpose: -3, bass: 'sine', pad: 'sine', groove: 'spooky' },
+      dadbattle: { transpose: -1, bass: 'sawtooth', pad: 'triangle', groove: 'driving' }
+    };
+
+    function normalizeSynthArrangement(value) {
+      if (value === undefined || value === null) return undefined;
+      if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(SYNTH_ARRANGEMENTS, value)) return value;
+      console.warn('Invalid synth arrangement:', value);
+      return undefined;
+    }
+
+    function getSynthArrangement(song) {
+      if (!song) return null;
+      if (song.synthArrangement && Object.prototype.hasOwnProperty.call(SYNTH_ARRANGEMENTS, song.synthArrangement)) {
+        return SYNTH_ARRANGEMENTS[song.synthArrangement];
+      }
+      return song.style === 'overdrive' ? SYNTH_ARRANGEMENTS.overdrive : null;
+    }
+
+    function getSynthArrangementStep(song, step) {
+      const stepSec = 30 / song.bpm;
+      const bar = Math.floor(step / 8);
+      const barSec = stepSec * 8;
+      const barTime = bar * barSec;
+      const progress = barTime / song.duration;
+      const section = barTime < Math.min(5, song.duration * 0.1) ? 'intro' : progress < 0.3 ? 'build' :
+        progress < 0.58 ? 'main' : progress < 0.7 ? 'break' : progress < 0.92 ? 'finale' : 'outro';
+      const seed = Number.isInteger(song.synthSeed) ? song.synthSeed : 0;
+      const profile = getSynthArrangement(song);
+      const beatStep = step % 8;
+      const sectionStart = section === 'intro' ? 0 : section === 'build' ? Math.min(5, song.duration * 0.1) :
+        section === 'main' ? song.duration * 0.3 : section === 'break' ? song.duration * 0.58 :
+          section === 'finale' ? song.duration * 0.7 : song.duration * 0.92;
+      const phraseBar = bar - Math.ceil(sectionStart / barSec - 1e-9);
+      const phrasePosition = phraseBar % 8;
+      const phraseCycle = Math.floor(phraseBar / 8);
+      const progressions = [
+        [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]],
+        [[0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 10, 14]],
+        [[0, 3, 7], [10, 14, 17], [8, 12, 15], [5, 8, 12]]
+      ];
+      const progressionOffset = (section === 'build' || section === 'intro' ? 1 : section === 'break' ? 2 : 0) + phraseCycle % 2;
+      const chord = progressions[(seed + progressionOffset) % progressions.length][phrasePosition % 4];
+      const full = section === 'main' || section === 'finale';
+      const fill = phrasePosition === 3 || phrasePosition === 7;
+      const variation = (phrasePosition + phraseCycle % 2) % 4;
+      const funky = profile.groove === 'funk';
+      const spooky = profile.groove === 'spooky';
+      const bassPatterns = [
+        [0, 0, 0, 2, 2, 0, 0, 2],
+        [0, 0, 2, 0, 2, 0, 2, 0],
+        [0, 2, 0, 0, 2, 2, 0, 2],
+        [0, 0, 2, 2, 0, 2, 0, 2]
+      ];
+      return {
+        section,
+        chord,
+        kick: beatStep === 0 || (section !== 'break' && beatStep === 4) ||
+          (funky && section !== 'intro' && beatStep === (variation % 2 ? 5 : 3)) ||
+          (full && !spooky && ((variation % 2 === 0 && beatStep === 3) ||
+            (variation % 2 === 1 && beatStep === 5) || (fill && beatStep === 7))),
+        snare: section !== 'intro' && section !== 'outro' &&
+          (beatStep === 6 || (!spooky && beatStep === 2) || (fill && beatStep === 7)),
+        hat: section !== 'outro' && (beatStep % 2 === 1 || (full && beatStep % 2 === 0 && (variation !== 2 || beatStep !== 4))),
+        bass: section !== 'intro' && section !== 'outro' &&
+          (beatStep % 2 === 0 || (full && (beatStep + variation) % 4 !== 1) ||
+            (funky && beatStep === (variation % 2 ? 5 : 3))),
+        pad: beatStep === 0,
+        bassMidi: 36 + profile.transpose + chord[bassPatterns[variation][beatStep]] + (fill && beatStep === 7 ? 12 : 0),
+        accent: beatStep === 0 || (fill && beatStep === 7)
+      };
+    }
+
+    function scheduleSynthArrangementStep(ctx, output, noise, song, step, time) {
+      const profile = getSynthArrangement(song);
+      const part = getSynthArrangementStep(song, step);
+      const stepSec = 30 / song.bpm;
+      const remaining = song.duration - step * stepSec;
+      if (remaining <= 0) return;
+      const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
+      const tone = (type, hz, duration, volume, attack = 0.008, cutoff = 0) => {
+        duration = Math.min(duration, remaining);
+        if (duration <= 0.01) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        osc.type = type;
+        osc.frequency.setValueAtTime(hz, time);
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(volume, time + Math.min(attack, duration / 3));
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+        if (cutoff) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoff, time);
+          osc.connect(filter).connect(gain);
+        } else {
+          osc.connect(gain);
+        }
+        gain.connect(output);
+        osc.start(time);
+        osc.stop(time + duration + 0.01);
+      };
+      const percussion = (duration, volume, cutoff) => {
+        duration = Math.min(duration, remaining);
+        if (duration <= 0.01) return;
+        const source = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        source.buffer = noise;
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(cutoff, time);
+        gain.gain.setValueAtTime(volume, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+        source.connect(filter).connect(gain).connect(output);
+        source.start(time);
+        source.stop(time + duration);
+      };
+      if (part.kick) {
+        const duration = Math.min(0.16, remaining);
+        if (duration > 0.01) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + duration);
+          gain.gain.setValueAtTime(0.24, time);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+          osc.connect(gain).connect(output);
+          osc.start(time);
+          osc.stop(time + duration + 0.01);
+        }
+      }
+      if (part.snare) {
+        percussion(0.13, 0.11, 1500);
+        tone('triangle', 185, 0.1, 0.07);
+      }
+      if (part.hat) percussion(0.045, part.accent ? 0.035 : 0.022, 6500);
+      if (part.bass) tone(profile.bass, freq(part.bassMidi), stepSec * 0.85, 0.11, 0.006, 650);
+      if (part.pad) {
+        const volume = part.section === 'intro' || part.section === 'break' ? 0.028 : 0.018;
+        part.chord.forEach(note => tone(profile.pad, freq(48 + profile.transpose + note), stepSec * 7.5, volume, 0.08));
+      }
+    }
+
+    const MENU_MUSIC_SONG = {
+      bpm: 112, duration: 48 * 240 / 112, style: 'overdrive', synthArrangement: 'bopeebo', synthSeed: 24
+    };
+    const MENU_MUSIC_MELODIES = [
+      [0, -1, 1, -1, 2, -1, 1, -1],
+      [0, -1, 2, -1, 1, -1, -1, 0],
+      [1, -1, 0, -1, 2, -1, 1, -1],
+      [2, -1, 1, -1, 0, -1, -1, -1],
+      [0, -1, 1, -1, 2, -1, 1, -1],
+      [2, -1, 1, -1, 0, -1, -1, 1],
+      [1, -1, 2, -1, 0, -1, 1, -1],
+      [0, -1, -1, 1, 2, -1, -1, -1]
+    ];
+
+    function scheduleMenuMusicStep(ctx, output, noise, step, time) {
+      const loopStep = step % (48 * 8);
+      scheduleSynthArrangementStep(ctx, output, noise, MENU_MUSIC_SONG, loopStep, time);
+      const degree = MENU_MUSIC_MELODIES[Math.floor(loopStep / 8) % MENU_MUSIC_MELODIES.length][loopStep % 8];
+      if (degree < 0) return;
+      const chord = getSynthArrangementStep(MENU_MUSIC_SONG, loopStep).chord;
+      const midi = 72 + SYNTH_ARRANGEMENTS.bopeebo.transpose + chord[degree];
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const duration = (30 / MENU_MUSIC_SONG.bpm) * 1.5;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), time);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(0.045, time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+      osc.connect(gain).connect(output);
+      osc.start(time);
+      osc.stop(time + duration + 0.01);
+    }
+
+    function waveformBarHeights(samples, count, volume, maxHeight, sensitivity = 600) {
+      return Array.from({ length: count }, (_, index) => {
+        const start = Math.floor(index * samples.length / count);
+        const end = Math.floor((index + 1) * samples.length / count);
+        let sum = 0;
+        for (let i = start; i < end; i++) sum += samples[i] * samples[i];
+        const level = end > start ? Math.sqrt(sum / (end - start)) * volume : 0;
+        return Math.min(maxHeight, 4 + Math.round(Math.sqrt(level) * sensitivity));
+      });
+    }
+
+    const SoundEngine = {
+      ctx: null,
+      masterGain: null,
+      loopTimer: null,
+      synthBus: null,
+      synthNoise: null,
+      menuMusicTimer: null,
+      menuMusicBus: null,
+      menuMusicAnalyser: null,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = AppState.options.volume;
+            this.masterGain.connect(this.ctx.destination);
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(err => console.warn('Could not resume audio:', err));
+        }
+        return this.ctx;
+      },
+      getSynthNoise(ctx) {
+        if (!this.synthNoise) {
+          this.synthNoise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.15), ctx.sampleRate);
+          const samples = this.synthNoise.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        }
+        return this.synthNoise;
+      },
+      startMenuMusic() {
+        const ctx = this.ensureContext();
+        if (!ctx) {
+          console.warn('Menu music requires Web Audio');
+          document.getElementById('menu-music-prompt').textContent = 'Menu music requires Web Audio support';
+          return;
+        }
+        if (this.menuMusicTimer) return;
+        const output = ctx.createGain();
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 2048;
+        output.gain.value = 0.4;
+        output.connect(analyser);
+        analyser.connect(this.masterGain);
+        this.menuMusicBus = output;
+        this.menuMusicAnalyser = analyser;
+        const noise = this.getSynthNoise(ctx);
+        const stepSec = 30 / MENU_MUSIC_SONG.bpm;
+        let nextTime = ctx.currentTime + 0.02;
+        let step = 0;
+        const tick = () => {
+          if (ctx.state !== 'running') return;
+          if (nextTime < ctx.currentTime - stepSec) {
+            const missed = Math.floor((ctx.currentTime - nextTime) / stepSec);
+            nextTime += missed * stepSec;
+            step += missed;
+          }
+          while (nextTime < ctx.currentTime + 0.12) {
+            scheduleMenuMusicStep(ctx, output, noise, step++, Math.max(nextTime, ctx.currentTime + 0.001));
+            nextTime += stepSec;
+          }
+          document.getElementById('menu-music-prompt').classList.add('hidden');
+        };
+        tick();
+        this.menuMusicTimer = setInterval(tick, 25);
+      },
+      stopMenuMusic() {
+        if (this.menuMusicTimer) {
+          clearInterval(this.menuMusicTimer);
+          this.menuMusicTimer = null;
+        }
+        if (this.menuMusicBus) {
+          this.menuMusicBus.disconnect();
+          this.menuMusicBus = null;
+        }
+        if (this.menuMusicAnalyser) {
+          this.menuMusicAnalyser.disconnect();
+          this.menuMusicAnalyser = null;
+        }
+      },
+      playMenuSFX(type) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+
+        if (type === 'scroll') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        } else if (type === 'confirm') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.06);
+          osc.frequency.setValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'cancel') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } else if (type === 'hit') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(950, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.04);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        } else if (type === 'metronome') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1100, now);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        } else if (type === 'miss') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(150, now);
+          osc.frequency.linearRampToValueAtTime(85, now + 0.18);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+      },
+      playVocalNote(lane, isPlayer, durSec = 0.14) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const scale = isPlayer ? [392.0, 440.0, 523.25, 587.33] : [196.0, 220.0, 261.63, 293.66];
+        let freq = scale[lane % 4];
+        const song = AppState.activeSong;
+        if (song && getSynthArrangement(song) && song.mediaType === 'synth') {
+          const step = Math.floor(MediaController.getCurrentTimeSec() / (30 / song.bpm));
+          const chord = getSynthArrangementStep(song, step).chord;
+          const midi = (isPlayer ? 60 : 48) + getSynthArrangement(song).transpose + chord[lane % 3] + (lane === 3 ? 12 : 0);
+          freq = 440 * Math.pow(2, (midi - 69) / 12);
+        }
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isPlayer ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.02, now + Math.min(0.4, durSec));
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.45, Math.max(0.09, durSec)));
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + Math.min(0.46, Math.max(0.1, durSec)));
+      },
+      startSynthBacking(bpm, startSec = 0) {
+        this.stopSynthBacking();
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const song = AppState.activeSong;
+        if (getSynthArrangement(song)) {
+          const output = ctx.createGain();
+          output.gain.value = 0.8;
+          output.connect(this.masterGain);
+          this.synthBus = output;
+          const stepSec = 30 / bpm;
+          let nextStep = Math.max(0, Math.ceil((startSec - 0.02) / stepSec));
+          const tick = () => {
+            if (ctx.state !== 'running') return;
+            const songTime = MediaController.getCurrentTimeSec();
+            nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02) / stepSec));
+            while (nextStep * stepSec < Math.min(song.duration, songTime + 0.12)) {
+              const time = ctx.currentTime + Math.max(0.001, nextStep * stepSec - songTime);
+              scheduleSynthArrangementStep(ctx, output, this.getSynthNoise(ctx), song, nextStep, time);
+              nextStep++;
+            }
+          };
+          tick();
+          this.loopTimer = setInterval(tick, 25);
+          return;
+        }
+        let step = 0;
+        const stepMs = (60 / bpm) * 500; // 8th-note groove
+        const tick = () => {
+          const t = ctx.currentTime;
+          if (step % 2 === 0) {
+            // Kick / Bass pulse
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(step % 4 === 0 ? 120 : 95, t);
+            osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.14);
+          } else {
+            // Hi-hat tick
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(1400, t);
+            gain.gain.setValueAtTime(0.03, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.035);
+          }
+          step++;
+        };
+        tick();
+        this.loopTimer = setInterval(tick, stepMs);
+      },
+      stopSynthBacking() {
+        if (this.loopTimer) {
+          clearInterval(this.loopTimer);
+          this.loopTimer = null;
+        }
+        if (this.synthBus) {
+          this.synthBus.disconnect();
+          this.synthBus = null;
+        }
+      }
+    };
+

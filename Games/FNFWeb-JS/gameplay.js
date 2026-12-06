@@ -1,0 +1,856 @@
+    // =========================================================================
+    // 8. CORE FNF GAMEPLAY ENGINE
+    // =========================================================================
+    document.getElementById('btn-launch-game').addEventListener('click', startGameplay);
+
+    const GameState = {
+      running: false,
+      paused: false,
+      notes: [],
+      score: 0,
+      health: 50, // 0 to 100 (50 is center; 0 is death; 100 is full win)
+      combo: 0,
+      maxCombo: 0,
+      hits: { sick: 0, good: 0, bad: 0, miss: 0 },
+      receptorsPressed: [false, false, false, false],
+      cpuReceptorsFlash: [0, 0, 0, 0],
+      bfPose: -1,
+      bfPoseTimer: 0,
+      cpuPose: -1,
+      cpuPoseTimer: 0,
+      judgementPopup: null, // { text, color, timer, combo }
+      splashes: [], // { lane, timer }
+      lastBeat: -1,
+      cameraZoom: 1.0,
+      screenShake: 0
+    };
+
+    const gameplayVisualizer = {
+      generation: 0,
+      analyser: null,
+      samples: null,
+      audioBuffer: null,
+      loading: false,
+      lastUpdate: 0
+    };
+
+    function stopGameplayVisualizer() {
+      gameplayVisualizer.generation++;
+      if (gameplayVisualizer.analyser) SoundEngine.masterGain.disconnect(gameplayVisualizer.analyser);
+      gameplayVisualizer.analyser = null;
+      gameplayVisualizer.samples = null;
+      gameplayVisualizer.audioBuffer = null;
+      gameplayVisualizer.loading = false;
+      document.getElementById('game-visualizer-status').classList.add('hidden');
+      ['top', 'bottom'].forEach(edge => {
+        const container = document.getElementById(`game-visualizer-${edge}`);
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        container.replaceChildren();
+      });
+    }
+
+    function resetGameplayVisualizerBars() {
+      ['top', 'bottom'].forEach(edge => {
+        for (const bar of document.getElementById(`game-visualizer-${edge}`).children) bar.style.height = '4px';
+      });
+    }
+
+    async function startGameplayVisualizer(song) {
+      stopGameplayVisualizer();
+      const position = AppState.options.visualizerPosition;
+      if (position === 'off') return;
+      if (MediaController.mode === 'youtube') {
+        showToast('Gameplay visualizer is unavailable for YouTube audio.', '#ffe600');
+        return;
+      }
+
+      const ctx = SoundEngine.ensureContext();
+      if (!ctx || !SoundEngine.masterGain) {
+        showToast('Gameplay visualizer requires Web Audio support.', '#ffe600');
+        return;
+      }
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      SoundEngine.masterGain.connect(analyser);
+      gameplayVisualizer.analyser = analyser;
+      gameplayVisualizer.samples = new Float32Array(analyser.fftSize);
+      gameplayVisualizer.lastUpdate = -Infinity;
+      ['top', 'bottom'].forEach(edge => {
+        if (position !== edge && position !== 'both') return;
+        const container = document.getElementById(`game-visualizer-${edge}`);
+        container.style.opacity = String(AppState.options.visualizerOpacity / 100);
+        for (let i = 0; i < 48; i++) {
+          const bar = document.createElement('div');
+          bar.style.cssText = `flex: 1; min-width: 0; height: 4px; border-radius: 4px; transition: height 75ms linear; background: linear-gradient(to ${edge === 'top' ? 'bottom' : 'top'}, ${AppState.options.visualizerColorStart}, ${AppState.options.visualizerColorEnd})`;
+          container.appendChild(bar);
+        }
+      });
+
+      if (song.mediaType !== 'audio' || !song.audioUrl) {
+        updateGameplayVisualizer(performance.now());
+        return;
+      }
+      const cached = getCachedSongAudio(song.audioUrl);
+      if (cached) {
+        gameplayVisualizer.audioBuffer = cached;
+        updateGameplayVisualizer(performance.now());
+        return;
+      }
+      const generation = gameplayVisualizer.generation;
+      gameplayVisualizer.loading = true;
+      document.getElementById('game-visualizer-status').classList.remove('hidden');
+      updateGameplayVisualizer(performance.now());
+      try {
+        const buffer = await getDecodedSongAudio(song.audioUrl);
+        if (generation === gameplayVisualizer.generation) gameplayVisualizer.audioBuffer = buffer;
+      } catch (error) {
+        if (generation !== gameplayVisualizer.generation || error.name === 'AbortError') return;
+        console.warn('Could not decode gameplay visualizer audio:', error);
+        if (MediaController.mode !== 'synth') showToast('Gameplay visualizer unavailable for this audio source.', '#ffe600');
+      } finally {
+        if (generation === gameplayVisualizer.generation) {
+          gameplayVisualizer.loading = false;
+          document.getElementById('game-visualizer-status').classList.add('hidden');
+          gameplayVisualizer.lastUpdate = -Infinity;
+          updateGameplayVisualizer(performance.now());
+        }
+      }
+    }
+
+    function updateGameplayVisualizer(now) {
+      const visualizer = gameplayVisualizer;
+      if (!visualizer.analyser || now - visualizer.lastUpdate < 80) return;
+      visualizer.lastUpdate = now;
+      const isSynth = MediaController.mode === 'synth';
+      document.getElementById('game-visualizer-status').classList.toggle('hidden', !visualizer.loading || isSynth);
+      const available = isSynth || (MediaController.mode === 'audio' && (visualizer.audioBuffer || visualizer.loading));
+      const position = AppState.options.visualizerPosition;
+      ['top', 'bottom'].forEach(edge => {
+        const container = document.getElementById(`game-visualizer-${edge}`);
+        const visible = Boolean(available) && (position === edge || position === 'both');
+        container.classList.toggle('hidden', !visible);
+        container.classList.toggle('flex', visible);
+      });
+      if (!available) return;
+      if (!isSynth && !visualizer.audioBuffer) {
+        resetGameplayVisualizerBars();
+        return;
+      }
+      let heights;
+      if (isSynth) {
+        visualizer.analyser.getFloatTimeDomainData(visualizer.samples);
+        heights = waveformBarHeights(visualizer.samples, 48, 1, 64);
+      } else {
+        const buffer = visualizer.audioBuffer;
+        const end = Math.min(buffer.length, Math.max(0, Math.floor(audioEl.currentTime * buffer.sampleRate)));
+        const volume = audioEl.paused || audioEl.muted ? 0 : audioEl.volume;
+        heights = Array(48).fill(4);
+        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+          const samples = buffer.getChannelData(channel).subarray(Math.max(0, end - visualizer.samples.length), end);
+          const channelHeights = waveformBarHeights(samples, 48, volume, 64, 80);
+          heights = heights.map((height, index) => Math.max(height, channelHeights[index]));
+        }
+      }
+      ['top', 'bottom'].forEach(edge => {
+        Array.from(document.getElementById(`game-visualizer-${edge}`).children).forEach((bar, index) => {
+          bar.style.height = `${heights[index]}px`;
+        });
+      });
+    }
+
+    async function startGameplay() {
+      const check = await validateActiveMedia();
+      if (!check.valid) {
+        showInvalidAudioError(check.reason);
+        return;
+      }
+
+      switchScreen('game');
+      document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-pause').classList.remove('flex');
+      document.getElementById('modal-results').classList.add('hidden');
+      document.getElementById('modal-results').classList.remove('flex');
+
+      const song = AppState.activeSong;
+      GameState.notes = JSON.parse(JSON.stringify(song.notes))
+        .sort((a, b) => a.time - b.time)
+        .map(n => ({ ...n, hit: false, missed: false, holding: false }));
+
+      GameState.running = true;
+      GameState.paused = false;
+      GameState.score = 0;
+      GameState.health = 50;
+      GameState.combo = 0;
+      GameState.maxCombo = 0;
+      GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
+      heldLaneKeys.clear();
+      GameState.receptorsPressed = [false, false, false, false];
+      GameState.bfPose = -1;
+      GameState.cpuPose = -1;
+      GameState.judgementPopup = null;
+      GameState.splashes = [];
+      GameState.lastBeat = -1;
+
+      MediaController.play(0);
+      startGameplayVisualizer(song);
+      requestAnimationFrame(gameLoop);
+    }
+
+    function pauseGameplay() {
+      if (!GameState.running || GameState.paused) return;
+      GameState.paused = true;
+      MediaController.pause();
+      resetGameplayVisualizerBars();
+      document.getElementById('pause-song-info').textContent =
+        `${AppState.activeSong.title} • ${AppState.activeSong.bpm} BPM`;
+      document.getElementById('modal-pause').classList.remove('hidden');
+      document.getElementById('modal-pause').classList.add('flex');
+    }
+
+    function resumeGameplay() {
+      if (!GameState.paused) return;
+      GameState.paused = false;
+      document.getElementById('modal-pause').classList.add('hidden');
+      document.getElementById('modal-pause').classList.remove('flex');
+      MediaController.resume();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function finishGameplay(isGameOver = false) {
+      GameState.running = false;
+      stopGameplayVisualizer();
+      MediaController.stopAll();
+
+      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score);
+      if (!isGameOver && AppState.activeSong && AppState.activeSong.isGithub) {
+        markGithubSongCompleted(AppState.activeSong);
+      }
+
+      const totalNotes = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
+      const weighted = GameState.hits.sick * 1 + GameState.hits.good * 0.75 + GameState.hits.bad * 0.4;
+      const accuracy = totalNotes > 0 ? Math.round((weighted / totalNotes) * 100) : 100;
+
+      let rank = 'F';
+      if (!isGameOver) {
+        if (accuracy >= 95 && GameState.hits.miss === 0) rank = 'S';
+        else if (accuracy >= 88) rank = 'A';
+        else if (accuracy >= 78) rank = 'B';
+        else if (accuracy >= 65) rank = 'C';
+        else rank = 'D';
+      }
+
+      const banner = document.getElementById('results-banner');
+      banner.textContent = isGameOver ? 'BLUEBALLED! (GAME OVER)' : 'STAGE CLEAR!';
+      banner.style.color = isGameOver ? '#ff3355' : '#26ff6b';
+
+      document.getElementById('results-song-name').textContent =
+        `${AppState.activeSong.title} (${AppState.activeSong.bpm} BPM)`;
+      document.getElementById('res-sick').textContent = GameState.hits.sick;
+      document.getElementById('res-good').textContent = GameState.hits.good;
+      document.getElementById('res-bad').textContent = GameState.hits.bad;
+      document.getElementById('res-miss').textContent = GameState.hits.miss;
+      document.getElementById('res-score').textContent = GameState.score.toLocaleString();
+      document.getElementById('res-acc').textContent = `${accuracy}%`;
+      document.getElementById('res-rank').textContent = rank;
+
+      document.getElementById('modal-results').classList.remove('hidden');
+      document.getElementById('modal-results').classList.add('flex');
+    }
+
+    // Player Input Handling for 4 Lanes
+    function handleLanePress(lane) {
+      if (AppState.screen !== 'game' || !GameState.running || GameState.paused) return;
+      GameState.receptorsPressed[lane] = true;
+
+      const songTimeMs = MediaController.getCurrentTimeSec() * 1000 - AppState.options.offsetMs;
+      // Hit windows in ms
+      const MAX_WINDOW = 165;
+
+      // Find closest unhit player note in this lane
+      let target = null;
+      let minDiff = Infinity;
+      for (const n of GameState.notes) {
+        if (n.side === 1 && !n.hit && !n.missed && n.lane === lane) {
+          const diff = Math.abs(n.time - songTimeMs);
+          if (diff <= MAX_WINDOW && diff < minDiff) {
+            minDiff = diff;
+            target = n;
+          }
+        }
+      }
+
+      if (target) {
+        target.hit = true;
+        if (target.sustain > 0) target.holding = true;
+        MediaController.setVoicesMuted(false);
+
+        if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
+        if (AppState.activeSong.mediaType === 'synth') {
+          SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000);
+        }
+
+        GameState.bfPose = lane;
+        GameState.bfPoseTimer = 0.35;
+        GameState.combo++;
+        if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
+
+        let label = 'SICK!';
+        let color = '#00f0ff';
+        let pts = 350;
+        let hpGain = 2.8;
+
+        if (minDiff <= 55) {
+          GameState.hits.sick++;
+          if (!AppState.options.disableSplashes) {
+            GameState.splashes.push({
+              lane,
+              timer: 0.28,
+              duration: 0.28,
+              variant: Math.random() < 0.5 ? 0 : 1,
+              rotation: (Math.random() - 0.5) * 0.45
+            });
+          }
+        } else if (minDiff <= 105) {
+          label = 'GOOD!';
+          color = '#26ff6b';
+          pts = 200;
+          hpGain = 1.6;
+          GameState.hits.good++;
+        } else {
+          label = 'BAD';
+          color = '#ffe600';
+          pts = 100;
+          hpGain = 0.4;
+          GameState.hits.bad++;
+        }
+
+        GameState.score += pts;
+        GameState.health = Math.min(100, GameState.health + hpGain);
+        GameState.judgementPopup = {
+          text: label,
+          color,
+          timer: 0.55,
+          combo: GameState.combo
+        };
+      } else if (!AppState.options.ghostTap) {
+        // Ghost tap penalty if disabled
+        GameState.combo = 0;
+        GameState.health = Math.max(0, GameState.health - 3.5);
+        GameState.score = Math.max(0, GameState.score - 50);
+        GameState.bfPose = 4; // Miss pose
+        GameState.bfPoseTimer = 0.35;
+        SoundEngine.playMenuSFX('miss');
+      }
+    }
+
+    function handleLaneRelease(lane) {
+      GameState.receptorsPressed[lane] = false;
+      for (const n of GameState.notes) {
+        if (n.side === 1 && n.lane === lane && n.holding) {
+          n.holding = false;
+        }
+      }
+    }
+
+    // Main Gameplay Render & Update Loop
+    let lastGameFrameTime = performance.now();
+    function gameLoop(now) {
+      if (!GameState.running || GameState.paused || AppState.screen !== 'game') return;
+
+      const dt = Math.min(0.05, (now - lastGameFrameTime) / 1000);
+      lastGameFrameTime = now;
+
+      const canvas = document.getElementById('game-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      // Compute 16:9 (1280x720) letterboxed/pillarboxed viewport so gameplay never stretches or squeezes
+      const TARGET_ASPECT = 16 / 9;
+      const screenAspect = canvas.width / Math.max(1, canvas.height);
+      let viewW = canvas.width;
+      let viewH = canvas.height;
+      let viewX = 0;
+      let viewY = 0;
+
+      if (screenAspect > TARGET_ASPECT) {
+        // Screen is wider than 16:9 -> add pillarbox bars on left & right
+        viewW = Math.round(canvas.height * TARGET_ASPECT);
+        viewX = Math.floor((canvas.width - viewW) / 2);
+      } else if (screenAspect < TARGET_ASPECT) {
+        // Screen is taller/narrower than 16:9 -> add letterbox bars on top & bottom
+        viewH = Math.round(canvas.width / TARGET_ASPECT);
+        viewY = Math.floor((canvas.height - viewH) / 2);
+      }
+
+      const song = AppState.activeSong;
+      const songTimeSec = MediaController.getCurrentTimeSec();
+      updateGameplayVisualizer(now);
+      const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs;
+      const durationSec = MediaController.getDurationSec();
+
+      // Check End of Song or Game Over
+      if (GameState.health <= 0) {
+        finishGameplay(true);
+        return;
+      }
+      if (songTimeSec >= durationSec + 0.6) {
+        finishGameplay(false);
+        return;
+      }
+
+      // Beat Pulse & Camera Zoom
+      const beat = Math.floor(songTimeSec / (60 / song.bpm));
+      if (beat !== GameState.lastBeat && beat >= 0) {
+        GameState.lastBeat = beat;
+        if (beat % 4 === 0) {
+          GameState.cameraZoom = 1.035;
+        } else {
+          GameState.cameraZoom = 1.012;
+        }
+      }
+      GameState.cameraZoom += (1.0 - GameState.cameraZoom) * 10 * dt;
+
+      // Pose Timers
+      if (GameState.bfPoseTimer > 0) {
+        GameState.bfPoseTimer -= dt;
+        if (GameState.bfPoseTimer <= 0) GameState.bfPose = -1;
+      }
+      if (GameState.cpuPoseTimer > 0) {
+        GameState.cpuPoseTimer -= dt;
+        if (GameState.cpuPoseTimer <= 0) GameState.cpuPose = -1;
+      }
+
+      // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
+      const MISS_WINDOW = 175;
+      for (const n of GameState.notes) {
+        if (n.side === 0) {
+          // Opponent CPU notes
+          if (!n.hit && songTimeMs >= n.time) {
+            n.hit = true;
+            GameState.cpuPose = n.lane;
+            GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 + 0.12);
+            GameState.cpuReceptorsFlash[n.lane] = 0.16;
+            if (song.mediaType === 'synth') {
+              SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000);
+            }
+          }
+        } else {
+          // Player notes
+          if (n.holding) {
+            if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
+              GameState.bfPose = n.lane;
+              GameState.bfPoseTimer = 0.22;
+              GameState.score += Math.round(250 * dt);
+              GameState.health = Math.min(100, GameState.health + 4 * dt);
+            } else {
+              n.holding = false;
+            }
+          }
+
+          if (!n.hit && !n.missed && songTimeMs > n.time + MISS_WINDOW) {
+            n.missed = true;
+            GameState.combo = 0;
+            GameState.hits.miss++;
+            GameState.health = Math.max(0, GameState.health - 5.5);
+            GameState.score = Math.max(0, GameState.score - 100);
+            GameState.bfPose = 4; // Miss pose
+            GameState.bfPoseTimer = 0.4;
+            GameState.screenShake = 0.18;
+            MediaController.setVoicesMuted(true);
+            SoundEngine.playMenuSFX('miss');
+          }
+        }
+      }
+      MediaController.syncVoicesClock(songTimeSec);
+
+      // Fill entire screen with pure black for letterbox / pillarbox bars
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Clip & translate all gameplay rendering into the centered 16:9 viewport
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(viewX, viewY, viewW, viewH);
+      ctx.clip();
+      ctx.translate(viewX, viewY);
+
+      // Render Stage & Characters with Camera Zoom
+      ctx.save();
+      const shakeX = GameState.screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
+      const shakeY = GameState.screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
+      if (GameState.screenShake > 0) GameState.screenShake = Math.max(0, GameState.screenShake - dt);
+
+      ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
+      ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
+      ctx.translate(-viewW / 2, -viewH / 2);
+
+      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose);
+      ctx.restore();
+
+      // Strumline & Note Geometry inside the 16:9 viewport
+      const isMobile = canvas.width < 640;
+      const downscroll = AppState.options.downscroll;
+      const receptorY = downscroll
+        ? viewH - (isMobile ? 95 : 120)
+        : (isMobile ? 85 : 110);
+      const scrollDir = downscroll ? -1 : 1;
+      const pxPerMs = 0.48 * AppState.options.scrollSpeed * (viewH / 720);
+
+      const strumScale = AppState.options.strumScale ?? 1.0;
+      const laneGap = Math.min(114, viewW * 0.112) * strumScale;
+      const arrowSize = laneGap * 0.90;
+
+      const middleScroll = AppState.options.middleScroll;
+      const hideOpponent = middleScroll && AppState.options.hideMiddleOpponent;
+      const cpuCenterX = middleScroll ? viewW * 0.5 : viewW * 0.24;
+      const bfCenterX = middleScroll ? viewW * 0.5 : viewW * 0.76;
+
+      // Draw Strumline Lane Background Underlay (controlled by Strum Background Opacity setting)
+      const strumBgAlpha = Math.max(0, Math.min(1, (AppState.options.strumBgOpacity ?? 0) / 100));
+      if (strumBgAlpha > 0) {
+        const laneBgW = laneGap * 4.35;
+        ctx.save();
+        ctx.fillStyle = `rgba(9, 7, 18, ${strumBgAlpha.toFixed(3)})`;
+        if (!middleScroll) ctx.fillRect(cpuCenterX - laneBgW / 2, 0, laneBgW, viewH);
+        ctx.fillRect(bfCenterX - laneBgW / 2, 0, laneBgW, viewH);
+
+        // Subtle vertical lane dividers & outer border proportional to opacity
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(strumBgAlpha * 0.16).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        if (!middleScroll) ctx.strokeRect(cpuCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
+        ctx.strokeRect(bfCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
+        ctx.restore();
+      }
+
+      // Draw Opponent & Player Receptors
+      for (let lane = 0; lane < 4; lane++) {
+        // CPU Receptor
+        const cx = cpuCenterX + (lane - 1.5) * laneGap;
+        const cpuFlashing = GameState.cpuReceptorsFlash[lane] > 0;
+        if (cpuFlashing) {
+          GameState.cpuReceptorsFlash[lane] -= dt;
+        }
+        if (!hideOpponent) {
+          if (cpuFlashing) {
+            drawGameplayNote(ctx, cx, receptorY, arrowSize * 1.12, lane, LANE_COLORS[lane], '#ffffff', middleScroll ? 0.22 : 0.95, true);
+          } else {
+            drawGameplayNote(ctx, cx, receptorY, arrowSize, lane, 'rgba(20, 16, 38, 0.7)', 'rgba(255,255,255,0.45)', middleScroll ? 0.22 : 0.85, true);
+          }
+        }
+
+        // Player Receptor
+        const bx = bfCenterX + (lane - 1.5) * laneGap;
+        const pressed = GameState.receptorsPressed[lane];
+        drawGameplayNote(
+          ctx,
+          bx,
+          receptorY,
+          pressed ? arrowSize * 1.12 : arrowSize,
+          lane,
+          pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
+          pressed ? '#ffffff' : 'rgba(255,255,255,0.65)',
+          0.95,
+          true
+        );
+      }
+
+      // Draw Notes & Sustain Trails
+      for (const n of GameState.notes) {
+        if (hideOpponent && n.side === 0) continue;
+        if (n.hit && !n.holding && n.sustain <= 0) continue;
+        if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
+
+        const baseX = (n.side === 1 ? bfCenterX : cpuCenterX) + (n.lane - 1.5) * laneGap;
+        const timeDiff = n.time - songTimeMs;
+        const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
+
+        const color = LANE_COLORS[n.lane];
+
+        // Sustain Tail (stays pinned at receptorY and shrinks smoothly as it is held/played)
+        if (n.sustain > 0) {
+          const isClampedToReceptor = (n.side === 0 && n.hit) || (n.side === 1 && n.holding);
+          const tailStartMs = isClampedToReceptor ? Math.max(n.time, songTimeMs) : n.time;
+          const tailEndMs = n.time + n.sustain;
+          if (tailEndMs > tailStartMs) {
+            const yStart = isClampedToReceptor
+              ? receptorY
+              : receptorY + (tailStartMs - songTimeMs) * pxPerMs * scrollDir;
+            const yEnd = receptorY + (tailEndMs - songTimeMs) * pxPerMs * scrollDir;
+
+            if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
+              ctx.save();
+              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && n.side === 1 ? 0.45 : 0.85)) * (middleScroll && n.side === 0 ? 0.2 : 1);
+              ctx.strokeStyle = color;
+              ctx.lineWidth = arrowSize * 0.36;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(baseX, yStart);
+              ctx.lineTo(baseX, yEnd);
+              ctx.stroke();
+
+              // Bright inner core for sustain trail
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+              ctx.lineWidth = arrowSize * 0.14;
+              ctx.beginPath();
+              ctx.moveTo(baseX, yStart);
+              ctx.lineTo(baseX, yEnd);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Arrow Head (only draw before the note is hit)
+        if (!n.hit && yPos >= -250 && yPos <= viewH + 250) {
+          drawGameplayNote(ctx, baseX, yPos, arrowSize, n.lane, color, '#0b0814', (n.missed ? 0.35 : 1) * (middleScroll && n.side === 0 ? 0.2 : 1));
+        }
+      }
+
+      // Note Hit Splashes (Classic FNF Radial Burst with Neon Outline & White Core)
+      for (let i = GameState.splashes.length - 1; i >= 0; i--) {
+        const sp = GameState.splashes[i];
+        sp.timer -= dt;
+        if (sp.timer <= 0) {
+          GameState.splashes.splice(i, 1);
+          continue;
+        }
+        const sx = bfCenterX + (sp.lane - 1.5) * laneGap;
+        const dur = sp.duration || 0.28;
+        const progress = Math.min(1, Math.max(0, 1 - sp.timer / dur));
+        drawNoteSplashEffect(ctx, sx, receptorY, arrowSize, sp.lane, progress, sp.variant || 0, sp.rotation || 0);
+      }
+
+      // Judgement & Combo Popup
+      if (GameState.judgementPopup && GameState.judgementPopup.timer > 0) {
+        GameState.judgementPopup.timer -= dt;
+        const jp = GameState.judgementPopup;
+        const popY = viewH * 0.44 - (0.55 - jp.timer) * 45;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, jp.timer * 2.5);
+        ctx.font = `bold ${Math.max(20, Math.round(34 * (viewW / 1280)))}px "Rubik Mono One", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#0b0814';
+        ctx.strokeText(jp.text, viewW / 2, popY);
+        ctx.fillStyle = jp.color;
+        ctx.fillText(jp.text, viewW / 2, popY);
+
+        if (jp.combo > 1) {
+          ctx.font = `bold ${Math.max(13, Math.round(20 * (viewW / 1280)))}px "JetBrains Mono", monospace`;
+          ctx.strokeText(`${jp.combo}x COMBO`, viewW / 2, popY + 30);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(`${jp.combo}x COMBO`, viewW / 2, popY + 30);
+        }
+        ctx.restore();
+      }
+
+      // HUD: Health Bar, Icons & Score Strip
+      const hudScale = Math.max(0.65, viewW / 1280);
+      const hbWidth = Math.min(520, viewW * 0.56);
+      const hbHeight = Math.max(12, Math.round(18 * hudScale));
+      const hbX = (viewW - hbWidth) / 2;
+      const hbY = downscroll ? Math.round(36 * hudScale) : viewH - Math.round(58 * hudScale);
+
+      // Health Bar Background & Fill (Opponent left, Player right)
+      const bfRatio = Math.max(0, Math.min(100, GameState.health)) / 100;
+      const splitX = hbX + hbWidth * (1 - bfRatio);
+
+      ctx.save();
+      ctx.fillStyle = '#a855f7';
+      ctx.fillRect(hbX, hbY, splitX - hbX, hbHeight);
+      ctx.fillStyle = '#26ff6b';
+      ctx.fillRect(splitX, hbY, hbX + hbWidth - splitX, hbHeight);
+
+      ctx.strokeStyle = '#0b0814';
+      ctx.lineWidth = Math.max(2.5, 4 * hudScale);
+      ctx.strokeRect(hbX, hbY, hbWidth, hbHeight);
+
+      const iconPulse = (1 + (GameState.cameraZoom - 1) * 4) * hudScale;
+      drawHealthBarIcon(ctx, splitX - 24 * hudScale, hbY + hbHeight / 2, iconPulse, false, song, GameState.health > 80);
+      drawHealthBarIcon(ctx, splitX + 24 * hudScale, hbY + hbHeight / 2, iconPulse, true, song, GameState.health < 20);
+
+      // Score & Time Text
+      const totalJudged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
+      const acc = totalJudged > 0
+        ? Math.round(((GameState.hits.sick + GameState.hits.good * 0.75 + GameState.hits.bad * 0.4) / totalJudged) * 100)
+        : 100;
+
+      ctx.font = `bold ${Math.max(10, Math.round(14 * hudScale))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = Math.max(2.5, 4 * hudScale);
+      ctx.strokeStyle = '#0b0814';
+      const hudText = `SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}%  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
+      ctx.strokeText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
+      ctx.restore();
+
+      // End 16:9 letterboxed gameplay clip
+      ctx.restore();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    // Classic Friday Night Funkin' Multi-Stage Note Splash Renderer
+    function drawNoteSplashEffect(ctx, x, y, arrowSize, lane, progress, variant = 0, baseRotation = 0) {
+      const color = LANE_COLORS[lane % 4];
+      // 4 animation frames matching classic FNF splash progression
+      const frame = Math.min(3, Math.floor(progress * 4));
+      const alpha = progress > 0.72 ? Math.max(0, 1 - (progress - 0.72) / 0.28) : 1.0;
+
+      // Preset angular clusters matching the 2 FNF splash variants
+      const angles = variant === 0
+        ? [-2.75, -2.25, -1.78, -1.32, -0.82, -0.35, 0.28, 0.85, 1.38, 1.88, 2.38, 2.85]
+        : [-2.65, -2.05, -1.55, -1.05, -0.45, 0.15, 0.72, 1.25, 1.82, 2.42];
+
+      const lengthFactors = variant === 0
+        ? [0.95, 1.25, 0.85, 1.30, 1.0, 0.90, 1.20, 0.88, 1.28, 0.95, 1.18, 0.85]
+        : [1.35, 0.92, 1.28, 0.88, 1.32, 0.95, 1.25, 0.90, 1.30, 0.96];
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(baseRotation);
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (frame === 0) {
+        // Frame 0: Jagged star-like initial explosion bursts with neon glow & white core
+        const innerR = arrowSize * 0.22;
+        const outerR = arrowSize * 0.78;
+
+        for (let idx = 0; idx < angles.length; idx++) {
+          const ang = angles[idx];
+          const len = outerR * lengthFactors[idx];
+          const spread = 0.14;
+
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang - spread) * innerR, Math.sin(ang - spread) * innerR);
+          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+          ctx.lineTo(Math.cos(ang + spread) * innerR, Math.sin(ang + spread) * innerR);
+          ctx.closePath();
+
+          ctx.lineWidth = 7;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+      } else if (frame === 1 || frame === 2) {
+        // Frames 1 & 2: Expanding radial teardrop streaks with bright colored outline & white center
+        const t = frame === 1 ? 0.45 : 0.75;
+        const startDist = arrowSize * (0.36 + t * 0.28);
+        const streakLen = arrowSize * (frame === 1 ? 0.46 : 0.34);
+
+        for (let idx = 0; idx < angles.length; idx++) {
+          const ang = angles[idx];
+          const lMult = lengthFactors[idx];
+          const r0 = startDist * (0.85 + (idx % 3) * 0.12);
+          const r1 = r0 + streakLen * lMult;
+
+          const x0 = Math.cos(ang) * r0;
+          const y0 = Math.sin(ang) * r0;
+          const x1 = Math.cos(ang) * r1;
+          const y1 = Math.sin(ang) * r1;
+
+          // Colored neon outer capsule
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.lineWidth = frame === 1 ? 10 : 8.5;
+          ctx.strokeStyle = color;
+          ctx.stroke();
+
+          // Crisp white inner highlight
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.lineWidth = frame === 1 ? 4 : 3;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+      } else {
+        // Frame 3: Outer dissipating glowing droplets/dots with white highlights
+        const dotDist = arrowSize * 0.96;
+        for (let idx = 0; idx < angles.length; idx++) {
+          const ang = angles[idx];
+          const dist = dotDist * (0.86 + (idx % 3) * 0.14);
+          const dx = Math.cos(ang) * dist;
+          const dy = Math.sin(ang) * dist;
+
+          // Neon colored outer dot
+          ctx.beginPath();
+          ctx.arc(dx, dy, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          // White specular core
+          ctx.beginPath();
+          ctx.arc(dx - 1, dy - 1, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // Gameplay Pause / Results Buttons
+    document.getElementById('btn-game-pause').addEventListener('click', pauseGameplay);
+    document.getElementById('btn-game-editor').addEventListener('click', () => {
+      GameState.running = false;
+      MediaController.stopAll();
+      switchScreen('editor');
+    });
+    document.getElementById('btn-pause-resume').addEventListener('click', resumeGameplay);
+    document.getElementById('btn-pause-restart').addEventListener('click', startGameplay);
+    document.getElementById('btn-pause-editor').addEventListener('click', () => {
+      GameState.running = false;
+      MediaController.stopAll();
+      switchScreen('editor');
+    });
+    document.getElementById('btn-pause-quit').addEventListener('click', () => {
+      GameState.running = false;
+      MediaController.stopAll();
+      switchScreen('menu');
+    });
+
+    document.getElementById('btn-res-retry').addEventListener('click', startGameplay);
+    document.getElementById('btn-res-share').addEventListener('click', () => {
+      switchScreen('menu');
+      generateShareExportCode();
+      showMenuPanel('panel-share');
+    });
+    document.getElementById('btn-res-menu').addEventListener('click', () => {
+      switchScreen('menu');
+    });
+
+    // Mobile Touch Lane Buttons
+    document.querySelectorAll('.touch-lane-btn').forEach(btn => {
+      const lane = parseInt(btn.dataset.lane, 10);
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        handleLanePress(lane);
+      }, { passive: false });
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        handleLaneRelease(lane);
+      }, { passive: false });
+      btn.addEventListener('mousedown', () => handleLanePress(lane));
+      btn.addEventListener('mouseup', () => handleLaneRelease(lane));
+    });
+
