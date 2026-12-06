@@ -22,10 +22,11 @@
           <div class="flex items-center gap-1.5 truncate">
             <span class="cursor-grab text-slate-500">☰</span>
             <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300">${badge}</span>
-            <span class="truncate">${item.name}</span>
+            <span class="truncate stage-layer-name"></span>
           </div>
           <span class="text-[10px] font-mono-code text-slate-500">Z:${idx + 1}</span>
         `;
+        row.querySelector('.stage-layer-name').textContent = item.name;
 
         row.addEventListener('click', () => {
           EditorState.selectedStageId = item.id;
@@ -209,6 +210,86 @@
       renderStageLayerList();
       syncStagePropPanel();
       showToast('Stage reset to default!', '#00f0ff');
+    });
+
+    function validateStageImport(stage) {
+      if (!stage || typeof stage !== 'object' || Array.isArray(stage) ||
+          !['auto', 'main', 'basement'].includes(stage.theme) || !Array.isArray(stage.items)) {
+        throw new Error('Expected a stage with a valid theme and layers.');
+      }
+      const ids = new Set();
+      stage.items.forEach((item, index) => {
+        const invalid = message => { throw new Error(`Layer ${index + 1}: ${message}`); };
+        if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('expected an object.');
+        if (typeof item.id !== 'string' || !item.id || ids.has(item.id)) invalid('ID must be unique and nonempty.');
+        ids.add(item.id);
+        if (typeof item.name !== 'string') invalid('name must be text.');
+        if (!['builtInBg', 'character', 'shape'].includes(item.type)) invalid('unknown layer type.');
+        if (item.type === 'character' && !['player', 'opponent'].includes(item.role)) invalid('unknown character role.');
+        if (item.type === 'shape' && !['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon'].includes(item.shape)) invalid('unknown shape.');
+        ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
+          if (!Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
+        });
+        ['rotation', 'cornerRadius', 'opacity', 'strokeWidth'].forEach(key => {
+          if (item[key] !== undefined && !Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
+        });
+        if (item.cornerRadius < 0 || item.strokeWidth < 0 || item.opacity < 0 || item.opacity > 1) invalid('invalid style value.');
+        ['fillColor', 'strokeColor'].forEach(key => {
+          if (item[key] !== undefined && typeof item[key] !== 'string') invalid(`${key} must be text.`);
+        });
+        ['hasOutline', 'cropped'].forEach(key => {
+          if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
+        });
+        if (item.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(item.cropDir)) invalid('unknown crop direction.');
+        if (item.shape === 'polygon' && (!Array.isArray(item.points) || item.points.length < 3 ||
+            !item.points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)))) {
+          invalid('polygon needs at least three finite coordinate pairs.');
+        }
+      });
+    }
+
+    document.getElementById('btn-stage-export').addEventListener('click', () => {
+      ensureSongStageInitialized();
+      try {
+        const blob = new Blob([JSON.stringify(AppState.activeSong.customStage, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${AppState.activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_stage.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded stage JSON!', '#00f0ff');
+      } catch (e) {
+        console.warn('Could not export stage:', e);
+        showToast('Could not export stage JSON.', '#ff3355');
+      }
+    });
+
+    const stageImportInput = document.getElementById('input-stage-import');
+    document.getElementById('btn-stage-import').addEventListener('click', () => stageImportInput.click());
+    stageImportInput.addEventListener('change', async () => {
+      const file = stageImportInput.files[0];
+      if (!file) return;
+      const song = AppState.activeSong;
+      try {
+        const stage = JSON.parse(await file.text());
+        validateStageImport(stage);
+        if (AppState.activeSong !== song) throw new Error('The active song changed while reading the file.');
+        recordStudioHistory();
+        stage.modified = true;
+        song.customStage = stage;
+        EditorState.selectedStageId = stage.items.length ? stage.items[0].id : null;
+        updateStudioCustomBadge();
+        renderStageLayerList();
+        syncStagePropPanel();
+        SoundEngine.playMenuSFX('confirm');
+        showToast('Stage imported! Export the chart to save it with this song.', '#26ff6b');
+      } catch (e) {
+        console.warn('Could not import stage:', e);
+        showToast(`Could not import stage: ${e.message}`, '#ff3355');
+      } finally {
+        stageImportInput.value = '';
+      }
     });
 
     document.getElementById('select-stage-preset').addEventListener('change', (e) => {

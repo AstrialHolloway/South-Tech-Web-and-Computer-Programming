@@ -909,6 +909,12 @@
             <option value="basement">Spooky Basement</option>
           </select>
         </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-stage-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT STAGE</button>
+          <button id="btn-stage-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT STAGE</button>
+          <input id="input-stage-import" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p class="text-[11px] text-slate-400 font-mono-code">Import replaces this song's stage. Export the chart afterward to save it with the song.</p>
         <p class="text-[11px] text-slate-400 font-mono-code">Drag layers up/down to reorder Z-depth (Top = Back, Bottom = Front).</p>
 
         <!-- Add Shape Toolbar -->
