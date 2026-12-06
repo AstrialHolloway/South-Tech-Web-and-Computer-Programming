@@ -226,14 +226,16 @@
         if (chosen.size < 2) return;
         const ordered = ['normal', 'easy', 'hard', 'erect', 'nightmare'];
         const preferred = chosen.get(ordered.find(diff => chosen.has(diff)));
-        const title = preferred.song.title.replace(/\s*(?:[-_:]\s*|\(\s*|\s+)(easy|normal|hard|erect|nightmare)\s*\)?$/i, '').trim()
+        const stripDifficulty = text => text.replace(/\s*(?:[-_:]\s*|\(\s*|\s+)(easy|normal|hard|erect|nightmare)\s*\)?$/i, '').trim();
+        const title = stripDifficulty(preferred.song.title)
           || preferred.base.replace(/[-_]+/g, ' ');
         const githubGroupId = `gh-group-${groupKey}`;
         const variants = {};
         chosen.forEach(candidate => {
           consumed.add(candidate.index);
+          // Each difficulty keeps its own chart title (e.g. "Bopeebo (Erect Mix)").
           variants[candidate.difficulty] = {
-            ...candidate.song, title, githubGroupId, githubDifficulty: candidate.difficulty
+            ...candidate.song, title: stripDifficulty(candidate.song.title) || title, githubGroupId, githubDifficulty: candidate.difficulty
           };
         });
         const firstIndex = Math.min(...Array.from(chosen.values(), candidate => candidate.index));
