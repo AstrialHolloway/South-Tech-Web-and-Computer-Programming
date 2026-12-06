@@ -1532,48 +1532,85 @@
       return 0;
     }
 
-    function overdriveStep(song, step) {
+    const SYNTH_ARRANGEMENTS = {
+      overdrive: { transpose: 0, bass: 'sawtooth', pad: 'triangle', groove: 'driving' },
+      bopeebo: { transpose: 2, bass: 'triangle', pad: 'triangle', groove: 'funk' },
+      spookeez: { transpose: -3, bass: 'sine', pad: 'sine', groove: 'spooky' },
+      dadbattle: { transpose: -1, bass: 'sawtooth', pad: 'triangle', groove: 'driving' }
+    };
+
+    function normalizeSynthArrangement(value) {
+      if (value === undefined || value === null) return undefined;
+      if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(SYNTH_ARRANGEMENTS, value)) return value;
+      console.warn('Invalid synth arrangement:', value);
+      return undefined;
+    }
+
+    function getSynthArrangement(song) {
+      if (!song) return null;
+      if (song.synthArrangement && Object.prototype.hasOwnProperty.call(SYNTH_ARRANGEMENTS, song.synthArrangement)) {
+        return SYNTH_ARRANGEMENTS[song.synthArrangement];
+      }
+      return song.style === 'overdrive' ? SYNTH_ARRANGEMENTS.overdrive : null;
+    }
+
+    function getSynthArrangementStep(song, step) {
       const stepSec = 30 / song.bpm;
-      const progress = step * stepSec / song.duration;
-      const section = step * stepSec < Math.min(5, song.duration * 0.1) ? 'intro' : progress < 0.3 ? 'build' :
+      const bar = Math.floor(step / 8);
+      const barSec = stepSec * 8;
+      const barTime = bar * barSec;
+      const progress = barTime / song.duration;
+      const section = barTime < Math.min(5, song.duration * 0.1) ? 'intro' : progress < 0.3 ? 'build' :
         progress < 0.58 ? 'main' : progress < 0.7 ? 'break' : progress < 0.92 ? 'finale' : 'outro';
       const seed = Number.isInteger(song.synthSeed) ? song.synthSeed : 0;
-      const bar = Math.floor(step / 8);
+      const profile = getSynthArrangement(song);
       const beatStep = step % 8;
+      const sectionStart = section === 'intro' ? 0 : section === 'build' ? Math.min(5, song.duration * 0.1) :
+        section === 'main' ? song.duration * 0.3 : section === 'break' ? song.duration * 0.58 :
+          section === 'finale' ? song.duration * 0.7 : song.duration * 0.92;
+      const phraseBar = bar - Math.ceil(sectionStart / barSec - 1e-9);
+      const phrasePosition = phraseBar % 8;
+      const phraseCycle = Math.floor(phraseBar / 8);
       const progressions = [
         [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]],
         [[0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 10, 14]],
         [[0, 3, 7], [10, 14, 17], [8, 12, 15], [5, 8, 12]]
       ];
-      const chord = progressions[(seed + Math.floor(bar / 8)) % progressions.length][bar % 4];
-      const motifs = [[0, 1, 2, 1, 2, 1, 0, 1], [2, 1, 0, 1, 0, 1, 2, 1],
-        [0, 2, 1, 2, 1, 0, 1, 2], [1, 0, 2, 1, 0, 2, 1, 0]];
-      const motif = motifs[(seed + Math.floor(bar / 2)) % motifs.length];
-      let hash = (seed ^ Math.imul(bar + 1, 0x9e3779b1) ^ Math.imul(step + 1, 0x85ebca6b)) >>> 0;
-      hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d) >>> 0;
-      hash = (hash ^ (hash >>> 15)) >>> 0;
+      const progressionOffset = (section === 'build' || section === 'intro' ? 1 : section === 'break' ? 2 : 0) + phraseCycle % 2;
+      const chord = progressions[(seed + progressionOffset) % progressions.length][phrasePosition % 4];
       const full = section === 'main' || section === 'finale';
-      const fill = bar % 8 === 7;
+      const fill = phrasePosition === 3 || phrasePosition === 7;
+      const variation = (phrasePosition + phraseCycle % 2) % 4;
+      const funky = profile.groove === 'funk';
+      const spooky = profile.groove === 'spooky';
+      const bassPatterns = [
+        [0, 0, 0, 2, 2, 0, 0, 2],
+        [0, 0, 2, 0, 2, 0, 2, 0],
+        [0, 2, 0, 0, 2, 2, 0, 2],
+        [0, 0, 2, 2, 0, 2, 0, 2]
+      ];
       return {
         section,
         chord,
         kick: beatStep === 0 || (section !== 'break' && beatStep === 4) ||
-          (full && (beatStep === 3 || (fill && beatStep === 7))),
-        snare: section !== 'intro' && section !== 'outro' && (beatStep === 2 || beatStep === 6 || (fill && beatStep === 7)),
-        hat: section !== 'outro' && (beatStep % 2 === 1 || (full && beatStep % 2 === 0)),
-        bass: section !== 'intro' && section !== 'outro' && (beatStep % 2 === 0 || full),
+          (funky && section !== 'intro' && beatStep === (variation % 2 ? 5 : 3)) ||
+          (full && !spooky && ((variation % 2 === 0 && beatStep === 3) ||
+            (variation % 2 === 1 && beatStep === 5) || (fill && beatStep === 7))),
+        snare: section !== 'intro' && section !== 'outro' &&
+          (beatStep === 6 || (!spooky && beatStep === 2) || (fill && beatStep === 7)),
+        hat: section !== 'outro' && (beatStep % 2 === 1 || (full && beatStep % 2 === 0 && (variation !== 2 || beatStep !== 4))),
+        bass: section !== 'intro' && section !== 'outro' &&
+          (beatStep % 2 === 0 || (full && (beatStep + variation) % 4 !== 1) ||
+            (funky && beatStep === (variation % 2 ? 5 : 3))),
         pad: beatStep === 0,
-        lead: section !== 'intro' && section !== 'outro' &&
-          (section === 'break' ? beatStep === 0 || beatStep === 4 :
-            beatStep % 2 === 0 || (full && hash % 3 === 0)),
-        bassMidi: 36 + chord[beatStep === 3 || beatStep === 4 || beatStep === 7 ? 2 : 0] + (fill && beatStep === 7 ? 12 : 0),
-        leadMidi: 60 + chord[motif[beatStep]] + (section === 'finale' && hash % 4 === 0 ? 12 : 0),
+        bassMidi: 36 + profile.transpose + chord[bassPatterns[variation][beatStep]] + (fill && beatStep === 7 ? 12 : 0),
         accent: beatStep === 0 || (fill && beatStep === 7)
       };
     }
 
-    function scheduleOverdriveStep(ctx, output, noise, song, step, time) {
-      const part = overdriveStep(song, step);
+    function scheduleSynthArrangementStep(ctx, output, noise, song, step, time) {
+      const profile = getSynthArrangement(song);
+      const part = getSynthArrangementStep(song, step);
       const stepSec = 30 / song.bpm;
       const remaining = song.duration - step * stepSec;
       if (remaining <= 0) return;
@@ -1638,13 +1675,10 @@
         tone('triangle', 185, 0.1, 0.07);
       }
       if (part.hat) percussion(0.045, part.accent ? 0.035 : 0.022, 6500);
-      if (part.bass) tone('sawtooth', freq(part.bassMidi), stepSec * 0.85, 0.11, 0.006, 650);
+      if (part.bass) tone(profile.bass, freq(part.bassMidi), stepSec * 0.85, 0.11, 0.006, 650);
       if (part.pad) {
         const volume = part.section === 'intro' || part.section === 'break' ? 0.028 : 0.018;
-        part.chord.forEach(note => tone('triangle', freq(48 + note), stepSec * 7.5, volume, 0.08));
-      }
-      if (part.lead) {
-        tone('triangle', freq(part.leadMidi), stepSec * (part.section === 'break' ? 1.8 : 0.85), 0.055, 0.012, 2400);
+        part.chord.forEach(note => tone(profile.pad, freq(48 + profile.transpose + note), stepSec * 7.5, volume, 0.08));
       }
     }
 
@@ -1735,10 +1769,10 @@
         const scale = isPlayer ? [392.0, 440.0, 523.25, 587.33] : [196.0, 220.0, 261.63, 293.66];
         let freq = scale[lane % 4];
         const song = AppState.activeSong;
-        if (song && song.style === 'overdrive' && song.mediaType === 'synth') {
+        if (song && getSynthArrangement(song) && song.mediaType === 'synth') {
           const step = Math.floor(MediaController.getCurrentTimeSec() / (30 / song.bpm));
-          const chord = overdriveStep(song, step).chord;
-          const midi = (isPlayer ? 60 : 48) + chord[lane % 3] + (lane === 3 ? 12 : 0);
+          const chord = getSynthArrangementStep(song, step).chord;
+          const midi = (isPlayer ? 60 : 48) + getSynthArrangement(song).transpose + chord[lane % 3] + (lane === 3 ? 12 : 0);
           freq = 440 * Math.pow(2, (midi - 69) / 12);
         }
         const osc = ctx.createOscillator();
@@ -1758,7 +1792,7 @@
         const ctx = this.ensureContext();
         if (!ctx) return;
         const song = AppState.activeSong;
-        if (song && song.style === 'overdrive') {
+        if (getSynthArrangement(song)) {
           if (!this.synthNoise) {
             this.synthNoise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.15), ctx.sampleRate);
             const samples = this.synthNoise.getChannelData(0);
@@ -1776,7 +1810,7 @@
             nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02) / stepSec));
             while (nextStep * stepSec < Math.min(song.duration, songTime + 0.12)) {
               const time = ctx.currentTime + Math.max(0.001, nextStep * stepSec - songTime);
-              scheduleOverdriveStep(ctx, output, this.synthNoise, song, nextStep, time);
+              scheduleSynthArrangementStep(ctx, output, this.synthNoise, song, nextStep, time);
               nextStep++;
             }
           };
@@ -1929,6 +1963,8 @@
         duration: 48,
         mediaType: 'synth',
         style: 'bopeebo',
+        synthArrangement: 'bopeebo',
+        synthSeed: 12,
         notes: generateBuiltInChart(120, 48, 'bopeebo', 'normal')
       },
       {
@@ -1943,6 +1979,8 @@
         duration: 54,
         mediaType: 'synth',
         style: 'fresh',
+        synthArrangement: 'spookeez',
+        synthSeed: 71,
         notes: generateBuiltInChart(150, 54, 'fresh', 'normal')
       },
       {
@@ -1957,6 +1995,8 @@
         duration: 60,
         mediaType: 'synth',
         style: 'dad',
+        synthArrangement: 'dadbattle',
+        synthSeed: 135,
         notes: generateBuiltInChart(180, 60, 'dad', 'normal')
       }
     ];
@@ -2534,6 +2574,7 @@
                   youtubeId: ytId,
                   style: data.style || 'fresh',
                   synthSeed: normalizeSynthSeed(data.synthSeed),
+                  synthArrangement: normalizeSynthArrangement(data.synthArrangement),
                   notes,
                   customStage: data.customStage || null,
                   customCharacters: data.customCharacters
@@ -2924,7 +2965,8 @@
         // Compact note tuples: [timeMs, lane, side, sustain]
         n: s.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])
       };
-      if (s.style === 'overdrive') payload.synthSeed = normalizeSynthSeed(s.synthSeed);
+      if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
+      if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
       // Only include customStage / customCharacters if modified from default!
       if (s.customStage && s.customStage.modified) {
         payload.customStage = s.customStage;
@@ -3223,7 +3265,9 @@
       );
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
 
-      const keepImportedAudio = keepExistingAudio && !(data.mediaType === 'synth' && data.style === 'overdrive');
+      const synthArrangement = normalizeSynthArrangement(data.synthArrangement);
+      const keepImportedAudio = keepExistingAudio &&
+        !(data.mediaType === 'synth' && (data.style === 'overdrive' || synthArrangement));
       const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl);
       const normalizedImportedAudio = normalizeGitHubAudioUrl(data.audioUrl);
       const normalizedImportedVoices = normalizeGitHubAudioUrl(data.voicesUrl);
@@ -3252,6 +3296,7 @@
           : (keepImportedAudio ? prevSong.youtubeId : null),
         style: data.style || (prevSong && prevSong.style) || 'fresh',
         synthSeed: normalizeSynthSeed(data.synthSeed),
+        synthArrangement,
         notes,
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
