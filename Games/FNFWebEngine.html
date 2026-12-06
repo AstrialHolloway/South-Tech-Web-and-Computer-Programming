@@ -7,7 +7,6 @@
   <title>Friday Night Funkin' — Web Engine & Chart Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700;800&family=Rubik+Mono+One&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f0c1d'/%3E%3Cpath d='M32 10 L52 30 H40 V54 H24 V30 H12 Z' fill='%2300f0ff' stroke='%23ff2a85' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
       --fnf-pink: #ff2a85;
@@ -316,10 +315,22 @@
         <!-- PANEL B: CUSTOM SONG / AUDIO / VIDEO LOADER -->
         <div id="panel-upload" class="hidden flex-col h-full justify-between gap-4 overflow-y-auto">
           <div class="space-y-4">
-            <h2 class="font-display text-2xl sm:text-3xl text-[#26ff6b] fnf-stroke">CUSTOM SONG LOADER</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-2xl sm:text-3xl text-[#26ff6b] fnf-stroke">CUSTOM SONG LOADER</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="hard-chart-level" class="text-xs font-mono-code text-slate-300">HARD LEVEL (1–99)</label>
+                <input id="hard-chart-level" type="number" min="1" max="99" step="1" value="40" required
+                  class="w-16 px-2 py-2 rounded-xl bg-slate-900 border-2 border-slate-700 text-white text-xs font-mono-code" />
+                <label for="hard-chart-duration" class="text-xs font-mono-code text-slate-300">LENGTH (SEC, 1–150)</label>
+                <input id="hard-chart-duration" type="number" min="1" max="150" step="1" value="52" required
+                  class="w-20 px-2 py-2 rounded-xl bg-slate-900 border-2 border-slate-700 text-white text-xs font-mono-code" />
+                <button id="btn-auto-hard" class="btn-fnf px-3 py-2 rounded-xl bg-rose-600 text-white font-display text-xs">AUTO GENERATE HARD LEVEL ⚡</button>
+              </div>
+            </div>
             <p class="text-sm text-slate-300">
               Load any audio file from your device or paste a direct audio/video URL, set the BPM, and either auto-generate a playable chart or open the Chart Editor to map every note!
             </p>
+            <p class="text-xs text-slate-400">Hard level controls note density and chords; length can be up to 150 seconds (2:30). Generate again for a new chart and evolving synth arrangement.</p>
 
             <!-- Song Metadata Inputs -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -479,6 +490,16 @@
                   W - A - S - D / ARROWS
                 </button>
               </div>
+              <div class="grid grid-cols-4 gap-2">
+                <button data-bind-lane="0" class="bind-lane-btn btn-fnf py-2 rounded-lg bg-slate-800 text-xs font-mono-code"></button>
+                <button data-bind-lane="1" class="bind-lane-btn btn-fnf py-2 rounded-lg bg-slate-800 text-xs font-mono-code"></button>
+                <button data-bind-lane="2" class="bind-lane-btn btn-fnf py-2 rounded-lg bg-slate-800 text-xs font-mono-code"></button>
+                <button data-bind-lane="3" class="bind-lane-btn btn-fnf py-2 rounded-lg bg-slate-800 text-xs font-mono-code"></button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span id="bind-prompt" class="text-xs text-slate-400" aria-live="polite">Click a lane to rebind its primary key.</span>
+                <button id="btn-reset-binds" class="text-xs text-cyan-300 underline">Reset Default</button>
+              </div>
             </div>
 
             <!-- Scroll Direction & Speed -->
@@ -542,6 +563,17 @@
                 <input id="opt-ghosttap" type="checkbox" checked class="w-5 h-5 accent-pink-500 rounded" />
                 <span class="text-sm font-bold">Ghost Tapping (No Miss on Empty Tap)</span>
               </label>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex flex-wrap gap-4">
+              <label class="flex items-center gap-2"><input id="opt-middlescroll" type="checkbox" class="w-5 h-5 accent-cyan-400" /> Middle Scroll</label>
+              <label class="flex items-center gap-2"><input id="opt-circlenotes" type="checkbox" class="w-5 h-5 accent-emerald-400" /> Circle Notes</label>
+              <label class="flex items-center gap-2"><input id="opt-disablesplashes" type="checkbox" class="w-5 h-5 accent-amber-400" /> Disable Note Splashes</label>
+              <label class="flex items-center gap-2"><input id="opt-hide-middle-opponent" type="checkbox" class="w-5 h-5 accent-pink-400" /> Hide Opponent Notes & Receptors in Middle Scroll</label>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
+              <div class="flex justify-between text-xs font-mono-code font-bold"><label for="opt-volume">MASTER VOLUME</label><span id="lbl-volume">80%</span></div>
+              <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.8" class="w-full accent-pink-500" />
+              <div class="flex items-center gap-2 text-xs"><span>Volume hotkeys:</span><button id="bind-vol-down" class="btn-fnf px-2 py-1 rounded bg-slate-800"></button><button id="bind-vol-up" class="btn-fnf px-2 py-1 rounded bg-slate-800"></button></div>
             </div>
           </div>
 
@@ -1301,6 +1333,9 @@
   </section>
 
   <!-- Toast Notification Banner -->
+  <div id="volume-osd" class="pointer-events-none opacity-0 transition-opacity fixed top-16 left-1/2 -translate-x-1/2 z-[100] bg-slate-950/90 border border-slate-700 px-4 py-2 rounded-2xl flex items-end gap-1" aria-live="polite">
+    <span class="text-xs font-bold text-pink-400 mr-2">VOL</span><div id="volume-osd-bars" class="flex items-end gap-1 h-4"></div><span id="volume-osd-text" class="text-xs font-mono-code ml-2">80%</span>
+  </div>
   <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] hidden px-5 py-3 rounded-2xl bg-[#181230] border-2 border-[#00f0ff] text-white font-bold text-sm shadow-2xl">
     Notification
   </div>
@@ -1342,6 +1377,10 @@
     const LANE_COLORS = ['#c24bff', '#00f0ff', '#26ff6b', '#ff3355']; // Left, Down, Up, Right
     const LANE_NAMES = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
     const LANE_ANGLES = [Math.PI, Math.PI / 2, -Math.PI / 2, 0]; // Arrow rotation angles
+    const KEY_PRESETS = {
+      dfjk: [['KeyD', 'ArrowLeft'], ['KeyF', 'ArrowDown'], ['KeyJ', 'ArrowUp'], ['KeyK', 'ArrowRight']],
+      wasd: [['KeyA', 'ArrowLeft'], ['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp'], ['KeyD', 'ArrowRight']]
+    };
 
     const SPLASH_QUOTES = [
       ['NEWGROUNDS FOREVER', 'WEB RHYTHM EDITION'],
@@ -1364,7 +1403,13 @@
         strumBgOpacity: 0,
         strumScale: 1.0,
         hitsounds: true,
-        ghostTap: true
+        ghostTap: true,
+        middleScroll: false,
+        circleNotes: false,
+        disableSplashes: false,
+        hideMiddleOpponent: false,
+        volume: 0.8,
+        keybinds: null
       },
       // Active Song & Chart Data
       activeSong: null,
@@ -1387,6 +1432,20 @@
       const savedOpts = localStorage.getItem('fnf_web_options');
       if (savedOpts) Object.assign(AppState.options, JSON.parse(savedOpts));
     } catch (e) {}
+    delete AppState.options.botplay;
+    if (!AppState.options.keybinds || !Array.isArray(AppState.options.keybinds.lanes) ||
+        AppState.options.keybinds.lanes.length !== 4 ||
+        !AppState.options.keybinds.lanes.every(lane => Array.isArray(lane) && lane.length > 0 && lane.every(key => typeof key === 'string')) ||
+        typeof AppState.options.keybinds.volDown !== 'string' || typeof AppState.options.keybinds.volUp !== 'string') {
+      AppState.options.keybinds = {
+        lanes: (KEY_PRESETS[AppState.options.keyPreset] || KEY_PRESETS.dfjk).map(lane => [...lane]),
+        volDown: 'Minus',
+        volUp: 'Equal'
+      };
+    }
+    if (!Number.isFinite(AppState.options.volume)) AppState.options.volume = 0.8;
+    AppState.options.volume = Math.max(0, Math.min(1, AppState.options.volume));
+    let listeningBind = null;
 
     try {
       const savedPlayed = JSON.parse(localStorage.getItem('fnf_played_github_songs') || '[]');
@@ -1466,13 +1525,144 @@
     // =========================================================================
     // 2. WEB AUDIO SYNTHESIZER & SFX ENGINE
     // =========================================================================
+    function normalizeSynthSeed(value) {
+      if (value === undefined || value === null) return 0;
+      if (Number.isInteger(value) && value >= 0 && value <= 0xffffffff) return value;
+      console.warn('Invalid synth seed:', value);
+      return 0;
+    }
+
+    function overdriveStep(song, step) {
+      const stepSec = 30 / song.bpm;
+      const progress = step * stepSec / song.duration;
+      const section = step * stepSec < Math.min(5, song.duration * 0.1) ? 'intro' : progress < 0.3 ? 'build' :
+        progress < 0.58 ? 'main' : progress < 0.7 ? 'break' : progress < 0.92 ? 'finale' : 'outro';
+      const seed = Number.isInteger(song.synthSeed) ? song.synthSeed : 0;
+      const bar = Math.floor(step / 8);
+      const beatStep = step % 8;
+      const progressions = [
+        [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]],
+        [[0, 3, 7], [5, 8, 12], [8, 12, 15], [7, 10, 14]],
+        [[0, 3, 7], [10, 14, 17], [8, 12, 15], [5, 8, 12]]
+      ];
+      const chord = progressions[(seed + Math.floor(bar / 8)) % progressions.length][bar % 4];
+      const motifs = [[0, 1, 2, 1, 2, 1, 0, 1], [2, 1, 0, 1, 0, 1, 2, 1],
+        [0, 2, 1, 2, 1, 0, 1, 2], [1, 0, 2, 1, 0, 2, 1, 0]];
+      const motif = motifs[(seed + Math.floor(bar / 2)) % motifs.length];
+      let hash = (seed ^ Math.imul(bar + 1, 0x9e3779b1) ^ Math.imul(step + 1, 0x85ebca6b)) >>> 0;
+      hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d) >>> 0;
+      hash = (hash ^ (hash >>> 15)) >>> 0;
+      const full = section === 'main' || section === 'finale';
+      const fill = bar % 8 === 7;
+      return {
+        section,
+        chord,
+        kick: beatStep === 0 || (section !== 'break' && beatStep === 4) ||
+          (full && (beatStep === 3 || (fill && beatStep === 7))),
+        snare: section !== 'intro' && section !== 'outro' && (beatStep === 2 || beatStep === 6 || (fill && beatStep === 7)),
+        hat: section !== 'outro' && (beatStep % 2 === 1 || (full && beatStep % 2 === 0)),
+        bass: section !== 'intro' && section !== 'outro' && (beatStep % 2 === 0 || full),
+        pad: beatStep === 0,
+        lead: section !== 'intro' && section !== 'outro' &&
+          (section === 'break' ? beatStep === 0 || beatStep === 4 :
+            beatStep % 2 === 0 || (full && hash % 3 === 0)),
+        bassMidi: 36 + chord[beatStep === 3 || beatStep === 4 || beatStep === 7 ? 2 : 0] + (fill && beatStep === 7 ? 12 : 0),
+        leadMidi: 60 + chord[motif[beatStep]] + (section === 'finale' && hash % 4 === 0 ? 12 : 0),
+        accent: beatStep === 0 || (fill && beatStep === 7)
+      };
+    }
+
+    function scheduleOverdriveStep(ctx, output, noise, song, step, time) {
+      const part = overdriveStep(song, step);
+      const stepSec = 30 / song.bpm;
+      const remaining = song.duration - step * stepSec;
+      if (remaining <= 0) return;
+      const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
+      const tone = (type, hz, duration, volume, attack = 0.008, cutoff = 0) => {
+        duration = Math.min(duration, remaining);
+        if (duration <= 0.01) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        osc.type = type;
+        osc.frequency.setValueAtTime(hz, time);
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(volume, time + Math.min(attack, duration / 3));
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+        if (cutoff) {
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(cutoff, time);
+          osc.connect(filter).connect(gain);
+        } else {
+          osc.connect(gain);
+        }
+        gain.connect(output);
+        osc.start(time);
+        osc.stop(time + duration + 0.01);
+      };
+      const percussion = (duration, volume, cutoff) => {
+        duration = Math.min(duration, remaining);
+        if (duration <= 0.01) return;
+        const source = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        source.buffer = noise;
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(cutoff, time);
+        gain.gain.setValueAtTime(volume, time);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+        source.connect(filter).connect(gain).connect(output);
+        source.start(time);
+        source.stop(time + duration);
+      };
+      if (part.kick) {
+        const duration = Math.min(0.16, remaining);
+        if (duration > 0.01) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + duration);
+          gain.gain.setValueAtTime(0.24, time);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+          osc.connect(gain).connect(output);
+          osc.start(time);
+          osc.stop(time + duration + 0.01);
+        }
+      }
+      if (part.snare) {
+        percussion(0.13, 0.11, 1500);
+        tone('triangle', 185, 0.1, 0.07);
+      }
+      if (part.hat) percussion(0.045, part.accent ? 0.035 : 0.022, 6500);
+      if (part.bass) tone('sawtooth', freq(part.bassMidi), stepSec * 0.85, 0.11, 0.006, 650);
+      if (part.pad) {
+        const volume = part.section === 'intro' || part.section === 'break' ? 0.028 : 0.018;
+        part.chord.forEach(note => tone('triangle', freq(48 + note), stepSec * 7.5, volume, 0.08));
+      }
+      if (part.lead) {
+        tone('triangle', freq(part.leadMidi), stepSec * (part.section === 'break' ? 1.8 : 0.85), 0.055, 0.012, 2400);
+      }
+    }
+
     const SoundEngine = {
       ctx: null,
+      masterGain: null,
       loopTimer: null,
+      synthBus: null,
+      synthNoise: null,
       ensureContext() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = AppState.options.volume;
+            this.masterGain.connect(this.ctx.destination);
+          }
         }
         if (this.ctx && this.ctx.state === 'suspended') {
           this.ctx.resume().catch(() => {});
@@ -1486,7 +1676,7 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.masterGain);
 
         if (type === 'scroll') {
           osc.type = 'triangle';
@@ -1543,7 +1733,14 @@
         if (!ctx) return;
         const now = ctx.currentTime;
         const scale = isPlayer ? [392.0, 440.0, 523.25, 587.33] : [196.0, 220.0, 261.63, 293.66];
-        const freq = scale[lane % 4];
+        let freq = scale[lane % 4];
+        const song = AppState.activeSong;
+        if (song && song.style === 'overdrive' && song.mediaType === 'synth') {
+          const step = Math.floor(MediaController.getCurrentTimeSec() / (30 / song.bpm));
+          const chord = overdriveStep(song, step).chord;
+          const midi = (isPlayer ? 60 : 48) + chord[lane % 3] + (lane === 3 ? 12 : 0);
+          freq = 440 * Math.pow(2, (midi - 69) / 12);
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = isPlayer ? 'triangle' : 'sawtooth';
@@ -1552,14 +1749,41 @@
         gain.gain.setValueAtTime(0.11, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.45, Math.max(0.09, durSec)));
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.masterGain);
         osc.start(now);
         osc.stop(now + Math.min(0.46, Math.max(0.1, durSec)));
       },
-      startSynthBacking(bpm) {
+      startSynthBacking(bpm, startSec = 0) {
         this.stopSynthBacking();
         const ctx = this.ensureContext();
         if (!ctx) return;
+        const song = AppState.activeSong;
+        if (song && song.style === 'overdrive') {
+          if (!this.synthNoise) {
+            this.synthNoise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.15), ctx.sampleRate);
+            const samples = this.synthNoise.getChannelData(0);
+            for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+          }
+          const output = ctx.createGain();
+          output.gain.value = 0.8;
+          output.connect(this.masterGain);
+          this.synthBus = output;
+          const stepSec = 30 / bpm;
+          let nextStep = Math.max(0, Math.ceil((startSec - 0.02) / stepSec));
+          const tick = () => {
+            if (ctx.state !== 'running') return;
+            const songTime = MediaController.getCurrentTimeSec();
+            nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02) / stepSec));
+            while (nextStep * stepSec < Math.min(song.duration, songTime + 0.12)) {
+              const time = ctx.currentTime + Math.max(0.001, nextStep * stepSec - songTime);
+              scheduleOverdriveStep(ctx, output, this.synthNoise, song, nextStep, time);
+              nextStep++;
+            }
+          };
+          tick();
+          this.loopTimer = setInterval(tick, 25);
+          return;
+        }
         let step = 0;
         const stepMs = (60 / bpm) * 500; // 8th-note groove
         const tick = () => {
@@ -1574,7 +1798,7 @@
             gain.gain.setValueAtTime(0.16, t);
             gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(this.masterGain);
             osc.start(t);
             osc.stop(t + 0.14);
           } else {
@@ -1586,7 +1810,7 @@
             gain.gain.setValueAtTime(0.03, t);
             gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(this.masterGain);
             osc.start(t);
             osc.stop(t + 0.035);
           }
@@ -1599,6 +1823,10 @@
         if (this.loopTimer) {
           clearInterval(this.loopTimer);
           this.loopTimer = null;
+        }
+        if (this.synthBus) {
+          this.synthBus.disconnect();
+          this.synthBus = null;
         }
       }
     };
@@ -1633,6 +1861,59 @@
         });
       }
       return notes;
+    }
+
+    function generateHardLevelChart(level = 40, duration = 52) {
+      if (!Number.isInteger(level) || level < 1 || level > 99) {
+        throw new RangeError('Hard chart level must be an integer from 1 to 99.');
+      }
+      if (!Number.isInteger(duration) || duration < 1 || duration > 150) {
+        throw new RangeError('Hard chart length must be an integer from 1 to 150 seconds.');
+      }
+      const bpm = 175;
+      const beat = 60000 / bpm;
+      const stepMs = beat / 4;
+      const durationMs = duration * 1000;
+      const startMs = Math.min(beat * 4, durationMs * 0.2);
+      const endMs = durationMs - Math.min(2000, durationMs * 0.2);
+      const turnSteps = Math.min(16, Math.max(1, Math.floor((endMs - startMs) / stepMs / 2)));
+      const difficulty = (level - 1) / 98;
+      const notes = [];
+      const laneEnds = [[-1, -1, -1, -1], [-1, -1, -1, -1]];
+      const lastLane = [-1, -1];
+      for (let step = 0; startMs + step * stepMs < endMs; step++) {
+        const side = Math.floor(step / turnSteps) % 2;
+        const probability = step % 4 === 0 ? 1 : step % 2 === 0 ? 0.25 + difficulty * 0.75 : 0.05 + difficulty * 0.85;
+        if (Math.random() >= probability) continue;
+
+        const time = Math.round(startMs + step * stepMs);
+        const available = [0, 1, 2, 3].filter(lane => laneEnds[side][lane] < time);
+        const heldCount = 4 - available.length;
+        const maxNotes = Math.min(available.length, 3 - heldCount);
+        if (maxNotes <= 0) continue;
+
+        const alternatives = available.filter(lane => lane !== lastLane[side]);
+        const firstLane = alternatives.length ? alternatives[Math.floor(Math.random() * alternatives.length)] : available[0];
+        available.splice(available.indexOf(firstLane), 1);
+        const remaining = Math.floor(endMs - time);
+        const sustain = step % 4 === 0 && heldCount === 0 && remaining >= stepMs && Math.random() < 0.12
+          ? Math.min(Math.round(beat * 1.5), remaining) : 0;
+        notes.push({ time, lane: firstLane, side, sustain });
+        laneEnds[side][firstLane] = time + sustain;
+        lastLane[side] = firstLane;
+
+        if (maxNotes > 1 && Math.random() < 0.03 + difficulty * 0.37) {
+          const lane = available[Math.floor(Math.random() * available.length)];
+          notes.push({ time, lane, side, sustain: 0 });
+          laneEnds[side][lane] = time;
+        }
+      }
+      return {
+        id: 'hard-auto-' + Date.now(), title: 'Overdrive Hellscape (HARD)', artist: 'Web Synth',
+        opponent: 'Daddy Dearest', category: 'Custom Mods', difficultyNum: level, difficultyName: 'Hard',
+        bpm, duration, mediaType: 'synth', style: 'overdrive',
+        synthSeed: Math.floor(Math.random() * 0x100000000), notes
+      };
     }
 
     const BUILT_IN_SONGS = [
@@ -1687,6 +1968,45 @@
     // =========================================================================
     const audioEl = document.getElementById('custom-audio-player');
     const voicesEl = document.getElementById('custom-voices-player');
+    let volumeOsdTimeout = null;
+
+    function updateYouTubeVolume() {
+      const frame = document.querySelector('#yt-player-frame iframe');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage(JSON.stringify({
+          event: 'command', func: 'setVolume', args: [Math.round(AppState.options.volume * 100)]
+        }), 'https://www.youtube.com');
+      }
+    }
+
+    function setMasterVolume(value, showOsd = false) {
+      AppState.options.volume = Math.max(0, Math.min(1, Math.round(value * 20) / 20));
+      if (SoundEngine.masterGain && SoundEngine.ctx) {
+        SoundEngine.masterGain.gain.setTargetAtTime(AppState.options.volume, SoundEngine.ctx.currentTime, 0.015);
+      }
+      audioEl.volume = AppState.options.volume;
+      voicesEl.volume = MediaController.voicesMuted ? 0 : AppState.options.volume;
+      updateYouTubeVolume();
+      const pct = Math.round(AppState.options.volume * 100);
+      document.getElementById('opt-volume').value = AppState.options.volume;
+      document.getElementById('lbl-volume').textContent = `${pct}%`;
+      saveOptions();
+      if (showOsd) {
+        const osd = document.getElementById('volume-osd');
+        const bars = document.getElementById('volume-osd-bars');
+        document.getElementById('volume-osd-text').textContent = `${pct}%`;
+        bars.replaceChildren();
+        for (let i = 1; i <= 10; i++) {
+          const bar = document.createElement('div');
+          bar.className = `w-1.5 rounded-sm ${pct >= i * 10 ? 'bg-cyan-400' : 'bg-slate-700'}`;
+          bar.style.height = `${4 + i * 1.2}px`;
+          bars.appendChild(bar);
+        }
+        osd.classList.remove('opacity-0');
+        clearTimeout(volumeOsdTimeout);
+        volumeOsdTimeout = setTimeout(() => osd.classList.add('opacity-0'), 1100);
+      }
+    }
 
     function extractYouTubeID(url) {
       if (!url) return null;
@@ -1734,6 +2054,7 @@
       pausedAtSec: 0,
       isPlaying: false,
       hasVoices: false,
+      voicesMuted: false,
 
       play(startSec = 0) {
         this.stopAll();
@@ -1741,11 +2062,13 @@
         this.pausedAtSec = startSec;
         this.isPlaying = true;
         this.hasVoices = Boolean(song.voicesUrl);
+        this.voicesMuted = false;
         SoundEngine.ensureContext();
+        audioEl.volume = AppState.options.volume;
 
         if (this.hasVoices) {
           if (voicesEl.src !== song.voicesUrl) voicesEl.src = song.voicesUrl;
-          voicesEl.volume = 1.0;
+          voicesEl.volume = AppState.options.volume;
           voicesEl.currentTime = startSec;
           voicesEl.play().catch(() => { this.hasVoices = false; });
         }
@@ -1759,25 +2082,32 @@
           audioEl.play().catch(() => {
             this.mode = 'synth';
             this.startTimePerf = performance.now() - startSec * 1000;
-            SoundEngine.startSynthBacking(song.bpm);
+            SoundEngine.startSynthBacking(song.bpm, startSec);
           });
         } else if (song.mediaType === 'youtube' && song.youtubeId) {
           this.mode = 'youtube';
           const wrap = document.getElementById('yt-player-wrapper');
           const frame = document.getElementById('yt-player-frame');
           wrap.classList.remove('hidden');
-          frame.innerHTML = `<iframe width="240" height="135" src="https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&start=${Math.floor(startSec)}&controls=0&rel=0" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+          frame.innerHTML = `<iframe width="240" height="135" src="https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&start=${Math.floor(startSec)}&controls=0&rel=0&enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+          frame.querySelector('iframe').addEventListener('load', () => {
+            const player = frame.querySelector('iframe');
+            if (player && player.contentWindow) {
+              player.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube.com');
+              updateYouTubeVolume();
+            }
+          });
           this.startTimePerf = performance.now() - startSec * 1000;
         } else {
           this.mode = 'synth';
           this.startTimePerf = performance.now() - startSec * 1000;
-          SoundEngine.startSynthBacking(song.bpm);
+          SoundEngine.startSynthBacking(song.bpm, startSec);
         }
       },
 
       setVoicesMuted(muted) {
-        if (!this.hasVoices) return;
-        voicesEl.volume = muted ? 0.0 : 1.0;
+        this.voicesMuted = muted;
+        voicesEl.volume = muted ? 0 : AppState.options.volume;
       },
 
       syncVoicesClock(masterSec) {
@@ -1817,7 +2147,8 @@
         this.hasVoices = false;
         audioEl.pause();
         voicesEl.pause();
-        voicesEl.volume = 1.0;
+        this.voicesMuted = false;
+        voicesEl.volume = AppState.options.volume;
         const wrap = document.getElementById('yt-player-wrapper');
         const frame = document.getElementById('yt-player-frame');
         if (wrap) wrap.classList.add('hidden');
@@ -1841,6 +2172,14 @@
         return song ? (song.duration || 60) : 60;
       }
     };
+
+    window.addEventListener('message', e => {
+      const player = document.querySelector('#yt-player-frame iframe');
+      if (e.origin !== 'https://www.youtube.com' || !player || e.source !== player.contentWindow) return;
+      let data;
+      try { data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+      if (data && data.event === 'onReady') updateYouTubeVolume();
+    });
 
     async function validateActiveMedia() {
       const song = AppState.activeSong;
@@ -1891,6 +2230,7 @@
     // 5. SCREEN NAVIGATION & SPLASH / TITLE ANIMATIONS
     // =========================================================================
     function switchScreen(screenName) {
+      if (screenName !== 'menu') listeningBind = null;
       AppState.screen = screenName;
       ['splash', 'title', 'menu', 'game', 'editor'].forEach(name => {
         const el = document.getElementById(`screen-${name}`);
@@ -1961,6 +2301,7 @@
     // 6. MAIN MENU PANELS, SONG LOADER & SHARE CODEC
     // =========================================================================
     function showMenuPanel(panelId) {
+      if (panelId !== 'panel-options') listeningBind = null;
       ['panel-freeplay', 'panel-upload', 'panel-share', 'panel-options'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -2006,7 +2347,7 @@
         btn.classList.add('ring-2', 'ring-white');
         SoundEngine.playMenuSFX('scroll');
 
-        if (AppState.activeSong && AppState.activeSong.mediaType === 'synth' && !AppState.activeSong.isGithub) {
+        if (AppState.activeSong && AppState.activeSong.mediaType === 'synth' && !AppState.activeSong.isGithub && AppState.activeSong.style !== 'overdrive') {
           AppState.activeSong.notes = generateBuiltInChart(
             AppState.activeSong.bpm,
             AppState.activeSong.duration,
@@ -2083,7 +2424,7 @@
           card.addEventListener('click', () => {
             SoundEngine.playMenuSFX('scroll');
             const cloned = JSON.parse(JSON.stringify(song));
-            if (cloned.mediaType === 'synth' && !cloned.isGithub) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
+            if (cloned.mediaType === 'synth' && !cloned.isGithub && cloned.style !== 'overdrive') cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
             AppState.activeSong = cloned;
             refreshMenuSongList();
             updateActiveSongHeader();
@@ -2192,6 +2533,7 @@
                   voicesUrl: resolvedVoices,
                   youtubeId: ytId,
                   style: data.style || 'fresh',
+                  synthSeed: normalizeSynthSeed(data.synthSeed),
                   notes,
                   customStage: data.customStage || null,
                   customCharacters: data.customCharacters
@@ -2582,6 +2924,7 @@
         // Compact note tuples: [timeMs, lane, side, sustain]
         n: s.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])
       };
+      if (s.style === 'overdrive') payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       // Only include customStage / customCharacters if modified from default!
       if (s.customStage && s.customStage.modified) {
         payload.customStage = s.customStage;
@@ -2880,33 +3223,35 @@
       );
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
 
+      const keepImportedAudio = keepExistingAudio && !(data.mediaType === 'synth' && data.style === 'overdrive');
       const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl);
       const normalizedImportedAudio = normalizeGitHubAudioUrl(data.audioUrl);
       const normalizedImportedVoices = normalizeGitHubAudioUrl(data.voicesUrl);
 
       AppState.activeSong = {
         id: 'imported-' + Date.now(),
-        title: data.title || (keepExistingAudio ? prevSong.title : 'Shared Community Chart'),
-        artist: keepExistingAudio ? prevSong.artist : 'Community Charter',
+        title: data.title || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
+        artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
         category: data.category || 'Custom Mods',
         difficultyNum: data.difficultyNum || 20,
         difficultyName: data.difficultyName || 'Normal',
         bpm: data.bpm || (prevSong && prevSong.bpm) || 120,
-        duration: keepExistingAudio ? prevSong.duration : (data.duration || 60),
+        duration: keepImportedAudio ? prevSong.duration : (data.duration || 60),
         mediaType: hasEmbeddedMedia
           ? (data.youtubeId ? 'youtube' : 'audio')
-          : (keepExistingAudio ? prevSong.mediaType : 'synth'),
+          : (keepImportedAudio ? prevSong.mediaType : 'synth'),
         audioUrl: hasEmbeddedMedia
           ? (normalizedImportedAudio || null)
-          : (keepExistingAudio ? prevSong.audioUrl : null),
+          : (keepImportedAudio ? prevSong.audioUrl : null),
         voicesUrl: normalizedImportedVoices
           ? normalizedImportedVoices
-          : (hasEmbeddedMedia ? null : (keepExistingAudio ? (prevSong.voicesUrl || null) : null)),
+          : (hasEmbeddedMedia ? null : (keepImportedAudio ? (prevSong.voicesUrl || null) : null)),
         youtubeId: hasEmbeddedMedia
           ? (data.youtubeId || null)
-          : (keepExistingAudio ? prevSong.youtubeId : null),
+          : (keepImportedAudio ? prevSong.youtubeId : null),
         style: data.style || (prevSong && prevSong.style) || 'fresh',
+        synthSeed: normalizeSynthSeed(data.synthSeed),
         notes,
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
@@ -2949,7 +3294,25 @@
       showToast('JSON file loaded into box — click Load & Play!', '#00f0ff');
     });
 
+    document.getElementById('btn-auto-hard').addEventListener('click', () => {
+      const levelInput = document.getElementById('hard-chart-level');
+      const durationInput = document.getElementById('hard-chart-duration');
+      if (!levelInput.reportValidity()) return;
+      if (!durationInput.reportValidity()) return;
+      AppState.activeSong = generateHardLevelChart(levelInput.valueAsNumber, durationInput.valueAsNumber);
+      AppState.audioBuffer = null;
+      AppState.voicesBuffer = null;
+      AppState.waveformPeaks = null;
+      updateActiveSongHeader();
+      startGameplay();
+    });
+
     // --- Options UI Binding ---
+    function formatKeyCode(code) {
+      const labels = { ArrowLeft: '←', ArrowDown: '↓', ArrowUp: '↑', ArrowRight: '→', Minus: '-', Equal: '+', Space: 'SPACE' };
+      return labels[code] || code.replace(/^Key/, '').replace(/^Digit/, '');
+    }
+
     function syncOptionsUI() {
       document.querySelectorAll('.keypreset-btn').forEach(btn => {
         const active = btn.dataset.keypreset === AppState.options.keyPreset;
@@ -2975,11 +3338,33 @@
       document.getElementById('opt-strum-scale-val').textContent = `${strumScale.toFixed(2)}x`;
       document.getElementById('opt-hitsounds').checked = AppState.options.hitsounds;
       document.getElementById('opt-ghosttap').checked = AppState.options.ghostTap;
+      document.getElementById('opt-middlescroll').checked = AppState.options.middleScroll;
+      document.getElementById('opt-circlenotes').checked = AppState.options.circleNotes;
+      document.getElementById('opt-disablesplashes').checked = AppState.options.disableSplashes;
+      document.getElementById('opt-hide-middle-opponent').checked = AppState.options.hideMiddleOpponent;
+      document.getElementById('opt-volume').value = AppState.options.volume;
+      document.getElementById('lbl-volume').textContent = `${Math.round(AppState.options.volume * 100)}%`;
+      document.querySelectorAll('.bind-lane-btn').forEach(btn => {
+        const lane = Number(btn.dataset.bindLane);
+        btn.textContent = listeningBind && listeningBind.type === 'lane' && listeningBind.lane === lane
+          ? 'PRESS KEY...' : `${LANE_NAMES[lane]}: ${AppState.options.keybinds.lanes[lane].map(formatKeyCode).join(' / ')}`;
+      });
+      ['volDown', 'volUp'].forEach(type => {
+        const btn = document.getElementById(type === 'volDown' ? 'bind-vol-down' : 'bind-vol-up');
+        btn.textContent = listeningBind && listeningBind.type === type ? 'PRESS KEY...' : `${type === 'volDown' ? '-' : '+'} (${formatKeyCode(AppState.options.keybinds[type])})`;
+      });
     }
 
     document.querySelectorAll('.keypreset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         AppState.options.keyPreset = btn.dataset.keypreset;
+        AppState.options.keybinds.lanes = KEY_PRESETS[btn.dataset.keypreset].map(lane => [...lane]);
+        const keys = AppState.options.keybinds.lanes.flat();
+        if (keys.includes(AppState.options.keybinds.volDown) || keys.includes(AppState.options.keybinds.volUp)) {
+          AppState.options.keybinds.volDown = 'Minus';
+          AppState.options.keybinds.volUp = 'Equal';
+        }
+        listeningBind = null;
         saveOptions();
         syncOptionsUI();
         SoundEngine.playMenuSFX('scroll');
@@ -3030,6 +3415,38 @@
     document.getElementById('opt-ghosttap').addEventListener('change', (e) => {
       AppState.options.ghostTap = e.target.checked;
       saveOptions();
+    });
+
+    [['opt-middlescroll', 'middleScroll'], ['opt-circlenotes', 'circleNotes'],
+      ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent']].forEach(([id, option]) => {
+      document.getElementById(id).addEventListener('change', e => {
+        AppState.options[option] = e.target.checked;
+        saveOptions();
+      });
+    });
+    document.getElementById('opt-volume').addEventListener('input', e => setMasterVolume(Number(e.target.value)));
+    document.querySelectorAll('.bind-lane-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const lane = Number(btn.dataset.bindLane);
+        listeningBind = { type: 'lane', lane };
+        document.getElementById('bind-prompt').textContent = `Press a key for ${LANE_NAMES[lane]} (Escape cancels).`;
+        syncOptionsUI();
+      });
+    });
+    ['volDown', 'volUp'].forEach(type => {
+      document.getElementById(type === 'volDown' ? 'bind-vol-down' : 'bind-vol-up').addEventListener('click', () => {
+        listeningBind = { type };
+        document.getElementById('bind-prompt').textContent = 'Press a volume key (Escape cancels).';
+        syncOptionsUI();
+      });
+    });
+    document.getElementById('btn-reset-binds').addEventListener('click', () => {
+      AppState.options.keyPreset = 'dfjk';
+      AppState.options.keybinds = { lanes: KEY_PRESETS.dfjk.map(lane => [...lane]), volDown: 'Minus', volUp: 'Equal' };
+      listeningBind = null;
+      document.getElementById('bind-prompt').textContent = 'Keybinds reset to default.';
+      saveOptions();
+      syncOptionsUI();
     });
 
     // =========================================================================
@@ -3542,6 +3959,33 @@
       ctx.restore();
     }
 
+    function drawGameplayNote(ctx, x, y, size, lane, fillColor, strokeColor, alpha, isReceptor = false) {
+      if (!AppState.options.circleNotes) {
+        drawArrowShape(ctx, x, y, size, lane, fillColor, strokeColor, alpha);
+        return;
+      }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.44, 0, Math.PI * 2);
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = Math.max(2.5, size * 0.08);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, size * (isReceptor ? 0.15 : 0.23), 0, Math.PI * 2);
+      if (isReceptor) {
+        ctx.fillStyle = LANE_COLORS[lane];
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = Math.max(1, size * 0.04);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function drawCharacterAvatar(ctx, x, y, isPlayer, pose = -1, scale = 1) {
       const parts = createDefaultCharacterParts(isPlayer ? 'player' : 'opponent');
       drawCustomCharacterShapes(ctx, parts, x, y, pose, scale, scale, 1);
@@ -4032,6 +4476,8 @@
       GameState.combo = 0;
       GameState.maxCombo = 0;
       GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
+      heldLaneKeys.clear();
+      GameState.receptorsPressed = [false, false, false, false];
       GameState.bfPose = -1;
       GameState.cpuPose = -1;
       GameState.judgementPopup = null;
@@ -4144,13 +4590,15 @@
 
         if (minDiff <= 55) {
           GameState.hits.sick++;
-          GameState.splashes.push({
-            lane,
-            timer: 0.28,
-            duration: 0.28,
-            variant: Math.random() < 0.5 ? 0 : 1,
-            rotation: (Math.random() - 0.5) * 0.45
-          });
+          if (!AppState.options.disableSplashes) {
+            GameState.splashes.push({
+              lane,
+              timer: 0.28,
+              duration: 0.28,
+              variant: Math.random() < 0.5 ? 0 : 1,
+              rotation: (Math.random() - 0.5) * 0.45
+            });
+          }
         } else if (minDiff <= 105) {
           label = 'GOOD!';
           color = '#26ff6b';
@@ -4345,8 +4793,10 @@
       const laneGap = Math.min(114, viewW * 0.112) * strumScale;
       const arrowSize = laneGap * 0.90;
 
-      const cpuCenterX = viewW * 0.24;
-      const bfCenterX = viewW * 0.76;
+      const middleScroll = AppState.options.middleScroll;
+      const hideOpponent = middleScroll && AppState.options.hideMiddleOpponent;
+      const cpuCenterX = middleScroll ? viewW * 0.5 : viewW * 0.24;
+      const bfCenterX = middleScroll ? viewW * 0.5 : viewW * 0.76;
 
       // Draw Strumline Lane Background Underlay (controlled by Strum Background Opacity setting)
       const strumBgAlpha = Math.max(0, Math.min(1, (AppState.options.strumBgOpacity ?? 0) / 100));
@@ -4354,13 +4804,13 @@
         const laneBgW = laneGap * 4.35;
         ctx.save();
         ctx.fillStyle = `rgba(9, 7, 18, ${strumBgAlpha.toFixed(3)})`;
-        ctx.fillRect(cpuCenterX - laneBgW / 2, 0, laneBgW, viewH);
+        if (!middleScroll) ctx.fillRect(cpuCenterX - laneBgW / 2, 0, laneBgW, viewH);
         ctx.fillRect(bfCenterX - laneBgW / 2, 0, laneBgW, viewH);
 
         // Subtle vertical lane dividers & outer border proportional to opacity
         ctx.strokeStyle = `rgba(255, 255, 255, ${(strumBgAlpha * 0.16).toFixed(3)})`;
         ctx.lineWidth = 2;
-        ctx.strokeRect(cpuCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
+        if (!middleScroll) ctx.strokeRect(cpuCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
         ctx.strokeRect(bfCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
         ctx.restore();
       }
@@ -4369,17 +4819,22 @@
       for (let lane = 0; lane < 4; lane++) {
         // CPU Receptor
         const cx = cpuCenterX + (lane - 1.5) * laneGap;
-        if (GameState.cpuReceptorsFlash[lane] > 0) {
+        const cpuFlashing = GameState.cpuReceptorsFlash[lane] > 0;
+        if (cpuFlashing) {
           GameState.cpuReceptorsFlash[lane] -= dt;
-          drawArrowShape(ctx, cx, receptorY, arrowSize * 1.12, lane, LANE_COLORS[lane], '#ffffff', 0.95);
-        } else {
-          drawArrowShape(ctx, cx, receptorY, arrowSize, lane, 'rgba(20, 16, 38, 0.7)', 'rgba(255,255,255,0.45)', 0.85);
+        }
+        if (!hideOpponent) {
+          if (cpuFlashing) {
+            drawGameplayNote(ctx, cx, receptorY, arrowSize * 1.12, lane, LANE_COLORS[lane], '#ffffff', middleScroll ? 0.22 : 0.95, true);
+          } else {
+            drawGameplayNote(ctx, cx, receptorY, arrowSize, lane, 'rgba(20, 16, 38, 0.7)', 'rgba(255,255,255,0.45)', middleScroll ? 0.22 : 0.85, true);
+          }
         }
 
         // Player Receptor
         const bx = bfCenterX + (lane - 1.5) * laneGap;
         const pressed = GameState.receptorsPressed[lane];
-        drawArrowShape(
+        drawGameplayNote(
           ctx,
           bx,
           receptorY,
@@ -4387,12 +4842,14 @@
           lane,
           pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
           pressed ? '#ffffff' : 'rgba(255,255,255,0.65)',
-          0.95
+          0.95,
+          true
         );
       }
 
       // Draw Notes & Sustain Trails
       for (const n of GameState.notes) {
+        if (hideOpponent && n.side === 0) continue;
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
@@ -4415,7 +4872,7 @@
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
               ctx.save();
-              ctx.globalAlpha = n.missed ? 0.35 : (n.hit && !n.holding && n.side === 1 ? 0.45 : 0.85);
+              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && n.side === 1 ? 0.45 : 0.85)) * (middleScroll && n.side === 0 ? 0.2 : 1);
               ctx.strokeStyle = color;
               ctx.lineWidth = arrowSize * 0.36;
               ctx.lineCap = 'round';
@@ -4438,7 +4895,7 @@
 
         // Arrow Head (only draw before the note is hit)
         if (!n.hit && yPos >= -250 && yPos <= viewH + 250) {
-          drawArrowShape(ctx, baseX, yPos, arrowSize, n.lane, color, '#0b0814', n.missed ? 0.35 : 1);
+          drawGameplayNote(ctx, baseX, yPos, arrowSize, n.lane, color, '#0b0814', (n.missed ? 0.35 : 1) * (middleScroll && n.side === 0 ? 0.2 : 1));
         }
       }
 
@@ -6166,7 +6623,7 @@
       if (val >= 40 && val <= 320) {
         AppState.activeSong.bpm = val;
         if (MediaController.isPlaying && MediaController.mode === 'synth') {
-          SoundEngine.startSynthBacking(val);
+          SoundEngine.startSynthBacking(val, MediaController.getCurrentTimeSec());
         }
       }
     });
@@ -6268,7 +6725,7 @@
       s.difficultyName = document.getElementById('meta-diff-name').value.trim() || 'Normal';
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;
-      if (MediaController.isPlaying && MediaController.mode === 'synth') SoundEngine.startSynthBacking(s.bpm);
+      if (MediaController.isPlaying && MediaController.mode === 'synth') SoundEngine.startSynthBacking(s.bpm, MediaController.getCurrentTimeSec());
       updateActiveSongHeader();
       refreshMenuSongList();
       closeMetadataModal();
@@ -6296,24 +6753,56 @@
     // =========================================================================
     // 10. GLOBAL KEYBOARD CONTROLS (MENUS, GAMEPLAY & CHART EDITOR)
     // =========================================================================
-    function getLaneFromKey(key) {
-      const k = key.toLowerCase();
-      if (AppState.options.keyPreset === 'dfjk') {
-        if (k === 'd' || key === 'ArrowLeft') return 0;
-        if (k === 'f' || key === 'ArrowDown') return 1;
-        if (k === 'j' || key === 'ArrowUp') return 2;
-        if (k === 'k' || key === 'ArrowRight') return 3;
-      } else {
-        if (k === 'a' || key === 'ArrowLeft') return 0;
-        if (k === 's' || key === 'ArrowDown') return 1;
-        if (k === 'w' || key === 'ArrowUp') return 2;
-        if (k === 'd' || key === 'ArrowRight') return 3;
-      }
-      return -1;
+    const heldLaneKeys = new Set();
+    function getLaneFromKey(code) {
+      return AppState.options.keybinds.lanes.findIndex(keys => keys.includes(code));
     }
 
     window.addEventListener('keydown', (e) => {
+      if (listeningBind) {
+        e.preventDefault();
+        if (e.code === 'Escape') {
+          listeningBind = null;
+          document.getElementById('bind-prompt').textContent = 'Keybinding cancelled.';
+          syncOptionsUI();
+          return;
+        }
+        const bindings = AppState.options.keybinds;
+        const reserved = ['Enter', 'NumpadEnter', 'Digit7', 'Escape', 'Tab', 'Space'].includes(e.code) ||
+          /^(Shift|Control|Alt|Meta)/.test(e.code) || e.ctrlKey || e.metaKey || e.altKey;
+        const occupied = bindings.lanes.some((keys, lane) => keys.includes(e.code) && (listeningBind.type !== 'lane' || lane !== listeningBind.lane)) ||
+          (listeningBind.type !== 'volDown' && bindings.volDown === e.code) ||
+          (listeningBind.type !== 'volUp' && bindings.volUp === e.code);
+        if (reserved || occupied) {
+          document.getElementById('bind-prompt').textContent = 'That key is reserved or already in use. Choose another key.';
+          return;
+        }
+        if (listeningBind.type === 'lane') {
+          const lane = listeningBind.lane;
+          const secondary = bindings.lanes[lane][1];
+          bindings.lanes[lane] = secondary && secondary !== e.code ? [e.code, secondary] : [e.code];
+          AppState.options.keyPreset = 'custom';
+        } else {
+          bindings[listeningBind.type] = e.code;
+        }
+        listeningBind = null;
+        document.getElementById('bind-prompt').textContent = 'Keybind updated.';
+        saveOptions();
+        syncOptionsUI();
+        return;
+      }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+        return;
+      }
+
+      const bindings = AppState.options.keybinds;
+      if (!e.ctrlKey && !e.metaKey && !e.altKey &&
+          (e.code === bindings.volDown || e.code === bindings.volUp ||
+           (e.code === 'NumpadSubtract' && getLaneFromKey(e.code) === -1) ||
+           (e.code === 'NumpadAdd' && getLaneFromKey(e.code) === -1))) {
+        e.preventDefault();
+        const down = e.code === bindings.volDown || (e.code === 'NumpadSubtract' && e.code !== bindings.volUp);
+        setMasterVolume(AppState.options.volume + (down ? -0.1 : 0.1), true);
         return;
       }
 
@@ -6337,9 +6826,10 @@
           return;
         }
         if (!e.repeat) {
-          const lane = getLaneFromKey(e.key);
+          const lane = getLaneFromKey(e.code);
           if (lane !== -1) {
             e.preventDefault();
+            heldLaneKeys.add(e.code);
             handleLanePress(lane);
           }
         }
@@ -6390,13 +6880,20 @@
 
     window.addEventListener('keyup', (e) => {
       if (AppState.screen === 'game') {
-        const lane = getLaneFromKey(e.key);
+        const lane = getLaneFromKey(e.code);
         if (lane !== -1) {
-          handleLaneRelease(lane);
+          heldLaneKeys.delete(e.code);
+          if (!AppState.options.keybinds.lanes[lane].some(key => heldLaneKeys.has(key))) handleLaneRelease(lane);
         }
       } else if (AppState.screen === 'editor' && ['1', '2', '3', '4', '5', '6', '7', '8'].includes(e.key)) {
         const col = parseInt(e.key, 10) - 1;
         delete EditorState.liveHoldNotes[col];
+      }
+    });
+    window.addEventListener('blur', () => {
+      heldLaneKeys.clear();
+      if (AppState.screen === 'game') {
+        for (let lane = 0; lane < 4; lane++) handleLaneRelease(lane);
       }
     });
 

@@ -1521,8 +1521,8 @@
         "name": "Opponent Character",
         "x": 320,
         "y": 709,
-        "scaleX": 3.85,
-        "scaleY": 4.7,
+        "scaleX": 4.4,
+        "scaleY": 4.45,
         "opacity": 1,
         "rotation": 0,
         "cornerRadius": 0
@@ -1534,13 +1534,14 @@
         "name": "Player Character (BF)",
         "x": 1010,
         "y": 665,
-        "scaleX": 4.75,
+        "scaleX": 4.9,
         "scaleY": 4.9,
         "opacity": 1,
         "rotation": 0,
         "cornerRadius": 0
       }
-    ]
+    ],
+    "theme": "auto"
   },
   "customCharacters": {
     "opponent": [
