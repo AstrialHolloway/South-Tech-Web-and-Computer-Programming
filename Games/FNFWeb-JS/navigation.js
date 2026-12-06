@@ -2,6 +2,7 @@
     // 5. SCREEN NAVIGATION & SPLASH / TITLE ANIMATIONS
     // =========================================================================
     function switchScreen(screenName) {
+      const previousScreen = AppState.screen;
       if (screenName !== 'game') stopGameplayVisualizer();
       if (screenName !== 'menu') listeningBind = null;
       AppState.screen = screenName;
@@ -24,6 +25,7 @@
       }
 
       if (screenName === 'menu') {
+        if (previousScreen === 'game') syncActiveGithubSong();
         updateActiveSongHeader();
         refreshMenuSongList();
         syncOptionsUI();

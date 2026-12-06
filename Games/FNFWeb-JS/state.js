@@ -53,6 +53,7 @@
       activeSong: null,
       githubSongs: [],
       playedGithubSongs: new Set(),
+      playedGithubVersions: new Map(),
       // Media playback tracking
       mediaMode: 'synth', // 'synth' | 'audio' | 'youtube'
       audioBuffer: null,
@@ -102,6 +103,19 @@
         AppState.playedGithubSongs = new Set(savedPlayed);
       }
     } catch (e) {}
+
+    try {
+      const savedVersions = JSON.parse(localStorage.getItem('fnf_played_github_versions') || '{}');
+      if (!savedVersions || typeof savedVersions !== 'object' || Array.isArray(savedVersions)) {
+        console.warn('Invalid saved GitHub song versions');
+      } else {
+        Object.entries(savedVersions).forEach(([path, version]) => {
+          if (typeof version === 'string') AppState.playedGithubVersions.set(path, version);
+        });
+      }
+    } catch (e) {
+      console.warn('Could not load GitHub song versions:', e);
+    }
 
     const highScores = new Map();
     try {
@@ -161,12 +175,44 @@
       }
     }
 
+    function githubChartPath(key) {
+      return key.slice(0, key.lastIndexOf(':'));
+    }
+
+    function getGithubSongTag(song) {
+      if (!song || !song.isGithub || !song.githubKey) return null;
+      const versions = song.githubVersionSnapshot || [{ key: song.githubKey, version: song.githubVersion }];
+      let played = false;
+      let updated = false;
+      versions.forEach(({ key, version }) => {
+        const path = githubChartPath(key);
+        const savedVersion = AppState.playedGithubVersions.get(path);
+        const legacyKeys = Array.from(AppState.playedGithubSongs).filter(saved => githubChartPath(saved) === path);
+        if (savedVersion !== undefined) {
+          played = true;
+          if (savedVersion !== version) updated = true;
+        } else if (legacyKeys.length) {
+          played = true;
+          if (!legacyKeys.includes(key)) updated = true;
+        }
+      });
+      return !played ? 'new' : updated ? 'updated' : null;
+    }
+
     function markGithubSongCompleted(song) {
       if (!song || !song.githubKey) return;
-      AppState.playedGithubSongs.add(song.githubKey);
+      const versions = song.githubVersionSnapshot || [{ key: song.githubKey, version: song.githubVersion }];
+      versions.forEach(({ key, version }) => {
+        AppState.playedGithubSongs.add(key);
+        if (typeof version === 'string') AppState.playedGithubVersions.set(githubChartPath(key), version);
+      });
       try {
         localStorage.setItem('fnf_played_github_songs', JSON.stringify(Array.from(AppState.playedGithubSongs)));
-      } catch (e) {}
+        localStorage.setItem('fnf_played_github_versions', JSON.stringify(Object.fromEntries(AppState.playedGithubVersions)));
+      } catch (e) {
+        console.warn('Could not save GitHub song progress:', e);
+        showToast('Song progress could not be saved to this browser', '#ff3355');
+      }
     }
 
     function normalizeGitHubAudioUrl(url) {

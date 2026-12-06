@@ -86,6 +86,20 @@
         : null;
     }
 
+    function syncActiveGithubSong() {
+      const active = AppState.activeSong;
+      if (!active || !active.isGithub) return;
+      const song = AppState.githubSongs.flatMap(item =>
+        item.githubVariants ? Object.values(item.githubVariants) : [item]
+      ).find(item => item.id === active.id);
+      if (song && (song.githubGroupId !== active.githubGroupId ||
+          song.githubDifficulty !== active.githubDifficulty ||
+          JSON.stringify(song.githubVersionSnapshot) !== JSON.stringify(active.githubVersionSnapshot))) {
+        AppState.activeSong = JSON.parse(JSON.stringify(song));
+        AppState.voicesBuffer = null;
+      }
+    }
+
     function getMenuSongKey(song) {
       return song.githubGroupId ? `group:${song.githubGroupId}` : `song:${song.id}`;
     }
@@ -164,8 +178,8 @@
         songs.forEach(song => {
           const isSelected = getMenuSongKey(AppState.activeSong) === getMenuSongKey(song);
           const displaySong = isSelected ? AppState.activeSong : song;
-          const variants = song.githubVariants ? Object.values(song.githubVariants) : [song];
-          const isNewGithub = variants.some(variant => variant.isGithub && variant.githubKey && !AppState.playedGithubSongs.has(variant.githubKey));
+          const githubTag = getGithubSongTag(displaySong);
+          const isNewGithub = githubTag === 'new';
           const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
           const highScore = highScores.get(getHighScoreKey(displaySong));
           const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
@@ -177,6 +191,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 ${isNewGithub ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-[#ffe600] text-[#0b0814] font-display text-[10px] tracking-wider animate-pulse border border-black">NEW</span>` : ''}
+                ${githubTag === 'updated' ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-blue-600 text-white font-display text-[10px] tracking-wider border border-black">UPDATED</span>` : ''}
                 <span class="font-display text-base text-white truncate">${displaySong.title}</span>
               </div>
               <span class="shrink-0 text-xs font-mono-code px-2 py-0.5 rounded bg-pink-600 text-white font-bold">${displaySong.bpm} BPM</span>
@@ -243,8 +258,19 @@
         replacements.set(firstIndex, { ...variants[defaultDifficulty], githubVariants: variants });
       });
 
-      return charts.flatMap((chart, index) => replacements.has(index) ? [replacements.get(index)]
+      const songs = charts.flatMap((chart, index) => replacements.has(index) ? [replacements.get(index)]
         : consumed.has(index) ? [] : [chart.song]);
+      songs.forEach(song => {
+        const variants = song.githubVariants ? Object.values(song.githubVariants) : [song];
+        variants.forEach(variant => {
+          const isRemix = ['erect', 'nightmare'].includes(variant.githubDifficulty);
+          variant.githubVersionSnapshot = variants
+            .filter(other => ['erect', 'nightmare'].includes(other.githubDifficulty) === isRemix)
+            .map(other => ({ key: other.githubKey, version: other.githubVersion }));
+        });
+        if (song.githubVariants) song.githubVersionSnapshot = song.githubVariants[song.githubDifficulty].githubVersionSnapshot;
+      });
+      return songs;
     }
 
     async function getGithubSongFiles() {
@@ -311,13 +337,13 @@
             const slash = f.path.lastIndexOf('/');
             const directory = slash < 0 ? '' : f.path.slice(0, slash + 1);
             const base = f.path.slice(slash + 1).replace(/\.[^/.]+$/, '').toLowerCase();
-            const rawFileUrl = githubSongRawUrl(f.path);
+            const audioFile = { url: githubSongRawUrl(f.path), revision: `${f.path}:${f.sha || f.size || ''}` };
             if (/[-_.]voices$/i.test(base)) {
-              voicesMap.set(directory + base.replace(/[-_.]voices$/i, ''), rawFileUrl);
+              voicesMap.set(directory + base.replace(/[-_.]voices$/i, ''), audioFile);
             } else if (/[-_.]inst$/i.test(base)) {
-              audioMap.set(directory + base.replace(/[-_.]inst$/i, ''), rawFileUrl);
+              audioMap.set(directory + base.replace(/[-_.]inst$/i, ''), audioFile);
             } else {
-              audioMap.set(directory + base, rawFileUrl);
+              audioMap.set(directory + base, audioFile);
             }
           }
         });
@@ -358,8 +384,8 @@
                   bpm: 150,
                   duration: cn.duration,
                   mediaType: matchedAudio ? 'audio' : 'synth',
-                  audioUrl: matchedAudio,
-                  voicesUrl: matchedVoices,
+                  audioUrl: matchedAudio && matchedAudio.url,
+                  voicesUrl: matchedVoices && matchedVoices.url,
                   youtubeId: null,
                   style: 'dad',
                   notes: cn.notes,
@@ -375,8 +401,8 @@
                   : item
               );
               if (notes.length > 0) {
-                const resolvedAudio = normalizeGitHubAudioUrl(data.audioUrl) || matchedAudio || null;
-                const resolvedVoices = normalizeGitHubAudioUrl(data.voicesUrl) || matchedVoices || null;
+                const resolvedAudio = normalizeGitHubAudioUrl(data.audioUrl) || (matchedAudio && matchedAudio.url) || null;
+                const resolvedVoices = normalizeGitHubAudioUrl(data.voicesUrl) || (matchedVoices && matchedVoices.url) || null;
                 const ytId = data.youtubeId || (resolvedAudio ? extractYouTubeID(resolvedAudio) : null);
                 parsedSong = {
                   id: `gh-${prefix}${baseName}`,
@@ -417,6 +443,11 @@
             }
 
             if (parsedSong) {
+              parsedSong.githubVersion = JSON.stringify([
+                githubKey,
+                matchedAudio && parsedSong.audioUrl === matchedAudio.url ? matchedAudio.revision : null,
+                matchedVoices && parsedSong.voicesUrl === matchedVoices.url ? matchedVoices.revision : null
+              ]);
               loadedCharts.push({ baseName, directory, song: parsedSong });
             }
           } catch (fileErr) {
@@ -426,17 +457,8 @@
         }
 
         AppState.githubSongs = groupGithubCharts(loadedCharts);
-        if (AppState.activeSong && AppState.activeSong.isGithub) {
-          const group = AppState.githubSongs.find(item => item.githubVariants &&
-            Object.values(item.githubVariants).some(variant => variant.id === AppState.activeSong.id));
-          const variant = group && Object.values(group.githubVariants).find(item => item.id === AppState.activeSong.id);
-          if (variant) {
-            AppState.activeSong.githubGroupId = group.githubGroupId;
-            AppState.activeSong.githubDifficulty = variant.githubDifficulty;
-          } else {
-            delete AppState.activeSong.githubGroupId;
-            delete AppState.activeSong.githubDifficulty;
-          }
+        if (AppState.activeSong && AppState.activeSong.isGithub && AppState.screen !== 'game' && AppState.screen !== 'editor') {
+          syncActiveGithubSong();
           updateActiveSongHeader();
         }
         if (AppState.screen === 'menu') {
