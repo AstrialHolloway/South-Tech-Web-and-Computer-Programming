@@ -27,6 +27,7 @@
     const AppState = {
       screen: 'splash', // 'splash' | 'title' | 'menu' | 'game' | 'editor'
       difficulty: 'normal', // 'easy' | 'normal' | 'hard'
+      preferredDifficulty: 'normal',
       selectedMenuIdx: 0,
       options: {
         keyPreset: 'dfjk', // 'dfjk' | 'wasd'

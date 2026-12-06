@@ -51,7 +51,11 @@
             console.warn('GitHub difficulty is not available:', btn.dataset.diff);
             return;
           }
-          if (song.githubDifficulty === btn.dataset.diff) return;
+          setPreferredDifficulty(btn.dataset.diff);
+          if (song.githubDifficulty === btn.dataset.diff) {
+            refreshMenuSongList();
+            return;
+          }
           AppState.activeSong = JSON.parse(JSON.stringify(variant));
           AppState.voicesBuffer = null;
           SoundEngine.playMenuSFX('scroll');
@@ -59,7 +63,7 @@
           refreshMenuSongList();
           return;
         }
-        AppState.difficulty = btn.dataset.diff;
+        setPreferredDifficulty(btn.dataset.diff);
         SoundEngine.playMenuSFX('scroll');
 
         if (usesSelectableDifficulty(AppState.activeSong)) {
@@ -86,6 +90,16 @@
         : null;
     }
 
+    function setPreferredDifficulty(difficulty) {
+      AppState.preferredDifficulty = difficulty;
+      AppState.difficulty = ['easy', 'normal', 'hard'].includes(difficulty) ? difficulty : 'normal';
+    }
+
+    function getPreferredMenuSong(song) {
+      if (!song.githubVariants) return song;
+      return song.githubVariants[AppState.preferredDifficulty] || song.githubVariants[song.githubDifficulty];
+    }
+
     function syncActiveGithubSong() {
       const active = AppState.activeSong;
       if (!active || !active.isGithub) return;
@@ -105,8 +119,9 @@
     }
 
     function getSongDifficultyLabel(song, fallback = 'Normal') {
-      return song.githubDifficulty
-        ? song.githubDifficulty[0].toUpperCase() + song.githubDifficulty.slice(1)
+      const difficulty = song.githubDifficulty || (usesSelectableDifficulty(song) ? AppState.difficulty : null);
+      return difficulty
+        ? difficulty[0].toUpperCase() + difficulty.slice(1)
         : (song.difficultyName || fallback);
     }
 
@@ -155,9 +170,11 @@
 
       const grouped = new Map();
       list.forEach(song => {
-        const category = song.category && song.category.trim()
-          ? song.category.trim()
-          : (song.isGithub ? 'GitHub Community' : 'Custom Mods');
+        const displaySong = getMenuSongKey(AppState.activeSong) === getMenuSongKey(song)
+          ? AppState.activeSong : getPreferredMenuSong(song);
+        const category = displaySong.category && displaySong.category.trim()
+          ? displaySong.category.trim()
+          : (displaySong.isGithub ? 'GitHub Community' : 'Custom Mods');
         if (!grouped.has(category)) grouped.set(category, []);
         grouped.get(category).push(song);
       });
@@ -177,10 +194,13 @@
 
         songs.forEach(song => {
           const isSelected = getMenuSongKey(AppState.activeSong) === getMenuSongKey(song);
-          const displaySong = isSelected ? AppState.activeSong : song;
+          const displaySong = isSelected ? AppState.activeSong : getPreferredMenuSong(song);
           const githubTag = getGithubSongTag(displaySong);
           const isNewGithub = githubTag === 'new';
           const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
+          const difficultyLabel = getSongDifficultyLabel(displaySong);
+          const difficultyStyle = difficultyLabel.toLowerCase() === 'erect' ? 'bg-[#fd579d] text-black'
+            : difficultyLabel.toLowerCase() === 'nightmare' ? 'bg-[#6633ff] text-white' : 'bg-slate-800 text-amber-300';
           const highScore = highScores.get(getHighScoreKey(displaySong));
           const rank = highScore && RANK_STYLES[highScore.rank];
           const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
@@ -200,17 +220,18 @@
             <div class="text-xs text-slate-400 mt-1 flex items-center justify-between gap-2 font-mono-code">
               <span class="truncate">vs ${displaySong.opponent || 'Custom Rival'}</span>
               <span class="shrink-0 flex flex-wrap justify-end items-center gap-1">
-                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${getSongDifficultyLabel(displaySong)} • ${diffNumStr}</span>
+                <span class="px-1.5 py-0.5 rounded ${difficultyStyle} font-bold text-[10px]">${difficultyLabel} • ${diffNumStr}</span>
                 <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}${speedLabel}: ${highScore === undefined ? '—' : highScore.score.toLocaleString()}${rank ? ` <span class="${rank[2]} font-display" title="${rank[1]}" aria-label="${rank[1]}">${rank[0]}</span>` : ''}</span>
               </span>
             </div>`;
           card.addEventListener('click', () => {
             SoundEngine.playMenuSFX('scroll');
             if (isSelected) return;
-            const source = song.githubVariants ? song.githubVariants[song.githubDifficulty] : song;
+            const source = getPreferredMenuSong(song);
             const cloned = JSON.parse(JSON.stringify(source));
             if (usesSelectableDifficulty(cloned)) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
             AppState.activeSong = cloned;
+            AppState.voicesBuffer = null;
             refreshMenuSongList();
             updateActiveSongHeader();
           });

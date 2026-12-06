@@ -24,3 +24,7 @@ clear.
 Options has a Reset Save button with confirmation. It clears high scores and
 GitHub song progress in this browser, but keeps settings and keybinds. Results
 use the same accuracy ranks as Freeplay; a game over is always a Loss.
+
+Freeplay remembers the last difficulty selected while browsing. Other songs
+show and select that difficulty when available; songs without it use their
+default difficulty without changing the remembered choice.
