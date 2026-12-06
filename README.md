@@ -28,3 +28,7 @@ use the same accuracy ranks as Freeplay; a game over is always a Loss.
 Freeplay remembers the last difficulty selected while browsing. Other songs
 show and select that difficulty when available; songs without it use their
 default difficulty without changing the remembered choice.
+
+Song speed changes music and chart timing independently of the note scroll
+speed in Options. Freeplay's default songs include difficulty levels 10 through
+90 in increments of 10; Neon Steps and Circuit Breaker feature Skid & Pump.

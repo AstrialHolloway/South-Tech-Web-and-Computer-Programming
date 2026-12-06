@@ -140,7 +140,7 @@
       document.getElementById('song-speed-value').textContent = `${getSongPlaybackRate(s)}x`;
       document.getElementById('song-speed-help').textContent = speedUnavailable
         ? 'YouTube tracks play at 1x; supported speeds vary by video. Your selected speed is kept for other tracks.'
-        : 'Changes music and chart speed. Audio above 4x may be muted in some browsers. Scores are saved separately by speed.';
+        : 'Changes music and chart speed without changing note scroll speed. Audio above 4x may be muted in some browsers. Scores are saved separately by speed.';
       document.getElementById('difficulty-selector').classList.toggle('hidden', Boolean(s.isGithub && !group));
       document.querySelectorAll('.diff-btn').forEach(btn => {
         const available = s.isGithub ? Boolean(group && group.githubVariants[btn.dataset.diff])

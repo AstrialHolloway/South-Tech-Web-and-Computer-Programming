@@ -291,7 +291,8 @@
       if (AppState.screen !== 'game' || !GameState.running || GameState.paused) return;
       GameState.receptorsPressed[lane] = true;
 
-      const songTimeMs = MediaController.getCurrentTimeSec() * 1000 - AppState.options.offsetMs;
+      const playbackRate = MediaController.playbackRate;
+      const songTimeMs = MediaController.getCurrentTimeSec() * 1000 - AppState.options.offsetMs * playbackRate;
       // Hit windows in ms
       const MAX_WINDOW = 165;
 
@@ -300,7 +301,7 @@
       let minDiff = Infinity;
       for (const n of GameState.notes) {
         if (n.side === 1 && !n.hit && !n.missed && n.lane === lane) {
-          const diff = Math.abs(n.time - songTimeMs);
+          const diff = Math.abs(n.time - songTimeMs) / playbackRate;
           if (diff <= MAX_WINDOW && diff < minDiff) {
             minDiff = diff;
             target = n;
@@ -315,7 +316,7 @@
 
         if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
         if (AppState.activeSong.mediaType === 'synth') {
-          SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000);
+          SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
         }
 
         GameState.bfPose = lane;
@@ -418,7 +419,8 @@
       const song = AppState.activeSong;
       const songTimeSec = MediaController.getCurrentTimeSec();
       updateGameplayVisualizer(now);
-      const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs;
+      const playbackRate = MediaController.playbackRate;
+      const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
       const durationSec = MediaController.getDurationSec();
 
       // Check End of Song or Game Over
@@ -426,7 +428,7 @@
         finishGameplay(true);
         return;
       }
-      if (songTimeSec >= durationSec + 0.6) {
+      if (songTimeSec >= durationSec + 0.6 * playbackRate) {
         finishGameplay(false);
         return;
       }
@@ -461,10 +463,10 @@
           if (!n.hit && songTimeMs >= n.time) {
             n.hit = true;
             GameState.cpuPose = n.lane;
-            GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 + 0.12);
+            GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
             GameState.cpuReceptorsFlash[n.lane] = 0.16;
             if (song.mediaType === 'synth') {
-              SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000);
+              SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
             }
           }
         } else {
@@ -480,7 +482,7 @@
             }
           }
 
-          if (!n.hit && !n.missed && songTimeMs > n.time + MISS_WINDOW) {
+          if (!n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
             n.missed = true;
             GameState.combo = 0;
             GameState.hits.miss++;
@@ -528,7 +530,7 @@
         ? viewH - (isMobile ? 95 : 120)
         : (isMobile ? 85 : 110);
       const scrollDir = downscroll ? -1 : 1;
-      const pxPerMs = 0.48 * AppState.options.scrollSpeed * (viewH / 720);
+      const pxPerMs = 0.48 * AppState.options.scrollSpeed * (viewH / 720) / playbackRate;
 
       const strumScale = AppState.options.strumScale ?? 1.0;
       const laneGap = Math.min(114, viewW * 0.112) * strumScale;

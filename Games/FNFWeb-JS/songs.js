@@ -144,6 +144,13 @@
         synthSeed: 135,
         notes: generateBuiltInChart(180, 60, 'dad', 'normal')
       },
+      createGeneratedBuiltInSong('builtin-warmup-groove', 'Warmup Groove', 10, 60, 110, 'bopeebo', 101, 'Easy'),
+      { ...createGeneratedBuiltInSong('builtin-neon-steps', 'Neon Steps', 20, 60, 120, 'spookeez', 202, 'Easy'), opponent: 'Skid & Pump' },
+      createGeneratedBuiltInSong('builtin-midnight-pulse', 'Midnight Pulse', 30, 60, 130, 'dadbattle', 303, 'Normal'),
+      createGeneratedBuiltInSong('builtin-rhythm-rush', 'Rhythm Rush', 40, 60, 140, 'bopeebo', 404, 'Normal'),
+      { ...createGeneratedBuiltInSong('builtin-circuit-breaker', 'Circuit Breaker', 50, 60, 150, 'spookeez', 505, 'Hard'), opponent: 'Skid & Pump' },
+      createGeneratedBuiltInSong('builtin-voltage-shift', 'Voltage Shift', 60, 60, 155, 'dadbattle', 606, 'Hard'),
+      createGeneratedBuiltInSong('builtin-hyperdrive', 'Hyperdrive', 70, 60, 160, 'bopeebo', 707, 'Insane'),
       createGeneratedBuiltInSong('builtin-night-shift', 'Night Shift', 48, 62, 166, 'bopeebo', 149, 'Hard'),
       createGeneratedBuiltInSong('builtin-static-rush', 'Static Rush', 50, 66, 174, 'spookeez', 274, 'Hard'),
       createGeneratedBuiltInSong('builtin-aftershock', 'Aftershock', 53, 70, 182, 'dadbattle', 412, 'Hard'),
