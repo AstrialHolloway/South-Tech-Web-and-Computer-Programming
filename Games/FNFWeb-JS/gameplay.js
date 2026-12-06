@@ -221,23 +221,51 @@
       requestAnimationFrame(gameLoop);
     }
 
+    function getRunAccuracy(hits) {
+      const total = hits.sick + hits.good + hits.bad + hits.miss;
+      if (!total) return null;
+      if (AppState.options.accuracySystem === 'weighted') {
+        return (hits.sick + hits.good * 0.75 + hits.bad * 0.4) * 100 / total;
+      }
+      return Math.max(0, (hits.sick + hits.good - hits.miss) * 100 / total);
+    }
+
+    function getRunRank(hits) {
+      const accuracy = getRunAccuracy(hits);
+      if (accuracy === null) return null;
+      if (accuracy === 100) return hits.good === 0 ? 'perfectGold' : 'perfect';
+      if (accuracy >= 90) return 'excellent';
+      if (accuracy >= 80) return 'great';
+      if (accuracy >= 60) return 'good';
+      return 'loss';
+    }
+
+    function formatRunAccuracy(accuracy) {
+      if (accuracy === null) return AppState.options.accuracySystem === 'weighted' ? '100%' : '—';
+      const percent = AppState.options.accuracySystem === 'weighted' ? Math.round(accuracy) : Math.floor(accuracy);
+      return `${percent}%`;
+    }
+
     function finishGameplay(isGameOver = false) {
       GameState.running = false;
       stopGameplayVisualizer();
       MediaController.stopAll();
 
-      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score);
+      const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
+      const playerNotes = GameState.notes.filter(note => note.side === 1).length;
+      const hits = {
+        ...GameState.hits,
+        miss: GameState.hits.miss + (isGameOver ? 0 : Math.max(0, playerNotes - judged))
+      };
+      const accuracy = getRunAccuracy(hits);
+      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score, getRunRank(hits));
       if (!isGameOver && AppState.activeSong && AppState.activeSong.isGithub) {
         markGithubSongCompleted(AppState.activeSong);
       }
 
-      const totalNotes = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
-      const weighted = GameState.hits.sick * 1 + GameState.hits.good * 0.75 + GameState.hits.bad * 0.4;
-      const accuracy = totalNotes > 0 ? Math.round((weighted / totalNotes) * 100) : 100;
-
       let rank = 'F';
-      if (!isGameOver) {
-        if (accuracy >= 95 && GameState.hits.miss === 0) rank = 'S';
+      if (!isGameOver && accuracy !== null) {
+        if (accuracy >= 95 && hits.miss === 0) rank = 'S';
         else if (accuracy >= 88) rank = 'A';
         else if (accuracy >= 78) rank = 'B';
         else if (accuracy >= 65) rank = 'C';
@@ -253,9 +281,9 @@
       document.getElementById('res-sick').textContent = GameState.hits.sick;
       document.getElementById('res-good').textContent = GameState.hits.good;
       document.getElementById('res-bad').textContent = GameState.hits.bad;
-      document.getElementById('res-miss').textContent = GameState.hits.miss;
+      document.getElementById('res-miss').textContent = hits.miss;
       document.getElementById('res-score').textContent = GameState.score.toLocaleString();
-      document.getElementById('res-acc').textContent = `${accuracy}%`;
+      document.getElementById('res-acc').textContent = formatRunAccuracy(accuracy);
       document.getElementById('res-rank').textContent = rank;
 
       document.getElementById('modal-results').classList.remove('hidden');
@@ -680,16 +708,14 @@
       drawHealthBarIcon(ctx, splitX + 24 * hudScale, hbY + hbHeight / 2, iconPulse, true, song, GameState.health < 20);
 
       // Score & Time Text
-      const totalJudged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
-      const acc = totalJudged > 0
-        ? Math.round(((GameState.hits.sick + GameState.hits.good * 0.75 + GameState.hits.bad * 0.4) / totalJudged) * 100)
-        : 100;
+      const accuracy = getRunAccuracy(GameState.hits);
+      const acc = formatRunAccuracy(accuracy);
 
       ctx.font = `bold ${Math.max(10, Math.round(14 * hudScale))}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.lineWidth = Math.max(2.5, 4 * hudScale);
       ctx.strokeStyle = '#0b0814';
-      const hudText = `SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}%  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
+      const hudText = `SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
       ctx.strokeText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
       ctx.fillStyle = '#ffffff';
       ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));

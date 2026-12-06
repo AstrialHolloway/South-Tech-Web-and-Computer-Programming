@@ -33,6 +33,7 @@
         downscroll: false,
         scrollSpeed: 1.0,
         songSpeed: 1,
+        accuracySystem: 'base',
         offsetMs: 0,
         strumBgOpacity: 0,
         strumScale: 1.0,
@@ -75,6 +76,10 @@
     delete AppState.options.newMenuDesign;
     if (!Number.isFinite(AppState.options.songSpeed)) AppState.options.songSpeed = 1;
     AppState.options.songSpeed = Math.max(0.5, Math.min(10, Math.round(AppState.options.songSpeed * 4) / 4));
+    if (!['base', 'weighted'].includes(AppState.options.accuracySystem)) {
+      console.warn('Invalid accuracy system; using base game accuracy.');
+      AppState.options.accuracySystem = 'base';
+    }
     if (!['off', 'top', 'bottom', 'both'].includes(AppState.options.visualizerPosition)) AppState.options.visualizerPosition = 'off';
     if (!Number.isFinite(AppState.options.visualizerOpacity)) AppState.options.visualizerOpacity = 70;
     AppState.options.visualizerOpacity = Math.max(0, Math.min(100, AppState.options.visualizerOpacity));
@@ -123,9 +128,19 @@
       if (!savedScores || typeof savedScores !== 'object' || Array.isArray(savedScores)) {
         console.warn('Invalid saved high scores');
       } else {
-        Object.entries(savedScores).forEach(([key, score]) => {
-          if (Number.isSafeInteger(score) && score >= 0) highScores.set(key, score);
-          else console.warn('Invalid saved high score for', key);
+        Object.entries(savedScores).forEach(([key, entry]) => {
+          const score = typeof entry === 'number' ? entry : entry && entry.score;
+          if (!Number.isSafeInteger(score) || score < 0) {
+            console.warn('Invalid saved high score for', key);
+            return;
+          }
+          const rank = typeof entry === 'object' && entry ? entry.rank : null;
+          if (rank != null && !['loss', 'good', 'great', 'excellent', 'perfect', 'perfectGold'].includes(rank)) {
+            console.warn('Invalid saved high score rank for', key);
+            highScores.set(key, { score, rank: null });
+          } else {
+            highScores.set(key, { score, rank: rank || null });
+          }
         });
       }
     } catch (e) {
@@ -162,11 +177,12 @@
       return JSON.stringify(speed === 1 ? [identity, difficulty] : [identity, difficulty, speed]);
     }
 
-    function saveHighScore(song, score) {
+    function saveHighScore(song, score, rank) {
       const key = getHighScoreKey(song);
       const previous = highScores.get(key);
-      if (previous !== undefined && previous >= score) return;
-      highScores.set(key, score);
+      if (previous && (previous.score > score ||
+          (previous.score === score && (previous.rank !== null || !rank)))) return;
+      highScores.set(key, { score, rank });
       try {
         localStorage.setItem('fnf_high_scores', JSON.stringify(Object.fromEntries(highScores)));
       } catch (e) {

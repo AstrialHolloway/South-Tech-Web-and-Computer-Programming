@@ -11,3 +11,12 @@ JSON. IMPORT STAGE replaces the current song's stage with that file; the import
 can be undone. Stage files contain the backdrop, layers, and character positions,
 not the song's character designs. Export the chart afterward to save the stage
 with that song.
+
+Freeplay shows the rank earned on each difficulty's best cleared score (and
+selected playback speed). In Options, choose base-game accuracy
+(Sick + Good - Miss) / total player notes, clamped to zero, or the original
+weighted accuracy (Sick = 100%, Good = 75%, Bad = 40%, Miss = 0%). Gold P
+requires every note to be Sick; Purple P allows Good notes at 100%, which is
+possible with base-game accuracy. A saved rank keeps the accuracy system used
+for that run. Old high scores have no rank until matched or beaten by a new
+clear.

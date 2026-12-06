@@ -182,6 +182,15 @@
           const isNewGithub = githubTag === 'new';
           const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
           const highScore = highScores.get(getHighScoreKey(displaySong));
+          const rankStyles = {
+            loss: ['L', 'Loss', 'text-rose-400'],
+            good: ['G', 'Bronze Good', 'text-amber-600'],
+            great: ['G', 'Silver Great', 'text-slate-300'],
+            excellent: ['E', 'Excellent', 'text-emerald-400'],
+            perfect: ['P', 'Perfect Purple', 'text-purple-400'],
+            perfectGold: ['P', 'Perfect Gold', 'text-yellow-300']
+          };
+          const rank = highScore && rankStyles[highScore.rank];
           const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
             : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST';
           const speedLabel = getSongPlaybackRate(displaySong) === 1 ? '' : ` ${getSongPlaybackRate(displaySong)}x`;
@@ -200,7 +209,7 @@
               <span class="truncate">vs ${displaySong.opponent || 'Custom Rival'}</span>
               <span class="shrink-0 flex flex-wrap justify-end items-center gap-1">
                 <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${getSongDifficultyLabel(displaySong)} • ${diffNumStr}</span>
-                <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}${speedLabel}: ${highScore === undefined ? '—' : highScore.toLocaleString()}</span>
+                <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}${speedLabel}: ${highScore === undefined ? '—' : highScore.score.toLocaleString()}${rank ? ` <span class="${rank[2]} font-display" title="${rank[1]}" aria-label="${rank[1]}">${rank[0]}</span>` : ''}</span>
               </span>
             </div>`;
           card.addEventListener('click', () => {
@@ -1251,6 +1260,7 @@
       const strumScale = AppState.options.strumScale ?? 1.0;
       document.getElementById('opt-strum-scale-slider').value = strumScale;
       document.getElementById('opt-strum-scale-val').textContent = `${strumScale.toFixed(2)}x`;
+      document.getElementById('opt-accuracy-system').value = AppState.options.accuracySystem;
       document.getElementById('opt-hitsounds').checked = AppState.options.hitsounds;
       document.getElementById('opt-ghosttap').checked = AppState.options.ghostTap;
       document.getElementById('opt-middlescroll').checked = AppState.options.middleScroll;
@@ -1324,6 +1334,12 @@
 
     document.getElementById('opt-strum-scale-slider').addEventListener('input', (e) => {
       AppState.options.strumScale = parseFloat(e.target.value);
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById('opt-accuracy-system').addEventListener('change', e => {
+      AppState.options.accuracySystem = e.target.value;
       saveOptions();
       syncOptionsUI();
     });
