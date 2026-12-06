@@ -148,6 +148,8 @@
     const MediaController = {
       mode: 'synth',
       startTimePerf: 0,
+      playbackRate: 1,
+      audioEndTimePerf: null,
       pausedAtSec: 0,
       isPlaying: false,
       hasVoices: false,
@@ -156,6 +158,24 @@
       play(startSec = 0) {
         this.stopAll();
         const song = AppState.activeSong;
+        const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
+        try {
+          if (song.mediaType === 'audio') {
+            audioEl.defaultPlaybackRate = rate;
+            audioEl.playbackRate = rate;
+          }
+          if (song.voicesUrl) {
+            voicesEl.defaultPlaybackRate = rate;
+            voicesEl.playbackRate = rate;
+          }
+        } catch (error) {
+          console.warn('Song speed is not supported:', error);
+          showToast('This browser does not support the selected song speed.', '#ff3355');
+          return false;
+        }
+        this.playbackRate = rate;
+        this.audioEndTimePerf = null;
+        this.startTimePerf = performance.now() - startSec * 1000 / rate;
         this.pausedAtSec = startSec;
         this.isPlaying = true;
         this.hasVoices = Boolean(song.voicesUrl);
@@ -178,7 +198,7 @@
           audioEl.currentTime = startSec;
           audioEl.play().catch(() => {
             this.mode = 'synth';
-            this.startTimePerf = performance.now() - startSec * 1000;
+            this.startTimePerf = performance.now() - startSec * 1000 / this.playbackRate;
             SoundEngine.startSynthBacking(song.bpm, startSec);
           });
         } else if (song.mediaType === 'youtube' && song.youtubeId) {
@@ -194,12 +214,11 @@
               updateYouTubeVolume();
             }
           });
-          this.startTimePerf = performance.now() - startSec * 1000;
         } else {
           this.mode = 'synth';
-          this.startTimePerf = performance.now() - startSec * 1000;
           SoundEngine.startSynthBacking(song.bpm, startSec);
         }
+        return true;
       },
 
       setVoicesMuted(muted) {
@@ -209,7 +228,8 @@
 
       syncVoicesClock(masterSec) {
         if (!this.hasVoices || !this.isPlaying || voicesEl.paused) return;
-        if (Math.abs(voicesEl.currentTime - masterSec) > 0.08) {
+        // Compare drift in real time so faster playback doesn't repeatedly seek the vocals.
+        if (Math.abs(voicesEl.currentTime - masterSec) > 0.08 * this.playbackRate) {
           try { voicesEl.currentTime = masterSec; } catch (_) {}
         }
       },
@@ -255,10 +275,12 @@
 
       getCurrentTimeSec() {
         if (!this.isPlaying) return this.pausedAtSec;
-        if (this.mode === 'audio' && !audioEl.paused && !isNaN(audioEl.currentTime)) {
-          return audioEl.currentTime;
+        if (this.mode === 'audio' && !isNaN(audioEl.currentTime)) {
+          if (!audioEl.ended) return audioEl.currentTime;
+          if (this.audioEndTimePerf === null) this.audioEndTimePerf = performance.now();
+          return audioEl.currentTime + (performance.now() - this.audioEndTimePerf) / 1000 * this.playbackRate;
         }
-        return (performance.now() - this.startTimePerf) / 1000;
+        return (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
       },
 
       getDurationSec() {

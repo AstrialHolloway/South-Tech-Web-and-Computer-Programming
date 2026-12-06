@@ -104,6 +104,14 @@
       const diffLabel = getSongDifficultyLabel(s, AppState.difficulty.toUpperCase());
       const catLabel = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
       const group = s.isGithub ? getGithubSongGroup(s) : null;
+      const speedUnavailable = s.mediaType === 'youtube';
+      document.getElementById('song-speed').value = getSongPlaybackRate(s);
+      document.getElementById('song-speed').disabled = speedUnavailable;
+      document.getElementById('song-speed-reset').disabled = speedUnavailable;
+      document.getElementById('song-speed-value').textContent = `${getSongPlaybackRate(s)}x`;
+      document.getElementById('song-speed-help').textContent = speedUnavailable
+        ? 'YouTube tracks play at 1x; supported speeds vary by video. Your selected speed is kept for other tracks.'
+        : 'Changes music and chart speed. Audio above 4x may be muted in some browsers. Scores are saved separately by speed.';
       document.getElementById('difficulty-selector').classList.toggle('hidden', Boolean(s.isGithub && !group));
       document.querySelectorAll('.diff-btn').forEach(btn => {
         const available = s.isGithub ? Boolean(group && group.githubVariants[btn.dataset.diff])
@@ -140,7 +148,14 @@
         grouped.get(category).push(song);
       });
 
-      [...grouped, ['Default Songs', BUILT_IN_SONGS]].forEach(([categoryName, songs]) => {
+      const categories = [...grouped];
+      categories.sort(([nameA, songsA], [nameB, songsB]) => {
+        const weekA = songsA.some(song => song.isGithub) && /^week\s+(\d+)$/i.exec(nameA);
+        const weekB = songsB.some(song => song.isGithub) && /^week\s+(\d+)$/i.exec(nameB);
+        if (weekA && weekB) return Number(weekA[1]) - Number(weekB[1]);
+        return weekA ? -1 : weekB ? 1 : 0;
+      });
+      [...categories, ['Default Songs', BUILT_IN_SONGS]].forEach(([categoryName, songs]) => {
         const header = document.createElement('div');
         header.className = 'col-span-1 sm:col-span-2 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/60 border border-pink-500/40 mt-1 first:mt-0';
         header.innerHTML = `<span class="font-mono-code font-bold text-sm sm:text-base text-[#ffe600] tracking-wide uppercase">${categoryName}</span><span class="text-[10px] font-mono-code text-slate-400">${songs.length} TRACK${songs.length === 1 ? '' : 'S'}</span>`;
@@ -155,6 +170,7 @@
           const highScore = highScores.get(getHighScoreKey(displaySong));
           const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
             : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST';
+          const speedLabel = getSongPlaybackRate(displaySong) === 1 ? '' : ` ${getSongPlaybackRate(displaySong)}x`;
           const card = document.createElement('div');
           card.className = `p-3.5 rounded-2xl border-2 cursor-pointer transition-all relative ${isSelected ? 'bg-cyan-950/80 border-[#00f0ff] shadow-lg' : isNewGithub ? 'bg-purple-950/75 border-amber-400/80 hover:border-[#ffe600]' : 'bg-slate-900/80 border-slate-700 hover:border-pink-400'}`;
           card.innerHTML = `
@@ -169,7 +185,7 @@
               <span class="truncate">vs ${displaySong.opponent || 'Custom Rival'}</span>
               <span class="shrink-0 flex flex-wrap justify-end items-center gap-1">
                 <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold text-[10px]">${getSongDifficultyLabel(displaySong)} • ${diffNumStr}</span>
-                <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}: ${highScore === undefined ? '—' : highScore.toLocaleString()}</span>
+                <span title="Best cleared score, saved in this browser" class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-bold text-[10px]">${highScoreLabel}${speedLabel}: ${highScore === undefined ? '—' : highScore.toLocaleString()}</span>
               </span>
             </div>`;
           card.addEventListener('click', () => {
@@ -1116,6 +1132,19 @@
     });
 
     // --- Options UI Binding ---
+    document.getElementById('song-speed').addEventListener('input', e => {
+      AppState.options.songSpeed = Number(e.target.value);
+      saveOptions();
+      updateActiveSongHeader();
+      refreshMenuSongList();
+    });
+    document.getElementById('song-speed-reset').addEventListener('click', () => {
+      AppState.options.songSpeed = 1;
+      saveOptions();
+      updateActiveSongHeader();
+      refreshMenuSongList();
+    });
+
     function formatKeyCode(code) {
       const labels = { ArrowLeft: '←', ArrowDown: '↓', ArrowUp: '↑', ArrowRight: '→', Minus: '-', Equal: '+', Space: 'SPACE' };
       return labels[code] || code.replace(/^Key/, '').replace(/^Digit/, '');

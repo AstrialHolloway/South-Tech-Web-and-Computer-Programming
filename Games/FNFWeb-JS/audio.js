@@ -84,23 +84,23 @@
       };
     }
 
-    function scheduleSynthArrangementStep(ctx, output, noise, song, step, time) {
+    function scheduleSynthArrangementStep(ctx, output, noise, song, step, time, rate = 1) {
       const profile = getSynthArrangement(song);
       const part = getSynthArrangementStep(song, step);
       const stepSec = 30 / song.bpm;
-      const remaining = song.duration - step * stepSec;
+      const remaining = (song.duration - step * stepSec) / rate;
       if (remaining <= 0) return;
       const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
       const tone = (type, hz, duration, volume, attack = 0.008, cutoff = 0) => {
-        duration = Math.min(duration, remaining);
-        if (duration <= 0.01) return;
+        duration = Math.min(duration / rate, remaining);
+        if (duration <= 0.01 / rate) return;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         gain.gain.value = 0;
         osc.type = type;
         osc.frequency.setValueAtTime(hz, time);
         gain.gain.setValueAtTime(0.0001, time);
-        gain.gain.linearRampToValueAtTime(volume, time + Math.min(attack, duration / 3));
+        gain.gain.linearRampToValueAtTime(volume, time + Math.min(attack / rate, duration / 3));
         gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
         if (cutoff) {
           const filter = ctx.createBiquadFilter();
@@ -115,8 +115,8 @@
         osc.stop(time + duration + 0.01);
       };
       const percussion = (duration, volume, cutoff) => {
-        duration = Math.min(duration, remaining);
-        if (duration <= 0.01) return;
+        duration = Math.min(duration / rate, remaining);
+        if (duration <= 0.01 / rate) return;
         const source = ctx.createBufferSource();
         const filter = ctx.createBiquadFilter();
         const gain = ctx.createGain();
@@ -131,8 +131,8 @@
         source.stop(time + duration);
       };
       if (part.kick) {
-        const duration = Math.min(0.16, remaining);
-        if (duration > 0.01) {
+        const duration = Math.min(0.16 / rate, remaining);
+        if (duration > 0.01 / rate) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           gain.gain.value = 0;
@@ -348,6 +348,8 @@
         const ctx = this.ensureContext();
         if (!ctx) return;
         const now = ctx.currentTime;
+        const rate = MediaController.playbackRate;
+        durSec /= rate;
         const scale = isPlayer ? [392.0, 440.0, 523.25, 587.33] : [196.0, 220.0, 261.63, 293.66];
         let freq = scale[lane % 4];
         const song = AppState.activeSong;
@@ -361,33 +363,34 @@
         const gain = ctx.createGain();
         osc.type = isPlayer ? 'triangle' : 'sawtooth';
         osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.02, now + Math.min(0.4, durSec));
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.02, now + Math.min(0.4 / rate, durSec));
         gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.45, Math.max(0.09, durSec)));
+        gain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(0.45 / rate, Math.max(0.09 / rate, durSec)));
         osc.connect(gain);
         gain.connect(this.masterGain);
         osc.start(now);
-        osc.stop(now + Math.min(0.46, Math.max(0.1, durSec)));
+        osc.stop(now + Math.min(0.46 / rate, Math.max(0.1 / rate, durSec)));
       },
       startSynthBacking(bpm, startSec = 0) {
         this.stopSynthBacking();
         const ctx = this.ensureContext();
         if (!ctx) return;
         const song = AppState.activeSong;
+        const rate = MediaController.playbackRate;
+        const output = ctx.createGain();
+        output.gain.value = getSynthArrangement(song) ? 0.8 : 1;
+        output.connect(this.masterGain);
+        this.synthBus = output;
+        const stepSec = 30 / bpm;
+        let nextStep = Math.max(0, Math.ceil((startSec - 0.02 * rate) / stepSec));
         if (getSynthArrangement(song)) {
-          const output = ctx.createGain();
-          output.gain.value = 0.8;
-          output.connect(this.masterGain);
-          this.synthBus = output;
-          const stepSec = 30 / bpm;
-          let nextStep = Math.max(0, Math.ceil((startSec - 0.02) / stepSec));
           const tick = () => {
             if (ctx.state !== 'running') return;
             const songTime = MediaController.getCurrentTimeSec();
-            nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02) / stepSec));
-            while (nextStep * stepSec < Math.min(song.duration, songTime + 0.12)) {
-              const time = ctx.currentTime + Math.max(0.001, nextStep * stepSec - songTime);
-              scheduleSynthArrangementStep(ctx, output, this.getSynthNoise(ctx), song, nextStep, time);
+            nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02 * rate) / stepSec));
+            while (nextStep * stepSec < Math.min(song.duration, songTime + 0.12 * rate)) {
+              const time = ctx.currentTime + Math.max(0.001, (nextStep * stepSec - songTime) / rate);
+              scheduleSynthArrangementStep(ctx, output, this.getSynthNoise(ctx), song, nextStep, time, rate);
               nextStep++;
             }
           };
@@ -395,40 +398,43 @@
           this.loopTimer = setInterval(tick, 25);
           return;
         }
-        let step = 0;
-        const stepMs = (60 / bpm) * 500; // 8th-note groove
         const tick = () => {
-          const t = ctx.currentTime;
-          if (step % 2 === 0) {
-            // Kick / Bass pulse
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(step % 4 === 0 ? 120 : 95, t);
-            osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-            gain.gain.setValueAtTime(0.16, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-            osc.connect(gain);
-            gain.connect(this.masterGain);
-            osc.start(t);
-            osc.stop(t + 0.14);
-          } else {
-            // Hi-hat tick
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(1400, t);
-            gain.gain.setValueAtTime(0.03, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-            osc.connect(gain);
-            gain.connect(this.masterGain);
-            osc.start(t);
-            osc.stop(t + 0.035);
+          if (ctx.state !== 'running') return;
+          const songTime = MediaController.getCurrentTimeSec();
+          nextStep = Math.max(nextStep, Math.ceil((songTime - 0.02 * rate) / stepSec));
+          while (nextStep * stepSec < Math.min(song.duration || 60, songTime + 0.12 * rate)) {
+            const t = ctx.currentTime + Math.max(0.001, (nextStep * stepSec - songTime) / rate);
+            if (nextStep % 2 === 0) {
+              // Kick / Bass pulse
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(nextStep % 4 === 0 ? 120 : 95, t);
+              osc.frequency.exponentialRampToValueAtTime(42, t + 0.12 / rate);
+              gain.gain.setValueAtTime(0.16, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13 / rate);
+              osc.connect(gain);
+              gain.connect(output);
+              osc.start(t);
+              osc.stop(t + 0.14 / rate);
+            } else {
+              // Hi-hat tick
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(1400, t);
+              gain.gain.setValueAtTime(0.03, t);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03 / rate);
+              osc.connect(gain);
+              gain.connect(output);
+              osc.start(t);
+              osc.stop(t + 0.035 / rate);
+            }
+            nextStep++;
           }
-          step++;
         };
         tick();
-        this.loopTimer = setInterval(tick, stepMs);
+        this.loopTimer = setInterval(tick, 25);
       },
       stopSynthBacking() {
         if (this.loopTimer) {

@@ -32,6 +32,7 @@
         keyPreset: 'dfjk', // 'dfjk' | 'wasd'
         downscroll: false,
         scrollSpeed: 1.0,
+        songSpeed: 1,
         offsetMs: 0,
         strumBgOpacity: 0,
         strumScale: 1.0,
@@ -71,6 +72,8 @@
     } catch (e) {}
     delete AppState.options.botplay;
     delete AppState.options.newMenuDesign;
+    if (!Number.isFinite(AppState.options.songSpeed)) AppState.options.songSpeed = 1;
+    AppState.options.songSpeed = Math.max(0.5, Math.min(10, Math.round(AppState.options.songSpeed * 4) / 4));
     if (!['off', 'top', 'bottom', 'both'].includes(AppState.options.visualizerPosition)) AppState.options.visualizerPosition = 'off';
     if (!Number.isFinite(AppState.options.visualizerOpacity)) AppState.options.visualizerOpacity = 70;
     AppState.options.visualizerOpacity = Math.max(0, Math.min(100, AppState.options.visualizerOpacity));
@@ -119,6 +122,10 @@
       return song && song.mediaType === 'synth' && !song.isGithub && song.style !== 'overdrive';
     }
 
+    function getSongPlaybackRate(song) {
+      return song && song.mediaType === 'youtube' ? 1 : AppState.options.songSpeed;
+    }
+
     function getHighScoreKey(song) {
       let identity;
       if (BUILT_IN_SONGS.some(builtIn => builtIn.id === song.id) || song.isGithub) {
@@ -137,7 +144,8 @@
       const difficulty = usesSelectableDifficulty(song)
         ? AppState.difficulty
         : `${song.difficultyName || 'Normal'}:${song.difficultyNum || 0}`;
-      return JSON.stringify([identity, difficulty]);
+      const speed = getSongPlaybackRate(song);
+      return JSON.stringify(speed === 1 ? [identity, difficulty] : [identity, difficulty, speed]);
     }
 
     function saveHighScore(song, score) {

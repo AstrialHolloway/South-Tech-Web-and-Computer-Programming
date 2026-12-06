@@ -82,7 +82,7 @@
       };
     }
 
-    function createInsaneBuiltInSong(id, title, level, duration, bpm, arrangement, seed) {
+    function createGeneratedBuiltInSong(id, title, level, duration, bpm, arrangement, seed, difficultyName = 'Insane') {
       let state = seed;
       const random = () => {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -90,7 +90,7 @@
       };
       return {
         ...generateHardLevelChart(level, duration, bpm, random),
-        id, title, category: 'Default Songs', difficultyName: 'Insane',
+        id, title, category: 'Default Songs', difficultyName,
         synthArrangement: arrangement, synthSeed: seed
       };
     }
@@ -144,9 +144,12 @@
         synthSeed: 135,
         notes: generateBuiltInChart(180, 60, 'dad', 'normal')
       },
-      createInsaneBuiltInSong('builtin-neon-mayhem', 'Neon Mayhem', 80, 72, 190, 'bopeebo', 117),
-      createInsaneBuiltInSong('builtin-phantom-panic', 'Phantom Panic', 90, 78, 210, 'spookeez', 233),
-      createInsaneBuiltInSong('builtin-final-frenzy', 'Final Frenzy', 99, 90, 230, 'dadbattle', 381)
+      createGeneratedBuiltInSong('builtin-night-shift', 'Night Shift', 48, 62, 166, 'bopeebo', 149, 'Hard'),
+      createGeneratedBuiltInSong('builtin-static-rush', 'Static Rush', 50, 66, 174, 'spookeez', 274, 'Hard'),
+      createGeneratedBuiltInSong('builtin-aftershock', 'Aftershock', 53, 70, 182, 'dadbattle', 412, 'Hard'),
+      createGeneratedBuiltInSong('builtin-neon-mayhem', 'Neon Mayhem', 80, 72, 190, 'bopeebo', 117),
+      createGeneratedBuiltInSong('builtin-phantom-panic', 'Phantom Panic', 90, 78, 210, 'spookeez', 233),
+      createGeneratedBuiltInSong('builtin-final-frenzy', 'Final Frenzy', 99, 90, 230, 'dadbattle', 381)
     ];
 
     AppState.activeSong = JSON.parse(JSON.stringify(BUILT_IN_SONGS[0]));

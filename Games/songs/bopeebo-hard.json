@@ -6,10 +6,10 @@
   "difficultyNum": 2,
   "difficultyName": "Hard",
   "bpm": 100,
-  "duration": 77,
+  "duration": 82,
   "mediaType": "audio",
-  "audioUrl": "https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/assets/songs/bopeebo/song/Inst.ogg",
-  "voicesUrl": "https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/assets/songs/bopeebo/song/Voices.ogg",
+  "audioUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/bopeebo.MP3",
+  "voicesUrl": null,
   "youtubeId": null,
   "style": "dad",
   "n": [

@@ -192,7 +192,11 @@
       GameState.splashes = [];
       GameState.lastBeat = -1;
 
-      MediaController.play(0);
+      if (!MediaController.play(0)) {
+        GameState.running = false;
+        switchScreen('menu');
+        return;
+      }
       startGameplayVisualizer(song);
       requestAnimationFrame(gameLoop);
     }
