@@ -208,24 +208,25 @@
       charts.forEach((chart, index) => {
         const match = chart.baseName.match(/^(.+)[-_.](easy|normal|hard|erect|nightmare)$/i);
         const base = (match ? match[1] : chart.baseName).toLowerCase();
-        if (!groups.has(base)) groups.set(base, []);
-        groups.get(base).push({ ...chart, index, difficulty: match ? match[2].toLowerCase() : 'normal', explicit: Boolean(match) });
+        const groupKey = `${chart.directory ? `${chart.directory}/` : ''}${base}`;
+        if (!groups.has(groupKey)) groups.set(groupKey, []);
+        groups.get(groupKey).push({ ...chart, index, base, difficulty: match ? match[2].toLowerCase() : 'normal', explicit: Boolean(match) });
       });
 
       const replacements = new Map();
       const consumed = new Set();
-      groups.forEach((candidates, base) => {
+      groups.forEach((candidates, groupKey) => {
         const chosen = new Map();
         candidates.slice().sort((a, b) => Number(b.explicit) - Number(a.explicit)).forEach(candidate => {
           if (!chosen.has(candidate.difficulty)) chosen.set(candidate.difficulty, candidate);
-          else console.warn(`Duplicate GitHub ${candidate.difficulty} chart for ${base}; keeping it separate`);
+          else console.warn(`Duplicate GitHub ${candidate.difficulty} chart for ${groupKey}; keeping it separate`);
         });
         if (chosen.size < 2) return;
         const ordered = ['normal', 'easy', 'hard', 'erect', 'nightmare'];
         const preferred = chosen.get(ordered.find(diff => chosen.has(diff)));
         const title = preferred.song.title.replace(/\s*(?:[-_:]\s*|\(\s*|\s+)(easy|normal|hard|erect|nightmare)\s*\)?$/i, '').trim()
-          || base.replace(/[-_]+/g, ' ');
-        const githubGroupId = `gh-group-${base}`;
+          || preferred.base.replace(/[-_]+/g, ' ');
+        const githubGroupId = `gh-group-${groupKey}`;
         const variants = {};
         chosen.forEach(candidate => {
           consumed.add(candidate.index);
@@ -242,6 +243,52 @@
         : consumed.has(index) ? [] : [chart.song]);
     }
 
+    async function getGithubSongFiles() {
+      const apiBase = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/git/trees/';
+      const getTree = async (ref, recursive = false) => {
+        const res = await fetch(`${apiBase}${encodeURIComponent(ref)}${recursive ? '?recursive=1' : ''}`, {
+          headers: { 'Accept': 'application/vnd.github.v3+json' }
+        });
+        if (!res.ok) throw new Error(`GitHub tree API ${res.status}`);
+        const data = await res.json();
+        if (!Array.isArray(data.tree)) throw new Error('Unexpected GitHub tree response');
+        return data;
+      };
+      const findDirectory = async (ref, name) => {
+        const data = await getTree(ref);
+        if (data.truncated) throw new Error(`GitHub tree truncated while finding ${name}`);
+        const directory = data.tree.find(entry => entry.type === 'tree' && entry.path === name);
+        if (!directory) throw new Error(`GitHub directory not found: ${name}`);
+        return directory.sha;
+      };
+
+      const gamesSha = await findDirectory('main', 'Games');
+      const songsSha = await findDirectory(gamesSha, 'songs');
+      const recursiveTree = await getTree(songsSha, true);
+      if (!recursiveTree.truncated) {
+        return recursiveTree.tree.filter(entry => entry.type === 'blob' && entry.mode !== '120000');
+      }
+
+      const files = [];
+      const directories = [{ sha: songsSha, path: '' }];
+      for (let i = 0; i < directories.length; i++) {
+        const directory = directories[i];
+        const data = await getTree(directory.sha);
+        if (data.truncated) throw new Error(`GitHub directory tree truncated: ${directory.path || 'songs'}`);
+        data.tree.forEach(entry => {
+          const path = directory.path ? `${directory.path}/${entry.path}` : entry.path;
+          if (entry.type === 'tree') directories.push({ sha: entry.sha, path });
+          else if (entry.type === 'blob' && entry.mode !== '120000') files.push({ ...entry, path });
+        });
+      }
+      return files;
+    }
+
+    function githubSongRawUrl(path) {
+      const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+      return `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodedPath}`;
+    }
+
     async function fetchGithubSongs(manualRefresh = false) {
       const btn = document.getElementById('btn-refresh-github-songs');
       if (btn) {
@@ -249,51 +296,53 @@
         btn.textContent = '↻ SYNCING...';
       }
 
-      const apiUrl = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/contents/Games/songs?ref=main';
       try {
-        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
-        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-        const files = await res.json();
-        if (!Array.isArray(files)) throw new Error('Unexpected GitHub response');
+        const files = await getGithubSongFiles();
 
-        // Map matching Inst/Voices files by lowercase base name
-        const audioMap = {};
-        const voicesMap = {};
+        // Match audio and voices within the chart's directory.
+        const audioMap = new Map();
+        const voicesMap = new Map();
         files.forEach(f => {
-          if (f.type === 'file' && /\.(mp3|ogg|wav|m4a)$/i.test(f.name)) {
-            const base = f.name.replace(/\.[^/.]+$/, '').toLowerCase();
-            const rawFileUrl = f.download_url || `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodeURIComponent(f.name)}`;
+          if (/\.(mp3|ogg|wav|m4a)$/i.test(f.path)) {
+            const slash = f.path.lastIndexOf('/');
+            const directory = slash < 0 ? '' : f.path.slice(0, slash + 1);
+            const base = f.path.slice(slash + 1).replace(/\.[^/.]+$/, '').toLowerCase();
+            const rawFileUrl = githubSongRawUrl(f.path);
             if (/[-_.]voices$/i.test(base)) {
-              voicesMap[base.replace(/[-_.]voices$/i, '')] = rawFileUrl;
+              voicesMap.set(directory + base.replace(/[-_.]voices$/i, ''), rawFileUrl);
             } else if (/[-_.]inst$/i.test(base)) {
-              audioMap[base.replace(/[-_.]inst$/i, '')] = rawFileUrl;
+              audioMap.set(directory + base.replace(/[-_.]inst$/i, ''), rawFileUrl);
             } else {
-              audioMap[base] = rawFileUrl;
+              audioMap.set(directory + base, rawFileUrl);
             }
           }
         });
 
-        const jsonFiles = files.filter(f => f.type === 'file' && /\.json$/i.test(f.name));
+        const jsonFiles = files.filter(f => /\.json$/i.test(f.path));
         const loadedCharts = [];
+        let failedCharts = 0;
 
         for (const jf of jsonFiles) {
           try {
-            const rawUrl = jf.download_url || `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodeURIComponent(jf.name)}`;
+            const rawUrl = githubSongRawUrl(jf.path);
             const chartRes = await fetch(rawUrl);
-            if (!chartRes.ok) continue;
+            if (!chartRes.ok) throw new Error(`HTTP ${chartRes.status}`);
             const rawText = await chartRes.text();
-            const baseName = jf.name.replace(/\.json$/i, '');
+            const slash = jf.path.lastIndexOf('/');
+            const directory = slash < 0 ? '' : jf.path.slice(0, slash);
+            const prefix = directory ? `${directory}/` : '';
+            const baseName = jf.path.slice(slash + 1).replace(/\.json$/i, '');
             const sharedBase = baseName.replace(/[-_.](easy|normal|hard|erect|nightmare)$/i, '').toLowerCase();
-            const matchedAudio = audioMap[baseName.toLowerCase()] || audioMap[sharedBase] || null;
-            const matchedVoices = voicesMap[baseName.toLowerCase()] || voicesMap[sharedBase] || null;
-            const githubKey = `${jf.name}:${jf.sha || jf.size || ''}`;
+            const matchedAudio = audioMap.get(prefix + baseName.toLowerCase()) || audioMap.get(prefix + sharedBase) || null;
+            const matchedVoices = voicesMap.get(prefix + baseName.toLowerCase()) || voicesMap.get(prefix + sharedBase) || null;
+            const githubKey = `${jf.path}:${jf.sha || jf.size || ''}`;
 
             let parsedSong = null;
             if (rawText.includes('"strumLines"')) {
               const cn = parseCodenameEngineChart(rawText);
               if (cn && cn.notes.length > 0) {
                 parsedSong = {
-                  id: `gh-${baseName}`,
+                  id: `gh-${prefix}${baseName}`,
                   githubKey,
                   isGithub: true,
                   title: baseName.replace(/[-_]+/g, ' '),
@@ -326,7 +375,7 @@
                 const resolvedVoices = normalizeGitHubAudioUrl(data.voicesUrl) || matchedVoices || null;
                 const ytId = data.youtubeId || (resolvedAudio ? extractYouTubeID(resolvedAudio) : null);
                 parsedSong = {
-                  id: `gh-${baseName}`,
+                  id: `gh-${prefix}${baseName}`,
                   githubKey,
                   isGithub: true,
                   title: data.title || baseName.replace(/[-_]+/g, ' '),
@@ -364,10 +413,11 @@
             }
 
             if (parsedSong) {
-              loadedCharts.push({ baseName, song: parsedSong });
+              loadedCharts.push({ baseName, directory, song: parsedSong });
             }
           } catch (fileErr) {
-            console.warn('Skipped invalid GitHub JSON:', jf.name, fileErr);
+            failedCharts++;
+            console.warn('Skipped invalid GitHub JSON:', jf.path, fileErr);
           }
         }
 
@@ -390,7 +440,9 @@
         }
         if (manualRefresh) {
           SoundEngine.playMenuSFX('confirm');
-          showToast(`Synced ${loadedCharts.length} GitHub chart(s)!`, '#26ff6b');
+          showToast(failedCharts
+            ? `Synced ${loadedCharts.length} GitHub chart(s); ${failedCharts} failed. See console.`
+            : `Synced ${loadedCharts.length} GitHub chart(s)!`, failedCharts ? '#ffe600' : '#26ff6b');
         }
       } catch (err) {
         console.warn('GitHub song sync failed:', err);
