@@ -208,7 +208,9 @@
       charts.forEach((chart, index) => {
         const match = chart.baseName.match(/^(.+)[-_.](easy|normal|hard|erect|nightmare)$/i);
         const base = (match ? match[1] : chart.baseName).toLowerCase();
-        const groupKey = `${chart.directory ? `${chart.directory}/` : ''}${base}`;
+        // A trailing difficulty folder (e.g. bopeebo/erect/) belongs to the same song as its parent folder.
+        const groupDir = (chart.directory || '').replace(/(?:^|\/)(?:easy|normal|hard|erect|nightmare)\/?$/i, '');
+        const groupKey = `${groupDir ? `${groupDir}/` : ''}${base}`;
         if (!groups.has(groupKey)) groups.set(groupKey, []);
         groups.get(groupKey).push({ ...chart, index, base, difficulty: match ? match[2].toLowerCase() : 'normal', explicit: Boolean(match) });
       });
