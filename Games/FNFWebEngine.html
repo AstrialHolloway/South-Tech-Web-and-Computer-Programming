@@ -621,6 +621,10 @@
               <input id="opt-volume" type="range" min="0" max="1" step="0.05" value="0.8" class="w-full accent-pink-500" />
               <div class="flex items-center gap-2 text-xs"><span>Volume hotkeys:</span><button id="bind-vol-down" class="btn-fnf px-2 py-1 rounded bg-slate-800"></button><button id="bind-vol-up" class="btn-fnf px-2 py-1 rounded bg-slate-800"></button></div>
             </div>
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-rose-700/60 space-y-2">
+              <button id="btn-reset-save" type="button" class="btn-fnf px-4 py-2 rounded-xl bg-rose-700 text-white font-bold text-xs">RESET SAVE</button>
+              <p class="text-xs text-slate-400">Clears high scores and song progress. Options and keybinds are kept.</p>
+            </div>
           </div>
 
           <div class="text-xs font-mono-code text-slate-400">
@@ -720,7 +724,8 @@
           </div>
           <div>
             <div class="text-xs font-mono-code text-slate-400">RANK</div>
-            <div id="res-rank" class="font-display text-4xl text-[#ff2a85] fnf-stroke">S</div>
+            <div id="res-rank" class="font-display text-4xl text-slate-400 fnf-stroke">—</div>
+            <div id="res-rank-name" class="text-xs font-mono-code text-slate-300"></div>
           </div>
         </div>
 

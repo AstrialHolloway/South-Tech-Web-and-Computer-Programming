@@ -182,15 +182,7 @@
           const isNewGithub = githubTag === 'new';
           const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
           const highScore = highScores.get(getHighScoreKey(displaySong));
-          const rankStyles = {
-            loss: ['L', 'Loss', 'text-rose-400'],
-            good: ['G', 'Bronze Good', 'text-amber-600'],
-            great: ['G', 'Silver Great', 'text-slate-300'],
-            excellent: ['E', 'Excellent', 'text-emerald-400'],
-            perfect: ['P', 'Perfect Purple', 'text-purple-400'],
-            perfectGold: ['P', 'Perfect Gold', 'text-yellow-300']
-          };
-          const rank = highScore && rankStyles[highScore.rank];
+          const rank = highScore && RANK_STYLES[highScore.rank];
           const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
             : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST';
           const speedLabel = getSongPlaybackRate(displaySong) === 1 ? '' : ` ${getSongPlaybackRate(displaySong)}x`;
@@ -1342,6 +1334,23 @@
       AppState.options.accuracySystem = e.target.value;
       saveOptions();
       syncOptionsUI();
+    });
+
+    document.getElementById('btn-reset-save').addEventListener('click', () => {
+      if (!window.confirm('Reset all high scores and song progress? Options and keybinds will be kept. This cannot be undone.')) return;
+      let failed = false;
+      ['fnf_high_scores', 'fnf_played_github_songs', 'fnf_played_github_versions'].forEach(key => {
+        try {
+          localStorage.removeItem(key);
+          clearSavedProgressEntry(key);
+        } catch (e) {
+          failed = true;
+          console.warn('Could not reset saved progress:', key, e);
+        }
+      });
+      if (AppState.activeSong) refreshMenuSongList();
+      showToast(failed ? 'Some progress could not be reset. Please try again.' : 'Song progress and high scores reset!',
+        failed ? '#ff3355' : '#26ff6b');
     });
 
     document.getElementById('opt-visualizer-position').addEventListener('change', e => {

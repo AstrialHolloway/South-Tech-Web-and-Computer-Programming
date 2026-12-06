@@ -258,18 +258,10 @@
         miss: GameState.hits.miss + (isGameOver ? 0 : Math.max(0, playerNotes - judged))
       };
       const accuracy = getRunAccuracy(hits);
-      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score, getRunRank(hits));
+      const rank = isGameOver ? 'loss' : getRunRank(hits);
+      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score, rank);
       if (!isGameOver && AppState.activeSong && AppState.activeSong.isGithub) {
         markGithubSongCompleted(AppState.activeSong);
-      }
-
-      let rank = 'F';
-      if (!isGameOver && accuracy !== null) {
-        if (accuracy >= 95 && hits.miss === 0) rank = 'S';
-        else if (accuracy >= 88) rank = 'A';
-        else if (accuracy >= 78) rank = 'B';
-        else if (accuracy >= 65) rank = 'C';
-        else rank = 'D';
       }
 
       const banner = document.getElementById('results-banner');
@@ -284,7 +276,11 @@
       document.getElementById('res-miss').textContent = hits.miss;
       document.getElementById('res-score').textContent = GameState.score.toLocaleString();
       document.getElementById('res-acc').textContent = formatRunAccuracy(accuracy);
-      document.getElementById('res-rank').textContent = rank;
+      const rankStyle = RANK_STYLES[rank];
+      const rankEl = document.getElementById('res-rank');
+      rankEl.textContent = rankStyle ? rankStyle[0] : '—';
+      rankEl.className = `font-display text-4xl fnf-stroke ${rankStyle ? rankStyle[2] : 'text-slate-400'}`;
+      document.getElementById('res-rank-name').textContent = rankStyle ? rankStyle[1] : 'No notes judged';
 
       document.getElementById('modal-results').classList.remove('hidden');
       document.getElementById('modal-results').classList.add('flex');

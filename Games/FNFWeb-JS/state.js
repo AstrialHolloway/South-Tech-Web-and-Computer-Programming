@@ -122,6 +122,14 @@
       console.warn('Could not load GitHub song versions:', e);
     }
 
+    const RANK_STYLES = {
+      loss: ['L', 'Loss', 'text-rose-400'],
+      good: ['G', 'Bronze Good', 'text-amber-600'],
+      great: ['G', 'Silver Great', 'text-slate-300'],
+      excellent: ['E', 'Excellent', 'text-emerald-400'],
+      perfect: ['P', 'Perfect Purple', 'text-purple-400'],
+      perfectGold: ['P', 'Perfect Gold', 'text-yellow-300']
+    };
     const highScores = new Map();
     try {
       const savedScores = JSON.parse(localStorage.getItem('fnf_high_scores') || '{}');
@@ -135,7 +143,7 @@
             return;
           }
           const rank = typeof entry === 'object' && entry ? entry.rank : null;
-          if (rank != null && !['loss', 'good', 'great', 'excellent', 'perfect', 'perfectGold'].includes(rank)) {
+          if (rank != null && !Object.prototype.hasOwnProperty.call(RANK_STYLES, rank)) {
             console.warn('Invalid saved high score rank for', key);
             highScores.set(key, { score, rank: null });
           } else {
@@ -146,6 +154,19 @@
     } catch (e) {
       console.warn('Could not load high scores:', e);
     }
+
+    function clearSavedProgressEntry(key) {
+      if (key === 'fnf_high_scores') highScores.clear();
+      else if (key === 'fnf_played_github_songs') AppState.playedGithubSongs.clear();
+      else if (key === 'fnf_played_github_versions') AppState.playedGithubVersions.clear();
+    }
+
+    window.addEventListener('storage', e => {
+      if (e.storageArea !== localStorage || e.newValue !== null ||
+          !['fnf_high_scores', 'fnf_played_github_songs', 'fnf_played_github_versions'].includes(e.key)) return;
+      clearSavedProgressEntry(e.key);
+      if (AppState.screen === 'menu' && AppState.activeSong) refreshMenuSongList();
+    });
 
     function usesSelectableDifficulty(song) {
       return song && song.mediaType === 'synth' && !song.isGithub && song.style !== 'overdrive';

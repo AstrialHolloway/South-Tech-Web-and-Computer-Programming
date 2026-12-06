@@ -20,3 +20,7 @@ requires every note to be Sick; Purple P allows Good notes at 100%, which is
 possible with base-game accuracy. A saved rank keeps the accuracy system used
 for that run. Old high scores have no rank until matched or beaten by a new
 clear.
+
+Options has a Reset Save button with confirmation. It clears high scores and
+GitHub song progress in this browser, but keeps settings and keybinds. Results
+use the same accuracy ranks as Freeplay; a game over is always a Loss.
