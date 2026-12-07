@@ -162,9 +162,12 @@
 
     const iconCanvas = document.getElementById('icon-editor-canvas');
     const iconContext = iconCanvas.getContext('2d');
+    const iconGhostCanvas = document.getElementById('icon-ghost-canvas');
+    const iconGhostContext = iconGhostCanvas.getContext('2d');
     let iconDrawing = null;
     let iconCanvasLoading = false;
     let iconEditorVersion = 0;
+    let iconGhostSource = null;
 
     function setSongHealthIcon(song, side, icon) {
       if (!song.healthIcons) song.healthIcons = {};
@@ -188,6 +191,7 @@
     function syncIconPositionControls() {
       const side = document.getElementById('icon-target').value;
       const icon = getHealthIcon(AppState.activeSong, side);
+      const variant = document.getElementById('icon-variant').value;
       const scale = icon.scale ?? 1;
       document.getElementById('icon-global-scale').value = scale;
       document.getElementById('icon-global-scale-val').textContent = `${scale.toFixed(2)}x`;
@@ -195,6 +199,11 @@
         const offset = icon[axis === 'x' ? 'offsetX' : 'offsetY'] ?? 0;
         document.getElementById(`icon-global-offset-${axis}`).value = offset;
         document.getElementById(`icon-global-offset-${axis}-val`).textContent = `${offset} px`;
+      });
+      ['x', 'y'].forEach(axis => {
+        const offset = icon.variantOffsets?.[variant]?.[axis] ?? 0;
+        document.getElementById(`icon-variant-offset-${axis}`).value = offset;
+        document.getElementById(`icon-variant-offset-${axis}-val`).textContent = `${offset} px`;
       });
     }
 
@@ -210,6 +219,32 @@
           iconPositionEditInProgress = true;
         }
         setSongHealthIcon(song, side, { ...getHealthIcon(song, side), [property]: Number(e.target.value) });
+        syncIconCanvasOffsets();
+        syncIconPositionControls();
+        renderIconPreview();
+      });
+      input.addEventListener('change', () => { iconPositionEditInProgress = false; });
+      input.addEventListener('blur', () => { iconPositionEditInProgress = false; });
+    });
+    [['icon-variant-offset-x', 'x'], ['icon-variant-offset-y', 'y']].forEach(([id, axis]) => {
+      const input = document.getElementById(id);
+      input.addEventListener('input', e => {
+        const song = AppState.activeSong;
+        const side = document.getElementById('icon-target').value;
+        const variant = document.getElementById('icon-variant').value;
+        if (!iconPositionEditInProgress) {
+          recordStudioHistory();
+          iconPositionEditInProgress = true;
+        }
+        const icon = getHealthIcon(song, side);
+        setSongHealthIcon(song, side, {
+          ...icon,
+          variantOffsets: {
+            ...icon.variantOffsets,
+            [variant]: { ...icon.variantOffsets?.[variant], [axis]: Number(e.target.value) }
+          }
+        });
+        syncIconCanvasOffsets();
         syncIconPositionControls();
         renderIconPreview();
       });
@@ -240,9 +275,26 @@
       document.getElementById('icon-delete-saved').disabled = !library.length;
     }
 
+    function syncIconCanvasOffsets() {
+      const side = document.getElementById('icon-target').value;
+      const icon = getHealthIcon(AppState.activeSong, side);
+      const variant = document.getElementById('icon-variant').value;
+      const scale = Number.isFinite(icon.scale) && icon.scale >= 0.5 && icon.scale <= 2 ? icon.scale : 1;
+      const pixelsPerGamePixel = iconCanvas.width / (50 * scale);
+      const transformForVariant = variantName => {
+        const offsets = icon.variantOffsets?.[variantName];
+        const x = Number.isFinite(offsets?.x) && Math.abs(offsets.x) <= 100 ? offsets.x : 0;
+        const y = Number.isFinite(offsets?.y) && Math.abs(offsets.y) <= 100 ? offsets.y : 0;
+        return `translate(${x * pixelsPerGamePixel}px, ${y * pixelsPerGamePixel}px)`;
+      };
+      iconCanvas.style.transform = transformForVariant(variant);
+      iconGhostCanvas.style.transform = transformForVariant(variant === 'losing' ? 'neutral' : 'losing');
+    }
+
     function syncIconEditor() {
       iconDrawing = null;
       iconPositionEditInProgress = false;
+      iconGhostSource = null;
       const version = ++iconEditorVersion;
       const song = AppState.activeSong;
       const side = document.getElementById('icon-target').value;
@@ -256,6 +308,8 @@
       document.getElementById('icon-no-antialias').checked = icon.noAntialias !== false;
       iconCanvas.style.imageRendering = icon.noAntialias === false ? 'auto' : 'pixelated';
       iconCanvas.width = iconCanvas.height = 64;
+      iconGhostCanvas.width = iconGhostCanvas.height = 64;
+      iconGhostContext.clearRect(0, 0, iconGhostCanvas.width, iconGhostCanvas.height);
       iconCanvasLoading = false;
       if (icon.image) {
         const image = getHealthIconImage(icon.image, side);
@@ -276,6 +330,11 @@
             ? 'auto' : (icon.noAntialias === false ? 'auto' : 'pixelated');
           iconContext.imageSmoothingEnabled = icon.noAntialias === false;
           iconContext.drawImage(image, sheet && variant === 'losing' ? width : 0, 0, width, image.naturalHeight, 0, 0, width, image.naturalHeight);
+          iconGhostCanvas.width = iconCanvas.width;
+          iconGhostCanvas.height = iconCanvas.height;
+          syncIconCanvasOffsets();
+          iconGhostSource = { image, sheet, width, height: image.naturalHeight, variant, side, song, version };
+          renderIconGhost();
         };
         if (image.complete && image.naturalWidth) draw();
         else if (!image.complete) {
@@ -287,14 +346,43 @@
         }
       } else {
         drawHealthBarIcon(iconContext, 32, 32, 1.25, side === 'player', song, variant === 'losing');
+        syncIconCanvasOffsets();
+        iconGhostSource = { image: null, variant, side, song, version };
+        renderIconGhost();
       }
       syncIconLibrary();
       syncIconPositionControls();
       renderIconPreview();
     }
 
+    function renderIconGhost() {
+      iconGhostContext.clearRect(0, 0, iconGhostCanvas.width, iconGhostCanvas.height);
+      if (!document.getElementById('icon-ghost-enabled').checked || !iconGhostSource ||
+          iconGhostSource.version !== iconEditorVersion) return;
+      const opacity = Number(document.getElementById('icon-ghost-opacity').value);
+      if (!Number.isFinite(opacity) || opacity <= 0) return;
+      iconGhostContext.globalAlpha = opacity / 100;
+      if (iconGhostSource.image) {
+        const { image, sheet, width, height, variant } = iconGhostSource;
+        if (!image.complete || !image.naturalWidth) return;
+        const sourceX = sheet && variant === 'neutral' ? width : 0;
+        iconGhostContext.imageSmoothingEnabled = iconContext.imageSmoothingEnabled;
+        iconGhostContext.drawImage(image, sourceX, 0, width, height, 0, 0, iconGhostCanvas.width, iconGhostCanvas.height);
+      } else {
+        const { side, song, variant } = iconGhostSource;
+        drawHealthBarIcon(iconGhostContext, iconGhostCanvas.width / 2, iconGhostCanvas.height / 2,
+          1.25, side === 'player', song, variant !== 'losing');
+      }
+      iconGhostContext.globalAlpha = 1;
+    }
+
     document.getElementById('icon-target').addEventListener('change', syncIconEditor);
     document.getElementById('icon-variant').addEventListener('change', syncIconEditor);
+    document.getElementById('icon-ghost-enabled').addEventListener('change', renderIconGhost);
+    document.getElementById('icon-ghost-opacity').addEventListener('input', e => {
+      document.getElementById('icon-ghost-opacity-val').textContent = `${e.target.value}%`;
+      renderIconGhost();
+    });
     document.getElementById('icon-link-load').addEventListener('click', () => {
       const inputUrl = document.getElementById('icon-link').value.trim();
       const url = normalizeGitHubAudioUrl(inputUrl);
@@ -409,7 +497,8 @@
       if (!song.healthIcons.library) song.healthIcons.library = [];
       const icon = { name, image: current.image || iconCanvas.toDataURL('image/png'),
         scale: current.scale ?? 1, offsetX: current.offsetX ?? 0, offsetY: current.offsetY ?? 0,
-        flip: !!current.flip, healthColor: current.healthColor, noAntialias: current.noAntialias };
+        variantOffsets: current.variantOffsets, flip: !!current.flip, healthColor: current.healthColor,
+        noAntialias: current.noAntialias };
       if (index < 0) song.healthIcons.library.push(icon);
       else song.healthIcons.library[index] = icon;
       updateStudioCustomBadge();
@@ -429,6 +518,7 @@
       const side = document.getElementById('icon-target').value;
       setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: icon.image,
         scale: icon.scale ?? 1, offsetX: icon.offsetX ?? 0, offsetY: icon.offsetY ?? 0,
+        variantOffsets: icon.variantOffsets,
         flip: icon.flip ?? false, healthColor: icon.healthColor ?? getHealthIcon(song, side).healthColor,
         noAntialias: icon.noAntialias ?? getHealthIcon(song, side).noAntialias });
       syncIconEditor();

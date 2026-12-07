@@ -968,6 +968,28 @@
           if (Number.isFinite(icon[key]) && icon[key] >= min && icon[key] <= max) fields[key] = icon[key];
           else console.warn(`Invalid health icon ${key}:`, icon[key]);
         });
+        if (icon.variantOffsets !== undefined) {
+          if (icon.variantOffsets && typeof icon.variantOffsets === 'object' && !Array.isArray(icon.variantOffsets)) {
+            const variantOffsets = {};
+            ['neutral', 'losing'].forEach(variant => {
+              const offsets = icon.variantOffsets[variant];
+              if (offsets == null) return;
+              if (typeof offsets !== 'object' || Array.isArray(offsets)) {
+                console.warn(`Invalid ${variant} health icon offsets`);
+                return;
+              }
+              const validOffsets = {};
+              ['x', 'y'].forEach(axis => {
+                if (offsets[axis] === undefined) return;
+                if (Number.isFinite(offsets[axis]) && offsets[axis] >= -100 && offsets[axis] <= 100) {
+                  validOffsets[axis] = offsets[axis];
+                } else console.warn(`Invalid ${variant} health icon offset ${axis}:`, offsets[axis]);
+              });
+              if (Object.keys(validOffsets).length) variantOffsets[variant] = validOffsets;
+            });
+            if (Object.keys(variantOffsets).length) fields.variantOffsets = variantOffsets;
+          } else console.warn('Invalid health icon variant offsets');
+        }
         return fields;
       };
       ['player', 'opponent'].forEach(side => {
@@ -1011,9 +1033,9 @@
 
     const healthIconPresetBaseUrl = 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/';
     const healthIconPresets = {
-      bf: { preset: 'bf', image: `${healthIconPresetBaseUrl}bf-icon.png`, flip: true, scale: 2, offsetX: 13, offsetY: 0, healthColor: '#31b0d1' },
+      bf: { preset: 'bf', image: `${healthIconPresetBaseUrl}bf-icon.png`, flip: true, scale: 2, offsetX: 13, offsetY: 0, healthColor: '#31b0d1', variantOffsets: { losing: { y: 15 } } },
       dad: { preset: 'dad', image: `${healthIconPresetBaseUrl}dad-icon.png`, flip: false, scale: 2, offsetX: -7, offsetY: 0, healthColor: '#af66ce' },
-      spooky: { preset: 'spooky', image: `${healthIconPresetBaseUrl}spooky-icon.png`, flip: false, scale: 2, offsetX: -9, offsetY: 0, healthColor: '#d57e00' }
+      spooky: { preset: 'spooky', image: `${healthIconPresetBaseUrl}spooky-icon.png`, flip: false, scale: 2, offsetX: -9, offsetY: 0, healthColor: '#d57e00', variantOffsets: { losing: { x: -15, y: 5 } } }
     };
 
     function getHealthIcon(song, side) {
@@ -1031,7 +1053,10 @@
       const scale = Number.isFinite(icon.scale) && icon.scale >= 0.5 && icon.scale <= 2 ? icon.scale : 1;
       const offsetX = Number.isFinite(icon.offsetX) && Math.abs(icon.offsetX) <= 100 ? icon.offsetX : 0;
       const offsetY = Number.isFinite(icon.offsetY) && Math.abs(icon.offsetY) <= 100 ? icon.offsetY : 0;
-      drawHealthBarIcon(ctx, x + offsetX * unitScale, y + offsetY * unitScale,
+      const variantOffset = icon.variantOffsets?.[isDanger ? 'losing' : 'neutral'];
+      const variantOffsetX = Number.isFinite(variantOffset?.x) && Math.abs(variantOffset.x) <= 100 ? variantOffset.x : 0;
+      const variantOffsetY = Number.isFinite(variantOffset?.y) && Math.abs(variantOffset.y) <= 100 ? variantOffset.y : 0;
+      drawHealthBarIcon(ctx, x + (offsetX + variantOffsetX) * unitScale, y + (offsetY + variantOffsetY) * unitScale,
         pulseScale * scale, isPlayer, song, isDanger);
     }
 

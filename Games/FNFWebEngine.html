@@ -1477,13 +1477,48 @@
             </select>
           </label>
         </div>
-        <canvas id="icon-editor-canvas" width="64" height="64" aria-label="Draw the selected health icon" class="w-full max-w-[384px] aspect-square bg-slate-700 border-4 border-slate-500 cursor-crosshair" style="image-rendering: pixelated; touch-action: none;"></canvas>
+        <div class="relative w-full max-w-[384px] aspect-square overflow-hidden bg-slate-700 border-4 border-slate-500" style="image-rendering: pixelated; touch-action: none;">
+          <canvas id="icon-ghost-canvas" width="64" height="64" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <canvas id="icon-editor-canvas" width="64" height="64" aria-label="Draw the selected health icon" class="relative z-10 w-full h-full cursor-crosshair" style="image-rendering: pixelated; touch-action: none;"></canvas>
+        </div>
         <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
           <label class="flex items-center gap-2">COLOR <input id="icon-color" type="color" value="#ff2a85" class="w-10 h-8" /></label>
           <label class="flex items-center gap-2">BRUSH <input id="icon-brush" type="range" min="1" max="8" value="2" class="w-24" /> <span id="icon-brush-value">2</span>px</label>
           <label class="flex items-center gap-2"><input id="icon-erase" type="checkbox" class="accent-pink-500" /> ERASER</label>
         </div>
         <p class="text-xs text-slate-400 text-center">Draw over a preset or start blank. Images use their original resolution in the editor; transparent pixels remain transparent.</p>
+        <div class="w-full max-w-md space-y-3 border-t border-slate-700 pt-4">
+          <div class="font-display text-xs text-cyan-300">VARIANT OFFSET</div>
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-variant-offset-x" class="text-cyan-300">SELECTED VARIANT X</label>
+              <span id="icon-variant-offset-x-val">0 px</span>
+            </div>
+            <input id="icon-variant-offset-x" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-variant-offset-y" class="text-cyan-300">SELECTED VARIANT Y</label>
+              <span id="icon-variant-offset-y-val">0 px</span>
+            </div>
+            <input id="icon-variant-offset-y" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-400" />
+          </div>
+          <p class="text-xs text-slate-400">Offsets only the selected neutral or losing icon. Values are added to the health icon offsets and saved with the chart. The draw box previews each variant at its offset.</p>
+        </div>
+        <div class="w-full max-w-md space-y-2 border-t border-slate-700 pt-4">
+          <label class="flex items-center gap-2 text-xs font-bold text-cyan-300">
+            <input id="icon-ghost-enabled" type="checkbox" class="accent-cyan-400" />
+            GHOST OTHER VARIANT
+          </label>
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-ghost-opacity" class="text-cyan-300">GHOST OPACITY</label>
+              <span id="icon-ghost-opacity-val">35%</span>
+            </div>
+            <input id="icon-ghost-opacity" type="range" min="0" max="100" step="5" value="35" class="w-full accent-cyan-400" />
+          </div>
+          <p class="text-xs text-slate-400">Shows the opposite icon beneath the selected variant for alignment. The ghost is only an editor guide and is not saved or exported.</p>
+        </div>
       </div>
       <div class="lg:col-span-3 p-5 bg-[#120e24] space-y-4">
         <div class="font-display text-sm text-cyan-300">IN-GAME PREVIEW</div>

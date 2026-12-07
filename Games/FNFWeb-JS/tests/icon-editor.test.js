@@ -30,7 +30,7 @@ function createHarness() {
 
   function canvas() {
     const result = {
-      width: 64, height: 64, style: {}, listeners: {}, calls: [],
+      width: 64, height: 64, style: {}, listeners: {}, calls: [], drawAlphas: [],
       addEventListener(type, callback) { this.listeners[type] = callback; },
       getBoundingClientRect() { return { left: 0, top: 0, width: 300, height: 300 }; },
       setPointerCapture() {},
@@ -41,7 +41,11 @@ function createHarness() {
       }
     };
     const ctx = {
-      drawImage(...args) { result.calls.push(['drawImage', ...args]); },
+      globalAlpha: 1,
+      drawImage(...args) {
+        result.calls.push(['drawImage', ...args]);
+        result.drawAlphas.push(this.globalAlpha);
+      },
       clearRect(...args) { result.calls.push(['clearRect', ...args]); },
       fillRect(...args) { result.calls.push(['fillRect', ...args]); },
       strokeRect(...args) { result.calls.push(['strokeRect', ...args]); },
@@ -59,6 +63,8 @@ function createHarness() {
 
   const editorCanvas = canvas();
   elements.set('icon-editor-canvas', editorCanvas);
+  const ghostCanvas = canvas();
+  elements.set('icon-ghost-canvas', ghostCanvas);
   const previewCanvas = canvas();
   previewCanvas.width = 560;
   previewCanvas.height = 320;
@@ -118,7 +124,7 @@ function createHarness() {
     editorSource.indexOf("    const iconCanvas = document.getElementById('icon-editor-canvas')"),
     editorSource.indexOf('    function ensureSongStageInitialized()')
   ), context);
-  return { context, element, editorCanvas, canvases, song, toasts, iconDraws,
+  return { context, element, editorCanvas, ghostCanvas, canvases, song, toasts, iconDraws,
     historyRecords: () => context.EditorState.undoStack.length, setDimensions: size => { uploadedImage = size; } };
 }
 
@@ -142,7 +148,7 @@ test('icon controls change only the selected side across both variants', () => {
   ]);
   h.element('icon-variant').value = 'losing';
   h.element('icon-variant').listeners.change();
-  assert.deepEqual(h.iconDraws.slice(-1)[0].slice(1, 5), [284, 190, 1.5, true]);
+  assert.deepEqual(h.iconDraws.slice(-1)[0].slice(1, 5), [284, 205, 1.5, true]);
   assert.equal(h.iconDraws.at(-1)[6], true);
   h.element('icon-target').value = 'opponent';
   h.element('icon-target').listeners.change();
@@ -179,22 +185,58 @@ test('saved icons carry layout to the selected side; legacy saved icons use defa
   h.element('icon-global-scale').listeners.change();
   h.element('icon-global-offset-x').listeners.input({ target: { value: '-20' } });
   h.element('icon-global-offset-x').listeners.change();
+  h.element('icon-variant-offset-x').listeners.input({ target: { value: '12' } });
+  h.element('icon-variant-offset-x').listeners.change();
   h.element('icon-name').value = 'Test';
   h.element('icon-save').listeners.click();
   assert.equal(h.song.healthIcons.library[0].scale, 1.5);
   assert.equal(h.song.healthIcons.library[0].offsetX, -20);
+  assert.equal(h.song.healthIcons.library[0].variantOffsets.neutral.x, 12);
   h.element('icon-target').value = 'opponent';
   h.element('icon-target').listeners.change();
   h.element('icon-library').value = 'Test';
   h.element('icon-use-saved').listeners.click();
   assert.equal(h.song.healthIcons.opponent.scale, 1.5);
   assert.equal(h.song.healthIcons.opponent.offsetX, -20);
+  assert.equal(h.song.healthIcons.opponent.variantOffsets.neutral.x, 12);
   h.song.healthIcons.library.push({ name: 'Legacy', image: h.song.healthIcons.library[0].image });
   h.element('icon-library').value = 'Legacy';
   h.element('icon-use-saved').listeners.click();
   assert.equal(h.song.healthIcons.opponent.scale, 1);
   assert.equal(h.song.healthIcons.opponent.offsetX, 0);
+  assert.equal(h.song.healthIcons.opponent.variantOffsets, undefined);
   assert.equal(h.song.healthIcons.player.scale, 1.5);
+});
+
+test('variant offsets affect only the selected neutral or losing icon', () => {
+  const h = createHarness();
+  h.context.syncIconEditor();
+  const neutralBase = h.iconDraws.at(-1).slice(1, 3);
+
+  h.element('icon-variant-offset-x').listeners.input({ target: { value: '15' } });
+  h.element('icon-variant-offset-x').listeners.change();
+  h.element('icon-variant-offset-y').listeners.input({ target: { value: '-8' } });
+  h.element('icon-variant-offset-y').listeners.change();
+  assert.deepEqual(h.iconDraws.at(-1).slice(1, 3), [neutralBase[0] + 15, neutralBase[1] - 8]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.song.healthIcons.player.variantOffsets.neutral)), { x: 15, y: -8 });
+  assert.equal(h.editorCanvas.style.transform, 'translate(22.5px, -12px)');
+
+  h.element('icon-variant').value = 'losing';
+  h.element('icon-variant').listeners.change();
+  const losingBase = h.iconDraws.at(-1).slice(1, 3);
+  assert.equal(h.element('icon-variant-offset-x').value, 0);
+  assert.equal(h.element('icon-variant-offset-y').value, 15);
+  h.element('icon-variant-offset-x').listeners.input({ target: { value: '-4' } });
+  h.element('icon-variant-offset-x').listeners.change();
+  assert.deepEqual(h.iconDraws.at(-1).slice(1, 3), [losingBase[0] - 4, losingBase[1]]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.song.healthIcons.player.variantOffsets.losing)), { x: -4, y: 15 });
+  assert.equal(h.editorCanvas.style.transform, 'translate(-6px, 22.5px)');
+  assert.equal(h.ghostCanvas.style.transform, 'translate(22.5px, -12px)');
+
+  h.element('icon-variant').value = 'neutral';
+  h.element('icon-variant').listeners.change();
+  assert.equal(h.element('icon-variant-offset-x').value, 15);
+  assert.equal(h.element('icon-variant-offset-y').value, -8);
 });
 
 test('per-icon settings do not affect the editing canvas', () => {
@@ -337,6 +379,32 @@ test('uploads and edits a 300x150 sheet without shrinking either variant', () =>
   assert.equal(h.song.healthIcons.player.preset, 'custom');
 });
 
+test('ghost overlay shows the opposite sheet variant at the selected opacity', () => {
+  const h = createHarness();
+  h.element('icon-ghost-enabled').checked = true;
+  h.element('icon-ghost-opacity').value = '25';
+  h.element('icon-ghost-opacity').listeners.input({ target: { value: '25' } });
+  h.context.syncIconEditor();
+  assert.equal(h.ghostCanvas.width, 150);
+  assert.equal(h.ghostCanvas.height, 150);
+  const neutralGhost = h.ghostCanvas.calls.findLast(call => call[0] === 'drawImage');
+  assert.deepEqual(neutralGhost.slice(2), [150, 0, 150, 150, 0, 0, 150, 150]);
+  assert.equal(h.ghostCanvas.drawAlphas.at(-1), 0.25);
+  assert.equal(h.element('icon-ghost-opacity-val').textContent, '25%');
+
+  h.element('icon-variant').value = 'losing';
+  h.element('icon-variant').listeners.change();
+  const losingGhost = h.ghostCanvas.calls.findLast(call => call[0] === 'drawImage');
+  assert.deepEqual(losingGhost.slice(2), [0, 0, 150, 150, 0, 0, 150, 150]);
+  assert.equal(h.ghostCanvas.drawAlphas.at(-1), 0.25);
+
+  const drawsBeforeDisable = h.ghostCanvas.calls.filter(call => call[0] === 'drawImage').length;
+  h.element('icon-ghost-enabled').checked = false;
+  h.element('icon-ghost-enabled').listeners.change();
+  assert.equal(h.ghostCanvas.calls.filter(call => call[0] === 'drawImage').length, drawsBeforeDisable);
+  assert.equal(h.ghostCanvas.calls.at(-1)[0], 'clearRect');
+});
+
 test('linked 300x150 sheets show both full-resolution variants', () => {
   const h = createHarness();
   h.element('icon-link').value = 'https://github.com/example/repo/blob/main/icon.png';
@@ -374,8 +442,10 @@ test('chart normalization retains high-resolution PNG data and rejects oversized
   const h = createHarness();
   const png = 'data:image/png;base64,' + Buffer.alloc(150000, 42).toString('base64');
   const normalized = h.context.normalizeHealthIcons({
-    player: { preset: 'custom', image: png, scale: 1.5, offsetX: -20, offsetY: 30 },
-    library: [{ name: 'HQ', image: png, scale: 1.5, offsetX: -20, offsetY: 30 }]
+    player: { preset: 'custom', image: png, scale: 1.5, offsetX: -20, offsetY: 30,
+      variantOffsets: { neutral: { x: 15, y: -8 }, losing: { x: -4 } } },
+    library: [{ name: 'HQ', image: png, scale: 1.5, offsetX: -20, offsetY: 30,
+      variantOffsets: { neutral: { x: 15, y: -8 }, losing: { x: -4 } } }]
   });
   assert.equal(normalized.player.image, png);
   assert.equal(normalized.library[0].image, png);
@@ -383,6 +453,7 @@ test('chart normalization retains high-resolution PNG data and rejects oversized
     assert.equal(icon.scale, 1.5);
     assert.equal(icon.offsetX, -20);
     assert.equal(icon.offsetY, 30);
+    assert.deepEqual(JSON.parse(JSON.stringify(icon.variantOffsets)), { neutral: { x: 15, y: -8 }, losing: { x: -4 } });
   }
   const oversized = 'data:image/png;base64,' + Buffer.alloc(4 * 1024 * 1024 + 1).toString('base64');
   assert.equal(h.context.isValidHealthIconImage(oversized), false);
