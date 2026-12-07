@@ -39,6 +39,13 @@
         syncOptionsUI();
         return;
       }
+      if (AppState.screen === 'editor' && (e.ctrlKey || e.metaKey) &&
+          ['z', 'y'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        if (e.key.toLowerCase() === 'y' || e.shiftKey) performStudioRedo();
+        else performStudioUndo();
+        return;
+      }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
         return;
       }
@@ -81,18 +88,7 @@
             handleLanePress(lane);
           }
         }
-      } else if (AppState.screen === 'editor' && (EditorState.activeTab === 'chart' || EditorState.activeTab === 'icon')) {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-          e.preventDefault();
-          if (e.shiftKey) performStudioRedo();
-          else performStudioUndo();
-          return;
-        }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-          e.preventDefault();
-          performStudioRedo();
-          return;
-        }
+      } else if (AppState.screen === 'editor') {
         if (EditorState.activeTab !== 'chart') return;
         if (e.key === ' ') {
           e.preventDefault();

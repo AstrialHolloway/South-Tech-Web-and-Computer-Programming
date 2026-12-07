@@ -687,25 +687,13 @@
       const hbX = (viewW - hbWidth) / 2;
       const hbY = downscroll ? Math.round(36 * hudScale) : viewH - Math.round(58 * hudScale);
 
-      // Health Bar Background & Fill (Opponent left, Player right)
-      const bfRatio = Math.max(0, Math.min(100, GameState.health)) / 100;
-      const splitX = hbX + hbWidth * (1 - bfRatio);
-
       ctx.save();
-      const opponentBarColor = (song && song.healthIcons && song.healthIcons.opponent && song.healthIcons.opponent.healthColor) || '#a855f7';
-      const playerBarColor = (song && song.healthIcons && song.healthIcons.player && song.healthIcons.player.healthColor) || '#26ff6b';
-      ctx.fillStyle = opponentBarColor;
-      ctx.fillRect(hbX, hbY, splitX - hbX, hbHeight);
-      ctx.fillStyle = playerBarColor;
-      ctx.fillRect(splitX, hbY, hbX + hbWidth - splitX, hbHeight);
-
-      ctx.strokeStyle = '#0b0814';
-      ctx.lineWidth = Math.max(2.5, 4 * hudScale);
-      ctx.strokeRect(hbX, hbY, hbWidth, hbHeight);
-
       const iconPulse = (1 + (GameState.cameraZoom - 1) * 4) * hudScale;
-      drawHealthBarIcon(ctx, splitX - 24 * hudScale, hbY + hbHeight / 2, iconPulse, false, song, GameState.health > 80);
-      drawHealthBarIcon(ctx, splitX + 24 * hudScale, hbY + hbHeight / 2, iconPulse, true, song, GameState.health < 20);
+      drawHealthBar(ctx, song, {
+        x: hbX, y: hbY, width: hbWidth, height: hbHeight, hudScale,
+        health: GameState.health, iconPulse,
+        opponentLosing: GameState.health > 80, playerLosing: GameState.health < 20
+      });
 
       // Score & Time Text
       const accuracy = getRunAccuracy(GameState.hits);

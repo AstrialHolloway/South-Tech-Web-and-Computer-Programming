@@ -345,8 +345,55 @@
       ctx.fill();
     }
 
-    // TODO: Render the editor's future gradient and antialias shape options here.
+    const pixelShapeCanvas = document.createElement('canvas');
+
     function drawCustomShapeItem(ctx, item) {
+      if (item.antialias === false) {
+        const bounds = item.shape === 'polygon' && Array.isArray(item.points) && item.points.length
+          ? item.points.reduce((result, point) => ({
+              left: Math.min(result.left, point[0]),
+              right: Math.max(result.right, point[0]),
+              top: Math.min(result.top, point[1]),
+              bottom: Math.max(result.bottom, point[1])
+            }), { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity })
+          : { left: -50, right: 50, top: -50, bottom: 50 };
+        const padding = Math.max(4, (item.strokeWidth || 4) / 2) + 2;
+        const left = bounds.left - padding;
+        const top = bounds.top - padding;
+        const width = Math.max(1, bounds.right - bounds.left + padding * 2);
+        const height = Math.max(1, bounds.bottom - bounds.top + padding * 2);
+        if (![left, top, width, height].every(Number.isFinite) || width > 4096 || height > 4096) {
+          drawCustomShapeItem(ctx, { ...item, antialias: true });
+          return;
+        }
+        const pixelScale = 0.5;
+        pixelShapeCanvas.width = Math.ceil(width * pixelScale);
+        pixelShapeCanvas.height = Math.ceil(height * pixelScale);
+        const pixelCtx = pixelShapeCanvas.getContext('2d');
+        pixelCtx.translate(-left * pixelScale, -top * pixelScale);
+        pixelCtx.scale(pixelScale, pixelScale);
+        drawCustomShapeItem(pixelCtx, {
+          ...item,
+          x: 0,
+          y: 0,
+          scaleX: 1,
+          scaleY: 1,
+          rotation: 0,
+          opacity: 1,
+          antialias: true
+        });
+
+        ctx.save();
+        ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
+        ctx.translate(item.x, item.y);
+        if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
+        ctx.scale(item.scaleX || 1, item.scaleY || 1);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(pixelShapeCanvas, left, top, pixelShapeCanvas.width / pixelScale, pixelShapeCanvas.height / pixelScale);
+        ctx.restore();
+        return;
+      }
+
       ctx.save();
       ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
       ctx.translate(item.x, item.y);
@@ -358,13 +405,26 @@
       const size = 50;
       const hasOutline = item.hasOutline !== false;
       const strokeW = item.strokeWidth || 4;
-      const fillColor = item.fillColor || '#ff2a85';
+      const fillColor = typeof item.fillColor === 'string' && /^#[0-9a-f]{6}$/i.test(item.fillColor)
+        ? item.fillColor : '#ff2a85';
       const strokeColor = item.strokeColor || '#0b0814';
+      const gradientColor = typeof item.gradientColor === 'string' && /^#[0-9a-f]{6}$/i.test(item.gradientColor)
+        ? item.gradientColor : fillColor;
       const cropped = Boolean(item.cropped);
       const cropDir = item.cropDir || 'top';
       const radius = item.cornerRadius || 0;
+      let fillStyle = fillColor;
+      if (item.gradientEnabled) {
+        const angle = ((Number(item.gradientAngle) || 0) * Math.PI) / 180;
+        const dx = Math.cos(angle) * size;
+        const dy = Math.sin(angle) * size;
+        const gradient = ctx.createLinearGradient(-dx, -dy, dx, dy);
+        gradient.addColorStop(0, fillColor);
+        gradient.addColorStop(1, gradientColor);
+        fillStyle = gradient;
+      }
 
-      ctx.fillStyle = fillColor;
+      ctx.fillStyle = fillStyle;
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = strokeW;
       ctx.lineCap = 'round';
@@ -394,7 +454,7 @@
           ctx.moveTo(-len, 0);
           ctx.lineTo(len, 0);
         }
-        ctx.strokeStyle = hasOutline ? strokeColor : fillColor;
+        ctx.strokeStyle = item.gradientEnabled ? fillStyle : hasOutline ? strokeColor : fillStyle;
         ctx.lineWidth = Math.max(2, strokeW);
         ctx.stroke();
       } else if (item.shape === 'square') {
@@ -459,7 +519,7 @@
         }
         ctx.beginPath();
         ctx.arc(0, 0, size, startA, endA);
-        ctx.strokeStyle = hasOutline ? strokeColor : fillColor;
+        ctx.strokeStyle = item.gradientEnabled ? fillStyle : hasOutline ? strokeColor : fillStyle;
         ctx.lineWidth = Math.max(3, strokeW);
         ctx.stroke();
       } else {
@@ -629,8 +689,11 @@
       return m.translate(rig.bodyX, rig.bodyY).rotate(rotate(rig.bodyRot)).scale(rig.bodyScaleX, rig.bodyScaleY);
     }
 
-    // TODO: Support per-pose selections while retaining this legacy poseVis fallback.
     function isCharacterPartVisible(shape, pose) {
+      if (Array.isArray(shape.poseVisibility)) {
+        const poseKey = pose === -1 ? 'idle' : pose === 4 ? 'miss' : ['left', 'down', 'up', 'right'][pose];
+        return poseKey !== undefined && shape.poseVisibility.includes(poseKey);
+      }
       const vis = shape.poseVis || 'all';
       return !(vis === 'idle' && pose !== -1) &&
         !(vis === 'sing' && (pose < 0 || pose > 3)) &&
@@ -869,6 +932,22 @@
       ctx.restore();
     }
 
+    const MAX_HEALTH_ICON_BYTES = 4 * 1024 * 1024;
+
+    function isValidHealthIconImage(image) {
+      if (typeof image !== 'string') return false;
+      const prefix = 'data:image/png;base64,';
+      if (image.startsWith(prefix)) {
+        const data = image.slice(prefix.length);
+        if (!data.length || data.length > Math.ceil(MAX_HEALTH_ICON_BYTES / 3) * 4 ||
+            data.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return false;
+        const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+        if (data.length === padding || (padding && data.length % 4 !== 0)) return false;
+        return Math.floor(data.length * 3 / 4) - padding <= MAX_HEALTH_ICON_BYTES;
+      }
+      return image.length <= 2000 && isHttpsUrl(image);
+    }
+
     function normalizeHealthIcons(icons) {
       if (icons == null) return null;
       if (typeof icons !== 'object' || Array.isArray(icons)) {
@@ -876,42 +955,46 @@
         return null;
       }
       const result = {};
-      const validImage = image => typeof image === 'string' && (
-        (image.length <= 100000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(image)) ||
-        (image.length <= 2000 && isHttpsUrl(image))
-      );
+      const normalizeImageUrl = image => typeof image === 'string' && !image.startsWith('data:')
+        ? normalizeGitHubAudioUrl(image) : image;
       const validColor = color => color == null || (typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color));
       const pickIconFields = icon => {
         const fields = {};
-        if (icon.flip === true) fields.flip = true;
+        if (typeof icon.flip === 'boolean') fields.flip = icon.flip;
         if (validColor(icon.healthColor) && icon.healthColor) fields.healthColor = icon.healthColor;
         if (typeof icon.noAntialias === 'boolean') fields.noAntialias = icon.noAntialias;
+        [['scale', 0.5, 2], ['offsetX', -100, 100], ['offsetY', -100, 100]].forEach(([key, min, max]) => {
+          if (icon[key] === undefined) return;
+          if (Number.isFinite(icon[key]) && icon[key] >= min && icon[key] <= max) fields[key] = icon[key];
+          else console.warn(`Invalid health icon ${key}:`, icon[key]);
+        });
         return fields;
       };
       ['player', 'opponent'].forEach(side => {
         const icon = icons[side];
         if (icon == null) return;
+        const image = normalizeImageUrl(icon.image);
         if (typeof icon !== 'object' || !['dad', 'bf', 'spooky', 'custom'].includes(icon.preset) ||
-            (icon.image != null && !validImage(icon.image)) ||
-            (icon.preset === 'custom' && !icon.image) ||
+            (image != null && !isValidHealthIconImage(image)) ||
+            (icon.preset === 'custom' && !image) ||
             !validColor(icon.healthColor)) {
           console.warn(`Invalid ${side} health icon`);
           return;
         }
-        result[side] = { preset: icon.preset, image: icon.image || null, ...pickIconFields(icon) };
+        result[side] = { preset: icon.preset, image: image || null, ...pickIconFields(icon) };
       });
       if (icons.library != null) {
         if (!Array.isArray(icons.library) || icons.library.length > 20) {
           console.warn('Invalid saved health icon list');
         } else {
           const names = new Set();
-          result.library = icons.library.filter(icon => {
+          result.library = icons.library.map(icon => icon && ({ ...icon, image: normalizeImageUrl(icon.image) })).filter(icon => {
             const valid = icon && typeof icon.name === 'string' && icon.name.trim() === icon.name &&
-              icon.name.length > 0 && icon.name.length <= 40 && !names.has(icon.name) && validImage(icon.image);
+              icon.name.length > 0 && icon.name.length <= 40 && !names.has(icon.name) && isValidHealthIconImage(icon.image);
             if (!valid) console.warn('Invalid saved health icon');
             else names.add(icon.name);
             return valid;
-          }).map(icon => ({ name: icon.name, image: icon.image }));
+          }).map(icon => ({ name: icon.name, image: icon.image, ...pickIconFields(icon) }));
           if (!result.library.length) delete result.library;
         }
       }
@@ -926,10 +1009,48 @@
       }
     }
 
+    const healthIconPresetBaseUrl = 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/';
+    const healthIconPresets = {
+      bf: { preset: 'bf', image: `${healthIconPresetBaseUrl}bf-icon.png`, flip: true, scale: 2, offsetX: 13, offsetY: 0, healthColor: '#31b0d1' },
+      dad: { preset: 'dad', image: `${healthIconPresetBaseUrl}dad-icon.png`, flip: false, scale: 2, offsetX: -7, offsetY: 0, healthColor: '#af66ce' },
+      spooky: { preset: 'spooky', image: `${healthIconPresetBaseUrl}spooky-icon.png`, flip: false, scale: 2, offsetX: -9, offsetY: 0, healthColor: '#d57e00' }
+    };
+
     function getHealthIcon(song, side) {
-      return song && song.healthIcons && song.healthIcons[side]
-        ? song.healthIcons[side]
-        : { preset: side === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'), image: null };
+      const assigned = song?.healthIcons?.[side];
+      if (assigned?.preset === 'custom') return assigned;
+      const characterPreset = song?.customCharacters?.[side + 'Preset'];
+      const preset = assigned?.preset || (Object.hasOwn(healthIconPresets, characterPreset) ? characterPreset
+        : side === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'));
+      const defaults = healthIconPresets[preset];
+      return { ...defaults, ...assigned, image: defaults.image };
+    }
+
+    function drawPositionedHealthBarIcon(ctx, x, y, pulseScale, unitScale, isPlayer, song, isDanger) {
+      const icon = getHealthIcon(song, isPlayer ? 'player' : 'opponent');
+      const scale = Number.isFinite(icon.scale) && icon.scale >= 0.5 && icon.scale <= 2 ? icon.scale : 1;
+      const offsetX = Number.isFinite(icon.offsetX) && Math.abs(icon.offsetX) <= 100 ? icon.offsetX : 0;
+      const offsetY = Number.isFinite(icon.offsetY) && Math.abs(icon.offsetY) <= 100 ? icon.offsetY : 0;
+      drawHealthBarIcon(ctx, x + offsetX * unitScale, y + offsetY * unitScale,
+        pulseScale * scale, isPlayer, song, isDanger);
+    }
+
+    function drawHealthBar(ctx, song, { x, y, width, height, hudScale, health, iconPulse, opponentLosing, playerLosing }) {
+      const ratio = Math.max(0, Math.min(100, health)) / 100;
+      const splitX = x + width * (1 - ratio);
+      ctx.save();
+      ctx.fillStyle = getHealthIcon(song, 'opponent').healthColor || '#a855f7';
+      ctx.fillRect(x, y, splitX - x, height);
+      ctx.fillStyle = getHealthIcon(song, 'player').healthColor || '#26ff6b';
+      ctx.fillRect(splitX, y, x + width - splitX, height);
+      ctx.strokeStyle = '#0b0814';
+      ctx.lineWidth = Math.max(2.5, 4 * hudScale);
+      ctx.strokeRect(x, y, width, height);
+      drawPositionedHealthBarIcon(ctx, splitX - 24 * hudScale, y + height / 2,
+        iconPulse, hudScale, false, song, opponentLosing);
+      drawPositionedHealthBarIcon(ctx, splitX + 24 * hudScale, y + height / 2,
+        iconPulse, hudScale, true, song, playerLosing);
+      ctx.restore();
     }
 
     const healthIconImages = { player: null, opponent: null };
@@ -937,6 +1058,7 @@
       let entry = healthIconImages[side];
       if (!entry || entry.src !== src) {
         const image = new Image();
+        if (Object.values(healthIconPresets).some(icon => icon.image === src)) image.crossOrigin = 'anonymous';
         entry = { src, image };
         healthIconImages[side] = entry;
         image.onload = () => {
@@ -960,7 +1082,7 @@
       const side = isPlayer ? 'player' : 'opponent';
       const icon = getHealthIcon(song, side);
       if (icon.flip) ctx.scale(-1, 1);
-      if (icon.preset === 'custom' && icon.image) {
+      if (icon.image) {
         const image = getHealthIconImage(icon.image, side);
         if (image.complete && image.naturalWidth) {
           // A 2:1 image is a sheet: left half is neutral, right half is losing.
@@ -972,110 +1094,7 @@
           ctx.imageSmoothingEnabled = icon.noAntialias === false;
           ctx.drawImage(image, sx, 0, sw, image.naturalHeight, -25, -25, 50, 50);
         }
-        ctx.restore();
-        return;
       }
-      const isSpooky = icon.preset === 'spooky';
-      const isBf = icon.preset === 'bf';
-
-      // Outer Circle Badge
-      ctx.fillStyle = isBf ? '#00f0ff' : (isSpooky ? '#f97316' : '#a855f7');
-      ctx.strokeStyle = '#0b0814';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (isBf) {
-        // Boyfriend Cap & Hair Accent
-        ctx.fillStyle = '#ff2a85';
-        ctx.beginPath();
-        ctx.arc(0, -4, 17, Math.PI, 0);
-        ctx.fill();
-        ctx.stroke();
-
-        // Cap Brim
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(4, -7, 15, 5);
-        ctx.strokeRect(4, -7, 15, 5);
-
-        // Eyes
-        ctx.fillStyle = '#0b0814';
-        if (isDanger) {
-          // X eyes when low health
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-9, -1); ctx.lineTo(-4, 4);
-          ctx.moveTo(-4, -1); ctx.lineTo(-9, 4);
-          ctx.moveTo(3, -1); ctx.lineTo(8, 4);
-          ctx.moveTo(8, -1); ctx.lineTo(3, 4);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(-6, 2, 2.5, 0, Math.PI * 2);
-          ctx.arc(6, 2, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Mouth
-        ctx.beginPath();
-        if (isDanger) {
-          ctx.arc(0, 12, 5, Math.PI, 0);
-        } else {
-          ctx.arc(0, 7, 6, 0, Math.PI);
-        }
-        ctx.stroke();
-      } else if (isSpooky) {
-        // Skid & Pump Icon (Pumpkin + Skull Eyes)
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.moveTo(-8, -4); ctx.lineTo(-4, 2); ctx.lineTo(-11, 2); ctx.closePath();
-        ctx.moveTo(8, -4); ctx.lineTo(11, 2); ctx.lineTo(4, 2); ctx.closePath();
-        ctx.fill();
-
-        ctx.strokeStyle = '#0b0814';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        if (isDanger) {
-          ctx.arc(0, 13, 6, Math.PI, 0);
-        } else {
-          ctx.arc(0, 7, 7, 0, Math.PI);
-        }
-        ctx.stroke();
-      } else {
-        // Daddy Dearest Purple Hair & Glowing Eyes
-        ctx.fillStyle = '#581c87';
-        ctx.beginPath();
-        ctx.moveTo(-16, -6);
-        ctx.lineTo(-10, -21);
-        ctx.lineTo(0, -15);
-        ctx.lineTo(10, -21);
-        ctx.lineTo(16, -6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Glowing Pink Eyes
-        ctx.fillStyle = isDanger ? '#ffffff' : '#ff2a85';
-        ctx.beginPath();
-        ctx.arc(-6, 1, 3, 0, Math.PI * 2);
-        ctx.arc(6, 1, 3, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Scowl / Grin
-        ctx.strokeStyle = '#0b0814';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        if (isDanger) {
-          ctx.arc(0, 13, 6, Math.PI, 0);
-        } else {
-          ctx.moveTo(-7, 9);
-          ctx.quadraticCurveTo(0, 14, 7, 9);
-        }
-        ctx.stroke();
-      }
-
       ctx.restore();
     }
 

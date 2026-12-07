@@ -75,6 +75,9 @@
     } catch (e) {}
     delete AppState.options.botplay;
     delete AppState.options.newMenuDesign;
+    delete AppState.options.healthIconScale;
+    delete AppState.options.healthIconOffsetX;
+    delete AppState.options.healthIconOffsetY;
     if (!Number.isFinite(AppState.options.songSpeed)) AppState.options.songSpeed = 1;
     AppState.options.songSpeed = Math.max(0.5, Math.min(10, Math.round(AppState.options.songSpeed * 4) / 4));
     if (!['base', 'weighted'].includes(AppState.options.accuracySystem)) {

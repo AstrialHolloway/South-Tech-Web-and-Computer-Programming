@@ -1,10 +1,6 @@
     // =========================================================================
     // 9B. STAGE EDITOR & CHARACTER EDITOR INTERACTIVE LOGIC
     // =========================================================================
-    // TODO: Add per-pose character part checkboxes; preserve existing poseVis data.
-    // TODO: Add character JSON import/export with validation and undo history.
-    // TODO: Add two-color linear gradients, angle, and antialias controls for
-    // stage and character shapes; preserve these fields when sharing charts.
     function renderStageLayerList() {
       const container = document.getElementById('stage-layer-list');
       if (!container) return;
@@ -104,6 +100,11 @@
         document.getElementById('st-prop-stroke').value = item.strokeColor || '#0b0814';
         document.getElementById('st-prop-has-outline').checked = item.hasOutline !== false;
         document.getElementById('st-prop-stroke-w').value = item.strokeWidth || 4;
+        document.getElementById('st-prop-gradient-enabled').checked = Boolean(item.gradientEnabled);
+        document.getElementById('st-prop-gradient-color').value = item.gradientColor || '#00f0ff';
+        document.getElementById('st-prop-gradient-angle').value = item.gradientAngle || 0;
+        document.getElementById('st-gradient-options').classList.toggle('hidden', !item.gradientEnabled);
+        document.getElementById('st-prop-antialias').checked = item.antialias !== false;
         document.getElementById('st-prop-cropped').checked = Boolean(item.cropped);
         document.getElementById('st-crop-dir-wrap').classList.toggle('hidden', !item.cropped);
         document.getElementById('st-prop-crop-dir').value = item.cropDir || 'top';
@@ -131,6 +132,10 @@
           strokeColor: '#0b0814',
           hasOutline: true,
           strokeWidth: 4,
+          gradientEnabled: false,
+          gradientColor: '#00f0ff',
+          gradientAngle: 0,
+          antialias: true,
           cropped: false,
           cropDir: 'top'
         };
@@ -145,7 +150,7 @@
     });
 
     // Stage Property Input Listeners
-    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-cropped', 'st-prop-crop-dir'].forEach(id => {
+    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
@@ -166,6 +171,11 @@
           item.strokeColor = document.getElementById('st-prop-stroke').value;
           item.hasOutline = document.getElementById('st-prop-has-outline').checked;
           item.strokeWidth = parseInt(document.getElementById('st-prop-stroke-w').value, 10) || 4;
+          item.gradientEnabled = document.getElementById('st-prop-gradient-enabled').checked;
+          item.gradientColor = document.getElementById('st-prop-gradient-color').value;
+          item.gradientAngle = Math.max(0, Math.min(359, Number(document.getElementById('st-prop-gradient-angle').value) || 0));
+          item.antialias = document.getElementById('st-prop-antialias').checked;
+          document.getElementById('st-gradient-options').classList.toggle('hidden', !item.gradientEnabled);
           item.cropped = document.getElementById('st-prop-cropped').checked;
           item.cropDir = document.getElementById('st-prop-crop-dir').value;
           document.getElementById('st-crop-dir-wrap').classList.toggle('hidden', !item.cropped);
@@ -241,6 +251,10 @@
         ['fillColor', 'strokeColor'].forEach(key => {
           if (item[key] !== undefined && typeof item[key] !== 'string') invalid(`${key} must be text.`);
         });
+        if (item.gradientEnabled !== undefined && typeof item.gradientEnabled !== 'boolean') invalid('gradientEnabled must be true or false.');
+        if (item.gradientColor !== undefined && (typeof item.gradientColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.gradientColor))) invalid('gradientColor must be a hex color.');
+        if (item.gradientAngle !== undefined && (!Number.isFinite(item.gradientAngle) || item.gradientAngle < 0 || item.gradientAngle > 359)) invalid('gradientAngle must be between 0 and 359 degrees.');
+        if (item.antialias !== undefined && typeof item.antialias !== 'boolean') invalid('antialias must be true or false.');
         ['hasOutline', 'cropped'].forEach(key => {
           if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
@@ -575,6 +589,27 @@
       return AppState.activeSong.customCharacters[EditorState.selectedCharTarget];
     }
 
+    const CHARACTER_POSES = [
+      { key: 'idle', pose: -1 },
+      { key: 'left', pose: 0 },
+      { key: 'down', pose: 1 },
+      { key: 'up', pose: 2 },
+      { key: 'right', pose: 3 },
+      { key: 'miss', pose: 4 }
+    ];
+    const LEGACY_POSE_VISIBILITY = {
+      all: CHARACTER_POSES.map(pose => pose.key),
+      idle: ['idle'],
+      sing: ['left', 'down', 'up', 'right'],
+      normal: ['idle', 'left', 'down', 'up', 'right'],
+      miss: ['miss']
+    };
+
+    function getCharacterPoseVisibility(shape) {
+      if (Array.isArray(shape.poseVisibility)) return shape.poseVisibility;
+      return LEGACY_POSE_VISIBILITY[shape.poseVis] || LEGACY_POSE_VISIBILITY.all;
+    }
+
     function getSelectedCharShape() {
       const list = getActiveCharacterShapes();
       return list.find(s => s.id === EditorState.selectedCharShapeId) || null;
@@ -660,10 +695,11 @@
           <div class="flex items-center gap-1.5 truncate">
             <span class="cursor-grab text-slate-500">☰</span>
             <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300">${rootTag}</span>
-            <span class="truncate">${shape.name}</span>
+            <span class="truncate char-layer-name"></span>
           </div>
           <span class="text-[10px] font-mono-code text-slate-500">Z:${idx + 1}</span>
         `;
+        row.querySelector('.char-layer-name').textContent = shape.name;
 
         row.addEventListener('click', () => {
           EditorState.selectedCharShapeId = shape.id;
@@ -686,6 +722,7 @@
           const fromIdx = EditorState.draggedLayerIdx;
           const toIdx = idx;
           if (fromIdx === null || fromIdx === toIdx) return;
+          recordStudioHistory();
           const moved = shapes.splice(fromIdx, 1)[0];
           shapes.splice(toIdx, 0, moved);
           markActiveCharacterModified();
@@ -740,6 +777,8 @@
         const shape = getSelectedCharShape();
         if (!shape) return;
         const chosenRoot = groupEl.dataset.root;
+        if (shape.partGroup === chosenRoot) return;
+        recordStudioHistory();
         shape.partGroup = chosenRoot;
         updateRigSelectorUI(chosenRoot);
         markActiveCharacterModified();
@@ -778,7 +817,16 @@
       document.getElementById('ch-prop-stroke').value = shape.strokeColor || '#0b0814';
       document.getElementById('ch-prop-has-outline').checked = shape.hasOutline !== false;
       document.getElementById('ch-prop-stroke-w').value = shape.strokeWidth || 4;
-      document.getElementById('ch-prop-pose-vis').value = shape.poseVis || 'all';
+      document.getElementById('ch-prop-gradient-enabled').checked = Boolean(shape.gradientEnabled);
+      document.getElementById('ch-prop-gradient-color').value = shape.gradientColor || '#ff2a85';
+      document.getElementById('ch-prop-gradient-angle').value = shape.gradientAngle || 0;
+      document.getElementById('ch-gradient-options').classList.toggle('hidden', !shape.gradientEnabled);
+      document.getElementById('ch-prop-antialias').checked = shape.antialias !== false;
+      document.getElementById('ch-prop-pose-vis').value = Array.isArray(shape.poseVisibility) ? 'custom' : (shape.poseVis || 'all');
+      const visiblePoses = getCharacterPoseVisibility(shape);
+      CHARACTER_POSES.forEach(({ key }) => {
+        document.getElementById(`ch-pose-${key}`).checked = visiblePoses.includes(key);
+      });
       document.getElementById('ch-prop-cropped').checked = Boolean(shape.cropped);
       document.getElementById('ch-crop-dir-wrap').classList.toggle('hidden', !shape.cropped);
       document.getElementById('ch-prop-crop-dir').value = shape.cropDir || 'top';
@@ -805,10 +853,15 @@
           strokeColor: '#0b0814',
           hasOutline: true,
           strokeWidth: 4,
+          gradientEnabled: false,
+          gradientColor: '#ff2a85',
+          gradientAngle: 0,
+          antialias: true,
           cropped: false,
           cropDir: 'top',
           poseVis: 'all'
         };
+        recordStudioHistory();
         shapes.push(newPart);
         EditorState.selectedCharShapeId = newPart.id;
         markActiveCharacterModified();
@@ -818,12 +871,17 @@
       });
     });
 
-    ['ch-prop-name', 'ch-prop-x', 'ch-prop-y', 'ch-prop-sx', 'ch-prop-sy', 'ch-prop-rot', 'ch-prop-radius', 'ch-prop-opacity', 'ch-prop-fill', 'ch-prop-stroke', 'ch-prop-has-outline', 'ch-prop-stroke-w', 'ch-prop-pose-vis', 'ch-prop-cropped', 'ch-prop-crop-dir'].forEach(id => {
+    let charPropertyEditInProgress = false;
+    ['ch-prop-name', 'ch-prop-x', 'ch-prop-y', 'ch-prop-sx', 'ch-prop-sy', 'ch-prop-rot', 'ch-prop-radius', 'ch-prop-opacity', 'ch-prop-fill', 'ch-prop-stroke', 'ch-prop-has-outline', 'ch-prop-stroke-w', 'ch-prop-gradient-enabled', 'ch-prop-gradient-color', 'ch-prop-gradient-angle', 'ch-prop-antialias', 'ch-prop-cropped', 'ch-prop-crop-dir'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
         const shape = getSelectedCharShape();
         if (!shape) return;
+        if (!charPropertyEditInProgress) {
+          recordStudioHistory();
+          charPropertyEditInProgress = true;
+        }
         shape.name = document.getElementById('ch-prop-name').value || shape.name;
         shape.x = parseFloat(document.getElementById('ch-prop-x').value) || 0;
         shape.y = parseFloat(document.getElementById('ch-prop-y').value) || 0;
@@ -838,13 +896,42 @@
         shape.strokeColor = document.getElementById('ch-prop-stroke').value;
         shape.hasOutline = document.getElementById('ch-prop-has-outline').checked;
         shape.strokeWidth = parseInt(document.getElementById('ch-prop-stroke-w').value, 10) || 4;
-        shape.poseVis = document.getElementById('ch-prop-pose-vis').value;
+        shape.gradientEnabled = document.getElementById('ch-prop-gradient-enabled').checked;
+        shape.gradientColor = document.getElementById('ch-prop-gradient-color').value;
+        shape.gradientAngle = Math.max(0, Math.min(359, Number(document.getElementById('ch-prop-gradient-angle').value) || 0));
+        shape.antialias = document.getElementById('ch-prop-antialias').checked;
+        document.getElementById('ch-gradient-options').classList.toggle('hidden', !shape.gradientEnabled);
         shape.cropped = document.getElementById('ch-prop-cropped').checked;
         shape.cropDir = document.getElementById('ch-prop-crop-dir').value;
         document.getElementById('ch-crop-dir-wrap').classList.toggle('hidden', !shape.cropped);
 
         markActiveCharacterModified();
         renderCharLayerList();
+      });
+      el.addEventListener('change', () => { charPropertyEditInProgress = false; });
+      el.addEventListener('blur', () => { charPropertyEditInProgress = false; });
+    });
+
+    document.getElementById('ch-prop-pose-vis').addEventListener('change', e => {
+      const shape = getSelectedCharShape();
+      if (!shape || e.target.value === 'custom') return;
+      recordStudioHistory();
+      shape.poseVis = e.target.value;
+      shape.poseVisibility = [...(LEGACY_POSE_VISIBILITY[e.target.value] || LEGACY_POSE_VISIBILITY.all)];
+      syncCharPropPanel();
+      markActiveCharacterModified();
+    });
+
+    CHARACTER_POSES.forEach(({ key }) => {
+      document.getElementById(`ch-pose-${key}`).addEventListener('change', () => {
+        const shape = getSelectedCharShape();
+        if (!shape) return;
+        recordStudioHistory();
+        shape.poseVisibility = CHARACTER_POSES
+          .filter(pose => document.getElementById(`ch-pose-${pose.key}`).checked)
+          .map(pose => pose.key);
+        document.getElementById('ch-prop-pose-vis').value = 'custom';
+        markActiveCharacterModified();
       });
     });
 
@@ -856,6 +943,7 @@
       copy.name = shape.name + ' Copy';
       copy.x += 12;
       copy.y += 12;
+      recordStudioHistory();
       getActiveCharacterShapes().push(copy);
       EditorState.selectedCharShapeId = copy.id;
       markActiveCharacterModified();
@@ -868,6 +956,7 @@
       if (!shape) return;
       const shapes = getActiveCharacterShapes();
       const idx = shapes.indexOf(shape);
+      recordStudioHistory();
       if (idx !== -1) shapes.splice(idx, 1);
       EditorState.selectedCharShapeId = shapes.length > 0 ? shapes[shapes.length - 1].id : null;
       markActiveCharacterModified();
@@ -889,6 +978,112 @@
       renderCharLayerList();
       syncCharPropPanel();
       showToast(`Reset ${target} to default character!`, '#26ff6b');
+    });
+
+    function validateCharacterImport(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          data.version !== 1 || !Array.isArray(data.parts) || data.parts.length === 0) {
+        throw new Error('Expected character JSON version 1 with at least one part.');
+      }
+
+      const ids = new Set();
+      const shapes = new Set(['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon']);
+      const partGroups = new Set(['head', 'torso', 'armL', 'armR', 'legL', 'legR', 'legs', 'micArm', 'topRider', 'topHead']);
+      const poseKeys = new Set(CHARACTER_POSES.map(pose => pose.key));
+      data.parts.forEach((part, index) => {
+        const invalid = message => { throw new Error(`Part ${index + 1}: ${message}`); };
+        if (!part || typeof part !== 'object' || Array.isArray(part)) invalid('expected an object.');
+        if (typeof part.id !== 'string' || !part.id || ids.has(part.id)) invalid('ID must be unique and nonempty.');
+        ids.add(part.id);
+        if (part.type !== 'shape' || !shapes.has(part.shape)) invalid('unknown shape type.');
+        if (typeof part.name !== 'string') invalid('name must be text.');
+        if (part.partGroup !== undefined && !partGroups.has(part.partGroup)) invalid('unknown character rig group.');
+        ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
+          if (!Number.isFinite(part[key])) invalid(`${key} must be a finite number.`);
+        });
+        if (part.scaleX <= 0 || part.scaleY <= 0 || part.scaleX > 10 || part.scaleY > 10) invalid('scale must be greater than 0 and at most 10.');
+        ['rotation', 'cornerRadius', 'opacity', 'strokeWidth', 'gradientAngle'].forEach(key => {
+          if (part[key] !== undefined && !Number.isFinite(part[key])) invalid(`${key} must be a finite number.`);
+        });
+        if ((part.cornerRadius !== undefined && (part.cornerRadius < 0 || part.cornerRadius > 50)) ||
+            (part.strokeWidth !== undefined && (part.strokeWidth < 0 || part.strokeWidth > 40)) ||
+            (part.opacity !== undefined && (part.opacity < 0 || part.opacity > 1)) ||
+            (part.gradientAngle !== undefined && (part.gradientAngle < 0 || part.gradientAngle > 359))) {
+          invalid('invalid style value.');
+        }
+        ['fillColor', 'strokeColor', 'gradientColor'].forEach(key => {
+          if (part[key] !== undefined && (typeof part[key] !== 'string' || !/^#[0-9a-f]{6}$/i.test(part[key]))) {
+            invalid(`${key} must be a hex color.`);
+          }
+        });
+        ['hasOutline', 'cropped', 'gradientEnabled', 'antialias'].forEach(key => {
+          if (part[key] !== undefined && typeof part[key] !== 'boolean') invalid(`${key} must be true or false.`);
+        });
+        if (part.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(part.cropDir)) invalid('unknown crop direction.');
+        if (part.poseVis !== undefined && !Object.prototype.hasOwnProperty.call(LEGACY_POSE_VISIBILITY, part.poseVis)) {
+          invalid('unknown legacy pose visibility.');
+        }
+        if (part.poseVisibility !== undefined &&
+            (!Array.isArray(part.poseVisibility) || !part.poseVisibility.every(key => poseKeys.has(key)) ||
+             new Set(part.poseVisibility).size !== part.poseVisibility.length)) {
+          invalid('poseVisibility must contain unique known pose names.');
+        }
+        if (part.shape === 'polygon' && (!Array.isArray(part.points) || part.points.length < 3 ||
+            !part.points.every(point => Array.isArray(point) && point.length === 2 &&
+              point.every(value => Number.isFinite(value) && Math.abs(value) <= 1000)))) {
+          invalid('polygon needs at least three finite coordinate pairs within ±1000.');
+        }
+      });
+    }
+
+    document.getElementById('btn-char-export').addEventListener('click', () => {
+      const target = EditorState.selectedCharTarget;
+      try {
+        const blob = new Blob([JSON.stringify({ version: 1, parts: getActiveCharacterShapes() }, null, 2)], {
+          type: 'application/json'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${AppState.activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${target}_character.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded character JSON!', '#00f0ff');
+      } catch (e) {
+        console.warn('Could not export character:', e);
+        showToast('Could not export character JSON.', '#ff3355');
+      }
+    });
+
+    const characterImportInput = document.getElementById('input-char-import');
+    document.getElementById('btn-char-import').addEventListener('click', () => characterImportInput.click());
+    characterImportInput.addEventListener('change', async () => {
+      const file = characterImportInput.files[0];
+      if (!file) return;
+      const song = AppState.activeSong;
+      const target = EditorState.selectedCharTarget;
+      try {
+        const data = JSON.parse(await file.text());
+        validateCharacterImport(data);
+        if (AppState.activeSong !== song || EditorState.selectedCharTarget !== target) {
+          throw new Error('The active song or selected character changed while reading the file.');
+        }
+        recordStudioHistory();
+        song.customCharacters[target] = data.parts;
+        song.customCharacters[target + 'Preset'] = 'custom';
+        song.customCharacters[target + 'Modified'] = true;
+        EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
+        updateStudioCustomBadge();
+        renderCharLayerList();
+        syncCharPropPanel();
+        SoundEngine.playMenuSFX('confirm');
+        showToast('Character imported! Export the chart to save it with this song.', '#26ff6b');
+      } catch (e) {
+        console.warn('Could not import character:', e);
+        showToast(`Could not import character: ${e.message}`, '#ff3355');
+      } finally {
+        characterImportInput.value = '';
+      }
     });
 
     function renderCharEditorCanvas() {

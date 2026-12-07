@@ -823,8 +823,7 @@
     });
 
     // --- Share & Import Chart Codec ---
-    function generateShareExportCode() {
-      const s = AppState.activeSong;
+    function getShareChartPayload(s) {
       const payload = {
         v: 1,
         title: s.title,
@@ -865,6 +864,11 @@
           payload.customCharacters = cc;
         }
       }
+      return payload;
+    }
+
+    function generateShareExportCode() {
+      const payload = getShareChartPayload(AppState.activeSong);
       const jsonStr = JSON.stringify(payload);
       // Pretty-printed JSON with each note tuple formatted cleanly on its own line
       const prettyJsonStr = JSON.stringify(payload, null, 2).replace(
@@ -878,15 +882,20 @@
     }
 
     document.getElementById('btn-copy-share-code').addEventListener('click', () => {
+      const { jsonStr } = generateShareExportCode();
       const box = document.getElementById('share-export-box');
       box.select();
-      document.execCommand('copy');
+      if (!document.execCommand('copy')) {
+        showToast('Could not copy the chart code. Select and copy it manually.', '#ff3355');
+        return;
+      }
+      markStudioChartSaved(AppState.activeSong, jsonStr);
       SoundEngine.playMenuSFX('confirm');
       showToast('Chart Share Code copied to clipboard!', '#00f0ff');
     });
 
     document.getElementById('btn-download-json').addEventListener('click', () => {
-      const { prettyJsonStr } = generateShareExportCode();
+      const { jsonStr, prettyJsonStr } = generateShareExportCode();
       const blob = new Blob([prettyJsonStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -894,6 +903,7 @@
       a.download = `${AppState.activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_chart.json`;
       a.click();
       URL.revokeObjectURL(url);
+      markStudioChartSaved(AppState.activeSong, jsonStr);
       showToast('Downloaded readable .JSON chart file!', '#ffe600');
     });
 

@@ -19,6 +19,20 @@
       redoStack: []
     };
 
+    const savedStudioCharts = new WeakMap();
+
+    function markStudioChartSaved(song, json = JSON.stringify(getShareChartPayload(song))) {
+      savedStudioCharts.set(song, json);
+    }
+
+    window.addEventListener('beforeunload', e => {
+      const song = AppState.activeSong;
+      if (!song || !savedStudioCharts.has(song) ||
+          savedStudioCharts.get(song) === JSON.stringify(getShareChartPayload(song))) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
     function createStudioSnapshot() {
       const s = AppState.activeSong;
       return JSON.stringify({
@@ -162,15 +176,46 @@
       const canvas = document.getElementById('icon-preview-canvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = getHealthIcon(AppState.activeSong, 'opponent').healthColor || '#a855f7';
-      ctx.fillRect(20, 45, 100, 10);
-      ctx.fillStyle = getHealthIcon(AppState.activeSong, 'player').healthColor || '#26ff6b';
-      ctx.fillRect(120, 45, 100, 10);
       const side = document.getElementById('icon-target').value;
       const losing = document.getElementById('icon-variant').value === 'losing';
-      drawHealthBarIcon(ctx, 95, 50, 1.25, false, AppState.activeSong, side === 'opponent' && losing);
-      drawHealthBarIcon(ctx, 145, 50, 1.25, true, AppState.activeSong, side === 'player' && losing);
+      drawHealthBar(ctx, AppState.activeSong, {
+        x: (canvas.width - 520) / 2, y: (canvas.height - 18) / 2, width: 520, height: 18,
+        hudScale: 1, health: 50, iconPulse: 1,
+        opponentLosing: side === 'opponent' && losing, playerLosing: side === 'player' && losing
+      });
     }
+
+    function syncIconPositionControls() {
+      const side = document.getElementById('icon-target').value;
+      const icon = getHealthIcon(AppState.activeSong, side);
+      const scale = icon.scale ?? 1;
+      document.getElementById('icon-global-scale').value = scale;
+      document.getElementById('icon-global-scale-val').textContent = `${scale.toFixed(2)}x`;
+      ['x', 'y'].forEach(axis => {
+        const offset = icon[axis === 'x' ? 'offsetX' : 'offsetY'] ?? 0;
+        document.getElementById(`icon-global-offset-${axis}`).value = offset;
+        document.getElementById(`icon-global-offset-${axis}-val`).textContent = `${offset} px`;
+      });
+    }
+
+    let iconPositionEditInProgress = false;
+    [['icon-global-scale', 'scale'], ['icon-global-offset-x', 'offsetX'],
+      ['icon-global-offset-y', 'offsetY']].forEach(([id, property]) => {
+      const input = document.getElementById(id);
+      input.addEventListener('input', e => {
+        const song = AppState.activeSong;
+        const side = document.getElementById('icon-target').value;
+        if (!iconPositionEditInProgress) {
+          recordStudioHistory();
+          iconPositionEditInProgress = true;
+        }
+        setSongHealthIcon(song, side, { ...getHealthIcon(song, side), [property]: Number(e.target.value) });
+        syncIconPositionControls();
+        renderIconPreview();
+      });
+      input.addEventListener('change', () => { iconPositionEditInProgress = false; });
+      input.addEventListener('blur', () => { iconPositionEditInProgress = false; });
+    });
 
     function syncIconLibrary() {
       const select = document.getElementById('icon-library');
@@ -197,30 +242,40 @@
 
     function syncIconEditor() {
       iconDrawing = null;
+      iconPositionEditInProgress = false;
       const version = ++iconEditorVersion;
       const song = AppState.activeSong;
       const side = document.getElementById('icon-target').value;
       const icon = getHealthIcon(song, side);
       const variant = document.getElementById('icon-variant').value;
       document.getElementById('icon-preset').value = icon.preset;
-      document.getElementById('icon-link').value = icon.image && isHttpsUrl(icon.image) ? icon.image : '';
+      document.getElementById('icon-link').value = icon.preset === 'custom' && icon.image && isHttpsUrl(icon.image)
+        ? normalizeGitHubAudioUrl(icon.image) : '';
       document.getElementById('icon-flip').textContent = `FLIP: ${icon.flip ? 'ON' : 'OFF'}`;
       document.getElementById('icon-health-color').value = icon.healthColor || (side === 'player' ? '#26ff6b' : '#a855f7');
       document.getElementById('icon-no-antialias').checked = icon.noAntialias !== false;
       iconCanvas.style.imageRendering = icon.noAntialias === false ? 'auto' : 'pixelated';
-      iconCanvas.width = 64;
+      iconCanvas.width = iconCanvas.height = 64;
       iconCanvasLoading = false;
-      if (icon.preset === 'custom' && icon.image) {
+      if (icon.image) {
         const image = getHealthIconImage(icon.image, side);
         const draw = () => {
           if (version !== iconEditorVersion || AppState.activeSong !== song || EditorState.activeTab !== 'icon' ||
               document.getElementById('icon-target').value !== side ||
-              getHealthIcon(song, side).image !== icon.image || getHealthIcon(song, side).preset !== 'custom') return;
+              getHealthIcon(song, side).image !== icon.image || getHealthIcon(song, side).preset !== icon.preset) return;
           iconCanvasLoading = false;
           const sheet = image.naturalWidth === image.naturalHeight * 2;
           const width = sheet ? image.naturalHeight : image.naturalWidth;
+          if (width > 4096 || image.naturalHeight > 4096) {
+            showToast('Icon images must be at most 4096 × 4096 pixels per variant in the editor.', '#ff3355');
+            return;
+          }
+          iconCanvas.width = width;
+          iconCanvas.height = image.naturalHeight;
+          iconCanvas.style.imageRendering = width >= 150 && image.naturalHeight >= 150
+            ? 'auto' : (icon.noAntialias === false ? 'auto' : 'pixelated');
           iconContext.imageSmoothingEnabled = icon.noAntialias === false;
-          iconContext.drawImage(image, sheet && variant === 'losing' ? width : 0, 0, width, image.naturalHeight, 0, 0, 64, 64);
+          iconContext.drawImage(image, sheet && variant === 'losing' ? width : 0, 0, width, image.naturalHeight, 0, 0, width, image.naturalHeight);
         };
         if (image.complete && image.naturalWidth) draw();
         else if (!image.complete) {
@@ -231,17 +286,19 @@
           }, { once: true });
         }
       } else {
-        drawHealthBarIcon(iconContext, 32, 32, 1.25, side === 'player', song, false);
+        drawHealthBarIcon(iconContext, 32, 32, 1.25, side === 'player', song, variant === 'losing');
       }
       syncIconLibrary();
+      syncIconPositionControls();
       renderIconPreview();
     }
 
     document.getElementById('icon-target').addEventListener('change', syncIconEditor);
     document.getElementById('icon-variant').addEventListener('change', syncIconEditor);
     document.getElementById('icon-link-load').addEventListener('click', () => {
-      const url = document.getElementById('icon-link').value.trim();
-      if (url.length > 2000 || !isHttpsUrl(url)) {
+      const inputUrl = document.getElementById('icon-link').value.trim();
+      const url = normalizeGitHubAudioUrl(inputUrl);
+      if (inputUrl.length > 2000 || !isHttpsUrl(url)) {
         showToast('Enter a valid HTTPS image link', '#ff3355');
         return;
       }
@@ -283,7 +340,7 @@
           showToast('Could not export this image; its host must allow CORS', '#ff3355');
         }
       };
-      if (icon.preset !== 'custom' || !icon.image) {
+      if (!icon.image) {
         download(iconCanvas);
         return;
       }
@@ -304,8 +361,13 @@
       const side = document.getElementById('icon-target').value;
       const current = getHealthIcon(song, side);
       recordStudioHistory();
-      let image = current.image;
-      if (e.target.value === 'custom' && !image) {
+      if (e.target.value !== 'custom') {
+        setSongHealthIcon(song, side, { ...healthIconPresets[e.target.value] });
+        syncIconEditor();
+        return;
+      }
+      let image = current.preset === 'custom' ? current.image : null;
+      if (!image) {
         const blank = document.createElement('canvas');
         blank.width = blank.height = 64;
         image = blank.toDataURL('image/png');
@@ -318,7 +380,7 @@
     });
     document.getElementById('icon-new').addEventListener('click', () => {
       recordStudioHistory();
-      iconCanvas.width = 64;
+      iconCanvas.width = iconCanvas.height = 64;
       const side = document.getElementById('icon-target').value;
       setSongHealthIcon(AppState.activeSong, side,
         { ...getHealthIcon(AppState.activeSong, side), preset: 'custom', image: iconCanvas.toDataURL('image/png') });
@@ -345,7 +407,9 @@
       recordStudioHistory();
       if (!song.healthIcons) song.healthIcons = {};
       if (!song.healthIcons.library) song.healthIcons.library = [];
-      const icon = { name, image: current.preset === 'custom' && current.image ? current.image : iconCanvas.toDataURL('image/png') };
+      const icon = { name, image: current.image || iconCanvas.toDataURL('image/png'),
+        scale: current.scale ?? 1, offsetX: current.offsetX ?? 0, offsetY: current.offsetY ?? 0,
+        flip: !!current.flip, healthColor: current.healthColor, noAntialias: current.noAntialias };
       if (index < 0) song.healthIcons.library.push(icon);
       else song.healthIcons.library[index] = icon;
       updateStudioCustomBadge();
@@ -363,7 +427,10 @@
       }
       recordStudioHistory();
       const side = document.getElementById('icon-target').value;
-      setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: icon.image });
+      setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: icon.image,
+        scale: icon.scale ?? 1, offsetX: icon.offsetX ?? 0, offsetY: icon.offsetY ?? 0,
+        flip: icon.flip ?? false, healthColor: icon.healthColor ?? getHealthIcon(song, side).healthColor,
+        noAntialias: icon.noAntialias ?? getHealthIcon(song, side).noAntialias });
       syncIconEditor();
     });
     document.getElementById('icon-delete-saved').addEventListener('click', () => {
@@ -385,13 +452,13 @@
 
     function iconPoint(e) {
       const rect = iconCanvas.getBoundingClientRect();
-      const x = Math.floor((e.clientX - rect.left) * 64 / rect.width);
-      const y = Math.floor((e.clientY - rect.top) * 64 / rect.height);
+      const x = Math.floor((e.clientX - rect.left) * iconCanvas.width / rect.width);
+      const y = Math.floor((e.clientY - rect.top) * iconCanvas.height / rect.height);
       return { x, y };
     }
     function paintIconPoint(e) {
       const { x, y } = iconPoint(e);
-      if (x < 0 || x >= 64 || y < 0 || y >= 64) {
+      if (x < 0 || x >= iconCanvas.width || y < 0 || y >= iconCanvas.height) {
         iconDrawing.last = null;
         return;
       }
@@ -400,7 +467,8 @@
         iconContext.putImageData(iconDrawing.before, 0, 0);
         const start = iconDrawing.start;
         const layer = document.createElement('canvas');
-        layer.width = layer.height = 64;
+        layer.width = iconCanvas.width;
+        layer.height = iconCanvas.height;
         const ctx = layer.getContext('2d');
         ctx.fillStyle = ctx.strokeStyle = document.getElementById('icon-color').value;
         ctx.lineWidth = Number(document.getElementById('icon-brush').value);
@@ -423,7 +491,7 @@
           ctx.fill();
         }
         if (document.getElementById('icon-no-antialias').checked) {
-          const pixels = ctx.getImageData(0, 0, 64, 64);
+          const pixels = ctx.getImageData(0, 0, layer.width, layer.height);
           for (let i = 3; i < pixels.data.length; i += 4) pixels.data[i] = pixels.data[i] >= 128 ? 255 : 0;
           ctx.putImageData(pixels, 0, 0);
         }
@@ -461,7 +529,8 @@
       }
       recordStudioHistory();
       iconDrawing = { pointerId: e.pointerId, song: AppState.activeSong, side: document.getElementById('icon-target').value,
-        variant: document.getElementById('icon-variant').value, icon, last: null, start: iconPoint(e), before: iconContext.getImageData(0, 0, 64, 64) };
+        variant: document.getElementById('icon-variant').value, icon, last: null, start: iconPoint(e),
+        before: iconContext.getImageData(0, 0, iconCanvas.width, iconCanvas.height) };
       iconCanvas.setPointerCapture(e.pointerId);
       paintIconPoint(e);
     });
@@ -472,24 +541,31 @@
       if (!iconDrawing || e.pointerId !== iconDrawing.pointerId) return;
       const drawing = iconDrawing;
       iconDrawing = null;
-      const image = drawing.icon.preset === 'custom' && drawing.icon.image ? getHealthIconImage(drawing.icon.image, drawing.side) : null;
+      const image = drawing.icon.image ? getHealthIconImage(drawing.icon.image, drawing.side) : null;
       const sheet = image && image.complete && image.naturalWidth === image.naturalHeight * 2;
       let output = iconCanvas;
       if (sheet || drawing.variant === 'losing') {
         output = document.createElement('canvas');
-        output.width = 128;
-        output.height = 64;
+        output.width = iconCanvas.width * 2;
+        output.height = iconCanvas.height;
         const ctx = output.getContext('2d');
         ctx.imageSmoothingEnabled = false;
         if (image && image.complete && image.naturalWidth) {
-          ctx.drawImage(image, 0, 0, sheet ? 128 : 64, 64);
-          if (!sheet) ctx.drawImage(image, 64, 0, 64, 64);
+          ctx.drawImage(image, 0, 0);
+          if (!sheet) ctx.drawImage(image, iconCanvas.width, 0);
         } else {
-          ctx.putImageData(drawing.before, drawing.variant === 'losing' ? 0 : 64, 0);
+          ctx.putImageData(drawing.before, drawing.variant === 'losing' ? 0 : iconCanvas.width, 0);
         }
-        ctx.drawImage(iconCanvas, drawing.variant === 'losing' ? 64 : 0, 0);
+        ctx.clearRect(drawing.variant === 'losing' ? iconCanvas.width : 0, 0, iconCanvas.width, iconCanvas.height);
+        ctx.drawImage(iconCanvas, drawing.variant === 'losing' ? iconCanvas.width : 0, 0);
       }
-      setSongHealthIcon(drawing.song, drawing.side, { ...drawing.icon, preset: 'custom', image: output.toDataURL('image/png') });
+      const dataUrl = output.toDataURL('image/png');
+      if (!isValidHealthIconImage(dataUrl)) {
+        showToast('Edited icon exceeds the 4 MB PNG limit; changes were not saved.', '#ff3355');
+        syncIconEditor();
+        return;
+      }
+      setSongHealthIcon(drawing.song, drawing.side, { ...drawing.icon, preset: 'custom', image: dataUrl });
       syncIconEditor();
     }
     iconCanvas.addEventListener('pointerup', finishIconDrawing);
@@ -500,7 +576,7 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024) {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > MAX_HEALTH_ICON_BYTES) {
         showToast('Choose a PNG, JPEG or WebP image under 4 MB', '#ff3355');
         return;
       }
@@ -528,13 +604,17 @@
           return;
         }
         const canvas = document.createElement('canvas');
-        canvas.width = image.naturalWidth === image.naturalHeight * 2 ? 128 : 64;
-        canvas.height = 64;
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
         const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = getHealthIcon(song, side).noAntialias === false;
-        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0);
+        const dataUrl = canvas.toDataURL('image/png');
+        if (!isValidHealthIconImage(dataUrl)) {
+          showToast('Converted icon exceeds the 4 MB PNG limit.', '#ff3355');
+          return;
+        }
         recordStudioHistory();
-        setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: canvas.toDataURL('image/png') });
+        setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: dataUrl });
         if (EditorState.activeTab === 'icon') syncIconEditor();
       };
       image.onerror = () => {
@@ -672,6 +752,7 @@
     function initEditorScreen() {
       MediaController.stopAll();
       const song = AppState.activeSong;
+      if (!savedStudioCharts.has(song)) markStudioChartSaved(song);
       document.getElementById('ed-song-title').value = song.title;
       document.getElementById('ed-bpm').value = song.bpm;
       document.getElementById('ed-timeline-scrubber').max = song.duration || 60;

@@ -446,6 +446,7 @@
             <p class="text-sm text-slate-300">
               Export your current chart as a shareable code string or JSON file so friends can play it! If your chart uses a URL (YouTube or direct MP3), the link is embedded right inside the share code.
             </p>
+            <p class="text-xs text-slate-400">After studio edits, copy the share code or download the chart JSON to save them. Your browser warns before a refresh or page close if changes remain unsaved. Local audio files are not included in the chart export.</p>
 
             <!-- Export Box -->
             <div>
@@ -1061,6 +1062,25 @@
               </div>
             </div>
 
+            <div class="pt-1 border-t border-slate-800 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-cyan-300">
+                <input id="st-prop-gradient-enabled" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+                <span>Two-Color Gradient</span>
+              </label>
+              <div id="st-gradient-options" class="hidden grid grid-cols-2 gap-2">
+                <label class="text-[10px] font-mono-code text-slate-400">SECOND COLOR
+                  <input id="st-prop-gradient-color" type="color" value="#00f0ff" class="w-full h-8 rounded bg-black border border-slate-700 cursor-pointer" />
+                </label>
+                <label class="text-[10px] font-mono-code text-slate-400">ANGLE (°)
+                  <input id="st-prop-gradient-angle" type="number" min="0" max="359" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-white" />
+                </label>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-amber-300">
+                <input id="st-prop-antialias" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                <span>Antialias Edges</span>
+              </label>
+            </div>
+
             <!-- Cropped / Half-Shape Toggle -->
             <div class="pt-1 border-t border-slate-800 space-y-1.5">
               <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-amber-300">
@@ -1113,6 +1133,12 @@
           </button>
         </div>
         <p class="text-[11px] text-slate-400 font-mono-code">Add shapes to build your character. Drag layers to reorder Z-depth.</p>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-char-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT JSON</button>
+          <button id="btn-char-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT JSON</button>
+          <input id="input-char-import" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <p class="text-[11px] text-slate-400 font-mono-code">Import replaces the selected character. Undo with Ctrl+Z or the editor undo button.</p>
 
         <!-- Shape Creation Toolbar -->
         <div class="grid grid-cols-3 gap-1.5">
@@ -1168,6 +1194,7 @@
             <button data-test-pose="1" class="char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">↓</button>
             <button data-test-pose="2" class="char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">↑</button>
             <button data-test-pose="3" class="char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">→</button>
+            <button data-test-pose="4" class="char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">MISS</button>
           </div>
         </div>
         <div class="relative flex-1 overflow-hidden">
@@ -1316,6 +1343,25 @@
               </div>
             </div>
 
+            <div class="pt-1 border-t border-slate-800 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-cyan-300">
+                <input id="ch-prop-gradient-enabled" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+                <span>Two-Color Gradient</span>
+              </label>
+              <div id="ch-gradient-options" class="hidden grid grid-cols-2 gap-2">
+                <label class="text-[10px] font-mono-code text-slate-400">SECOND COLOR
+                  <input id="ch-prop-gradient-color" type="color" value="#ff2a85" class="w-full h-8 rounded bg-black border border-slate-700 cursor-pointer" />
+                </label>
+                <label class="text-[10px] font-mono-code text-slate-400">ANGLE (°)
+                  <input id="ch-prop-gradient-angle" type="number" min="0" max="359" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-white" />
+                </label>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-amber-300">
+                <input id="ch-prop-antialias" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                <span>Antialias Edges</span>
+              </label>
+            </div>
+
             <!-- Expression / Pose Visibility Filter -->
             <div class="pt-1 border-t border-slate-800 space-y-1.5">
               <label class="block text-[10px] font-mono-code text-cyan-300">SHOW ON EXPRESSION / POSE</label>
@@ -1325,7 +1371,16 @@
                 <option value="sing">Singing Only (← ↓ ↑ →)</option>
                 <option value="normal">Normal Eyes (Idle + Singing)</option>
                 <option value="miss">Miss Pose Only</option>
+                <option value="custom">Custom Per-Pose</option>
               </select>
+              <div class="grid grid-cols-2 gap-1 text-[10px] font-bold text-slate-300">
+                <label class="flex items-center gap-1"><input id="ch-pose-idle" type="checkbox" class="accent-cyan-400" /> IDLE</label>
+                <label class="flex items-center gap-1"><input id="ch-pose-miss" type="checkbox" class="accent-cyan-400" /> MISS</label>
+                <label class="flex items-center gap-1"><input id="ch-pose-left" type="checkbox" class="accent-cyan-400" /> LEFT</label>
+                <label class="flex items-center gap-1"><input id="ch-pose-down" type="checkbox" class="accent-cyan-400" /> DOWN</label>
+                <label class="flex items-center gap-1"><input id="ch-pose-up" type="checkbox" class="accent-cyan-400" /> UP</label>
+                <label class="flex items-center gap-1"><input id="ch-pose-right" type="checkbox" class="accent-cyan-400" /> RIGHT</label>
+              </div>
             </div>
 
             <!-- Crop / Half-Shape Option -->
@@ -1365,7 +1420,7 @@
           <option value="spooky">Spooky Kids</option>
           <option value="custom">Custom drawing / upload</option>
         </select>
-        <p class="text-xs text-slate-400">Choose an icon for each side. Draw or upload a custom image to replace that side's icon. Custom icons are saved in shared charts.</p>
+        <p class="text-xs text-slate-400">Choose an icon for each side. Presets load their default image, color, flip, scale and offset. Draw or upload a custom image to replace that side's icon. Custom icons are saved in shared charts.</p>
         <div class="flex flex-wrap gap-2">
           <button id="icon-new" class="btn-fnf px-3 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">NEW BLANK</button>
           <label class="btn-fnf px-3 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold cursor-pointer">
@@ -1373,7 +1428,7 @@
             <input id="icon-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
           </label>
         </div>
-        <p class="text-xs text-slate-400">PNG, JPEG or WebP, up to 4 MB. A 1:1 image becomes one icon. A 2:1 image (for example 300 × 150) is split into a sheet: left half is NEUTRAL, right half is LOSING.</p>
+        <p class="text-xs text-slate-400">PNG, JPEG or WebP, up to 4 MB. A square image becomes one icon. A 2:1 image (for example 300 × 150) is split into a sheet: left half is NEUTRAL, right half is LOSING. Uploads retain their original resolution; the converted PNG must also fit within 4 MB.</p>
         <div class="space-y-2 border-t border-slate-700 pt-4">
           <label for="icon-link" class="block text-xs font-mono-code text-slate-300">IMAGE LINK</label>
           <div class="flex gap-2">
@@ -1428,12 +1483,36 @@
           <label class="flex items-center gap-2">BRUSH <input id="icon-brush" type="range" min="1" max="8" value="2" class="w-24" /> <span id="icon-brush-value">2</span>px</label>
           <label class="flex items-center gap-2"><input id="icon-erase" type="checkbox" class="accent-pink-500" /> ERASER</label>
         </div>
-        <p class="text-xs text-slate-400 text-center">Draw over a preset or start blank. Transparent pixels remain transparent.</p>
+        <p class="text-xs text-slate-400 text-center">Draw over a preset or start blank. Images use their original resolution in the editor; transparent pixels remain transparent.</p>
       </div>
       <div class="lg:col-span-3 p-5 bg-[#120e24] space-y-4">
         <div class="font-display text-sm text-cyan-300">IN-GAME PREVIEW</div>
-        <canvas id="icon-preview-canvas" width="240" height="100" class="w-full max-w-[240px] rounded-xl bg-slate-900"></canvas>
-        <p class="text-xs text-slate-400">Opponent is on the left; player is on the right.</p>
+        <canvas id="icon-preview-canvas" width="560" height="320" class="w-full max-w-[560px] rounded-xl bg-slate-900"></canvas>
+        <p class="text-xs text-slate-400">Opponent is on the left; player is on the right. Preview shows 50% health at 1280 × 720, without the in-game beat pulse.</p>
+        <div class="space-y-3 border-t border-slate-700 pt-4">
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-global-scale" class="text-cyan-300">HEALTH ICON SCALE</label>
+              <span id="icon-global-scale-val">1.00x</span>
+            </div>
+            <input id="icon-global-scale" type="range" min="0.5" max="2" step="0.05" value="1" class="w-full accent-cyan-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-global-offset-x" class="text-cyan-300">HEALTH ICON X OFFSET</label>
+              <span id="icon-global-offset-x-val">0 px</span>
+            </div>
+            <input id="icon-global-offset-x" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-mono-code font-bold">
+              <label for="icon-global-offset-y" class="text-cyan-300">HEALTH ICON Y OFFSET</label>
+              <span id="icon-global-offset-y-val">0 px</span>
+            </div>
+            <input id="icon-global-offset-y" type="range" min="-100" max="100" step="1" value="0" class="w-full accent-cyan-400" />
+          </div>
+          <p class="text-xs text-slate-400">Settings apply to the selected side's neutral and losing icons, and are saved with the chart. Offsets are measured in gameplay pixels at 1280 × 720.</p>
+        </div>
       </div>
     </div>
 
