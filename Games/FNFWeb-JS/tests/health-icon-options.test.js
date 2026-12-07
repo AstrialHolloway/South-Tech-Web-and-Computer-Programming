@@ -36,6 +36,34 @@ test('gameplay positions each icon independently while retaining pulse and HUD s
   assert.deepEqual(calls.map(call => call[4]), [false, true]);
 });
 
+test('GIF icons are split down the middle and the losing half is drawn from the right', () => {
+  const rendering = read('rendering.js');
+  const calls = [];
+  const ctx = {
+    fillStyle: '', save() {}, restore() {}, translate() {}, scale() {},
+    fillRect() {}, strokeRect() {},
+    drawImage(image, ...args) { calls.push(['image', image.src, ...args]); }
+  };
+  const song = { style: 'fresh', healthIcons: { opponent: { preset: 'custom', image: 'data:image/gif;base64,R0lGODlh' } } };
+  const context = vm.createContext({
+    isSkidAndPumpSong: () => false,
+    getHealthIconImage: src => ({ src, complete: true, naturalWidth: 542, naturalHeight: 184 })
+  });
+  vm.runInContext(rendering.slice(
+    rendering.indexOf('    function isGifHealthIcon'),
+    rendering.indexOf('    function isValidHealthIconImage')
+  ), context);
+  vm.runInContext(rendering.slice(
+    rendering.indexOf('    const healthIconPresetBaseUrl'),
+    rendering.indexOf('    const healthIconImages')
+  ), context);
+  vm.runInContext(rendering.slice(rendering.indexOf('    function drawHealthBarIcon')), context);
+  context.drawHealthBarIcon(ctx, 0, 0, 1, false, song, true);
+  const [, src, sx, sy, sw, sh] = calls[0];
+  assert.equal(src, 'data:image/gif;base64,R0lGODlh');
+  assert.deepEqual([sx, sy, sw, sh], [271, 0, 271, 184]);
+});
+
 test('default icons draw the requested sheet variants, flip and bar colors', () => {
   const rendering = read('rendering.js');
   const calls = [];
@@ -51,6 +79,10 @@ test('default icons draw the requested sheet variants, flip and bar colors', () 
     isSkidAndPumpSong: s => s?.style === 'fresh',
     getHealthIconImage: src => ({ src, complete: true, naturalWidth: 300, naturalHeight: 150 })
   });
+  vm.runInContext(rendering.slice(
+    rendering.indexOf('    function isGifHealthIcon'),
+    rendering.indexOf('    function isValidHealthIconImage')
+  ), context);
   vm.runInContext(rendering.slice(
     rendering.indexOf('    const healthIconPresetBaseUrl'),
     rendering.indexOf('    const healthIconImages')

@@ -186,6 +186,17 @@
         hudScale: 1, health: 50, iconPulse: 1,
         opponentLosing: side === 'opponent' && losing, playerLosing: side === 'player' && losing
       });
+      if (isGifHealthIcon(getHealthIcon(AppState.activeSong, 'player').image) ||
+          isGifHealthIcon(getHealthIcon(AppState.activeSong, 'opponent').image)) scheduleIconPreviewAnimation();
+    }
+
+    let iconPreviewAnimationFrame = 0;
+    function scheduleIconPreviewAnimation() {
+      if (iconPreviewAnimationFrame) return;
+      iconPreviewAnimationFrame = requestAnimationFrame(() => {
+        iconPreviewAnimationFrame = 0;
+        if (AppState.screen === 'editor' && EditorState.activeTab === 'icon') renderIconPreview();
+      });
     }
 
     function syncIconPositionControls() {
@@ -318,8 +329,9 @@
               document.getElementById('icon-target').value !== side ||
               getHealthIcon(song, side).image !== icon.image || getHealthIcon(song, side).preset !== icon.preset) return;
           iconCanvasLoading = false;
-          const sheet = image.naturalWidth === image.naturalHeight * 2;
-          const width = sheet ? image.naturalHeight : image.naturalWidth;
+          const gif = isGifHealthIcon(icon.image);
+          const sheet = gif || image.naturalWidth === image.naturalHeight * 2;
+          const width = sheet ? (gif ? Math.floor(image.naturalWidth / 2) : image.naturalHeight) : image.naturalWidth;
           if (width > 4096 || image.naturalHeight > 4096) {
             showToast('Icon images must be at most 4096 × 4096 pixels per variant in the editor.', '#ff3355');
             return;
@@ -609,8 +621,11 @@
       if (e.button !== 0 || iconDrawing) return;
       e.preventDefault();
       const icon = getHealthIcon(AppState.activeSong, document.getElementById('icon-target').value);
+      if (isGifHealthIcon(icon.image)) {
+        showToast('GIF icons are view-only for now.', '#ff3355');
+        return;
+      }
       if (icon.preset === 'custom' && icon.image && isHttpsUrl(icon.image)) {
-        showToast('Linked icons are view-only. Start a blank icon or upload an image to draw.', '#ff3355');
         return;
       }
       if (iconCanvasLoading) {
@@ -666,8 +681,8 @@
       const file = e.target.files[0];
       e.target.value = '';
       if (!file) return;
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > MAX_HEALTH_ICON_BYTES) {
-        showToast('Choose a PNG, JPEG or WebP image under 4 MB', '#ff3355');
+      if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > MAX_HEALTH_ICON_BYTES) {
+        showToast('Choose a PNG, JPEG, WebP or GIF image under 4 MB', '#ff3355');
         return;
       }
       const song = AppState.activeSong;
@@ -689,8 +704,25 @@
           showToast('Icon images must be at most 4096 × 4096 pixels', '#ff3355');
           return;
         }
-        if (image.naturalWidth !== image.naturalHeight && image.naturalWidth !== image.naturalHeight * 2) {
+        const isGif = file.type === 'image/gif';
+        if (!isGif && image.naturalWidth !== image.naturalHeight && image.naturalWidth !== image.naturalHeight * 2) {
           showToast('Icon images must be square or twice as wide as they are tall', '#ff3355');
+          return;
+        }
+        const applyUploadedIcon = dataUrl => {
+          if (!isValidHealthIconImage(dataUrl)) {
+            showToast('Converted icon exceeds the 4 MB PNG limit.', '#ff3355');
+            return;
+          }
+          recordStudioHistory();
+          setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: dataUrl });
+          if (EditorState.activeTab === 'icon') syncIconEditor();
+        };
+        if (isGif) {
+          // Keep the original bytes so the animation is preserved.
+          const reader = new FileReader();
+          reader.onload = () => applyUploadedIcon(reader.result);
+          reader.readAsDataURL(file);
           return;
         }
         const canvas = document.createElement('canvas');
@@ -698,14 +730,7 @@
         canvas.height = image.naturalHeight;
         const ctx = canvas.getContext('2d');
         ctx.drawImage(image, 0, 0);
-        const dataUrl = canvas.toDataURL('image/png');
-        if (!isValidHealthIconImage(dataUrl)) {
-          showToast('Converted icon exceeds the 4 MB PNG limit.', '#ff3355');
-          return;
-        }
-        recordStudioHistory();
-        setSongHealthIcon(song, side, { ...getHealthIcon(song, side), preset: 'custom', image: dataUrl });
-        if (EditorState.activeTab === 'icon') syncIconEditor();
+        applyUploadedIcon(canvas.toDataURL('image/png'));
       };
       image.onerror = () => {
         URL.revokeObjectURL(url);

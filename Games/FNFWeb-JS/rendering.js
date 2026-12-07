@@ -934,10 +934,14 @@
 
     const MAX_HEALTH_ICON_BYTES = 4 * 1024 * 1024;
 
+    function isGifHealthIcon(src) {
+      return typeof src === 'string' && (src.startsWith('data:image/gif;') || /\.gif(?:[?#]|$)/i.test(src));
+    }
+
     function isValidHealthIconImage(image) {
       if (typeof image !== 'string') return false;
-      const prefix = 'data:image/png;base64,';
-      if (image.startsWith(prefix)) {
+      const prefix = /^data:image\/(?:png|gif);base64,/.exec(image)?.[0];
+      if (prefix) {
         const data = image.slice(prefix.length);
         if (!data.length || data.length > Math.ceil(MAX_HEALTH_ICON_BYTES / 3) * 4 ||
             data.length % 4 === 1 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) return false;
@@ -1111,8 +1115,9 @@
         const image = getHealthIconImage(icon.image, side);
         if (image.complete && image.naturalWidth) {
           // A 2:1 image is a sheet: left half is neutral, right half is losing.
-          const isSheet = image.naturalWidth === image.naturalHeight * 2;
-          const half = image.naturalWidth / 2;
+          // GIFs are always split down the middle; other images are sheets only when exactly 2:1.
+          const isSheet = isGifHealthIcon(icon.image) || image.naturalWidth === image.naturalHeight * 2;
+          const half = Math.floor(image.naturalWidth / 2);
           const sx = isSheet && isDanger ? half : 0;
           const sw = isSheet ? half : image.naturalWidth;
           // Legacy icons (noAntialias unset) stay pixelated.
