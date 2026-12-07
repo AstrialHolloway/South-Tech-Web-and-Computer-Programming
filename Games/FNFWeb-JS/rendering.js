@@ -1120,8 +1120,8 @@
           const half = Math.floor(image.naturalWidth / 2);
           const sx = isSheet && isDanger ? half : 0;
           const sw = isSheet ? half : image.naturalWidth;
-          // Legacy icons (noAntialias unset) stay pixelated.
-          ctx.imageSmoothingEnabled = icon.noAntialias === false;
+          // Icons use antialiasing unless it is explicitly disabled.
+          ctx.imageSmoothingEnabled = icon.noAntialias !== true;
           ctx.drawImage(image, sx, 0, sw, image.naturalHeight, -25, -25, 50, 50);
         }
       }

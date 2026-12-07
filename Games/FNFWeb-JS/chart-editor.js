@@ -316,8 +316,8 @@
         ? normalizeGitHubAudioUrl(icon.image) : '';
       document.getElementById('icon-flip').textContent = `FLIP: ${icon.flip ? 'ON' : 'OFF'}`;
       document.getElementById('icon-health-color').value = icon.healthColor || (side === 'player' ? '#26ff6b' : '#a855f7');
-      document.getElementById('icon-no-antialias').checked = icon.noAntialias !== false;
-      iconCanvas.style.imageRendering = icon.noAntialias === false ? 'auto' : 'pixelated';
+      document.getElementById('icon-no-antialias').checked = icon.noAntialias === true;
+      iconCanvas.style.imageRendering = icon.noAntialias === true ? 'pixelated' : 'auto';
       iconCanvas.width = iconCanvas.height = 64;
       iconGhostCanvas.width = iconGhostCanvas.height = 64;
       iconGhostContext.clearRect(0, 0, iconGhostCanvas.width, iconGhostCanvas.height);
@@ -338,9 +338,8 @@
           }
           iconCanvas.width = width;
           iconCanvas.height = image.naturalHeight;
-          iconCanvas.style.imageRendering = width >= 150 && image.naturalHeight >= 150
-            ? 'auto' : (icon.noAntialias === false ? 'auto' : 'pixelated');
-          iconContext.imageSmoothingEnabled = icon.noAntialias === false;
+          iconCanvas.style.imageRendering = icon.noAntialias === true ? 'pixelated' : 'auto';
+          iconContext.imageSmoothingEnabled = icon.noAntialias !== true;
           iconContext.drawImage(image, sheet && variant === 'losing' ? width : 0, 0, width, image.naturalHeight, 0, 0, width, image.naturalHeight);
           iconGhostCanvas.width = iconCanvas.width;
           iconGhostCanvas.height = iconCanvas.height;

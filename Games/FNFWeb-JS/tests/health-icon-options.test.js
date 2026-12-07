@@ -64,6 +64,39 @@ test('GIF icons are split down the middle and the losing half is drawn from the 
   assert.deepEqual([sx, sy, sw, sh], [271, 0, 271, 184]);
 });
 
+test('health icons use antialiasing by default but honor explicit disable', () => {
+  const rendering = read('rendering.js');
+  const calls = [];
+  const ctx = {
+    fillStyle: '', imageSmoothingEnabled: null,
+    save() {}, restore() {}, translate() {}, scale() {},
+    fillRect() {}, strokeRect() {},
+    drawImage(image, ...args) { calls.push(['image', ...args]); }
+  };
+  const song = { healthIcons: {
+    player: { preset: 'custom', image: 'data:image/png;base64,AA==' },
+    opponent: { preset: 'custom', image: 'data:image/png;base64,AA==', noAntialias: true }
+  } };
+  const context = vm.createContext({
+    isSkidAndPumpSong: () => false,
+    getHealthIconImage: src => ({ src, complete: true, naturalWidth: 100, naturalHeight: 100 })
+  });
+  vm.runInContext(rendering.slice(
+    rendering.indexOf('    function isGifHealthIcon'),
+    rendering.indexOf('    function isValidHealthIconImage')
+  ), context);
+  vm.runInContext(rendering.slice(
+    rendering.indexOf('    const healthIconPresetBaseUrl'),
+    rendering.indexOf('    const healthIconImages')
+  ), context);
+  vm.runInContext(rendering.slice(rendering.indexOf('    function drawHealthBarIcon')), context);
+  context.drawHealthBarIcon(ctx, 0, 0, 1, true, song, false);
+  assert.equal(ctx.imageSmoothingEnabled, true);
+  context.drawHealthBarIcon(ctx, 0, 0, 1, false, song, false);
+  assert.equal(ctx.imageSmoothingEnabled, false);
+  assert.equal(calls.length, 2);
+});
+
 test('default icons draw the requested sheet variants, flip and bar colors', () => {
   const rendering = read('rendering.js');
   const calls = [];

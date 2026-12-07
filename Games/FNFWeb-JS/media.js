@@ -154,9 +154,11 @@
       isPlaying: false,
       hasVoices: false,
       voicesMuted: false,
+      lastVoicesSyncAt: -Infinity,
 
       play(startSec = 0) {
         this.stopAll();
+        this.lastVoicesSyncAt = -Infinity;
         const song = AppState.activeSong;
         const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
         try {
@@ -227,10 +229,17 @@
       },
 
       syncVoicesClock(masterSec) {
-        if (!this.hasVoices || !this.isPlaying || voicesEl.paused) return;
-        // Compare drift in real time so faster playback doesn't repeatedly seek the vocals.
-        if (Math.abs(voicesEl.currentTime - masterSec) > 0.08 * this.playbackRate) {
-          try { voicesEl.currentTime = masterSec; } catch (_) {}
+        if (!this.hasVoices || !this.isPlaying || this.mode !== 'audio' ||
+            voicesEl.paused || voicesEl.seeking || voicesEl.readyState < 2 ||
+            audioEl.seeking || audioEl.readyState < 2) return;
+        const drift = Math.abs(voicesEl.currentTime - masterSec);
+        const now = performance.now();
+        if (drift <= 0.25 * this.playbackRate || now - this.lastVoicesSyncAt < 1000) return;
+        try {
+          voicesEl.currentTime = masterSec;
+          this.lastVoicesSyncAt = now;
+        } catch (error) {
+          console.warn('Could not resynchronize song vocals:', error);
         }
       },
 

@@ -164,6 +164,22 @@ test('icon controls change only the selected side across both variants', () => {
   assert.equal(h.iconDraws.at(-2)[6], true);
 });
 
+test('antialiasing is enabled by default and explicit disable preference is preserved', () => {
+  const h = createHarness();
+  h.context.syncIconEditor();
+  assert.equal(h.element('icon-no-antialias').checked, false);
+  assert.equal(h.editorCanvas.getContext('2d').imageSmoothingEnabled, true);
+  assert.equal(h.editorCanvas.style.imageRendering, 'auto');
+
+  h.song.healthIcons = {
+    player: { preset: 'custom', image: 'data:image/png;base64,AA==', noAntialias: true }
+  };
+  h.context.syncIconEditor();
+  assert.equal(h.element('icon-no-antialias').checked, true);
+  assert.equal(h.editorCanvas.getContext('2d').imageSmoothingEnabled, false);
+  assert.equal(h.editorCanvas.style.imageRendering, 'pixelated');
+});
+
 test('undo and redo restore per-side icon layout and start a fresh slider edit', () => {
   const h = createHarness();
   const slider = h.element('icon-global-scale');

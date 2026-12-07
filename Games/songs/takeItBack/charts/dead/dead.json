@@ -1259,24 +1259,26 @@
       "preset": "custom",
       "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/icons/scene-bf.png",
       "flip": true,
+      "healthColor": "#7a6b67",
       "scale": 2,
       "offsetX": 20,
       "offsetY": 0,
-      "healthColor": "#7a6b67",
       "variantOffsets": {
         "losing": {
           "y": 15
         }
-      }
+      },
+      "noAntialias": false
     },
     "opponent": {
       "preset": "custom",
       "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/icons/arson.png",
       "flip": false,
+      "healthColor": "#d2d2d2",
       "scale": 2,
       "offsetX": -17,
       "offsetY": 0,
-      "healthColor": "#d2d2d2"
+      "noAntialias": false
     }
   },
   "customStage": {
