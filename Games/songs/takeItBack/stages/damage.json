@@ -1,0 +1,42 @@
+{
+  "modified": true,
+  "theme": "main",
+  "items": [
+    {
+      "id": "bg-sky",
+      "type": "builtInBg",
+      "name": "Main Stage Backdrop",
+      "x": 2118,
+      "y": 381,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 330,
+      "y": 629,
+      "scaleX": 3,
+      "scaleY": 3,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 998,
+      "y": 645,
+      "scaleX": 3,
+      "scaleY": 3,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    }
+  ]
+}
