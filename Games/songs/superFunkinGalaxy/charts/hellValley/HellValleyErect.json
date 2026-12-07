@@ -1898,6 +1898,31 @@
     [243100, 1, 0, 100],
     [243100, 1, 1, 0]
   ],
+  "healthIcons": {
+    "player": {
+      "preset": "custom",
+      "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/icons/bfSFG-icon.png",
+      "flip": true,
+      "scale": 2,
+      "offsetX": 13,
+      "offsetY": 0,
+      "healthColor": "#31b0d1",
+      "variantOffsets": {
+        "losing": {
+          "y": 15
+        }
+      }
+    },
+    "opponent": {
+      "preset": "custom",
+      "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/icons/skytrees-icon.png",
+      "flip": false,
+      "scale": 2,
+      "offsetX": -14,
+      "offsetY": 0,
+      "healthColor": "#000000"
+    }
+  },
   "customStage": {
     "modified": true,
     "items": [
