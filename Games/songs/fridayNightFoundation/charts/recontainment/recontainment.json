@@ -1744,6 +1744,42 @@
     [210162, 0, 1, 2473],
     [210164, 3, 0, 2473]
   ],
+  "healthIcons": {
+    "opponent": {
+      "preset": "custom",
+      "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/ryan-icon.png",
+      "flip": false,
+      "scale": 1.65,
+      "offsetX": -19,
+      "offsetY": 6,
+      "healthColor": "#333f72",
+      "variantOffsets": {
+        "neutral": {
+          "x": 13
+        },
+        "losing": {
+          "x": -20,
+          "y": -11
+        }
+      },
+      "noAntialias": false
+    },
+    "player": {
+      "preset": "custom",
+      "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/bf-recon.gif",
+      "flip": false,
+      "scale": 2,
+      "offsetX": 12,
+      "offsetY": 2,
+      "healthColor": "#31b0d1",
+      "variantOffsets": {
+        "losing": {
+          "y": 6,
+          "x": -3
+        }
+      }
+    }
+  },
   "customStage": {
     "modified": true,
     "items": [
@@ -1969,7 +2005,8 @@
         "cropped": false,
         "cropDir": "top"
       }
-    ]
+    ],
+    "theme": "auto"
   },
   "customCharacters": {
     "opponent": [
