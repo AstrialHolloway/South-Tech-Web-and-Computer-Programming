@@ -1,6 +1,10 @@
     // =========================================================================
     // 9B. STAGE EDITOR & CHARACTER EDITOR INTERACTIVE LOGIC
     // =========================================================================
+    // TODO: Add per-pose character part checkboxes; preserve existing poseVis data.
+    // TODO: Add character JSON import/export with validation and undo history.
+    // TODO: Add two-color linear gradients, angle, and antialias controls for
+    // stage and character shapes; preserve these fields when sharing charts.
     function renderStageLayerList() {
       const container = document.getElementById('stage-layer-list');
       if (!container) return;
