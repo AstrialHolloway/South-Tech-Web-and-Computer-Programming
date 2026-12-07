@@ -692,9 +692,11 @@
       const splitX = hbX + hbWidth * (1 - bfRatio);
 
       ctx.save();
-      ctx.fillStyle = '#a855f7';
+      const opponentBarColor = (song && song.healthIcons && song.healthIcons.opponent && song.healthIcons.opponent.healthColor) || '#a855f7';
+      const playerBarColor = (song && song.healthIcons && song.healthIcons.player && song.healthIcons.player.healthColor) || '#26ff6b';
+      ctx.fillStyle = opponentBarColor;
       ctx.fillRect(hbX, hbY, splitX - hbX, hbHeight);
-      ctx.fillStyle = '#26ff6b';
+      ctx.fillStyle = playerBarColor;
       ctx.fillRect(splitX, hbY, hbX + hbWidth - splitX, hbHeight);
 
       ctx.strokeStyle = '#0b0814';

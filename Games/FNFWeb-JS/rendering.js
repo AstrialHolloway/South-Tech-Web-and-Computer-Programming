@@ -345,6 +345,7 @@
       ctx.fill();
     }
 
+    // TODO: Render the editor's future gradient and antialias shape options here.
     function drawCustomShapeItem(ctx, item) {
       ctx.save();
       ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
@@ -628,6 +629,7 @@
       return m.translate(rig.bodyX, rig.bodyY).rotate(rotate(rig.bodyRot)).scale(rig.bodyScaleX, rig.bodyScaleY);
     }
 
+    // TODO: Support per-pose selections while retaining this legacy poseVis fallback.
     function isCharacterPartVisible(shape, pose) {
       const vis = shape.poseVis || 'all';
       return !(vis === 'idle' && pose !== -1) &&
@@ -874,18 +876,29 @@
         return null;
       }
       const result = {};
-      const validImage = image => typeof image === 'string' && image.length <= 100000 &&
-        /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(image);
+      const validImage = image => typeof image === 'string' && (
+        (image.length <= 100000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(image)) ||
+        (image.length <= 2000 && isHttpsUrl(image))
+      );
+      const validColor = color => color == null || (typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color));
+      const pickIconFields = icon => {
+        const fields = {};
+        if (icon.flip === true) fields.flip = true;
+        if (validColor(icon.healthColor) && icon.healthColor) fields.healthColor = icon.healthColor;
+        if (typeof icon.noAntialias === 'boolean') fields.noAntialias = icon.noAntialias;
+        return fields;
+      };
       ['player', 'opponent'].forEach(side => {
         const icon = icons[side];
         if (icon == null) return;
         if (typeof icon !== 'object' || !['dad', 'bf', 'spooky', 'custom'].includes(icon.preset) ||
             (icon.image != null && !validImage(icon.image)) ||
-            (icon.preset === 'custom' && !icon.image)) {
+            (icon.preset === 'custom' && !icon.image) ||
+            !validColor(icon.healthColor)) {
           console.warn(`Invalid ${side} health icon`);
           return;
         }
-        result[side] = { preset: icon.preset, image: icon.image || null };
+        result[side] = { preset: icon.preset, image: icon.image || null, ...pickIconFields(icon) };
       });
       if (icons.library != null) {
         if (!Array.isArray(icons.library) || icons.library.length > 20) {
@@ -905,6 +918,14 @@
       return Object.keys(result).length ? result : null;
     }
 
+    function isHttpsUrl(value) {
+      try {
+        return new URL(value).protocol === 'https:';
+      } catch (err) {
+        return false;
+      }
+    }
+
     function getHealthIcon(song, side) {
       return song && song.healthIcons && song.healthIcons[side]
         ? song.healthIcons[side]
@@ -922,6 +943,7 @@
           if (healthIconImages[side] === entry && AppState.screen === 'editor' && EditorState.activeTab === 'icon') renderIconPreview();
         };
         image.onerror = () => {
+          if (healthIconImages[side] !== entry || getHealthIcon(AppState.activeSong, side).image !== src) return;
           console.warn(`Could not decode ${side} health icon image`);
           showToast(`Could not load ${side} health icon image`, '#ff3355');
         };
@@ -937,11 +959,18 @@
 
       const side = isPlayer ? 'player' : 'opponent';
       const icon = getHealthIcon(song, side);
+      if (icon.flip) ctx.scale(-1, 1);
       if (icon.preset === 'custom' && icon.image) {
         const image = getHealthIconImage(icon.image, side);
         if (image.complete && image.naturalWidth) {
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(image, -25, -25, 50, 50);
+          // A 2:1 image is a sheet: left half is neutral, right half is losing.
+          const isSheet = image.naturalWidth === image.naturalHeight * 2;
+          const half = image.naturalWidth / 2;
+          const sx = isSheet && isDanger ? half : 0;
+          const sw = isSheet ? half : image.naturalWidth;
+          // Legacy icons (noAntialias unset) stay pixelated.
+          ctx.imageSmoothingEnabled = icon.noAntialias === false;
+          ctx.drawImage(image, sx, 0, sw, image.naturalHeight, -25, -25, 50, 50);
         }
         ctx.restore();
         return;

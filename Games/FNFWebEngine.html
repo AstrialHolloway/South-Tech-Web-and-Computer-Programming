@@ -1373,7 +1373,23 @@
             <input id="icon-upload" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
           </label>
         </div>
-        <p class="text-xs text-slate-400">PNG, JPEG or WebP, up to 4 MB. Images are resized to 64 × 64.</p>
+        <p class="text-xs text-slate-400">PNG, JPEG or WebP, up to 4 MB. A 1:1 image becomes one icon. A 2:1 image (for example 300 × 150) is split into a sheet: left half is NEUTRAL, right half is LOSING.</p>
+        <div class="space-y-2 border-t border-slate-700 pt-4">
+          <label for="icon-link" class="block text-xs font-mono-code text-slate-300">IMAGE LINK</label>
+          <div class="flex gap-2">
+            <input id="icon-link" type="url" placeholder="https://example.com/icon.png" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black border border-slate-600 text-white text-xs" />
+            <button id="icon-link-load" class="btn-fnf px-3 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold">LOAD</button>
+          </div>
+          <p class="text-xs text-slate-400">Links are shared with the chart, so other players can see the image. Link icons are view-only here; draw or upload to replace one. The image host must allow browsers to load it.</p>
+        </div>
+        <div class="space-y-2 border-t border-slate-700 pt-4">
+          <div class="flex flex-wrap gap-2">
+            <button id="icon-flip" class="btn-fnf px-3 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">FLIP: OFF</button>
+            <button id="icon-export-png" class="btn-fnf px-3 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold">EXPORT PNG</button>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-300">HEALTH BAR COLOR <input id="icon-health-color" type="color" value="#a855f7" class="w-10 h-8" /></label>
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-300"><input id="icon-no-antialias" type="checkbox" class="accent-pink-500" checked /> DISABLE ANTIALIASING</label>
+        </div>
         <div class="space-y-2 border-t border-slate-700 pt-4">
           <label for="icon-name" class="block text-xs font-mono-code text-slate-300">SAVE CUSTOM ICON</label>
           <input id="icon-name" type="text" maxlength="40" placeholder="Icon name" class="w-full px-3 py-2 rounded-xl bg-black border border-slate-600 text-white" />
@@ -1389,6 +1405,23 @@
       </div>
       <div class="lg:col-span-5 p-5 bg-[#090712] flex flex-col items-center gap-3">
         <div class="font-display text-sm text-yellow-300">DRAW ICON</div>
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
+          <label class="flex items-center gap-2">VARIANT
+            <select id="icon-variant" class="px-2 py-1 rounded-lg bg-black border border-slate-600 text-white">
+              <option value="neutral">NEUTRAL (left)</option>
+              <option value="losing">LOSING (right)</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-2">TOOL
+            <select id="icon-tool" class="px-2 py-1 rounded-lg bg-black border border-slate-600 text-white">
+              <option value="brush">Brush</option>
+              <option value="line">Line</option>
+              <option value="rect">Rectangle</option>
+              <option value="circle">Circle</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </label>
+        </div>
         <canvas id="icon-editor-canvas" width="64" height="64" aria-label="Draw the selected health icon" class="w-full max-w-[384px] aspect-square bg-slate-700 border-4 border-slate-500 cursor-crosshair" style="image-rendering: pixelated; touch-action: none;"></canvas>
         <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-bold">
           <label class="flex items-center gap-2">COLOR <input id="icon-color" type="color" value="#ff2a85" class="w-10 h-8" /></label>
