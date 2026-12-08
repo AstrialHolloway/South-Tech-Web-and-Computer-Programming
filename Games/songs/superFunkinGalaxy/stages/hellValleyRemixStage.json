@@ -42,6 +42,19 @@
       "opacity": 1
     },
     {
+      "id": "char-codename-3",
+      "type": "character",
+      "role": "custom",
+      "lineId": "strumline-3",
+      "name": "Strumline 3 Character",
+      "x": 721,
+      "y": 197,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "strumlineIndex": 3
+    },
+    {
       "id": "st-shape-1796404137543-942",
       "type": "shape",
       "shape": "square",
