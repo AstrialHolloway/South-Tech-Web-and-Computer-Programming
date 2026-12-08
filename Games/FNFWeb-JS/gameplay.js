@@ -257,6 +257,11 @@
         GameState.notes = JSON.parse(JSON.stringify(song.notes))
           .sort((a, b) => a.time - b.time)
           .map(n => ({ ...n, hit: false, missed: false, holding: false }));
+        GameState.chartEvents = (Array.isArray(song.events) ? song.events : [])
+          .filter(event => event && Number.isFinite(event.time))
+          .slice()
+          .sort((a, b) => a.time - b.time);
+        GameState.chartEventIndex = 0;
 
         GameState.running = false;
         GameState.paused = false;
@@ -538,6 +543,11 @@
       const durationSec = MediaController.getDurationSec();
 
       if (!countdownMode) {
+        while (GameState.chartEventIndex < (GameState.chartEvents || []).length &&
+            GameState.chartEvents[GameState.chartEventIndex].time <= songTimeMs) {
+          dispatchChartEvent(GameState.chartEvents[GameState.chartEventIndex], song, GameState.linePoses, now / 1000);
+          GameState.chartEventIndex++;
+        }
         updateGameplayVisualizer(now);
 
         // Check End of Song or Game Over
@@ -611,7 +621,17 @@
                   GameState.bfPose = n.lane;
                   GameState.bfPoseTimer = 0.22;
                   const line = getNoteStrumLine(n, song);
-                  if (line) GameState.linePoses[line.id] = { pose: n.lane, timer: 0.22 };
+                  if (line) {
+                    const alt = n.type === 'alt-animation';
+                    const currentPose = GameState.linePoses[line.id];
+                    GameState.linePoses[line.id] = {
+                      pose: n.lane,
+                      timer: 0.22,
+                      alt,
+                      startedAt: currentPose && currentPose.pose === n.lane && currentPose.alt === alt
+                        ? currentPose.startedAt : now / 1000
+                    };
+                  }
                 }
                 GameState.score += Math.round(250 * dt);
                 GameState.health = Math.min(100, GameState.health + 4 * dt);

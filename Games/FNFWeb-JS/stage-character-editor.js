@@ -17,7 +17,7 @@
           isSel ? 'bg-cyan-950/90 border-[#00f0ff] text-white' : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
         }`;
 
-        const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.shape.toUpperCase();
+        const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.type === 'image' ? 'IMG' : item.shape.toUpperCase();
         row.innerHTML = `
           <div class="flex items-center gap-1.5 truncate">
             <span class="cursor-grab text-slate-500">☰</span>
@@ -92,8 +92,10 @@
 
       const isShape = item.type === 'shape';
       document.getElementById('st-shape-style-box').classList.toggle('hidden', !isShape);
-      document.getElementById('btn-st-delete').classList.toggle('hidden', !isShape);
-      document.getElementById('btn-st-duplicate').classList.toggle('hidden', !isShape);
+      document.getElementById('st-image-props').classList.toggle('hidden', item.type !== 'image');
+      document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
+      document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image'].includes(item.type));
+      document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image'].includes(item.type));
 
       if (isShape) {
         document.getElementById('st-prop-fill').value = item.fillColor || '#ff2a85';
@@ -149,8 +151,47 @@
       });
     });
 
+    function normalizeEditorAssetUrl(value, label) {
+      let parsed;
+      try {
+        parsed = new URL(value);
+      } catch {
+        throw new Error(`${label} must be a complete URL.`);
+      }
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(`${label} must use HTTP or HTTPS.`);
+      return parsed.href;
+    }
+
+    document.getElementById('btn-stage-add-image').addEventListener('click', () => {
+      try {
+        const url = normalizeEditorAssetUrl(document.getElementById('stage-image-url').value.trim(), 'Image URL');
+        ensureSongStageInitialized();
+        recordStudioHistory();
+        const item = {
+          id: `st-image-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          type: 'image',
+          name: 'Image Layer',
+          url,
+          x: 640,
+          y: 360,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1
+        };
+        getImageAsset(url);
+        AppState.activeSong.customStage.items.push(item);
+        AppState.activeSong.customStage.modified = true;
+        EditorState.selectedStageId = item.id;
+        updateStudioCustomBadge();
+        renderStageLayerList();
+        syncStagePropPanel();
+      } catch (error) {
+        showToast(`Could not add image: ${error.message}`, '#ff3355');
+      }
+    });
+
     // Stage Property Input Listeners
-    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir'].forEach(id => {
+    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir', 'st-prop-url'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
@@ -164,6 +205,15 @@
         item.rotation = parseFloat(document.getElementById('st-prop-rot').value) || 0;
         item.cornerRadius = Math.max(0, parseFloat(document.getElementById('st-prop-radius').value) || 0);
         item.opacity = parseFloat(document.getElementById('st-prop-opacity').value);
+        if (item.type === 'image') {
+          try {
+            item.url = normalizeEditorAssetUrl(document.getElementById('st-prop-url').value.trim(), 'Image URL');
+            getImageAsset(item.url);
+          } catch (error) {
+            showToast(error.message, '#ff3355');
+            return;
+          }
+        }
         document.getElementById('st-prop-opacity-val').textContent = `${Math.round(item.opacity * 100)}%`;
 
         if (item.type === 'shape') {
@@ -189,7 +239,7 @@
 
     document.getElementById('btn-st-duplicate').addEventListener('click', () => {
       const item = getSelectedStageItem();
-      if (!item || item.type !== 'shape') return;
+      if (!item || !['shape', 'image'].includes(item.type)) return;
       const copy = JSON.parse(JSON.stringify(item));
       copy.id = 'st-shape-' + Date.now();
       copy.name = item.name + ' Copy';
@@ -205,7 +255,7 @@
 
     document.getElementById('btn-st-delete').addEventListener('click', () => {
       const item = getSelectedStageItem();
-      if (!item || item.type !== 'shape') return;
+      if (!item || !['shape', 'image'].includes(item.type)) return;
       const items = AppState.activeSong.customStage.items;
       const idx = items.indexOf(item);
       if (idx !== -1) items.splice(idx, 1);
@@ -238,13 +288,17 @@
         if (typeof item.id !== 'string' || !item.id || ids.has(item.id)) invalid('ID must be unique and nonempty.');
         ids.add(item.id);
         if (typeof item.name !== 'string') invalid('name must be text.');
-        if (!['builtInBg', 'character', 'shape'].includes(item.type)) invalid('unknown layer type.');
+        if (!['builtInBg', 'character', 'shape', 'image'].includes(item.type)) invalid('unknown layer type.');
         if (item.type === 'character' && !['player', 'opponent', 'custom'].includes(item.role)) invalid('unknown character role.');
         if (item.type === 'character' && item.role === 'custom' &&
             (typeof item.lineId !== 'string' || !getSongStrumLines(AppState.activeSong).some(line => line.id === item.lineId))) {
           invalid('custom character must reference a known strumline.');
         }
         if (item.type === 'shape' && !['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon'].includes(item.shape)) invalid('unknown shape.');
+        if (item.type === 'image') {
+          if (typeof item.url !== 'string' || !/^https?:\/\//i.test(item.url)) invalid('image URL must use HTTP or HTTPS.');
+        }
+        if (item.type !== 'image' && item.type !== 'builtInBg' && item.type !== 'character' && item.type !== 'shape') invalid('unknown layer type.');
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
           if (!Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
         });
@@ -416,6 +470,16 @@
     function getStageItemBounds(item) {
       if (item.type === 'builtInBg') {
         return { cx: item.x, cy: item.y, halfW: 640 * Math.abs(item.scaleX || 1), halfH: 360 * Math.abs(item.scaleY || 1) };
+      }
+      if (item.type === 'image') {
+        const asset = getImageAsset(item.url);
+        const width = asset && asset.loaded ? asset.image.naturalWidth : 100;
+        const height = asset && asset.loaded ? asset.image.naturalHeight : 100;
+        return {
+          cx: item.x, cy: item.y,
+          halfW: width * Math.abs(item.scaleX || 1) / 2,
+          halfH: height * Math.abs(item.scaleY || 1) / 2
+        };
       }
       if (item.type === 'character') {
         const song = AppState.activeSong;
@@ -690,6 +754,153 @@
       select.value = EditorState.selectedCharTarget;
     }
 
+    function syncSpriteSheetControls() {
+      const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      const props = document.getElementById('char-sprite-properties');
+      const status = document.getElementById('char-sprite-status');
+      const xmlUrl = document.getElementById('char-sprite-xml-url');
+      const pngUrl = document.getElementById('char-sprite-png-url');
+      const animationSelect = document.getElementById('char-sprite-animation');
+      props.classList.toggle('hidden', !sheet);
+      xmlUrl.value = sheet ? sheet.xmlUrl : '';
+      pngUrl.value = sheet ? sheet.pngUrl : '';
+      if (!sheet) {
+        status.textContent = 'Paste public XML and PNG links. XML hosts must allow browser access (CORS).';
+        animationSelect.replaceChildren();
+        return;
+      }
+      document.getElementById('char-sprite-offset-x').value = sheet.offsetX || 0;
+      document.getElementById('char-sprite-offset-y').value = sheet.offsetY || 0;
+      document.getElementById('char-sprite-scale-x').value = sheet.scaleX || 1;
+      document.getElementById('char-sprite-scale-y').value = sheet.scaleY || 1;
+      animationSelect.replaceChildren();
+      const names = Object.keys(sheet.animations || {});
+      names.forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        animationSelect.appendChild(option);
+      });
+      animationSelect.value = names.includes(sheet.previewAnimation) ? sheet.previewAnimation : names[0] || '';
+      status.textContent = `${names.length} animations loaded.`;
+      syncEventControls();
+    }
+
+    function parseSparrowAtlas(xmlText) {
+      const xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+      if (xml.querySelector('parsererror')) throw new Error('The XML link does not contain valid XML.');
+      const frames = [];
+      Array.from(xml.getElementsByTagName('*')).forEach(node => {
+        if (node.localName !== 'SubTexture') return;
+        const read = key => Number(node.getAttribute(key));
+        const name = node.getAttribute('name');
+        const frame = {
+          x: read('x'), y: read('y'), width: read('width'), height: read('height'),
+          frameX: Number(node.getAttribute('frameX') || 0),
+          frameY: Number(node.getAttribute('frameY') || 0),
+          frameWidth: Number(node.getAttribute('frameWidth') || node.getAttribute('width')),
+          frameHeight: Number(node.getAttribute('frameHeight') || node.getAttribute('height')),
+          name
+        };
+        if (!name || ![frame.x, frame.y, frame.width, frame.height, frame.frameX, frame.frameY, frame.frameWidth, frame.frameHeight].every(Number.isFinite) ||
+            frame.width <= 0 || frame.height <= 0) return;
+        frames.push(frame);
+      });
+      if (!frames.length) throw new Error('The XML contains no valid Sparrow SubTexture frames.');
+
+      const animations = {};
+      frames.forEach(frame => {
+        const name = frame.name.replace(/\d+$/, '');
+        if (!name) return;
+        if (!animations[name]) animations[name] = [];
+        animations[name].push(frame);
+      });
+      Array.from(xml.getElementsByTagName('*')).forEach(node => {
+        if (node.localName !== 'Animation') return;
+        const name = node.getAttribute('name');
+        const prefix = node.getAttribute('prefix') || name;
+        if (!name || !prefix) return;
+        const matchingFrames = frames.filter(frame => frame.name.startsWith(prefix));
+        if (matchingFrames.length) animations[name] = matchingFrames;
+      });
+      if (!Object.keys(animations).length) throw new Error('No animations could be identified in the XML.');
+      return animations;
+    }
+
+    document.getElementById('btn-char-load-sprite').addEventListener('click', async () => {
+      const target = EditorState.selectedCharTarget;
+      const song = AppState.activeSong;
+      const button = document.getElementById('btn-char-load-sprite');
+      const status = document.getElementById('char-sprite-status');
+      button.disabled = true;
+      try {
+        const xmlUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-xml-url').value.trim(), 'XML URL');
+        const pngUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-png-url').value.trim(), 'PNG URL');
+        status.textContent = 'Loading atlas XML and PNG…';
+        const response = await fetch(xmlUrl);
+        if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
+        const animations = parseSparrowAtlas(await response.text());
+        const imageAsset = getImageAsset(pngUrl);
+        if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
+        if (!imageAsset.loaded) {
+          await new Promise((resolve, reject) => {
+            imageAsset.image.addEventListener('load', resolve, { once: true });
+            imageAsset.image.addEventListener('error', () => reject(new Error('Could not load the sprite PNG.')), { once: true });
+          });
+        }
+        if (song !== AppState.activeSong || target !== EditorState.selectedCharTarget) {
+          throw new Error('The active song or character changed while loading the sprite sheet.');
+        }
+        recordStudioHistory();
+        if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
+        const old = song.customCharacters.spriteSheets[target] || {};
+        song.customCharacters.spriteSheets[target] = {
+          xmlUrl,
+          pngUrl,
+          animations,
+          previewAnimation: Object.keys(animations)[0],
+          offsetX: old.offsetX || 0,
+          offsetY: old.offsetY || 0,
+          scaleX: old.scaleX || 1,
+          scaleY: old.scaleY || 1,
+          frameRate: 24
+        };
+        markActiveCharacterModified();
+        syncSpriteSheetControls();
+        status.textContent = `${Object.keys(animations).length} animations loaded.`;
+        showToast('Custom sprite sheet loaded.', '#26ff6b');
+      } catch (error) {
+        status.textContent = error.message;
+        showToast(`Could not load sprite sheet: ${error.message}`, '#ff3355');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    let spritePropertyEditInProgress = false;
+    ['char-sprite-offset-x', 'char-sprite-offset-y', 'char-sprite-scale-x', 'char-sprite-scale-y', 'char-sprite-animation'].forEach(id => {
+      const element = document.getElementById(id);
+      element.addEventListener('input', () => {
+        const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+        if (!sheet) return;
+        const value = Number(element.value);
+        if (id.includes('scale') && (!Number.isFinite(value) || value <= 0 || value > 10)) return;
+        if (!spritePropertyEditInProgress) {
+          recordStudioHistory();
+          spritePropertyEditInProgress = true;
+        }
+        if (id === 'char-sprite-offset-x') sheet.offsetX = Number.isFinite(value) ? value : 0;
+        else if (id === 'char-sprite-offset-y') sheet.offsetY = Number.isFinite(value) ? value : 0;
+        else if (id === 'char-sprite-scale-x') sheet.scaleX = value;
+        else if (id === 'char-sprite-scale-y') sheet.scaleY = value;
+        else sheet.previewAnimation = element.value;
+        markActiveCharacterModified();
+        syncEventControls();
+      });
+      element.addEventListener('change', () => { spritePropertyEditInProgress = false; });
+      element.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
+    });
+
     function setCharEditorTarget(target) {
       EditorState.selectedCharTarget = target;
       const list = getActiveCharacterShapes();
@@ -704,6 +915,7 @@
       document.getElementById('char-preview-label').textContent =
         `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
       syncCharTargetOptions();
+      syncSpriteSheetControls();
 
       renderCharLayerList();
       syncCharPropPanel();
@@ -721,10 +933,12 @@
       const parts = createDefaultCharacterParts(preset, AppState.activeSong);
       if (preset === 'custom') return;
       setCharTargetParts(target, parts, preset);
+      delete AppState.activeSong.customCharacters.spriteSheets[target];
       EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;
       updateStudioCustomBadge();
       renderCharLayerList();
       syncCharPropPanel();
+      syncSpriteSheetControls();
       SoundEngine.playMenuSFX('confirm');
       const label = preset === 'bf' ? 'Boyfriend' : preset === 'spooky' ? 'Skid & Pump' : 'Dad';
       showToast(`Loaded ${label} onto ${target.toUpperCase()}!`, '#c24bff');
@@ -1037,6 +1251,7 @@
       const preset = target === 'player' ? 'bf' : (isSkidAndPumpSong(AppState.activeSong) ? 'spooky' : 'dad');
       const parts = createDefaultCharacterParts(preset, AppState.activeSong);
       setCharTargetParts(target, parts, preset);
+      delete AppState.activeSong.customCharacters.spriteSheets[target];
       if (target === 'player') AppState.activeSong.customCharacters.playerModified = false;
       else if (target === 'opponent') AppState.activeSong.customCharacters.opponentModified = false;
       else AppState.activeSong.customCharacters.linesModified = false;
@@ -1044,6 +1259,7 @@
       updateStudioCustomBadge();
       renderCharLayerList();
       syncCharPropPanel();
+      syncSpriteSheetControls();
       showToast(`Reset ${target} to default character!`, '#26ff6b');
     });
 
@@ -1101,12 +1317,33 @@
           invalid('polygon needs at least three finite coordinate pairs within ±1000.');
         }
       });
+      if (data.spriteSheet !== undefined) {
+        const sheet = data.spriteSheet;
+        if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet) ||
+            typeof sheet.xmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.xmlUrl) ||
+            typeof sheet.pngUrl !== 'string' || !/^https?:\/\//i.test(sheet.pngUrl) ||
+            !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
+          throw new Error('Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
+        }
+        Object.entries(sheet.animations).forEach(([name, frames]) => {
+          if (!name || !Array.isArray(frames) || !frames.length ||
+              !frames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
+                frame.width > 0 && frame.height > 0)) {
+            throw new Error(`Sprite animation "${name}" has invalid frames.`);
+          }
+        });
+      }
     }
 
     document.getElementById('btn-char-export').addEventListener('click', () => {
       const target = EditorState.selectedCharTarget;
       try {
-        const blob = new Blob([JSON.stringify({ version: 1, parts: getActiveCharacterShapes() }, null, 2)], {
+        const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
+        const blob = new Blob([JSON.stringify({
+          version: 1,
+          parts: getActiveCharacterShapes(),
+          ...(spriteSheet ? { spriteSheet } : {})
+        }, null, 2)], {
           type: 'application/json'
         });
         const url = URL.createObjectURL(blob);
@@ -1137,8 +1374,12 @@
         }
         recordStudioHistory();
         setCharTargetParts(target, data.parts, 'custom');
+        if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
+        if (data.spriteSheet) song.customCharacters.spriteSheets[target] = data.spriteSheet;
+        else delete song.customCharacters.spriteSheets[target];
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
+        syncSpriteSheetControls();
         renderCharLayerList();
         syncCharPropPanel();
         SoundEngine.playMenuSFX('confirm');
@@ -1264,7 +1505,7 @@
     function addEditorNoteAtPoint(point, additive = false) {
       const song = AppState.activeSong;
       const lines = getSongStrumLines(song);
-      const colW = editorCanvas.width / (lines.length * 4);
+      const colW = (editorCanvas.width - 56) / (lines.length * 4);
       const col = Math.floor(point.x / colW);
       if (col < 0 || col >= lines.length * 4) return false;
 
@@ -1286,7 +1527,8 @@
         sustain: 0
       };
       if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) note.lineId = line.id;
-      if (document.getElementById('ed-note-type').value === 'no-animation') note.type = 'no-animation';
+      const noteType = document.getElementById('ed-note-type').value;
+      if (noteType !== 'default') note.type = noteType;
 
       recordStudioHistory();
       song.notes.push(note);
@@ -1315,9 +1557,19 @@
       const point = getEditorCanvasPoint(e);
       const song = AppState.activeSong;
       const lines = getSongStrumLines(song);
-      const colW = editorCanvas.width / (lines.length * 4);
+      const eventColumnLeft = editorCanvas.width - 56;
+      const colW = (editorCanvas.width - 56) / (lines.length * 4);
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
+      if (e.button === 2 && point.x >= eventColumnLeft) {
+        removeEditorEventAtPoint(point, song, eventColumnLeft);
+        e.preventDefault();
+        return;
+      }
+      if (e.button === 0 && point.x >= eventColumnLeft) {
+        addEditorEventAtPoint(point);
+        return;
+      }
       const hitNote = findEditorNoteAtPoint(point, song, colW, playheadY, curMs);
 
       if (e.button === 2) {
@@ -1382,7 +1634,7 @@
       } else if (state.kind === 'dragging-notes') {
         const song = AppState.activeSong;
         const lines = getSongStrumLines(song);
-        const colW = editorCanvas.width / (lines.length * 4);
+        const colW = (editorCanvas.width - 56) / (lines.length * 4);
         const beatMs = 60000 / song.bpm;
         const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
         const stepMs = beatMs / (snapDiv / 4);
@@ -1422,7 +1674,7 @@
         const bottom = Math.max(box.startY, box.endY);
         const song = AppState.activeSong;
         const lines = getSongStrumLines(song);
-        const colW = editorCanvas.width / (lines.length * 4);
+        const colW = (editorCanvas.width - 56) / (lines.length * 4);
         const curMs = MediaController.getCurrentTimeSec() * 1000;
         const playheadY = editorCanvas.height * 0.22;
         const selected = state.additive ? getSelectedEditorNotes() : [];

@@ -110,6 +110,7 @@
           scaleY: 1,
           opacity: 1
         },
+
         {
           id: 'char-opponent',
           type: 'character',
@@ -152,6 +153,67 @@
         theme,
         items
       };
+    }
+
+    const imageAssetCache = new Map();
+
+    function getImageAsset(url) {
+      if (typeof url !== 'string' || !url) return null;
+      if (!imageAssetCache.has(url)) {
+        const image = new Image();
+        const asset = { image, loaded: false, failed: false };
+        image.onload = () => { asset.loaded = true; };
+        image.onerror = () => { asset.failed = true; };
+        image.src = url;
+        imageAssetCache.set(url, asset);
+      }
+      return imageAssetCache.get(url);
+    }
+
+    function getCharacterSpriteSheet(song, target) {
+      const sheets = song && song.customCharacters && song.customCharacters.spriteSheets;
+      return sheets && sheets[target] && typeof sheets[target] === 'object' ? sheets[target] : null;
+    }
+
+    function getSpriteAnimationName(sheet, pose, alt = false) {
+      const animations = sheet && sheet.animations;
+      if (!animations || typeof animations !== 'object') return '';
+      const direction = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
+      const base = pose >= 0 && pose <= 3 ? direction : 'idle';
+      const candidates = alt && direction
+        ? [`${direction}-alt`, `${direction}_alt`, `${direction} alt`, `alt${direction}`, direction]
+        : [base, base.toLowerCase(), sheet.previewAnimation];
+      return candidates.find(name => name && Array.isArray(animations[name]) && animations[name].length) ||
+        Object.keys(animations).find(name => Array.isArray(animations[name]) && animations[name].length) || '';
+    }
+
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
+      const imageAsset = getImageAsset(sheet.pngUrl);
+      if (!imageAsset || !imageAsset.loaded) return;
+      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
+      const frames = sheet.animations && sheet.animations[animationName];
+      if (!Array.isArray(frames) || !frames.length) return;
+      const frameRate = Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
+      const elapsed = Math.max(0, nowSec - (linePose && Number.isFinite(linePose.startedAt) ? linePose.startedAt : 0));
+      const frameIndex = Math.floor(elapsed * frameRate) % frames.length;
+      const frame = frames[frameIndex];
+      if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) ||
+          frame.width <= 0 || frame.height <= 0) return;
+      const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
+      const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
+      const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
+      const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
+
+      ctx.save();
+      ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
+      ctx.translate(x + (sheet.offsetX || 0), y + (sheet.offsetY || 0));
+      ctx.scale((scaleX || 1) * (sheet.scaleX || 1), (scaleY || 1) * (sheet.scaleY || 1));
+      ctx.drawImage(
+        imageAsset.image,
+        frame.x, frame.y, frame.width, frame.height,
+        frameX - frameWidth / 2, frameY - frameHeight / 2, frame.width, frame.height
+      );
+      ctx.restore();
     }
 
     function drawBuiltInStageBackdrop(ctx, width, height, song = AppState.activeSong) {
@@ -936,6 +998,17 @@
             ? (item.lineId && song.customCharacters.lines && song.customCharacters.lines[item.lineId]) ||
               (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
             : null;
+          const spriteTarget = line ? line.id : (isPlayer ? 'player' : 'opponent');
+          const spriteSheet = getCharacterSpriteSheet(song, spriteTarget);
+          if (spriteSheet) {
+            drawSpriteSheetCharacter(
+              ctx, spriteSheet, item.x, item.y, pose,
+              item.scaleX || 1, item.scaleY || 1,
+              item.opacity !== undefined ? item.opacity : 1,
+              nowSec, item.lineId ? linePoses[item.lineId] : linePoses[spriteTarget]
+            );
+            continue;
+          }
           const parts = (customList && customList.length > 0)
             ? customList
             : createDefaultCharacterParts(line && line.preset || (isPlayer ? 'player' : 'opponent'), song);
@@ -955,6 +1028,16 @@
                 (!item.lineId && song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'])
               : null
           );
+        } else if (item.type === 'image') {
+          const asset = getImageAsset(item.url);
+          if (asset && asset.loaded) {
+            ctx.save();
+            ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
+            ctx.translate(item.x, item.y);
+            ctx.scale(item.scaleX || 1, item.scaleY || 1);
+            ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
+            ctx.restore();
+          }
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);
         }

@@ -161,10 +161,24 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
     if (note.type === 'no-animation') return;
     const line = getNoteStrumLine(note, song);
     if (!line) return;
-    linePoses[line.id] = { pose, timer };
+    linePoses[line.id] = {
+      pose,
+      timer,
+      alt: note.type === 'alt-animation',
+      startedAt: typeof performance === 'undefined' ? 0 : performance.now() / 1000
+    };
     targets.add(line.id);
   });
   return targets;
+}
+
+function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000) {
+  if (!event || event.type !== 'play-animation' || typeof event.lineId !== 'string' ||
+      typeof event.animation !== 'string' || !event.animation) return false;
+  const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
+  if (!line) return false;
+  linePoses[line.id] = { pose: -1, timer: Infinity, animation: event.animation, startedAt: nowSec };
+  return true;
 }
 
 function parseChartNote(note) {

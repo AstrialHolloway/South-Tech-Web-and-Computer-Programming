@@ -146,6 +146,17 @@ test('middle-scroll duplicate notes render once while retaining all character an
   assert.deepEqual(Object.keys(linePoses).sort(), ['extra', 'opponent', 'player']);
   const staticTarget = { time: 500, lane: 1, lineId: 'extra', type: 'no-animation' };
   assert.equal(h.dispatchNoteAnimations([staticTarget], song, 1, 0.3, linePoses).size, 0);
+  const altTarget = { time: 700, lane: 2, lineId: 'extra', type: 'alt-animation' };
+  h.dispatchNoteAnimations([altTarget], song, 2, 0.3, linePoses);
+  assert.equal(linePoses.extra.alt, true);
+  assert.equal(h.dispatchChartEvent({
+    time: 900, type: 'play-animation', lineId: 'extra', animation: 'hey'
+  }, song, linePoses, 4), true);
+  assert.equal(linePoses.extra.animation, 'hey');
+  assert.equal(linePoses.extra.startedAt, 4);
+  assert.equal(h.dispatchChartEvent({
+    time: 900, type: 'play-animation', lineId: 'missing', animation: 'hey'
+  }, song, linePoses, 4), false);
   const differentTime = h.getRenderableNoteGroups([...notes, { ...notes[0], time: 501 }], song, true);
   assert.equal(differentTime.length, 2);
 });

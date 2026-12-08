@@ -48,6 +48,7 @@
         difficultyNum: s.difficultyNum,
         difficultyName: s.difficultyName,
         notes: s.notes,
+        events: s.events || [],
         strumLines: s.strumLines || null,
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
         customStage: s.customStage || null,
@@ -84,7 +85,7 @@
       const sustain = document.getElementById('ed-sustain-val');
       const noteType = document.getElementById('ed-note-type');
       if (sustain) sustain.textContent = `${note ? note.sustain || 0 : 0} ms`;
-      if (noteType) noteType.value = note && note.type === 'no-animation' ? 'no-animation' : 'default';
+      if (noteType) noteType.value = note && ['no-animation', 'alt-animation'].includes(note.type) ? note.type : 'default';
     }
 
     function setSelectedEditorNotes(notes, primary = notes[0] || null) {
@@ -193,6 +194,7 @@
       s.difficultyNum = parsed.difficultyNum || s.difficultyNum;
       s.difficultyName = parsed.difficultyName || s.difficultyName;
       s.notes = parsed.notes || [];
+      s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
       else delete s.strumLines;
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
@@ -924,6 +926,7 @@
       if (!song.customCharacters.opponentOutline) song.customCharacters.opponentOutline = createDefaultCharacterOutline();
       if (!song.customCharacters.playerOutline) song.customCharacters.playerOutline = createDefaultCharacterOutline();
       if (!song.customCharacters.lines) song.customCharacters.lines = {};
+      if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
       const selectedLine = EditorState.selectedCharTarget === 'opponent' || EditorState.selectedCharTarget === 'player'
         ? null : currentLines.find(line => line.id === EditorState.selectedCharTarget);
       const preset = selectedLine ? selectedLine.preset
@@ -965,7 +968,7 @@
         const header = document.createElement('div');
         const isSelected = line.id === EditorState.selectedStrumLineId;
         const color = line.attachment === 'player' ? 'text-cyan-300' : line.attachment === 'custom' ? 'text-amber-300' : 'text-purple-300';
-        header.className = `flex-1 min-w-0 text-center border-r border-slate-700 ${color} ${isSelected ? 'bg-white/10' : ''}`;
+        header.className = `flex-[4] min-w-0 text-center border-r border-slate-700 ${color} ${isSelected ? 'bg-white/10' : ''}`;
         const title = document.createElement('div');
         title.className = 'px-2 pt-1.5 font-bold truncate';
         const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : `CUSTOM ${index - 1}`;
@@ -981,6 +984,10 @@
         header.append(title, lanes);
         headers.appendChild(header);
       });
+      const eventHeader = document.createElement('div');
+      eventHeader.className = 'flex-[1] min-w-[56px] text-center border-l-2 border-amber-400/70 text-amber-300';
+      eventHeader.innerHTML = '<div class="px-1 pt-1.5 font-bold">EVENTS</div><div class="py-1 text-[10px]">●</div>';
+      headers.appendChild(eventHeader);
       select.value = EditorState.selectedStrumLineId;
       const line = lines.find(item => item.id === EditorState.selectedStrumLineId) || lines[0];
       document.getElementById('ed-line-attachment').value = line.attachment;
@@ -997,20 +1004,58 @@
       document.getElementById('ed-disable-middle-scroll').checked = Boolean(song.disableMiddleScroll);
       document.getElementById('ed-add-strumline').disabled = lines.length >= MAX_STRUMLINES;
       document.getElementById('ed-remove-strumline').disabled = lines.length <= 1;
+      syncEventControls();
     }
 
     function getSelectedStrumLine() {
       return getSongStrumLines(AppState.activeSong).find(line => line.id === EditorState.selectedStrumLineId) || null;
     }
 
+    function syncEventControls() {
+      const song = AppState.activeSong;
+      if (!song) return;
+      const lineSelect = document.getElementById('ed-event-line');
+      const animationSelect = document.getElementById('ed-event-animation');
+      if (!lineSelect || !animationSelect) return;
+      const selectedLineId = lineSelect.value;
+      const selectedAnimation = animationSelect.value;
+      lineSelect.replaceChildren();
+      getSongStrumLines(song).forEach(line => {
+        const option = document.createElement('option');
+        option.value = line.id;
+        option.textContent = line.id;
+        lineSelect.appendChild(option);
+      });
+      if (getSongStrumLines(song).some(line => line.id === selectedLineId)) lineSelect.value = selectedLineId;
+      else lineSelect.value = EditorState.selectedStrumLineId;
+
+      const sheet = getCharacterSpriteSheet(song, lineSelect.value);
+      const names = sheet && sheet.animations ? Object.keys(sheet.animations) : [];
+      animationSelect.replaceChildren();
+      names.forEach(name => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        animationSelect.appendChild(option);
+      });
+      if (!names.length) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = 'Load a sprite sheet to choose animations';
+        animationSelect.appendChild(option);
+      } else {
+        animationSelect.value = names.includes(selectedAnimation) ? selectedAnimation : names[0];
+      }
+    }
+
     function drawEditorNoteTypeLabel(ctx, note, x, y, size) {
-      if (note.type !== 'no-animation') return;
+      if (!['no-animation', 'alt-animation'].includes(note.type)) return;
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.font = `bold ${Math.max(10, Math.round(size * 0.38))}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('1', x, y);
+      ctx.fillText(note.type === 'alt-animation' ? 'A' : '1', x, y);
       ctx.restore();
     }
 
@@ -1112,8 +1157,12 @@
       const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === selectedId);
       line.preset = event.target.value;
       line.characterName = line.preset;
+      if (AppState.activeSong.customCharacters && AppState.activeSong.customCharacters.spriteSheets) {
+        delete AppState.activeSong.customCharacters.spriteSheets[selectedId];
+      }
       if (line.preset === 'custom') {
         syncStrumLineControls();
+        if (EditorState.activeTab === 'char') syncSpriteSheetControls();
         updateStudioCustomBadge();
         return;
       }
@@ -1130,6 +1179,7 @@
         AppState.activeSong.customCharacters.linesModified = true;
       }
       syncStrumLineControls();
+      if (EditorState.activeTab === 'char') syncSpriteSheetControls();
     });
     document.getElementById('ed-disable-middle-scroll').addEventListener('change', event => {
       recordStudioHistory();
@@ -1140,10 +1190,59 @@
       if (!selected.length) return;
       recordStudioHistory();
       selected.forEach(note => {
-        if (event.target.value === 'no-animation') note.type = 'no-animation';
+        if (event.target.value !== 'default') note.type = event.target.value;
         else delete note.type;
       });
     });
+
+    document.getElementById('ed-event-line').addEventListener('change', syncEventControls);
+
+    function addEditorEventAtPoint(point) {
+      const eventType = document.getElementById('ed-event-type').value;
+      const lineId = document.getElementById('ed-event-line').value;
+      const animation = document.getElementById('ed-event-animation').value;
+      if (eventType !== 'play-animation' || !lineId || !animation) {
+        showToast('Choose a sprite-sheet animation and strumline before adding an event.', '#ff3355');
+        return false;
+      }
+      const song = AppState.activeSong;
+      const beatMs = 60000 / song.bpm;
+      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
+      if (rawTimeMs < 0) return false;
+      recordStudioHistory();
+      if (!Array.isArray(song.events)) song.events = [];
+      song.events.push({
+        time: snapEditorNoteTime(rawTimeMs, stepMs),
+        type: eventType,
+        lineId,
+        animation
+      });
+      song.events.sort((a, b) => a.time - b.time);
+      return true;
+    }
+
+    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      let closestIndex = -1;
+      let closestDistance = Infinity;
+      (song.events || []).forEach((event, index) => {
+        const y = playheadY + (event.time - curMs) * 0.24;
+        const distance = Math.abs(point.y - y);
+        if (distance <= 12 && point.x >= eventColumnLeft && distance < closestDistance) {
+          closestIndex = index;
+          closestDistance = distance;
+        }
+      });
+      if (closestIndex < 0) return false;
+      recordStudioHistory();
+      song.events.splice(closestIndex, 1);
+      return true;
+    }
 
     function createDefaultCharacterOutline() {
       return { enabled: false, color: '#00f0ff', width: 6 };
@@ -1292,9 +1391,11 @@
       const gridScroll = document.getElementById('editor-grid-scroll');
       const gridContent = document.getElementById('editor-grid-content');
       const headers = document.getElementById('ed-strumline-headers');
-      const gridWidth = Math.max(gridScroll.clientWidth, lines.length * 4 * 56);
+      const eventColumnWidth = 56;
+      const gridWidth = Math.max(gridScroll.clientWidth, lines.length * 4 * 56 + eventColumnWidth);
       const gridHeight = Math.max(1, gridScroll.clientHeight - headers.offsetHeight);
       gridContent.style.width = `${gridWidth}px`;
+      headers.style.width = `${gridWidth}px`;
       canvas.width = gridWidth;
       canvas.height = gridHeight;
       canvas.style.width = `${gridWidth}px`;
@@ -1338,7 +1439,9 @@
 
       // Draw four lanes for every strumline.
       const cols = lines.length * 4;
-      const colW = canvas.width / cols;
+      const noteGridWidth = canvas.width - eventColumnWidth;
+      const eventColumnLeft = noteGridWidth;
+      const colW = noteGridWidth / cols;
       const playheadY = canvas.height * 0.22;
       const pxPerMs = 0.24;
 
@@ -1360,6 +1463,15 @@
         ctx.lineTo(c * colW, canvas.height);
         ctx.stroke();
       }
+
+      ctx.fillStyle = 'rgba(255, 230, 0, 0.045)';
+      ctx.fillRect(eventColumnLeft, 0, eventColumnWidth, canvas.height);
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(eventColumnLeft, 0);
+      ctx.lineTo(eventColumnLeft, canvas.height);
+      ctx.stroke();
 
       const showWaveformEl = document.getElementById('ed-show-waveform');
       if (showWaveformEl && showWaveformEl.checked && AppState.waveformPeaks) {
@@ -1467,6 +1579,20 @@
           n._lastTick = Math.floor(curMs / 50);
           SoundEngine.playMenuSFX('hit');
         }
+
+        (song.events || []).forEach(chartEvent => {
+          const y = playheadY + (chartEvent.time - curMs) * pxPerMs;
+          if (y < -30 || y > canvas.height + 30) return;
+          ctx.fillStyle = '#ffe600';
+          ctx.beginPath();
+          ctx.arc(eventColumnLeft + eventColumnWidth / 2, y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0b0814';
+          ctx.font = 'bold 8px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('E', eventColumnLeft + eventColumnWidth / 2, y);
+        });
       }
 
       // Playhead Receptor Line

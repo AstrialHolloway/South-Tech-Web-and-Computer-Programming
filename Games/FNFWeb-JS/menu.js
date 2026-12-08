@@ -447,6 +447,7 @@
                   synthArrangement: normalizeSynthArrangement(data.synthArrangement),
                   notes,
                   strumLines,
+                  events: Array.isArray(data.events) ? data.events : [],
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   customStage: data.customStage || null,
                   healthIcons: normalizeHealthIcons(data.healthIcons),
@@ -462,6 +463,7 @@
                         playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0),
                         lines: data.customCharacters.lines || {},
                         linesOutline: data.customCharacters.linesOutline || {},
+                        spriteSheets: data.customCharacters.spriteSheets || {},
                         linesModified: Boolean(data.customCharacters.linesModified)
                       }
                     : null
@@ -846,6 +848,7 @@
         // Compact note tuples: [timeMs, lane, side, sustain]
         n: s.notes.map(serializeChartNote)
       };
+      if (Array.isArray(s.events) && s.events.length) payload.events = s.events;
       if (Array.isArray(s.strumLines)) payload.strumLines = s.strumLines;
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
       if (s.codenameData) payload.codenameData = s.codenameData;
@@ -875,7 +878,10 @@
         if (s.customCharacters.linesOutline && Object.keys(s.customCharacters.linesOutline).length) {
           cc.linesOutline = s.customCharacters.linesOutline;
         }
-        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline || cc.lines || cc.linesOutline) {
+        if (s.customCharacters.spriteSheets && Object.keys(s.customCharacters.spriteSheets).length) {
+          cc.spriteSheets = s.customCharacters.spriteSheets;
+        }
+        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline || cc.lines || cc.linesOutline || cc.spriteSheets) {
           payload.customCharacters = cc;
         }
       }
@@ -1235,6 +1241,7 @@
         synthArrangement,
         notes,
         strumLines,
+        events: Array.isArray(data.events) ? data.events : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         codenameData: data.codenameData,
         // Load custom stage/characters if present in the imported chart; otherwise default
@@ -1252,6 +1259,7 @@
               playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0),
               lines: data.customCharacters.lines || {},
               linesOutline: data.customCharacters.linesOutline || {},
+              spriteSheets: data.customCharacters.spriteSheets || {},
               linesModified: Boolean(data.customCharacters.linesModified)
             }
           : null
