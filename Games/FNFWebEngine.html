@@ -653,6 +653,9 @@
 
     <!-- Main Rhythm Canvas -->
     <canvas id="game-canvas" class="w-full h-full"></canvas>
+    <div id="game-countdown-overlay" aria-live="assertive" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#0b0717]/30">
+      <span id="game-countdown-text" class="font-display text-7xl text-[#ffe600] drop-shadow-[0_0_16px_#ff9d00]"></span>
+    </div>
     <div id="game-visualizer-top" aria-hidden="true" class="hidden absolute top-0 inset-x-0 z-10 h-16 items-start gap-px pointer-events-none"></div>
     <div id="game-visualizer-bottom" aria-hidden="true" class="hidden absolute bottom-0 inset-x-0 z-10 h-16 items-end gap-px pointer-events-none"></div>
     <div id="game-visualizer-status" role="status" class="hidden absolute top-16 left-3 z-20 rounded-lg bg-black/75 px-2 py-1 text-xs text-white pointer-events-none">Loading waveform...</div>

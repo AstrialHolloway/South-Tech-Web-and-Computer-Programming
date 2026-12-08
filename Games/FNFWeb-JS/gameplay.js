@@ -6,6 +6,7 @@
     const GameState = {
       running: false,
       paused: false,
+      starting: false,
       notes: [],
       score: 0,
       health: 50, // 0 to 100 (50 is center; 0 is death; 100 is full win)
@@ -24,6 +25,54 @@
       cameraZoom: 1.0,
       screenShake: 0
     };
+
+    const GAMEPLAY_COUNTDOWN_CUES = [
+      { text: '3', src: 'songs/intro3.ogg' },
+      { text: '2', src: 'songs/intro2.ogg' },
+      { text: '1', src: 'songs/intro1.ogg' },
+      { text: 'GO', src: 'songs/introGo.ogg' }
+    ];
+
+    async function playGameplayCountdown(song) {
+      const overlay = document.getElementById('game-countdown-overlay');
+      const label = document.getElementById('game-countdown-text');
+      const playbackRate = song.bpm * getSongPlaybackRate(song) / 120;
+      const clips = GAMEPLAY_COUNTDOWN_CUES.map(cue => {
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.src = cue.src;
+        audio.load();
+        return { cue, audio };
+      });
+
+      overlay.classList.remove('hidden');
+      try {
+        for (const { cue, audio } of clips) {
+          label.textContent = cue.text;
+          audio.playbackRate = playbackRate;
+          audio.volume = AppState.options.volume;
+          await new Promise((resolve, reject) => {
+            const cleanup = () => {
+              audio.removeEventListener('ended', onEnded);
+              audio.removeEventListener('error', onError);
+            };
+            const onEnded = () => {
+              cleanup();
+              resolve();
+            };
+            const onError = () => {
+              cleanup();
+              reject(new Error(`Could not play countdown audio: ${cue.src}`));
+            };
+            audio.addEventListener('ended', onEnded);
+            audio.addEventListener('error', onError);
+            audio.play().catch(onError);
+          });
+        }
+      } finally {
+        overlay.classList.add('hidden');
+      }
+    }
 
     const gameplayVisualizer = {
       generation: 0,
@@ -160,45 +209,65 @@
     }
 
     async function startGameplay() {
-      const check = await validateActiveMedia();
-      if (!check.valid) {
-        showInvalidAudioError(check.reason);
-        return;
-      }
+      if (GameState.starting || GameState.running) return;
+      GameState.starting = true;
+      try {
+        const check = await validateActiveMedia();
+        if (!check.valid) {
+          showInvalidAudioError(check.reason);
+          return;
+        }
 
-      switchScreen('game');
-      document.getElementById('modal-pause').classList.add('hidden');
-      document.getElementById('modal-pause').classList.remove('flex');
-      document.getElementById('modal-results').classList.add('hidden');
-      document.getElementById('modal-results').classList.remove('flex');
+        switchScreen('game');
+        document.getElementById('modal-pause').classList.add('hidden');
+        document.getElementById('modal-pause').classList.remove('flex');
+        document.getElementById('modal-results').classList.add('hidden');
+        document.getElementById('modal-results').classList.remove('flex');
 
-      const song = AppState.activeSong;
-      GameState.notes = JSON.parse(JSON.stringify(song.notes))
-        .sort((a, b) => a.time - b.time)
-        .map(n => ({ ...n, hit: false, missed: false, holding: false }));
+        const song = AppState.activeSong;
+        GameState.notes = JSON.parse(JSON.stringify(song.notes))
+          .sort((a, b) => a.time - b.time)
+          .map(n => ({ ...n, hit: false, missed: false, holding: false }));
 
-      GameState.running = true;
-      GameState.paused = false;
-      GameState.score = 0;
-      GameState.health = 50;
-      GameState.combo = 0;
-      GameState.maxCombo = 0;
-      GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
-      heldLaneKeys.clear();
-      GameState.receptorsPressed = [false, false, false, false];
-      GameState.bfPose = -1;
-      GameState.cpuPose = -1;
-      GameState.judgementPopup = null;
-      GameState.splashes = [];
-      GameState.lastBeat = -1;
-
-      if (!MediaController.play(0)) {
         GameState.running = false;
-        switchScreen('menu');
-        return;
+        GameState.paused = false;
+        GameState.score = 0;
+        GameState.health = 50;
+        GameState.combo = 0;
+        GameState.maxCombo = 0;
+        GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
+        heldLaneKeys.clear();
+        GameState.receptorsPressed = [false, false, false, false];
+        GameState.cpuReceptorsFlash = [0, 0, 0, 0];
+        GameState.bfPose = -1;
+        GameState.bfPoseTimer = 0;
+        GameState.cpuPose = -1;
+        GameState.cpuPoseTimer = 0;
+        GameState.judgementPopup = null;
+        GameState.splashes = [];
+        GameState.lastBeat = -1;
+        GameState.cameraZoom = 1.0;
+        GameState.screenShake = 0;
+
+        requestAnimationFrame(gameLoop);
+        try {
+          await playGameplayCountdown(song);
+        } catch (error) {
+          console.error('Could not play gameplay countdown:', error);
+          showToast('Countdown audio unavailable; starting song without it.', '#ffe600');
+        }
+
+        if (AppState.screen !== 'game') return;
+        GameState.running = true;
+        if (!MediaController.play(0)) {
+          GameState.running = false;
+          switchScreen('menu');
+          return;
+        }
+        startGameplayVisualizer(song);
+      } finally {
+        GameState.starting = false;
       }
-      startGameplayVisualizer(song);
-      requestAnimationFrame(gameLoop);
     }
 
     function pauseGameplay() {
@@ -385,9 +454,10 @@
     // Main Gameplay Render & Update Loop
     let lastGameFrameTime = performance.now();
     function gameLoop(now) {
-      if (!GameState.running || GameState.paused || AppState.screen !== 'game') return;
+      const countdownMode = GameState.starting && !GameState.running;
+      if ((!GameState.running && !countdownMode) || GameState.paused || AppState.screen !== 'game') return;
 
-      const dt = Math.min(0.05, (now - lastGameFrameTime) / 1000);
+      const dt = countdownMode ? 0 : Math.min(0.05, (now - lastGameFrameTime) / 1000);
       lastGameFrameTime = now;
 
       const canvas = document.getElementById('game-canvas');
@@ -417,86 +487,89 @@
       }
 
       const song = AppState.activeSong;
-      const songTimeSec = MediaController.getCurrentTimeSec();
-      updateGameplayVisualizer(now);
+      const songTimeSec = countdownMode ? 0 : MediaController.getCurrentTimeSec();
       const playbackRate = MediaController.playbackRate;
       const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
       const durationSec = MediaController.getDurationSec();
 
-      // Check End of Song or Game Over
-      if (GameState.health <= 0) {
-        finishGameplay(true);
-        return;
-      }
-      if (songTimeSec >= durationSec + 0.6 * playbackRate) {
-        finishGameplay(false);
-        return;
-      }
+      if (!countdownMode) {
+        updateGameplayVisualizer(now);
 
-      // Beat Pulse & Camera Zoom
-      const beat = Math.floor(songTimeSec / (60 / song.bpm));
-      if (beat !== GameState.lastBeat && beat >= 0) {
-        GameState.lastBeat = beat;
-        if (beat % 4 === 0) {
-          GameState.cameraZoom = 1.035;
-        } else {
-          GameState.cameraZoom = 1.012;
+        // Check End of Song or Game Over
+        if (GameState.health <= 0) {
+          finishGameplay(true);
+          return;
         }
-      }
-      GameState.cameraZoom += (1.0 - GameState.cameraZoom) * 10 * dt;
+        if (songTimeSec >= durationSec + 0.6 * playbackRate) {
+          finishGameplay(false);
+          return;
+        }
 
-      // Pose Timers
-      if (GameState.bfPoseTimer > 0) {
-        GameState.bfPoseTimer -= dt;
-        if (GameState.bfPoseTimer <= 0) GameState.bfPose = -1;
-      }
-      if (GameState.cpuPoseTimer > 0) {
-        GameState.cpuPoseTimer -= dt;
-        if (GameState.cpuPoseTimer <= 0) GameState.cpuPose = -1;
-      }
-
-      // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
-      const MISS_WINDOW = 175;
-      for (const n of GameState.notes) {
-        if (n.side === 0) {
-          // Opponent CPU notes
-          if (!n.hit && songTimeMs >= n.time) {
-            n.hit = true;
-            GameState.cpuPose = n.lane;
-            GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
-            GameState.cpuReceptorsFlash[n.lane] = 0.16;
-            if (song.mediaType === 'synth') {
-              SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
-            }
-          }
-        } else {
-          // Player notes
-          if (n.holding) {
-            if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
-              GameState.bfPose = n.lane;
-              GameState.bfPoseTimer = 0.22;
-              GameState.score += Math.round(250 * dt);
-              GameState.health = Math.min(100, GameState.health + 4 * dt);
-            } else {
-              n.holding = false;
-            }
-          }
-
-          if (!n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
-            n.missed = true;
-            GameState.combo = 0;
-            GameState.hits.miss++;
-            GameState.health = Math.max(0, GameState.health - 5.5);
-            GameState.score = Math.max(0, GameState.score - 100);
-            GameState.bfPose = 4; // Miss pose
-            GameState.bfPoseTimer = 0.4;
-            GameState.screenShake = 0.18;
-            MediaController.setVoicesMuted(true);
-            SoundEngine.playMenuSFX('miss');
+        // Beat Pulse & Camera Zoom
+        const beat = Math.floor(songTimeSec / (60 / song.bpm));
+        if (beat !== GameState.lastBeat && beat >= 0) {
+          GameState.lastBeat = beat;
+          if (beat % 4 === 0) {
+            GameState.cameraZoom = 1.035;
+          } else {
+            GameState.cameraZoom = 1.012;
           }
         }
+        GameState.cameraZoom += (1.0 - GameState.cameraZoom) * 10 * dt;
+
+        // Pose Timers
+        if (GameState.bfPoseTimer > 0) {
+          GameState.bfPoseTimer -= dt;
+          if (GameState.bfPoseTimer <= 0) GameState.bfPose = -1;
+        }
+        if (GameState.cpuPoseTimer > 0) {
+          GameState.cpuPoseTimer -= dt;
+          if (GameState.cpuPoseTimer <= 0) GameState.cpuPose = -1;
+        }
+
+        // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
+        const MISS_WINDOW = 175;
+        for (const n of GameState.notes) {
+          if (n.side === 0) {
+            // Opponent CPU notes
+            if (!n.hit && songTimeMs >= n.time) {
+              n.hit = true;
+              GameState.cpuPose = n.lane;
+              GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
+              GameState.cpuReceptorsFlash[n.lane] = 0.16;
+              if (song.mediaType === 'synth') {
+                SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
+              }
+            }
+          } else {
+            // Player notes
+            if (n.holding) {
+              if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
+                GameState.bfPose = n.lane;
+                GameState.bfPoseTimer = 0.22;
+                GameState.score += Math.round(250 * dt);
+                GameState.health = Math.min(100, GameState.health + 4 * dt);
+              } else {
+                n.holding = false;
+              }
+            }
+
+            if (!n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
+              n.missed = true;
+              GameState.combo = 0;
+              GameState.hits.miss++;
+              GameState.health = Math.max(0, GameState.health - 5.5);
+              GameState.score = Math.max(0, GameState.score - 100);
+              GameState.bfPose = 4; // Miss pose
+              GameState.bfPoseTimer = 0.4;
+              GameState.screenShake = 0.18;
+              MediaController.setVoicesMuted(true);
+              SoundEngine.playMenuSFX('miss');
+            }
+          }
+        }
+        MediaController.syncVoicesClock(songTimeSec);
       }
-      MediaController.syncVoicesClock(songTimeSec);
 
       // Fill entire screen with pure black for letterbox / pillarbox bars
       ctx.clearRect(0, 0, canvas.width, canvas.height);
