@@ -290,6 +290,10 @@
         if (typeof item.name !== 'string') invalid('name must be text.');
         if (!['builtInBg', 'character', 'shape', 'image'].includes(item.type)) invalid('unknown layer type.');
         if (item.type === 'character' && !['player', 'opponent', 'custom'].includes(item.role)) invalid('unknown character role.');
+        if (item.type === 'character' && item.role === 'custom' && item.strumlineIndex !== undefined &&
+            (!Number.isInteger(item.strumlineIndex) || item.strumlineIndex < 1 || item.strumlineIndex > MAX_STRUMLINES)) {
+          invalid(`strumlineIndex must be between 1 and ${MAX_STRUMLINES}.`);
+        }
         if (item.type === 'character' && item.role === 'custom' &&
             (typeof item.lineId !== 'string' || !getSongStrumLines(AppState.activeSong).some(line => line.id === item.lineId))) {
           invalid('custom character must reference a known strumline.');
@@ -324,10 +328,69 @@
       });
     }
 
+    function createPortableStageData(stage, song) {
+      const portable = JSON.parse(JSON.stringify(stage));
+      const lines = getSongStrumLines(song);
+      portable.items.forEach(item => {
+        if (item.type !== 'character' || item.role !== 'custom') return;
+        const index = lines.findIndex(line => line.id === item.lineId);
+        if (index === -1) return;
+        if (item.name === `${lines[index].id} Character`) {
+          item.name = `${getStrumLineDisplayName(lines[index], index)} Character`;
+        }
+        item.lineId = `strumline-${index + 1}`;
+        item.strumlineIndex = index + 1;
+      });
+      return portable;
+    }
+
+    function remapStageStrumLineReferences(stage, song) {
+      if (!stage || !Array.isArray(stage.items)) return 0;
+      const lines = getSongStrumLines(song);
+      const customLineIndexes = lines
+        .map((line, index) => line.id === 'opponent' || line.id === 'player' ? -1 : index)
+        .filter(index => index !== -1);
+      let nextFallbackLine = 0;
+      let skipped = 0;
+      stage.items = stage.items.filter(item => {
+        if (!item || item.type !== 'character' || item.role !== 'custom') return true;
+        if (item.strumlineIndex !== undefined &&
+            (!Number.isInteger(item.strumlineIndex) || item.strumlineIndex < 1 || item.strumlineIndex > MAX_STRUMLINES)) {
+          throw new Error('Custom character strumlineIndex must be a whole number from 1 to 5.');
+        }
+
+        let sourceIndex = item.strumlineIndex === undefined ? null : item.strumlineIndex - 1;
+        if (sourceIndex === null) {
+          const idMatch = typeof item.lineId === 'string' ? /^strumline-(\d+)$/i.exec(item.lineId) : null;
+          const nameMatch = typeof item.name === 'string' ? /^strumline\s+(\d+)\b/i.exec(item.name) : null;
+          const match = idMatch || nameMatch;
+          if (match) sourceIndex = Number(match[1]) - 1;
+        }
+
+        let targetIndex = sourceIndex !== null && lines[sourceIndex] ? sourceIndex : -1;
+        if (targetIndex === -1 && typeof item.lineId === 'string') {
+          targetIndex = lines.findIndex(line => line.id === item.lineId);
+        }
+        if (targetIndex === -1 && sourceIndex === null) {
+          targetIndex = customLineIndexes[nextFallbackLine++];
+        }
+        if (targetIndex === undefined || targetIndex < 0 || !lines[targetIndex]) {
+          skipped++;
+          return false;
+        }
+
+        item.lineId = lines[targetIndex].id;
+        item.strumlineIndex = targetIndex + 1;
+        return true;
+      });
+      return skipped;
+    }
+
     document.getElementById('btn-stage-export').addEventListener('click', () => {
       ensureSongStageInitialized();
       try {
-        const blob = new Blob([JSON.stringify(AppState.activeSong.customStage, null, 2)], { type: 'application/json' });
+        const stage = createPortableStageData(AppState.activeSong.customStage, AppState.activeSong);
+        const blob = new Blob([JSON.stringify(stage, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -349,6 +412,7 @@
       const song = AppState.activeSong;
       try {
         const stage = JSON.parse(await file.text());
+        const skipped = remapStageStrumLineReferences(stage, song);
         validateStageImport(stage);
         if (AppState.activeSong !== song) throw new Error('The active song changed while reading the file.');
         recordStudioHistory();
@@ -359,7 +423,10 @@
         renderStageLayerList();
         syncStagePropPanel();
         SoundEngine.playMenuSFX('confirm');
-        showToast('Stage imported! Export the chart to save it with this song.', '#26ff6b');
+        const message = skipped
+          ? `Stage imported; skipped ${skipped} character layer${skipped === 1 ? '' : 's'} without a matching strumline.`
+          : 'Stage imported! Export the chart to save it with this song.';
+        showToast(message, '#26ff6b');
       } catch (e) {
         console.warn('Could not import stage:', e);
         showToast(`Could not import stage: ${e.message}`, '#ff3355');
@@ -745,10 +812,10 @@
       if (!select) return;
       const lines = getSongStrumLines(AppState.activeSong);
       select.replaceChildren();
-      lines.forEach(line => {
+      lines.forEach((line, index) => {
         const option = document.createElement('option');
         option.value = line.id;
-        option.textContent = `${line.id} — ${line.attachment}${line.playable ? ' (playable)' : ''}`;
+        option.textContent = `${getStrumLineDisplayName(line, index)} — ${line.attachment}${line.playable ? ' (playable)' : ''}`;
         select.appendChild(option);
       });
       select.value = EditorState.selectedCharTarget;
@@ -905,6 +972,11 @@
       EditorState.selectedCharTarget = target;
       const list = getActiveCharacterShapes();
       EditorState.selectedCharShapeId = list.length > 0 ? list[list.length - 1].id : null;
+      const iconTarget = document.getElementById('icon-target');
+      if (iconTarget && Array.from(iconTarget.options).some(option => option.value === target)) {
+        iconTarget.value = target;
+        if (EditorState.activeTab === 'icon') syncIconEditor();
+      }
 
       document.getElementById('btn-char-target-opponent').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
         target === 'opponent' ? 'bg-[#c24bff] text-white' : 'bg-slate-800 text-slate-300'
@@ -1063,7 +1135,7 @@
         updateRigSelectorUI(chosenRoot);
         markActiveCharacterModified();
         renderCharLayerList();
-        SoundEngine.playMenuSFX('scroll');
+        SoundEngine.playEditorSFX('scroll');
       });
     });
 
@@ -1339,11 +1411,13 @@
       const target = EditorState.selectedCharTarget;
       try {
         const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
-        const blob = new Blob([JSON.stringify({
+        const characterJson = {
           version: 1,
           parts: getActiveCharacterShapes(),
+          icon: getHealthIcon(AppState.activeSong, target),
           ...(spriteSheet ? { spriteSheet } : {})
-        }, null, 2)], {
+        };
+        const blob = new Blob([JSON.stringify(characterJson, null, 2)], {
           type: 'application/json'
         });
         const url = URL.createObjectURL(blob);
@@ -1369,6 +1443,11 @@
       try {
         const data = JSON.parse(await file.text());
         validateCharacterImport(data);
+        const importedIcon = data.icon === undefined
+          ? null : normalizeCharacterIcons({ [target]: data.icon })[target];
+        if (data.icon !== undefined && !importedIcon) {
+          throw new Error('Character icon is invalid.');
+        }
         if (AppState.activeSong !== song || EditorState.selectedCharTarget !== target) {
           throw new Error('The active song or selected character changed while reading the file.');
         }
@@ -1377,6 +1456,7 @@
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
         if (data.spriteSheet) song.customCharacters.spriteSheets[target] = data.spriteSheet;
         else delete song.customCharacters.spriteSheets[target];
+        if (importedIcon) setSongHealthIcon(song, target, importedIcon);
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
         syncSpriteSheetControls();
@@ -1484,6 +1564,7 @@
 
     function findEditorNoteAtPoint(point, song, colW, playheadY, curMs) {
       const arrowSize = Math.min(colW * 0.72, 46);
+      const selected = new Set(getSelectedEditorNotes());
       let closest = null;
       let closestDistance = Infinity;
       song.notes.forEach(note => {
@@ -1494,7 +1575,7 @@
         const dy = Math.abs(point.y - noteY);
         if (dx > Math.max(12, arrowSize * 0.55) || dy > arrowSize * 0.6 + 4) return;
         const distance = dx * dx + dy * dy;
-        if (distance < closestDistance) {
+        if (distance < closestDistance || (distance === closestDistance && selected.has(note))) {
           closest = note;
           closestDistance = distance;
         }
@@ -1539,7 +1620,7 @@
       setSelectedEditorNotes([...selection, note], note);
       document.getElementById('ed-sustain-val').textContent = '0 ms';
       updateEditorNoteCount();
-      SoundEngine.playMenuSFX('hit');
+      SoundEngine.playEditorSFX('notePlace');
       return true;
     }
 
@@ -1550,7 +1631,7 @@
       const selected = getSelectedEditorNotes().filter(entry => entry !== note);
       setSelectedEditorNotes(selected);
       updateEditorNoteCount();
-      SoundEngine.playMenuSFX('cancel');
+      SoundEngine.playEditorSFX('noteDelete');
     }
 
     editorCanvas.addEventListener('mousedown', (e) => {
@@ -1661,7 +1742,10 @@
 
     window.addEventListener('mouseup', () => {
       const state = EditorState.notePointerState;
-      if (!state) return;
+      if (!state) {
+        removeStackedDuplicateNotes();
+        return;
+      }
       EditorState.notePointerState = null;
 
       if (state.kind === 'pending-empty') {
@@ -1701,18 +1785,22 @@
         syncSelectedNoteControls();
       }
       EditorState.noteSelectionBox = null;
+      removeStackedDuplicateNotes();
     });
 
     window.addEventListener('blur', () => {
       EditorState.notePointerState = null;
       EditorState.noteSelectionBox = null;
+      removeStackedDuplicateNotes();
     });
 
     // Mouse Wheel Scrub in Editor
     editorCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      const current = MediaController.getCurrentTimeSec();
       const deltaSec = (e.deltaY > 0 ? 0.35 : -0.35);
-      const next = Math.max(0, Math.min(MediaController.getDurationSec(), MediaController.getCurrentTimeSec() + deltaSec));
+      const next = Math.max(0, Math.min(MediaController.getDurationSec(), current + deltaSec));
+      if (next < current) resetEditorPreviewHitsounds();
       MediaController.seek(next);
     }, { passive: false });
 
@@ -1728,20 +1816,25 @@
     document.getElementById('btn-ed-stop').addEventListener('click', () => {
       MediaController.stopAll();
       MediaController.seek(0);
+      resetEditorPreviewHitsounds();
     });
 
     document.getElementById('ed-timeline-scrubber').addEventListener('input', (e) => {
-      MediaController.seek(parseFloat(e.target.value));
+      const next = parseFloat(e.target.value);
+      if (next < MediaController.getCurrentTimeSec()) resetEditorPreviewHitsounds();
+      MediaController.seek(next);
     });
 
     document.getElementById('ed-song-title').addEventListener('input', (e) => {
       AppState.activeSong.title = e.target.value || 'Untitled Track';
+      scheduleStudioDraftSave();
     });
 
     document.getElementById('ed-bpm').addEventListener('change', (e) => {
       const val = parseInt(e.target.value, 10);
       if (val >= 40 && val <= 320) {
         AppState.activeSong.bpm = val;
+        scheduleStudioDraftSave();
         if (MediaController.isPlaying && MediaController.mode === 'synth') {
           SoundEngine.startSynthBacking(val, MediaController.getCurrentTimeSec());
         }
@@ -1755,16 +1848,41 @@
         return;
       }
       recordStudioHistory();
+      let changed = false;
       selected.forEach(note => {
-        note.sustain = Math.max(0, (note.sustain || 0) + deltaMs);
+        const sustain = Math.max(0, (note.sustain || 0) + deltaMs);
+        if (sustain !== (note.sustain || 0)) changed = true;
+        note.sustain = sustain;
       });
       syncSelectedNoteControls();
+      if (changed) SoundEngine.playEditorSFX(deltaMs > 0 ? 'sustainAdd' : 'sustainDelete');
     }
 
     document.getElementById('btn-ed-sus-plus').addEventListener('click', () => adjustSelectedSustain(150));
     document.getElementById('btn-ed-sus-minus').addEventListener('click', () => adjustSelectedSustain(-150));
     document.getElementById('btn-ed-undo').addEventListener('click', performStudioUndo);
     document.getElementById('btn-ed-redo').addEventListener('click', performStudioRedo);
+    document.getElementById('ed-copy-notes').addEventListener('click', () => {
+      if (copySelectedNotes()) showToast(`Copied ${EditorState.clipboardNotes.length} note${EditorState.clipboardNotes.length === 1 ? '' : 's'}.`, '#00f0ff');
+      else showToast('Select notes to copy first.', '#ffe600');
+    });
+    document.getElementById('ed-paste-notes').addEventListener('click', () => {
+      if (!pasteCopiedNotes()) showToast('Copy notes before pasting.', '#ffe600');
+    });
+    document.getElementById('ed-duplicate-notes').addEventListener('click', () => {
+      if (duplicateSelectedNotes()) showToast('Duplicated notes in place. Drag the selected copies to move them.', '#c24bff');
+      else showToast('Select notes to duplicate first.', '#ffe600');
+    });
+    document.getElementById('ed-paste-to').addEventListener('click', () => {
+      if (!pasteCopiedNotes(document.getElementById('ed-paste-to-line').value)) {
+        showToast(EditorState.clipboardNotes.length ? 'Select a valid target strumline.' : 'Copy notes before pasting.', '#ffe600');
+      }
+    });
+    document.getElementById('ed-move-to').addEventListener('click', () => {
+      if (!moveSelectedNotesToStrumLine(document.getElementById('ed-move-to-line').value)) {
+        showToast('Select notes and a valid target strumline first.', '#ffe600');
+      }
+    });
 
     document.getElementById('btn-ed-autochart').addEventListener('click', () => {
       recordStudioHistory();
@@ -1815,11 +1933,12 @@
     });
 
     document.getElementById('btn-ed-clear').addEventListener('click', () => {
+      const hadNotes = AppState.activeSong.notes.length > 0;
       recordStudioHistory();
       AppState.activeSong.notes = [];
       setSelectedEditorNotes([]);
       updateEditorNoteCount();
-      SoundEngine.playMenuSFX('cancel');
+      if (hadNotes) SoundEngine.playEditorSFX('noteDelete');
       showToast('Cleared all notes from chart.', '#ff3355');
     });
     document.getElementById('btn-ed-remove-stacked').addEventListener('click', removeStackedNotes);
@@ -1835,7 +1954,7 @@
       const modal = document.getElementById('modal-ed-metadata');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      SoundEngine.playMenuSFX('scroll');
+      SoundEngine.playEditorSFX('scroll');
     }
 
     function closeMetadataModal() {

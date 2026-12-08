@@ -134,13 +134,14 @@
           opacity: 1
         }
       ];
-      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+      getSongStrumLines(song).forEach((line, index) => {
+        if (line.id === 'opponent' || line.id === 'player') return;
         items.push({
           id: `char-${line.id}`,
           type: 'character',
           role: 'custom',
           lineId: line.id,
-          name: `${line.id} Character`,
+          name: `${getStrumLineDisplayName(line, index)} Character`,
           x: (line.x ?? 0.5) * 1280,
           y: 518,
           scaleX: 1,
@@ -963,11 +964,12 @@
         ? song.customStage
         : createDefaultStageData(song);
       const stageItems = stageData.items.slice();
-      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+      getSongStrumLines(song).forEach((line, index) => {
+        if (line.id === 'opponent' || line.id === 'player') return;
         if (!stageItems.some(item => item.type === 'character' && item.lineId === line.id)) {
           stageItems.push({
             id: `char-${line.id}`, type: 'character', role: 'custom', lineId: line.id,
-            name: `${line.id} Character`, x: (line.x ?? 0.5) * 1280, y: 518,
+            name: `${getStrumLineDisplayName(line, index)} Character`, x: (line.x ?? 0.5) * 1280, y: 518,
             scaleX: 1, scaleY: 1, opacity: 1
           });
         }
@@ -1142,6 +1144,24 @@
       return Object.keys(result).length ? result : null;
     }
 
+    function normalizeCharacterIcons(characterIcons) {
+      if (characterIcons == null) return {};
+      if (typeof characterIcons !== 'object' || Array.isArray(characterIcons)) {
+        console.warn('Invalid character icons:', characterIcons);
+        return {};
+      }
+      const result = {};
+      Object.entries(characterIcons).forEach(([target, icon]) => {
+        if (!/^[a-z0-9_-]{1,80}$/i.test(target)) {
+          console.warn('Invalid character icon target:', target);
+          return;
+        }
+        const normalized = normalizeHealthIcons({ player: icon });
+        if (normalized && normalized.player) result[target] = normalized.player;
+      });
+      return result;
+    }
+
     function isHttpsUrl(value) {
       try {
         return new URL(value).protocol === 'https:';
@@ -1158,11 +1178,15 @@
     };
 
     function getHealthIcon(song, side) {
-      const assigned = song?.healthIcons?.[side];
+      const line = song && Array.isArray(song.strumLines)
+        ? song.strumLines.find(entry => entry.id === side) : null;
+      const baseSide = side === 'player' || (line && (line.attachment === 'player' ||
+        (line.attachment === 'custom' && line.playable))) ? 'player' : 'opponent';
+      const assigned = song?.customCharacters?.characterIcons?.[side] || song?.healthIcons?.[side];
       if (assigned?.preset === 'custom') return assigned;
-      const characterPreset = song?.customCharacters?.[side + 'Preset'];
+      const characterPreset = line?.preset || song?.customCharacters?.[baseSide + 'Preset'];
       const preset = assigned?.preset || (Object.hasOwn(healthIconPresets, characterPreset) ? characterPreset
-        : side === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'));
+        : baseSide === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'));
       const defaults = healthIconPresets[preset];
       return { ...defaults, ...assigned, image: defaults.image };
     }
@@ -1218,12 +1242,17 @@
       return entry.image;
     }
 
-    function drawHealthBarIcon(ctx, x, y, pulseScale, isPlayer, song, isDanger) {
+    function drawHealthBarIcon(ctx, x, y, pulseScale, target, song, isDanger) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(pulseScale, pulseScale);
 
-      const side = isPlayer ? 'player' : 'opponent';
+      const side = typeof target === 'string' ? target : target ? 'player' : 'opponent';
+      const line = song && Array.isArray(song.strumLines)
+        ? song.strumLines.find(entry => entry.id === side) : null;
+      const isPlayer = line
+        ? line.attachment === 'player' || (line.attachment === 'custom' && line.playable)
+        : side === 'player';
       const icon = getHealthIcon(song, side);
       if (icon.flip) ctx.scale(-1, 1);
       if (icon.image) {

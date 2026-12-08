@@ -136,10 +136,10 @@ test('icon controls change only the selected side across both variants', () => {
   h.element('icon-global-offset-x').listeners.change();
   h.element('icon-global-offset-y').listeners.input({ target: { value: '30' } });
   h.element('icon-global-offset-y').listeners.change();
-  assert.equal(h.song.healthIcons.player.scale, 1.5);
-  assert.equal(h.song.healthIcons.player.offsetX, -20);
-  assert.equal(h.song.healthIcons.player.offsetY, 30);
-  assert.equal(h.song.healthIcons.opponent, undefined);
+  assert.equal(h.song.customCharacters.characterIcons.player.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.player.offsetX, -20);
+  assert.equal(h.song.customCharacters.characterIcons.player.offsetY, 30);
+  assert.equal(h.song.customCharacters.characterIcons.opponent, undefined);
   assert.equal(h.historyRecords(), 3);
   assert.equal(h.element('icon-global-scale-val').textContent, '1.50x');
   assert.equal(h.element('icon-global-offset-x-val').textContent, '-20 px');
@@ -156,8 +156,8 @@ test('icon controls change only the selected side across both variants', () => {
   assert.equal(h.element('icon-global-offset-x').value, -7);
   h.element('icon-global-scale').listeners.input({ target: { value: '0.75' } });
   h.element('icon-global-scale').listeners.change();
-  assert.equal(h.song.healthIcons.opponent.scale, 0.75);
-  assert.equal(h.song.healthIcons.player.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.scale, 0.75);
+  assert.equal(h.song.customCharacters.characterIcons.player.scale, 1.5);
   assert.deepEqual(h.iconDraws.slice(-2).map(args => args.slice(1, 5)), [
     [249, 160, 0.75, false], [284, 190, 1.5, true]
   ]);
@@ -189,10 +189,10 @@ test('undo and redo restore per-side icon layout and start a fresh slider edit',
   h.context.performStudioUndo();
   assert.equal(h.song.healthIcons, null);
   h.context.performStudioRedo();
-  assert.equal(h.song.healthIcons.player.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.player.scale, 1.5);
   slider.listeners.input({ target: { value: '1.8' } });
   h.context.performStudioUndo();
-  assert.equal(h.song.healthIcons.player.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.player.scale, 1.5);
 });
 
 test('saved icons carry layout to the selected side; legacy saved icons use defaults', () => {
@@ -212,16 +212,16 @@ test('saved icons carry layout to the selected side; legacy saved icons use defa
   h.element('icon-target').listeners.change();
   h.element('icon-library').value = 'Test';
   h.element('icon-use-saved').listeners.click();
-  assert.equal(h.song.healthIcons.opponent.scale, 1.5);
-  assert.equal(h.song.healthIcons.opponent.offsetX, -20);
-  assert.equal(h.song.healthIcons.opponent.variantOffsets.neutral.x, 12);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.offsetX, -20);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.variantOffsets.neutral.x, 12);
   h.song.healthIcons.library.push({ name: 'Legacy', image: h.song.healthIcons.library[0].image });
   h.element('icon-library').value = 'Legacy';
   h.element('icon-use-saved').listeners.click();
-  assert.equal(h.song.healthIcons.opponent.scale, 1);
-  assert.equal(h.song.healthIcons.opponent.offsetX, 0);
-  assert.equal(h.song.healthIcons.opponent.variantOffsets, undefined);
-  assert.equal(h.song.healthIcons.player.scale, 1.5);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.scale, 1);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.offsetX, 0);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.variantOffsets, undefined);
+  assert.equal(h.song.customCharacters.characterIcons.player.scale, 1.5);
 });
 
 test('variant offsets affect only the selected neutral or losing icon', () => {
@@ -234,7 +234,7 @@ test('variant offsets affect only the selected neutral or losing icon', () => {
   h.element('icon-variant-offset-y').listeners.input({ target: { value: '-8' } });
   h.element('icon-variant-offset-y').listeners.change();
   assert.deepEqual(h.iconDraws.at(-1).slice(1, 3), [neutralBase[0] + 15, neutralBase[1] - 8]);
-  assert.deepEqual(JSON.parse(JSON.stringify(h.song.healthIcons.player.variantOffsets.neutral)), { x: 15, y: -8 });
+  assert.deepEqual(JSON.parse(JSON.stringify(h.song.customCharacters.characterIcons.player.variantOffsets.neutral)), { x: 15, y: -8 });
   assert.equal(h.editorCanvas.style.transform, 'translate(22.5px, -12px)');
 
   h.element('icon-variant').value = 'losing';
@@ -245,7 +245,7 @@ test('variant offsets affect only the selected neutral or losing icon', () => {
   h.element('icon-variant-offset-x').listeners.input({ target: { value: '-4' } });
   h.element('icon-variant-offset-x').listeners.change();
   assert.deepEqual(h.iconDraws.at(-1).slice(1, 3), [losingBase[0] - 4, losingBase[1]]);
-  assert.deepEqual(JSON.parse(JSON.stringify(h.song.healthIcons.player.variantOffsets.losing)), { x: -4, y: 15 });
+  assert.deepEqual(JSON.parse(JSON.stringify(h.song.customCharacters.characterIcons.player.variantOffsets.losing)), { x: -4, y: 15 });
   assert.equal(h.editorCanvas.style.transform, 'translate(-6px, 22.5px)');
   assert.equal(h.ghostCanvas.style.transform, 'translate(22.5px, -12px)');
 
@@ -314,8 +314,8 @@ test('default sheets remain editable at full resolution and preserve the other v
   assert.equal(output.width, 300);
   assert.equal(output.height, 150);
   assert.ok(output.calls.some(call => call[0] === 'drawImage' && call[1].src.endsWith('/bf-icon.png')));
-  assert.equal(h.song.healthIcons.player.preset, 'custom');
-  assert.equal(h.song.healthIcons.player.flip, true);
+  assert.equal(h.song.customCharacters.characterIcons.player.preset, 'custom');
+  assert.equal(h.song.customCharacters.characterIcons.player.flip, true);
 });
 
 test('saving a default preset retains its image and appearance when assigned elsewhere', () => {
@@ -331,10 +331,10 @@ test('saving a default preset retains its image and appearance when assigned els
   h.element('icon-target').listeners.change();
   h.element('icon-library').value = 'Boyfriend';
   h.element('icon-use-saved').listeners.click();
-  assert.equal(h.song.healthIcons.opponent.flip, true);
-  assert.equal(h.song.healthIcons.opponent.healthColor, '#31b0d1');
-  assert.equal(h.song.healthIcons.opponent.scale, 2);
-  assert.ok(h.song.healthIcons.opponent.image.endsWith('/bf-icon.png'));
+  assert.equal(h.song.customCharacters.characterIcons.opponent.flip, true);
+  assert.equal(h.song.customCharacters.characterIcons.opponent.healthColor, '#31b0d1');
+  assert.equal(h.song.customCharacters.characterIcons.opponent.scale, 2);
+  assert.ok(h.song.customCharacters.characterIcons.opponent.image.endsWith('/bf-icon.png'));
 });
 
 test('preview matches gameplay health-bar geometry at rest with per-side layouts', () => {
@@ -392,7 +392,7 @@ test('uploads and edits a 300x150 sheet without shrinking either variant', () =>
   assert.equal(output.width, 300);
   assert.equal(output.height, 150);
   assert.ok(output.calls.some(call => call[0] === 'clearRect' && call[1] === 150 && call[3] === 150));
-  assert.equal(h.song.healthIcons.player.preset, 'custom');
+  assert.equal(h.song.customCharacters.characterIcons.player.preset, 'custom');
 });
 
 test('ghost overlay shows the opposite sheet variant at the selected opacity', () => {
@@ -425,7 +425,7 @@ test('linked 300x150 sheets show both full-resolution variants', () => {
   const h = createHarness();
   h.element('icon-link').value = 'https://github.com/example/repo/blob/main/icon.png';
   h.element('icon-link-load').listeners.click();
-  assert.equal(h.song.healthIcons.player.image, 'https://raw.githubusercontent.com/example/repo/main/icon.png');
+  assert.equal(h.song.customCharacters.characterIcons.player.image, 'https://raw.githubusercontent.com/example/repo/main/icon.png');
   assert.equal(h.editorCanvas.width, 150);
   assert.equal(h.editorCanvas.height, 150);
   assert.equal(h.editorCanvas.style.imageRendering, 'auto');

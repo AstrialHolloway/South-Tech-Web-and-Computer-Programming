@@ -2,6 +2,7 @@
     // 5. SCREEN NAVIGATION & SPLASH / TITLE ANIMATIONS
     // =========================================================================
     function switchScreen(screenName) {
+      if (screenName === 'editor' && promptToRestoreStudioDraft()) return;
       const previousScreen = AppState.screen;
       if (screenName !== 'game') stopGameplayVisualizer();
       if (screenName !== 'menu') listeningBind = null;

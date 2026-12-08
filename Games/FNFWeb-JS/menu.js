@@ -464,6 +464,7 @@
                         lines: data.customCharacters.lines || {},
                         linesOutline: data.customCharacters.linesOutline || {},
                         spriteSheets: data.customCharacters.spriteSheets || {},
+                        characterIcons: normalizeCharacterIcons(data.customCharacters.characterIcons),
                         linesModified: Boolean(data.customCharacters.linesModified)
                       }
                     : null
@@ -881,7 +882,11 @@
         if (s.customCharacters.spriteSheets && Object.keys(s.customCharacters.spriteSheets).length) {
           cc.spriteSheets = s.customCharacters.spriteSheets;
         }
-        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline || cc.lines || cc.linesOutline || cc.spriteSheets) {
+        if (s.customCharacters.characterIcons && Object.keys(s.customCharacters.characterIcons).length) {
+          cc.characterIcons = s.customCharacters.characterIcons;
+        }
+        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline ||
+            cc.lines || cc.linesOutline || cc.spriteSheets || cc.characterIcons) {
           payload.customCharacters = cc;
         }
       }
@@ -931,7 +936,12 @@
     // Export current chart in Codename Engine JSON format (strumLines)
     function exportCodenameEngineJSON() {
       const s = AppState.activeSong;
-      const lines = getSongStrumLines(s);
+      const lines = getSongStrumLines(s).filter(line =>
+        line.visible !== false && !(line.codenameData && line.codenameData.visible === false));
+      if (!lines.length) {
+        showToast('Cannot export a Codename chart without a visible strumline.', '#ff3355');
+        return;
+      }
       const codenameLines = lines.map((line, index) => {
         const lineNotes = s.notes.filter(note => {
           const noteLine = getNoteStrumLine(note, s) ||
@@ -1075,35 +1085,67 @@
       let maxTimeMs = 0;
       const codenameData = { ...data };
       delete codenameData.strumLines;
-      const customCharacters = codenameData.fnfWebCustomCharacters || null;
+      let customCharacters = codenameData.fnfWebCustomCharacters || null;
       delete codenameData.fnfWebCustomCharacters;
       const disableMiddleScroll = normalizeDisableMiddleScroll(codenameData.fnfWebDisableMiddleScroll);
       delete codenameData.fnfWebDisableMiddleScroll;
-      if (data.strumLines.length > MAX_STRUMLINES) {
-        throw new Error(`Codename chart has ${data.strumLines.length} lines; this editor supports at most ${MAX_STRUMLINES}.`);
-      }
-      const canonicalLines = data.strumLines.map((sl, index) => {
+      const sourceLines = data.strumLines.map((sl, index) => {
+        if (!sl || typeof sl !== 'object' || Array.isArray(sl)) {
+          throw new Error(`Codename strumline ${index + 1} must be an object.`);
+        }
         const pos = String(sl.position || '').toLowerCase().trim();
         const chars = Array.isArray(sl.characters) ? sl.characters.map(c => String(c).toLowerCase().trim()) : [];
         const hasBfChar = chars.some(c => c === 'bf' || c.startsWith('bf-') || c === 'boyfriend');
-        const player = pos === 'boyfriend' || pos === 'bf' || hasBfChar || index === 1;
-        const opponent = !player && (pos === 'dad' || pos === 'opponent' || index === 0);
+        const playerPosition = pos === 'boyfriend' || pos === 'bf' || pos === 'player';
+        const opponentPosition = pos === 'dad' || pos === 'opponent';
+        const player = playerPosition || (!pos && (hasBfChar || index === 1));
+        const opponent = !player && (opponentPosition || (!pos && index === 0));
         const inferredAttachment = player ? 'player' : opponent ? 'opponent' : 'custom';
         const attachment = ['opponent', 'player', 'custom'].includes(sl.attachment) ? sl.attachment : inferredAttachment;
-        const id = sl.strumLineId || (index === 0 && opponent ? 'opponent' : index === 1 && player ? 'player' : `codename-${index + 1}`);
         const preset = hasBfChar ? 'bf' : chars.some(c => c.includes('spooky') || c.includes('skid')) ? 'spooky' : 'dad';
-        return {
-          id, attachment, x: Number.isFinite(sl.strumLinePos) ? Math.max(0, Math.min(1, sl.strumLinePos))
+        return { source: sl, index, line: {
+          attachment, x: Number.isFinite(sl.strumLinePos) ? Math.max(0, Math.min(1, sl.strumLinePos))
             : (attachment === 'opponent' ? 0.24 : attachment === 'player' ? 0.76 : 0.5),
           playable: attachment === 'player' || (attachment === 'custom' && sl.playable === true), preset: sl.preset || preset,
           characterName: chars[0] || preset,
           codenameData: (() => { const copy = { ...sl }; delete copy.notes; return copy; })()
-        };
+        } };
       });
 
-      data.strumLines.forEach((sl, slIdx) => {
+      const visibleSourceLines = sourceLines.filter(entry => entry.source.visible !== false);
+      if (!visibleSourceLines.length) throw new Error('Codename chart has no visible strumlines.');
+      if (visibleSourceLines.length > MAX_STRUMLINES) {
+        throw new Error(`Codename chart has ${visibleSourceLines.length} visible lines; this editor supports at most ${MAX_STRUMLINES}.`);
+      }
+      const assignedRoleIds = new Set();
+      visibleSourceLines.forEach(entry => {
+        const attachment = entry.line.attachment;
+        entry.line.id = entry.source.strumLineId ||
+          (attachment !== 'custom' && !assignedRoleIds.has(attachment)
+            ? attachment : `codename-${entry.index + 1}`);
+        if (attachment !== 'custom') assignedRoleIds.add(attachment);
+      });
+      const canonicalLines = visibleSourceLines.map(entry => entry.line);
+      const hiddenLineIds = new Set(sourceLines
+        .filter(entry => entry.source.visible === false)
+        .map(entry => entry.source.strumLineId || `codename-${entry.index + 1}`));
+      if (customCharacters && typeof customCharacters === 'object') {
+        customCharacters = { ...customCharacters };
+        ['lines', 'linesOutline', 'characterIcons'].forEach(key => {
+          if (!customCharacters[key] || typeof customCharacters[key] !== 'object') return;
+          const visibleCharacters = { ...customCharacters[key] };
+          hiddenLineIds.forEach(id => { delete visibleCharacters[id]; });
+          customCharacters[key] = visibleCharacters;
+        });
+        if (customCharacters.characterIcons && typeof normalizeCharacterIcons === 'function') {
+          customCharacters.characterIcons = normalizeCharacterIcons(customCharacters.characterIcons);
+        }
+      }
+
+      visibleSourceLines.forEach((entry, slIdx) => {
+        const sl = entry.source;
         const line = canonicalLines[slIdx];
-        const side = line.attachment === 'player' ? 1 : 0;
+        const side = isPlayerStrumLine(line) ? 1 : 0;
 
         if (line.attachment === 'opponent' && !detectedOpponent && sl.characters && sl.characters.length > 0) {
           detectedOpponent = String(sl.characters[0]);
@@ -1260,6 +1302,7 @@
               lines: data.customCharacters.lines || {},
               linesOutline: data.customCharacters.linesOutline || {},
               spriteSheets: data.customCharacters.spriteSheets || {},
+              characterIcons: normalizeCharacterIcons(data.customCharacters.characterIcons),
               linesModified: Boolean(data.customCharacters.linesModified)
             }
           : null

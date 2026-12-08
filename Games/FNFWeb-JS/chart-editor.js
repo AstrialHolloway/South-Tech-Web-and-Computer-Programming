@@ -6,10 +6,13 @@
       selectedNote: null,
       selectedNotes: new Set(),
       clipboardNotes: [],
+      pendingDuplicateNotes: new Set(),
       notePointerState: null,
       noteSelectionBox: null,
       selectedStrumLineId: 'opponent',
       lastMetronomeBeat: -1,
+      previewHitsoundNotes: new WeakSet(),
+      previewHitsoundTimeMs: null,
       animId: null,
       liveHoldNotes: {},
       selectedStageId: null,
@@ -25,6 +28,120 @@
     };
 
     const savedStudioCharts = new WeakMap();
+    const STUDIO_DRAFT_STORAGE_KEY = 'fnf_studio_chart_draft';
+
+    function readStudioDraft() {
+      try {
+        const stored = localStorage.getItem(STUDIO_DRAFT_STORAGE_KEY);
+        if (!stored) return null;
+        const draft = JSON.parse(stored);
+        if (!draft || draft.version !== 1 || !draft.song ||
+            typeof draft.song.title !== 'string' || !Number.isFinite(draft.song.bpm) ||
+            !Array.isArray(draft.song.notes) || typeof draft.savedChart !== 'string') {
+          throw new Error('Saved chart draft has an invalid format.');
+        }
+        return draft;
+      } catch (error) {
+        console.warn('Could not load saved chart draft:', error);
+        try {
+          localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+        } catch (storageError) {
+          console.warn('Could not clear invalid chart draft:', storageError);
+        }
+        return null;
+      }
+    }
+
+    let pendingStudioDraft = readStudioDraft();
+    let studioDraftPrompted = false;
+    let studioDraftSaveTimer = null;
+
+    function persistStudioDraft(song = AppState.activeSong) {
+      if (!song || !savedStudioCharts.has(song)) return false;
+      const savedChart = savedStudioCharts.get(song);
+      if (savedChart === JSON.stringify(getShareChartPayload(song))) {
+        try {
+          localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+        } catch (error) {
+          console.warn('Could not clear saved chart draft:', error);
+        }
+        return false;
+      }
+
+      try {
+        const songSnapshot = JSON.parse(JSON.stringify(song));
+        if (songSnapshot.audioUrl && songSnapshot.audioUrl.startsWith('blob:')) {
+          songSnapshot.audioUrl = null;
+          songSnapshot.mediaType = 'synth';
+        }
+        if (songSnapshot.voicesUrl && songSnapshot.voicesUrl.startsWith('blob:')) {
+          songSnapshot.voicesUrl = null;
+        }
+        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, JSON.stringify({
+          version: 1,
+          song: songSnapshot,
+          savedChart,
+          savedAt: Date.now()
+        }));
+        return true;
+      } catch (error) {
+        console.warn('Could not save chart draft:', error);
+        if (AppState.screen === 'editor') showToast('Chart recovery draft could not be saved in this browser.', '#ff3355');
+        return false;
+      }
+    }
+
+    function scheduleStudioDraftSave() {
+      clearTimeout(studioDraftSaveTimer);
+      studioDraftSaveTimer = setTimeout(() => persistStudioDraft(), 0);
+    }
+
+    function promptToRestoreStudioDraft() {
+      if (!pendingStudioDraft || studioDraftPrompted) return false;
+      const modal = document.getElementById('modal-studio-draft');
+      if (!modal) {
+        console.error('Chart recovery dialog is missing.');
+        return false;
+      }
+      studioDraftPrompted = true;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      return true;
+    }
+
+    function closeStudioDraftPrompt() {
+      const modal = document.getElementById('modal-studio-draft');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-studio-draft-load').addEventListener('click', () => {
+      if (!pendingStudioDraft) return;
+      AppState.activeSong = JSON.parse(JSON.stringify(pendingStudioDraft.song));
+      AppState.audioBuffer = null;
+      AppState.voicesBuffer = null;
+      AppState.waveformPeaks = null;
+      if (typeof pendingStudioDraft.song.githubDifficulty === 'string') {
+        setPreferredDifficulty(pendingStudioDraft.song.githubDifficulty);
+      }
+      markStudioChartSaved(AppState.activeSong, pendingStudioDraft.savedChart);
+      pendingStudioDraft = null;
+      closeStudioDraftPrompt();
+      switchScreen('editor');
+    });
+
+    document.getElementById('btn-studio-draft-discard').addEventListener('click', () => {
+      pendingStudioDraft = null;
+      try {
+        localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+      } catch (error) {
+        console.warn('Could not discard saved chart draft:', error);
+        showToast('Previous chart edits could not be discarded from browser storage.', '#ff3355');
+      }
+      closeStudioDraftPrompt();
+      switchScreen('editor');
+    });
 
     function markStudioChartSaved(song, json = JSON.stringify(getShareChartPayload(song))) {
       savedStudioCharts.set(song, json);
@@ -32,8 +149,12 @@
 
     window.addEventListener('beforeunload', e => {
       const song = AppState.activeSong;
-      if (!song || !savedStudioCharts.has(song) ||
-          savedStudioCharts.get(song) === JSON.stringify(getShareChartPayload(song))) return;
+      if (!song || !savedStudioCharts.has(song)) return;
+      if (savedStudioCharts.get(song) === JSON.stringify(getShareChartPayload(song))) {
+        persistStudioDraft(song);
+        return;
+      }
+      persistStudioDraft(song);
       e.preventDefault();
       e.returnValue = '';
     });
@@ -71,6 +192,7 @@
       if (EditorState.undoStack.length > 60) EditorState.undoStack.shift();
       EditorState.redoStack = [];
       updateUndoRedoButtons();
+      scheduleStudioDraftSave();
     }
 
     function getSelectedEditorNotes() {
@@ -94,6 +216,12 @@
       syncSelectedNoteControls();
     }
 
+    function assignEditorNoteToStrumLine(note, line, song) {
+      note.side = getNoteSide({ lineId: line.id }, song);
+      if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) note.lineId = line.id;
+      else delete note.lineId;
+    }
+
     function snapEditorNoteTime(timeMs, stepMs, freeMove = false) {
       const target = freeMove ? timeMs : Math.round(timeMs / stepMs) * stepMs;
       return Math.max(0, Math.round(target));
@@ -110,7 +238,46 @@
       return true;
     }
 
-    function pasteCopiedNotes() {
+    function duplicateSelectedNotes() {
+      const selected = getSelectedEditorNotes();
+      if (!selected.length) return false;
+      recordStudioHistory();
+      const duplicates = selected.map(note => {
+        const duplicate = JSON.parse(JSON.stringify(note));
+        delete duplicate._lastTick;
+        EditorState.pendingDuplicateNotes.add(duplicate);
+        return duplicate;
+      });
+      const song = AppState.activeSong;
+      song.notes.push(...duplicates);
+      song.notes.sort((a, b) => a.time - b.time);
+      setSelectedEditorNotes(duplicates);
+      updateEditorNoteCount();
+      SoundEngine.playEditorSFX('notePlace');
+      return true;
+    }
+
+    function removeStackedDuplicateNotes() {
+      const song = AppState.activeSong;
+      const pending = EditorState.pendingDuplicateNotes;
+      if (!pending.size) return 0;
+      const removed = new Set();
+      getStackedChartNoteGroups(song.notes, song, 2, 0.24).forEach(group => {
+        const existing = group.find(note => !pending.has(note));
+        group.filter(note => pending.has(note))
+          .slice(existing ? 0 : 1)
+          .forEach(note => removed.add(note));
+      });
+      EditorState.pendingDuplicateNotes.clear();
+      if (!removed.size) return 0;
+      song.notes = song.notes.filter(note => !removed.has(note));
+      const remainingSelection = getSelectedEditorNotes().filter(note => !removed.has(note));
+      setSelectedEditorNotes(remainingSelection);
+      updateEditorNoteCount();
+      return removed.size;
+    }
+
+    function pasteCopiedNotes(targetLineId = null) {
       if (!EditorState.clipboardNotes.length) return false;
       const song = AppState.activeSong;
       const beatMs = 60000 / song.bpm;
@@ -118,23 +285,39 @@
       const stepMs = beatMs / (snapDiv / 4);
       const earliest = Math.min(...EditorState.clipboardNotes.map(note => note.time));
       const pasteTime = snapEditorNoteTime(MediaController.getCurrentTimeSec() * 1000, stepMs);
-      const offset = pasteTime - earliest;
       const lines = getSongStrumLines(song);
+      const targetLine = targetLineId ? lines.find(line => line.id === targetLineId) : null;
+      if (targetLineId && !targetLine) return false;
+      const offset = targetLine ? 0 : pasteTime - earliest;
       recordStudioHistory();
       const pasted = EditorState.clipboardNotes.map(source => {
         const note = JSON.parse(JSON.stringify(source));
         delete note._lastTick;
         note.time = Math.max(0, Math.round(note.time + offset));
-        const line = lines[getChartStrumLineIndex(note, song)] || lines[0];
-        note.side = getNoteSide({ lineId: line.id }, song);
-        if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) note.lineId = line.id;
-        else delete note.lineId;
+        const line = targetLine || lines[getChartStrumLineIndex(note, song)] || lines[0];
+        assignEditorNoteToStrumLine(note, line, song);
         return note;
       });
       song.notes.push(...pasted);
       song.notes.sort((a, b) => a.time - b.time);
       setSelectedEditorNotes(pasted);
       updateEditorNoteCount();
+      SoundEngine.playEditorSFX('notePlace');
+      return true;
+    }
+
+    function moveSelectedNotesToStrumLine(targetLineId) {
+      const selected = getSelectedEditorNotes();
+      const song = AppState.activeSong;
+      const line = getSongStrumLines(song).find(item => item.id === targetLineId);
+      if (!selected.length || !line) return false;
+      recordStudioHistory();
+      selected.forEach(note => assignEditorNoteToStrumLine(note, line, song));
+      song.notes.sort((a, b) => a.time - b.time);
+      EditorState.selectedStrumLineId = line.id;
+      syncStrumLineControls();
+      updateEditorNoteCount();
+      SoundEngine.playEditorSFX('notePlace');
       return true;
     }
 
@@ -146,6 +329,7 @@
       AppState.activeSong.notes = AppState.activeSong.notes.filter(note => !selectedSet.has(note));
       setSelectedEditorNotes([]);
       updateEditorNoteCount();
+      SoundEngine.playEditorSFX('noteDelete');
       return true;
     }
 
@@ -180,6 +364,7 @@
       setSelectedEditorNotes(Array.from(nextSelection), primary);
       updateEditorNoteCount();
       const removedCount = duplicates.size;
+      if (removedCount) SoundEngine.playEditorSFX('noteDelete');
       showToast(`Removed ${removedCount} stacked note${removedCount === 1 ? '' : 's'} within 2 px; kept the longest hold.`, '#00f0ff');
       return removedCount;
     }
@@ -282,19 +467,19 @@
     }
 
     document.getElementById('tab-studio-chart').addEventListener('click', () => {
-      SoundEngine.playMenuSFX('scroll');
+      SoundEngine.playEditorSFX('scroll');
       switchStudioTab('chart');
     });
     document.getElementById('tab-studio-stage').addEventListener('click', () => {
-      SoundEngine.playMenuSFX('scroll');
+      SoundEngine.playEditorSFX('scroll');
       switchStudioTab('stage');
     });
     document.getElementById('tab-studio-char').addEventListener('click', () => {
-      SoundEngine.playMenuSFX('scroll');
+      SoundEngine.playEditorSFX('scroll');
       switchStudioTab('char');
     });
     document.getElementById('tab-studio-icon').addEventListener('click', () => {
-      SoundEngine.playMenuSFX('scroll');
+      SoundEngine.playEditorSFX('scroll');
       switchStudioTab('icon');
     });
 
@@ -308,24 +493,51 @@
     let iconGhostSource = null;
 
     function setSongHealthIcon(song, side, icon) {
-      if (!song.healthIcons) song.healthIcons = {};
-      song.healthIcons[side] = icon;
+      if (!song.customCharacters) song.customCharacters = {};
+      if (!song.customCharacters.characterIcons) song.customCharacters.characterIcons = {};
+      song.customCharacters.characterIcons[side] = icon;
+      if (song.healthIcons) {
+        delete song.healthIcons[side];
+        if (!Object.keys(song.healthIcons).length) song.healthIcons = null;
+      }
       updateStudioCustomBadge();
+    }
+
+    function syncIconTargetOptions() {
+      const select = document.getElementById('icon-target');
+      if (!select) return;
+      const current = select.value || 'opponent';
+      const lines = getSongStrumLines(AppState.activeSong);
+      select.replaceChildren();
+      lines.forEach((line, index) => {
+        const option = document.createElement('option');
+        const characterName = line.characterName || line.preset ||
+          (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'Boyfriend' : 'Character');
+        option.value = line.id;
+        option.textContent = `${getStrumLineDisplayName(line, index)} — ${characterName}`;
+        select.appendChild(option);
+      });
+      select.value = lines.some(line => line.id === current) ? current : lines[0].id;
     }
 
     function renderIconPreview() {
       const canvas = document.getElementById('icon-preview-canvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const side = document.getElementById('icon-target').value;
+      const target = document.getElementById('icon-target').value;
       const losing = document.getElementById('icon-variant').value === 'losing';
-      drawHealthBar(ctx, AppState.activeSong, {
-        x: (canvas.width - 520) / 2, y: (canvas.height - 18) / 2, width: 520, height: 18,
-        hudScale: 1, health: 50, iconPulse: 1,
-        opponentLosing: side === 'opponent' && losing, playerLosing: side === 'player' && losing
-      });
-      if (isGifHealthIcon(getHealthIcon(AppState.activeSong, 'player').image) ||
-          isGifHealthIcon(getHealthIcon(AppState.activeSong, 'opponent').image)) scheduleIconPreviewAnimation();
+      if (target === 'opponent' || target === 'player') {
+        drawHealthBar(ctx, AppState.activeSong, {
+          x: (canvas.width - 520) / 2, y: (canvas.height - 18) / 2, width: 520, height: 18,
+          hudScale: 1, health: 50, iconPulse: 1,
+          opponentLosing: target === 'opponent' && losing, playerLosing: target === 'player' && losing
+        });
+        if (isGifHealthIcon(getHealthIcon(AppState.activeSong, 'player').image) ||
+            isGifHealthIcon(getHealthIcon(AppState.activeSong, 'opponent').image)) scheduleIconPreviewAnimation();
+      } else {
+        drawHealthBarIcon(ctx, canvas.width / 2, canvas.height / 2, 1.5, target, AppState.activeSong, losing);
+        if (isGifHealthIcon(getHealthIcon(AppState.activeSong, target).image)) scheduleIconPreviewAnimation();
+      }
     }
 
     let iconPreviewAnimationFrame = 0;
@@ -453,7 +665,9 @@
       document.getElementById('icon-link').value = icon.preset === 'custom' && icon.image && isHttpsUrl(icon.image)
         ? normalizeGitHubAudioUrl(icon.image) : '';
       document.getElementById('icon-flip').textContent = `FLIP: ${icon.flip ? 'ON' : 'OFF'}`;
-      document.getElementById('icon-health-color').value = icon.healthColor || (side === 'player' ? '#26ff6b' : '#a855f7');
+      const line = getSongStrumLines(song).find(entry => entry.id === side);
+      const isPlayer = line ? isPlayerStrumLine(line) : side === 'player';
+      document.getElementById('icon-health-color').value = icon.healthColor || (isPlayer ? '#26ff6b' : '#a855f7');
       document.getElementById('icon-no-antialias').checked = icon.noAntialias === true;
       iconCanvas.style.imageRendering = icon.noAntialias === true ? 'pixelated' : 'auto';
       iconCanvas.width = iconCanvas.height = 64;
@@ -494,7 +708,7 @@
           }, { once: true });
         }
       } else {
-        drawHealthBarIcon(iconContext, 32, 32, 1.25, side === 'player', song, variant === 'losing');
+        drawHealthBarIcon(iconContext, 32, 32, 1.25, side, song, variant === 'losing');
         syncIconCanvasOffsets();
         iconGhostSource = { image: null, variant, side, song, version };
         renderIconGhost();
@@ -520,7 +734,7 @@
       } else {
         const { side, song, variant } = iconGhostSource;
         drawHealthBarIcon(iconGhostContext, iconGhostCanvas.width / 2, iconGhostCanvas.height / 2,
-          1.25, side === 'player', song, variant !== 'losing');
+          1.25, side, song, variant !== 'losing');
       }
       iconGhostContext.globalAlpha = 1;
     }
@@ -881,8 +1095,15 @@
       if (!song.customStage || !Array.isArray(song.customStage.items)) {
         song.customStage = createDefaultStageData(song);
       }
-      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
-        if (song.customStage.items.some(item => item.type === 'character' && item.lineId === line.id)) return;
+      getSongStrumLines(song).forEach((line, index) => {
+        if (line.id === 'opponent' || line.id === 'player') return;
+        const existing = song.customStage.items.find(item => item.type === 'character' && item.lineId === line.id);
+        if (existing) {
+          if (existing.name === `${line.id} Character`) {
+            existing.name = `${getStrumLineDisplayName(line, index)} Character`;
+          }
+          return;
+        }
         const defaults = createDefaultStageData(song).items;
         const item = defaults.find(entry => entry.type === 'character' && entry.lineId === line.id);
         if (item) song.customStage.items.push(item);
@@ -954,24 +1175,63 @@
       const lines = getSongStrumLines(song);
       const select = document.getElementById('ed-strumline-select');
       const headers = document.getElementById('ed-strumline-headers');
+      const targetSelections = {};
+      ['ed-paste-to-line', 'ed-move-to-line'].forEach(id => {
+        const targetSelect = document.getElementById(id);
+        if (targetSelect) targetSelections[id] = targetSelect.value;
+      });
       select.replaceChildren();
       headers.replaceChildren();
+      ['ed-paste-to-line', 'ed-move-to-line'].forEach(id => {
+        const targetSelect = document.getElementById(id);
+        if (targetSelect) targetSelect.replaceChildren();
+      });
       if (!lines.some(line => line.id === EditorState.selectedStrumLineId)) {
         EditorState.selectedStrumLineId = lines[0].id;
       }
       lines.forEach((line, index) => {
         const option = document.createElement('option');
         option.value = line.id;
-        option.textContent = `${index + 1}. ${line.id} (${line.attachment}${line.playable ? ', playable' : ''})`;
+        option.textContent = `${index + 1}. ${getStrumLineDisplayName(line, index)} (${line.attachment}${line.playable ? ', playable' : ''})`;
         select.appendChild(option);
+        ['ed-paste-to-line', 'ed-move-to-line'].forEach(id => {
+          const targetSelect = document.getElementById(id);
+          if (!targetSelect) return;
+          const targetOption = document.createElement('option');
+          targetOption.value = line.id;
+          targetOption.textContent = `${index + 1}. ${getStrumLineDisplayName(line, index)}`;
+          targetSelect.appendChild(targetOption);
+        });
 
         const header = document.createElement('div');
         const isSelected = line.id === EditorState.selectedStrumLineId;
         const color = line.attachment === 'player' ? 'text-cyan-300' : line.attachment === 'custom' ? 'text-amber-300' : 'text-purple-300';
         header.className = `flex-[4] min-w-0 text-center border-r border-slate-700 ${color} ${isSelected ? 'bg-white/10' : ''}`;
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'flex h-9 items-center justify-center pt-1.5';
+        const iconImage = document.createElement('img');
+        const iconFallback = document.createElement('span');
+        const iconConfig = getHealthIcon(song, line.id);
+        const characterName = line.characterName || line.preset ||
+          (line.id === 'opponent' ? song.opponent : line.id === 'player' ? 'Boyfriend' : 'Character');
+        iconImage.className = 'h-8 w-8 rounded-md border border-slate-600 bg-black/50 object-cover object-left';
+        iconImage.alt = `${characterName} character icon`;
+        iconImage.draggable = false;
+        iconImage.addEventListener('error', () => {
+          iconImage.classList.add('hidden');
+          iconFallback.classList.remove('hidden');
+        }, { once: true });
+        iconFallback.className = 'hidden h-8 w-8 rounded-md border border-slate-600 bg-slate-800 text-white font-bold leading-8';
+        iconFallback.textContent = characterName.slice(0, 1).toUpperCase();
+        if (iconConfig.image) iconImage.src = iconConfig.image;
+        else {
+          iconImage.classList.add('hidden');
+          iconFallback.classList.remove('hidden');
+        }
+        iconWrap.append(iconImage, iconFallback);
         const title = document.createElement('div');
         title.className = 'px-2 pt-1.5 font-bold truncate';
-        const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : `CUSTOM ${index - 1}`;
+        const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : getStrumLineDisplayName(line, index).toUpperCase();
         const status = line.attachment === 'custom' ? line.playable ? 'PLAYABLE' : 'CPU' : '';
         title.textContent = `STRUM ${index + 1} · ${role}${status ? ` · ${status}` : ''}`;
         const lanes = document.createElement('div');
@@ -981,14 +1241,21 @@
           lane.textContent = label;
           lanes.appendChild(lane);
         });
-        header.append(title, lanes);
+        header.append(iconWrap, title, lanes);
         headers.appendChild(header);
       });
       const eventHeader = document.createElement('div');
       eventHeader.className = 'flex-[1] min-w-[56px] text-center border-l-2 border-amber-400/70 text-amber-300';
       eventHeader.innerHTML = '<div class="px-1 pt-1.5 font-bold">EVENTS</div><div class="py-1 text-[10px]">●</div>';
       headers.appendChild(eventHeader);
+      syncIconTargetOptions();
       select.value = EditorState.selectedStrumLineId;
+      ['ed-paste-to-line', 'ed-move-to-line'].forEach(id => {
+        const targetSelect = document.getElementById(id);
+        if (!targetSelect) return;
+        const targetId = targetSelections[id];
+        targetSelect.value = lines.some(line => line.id === targetId) ? targetId : EditorState.selectedStrumLineId;
+      });
       const line = lines.find(item => item.id === EditorState.selectedStrumLineId) || lines[0];
       document.getElementById('ed-line-attachment').value = line.attachment;
       document.getElementById('ed-line-playable').checked = line.playable;
@@ -1088,6 +1355,7 @@
       EditorState.selectedStrumLineId = line.id;
       syncStrumLineControls();
       updateStudioCustomBadge();
+      SoundEngine.playEditorSFX('strumUnlock');
       showToast('Added a custom strumline. Edit its character in the Character tab.', '#c24bff');
     });
     document.getElementById('ed-remove-strumline').addEventListener('click', () => {
@@ -1117,14 +1385,17 @@
       EditorState.selectedStrumLineId = fallback.id;
       syncStrumLineControls();
       updateStudioCustomBadge();
+      SoundEngine.playEditorSFX('strumLock');
     });
     document.getElementById('ed-line-attachment').addEventListener('change', event => {
       const selectedId = EditorState.selectedStrumLineId;
       if (!getSelectedStrumLine()) return;
       recordStudioHistory();
       const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === selectedId);
+      const wasPlayable = line.playable;
       line.attachment = event.target.value;
       line.playable = line.attachment === 'player' ? true : line.attachment === 'opponent' ? false : line.playable;
+      if (line.playable !== wasPlayable) SoundEngine.playEditorSFX(line.playable ? 'strumUnlock' : 'strumLock');
       syncStrumLineControls();
     });
     document.getElementById('ed-line-playable').addEventListener('change', event => {
@@ -1132,6 +1403,7 @@
       recordStudioHistory();
       const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === EditorState.selectedStrumLineId);
       line.playable = event.target.checked;
+      SoundEngine.playEditorSFX(line.playable ? 'strumUnlock' : 'strumLock');
       syncStrumLineControls();
     });
     document.getElementById('ed-line-x').addEventListener('change', event => {
@@ -1194,6 +1466,7 @@
         else delete note.type;
       });
     });
+    document.getElementById('ed-snap').addEventListener('change', () => SoundEngine.playEditorSFX('snappingChange'));
 
     document.getElementById('ed-event-line').addEventListener('change', syncEventControls);
 
@@ -1321,6 +1594,7 @@
       if (hasBf) tags.push('Custom BF');
       if (hasLineChars) tags.push('Custom Strumline Characters');
       if (song.healthIcons) tags.push('Health Icons');
+      if (song.customCharacters?.characterIcons && Object.keys(song.customCharacters.characterIcons).length) tags.push('Character Icons');
       if (tags.length > 0) {
         badge.textContent = `Embedded in Export: ${tags.join(' + ')}`;
         badge.className = 'ml-auto text-[11px] font-mono-code text-emerald-400 font-bold';
@@ -1340,6 +1614,7 @@
       document.getElementById('ed-timeline-scrubber').value = 0;
       EditorState.selectedNote = null;
       EditorState.lastMetronomeBeat = -1;
+      resetEditorPreviewHitsounds();
       EditorState.liveHoldNotes = {};
       EditorState.selectedStageId = null;
       EditorState.selectedCharShapeId = null;
@@ -1358,6 +1633,25 @@
 
       if (EditorState.animId) cancelAnimationFrame(EditorState.animId);
       editorLoop();
+    }
+
+    function resetEditorPreviewHitsounds() {
+      EditorState.previewHitsoundNotes = new WeakSet();
+      EditorState.previewHitsoundTimeMs = null;
+    }
+
+    function updateEditorPreviewHitsoundPosition(timeMs) {
+      if (EditorState.previewHitsoundTimeMs !== null &&
+          timeMs < EditorState.previewHitsoundTimeMs - 20) {
+        EditorState.previewHitsoundNotes = new WeakSet();
+      }
+      EditorState.previewHitsoundTimeMs = timeMs;
+    }
+
+    function shouldPlayEditorPreviewHitsound(note, timeMs) {
+      if (Math.abs(note.time - timeMs) >= 18 || EditorState.previewHitsoundNotes.has(note)) return false;
+      EditorState.previewHitsoundNotes.add(note);
+      return true;
     }
 
     function updateEditorNoteCount() {
@@ -1404,6 +1698,7 @@
       const curSec = MediaController.getCurrentTimeSec();
       const curMs = curSec * 1000;
       const durationSec = MediaController.getDurationSec();
+      updateEditorPreviewHitsoundPosition(curMs);
 
       // Update live-recorded hold notes while holding keys [1-8] during playback
       if (MediaController.isPlaying) {
@@ -1433,7 +1728,7 @@
         const beat = Math.floor(curSec / (60 / song.bpm));
         if (beat !== EditorState.lastMetronomeBeat && beat >= 0) {
           EditorState.lastMetronomeBeat = beat;
-          SoundEngine.playMenuSFX('metronome');
+          SoundEngine.playEditorSFX('metronome');
         }
       }
 
@@ -1573,11 +1868,9 @@
         if (
           MediaController.isPlaying &&
           document.getElementById('ed-hitsounds').checked &&
-          Math.abs(n.time - curMs) < 18 &&
-          n._lastTick !== Math.floor(curMs / 50)
+          shouldPlayEditorPreviewHitsound(n, curMs)
         ) {
-          n._lastTick = Math.floor(curMs / 50);
-          SoundEngine.playMenuSFX('hit');
+          SoundEngine.playEditorSFX('hitsound');
         }
 
         (song.events || []).forEach(chartEvent => {

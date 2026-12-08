@@ -187,19 +187,8 @@
       "type": "character",
       "role": "player",
       "name": "Player Character (BF)",
-      "x": 1019,
-      "y": 611,
-      "scaleX": 1,
-      "scaleY": 1,
-      "opacity": 1
-    },
-    {
-      "id": "char-opponent",
-      "type": "character",
-      "role": "opponent",
-      "name": "Opponent Character",
-      "x": 252,
-      "y": 609,
+      "x": 1011,
+      "y": 586,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 1
@@ -222,6 +211,41 @@
       "strokeWidth": 4,
       "cropped": false,
       "cropDir": "top"
+    },
+    {
+      "id": "char-custom-1796736091920-d287d2",
+      "type": "character",
+      "role": "custom",
+      "lineId": "custom-1796736091920-d287d2",
+      "name": "Strumline 4 Character",
+      "x": 354,
+      "y": 579,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 252,
+      "y": 609,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "char-custom-1796736091409-nfytww",
+      "type": "character",
+      "role": "custom",
+      "lineId": "custom-1796736091409-nfytww",
+      "name": "Strumline 3 Character",
+      "x": 150,
+      "y": 641,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
     }
   ],
   "theme": "auto"

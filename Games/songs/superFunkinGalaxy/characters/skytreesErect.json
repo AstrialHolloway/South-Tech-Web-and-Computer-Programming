@@ -127,5 +127,15 @@
       "cropDir": "top",
       "poseVis": "all"
     }
-  ]
+  ],
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/icons/skytrees-icon.png",
+    "flip": false,
+    "healthColor": "#000000",
+    "noAntialias": false,
+    "scale": 2,
+    "offsetX": -14,
+    "offsetY": 0
+  }
 }

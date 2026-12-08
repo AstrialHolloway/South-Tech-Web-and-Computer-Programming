@@ -203,6 +203,19 @@
       });
     }
 
+    const EDITOR_SFX_FILES = {
+      sustainAdd: 'songs/sounds/editor/sustainAdd.ogg',
+      sustainDelete: 'songs/sounds/editor/sustainDelete.ogg',
+      strumUnlock: 'songs/sounds/editor/strumUnlock.ogg',
+      strumLock: 'songs/sounds/editor/strumLock.ogg',
+      snappingChange: 'songs/sounds/editor/snappingChange.ogg',
+      scroll: 'songs/sounds/editor/scroll.ogg',
+      notePlace: 'songs/sounds/editor/notePlace.ogg',
+      noteDelete: 'songs/sounds/editor/noteDelete.ogg',
+      metronome: 'songs/sounds/editor/metronome.ogg',
+      hitsound: 'songs/sounds/editor/hitsound.ogg'
+    };
+
     const SoundEngine = {
       ctx: null,
       masterGain: null,
@@ -212,6 +225,19 @@
       menuMusicTimer: null,
       menuMusicBus: null,
       menuMusicAnalyser: null,
+      playEditorSFX(type) {
+        const source = EDITOR_SFX_FILES[type];
+        if (!source) {
+          console.warn('Unknown editor sound effect:', type);
+          return;
+        }
+        const audio = new Audio(source);
+        audio.volume = AppState.options.volume;
+        const playback = audio.play();
+        if (playback && typeof playback.catch === 'function') {
+          playback.catch(error => console.warn(`Could not play editor sound "${type}":`, error));
+        }
+      },
       ensureContext() {
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;

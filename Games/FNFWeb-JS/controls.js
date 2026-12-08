@@ -138,7 +138,7 @@
             EditorState.selectedNote = liveNote;
             document.getElementById('ed-sustain-val').textContent = '0 ms';
             updateEditorNoteCount();
-            SoundEngine.playMenuSFX('hit');
+            SoundEngine.playEditorSFX('notePlace');
           }
         }
       }
