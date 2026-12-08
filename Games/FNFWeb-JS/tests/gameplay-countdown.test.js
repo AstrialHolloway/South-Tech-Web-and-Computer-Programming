@@ -18,11 +18,14 @@ function extract(source, startMarker, endMarker) {
 test('countdown cues play 3, 2, 1, GO at the song beat rate', async () => {
   const played = [];
   const labels = [];
+  const timerDelays = [];
   const overlayClasses = new Set(['hidden']);
   const label = { textContent: '' };
+  let now = 0;
   class FakeAudio {
     constructor() {
       this.listeners = {};
+      this.readyState = 4;
       this.playbackRate = 1;
       this.volume = 1;
     }
@@ -30,15 +33,19 @@ test('countdown cues play 3, 2, 1, GO at the song beat rate', async () => {
     removeEventListener(name) { delete this.listeners[name]; }
     load() {}
     play() {
-      played.push({ src: this.src, playbackRate: this.playbackRate, volume: this.volume });
+      played.push({ src: this.src, playbackRate: this.playbackRate, volume: this.volume, startedAt: now });
       labels.push(label.textContent);
-      queueMicrotask(() => this.listeners.ended());
       return Promise.resolve();
     }
   }
   const context = vm.createContext({
     AppState: { options: { songSpeed: 1.5, volume: 0.7 } },
     getSongPlaybackRate: song => song.mediaType === 'youtube' ? 1 : 1.5,
+    setTimeout(callback, delay) {
+      timerDelays.push(delay);
+      now += delay;
+      queueMicrotask(callback);
+    },
     document: {
       getElementById(id) {
         return id === 'game-countdown-overlay'
@@ -61,7 +68,12 @@ test('countdown cues play 3, 2, 1, GO at the song beat rate', async () => {
   assert.deepEqual(played.map(cue => cue.src), [
     'songs/intro3.ogg', 'songs/intro2.ogg', 'songs/intro1.ogg', 'songs/introGo.ogg'
   ]);
-  assert.ok(played.every(cue => cue.playbackRate === 2.1875 && cue.volume === 0.7));
+  assert.ok(played.every(cue => cue.playbackRate === 1 && cue.volume === 0.7));
+  const beatDurationMs = 60000 / (175 * 1.5);
+  assert.ok(played.slice(1).every((cue, index) =>
+    Math.abs(cue.startedAt - played[index].startedAt - beatDurationMs) < 0.001));
+  assert.ok(played[3].startedAt - played[2].startedAt < 500);
+  assert.ok(timerDelays.every(delay => Math.abs(delay - beatDurationMs) < 0.001));
   assert.ok(overlayClasses.has('hidden'));
 });
 

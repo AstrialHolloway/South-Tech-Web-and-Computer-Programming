@@ -36,38 +36,66 @@
     async function playGameplayCountdown(song) {
       const overlay = document.getElementById('game-countdown-overlay');
       const label = document.getElementById('game-countdown-text');
-      const playbackRate = song.bpm * getSongPlaybackRate(song) / 120;
+      const effectiveBpm = song.bpm * getSongPlaybackRate(song);
+      if (!Number.isFinite(effectiveBpm) || effectiveBpm <= 0) {
+        throw new Error('Cannot start countdown without a valid song tempo.');
+      }
+      const beatDurationMs = 60000 / effectiveBpm;
       const clips = GAMEPLAY_COUNTDOWN_CUES.map(cue => {
         const audio = new Audio();
         audio.preload = 'auto';
         audio.src = cue.src;
-        audio.load();
+        audio.playbackRate = 1;
+        audio.volume = AppState.options.volume;
         return { cue, audio };
       });
 
+      await Promise.all(clips.map(({ cue, audio }) => new Promise((resolve, reject) => {
+        if (audio.readyState >= 3) {
+          resolve();
+          return;
+        }
+        const cleanup = () => {
+          audio.removeEventListener('canplay', onReady);
+          audio.removeEventListener('error', onError);
+        };
+        const onReady = () => {
+          cleanup();
+          resolve();
+        };
+        const onError = () => {
+          cleanup();
+          reject(new Error(`Could not load countdown audio: ${cue.src}`));
+        };
+        audio.addEventListener('canplay', onReady);
+        audio.addEventListener('error', onError);
+        audio.load();
+      })));
+
       overlay.classList.remove('hidden');
       try {
-        for (const { cue, audio } of clips) {
+        const playPromises = [];
+        for (let i = 0; i < clips.length; i++) {
+          if (i > 0) await new Promise(resolve => setTimeout(resolve, beatDurationMs));
+          const { cue, audio } = clips[i];
           label.textContent = cue.text;
-          audio.playbackRate = playbackRate;
-          audio.volume = AppState.options.volume;
-          await new Promise((resolve, reject) => {
-            const cleanup = () => {
-              audio.removeEventListener('ended', onEnded);
-              audio.removeEventListener('error', onError);
-            };
-            const onEnded = () => {
-              cleanup();
-              resolve();
-            };
-            const onError = () => {
-              cleanup();
-              reject(new Error(`Could not play countdown audio: ${cue.src}`));
-            };
-            audio.addEventListener('ended', onEnded);
-            audio.addEventListener('error', onError);
-            audio.play().catch(onError);
-          });
+          try {
+            const playPromise = audio.play();
+            if (playPromise) {
+              playPromises.push(Promise.resolve(playPromise).then(
+                () => null,
+                error => ({ cue, error })
+              ));
+            }
+          } catch (error) {
+            playPromises.push(Promise.resolve({ cue, error }));
+          }
+        }
+
+        await new Promise(resolve => setTimeout(resolve, beatDurationMs));
+        const failedCue = (await Promise.all(playPromises)).find(result => result);
+        if (failedCue) {
+          throw new Error(`Could not play countdown audio: ${failedCue.cue.src}`);
         }
       } finally {
         overlay.classList.add('hidden');
