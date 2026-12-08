@@ -99,43 +99,58 @@
 
     function createDefaultStageData(song = AppState.activeSong) {
       const theme = isSkidAndPumpSong(song) ? 'basement' : isDaddyDearestSong(song) ? 'main' : 'auto';
+      const items = [
+        {
+          id: 'bg-sky',
+          type: 'builtInBg',
+          name: theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights',
+          x: 640,
+          y: 360,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1
+        },
+        {
+          id: 'char-opponent',
+          type: 'character',
+          role: 'opponent',
+          name: 'Opponent Character',
+          x: 256,
+          y: 518,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1
+        },
+        {
+          id: 'char-player',
+          type: 'character',
+          role: 'player',
+          name: 'Player Character (BF)',
+          x: 1024,
+          y: 518,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1
+        }
+      ];
+      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+        items.push({
+          id: `char-${line.id}`,
+          type: 'character',
+          role: 'custom',
+          lineId: line.id,
+          name: `${line.id} Character`,
+          x: (line.x ?? 0.5) * 1280,
+          y: 518,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1
+        });
+      });
       return {
         modified: false,
         theme,
-        items: [
-          {
-            id: 'bg-sky',
-            type: 'builtInBg',
-            name: theme === 'basement' ? 'Spooky Basement Backdrop' : theme === 'main' ? 'Main Stage Backdrop' : 'Stage Backdrop & Spotlights',
-            x: 640,
-            y: 360,
-            scaleX: 1,
-            scaleY: 1,
-            opacity: 1
-          },
-          {
-            id: 'char-opponent',
-            type: 'character',
-            role: 'opponent',
-            name: 'Opponent Character',
-            x: 256,
-            y: 518,
-            scaleX: 1,
-            scaleY: 1,
-            opacity: 1
-          },
-          {
-            id: 'char-player',
-            type: 'character',
-            role: 'player',
-            name: 'Player Character (BF)',
-            x: 1024,
-            y: 518,
-            scaleX: 1,
-            scaleY: 1,
-            opacity: 1
-          }
-        ]
+        items
       };
     }
 
@@ -881,10 +896,20 @@
       ctx.restore();
     }
 
-    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000) {
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}) {
       const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
         ? song.customStage
         : createDefaultStageData(song);
+      const stageItems = stageData.items.slice();
+      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+        if (!stageItems.some(item => item.type === 'character' && item.lineId === line.id)) {
+          stageItems.push({
+            id: `char-${line.id}`, type: 'character', role: 'custom', lineId: line.id,
+            name: `${line.id} Character`, x: (line.x ?? 0.5) * 1280, y: 518,
+            scaleX: 1, scaleY: 1, opacity: 1
+          });
+        }
+      });
 
       const scaleXRatio = width / 1280;
       const scaleYRatio = height / 720;
@@ -892,7 +917,7 @@
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
 
-      for (const item of stageData.items) {
+      for (const item of stageItems) {
         if (item.type === 'builtInBg') {
           ctx.save();
           ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
@@ -902,14 +927,18 @@
           drawBuiltInStageBackdrop(ctx, 1280, 720, song);
           ctx.restore();
         } else if (item.type === 'character') {
-          const isPlayer = item.role === 'player';
-          const pose = isPlayer ? bfPose : cpuPose;
+          const line = item.lineId && getSongStrumLines(song).find(entry => entry.id === item.lineId);
+          const isPlayer = line ? isPlayerStrumLine(line) : item.role === 'player';
+          const pose = item.lineId
+            ? (linePoses[item.lineId] ? linePoses[item.lineId].pose : -1)
+            : (isPlayer ? bfPose : cpuPose);
           const customList = song && song.customCharacters
-            ? (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
+            ? (item.lineId && song.customCharacters.lines && song.customCharacters.lines[item.lineId]) ||
+              (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
             : null;
           const parts = (customList && customList.length > 0)
             ? customList
-            : createDefaultCharacterParts(isPlayer ? 'player' : 'opponent', song);
+            : createDefaultCharacterParts(line && line.preset || (isPlayer ? 'player' : 'opponent'), song);
 
           drawCustomCharacterShapes(
             ctx,
@@ -921,7 +950,10 @@
             item.scaleY || 1,
             item.opacity !== undefined ? item.opacity : 1,
             nowSec,
-            song && song.customCharacters ? song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'] : null
+            song && song.customCharacters
+              ? (item.lineId && song.customCharacters.linesOutline && song.customCharacters.linesOutline[item.lineId]) ||
+                (!item.lineId && song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'])
+              : null
           );
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);

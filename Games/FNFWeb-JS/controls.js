@@ -50,6 +50,23 @@
         return;
       }
 
+      if (AppState.screen === 'editor' && EditorState.activeTab === 'chart') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+          if (copySelectedNotes()) e.preventDefault();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
+          e.preventDefault();
+          pasteCopiedNotes();
+          return;
+        }
+        if (!e.repeat && (e.key === 'Delete' || e.key === 'Backspace')) {
+          e.preventDefault();
+          deleteSelectedNotes();
+          return;
+        }
+      }
+
       const bindings = AppState.options.keybinds;
       if (!e.ctrlKey && !e.metaKey && !e.altKey &&
           (e.code === bindings.volDown || e.code === bindings.volUp ||
@@ -102,8 +119,9 @@
           // Live-tap & hold note placement while playing!
           const col = parseInt(e.key, 10) - 1;
           if (!EditorState.liveHoldNotes[col]) {
-            const side = col >= 4 ? 1 : 0;
             const lane = col % 4;
+            const line = getSelectedStrumLine();
+            const side = getNoteSide({ lineId: line.id }, AppState.activeSong);
             const curMs = MediaController.getCurrentTimeSec() * 1000;
             const beatMs = (60 / AppState.activeSong.bpm) * 1000;
             const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
@@ -111,9 +129,12 @@
             const snapped = Math.round(curMs / stepMs) * stepMs;
             recordStudioHistory();
             const liveNote = { time: Math.round(snapped), lane, side, sustain: 0 };
+            if (AppState.activeSong.strumLines || (line.id !== 'opponent' && line.id !== 'player')) liveNote.lineId = line.id;
+            if (document.getElementById('ed-note-type').value === 'no-animation') liveNote.type = 'no-animation';
             AppState.activeSong.notes.push(liveNote);
             AppState.activeSong.notes.sort((a, b) => a.time - b.time);
             EditorState.liveHoldNotes[col] = liveNote;
+            EditorState.selectedNotes = new Set([liveNote]);
             EditorState.selectedNote = liveNote;
             document.getElementById('ed-sustain-val').textContent = '0 ms';
             updateEditorNoteCount();

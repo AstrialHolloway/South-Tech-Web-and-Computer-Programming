@@ -799,16 +799,13 @@
 
     <!-- VIEW A: CHART EDITOR -->
     <div id="studio-view-chart" class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-      <!-- Left: Interactive 8-Lane Note Grid Canvas -->
+      <!-- Left: horizontally scrollable multi-strumline note grid -->
       <div class="lg:col-span-8 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
-        <!-- Column Headers -->
-        <div class="grid grid-cols-2 text-center py-1.5 bg-[#141026] border-b-2 border-slate-800 text-xs font-display">
-          <div class="text-purple-400 border-r border-slate-700">OPPONENT (CPU) — [1 2 3 4]</div>
-          <div class="text-cyan-400">PLAYER (BF) — [5 6 7 8]</div>
-        </div>
-
-        <div class="relative flex-1 overflow-hidden">
-          <canvas id="editor-canvas" class="w-full h-full cursor-crosshair"></canvas>
+        <div id="editor-grid-scroll" role="region" aria-label="Strumline chart grid. Scroll horizontally to view additional lines." class="relative flex-1 overflow-x-auto overflow-y-hidden">
+          <div id="editor-grid-content" class="h-full min-w-full flex flex-col">
+            <div id="ed-strumline-headers" class="flex shrink-0 bg-[#141026] border-b-2 border-slate-800 text-xs font-display"></div>
+            <canvas id="editor-canvas" class="block cursor-crosshair"></canvas>
+          </div>
         </div>
 
         <!-- Bottom Timeline Scrubber -->
@@ -849,6 +846,46 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
+            <label class="col-span-2 block text-[10px] font-mono-code text-cyan-300 font-bold">STRUMLINE LAYOUT</label>
+            <select id="ed-strumline-select" class="px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs font-bold text-white"></select>
+            <div class="grid grid-cols-2 gap-1">
+              <button id="ed-add-strumline" class="btn-fnf px-2 py-1 rounded-lg bg-purple-700 text-white text-xs font-bold">+ LINE</button>
+              <button id="ed-remove-strumline" class="btn-fnf px-2 py-1 rounded-lg bg-rose-800 text-white text-xs font-bold">− LINE</button>
+            </div>
+            <select id="ed-line-attachment" class="px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white">
+              <option value="opponent">Main opponent</option>
+              <option value="player">Main player</option>
+              <option value="custom">Custom</option>
+            </select>
+            <label class="flex items-center gap-2 text-xs font-bold">
+              <input id="ed-line-playable" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+              Playable
+            </label>
+            <label class="flex items-center gap-2 text-xs font-bold">
+              Custom X (0–100%)
+              <input id="ed-line-x" type="number" min="0" max="100" step="1" class="w-16 px-1 py-1 rounded bg-black border border-slate-600 text-white" />
+            </label>
+            <select id="ed-line-character-preset" class="px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white">
+              <option value="dad">Dad</option>
+              <option value="bf">Boyfriend</option>
+              <option value="spooky">Skid &amp; Pump</option>
+              <option value="custom">Custom / imported</option>
+            </select>
+            <label class="col-span-2 flex items-center gap-2 text-xs font-bold text-amber-300">
+              <input id="ed-disable-middle-scroll" type="checkbox" class="w-4 h-4 accent-amber-400" />
+              Disable middle scroll for this song's custom line layout
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
+            <label class="block text-[10px] font-mono-code text-pink-300 font-bold">EDITOR NOTE TYPE</label>
+            <select id="ed-note-type" class="px-2 py-1 rounded-lg bg-black border border-slate-600 text-xs text-white">
+              <option value="default">Default</option>
+              <option value="no-animation">No animation</option>
+            </select>
+          </div>
+
           <div class="flex items-center justify-between pt-1">
             <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input id="ed-metronome" type="checkbox" checked class="w-4 h-4 accent-yellow-400" />
@@ -868,7 +905,7 @@
         <!-- Selected Note Sustain Tail Control -->
         <div class="p-3.5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-2">
           <div class="font-display text-sm text-[#ffe600]">SUSTAIN / HOLD TAIL</div>
-          <p class="text-xs text-slate-400">Click any placed arrow to select it, then adjust its hold length (or press Q / E):</p>
+          <p class="text-xs text-slate-400">Select one or more arrows to adjust their hold length (or press Q / E):</p>
           <div class="flex items-center gap-2">
             <button id="btn-ed-sus-minus" class="btn-fnf flex-1 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">- SHORTER [Q]</button>
             <span id="ed-sustain-val" class="font-mono-code text-xs text-yellow-300 px-2">0 ms</span>
@@ -892,6 +929,9 @@
             <button id="btn-ed-swap" class="btn-fnf py-2.5 px-3 rounded-xl bg-[#00f0ff] text-black font-bold text-xs">
               ⇆ SWAP SIDES
             </button>
+            <button id="btn-ed-remove-stacked" title="Remove notes within 2 rendered pixels on the same strumline and lane; separate strumlines stay untouched." class="btn-fnf py-2.5 px-3 rounded-xl bg-amber-400 text-black font-bold text-xs">
+              REMOVE STACKED NOTES
+            </button>
             <button id="btn-ed-clear" class="btn-fnf py-2.5 px-3 rounded-xl bg-rose-700 text-white font-bold text-xs">
               🗑 CLEAR ALL NOTES
             </button>
@@ -901,8 +941,11 @@
         <!-- Instructions -->
         <div class="p-3 rounded-2xl bg-black/40 border border-slate-800 text-xs text-slate-300 space-y-1 font-mono-code">
           <div class="text-cyan-400 font-bold">HOW TO CHART:</div>
-          <div>• Left-Click grid to place/remove arrow</div>
-          <div>• Right-Click arrow to delete it</div>
+          <div>• Click empty grid to place; click an arrow to select it</div>
+          <div>• Shift-click arrows or drag empty grid to multi-select</div>
+          <div>• Drag selected arrows to move; hold Shift for unsnapped timing</div>
+          <div>• Ctrl/Cmd+C copies; Ctrl/Cmd+V pastes at the playhead; Delete removes selection</div>
+          <div>• Right-click an arrow to delete it</div>
           <div>• Press keys [1-4] (CPU) or [5-8] (BF) while playing to tap &amp; hold notes live!</div>
           <div>• Scroll mouse wheel to scrub timeline</div>
         </div>
@@ -1117,6 +1160,10 @@
           <button id="btn-char-target-player" class="btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-xs">
             PLAYER (BF)
           </button>
+        </div>
+        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1">
+          <label for="char-target-line" class="block text-[10px] font-mono-code text-purple-300 font-bold">CHARACTER TO EDIT</label>
+          <select id="char-target-line" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white outline-none"></select>
         </div>
 
         <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1">
@@ -1632,6 +1679,7 @@
   <!-- =========================================================
        MAIN APPLICATION LOGIC
        ========================================================= -->
+  <script src="FNFWeb-JS/strumline-model.js"></script>
   <script src="FNFWeb-JS/state.js"></script>
   <script src="FNFWeb-JS/audio.js"></script>
   <script src="FNFWeb-JS/songs.js"></script>

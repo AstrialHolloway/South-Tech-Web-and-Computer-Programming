@@ -239,7 +239,11 @@
         ids.add(item.id);
         if (typeof item.name !== 'string') invalid('name must be text.');
         if (!['builtInBg', 'character', 'shape'].includes(item.type)) invalid('unknown layer type.');
-        if (item.type === 'character' && !['player', 'opponent'].includes(item.role)) invalid('unknown character role.');
+        if (item.type === 'character' && !['player', 'opponent', 'custom'].includes(item.role)) invalid('unknown character role.');
+        if (item.type === 'character' && item.role === 'custom' &&
+            (typeof item.lineId !== 'string' || !getSongStrumLines(AppState.activeSong).some(line => line.id === item.lineId))) {
+          invalid('custom character must reference a known strumline.');
+        }
         if (item.type === 'shape' && !['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon'].includes(item.shape)) invalid('unknown shape.');
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
           if (!Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
@@ -377,11 +381,21 @@
       return { cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 };
     }
 
-    function getCharacterStageTransform(isPlayer) {
+    function getCharacterStageTransform(target) {
       const song = AppState.activeSong;
+      if (typeof target === 'boolean') target = target ? 'player' : 'opponent';
+      const line = getSongStrumLines(song).find(entry => entry.id === target);
+      if (line && target !== 'opponent' && target !== 'player') {
+        ensureSongStageInitialized();
+        const items = song.customStage.items;
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (items[i].type === 'character' && items[i].lineId === target) return items[i];
+        }
+        return null;
+      }
       const items = song.customStage && Array.isArray(song.customStage.items)
         ? song.customStage.items : createDefaultStageData(song).items;
-      const role = isPlayer ? 'player' : 'opponent';
+      const role = target === 'player' ? 'player' : 'opponent';
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
         if (item.type === 'character' && item.role === role) return item;
@@ -406,8 +420,11 @@
       if (item.type === 'character') {
         const song = AppState.activeSong;
         const isPlayer = item.role === 'player';
-        const custom = song.customCharacters && song.customCharacters[item.role];
-        const parts = custom && custom.length ? custom : createDefaultCharacterParts(isPlayer ? 'player' : 'opponent', song);
+        const line = item.lineId && getSongStrumLines(song).find(entry => entry.id === item.lineId);
+        const custom = line && song.customCharacters && song.customCharacters.lines
+          ? song.customCharacters.lines[line.id]
+          : song.customCharacters && song.customCharacters[item.role];
+        const parts = custom && custom.length ? custom : createDefaultCharacterParts(line && line.preset || (isPlayer ? 'player' : 'opponent'), song);
         const rig = stagePreviewRig || getCharacterRigTransform(-1, performance.now() / 1000, song.bpm || 120);
         const bounds = parts.filter(part => isCharacterPartVisible(part, -1))
           .map(part => getCharPartBoundsInStage(part, item, rig));
@@ -559,8 +576,7 @@
         syncStagePropPanel();
       } else if (EditorState.activeTab === 'char') {
         const { lx, ly } = getCharCanvasLogicalCoords(e);
-        const isPlayer = EditorState.selectedCharTarget === 'player';
-        const character = getCharacterStageTransform(isPlayer);
+        const character = getCharacterStageTransform(EditorState.selectedCharTarget);
         if (!character || !charPreviewRig) return;
         const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(EditorState.draggingItem, character, charPreviewRig).inverse());
         const x = Math.round(point.x - EditorState.dragOffsetX);
@@ -586,7 +602,40 @@
     // --- Character Editor Controls ---
     function getActiveCharacterShapes() {
       ensureSongCharactersInitialized();
-      return AppState.activeSong.customCharacters[EditorState.selectedCharTarget];
+      return getCharTargetParts(EditorState.selectedCharTarget);
+    }
+
+    function getCharTargetParts(target) {
+      const characters = AppState.activeSong.customCharacters;
+      if (target === 'opponent' || target === 'player') return characters[target];
+      const lines = getSongStrumLines(AppState.activeSong);
+      const line = lines.find(entry => entry.id === target);
+      if (!line) return characters.opponent;
+      if (!characters.lines) characters.lines = {};
+      if (!characters.lines[target]) characters.lines[target] = createDefaultCharacterParts(line.preset || 'dad', AppState.activeSong);
+      return characters.lines[target];
+    }
+
+    function setCharTargetParts(target, parts, preset) {
+      const characters = AppState.activeSong.customCharacters;
+      if (target === 'opponent' || target === 'player') {
+        characters[target] = parts;
+        characters[target + 'Preset'] = preset;
+        characters[target + 'Modified'] = true;
+        const line = getSongStrumLines(AppState.activeSong).find(entry => entry.id === target);
+        if (line) {
+          line.preset = preset;
+          line.characterName = preset;
+        }
+      } else {
+        const line = getSongStrumLines(AppState.activeSong).find(entry => entry.id === target);
+        if (!line) throw new Error('Selected strumline no longer exists.');
+        if (!characters.lines) characters.lines = {};
+        characters.lines[target] = parts;
+        characters.linesModified = true;
+        line.preset = preset;
+        line.characterName = preset;
+      }
     }
 
     const CHARACTER_POSES = [
@@ -619,10 +668,26 @@
       if (!AppState.activeSong.customCharacters) return;
       if (EditorState.selectedCharTarget === 'player') {
         AppState.activeSong.customCharacters.playerModified = true;
+      } else if (EditorState.selectedCharTarget !== 'opponent') {
+        AppState.activeSong.customCharacters.linesModified = true;
       } else {
         AppState.activeSong.customCharacters.opponentModified = true;
       }
       updateStudioCustomBadge();
+    }
+
+    function syncCharTargetOptions() {
+      const select = document.getElementById('char-target-line');
+      if (!select) return;
+      const lines = getSongStrumLines(AppState.activeSong);
+      select.replaceChildren();
+      lines.forEach(line => {
+        const option = document.createElement('option');
+        option.value = line.id;
+        option.textContent = `${line.id} — ${line.attachment}${line.playable ? ' (playable)' : ''}`;
+        select.appendChild(option);
+      });
+      select.value = EditorState.selectedCharTarget;
     }
 
     function setCharEditorTarget(target) {
@@ -637,7 +702,8 @@
         target === 'player' ? 'bg-[#00f0ff] text-black' : 'bg-slate-800 text-slate-300'
       }`;
       document.getElementById('char-preview-label').textContent =
-        `EDITING: ${target === 'player' ? 'PLAYER (BF)' : 'OPPONENT'} (ON ACTIVE STAGE)`;
+        `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
+      syncCharTargetOptions();
 
       renderCharLayerList();
       syncCharPropPanel();
@@ -645,6 +711,7 @@
 
     document.getElementById('btn-char-target-opponent').addEventListener('click', () => setCharEditorTarget('opponent'));
     document.getElementById('btn-char-target-player').addEventListener('click', () => setCharEditorTarget('player'));
+    document.getElementById('char-target-line').addEventListener('change', event => setCharEditorTarget(event.target.value));
 
     document.getElementById('select-char-preset').addEventListener('change', (e) => {
       const preset = e.target.value;
@@ -652,9 +719,8 @@
       recordStudioHistory();
       const target = EditorState.selectedCharTarget;
       const parts = createDefaultCharacterParts(preset, AppState.activeSong);
-      AppState.activeSong.customCharacters[target] = parts;
-      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
-      AppState.activeSong.customCharacters[target + 'Modified'] = true;
+      if (preset === 'custom') return;
+      setCharTargetParts(target, parts, preset);
       EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;
       updateStudioCustomBadge();
       renderCharLayerList();
@@ -969,11 +1035,12 @@
       recordStudioHistory();
       const target = EditorState.selectedCharTarget;
       const preset = target === 'player' ? 'bf' : (isSkidAndPumpSong(AppState.activeSong) ? 'spooky' : 'dad');
-      AppState.activeSong.customCharacters[target] = createDefaultCharacterParts(preset, AppState.activeSong);
-      AppState.activeSong.customCharacters[target + 'Preset'] = preset;
+      const parts = createDefaultCharacterParts(preset, AppState.activeSong);
+      setCharTargetParts(target, parts, preset);
       if (target === 'player') AppState.activeSong.customCharacters.playerModified = false;
-      else AppState.activeSong.customCharacters.opponentModified = false;
-      EditorState.selectedCharShapeId = AppState.activeSong.customCharacters[target][0].id;
+      else if (target === 'opponent') AppState.activeSong.customCharacters.opponentModified = false;
+      else AppState.activeSong.customCharacters.linesModified = false;
+      EditorState.selectedCharShapeId = parts[0].id;
       updateStudioCustomBadge();
       renderCharLayerList();
       syncCharPropPanel();
@@ -1069,9 +1136,7 @@
           throw new Error('The active song or selected character changed while reading the file.');
         }
         recordStudioHistory();
-        song.customCharacters[target] = data.parts;
-        song.customCharacters[target + 'Preset'] = 'custom';
-        song.customCharacters[target + 'Modified'] = true;
+        setCharTargetParts(target, data.parts, 'custom');
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
         renderCharLayerList();
@@ -1106,16 +1171,20 @@
 
       const isPlayer = EditorState.selectedCharTarget === 'player';
       const bfPose = isPlayer ? EditorState.charTestPose : -1;
-      const cpuPose = !isPlayer ? EditorState.charTestPose : -1;
+      const cpuPose = EditorState.selectedCharTarget === 'opponent' ? EditorState.charTestPose : -1;
 
       // Render active stage with live characters
       const nowSec = performance.now() / 1000;
       charPreviewRig = getCharacterRigTransform(EditorState.charTestPose, nowSec, AppState.activeSong.bpm || 120);
-      renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec);
+      const linePoses = {};
+      if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player') {
+        linePoses[EditorState.selectedCharTarget] = { pose: EditorState.charTestPose };
+      }
+      renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
 
       // Highlight selected character part
       const selPart = getSelectedCharShape();
-      const character = getCharacterStageTransform(isPlayer);
+      const character = getCharacterStageTransform(EditorState.selectedCharTarget);
       if (selPart && character) {
         const b = getCharPartBoundsInStage(selPart, character, charPreviewRig);
         ctx.save();
@@ -1143,8 +1212,7 @@
 
     charCanvasEl.addEventListener('mousedown', (e) => {
       const { lx, ly } = getCharCanvasLogicalCoords(e);
-      const isPlayer = EditorState.selectedCharTarget === 'player';
-      const character = getCharacterStageTransform(isPlayer);
+      const character = getCharacterStageTransform(EditorState.selectedCharTarget);
       if (!character || !charPreviewRig) return;
 
       const shapes = getActiveCharacterShapes();
@@ -1166,59 +1234,227 @@
       }
     });
 
-    // Click on Editor Grid to Place or Remove Notes
+    // Chart note selection, placement, and movement.
     const editorCanvas = document.getElementById('editor-canvas');
-    editorCanvas.addEventListener('mousedown', (e) => {
+    function getEditorCanvasPoint(event) {
       const rect = editorCanvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
 
-      const cols = 8;
-      const colW = editorCanvas.width / cols;
-      const col = Math.floor(x / colW);
-      if (col < 0 || col >= cols) return;
+    function findEditorNoteAtPoint(point, song, colW, playheadY, curMs) {
+      const arrowSize = Math.min(colW * 0.72, 46);
+      let closest = null;
+      let closestDistance = Infinity;
+      song.notes.forEach(note => {
+        const col = getChartStrumLineIndex(note, song) * 4 + note.lane;
+        const noteX = (col + 0.5) * colW;
+        const noteY = playheadY + (note.time - curMs) * 0.24;
+        const dx = Math.abs(point.x - noteX);
+        const dy = Math.abs(point.y - noteY);
+        if (dx > Math.max(12, arrowSize * 0.55) || dy > arrowSize * 0.6 + 4) return;
+        const distance = dx * dx + dy * dy;
+        if (distance < closestDistance) {
+          closest = note;
+          closestDistance = distance;
+        }
+      });
+      return closest;
+    }
 
-      const side = col >= 4 ? 1 : 0;
-      const lane = col % 4;
-
+    function addEditorNoteAtPoint(point, additive = false) {
       const song = AppState.activeSong;
+      const lines = getSongStrumLines(song);
+      const colW = editorCanvas.width / (lines.length * 4);
+      const col = Math.floor(point.x / colW);
+      if (col < 0 || col >= lines.length * 4) return false;
+
+      const lineIndex = Math.floor(col / 4);
+      const lane = col % 4;
+      const line = lines[lineIndex];
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
-      const pxPerMs = 0.24;
+      const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
+      if (rawTimeMs < 0) return false;
 
-      const rawTimeMs = curMs + (y - playheadY) / pxPerMs;
-      if (rawTimeMs < 0) return;
-
-      const beatMs = (60 / song.bpm) * 1000;
+      const beatMs = 60000 / song.bpm;
       const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
       const stepMs = beatMs / (snapDiv / 4);
-      const snappedTime = Math.round(rawTimeMs / stepMs) * stepMs;
+      const note = {
+        time: snapEditorNoteTime(rawTimeMs, stepMs),
+        lane,
+        side: getNoteSide({ lineId: line.id }, song),
+        sustain: 0
+      };
+      if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) note.lineId = line.id;
+      if (document.getElementById('ed-note-type').value === 'no-animation') note.type = 'no-animation';
 
-      // Check if clicking an existing note near this position
-      const existingIdx = song.notes.findIndex(
-        n => n.side === side && n.lane === lane && Math.abs(n.time - snappedTime) < stepMs * 0.6
-      );
-
-      if (e.button === 2 || existingIdx !== -1) {
-        if (existingIdx !== -1) {
-          recordStudioHistory();
-          song.notes.splice(existingIdx, 1);
-          EditorState.selectedNote = null;
-          SoundEngine.playMenuSFX('cancel');
-        }
-      } else {
-        recordStudioHistory();
-        const newNote = { time: Math.round(snappedTime), lane, side, sustain: 0 };
-        song.notes.push(newNote);
-        song.notes.sort((a, b) => a.time - b.time);
-        EditorState.selectedNote = newNote;
-        document.getElementById('ed-sustain-val').textContent = '0 ms';
-        SoundEngine.playMenuSFX('hit');
-      }
+      recordStudioHistory();
+      song.notes.push(note);
+      song.notes.sort((a, b) => a.time - b.time);
+      EditorState.selectedStrumLineId = line.id;
+      syncStrumLineControls();
+      const selection = additive ? getSelectedEditorNotes() : [];
+      setSelectedEditorNotes([...selection, note], note);
+      document.getElementById('ed-sustain-val').textContent = '0 ms';
       updateEditorNoteCount();
+      SoundEngine.playMenuSFX('hit');
+      return true;
+    }
+
+    function removeEditorNote(note) {
+      const song = AppState.activeSong;
+      recordStudioHistory();
+      song.notes = song.notes.filter(entry => entry !== note);
+      const selected = getSelectedEditorNotes().filter(entry => entry !== note);
+      setSelectedEditorNotes(selected);
+      updateEditorNoteCount();
+      SoundEngine.playMenuSFX('cancel');
+    }
+
+    editorCanvas.addEventListener('mousedown', (e) => {
+      const point = getEditorCanvasPoint(e);
+      const song = AppState.activeSong;
+      const lines = getSongStrumLines(song);
+      const colW = editorCanvas.width / (lines.length * 4);
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      const hitNote = findEditorNoteAtPoint(point, song, colW, playheadY, curMs);
+
+      if (e.button === 2) {
+        if (hitNote) removeEditorNote(hitNote);
+        e.preventDefault();
+        return;
+      }
+      if (e.button !== 0) return;
+
+      const pointerState = {
+        kind: hitNote ? 'pending-note' : 'pending-empty',
+        startX: point.x,
+        startY: point.y,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        hitNote,
+        toggleOnClick: false,
+        additive: e.shiftKey
+      };
+      if (hitNote) {
+        const selected = new Set(getSelectedEditorNotes());
+        const wasSelected = selected.has(hitNote);
+        if (!e.shiftKey && !wasSelected) selected.clear();
+        if (!wasSelected) selected.add(hitNote);
+        pointerState.toggleOnClick = Boolean(e.shiftKey && wasSelected);
+        EditorState.selectedStrumLineId = lines[getChartStrumLineIndex(hitNote, song)].id;
+        setSelectedEditorNotes(Array.from(selected), hitNote);
+        syncStrumLineControls();
+      }
+      EditorState.notePointerState = pointerState;
     });
 
     editorCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    window.addEventListener('mousemove', e => {
+      const state = EditorState.notePointerState;
+      if (!state) return;
+      const point = getEditorCanvasPoint(e);
+      const distance = Math.max(
+        Math.abs(e.clientX - state.startClientX),
+        Math.abs(e.clientY - state.startClientY)
+      );
+      if (state.kind === 'pending-empty' && distance >= 5) {
+        state.kind = 'marquee';
+        EditorState.noteSelectionBox = { startX: state.startX, startY: state.startY, endX: point.x, endY: point.y };
+      } else if (state.kind === 'pending-note' && distance >= 5) {
+        const song = AppState.activeSong;
+        const originals = getSelectedEditorNotes().map(note => ({
+          note,
+          time: note.time,
+          column: getChartStrumLineIndex(note, song) * 4 + note.lane
+        }));
+        if (!originals.length) return;
+        state.kind = 'dragging-notes';
+        state.originals = originals;
+        state.anchor = originals.find(entry => entry.note === state.hitNote) || originals[0];
+        recordStudioHistory();
+      }
+
+      if (state.kind === 'marquee') {
+        EditorState.noteSelectionBox = { startX: state.startX, startY: state.startY, endX: point.x, endY: point.y };
+      } else if (state.kind === 'dragging-notes') {
+        const song = AppState.activeSong;
+        const lines = getSongStrumLines(song);
+        const colW = editorCanvas.width / (lines.length * 4);
+        const beatMs = 60000 / song.bpm;
+        const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+        const stepMs = beatMs / (snapDiv / 4);
+        const rawDeltaMs = (point.y - state.startY) / 0.24;
+        const targetTime = snapEditorNoteTime(state.anchor.time + rawDeltaMs, stepMs, e.shiftKey);
+        const earliest = Math.min(...state.originals.map(entry => entry.time));
+        const deltaMs = Math.max(-earliest, targetTime - state.anchor.time);
+        const minColumn = Math.min(...state.originals.map(entry => entry.column));
+        const maxColumn = Math.max(...state.originals.map(entry => entry.column));
+        let deltaColumns = Math.round((point.x - state.startX) / colW);
+        deltaColumns = Math.max(-minColumn, Math.min(lines.length * 4 - 1 - maxColumn, deltaColumns));
+
+        state.originals.forEach(entry => {
+          const column = entry.column + deltaColumns;
+          const line = lines[Math.floor(column / 4)];
+          entry.note.time = Math.round(entry.time + deltaMs);
+          entry.note.lane = column % 4;
+          entry.note.side = getNoteSide({ lineId: line.id }, song);
+          if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) entry.note.lineId = line.id;
+          else delete entry.note.lineId;
+        });
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      const state = EditorState.notePointerState;
+      if (!state) return;
+      EditorState.notePointerState = null;
+
+      if (state.kind === 'pending-empty') {
+        addEditorNoteAtPoint({ x: state.startX, y: state.startY }, state.additive);
+      } else if (state.kind === 'marquee') {
+        const box = EditorState.noteSelectionBox;
+        const left = Math.min(box.startX, box.endX);
+        const right = Math.max(box.startX, box.endX);
+        const top = Math.min(box.startY, box.endY);
+        const bottom = Math.max(box.startY, box.endY);
+        const song = AppState.activeSong;
+        const lines = getSongStrumLines(song);
+        const colW = editorCanvas.width / (lines.length * 4);
+        const curMs = MediaController.getCurrentTimeSec() * 1000;
+        const playheadY = editorCanvas.height * 0.22;
+        const selected = state.additive ? getSelectedEditorNotes() : [];
+        song.notes.forEach(note => {
+          const column = getChartStrumLineIndex(note, song) * 4 + note.lane;
+          const x = (column + 0.5) * colW;
+          const y = playheadY + (note.time - curMs) * 0.24;
+          if (x >= left && x <= right && y >= top && y <= bottom && !selected.includes(note)) selected.push(note);
+        });
+        EditorState.noteSelectionBox = null;
+        setSelectedEditorNotes(selected, selected[selected.length - 1] || null);
+      } else if (state.kind === 'pending-note' && state.toggleOnClick) {
+        const selected = getSelectedEditorNotes().filter(note => note !== state.hitNote);
+        setSelectedEditorNotes(selected);
+      } else if (state.kind === 'dragging-notes') {
+        const song = AppState.activeSong;
+        song.notes.sort((a, b) => a.time - b.time);
+        const anchorColumn = getChartStrumLineIndex(state.anchor.note, song);
+        const line = getSongStrumLines(song)[anchorColumn];
+        if (line) {
+          EditorState.selectedStrumLineId = line.id;
+          syncStrumLineControls();
+        }
+        syncSelectedNoteControls();
+      }
+      EditorState.noteSelectionBox = null;
+    });
+
+    window.addEventListener('blur', () => {
+      EditorState.notePointerState = null;
+      EditorState.noteSelectionBox = null;
+    });
 
     // Mouse Wheel Scrub in Editor
     editorCanvas.addEventListener('wheel', (e) => {
@@ -1261,13 +1497,16 @@
     });
 
     function adjustSelectedSustain(deltaMs) {
-      if (!EditorState.selectedNote) {
+      const selected = getSelectedEditorNotes();
+      if (!selected.length) {
         showToast('Click a note on the grid first to adjust sustain!', '#ffe600');
         return;
       }
       recordStudioHistory();
-      EditorState.selectedNote.sustain = Math.max(0, (EditorState.selectedNote.sustain || 0) + deltaMs);
-      document.getElementById('ed-sustain-val').textContent = `${EditorState.selectedNote.sustain} ms`;
+      selected.forEach(note => {
+        note.sustain = Math.max(0, (note.sustain || 0) + deltaMs);
+      });
+      syncSelectedNoteControls();
     }
 
     document.getElementById('btn-ed-sus-plus').addEventListener('click', () => adjustSelectedSustain(150));
@@ -1285,38 +1524,53 @@
 
     document.getElementById('btn-ed-mirror').addEventListener('click', () => {
       recordStudioHistory();
-      const cpuNotes = AppState.activeSong.notes.filter(n => n.side === 0);
+      const song = AppState.activeSong;
+      const cpuNotes = song.notes.filter(note => !isPlayerNote(note, song));
+      const playerLine = song.strumLines && getSongStrumLines(song).find(line => line.attachment === 'player');
       const beatMs = (60 / AppState.activeSong.bpm) * 1000;
       const offset = beatMs * 4;
       cpuNotes.forEach(n => {
-        AppState.activeSong.notes.push({
+        const mirrored = {
+          ...n,
           time: n.time + Math.round(offset),
-          lane: n.lane,
           side: 1,
-          sustain: n.sustain
-        });
+          sustain: n.sustain || 0
+        };
+        if (song.strumLines && playerLine) mirrored.lineId = playerLine.id;
+        else delete mirrored.lineId;
+        song.notes.push(mirrored);
       });
-      AppState.activeSong.notes.sort((a, b) => a.time - b.time);
+      song.notes.sort((a, b) => a.time - b.time);
       updateEditorNoteCount();
       showToast('Mirrored Opponent notes to Player (+1 Measure)!', '#c24bff');
     });
 
     document.getElementById('btn-ed-swap').addEventListener('click', () => {
       recordStudioHistory();
-      AppState.activeSong.notes.forEach(n => {
-        n.side = n.side === 1 ? 0 : 1;
-      });
+      const song = AppState.activeSong;
+      if (song.strumLines) {
+        song.strumLines.forEach(line => {
+          if (line.attachment === 'player') line.attachment = 'opponent';
+          else if (line.attachment === 'opponent') line.attachment = 'player';
+          else if (line.attachment === 'custom') line.playable = !line.playable;
+        });
+        song.notes.forEach(note => { note.side = getNoteSide(note, song); });
+        syncStrumLineControls();
+      } else {
+        song.notes.forEach(note => { note.side = note.side === 1 ? 0 : 1; });
+      }
       showToast('Swapped Opponent & Player sides!', '#00f0ff');
     });
 
     document.getElementById('btn-ed-clear').addEventListener('click', () => {
       recordStudioHistory();
       AppState.activeSong.notes = [];
-      EditorState.selectedNote = null;
+      setSelectedEditorNotes([]);
       updateEditorNoteCount();
       SoundEngine.playMenuSFX('cancel');
       showToast('Cleared all notes from chart.', '#ff3355');
     });
+    document.getElementById('btn-ed-remove-stacked').addEventListener('click', removeStackedNotes);
 
     function openMetadataModal() {
       const s = AppState.activeSong;

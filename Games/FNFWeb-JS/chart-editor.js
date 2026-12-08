@@ -4,6 +4,11 @@
     const EditorState = {
       activeTab: 'chart', // 'chart' | 'stage' | 'char' | 'icon'
       selectedNote: null,
+      selectedNotes: new Set(),
+      clipboardNotes: [],
+      notePointerState: null,
+      noteSelectionBox: null,
+      selectedStrumLineId: 'opponent',
       lastMetronomeBeat: -1,
       animId: null,
       liveHoldNotes: {},
@@ -43,6 +48,8 @@
         difficultyNum: s.difficultyNum,
         difficultyName: s.difficultyName,
         notes: s.notes,
+        strumLines: s.strumLines || null,
+        disableMiddleScroll: Boolean(s.disableMiddleScroll),
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null,
         healthIcons: s.healthIcons || null
@@ -65,6 +72,117 @@
       updateUndoRedoButtons();
     }
 
+    function getSelectedEditorNotes() {
+      const song = AppState.activeSong;
+      const selected = Array.from(EditorState.selectedNotes || []).filter(note => song.notes.includes(note));
+      if (selected.length) return selected;
+      return EditorState.selectedNote && song.notes.includes(EditorState.selectedNote) ? [EditorState.selectedNote] : [];
+    }
+
+    function syncSelectedNoteControls() {
+      const note = EditorState.selectedNote;
+      const sustain = document.getElementById('ed-sustain-val');
+      const noteType = document.getElementById('ed-note-type');
+      if (sustain) sustain.textContent = `${note ? note.sustain || 0 : 0} ms`;
+      if (noteType) noteType.value = note && note.type === 'no-animation' ? 'no-animation' : 'default';
+    }
+
+    function setSelectedEditorNotes(notes, primary = notes[0] || null) {
+      EditorState.selectedNotes = new Set(notes);
+      EditorState.selectedNote = primary;
+      syncSelectedNoteControls();
+    }
+
+    function snapEditorNoteTime(timeMs, stepMs, freeMove = false) {
+      const target = freeMove ? timeMs : Math.round(timeMs / stepMs) * stepMs;
+      return Math.max(0, Math.round(target));
+    }
+
+    function copySelectedNotes() {
+      const selected = getSelectedEditorNotes();
+      if (!selected.length) return false;
+      EditorState.clipboardNotes = selected.map(note => {
+        const copy = JSON.parse(JSON.stringify(note));
+        delete copy._lastTick;
+        return copy;
+      });
+      return true;
+    }
+
+    function pasteCopiedNotes() {
+      if (!EditorState.clipboardNotes.length) return false;
+      const song = AppState.activeSong;
+      const beatMs = 60000 / song.bpm;
+      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const earliest = Math.min(...EditorState.clipboardNotes.map(note => note.time));
+      const pasteTime = snapEditorNoteTime(MediaController.getCurrentTimeSec() * 1000, stepMs);
+      const offset = pasteTime - earliest;
+      const lines = getSongStrumLines(song);
+      recordStudioHistory();
+      const pasted = EditorState.clipboardNotes.map(source => {
+        const note = JSON.parse(JSON.stringify(source));
+        delete note._lastTick;
+        note.time = Math.max(0, Math.round(note.time + offset));
+        const line = lines[getChartStrumLineIndex(note, song)] || lines[0];
+        note.side = getNoteSide({ lineId: line.id }, song);
+        if (song.strumLines || (line.id !== 'opponent' && line.id !== 'player')) note.lineId = line.id;
+        else delete note.lineId;
+        return note;
+      });
+      song.notes.push(...pasted);
+      song.notes.sort((a, b) => a.time - b.time);
+      setSelectedEditorNotes(pasted);
+      updateEditorNoteCount();
+      return true;
+    }
+
+    function deleteSelectedNotes() {
+      const selected = getSelectedEditorNotes();
+      if (!selected.length) return false;
+      const selectedSet = new Set(selected);
+      recordStudioHistory();
+      AppState.activeSong.notes = AppState.activeSong.notes.filter(note => !selectedSet.has(note));
+      setSelectedEditorNotes([]);
+      updateEditorNoteCount();
+      return true;
+    }
+
+    function removeStackedNotes() {
+      const song = AppState.activeSong;
+      const groups = getStackedChartNoteGroups(song.notes, song, 2, 0.24);
+      if (!groups.length) {
+        showToast('No stacked notes found.', '#00f0ff');
+        return 0;
+      }
+
+      const selectedBefore = new Set(getSelectedEditorNotes());
+      const duplicates = new Set();
+      recordStudioHistory();
+      groups.forEach(group => {
+        const keep = group[0];
+        keep.sustain = Math.max(...group.map(note => note.sustain || 0));
+        if (group.some(note => note.type !== 'no-animation')) delete keep.type;
+        else keep.type = 'no-animation';
+        group.slice(1).forEach(note => duplicates.add(note));
+      });
+
+      song.notes = song.notes.filter(note => !duplicates.has(note));
+      const nextSelection = new Set(Array.from(selectedBefore).filter(note => !duplicates.has(note)));
+      groups.forEach(group => {
+        if (group.some(note => selectedBefore.has(note))) nextSelection.add(group[0]);
+      });
+      let primary = EditorState.selectedNote;
+      const removedGroup = groups.find(group => group.includes(primary));
+      if (removedGroup && duplicates.has(primary)) primary = removedGroup[0];
+      if (!nextSelection.has(primary)) primary = Array.from(nextSelection)[0] || null;
+      setSelectedEditorNotes(Array.from(nextSelection), primary);
+      updateEditorNoteCount();
+      const removedCount = duplicates.size;
+      showToast(`Removed ${removedCount} stacked note${removedCount === 1 ? '' : 's'} within 2 px; kept the longest hold.`, '#00f0ff');
+      return removedCount;
+    }
+
     function applyStudioSnapshot(snapStr) {
       const parsed = JSON.parse(snapStr);
       const s = AppState.activeSong;
@@ -75,13 +193,31 @@
       s.difficultyNum = parsed.difficultyNum || s.difficultyNum;
       s.difficultyName = parsed.difficultyName || s.difficultyName;
       s.notes = parsed.notes || [];
+      if (parsed.strumLines) s.strumLines = parsed.strumLines;
+      else delete s.strumLines;
+      s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       s.healthIcons = parsed.healthIcons || null;
+      if (typeof getSongStrumLines === 'function') {
+        const lines = getSongStrumLines(s);
+        if (!lines.some(line => line.id === EditorState.selectedStrumLineId)) {
+          EditorState.selectedStrumLineId = lines[0].id;
+        }
+        if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player' &&
+            !lines.some(line => line.id === EditorState.selectedCharTarget)) {
+          EditorState.selectedCharTarget = 'opponent';
+        }
+        if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+      }
+      if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;
       updateActiveSongHeader();
       EditorState.selectedNote = null;
+      EditorState.selectedNotes = new Set();
+      EditorState.notePointerState = null;
+      EditorState.noteSelectionBox = null;
       updateEditorNoteCount();
       updateStudioCustomBadge();
       if (EditorState.activeTab === 'stage') {
@@ -743,6 +879,12 @@
       if (!song.customStage || !Array.isArray(song.customStage.items)) {
         song.customStage = createDefaultStageData(song);
       }
+      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+        if (song.customStage.items.some(item => item.type === 'character' && item.lineId === line.id)) return;
+        const defaults = createDefaultStageData(song).items;
+        const item = defaults.find(entry => entry.type === 'character' && entry.lineId === line.id);
+        if (item) song.customStage.items.push(item);
+      });
       if (!song.customStage.theme) song.customStage.theme = 'auto';
       document.getElementById('select-stage-preset').value = song.customStage.theme;
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
@@ -753,6 +895,11 @@
 
     function ensureSongCharactersInitialized() {
       const song = AppState.activeSong;
+      const currentLines = getSongStrumLines(song);
+      if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player' &&
+          !currentLines.some(line => line.id === EditorState.selectedCharTarget)) {
+        EditorState.selectedCharTarget = 'opponent';
+      }
       if (!song.customCharacters) {
         song.customCharacters = {
           opponent: createDefaultCharacterParts('opponent', song),
@@ -776,15 +923,227 @@
       }
       if (!song.customCharacters.opponentOutline) song.customCharacters.opponentOutline = createDefaultCharacterOutline();
       if (!song.customCharacters.playerOutline) song.customCharacters.playerOutline = createDefaultCharacterOutline();
-      const presetKey = EditorState.selectedCharTarget + 'Preset';
-      document.getElementById('select-char-preset').value = song.customCharacters[presetKey] || 'custom';
-      const list = song.customCharacters[EditorState.selectedCharTarget];
+      if (!song.customCharacters.lines) song.customCharacters.lines = {};
+      const selectedLine = EditorState.selectedCharTarget === 'opponent' || EditorState.selectedCharTarget === 'player'
+        ? null : currentLines.find(line => line.id === EditorState.selectedCharTarget);
+      const preset = selectedLine ? selectedLine.preset
+        : song.customCharacters[EditorState.selectedCharTarget + 'Preset'];
+      document.getElementById('select-char-preset').value = preset || 'custom';
+      const list = selectedLine
+        ? (song.customCharacters.lines[selectedLine.id] || (song.customCharacters.lines[selectedLine.id] = createDefaultCharacterParts(selectedLine.preset || 'dad', song)))
+        : song.customCharacters[EditorState.selectedCharTarget];
+      if (selectedLine) {
+        if (!song.customCharacters.linesOutline) song.customCharacters.linesOutline = {};
+        if (!song.customCharacters.linesOutline[selectedLine.id]) {
+          song.customCharacters.linesOutline[selectedLine.id] = createDefaultCharacterOutline();
+        }
+      }
       if ((!EditorState.selectedCharShapeId || !list.find(s => s.id === EditorState.selectedCharShapeId)) && list.length > 0) {
         EditorState.selectedCharShapeId = list[list.length - 1].id;
       }
       syncCharOutlineUI();
+      if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
       updateStudioCustomBadge();
     }
+
+    function syncStrumLineControls() {
+      const song = AppState.activeSong;
+      const lines = getSongStrumLines(song);
+      const select = document.getElementById('ed-strumline-select');
+      const headers = document.getElementById('ed-strumline-headers');
+      select.replaceChildren();
+      headers.replaceChildren();
+      if (!lines.some(line => line.id === EditorState.selectedStrumLineId)) {
+        EditorState.selectedStrumLineId = lines[0].id;
+      }
+      lines.forEach((line, index) => {
+        const option = document.createElement('option');
+        option.value = line.id;
+        option.textContent = `${index + 1}. ${line.id} (${line.attachment}${line.playable ? ', playable' : ''})`;
+        select.appendChild(option);
+
+        const header = document.createElement('div');
+        const isSelected = line.id === EditorState.selectedStrumLineId;
+        const color = line.attachment === 'player' ? 'text-cyan-300' : line.attachment === 'custom' ? 'text-amber-300' : 'text-purple-300';
+        header.className = `flex-1 min-w-0 text-center border-r border-slate-700 ${color} ${isSelected ? 'bg-white/10' : ''}`;
+        const title = document.createElement('div');
+        title.className = 'px-2 pt-1.5 font-bold truncate';
+        const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : `CUSTOM ${index - 1}`;
+        const status = line.attachment === 'custom' ? line.playable ? 'PLAYABLE' : 'CPU' : '';
+        title.textContent = `STRUM ${index + 1} · ${role}${status ? ` · ${status}` : ''}`;
+        const lanes = document.createElement('div');
+        lanes.className = 'grid grid-cols-4 py-1 text-[10px] text-slate-400';
+        ['1', '2', '3', '4'].forEach(label => {
+          const lane = document.createElement('span');
+          lane.textContent = label;
+          lanes.appendChild(lane);
+        });
+        header.append(title, lanes);
+        headers.appendChild(header);
+      });
+      select.value = EditorState.selectedStrumLineId;
+      const line = lines.find(item => item.id === EditorState.selectedStrumLineId) || lines[0];
+      document.getElementById('ed-line-attachment').value = line.attachment;
+      document.getElementById('ed-line-playable').checked = line.playable;
+      document.getElementById('ed-line-playable').disabled = line.attachment !== 'custom';
+      document.getElementById('ed-line-x').value = Math.round((line.x ?? (line.attachment === 'opponent' ? 0.24 : line.attachment === 'player' ? 0.76 : 0.5)) * 100);
+      document.getElementById('ed-line-x').disabled = line.attachment !== 'custom';
+      const linePreset = line.id === 'opponent'
+        ? song.customCharacters && song.customCharacters.opponentPreset || line.preset
+        : line.id === 'player'
+          ? song.customCharacters && song.customCharacters.playerPreset || line.preset
+          : line.preset;
+      document.getElementById('ed-line-character-preset').value = linePreset || (line.attachment === 'player' ? 'bf' : 'dad');
+      document.getElementById('ed-disable-middle-scroll').checked = Boolean(song.disableMiddleScroll);
+      document.getElementById('ed-add-strumline').disabled = lines.length >= MAX_STRUMLINES;
+      document.getElementById('ed-remove-strumline').disabled = lines.length <= 1;
+    }
+
+    function getSelectedStrumLine() {
+      return getSongStrumLines(AppState.activeSong).find(line => line.id === EditorState.selectedStrumLineId) || null;
+    }
+
+    function drawEditorNoteTypeLabel(ctx, note, x, y, size) {
+      if (note.type !== 'no-animation') return;
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.max(10, Math.round(size * 0.38))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1', x, y);
+      ctx.restore();
+    }
+
+    document.getElementById('ed-strumline-select').addEventListener('change', event => {
+      EditorState.selectedStrumLineId = event.target.value;
+      syncStrumLineControls();
+      const targetSelect = document.getElementById('char-target-line');
+      if (targetSelect && EditorState.activeTab === 'char') {
+        targetSelect.value = event.target.value;
+        setCharEditorTarget(event.target.value);
+      }
+    });
+
+    document.getElementById('ed-add-strumline').addEventListener('click', () => {
+      recordStudioHistory();
+      const line = addCustomStrumLine(AppState.activeSong);
+      if (!AppState.activeSong.customCharacters) AppState.activeSong.customCharacters = {};
+      if (!AppState.activeSong.customCharacters.lines) AppState.activeSong.customCharacters.lines = {};
+      AppState.activeSong.customCharacters.lines[line.id] = createDefaultCharacterParts(line.preset, AppState.activeSong);
+      AppState.activeSong.customCharacters.linesModified = true;
+      if (!AppState.activeSong.customStage) AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
+      if (!AppState.activeSong.customStage.items.some(item => item.lineId === line.id)) {
+        AppState.activeSong.customStage.items.push({
+          id: `char-${line.id}`, type: 'character', role: 'custom', lineId: line.id,
+          name: `Strumline ${getSongStrumLines(AppState.activeSong).length} Character`,
+          x: line.x * 1280, y: 518, scaleX: 1, scaleY: 1, opacity: 1
+        });
+      }
+      AppState.activeSong.customStage.modified = true;
+      EditorState.selectedStrumLineId = line.id;
+      syncStrumLineControls();
+      updateStudioCustomBadge();
+      showToast('Added a custom strumline. Edit its character in the Character tab.', '#c24bff');
+    });
+    document.getElementById('ed-remove-strumline').addEventListener('click', () => {
+      const song = AppState.activeSong;
+      if (getSongStrumLines(song).length <= 1) return;
+      recordStudioHistory();
+      const lines = ensureSongStrumLines(song);
+      if (lines.length <= 1) return;
+      const removed = lines.find(line => line.id === EditorState.selectedStrumLineId);
+      if (!removed) return;
+      const removedSide = removed.attachment === 'player' || (removed.attachment === 'custom' && removed.playable) ? 1 : 0;
+      const affectedNotes = new Set(song.notes.filter(note => {
+        const noteLine = getNoteStrumLine(note, song);
+        return noteLine ? noteLine.id === removed.id : note.side === removedSide;
+      }));
+      lines.splice(lines.indexOf(removed), 1);
+      const fallback = lines[0];
+      song.notes.forEach(note => {
+        if (affectedNotes.has(note)) {
+          note.lineId = fallback.id;
+          note.side = getNoteSide({ lineId: fallback.id }, song);
+        }
+      });
+      if (song.customCharacters && song.customCharacters.lines) delete song.customCharacters.lines[removed.id];
+      if (song.customCharacters && song.customCharacters.linesOutline) delete song.customCharacters.linesOutline[removed.id];
+      if (song.customStage) song.customStage.items = song.customStage.items.filter(item => item.lineId !== removed.id);
+      EditorState.selectedStrumLineId = fallback.id;
+      syncStrumLineControls();
+      updateStudioCustomBadge();
+    });
+    document.getElementById('ed-line-attachment').addEventListener('change', event => {
+      const selectedId = EditorState.selectedStrumLineId;
+      if (!getSelectedStrumLine()) return;
+      recordStudioHistory();
+      const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === selectedId);
+      line.attachment = event.target.value;
+      line.playable = line.attachment === 'player' ? true : line.attachment === 'opponent' ? false : line.playable;
+      syncStrumLineControls();
+    });
+    document.getElementById('ed-line-playable').addEventListener('change', event => {
+      if (!getSelectedStrumLine() || getSelectedStrumLine().attachment !== 'custom') return;
+      recordStudioHistory();
+      const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === EditorState.selectedStrumLineId);
+      line.playable = event.target.checked;
+      syncStrumLineControls();
+    });
+    document.getElementById('ed-line-x').addEventListener('change', event => {
+      const selectedLine = getSelectedStrumLine();
+      if (!selectedLine || selectedLine.attachment !== 'custom') return;
+      const percent = Number(event.target.value);
+      if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+        showToast('Custom line X must be from 0 to 100%.', '#ff3355');
+        syncStrumLineControls();
+        return;
+      }
+      recordStudioHistory();
+      const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === selectedLine.id);
+      line.x = percent / 100;
+      if (line.codenameData) line.codenameData.strumLinePos = line.x;
+      const item = AppState.activeSong.customStage && AppState.activeSong.customStage.items.find(entry => entry.lineId === line.id);
+      if (item) item.x = line.x * 1280;
+    });
+    document.getElementById('ed-line-character-preset').addEventListener('change', event => {
+      const selectedId = EditorState.selectedStrumLineId;
+      if (!getSelectedStrumLine()) return;
+      recordStudioHistory();
+      const line = ensureSongStrumLines(AppState.activeSong).find(item => item.id === selectedId);
+      line.preset = event.target.value;
+      line.characterName = line.preset;
+      if (line.preset === 'custom') {
+        syncStrumLineControls();
+        updateStudioCustomBadge();
+        return;
+      }
+      ensureSongCharactersInitialized();
+      const parts = createDefaultCharacterParts(line.preset, AppState.activeSong);
+      if (line.id === 'opponent' || line.id === 'player') {
+        const role = line.id;
+        AppState.activeSong.customCharacters[role] = parts;
+        AppState.activeSong.customCharacters[role + 'Preset'] = line.preset;
+        AppState.activeSong.customCharacters[role + 'Modified'] = true;
+      } else {
+        if (!AppState.activeSong.customCharacters.lines) AppState.activeSong.customCharacters.lines = {};
+        AppState.activeSong.customCharacters.lines[line.id] = parts;
+        AppState.activeSong.customCharacters.linesModified = true;
+      }
+      syncStrumLineControls();
+    });
+    document.getElementById('ed-disable-middle-scroll').addEventListener('change', event => {
+      recordStudioHistory();
+      AppState.activeSong.disableMiddleScroll = event.target.checked;
+    });
+    document.getElementById('ed-note-type').addEventListener('change', event => {
+      const selected = getSelectedEditorNotes();
+      if (!selected.length) return;
+      recordStudioHistory();
+      selected.forEach(note => {
+        if (event.target.value === 'no-animation') note.type = 'no-animation';
+        else delete note.type;
+      });
+    });
 
     function createDefaultCharacterOutline() {
       return { enabled: false, color: '#00f0ff', width: 6 };
@@ -815,7 +1174,10 @@
     function syncCharOutlineUI() {
       const characters = AppState.activeSong.customCharacters;
       if (!characters) return;
-      const outline = characters[EditorState.selectedCharTarget + 'Outline'];
+      const line = EditorState.selectedCharTarget === 'opponent' || EditorState.selectedCharTarget === 'player'
+        ? null : getSongStrumLines(AppState.activeSong).find(entry => entry.id === EditorState.selectedCharTarget);
+      const outline = line ? characters.linesOutline && characters.linesOutline[line.id]
+        : characters[EditorState.selectedCharTarget + 'Outline'];
       if (!outline) return;
       document.getElementById('ch-outer-outline-enabled').checked = outline.enabled;
       document.getElementById('ch-outer-outline-color').value = outline.color;
@@ -831,7 +1193,11 @@
           recordStudioHistory();
           outlineEditInProgress = true;
         }
-        const outline = AppState.activeSong.customCharacters[EditorState.selectedCharTarget + 'Outline'];
+        const line = EditorState.selectedCharTarget === 'opponent' || EditorState.selectedCharTarget === 'player'
+          ? null : getSongStrumLines(AppState.activeSong).find(entry => entry.id === EditorState.selectedCharTarget);
+        const outline = line
+          ? AppState.activeSong.customCharacters.linesOutline[line.id]
+          : AppState.activeSong.customCharacters[EditorState.selectedCharTarget + 'Outline'];
         if (id === 'ch-outer-outline-enabled') outline.enabled = el.checked;
         else if (id === 'ch-outer-outline-color') outline.color = el.value;
         else outline.width = Number(el.value);
@@ -849,10 +1215,12 @@
       const hasStage = song.customStage && song.customStage.modified;
       const hasOpp = song.customCharacters && (song.customCharacters.opponentModified || hasCharacterOutlineSettings(song.customCharacters.opponentOutline));
       const hasBf = song.customCharacters && (song.customCharacters.playerModified || hasCharacterOutlineSettings(song.customCharacters.playerOutline));
+      const hasLineChars = song.customCharacters && song.customCharacters.linesModified;
       const tags = [];
       if (hasStage) tags.push('Custom Stage');
       if (hasOpp) tags.push('Custom Opponent');
       if (hasBf) tags.push('Custom BF');
+      if (hasLineChars) tags.push('Custom Strumline Characters');
       if (song.healthIcons) tags.push('Health Icons');
       if (tags.length > 0) {
         badge.textContent = `Embedded in Export: ${tags.join(' + ')}`;
@@ -882,6 +1250,7 @@
       updateEditorNoteCount();
       updateStudioCustomBadge();
       switchStudioTab('chart');
+      syncStrumLineControls();
 
       const waveformLoading = prepareActiveSongWaveform();
       if (!waveformLoading && !AppState.waveformPeaks && song.mediaType === 'audio' && song.audioUrl) {
@@ -918,10 +1287,19 @@
 
       const canvas = document.getElementById('editor-canvas');
       const ctx = canvas.getContext('2d');
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-
       const song = AppState.activeSong;
+      const lines = getSongStrumLines(song);
+      const gridScroll = document.getElementById('editor-grid-scroll');
+      const gridContent = document.getElementById('editor-grid-content');
+      const headers = document.getElementById('ed-strumline-headers');
+      const gridWidth = Math.max(gridScroll.clientWidth, lines.length * 4 * 56);
+      const gridHeight = Math.max(1, gridScroll.clientHeight - headers.offsetHeight);
+      gridContent.style.width = `${gridWidth}px`;
+      canvas.width = gridWidth;
+      canvas.height = gridHeight;
+      canvas.style.width = `${gridWidth}px`;
+      canvas.style.height = `${gridHeight}px`;
+
       const curSec = MediaController.getCurrentTimeSec();
       const curMs = curSec * 1000;
       const durationSec = MediaController.getDurationSec();
@@ -958,8 +1336,8 @@
         }
       }
 
-      // Draw 8-Column Grid
-      const cols = 8;
+      // Draw four lanes for every strumline.
+      const cols = lines.length * 4;
       const colW = canvas.width / cols;
       const playheadY = canvas.height * 0.22;
       const pxPerMs = 0.24;
@@ -972,8 +1350,11 @@
         ctx.fillStyle = c % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.008)';
         ctx.fillRect(c * colW, 0, colW, canvas.height);
 
-        ctx.strokeStyle = c === 4 ? '#ff2a85' : 'rgba(255,255,255,0.08)';
-        ctx.lineWidth = c === 4 ? 3 : 1;
+        const line = lines[Math.floor(c / 4)];
+        ctx.strokeStyle = c % 4 === 0
+          ? line.attachment === 'player' ? '#00f0ff' : line.attachment === 'custom' ? '#ffe600' : '#c24bff'
+          : 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = c % 4 === 0 ? 2 : 1;
         ctx.beginPath();
         ctx.moveTo(c * colW, 0);
         ctx.lineTo(c * colW, canvas.height);
@@ -1046,7 +1427,7 @@
       // Draw Placed Notes
       const arrowSize = Math.min(colW * 0.72, 46);
       for (const n of song.notes) {
-        const col = n.side * 4 + n.lane;
+        const col = getChartStrumLineIndex(n, song) * 4 + n.lane;
         const x = (col + 0.5) * colW;
         const y = playheadY + (n.time - curMs) * pxPerMs;
         if (y < -200 || y > canvas.height + 200) continue;
@@ -1063,7 +1444,7 @@
           ctx.restore();
         }
 
-        const isSelected = EditorState.selectedNote === n;
+        const isSelected = EditorState.selectedNote === n || EditorState.selectedNotes.has(n);
         drawArrowShape(
           ctx,
           x,
@@ -1074,6 +1455,7 @@
           isSelected ? '#ffe600' : '#0b0814',
           1
         );
+        drawEditorNoteTypeLabel(ctx, n, x, y, arrowSize);
 
         // Hitsound trigger when crossing playhead during playback
         if (
@@ -1097,7 +1479,10 @@
 
       for (let c = 0; c < cols; c++) {
         const lane = c % 4;
-        const isHeld = Boolean(EditorState.liveHoldNotes[c]);
+        const lineIndex = Math.floor(c / 4);
+        const isHeld = Object.values(EditorState.liveHoldNotes).some(note =>
+          note && note.lane === lane && getChartStrumLineIndex(note, song) === lineIndex
+        );
         drawArrowShape(
           ctx,
           (c + 0.5) * colW,
@@ -1108,6 +1493,19 @@
           isHeld ? '#ffffff' : 'rgba(255,255,255,0.45)',
           isHeld ? 1 : 0.8
         );
+      }
+
+      if (EditorState.noteSelectionBox) {
+        const box = EditorState.noteSelectionBox;
+        const x = Math.min(box.startX, box.endX);
+        const y = Math.min(box.startY, box.endY);
+        const width = Math.abs(box.endX - box.startX);
+        const height = Math.abs(box.endY - box.startY);
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.12)';
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x, y, width, height);
+        ctx.strokeRect(x, y, width, height);
       }
 
       EditorState.animId = requestAnimationFrame(editorLoop);

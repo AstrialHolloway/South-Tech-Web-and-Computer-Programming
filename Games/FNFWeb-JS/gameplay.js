@@ -19,6 +19,7 @@
       bfPoseTimer: 0,
       cpuPose: -1,
       cpuPoseTimer: 0,
+      linePoses: {},
       judgementPopup: null, // { text, color, timer, combo }
       splashes: [], // { lane, timer }
       lastBeat: -1,
@@ -271,6 +272,7 @@
         GameState.bfPoseTimer = 0;
         GameState.cpuPose = -1;
         GameState.cpuPoseTimer = 0;
+        GameState.linePoses = {};
         GameState.judgementPopup = null;
         GameState.splashes = [];
         GameState.lastBeat = -1;
@@ -349,7 +351,7 @@
       MediaController.stopAll();
 
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
-      const playerNotes = GameState.notes.filter(note => note.side === 1).length;
+      const playerNotes = GameState.notes.filter(note => isPlayerNote(note, AppState.activeSong)).length;
       const hits = {
         ...GameState.hits,
         miss: GameState.hits.miss + (isGameOver ? 0 : Math.max(0, playerNotes - judged))
@@ -397,7 +399,7 @@
       let target = null;
       let minDiff = Infinity;
       for (const n of GameState.notes) {
-        if (n.side === 1 && !n.hit && !n.missed && n.lane === lane) {
+        if (isPlayerNote(n, AppState.activeSong) && !n.hit && !n.missed && n.lane === lane) {
           const diff = Math.abs(n.time - songTimeMs) / playbackRate;
           if (diff <= MAX_WINDOW && diff < minDiff) {
             minDiff = diff;
@@ -407,8 +409,17 @@
       }
 
       if (target) {
-        target.hit = true;
-        if (target.sustain > 0) target.holding = true;
+        const simultaneousTargets = GameState.notes.filter(note =>
+          isPlayerNote(note, AppState.activeSong) && !note.hit && !note.missed &&
+          note.lane === lane && Math.abs(note.time - target.time) < 1);
+        simultaneousTargets.forEach(note => {
+          note.hit = true;
+          if (note.sustain > 0) note.holding = true;
+        });
+        const animatedLines = dispatchNoteAnimations(
+          simultaneousTargets, AppState.activeSong, lane,
+          Math.max(0.22, (target.sustain || 0) / 1000 / playbackRate + 0.12), GameState.linePoses
+        );
         MediaController.setVoicesMuted(false);
 
         if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
@@ -416,8 +427,14 @@
           SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
         }
 
-        GameState.bfPose = lane;
-        GameState.bfPoseTimer = 0.35;
+        if (simultaneousTargets.some(note => note.type !== 'no-animation')) {
+          GameState.bfPose = lane;
+          GameState.bfPoseTimer = 0.35;
+        }
+        if (animatedLines.has('opponent')) {
+          GameState.cpuPose = lane;
+          GameState.cpuPoseTimer = 0.35;
+        }
         GameState.combo++;
         if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
 
@@ -473,7 +490,7 @@
     function handleLaneRelease(lane) {
       GameState.receptorsPressed[lane] = false;
       for (const n of GameState.notes) {
-        if (n.side === 1 && n.lane === lane && n.holding) {
+        if (isPlayerNote(n, AppState.activeSong) && n.lane === lane && n.holding) {
           n.holding = false;
         }
       }
@@ -554,17 +571,34 @@
           GameState.cpuPoseTimer -= dt;
           if (GameState.cpuPoseTimer <= 0) GameState.cpuPose = -1;
         }
+        Object.keys(GameState.linePoses).forEach(id => {
+          const pose = GameState.linePoses[id];
+          pose.timer -= dt;
+          if (pose.timer <= 0) delete GameState.linePoses[id];
+        });
 
         // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
         const MISS_WINDOW = 175;
         for (const n of GameState.notes) {
-          if (n.side === 0) {
+          if (!isPlayerNote(n, song)) {
             // Opponent CPU notes
             if (!n.hit && songTimeMs >= n.time) {
               n.hit = true;
-              GameState.cpuPose = n.lane;
-              GameState.cpuPoseTimer = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
-              GameState.cpuReceptorsFlash[n.lane] = 0.16;
+              if (n.type !== 'no-animation') {
+                const line = getNoteStrumLine(n, song);
+                const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
+                const animatedLines = dispatchNoteAnimations([n], song, n.lane, poseDuration, GameState.linePoses);
+                if (!line || line.id === 'opponent' || line.attachment === 'opponent') {
+                  GameState.cpuPose = n.lane;
+                  GameState.cpuPoseTimer = poseDuration;
+                }
+                if (animatedLines.has('player')) {
+                  GameState.bfPose = n.lane;
+                  GameState.bfPoseTimer = poseDuration;
+                }
+              }
+              const line = getNoteStrumLine(n, song);
+              if (!line || line.attachment === 'opponent') GameState.cpuReceptorsFlash[n.lane] = 0.16;
               if (song.mediaType === 'synth') {
                 SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
               }
@@ -573,8 +607,12 @@
             // Player notes
             if (n.holding) {
               if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
-                GameState.bfPose = n.lane;
-                GameState.bfPoseTimer = 0.22;
+                if (n.type !== 'no-animation') {
+                  GameState.bfPose = n.lane;
+                  GameState.bfPoseTimer = 0.22;
+                  const line = getNoteStrumLine(n, song);
+                  if (line) GameState.linePoses[line.id] = { pose: n.lane, timer: 0.22 };
+                }
                 GameState.score += Math.round(250 * dt);
                 GameState.health = Math.min(100, GameState.health + 4 * dt);
               } else {
@@ -621,7 +659,7 @@
       ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
       ctx.translate(-viewW / 2, -viewH / 2);
 
-      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose);
+      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses);
       ctx.restore();
 
       // Strumline & Note Geometry inside the 16:9 viewport
@@ -637,7 +675,7 @@
       const laneGap = Math.min(114, viewW * 0.112) * strumScale;
       const arrowSize = laneGap * 0.90;
 
-      const middleScroll = AppState.options.middleScroll;
+      const middleScroll = AppState.options.middleScroll && !song.disableMiddleScroll;
       const hideOpponent = middleScroll && AppState.options.hideMiddleOpponent;
       const cpuCenterX = middleScroll ? viewW * 0.5 : viewW * 0.24;
       const bfCenterX = middleScroll ? viewW * 0.5 : viewW * 0.76;
@@ -650,54 +688,71 @@
         ctx.fillStyle = `rgba(9, 7, 18, ${strumBgAlpha.toFixed(3)})`;
         if (!middleScroll) ctx.fillRect(cpuCenterX - laneBgW / 2, 0, laneBgW, viewH);
         ctx.fillRect(bfCenterX - laneBgW / 2, 0, laneBgW, viewH);
+        if (!middleScroll) {
+          const customPositions = new Set(getSongStrumLines(song)
+            .filter(line => line.attachment === 'custom')
+            .map(line => line.x ?? 0.5));
+          customPositions.forEach(position => {
+            const centerX = viewW * position;
+            ctx.fillRect(centerX - laneBgW / 2, 0, laneBgW, viewH);
+          });
+        }
 
         // Subtle vertical lane dividers & outer border proportional to opacity
         ctx.strokeStyle = `rgba(255, 255, 255, ${(strumBgAlpha * 0.16).toFixed(3)})`;
         ctx.lineWidth = 2;
         if (!middleScroll) ctx.strokeRect(cpuCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
         ctx.strokeRect(bfCenterX - laneBgW / 2, -2, laneBgW, viewH + 4);
+        if (!middleScroll) {
+          const customPositions = new Set(getSongStrumLines(song)
+            .filter(line => line.attachment === 'custom')
+            .map(line => line.x ?? 0.5));
+          customPositions.forEach(position => {
+            const centerX = viewW * position;
+            ctx.strokeRect(centerX - laneBgW / 2, -2, laneBgW, viewH + 4);
+          });
+        }
         ctx.restore();
       }
 
-      // Draw Opponent & Player Receptors
-      for (let lane = 0; lane < 4; lane++) {
-        // CPU Receptor
-        const cx = cpuCenterX + (lane - 1.5) * laneGap;
-        const cpuFlashing = GameState.cpuReceptorsFlash[lane] > 0;
-        if (cpuFlashing) {
-          GameState.cpuReceptorsFlash[lane] -= dt;
-        }
-        if (!hideOpponent) {
-          if (cpuFlashing) {
-            drawGameplayNote(ctx, cx, receptorY, arrowSize * 1.12, lane, LANE_COLORS[lane], '#ffffff', middleScroll ? 0.22 : 0.95, true);
+      const lineReceivers = new Map();
+      getSongStrumLines(song).forEach(line => {
+        const x = getStrumLineX(line, middleScroll, line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5);
+        const player = isPlayerStrumLine(line);
+        const key = `${x}|${player}`;
+        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, player });
+      });
+      if (Array.from(lineReceivers.values()).some(receiver => !receiver.player)) {
+        GameState.cpuReceptorsFlash = GameState.cpuReceptorsFlash.map(timer => Math.max(0, timer - dt));
+      }
+      for (const receiver of lineReceivers.values()) {
+        if (hideOpponent && !receiver.player) continue;
+        for (let lane = 0; lane < 4; lane++) {
+          const cx = viewW * receiver.x + (lane - 1.5) * laneGap;
+          if (receiver.player) {
+            const pressed = GameState.receptorsPressed[lane];
+            drawGameplayNote(ctx, cx, receptorY, pressed ? arrowSize * 1.12 : arrowSize, lane,
+              pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
+              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95, true);
           } else {
-            drawGameplayNote(ctx, cx, receptorY, arrowSize, lane, 'rgba(20, 16, 38, 0.7)', 'rgba(255,255,255,0.45)', middleScroll ? 0.22 : 0.85, true);
+            const flashing = GameState.cpuReceptorsFlash[lane] > 0;
+            drawGameplayNote(ctx, cx, receptorY, flashing ? arrowSize * 1.12 : arrowSize, lane,
+              flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
+              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', middleScroll ? 0.22 : (flashing ? 0.95 : 0.85), true);
           }
         }
-
-        // Player Receptor
-        const bx = bfCenterX + (lane - 1.5) * laneGap;
-        const pressed = GameState.receptorsPressed[lane];
-        drawGameplayNote(
-          ctx,
-          bx,
-          receptorY,
-          pressed ? arrowSize * 1.12 : arrowSize,
-          lane,
-          pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
-          pressed ? '#ffffff' : 'rgba(255,255,255,0.65)',
-          0.95,
-          true
-        );
       }
 
       // Draw Notes & Sustain Trails
+      const noteGroups = getRenderableNoteGroups(GameState.notes, song, middleScroll);
       for (const n of GameState.notes) {
-        if (hideOpponent && n.side === 0) continue;
+        if (hideOpponent && !isPlayerNote(n, song)) continue;
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
-        const baseX = (n.side === 1 ? bfCenterX : cpuCenterX) + (n.lane - 1.5) * laneGap;
+        const line = getNoteStrumLine(n, song);
+        const lineX = getStrumLineX(line, middleScroll, isPlayerNote(n, song) ? 0.76 : 0.24);
+        const baseX = viewW * lineX + (n.lane - 1.5) * laneGap;
         const timeDiff = n.time - songTimeMs;
         const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
 
@@ -705,7 +760,7 @@
 
         // Sustain Tail (stays pinned at receptorY and shrinks smoothly as it is held/played)
         if (n.sustain > 0) {
-          const isClampedToReceptor = (n.side === 0 && n.hit) || (n.side === 1 && n.holding);
+          const isClampedToReceptor = (!isPlayerNote(n, song) && n.hit) || (isPlayerNote(n, song) && n.holding);
           const tailStartMs = isClampedToReceptor ? Math.max(n.time, songTimeMs) : n.time;
           const tailEndMs = n.time + n.sustain;
           if (tailEndMs > tailStartMs) {
@@ -716,7 +771,7 @@
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
               ctx.save();
-              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && n.side === 1 ? 0.45 : 0.85)) * (middleScroll && n.side === 0 ? 0.2 : 1);
+              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1);
               ctx.strokeStyle = color;
               ctx.lineWidth = arrowSize * 0.36;
               ctx.lineCap = 'round';
@@ -738,9 +793,17 @@
         }
 
         // Arrow Head (only draw before the note is hit)
-        if (!n.hit && yPos >= -250 && yPos <= viewH + 250) {
-          drawGameplayNote(ctx, baseX, yPos, arrowSize, n.lane, color, '#0b0814', (n.missed ? 0.35 : 1) * (middleScroll && n.side === 0 ? 0.2 : 1));
-        }
+      }
+      for (const group of noteGroups) {
+        const note = group.notes.find(item => !item.hit) || group.notes[0];
+        if (group.notes.every(item => item.hit)) continue;
+        if (hideOpponent && !group.player) continue;
+        const yPos = receptorY + (group.time - songTimeMs) * pxPerMs * scrollDir;
+        if (yPos < -250 || yPos > viewH + 250) continue;
+        const missed = group.notes.every(item => item.missed);
+        const x = viewW * group.x + (group.lane - 1.5) * laneGap;
+        drawGameplayNote(ctx, x, yPos, arrowSize, group.lane, LANE_COLORS[group.lane], '#0b0814',
+          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1));
       }
 
       // Note Hit Splashes (Classic FNF Radial Burst with Neon Outline & White Core)

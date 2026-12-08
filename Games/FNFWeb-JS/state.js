@@ -185,7 +185,12 @@
       if (BUILT_IN_SONGS.some(builtIn => builtIn.id === song.id) || song.isGithub) {
         identity = song.id;
       } else {
-        const chart = JSON.stringify([song.title, song.bpm, song.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])]);
+        const isLegacyChart = !song.strumLines && !song.disableMiddleScroll &&
+          song.notes.every(note => !Object.keys(note).some(key =>
+            !['time', 'lane', 'side', 'sustain', '_lastTick'].includes(key)));
+        const chart = JSON.stringify(isLegacyChart
+          ? [song.title, song.bpm, song.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])]
+          : [song.title, song.bpm, song.notes.map(serializeChartNote), song.strumLines || null, Boolean(song.disableMiddleScroll)]);
         let first = 2166136261;
         let second = 5381;
         for (let i = 0; i < chart.length; i++) {

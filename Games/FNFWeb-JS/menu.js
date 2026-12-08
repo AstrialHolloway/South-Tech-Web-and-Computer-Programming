@@ -390,7 +390,7 @@
             const githubKey = `${jf.path}:${jf.sha || jf.size || ''}`;
 
             let parsedSong = null;
-            if (rawText.includes('"strumLines"')) {
+            if (isCodenameEngineChartText(rawText)) {
               const cn = parseCodenameEngineChart(rawText);
               if (cn && cn.notes.length > 0) {
                 parsedSong = {
@@ -411,17 +411,17 @@
                   youtubeId: null,
                   style: 'dad',
                   notes: cn.notes,
-                  customStage: null,
-                  customCharacters: null
+                  strumLines: cn.strumLines,
+                  codenameData: cn.codenameData,
+                  disableMiddleScroll: cn.disableMiddleScroll,
+                  customCharacters: cn.customCharacters,
+                  customStage: null
                 };
               }
             } else {
               const data = JSON.parse(rawText);
-              const notes = (data.n || data.notes || []).map(item =>
-                Array.isArray(item)
-                  ? { time: item[0], lane: item[1], side: item[2], sustain: item[3] || 0 }
-                  : item
-              );
+              const notes = (data.n || data.notes || []).map(parseChartNote);
+              const strumLines = data.strumLines ? validateStrumLines(data.strumLines) : undefined;
               if (notes.length > 0) {
                 const resolvedAudio = normalizeGitHubAudioUrl(data.audioUrl) || (matchedAudio && matchedAudio.url) || null;
                 const resolvedVoices = normalizeGitHubAudioUrl(data.voicesUrl) || (matchedVoices && matchedVoices.url) || null;
@@ -446,6 +446,8 @@
                   synthSeed: normalizeSynthSeed(data.synthSeed),
                   synthArrangement: normalizeSynthArrangement(data.synthArrangement),
                   notes,
+                  strumLines,
+                  disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   customStage: data.customStage || null,
                   healthIcons: normalizeHealthIcons(data.healthIcons),
                   customCharacters: data.customCharacters
@@ -457,7 +459,10 @@
                         opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
                         playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
                         opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
-                        playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
+                        playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0),
+                        lines: data.customCharacters.lines || {},
+                        linesOutline: data.customCharacters.linesOutline || {},
+                        linesModified: Boolean(data.customCharacters.linesModified)
                       }
                     : null
                 };
@@ -839,8 +844,11 @@
         youtubeId: s.youtubeId || null,
         style: s.style || 'fresh',
         // Compact note tuples: [timeMs, lane, side, sustain]
-        n: s.notes.map(n => [n.time, n.lane, n.side, n.sustain || 0])
+        n: s.notes.map(serializeChartNote)
       };
+      if (Array.isArray(s.strumLines)) payload.strumLines = s.strumLines;
+      if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
+      if (s.codenameData) payload.codenameData = s.codenameData;
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
       if (s.healthIcons) payload.healthIcons = s.healthIcons;
@@ -860,7 +868,14 @@
         }
         if (hasCharacterOutlineSettings(s.customCharacters.opponentOutline)) cc.opponentOutline = s.customCharacters.opponentOutline;
         if (hasCharacterOutlineSettings(s.customCharacters.playerOutline)) cc.playerOutline = s.customCharacters.playerOutline;
-        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline) {
+        if (s.customCharacters.lines && Object.keys(s.customCharacters.lines).length) {
+          cc.lines = s.customCharacters.lines;
+          cc.linesModified = Boolean(s.customCharacters.linesModified);
+        }
+        if (s.customCharacters.linesOutline && Object.keys(s.customCharacters.linesOutline).length) {
+          cc.linesOutline = s.customCharacters.linesOutline;
+        }
+        if (cc.opponent || cc.player || cc.opponentOutline || cc.playerOutline || cc.lines || cc.linesOutline) {
           payload.customCharacters = cc;
         }
       }
@@ -910,58 +925,49 @@
     // Export current chart in Codename Engine JSON format (strumLines)
     function exportCodenameEngineJSON() {
       const s = AppState.activeSong;
-      const opponentNotes = [];
-      const playerNotes = [];
-
-      s.notes.forEach(n => {
-        const entry = {
-          id: n.lane % 4,
-          sLen: n.sustain || 0,
-          time: n.time,
-          type: 0
+      const lines = getSongStrumLines(s);
+      const codenameLines = lines.map((line, index) => {
+        const lineNotes = s.notes.filter(note => {
+          const noteLine = getNoteStrumLine(note, s) ||
+            lines.find(candidate => isPlayerStrumLine(candidate) === (getNoteSide(note, s) === 1)) ||
+            lines[0];
+          return noteLine.id === line.id;
+        }).map(note => ({
+          ...(note.codenameData || {}),
+          id: note.lane % 4,
+          sLen: note.sustain || 0,
+          time: note.time,
+          type: note.type === 'no-animation' ? 'no-animation' : (note.codenameType ?? 0)
+        }));
+        const characterName = line.characterName ||
+          (line.attachment === 'player' ? 'bf' : line.attachment === 'opponent'
+            ? (s.opponent || line.preset || 'dad').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'dad'
+            : line.preset || 'dad');
+        return {
+          ...(line.codenameData || {}),
+          strumLineId: line.id,
+          attachment: line.attachment,
+          playable: line.playable,
+          preset: line.preset,
+          keyCount: 4, strumScale: 1,
+          position: line.attachment === 'player' ? 'boyfriend' : line.attachment === 'opponent' ? 'dad' : 'custom',
+          notes: lineNotes, characters: [characterName], type: line.attachment === 'player' ? 1 : 0,
+          visible: true, strumSpacing: 1, strumPos: [0, 50],
+          strumLinePos: line.codenameData && line.codenameData.strumLinePos !== undefined
+            ? line.codenameData.strumLinePos
+            : line.id === 'opponent' ? 0.25 : line.id === 'player' ? 0.75 : (line.x ?? 0.5),
+          vocalsSuffix: ''
         };
-        if (n.side === 1) {
-          playerNotes.push(entry);
-        } else {
-          opponentNotes.push(entry);
-        }
       });
 
       const codenameChart = {
+        ...(s.codenameData || {}),
         codenameChart: true,
-        events: [],
-        strumLines: [
-          {
-            keyCount: 4,
-            strumScale: 1,
-            position: 'dad',
-            notes: opponentNotes,
-            characters: [(s.opponent || 'dad').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'dad'],
-            type: 0,
-            visible: true,
-            strumSpacing: 1,
-            strumPos: [0, 50],
-            strumLinePos: 0.25,
-            vocalsSuffix: ''
-          },
-          {
-            keyCount: 4,
-            strumScale: 1,
-            position: 'boyfriend',
-            notes: playerNotes,
-            characters: ['bf'],
-            type: 1,
-            visible: true,
-            strumSpacing: 1,
-            strumPos: [0, 50],
-            strumLinePos: 0.75,
-            vocalsSuffix: ''
-          }
-        ],
-        stage: 'stage',
+        strumLines: codenameLines,
         scrollSpeed: AppState.options.scrollSpeed || 1.0,
-        noteTypes: []
       };
+      if (s.customCharacters) codenameChart.fnfWebCustomCharacters = s.customCharacters;
+      if (s.disableMiddleScroll) codenameChart.fnfWebDisableMiddleScroll = true;
 
       const jsonStr = JSON.stringify(codenameChart, null, '\t');
       const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -1061,21 +1067,39 @@
       const convertedNotes = [];
       let detectedOpponent = null;
       let maxTimeMs = 0;
+      const codenameData = { ...data };
+      delete codenameData.strumLines;
+      const customCharacters = codenameData.fnfWebCustomCharacters || null;
+      delete codenameData.fnfWebCustomCharacters;
+      const disableMiddleScroll = normalizeDisableMiddleScroll(codenameData.fnfWebDisableMiddleScroll);
+      delete codenameData.fnfWebDisableMiddleScroll;
+      if (data.strumLines.length > MAX_STRUMLINES) {
+        throw new Error(`Codename chart has ${data.strumLines.length} lines; this editor supports at most ${MAX_STRUMLINES}.`);
+      }
+      const canonicalLines = data.strumLines.map((sl, index) => {
+        const pos = String(sl.position || '').toLowerCase().trim();
+        const chars = Array.isArray(sl.characters) ? sl.characters.map(c => String(c).toLowerCase().trim()) : [];
+        const hasBfChar = chars.some(c => c === 'bf' || c.startsWith('bf-') || c === 'boyfriend');
+        const player = pos === 'boyfriend' || pos === 'bf' || hasBfChar || index === 1;
+        const opponent = !player && (pos === 'dad' || pos === 'opponent' || index === 0);
+        const inferredAttachment = player ? 'player' : opponent ? 'opponent' : 'custom';
+        const attachment = ['opponent', 'player', 'custom'].includes(sl.attachment) ? sl.attachment : inferredAttachment;
+        const id = sl.strumLineId || (index === 0 && opponent ? 'opponent' : index === 1 && player ? 'player' : `codename-${index + 1}`);
+        const preset = hasBfChar ? 'bf' : chars.some(c => c.includes('spooky') || c.includes('skid')) ? 'spooky' : 'dad';
+        return {
+          id, attachment, x: Number.isFinite(sl.strumLinePos) ? Math.max(0, Math.min(1, sl.strumLinePos))
+            : (attachment === 'opponent' ? 0.24 : attachment === 'player' ? 0.76 : 0.5),
+          playable: attachment === 'player' || (attachment === 'custom' && sl.playable === true), preset: sl.preset || preset,
+          characterName: chars[0] || preset,
+          codenameData: (() => { const copy = { ...sl }; delete copy.notes; return copy; })()
+        };
+      });
 
       data.strumLines.forEach((sl, slIdx) => {
-        const pos = String(sl.position || '').toLowerCase().trim();
-        const chars = Array.isArray(sl.characters)
-          ? sl.characters.map(c => String(c).toLowerCase().trim())
-          : [];
+        const line = canonicalLines[slIdx];
+        const side = line.attachment === 'player' ? 1 : 0;
 
-        // Rule: Any character that is named bf / boyfriend OR is in strumline index 1 goes to player side (side = 1);
-        // all other strumlines go to opponent side (side = 0).
-        const hasBfChar = chars.some(c => c === 'bf' || c.startsWith('bf-') || c === 'boyfriend');
-        const isBoyfriendPos = pos === 'boyfriend' || pos === 'bf';
-        const isPlayerSide = slIdx === 1 || hasBfChar || isBoyfriendPos;
-        const side = isPlayerSide ? 1 : 0;
-
-        if (!isPlayerSide && !detectedOpponent && sl.characters && sl.characters.length > 0) {
+        if (line.attachment === 'opponent' && !detectedOpponent && sl.characters && sl.characters.length > 0) {
           detectedOpponent = String(sl.characters[0]);
         }
 
@@ -1086,7 +1110,15 @@
             const sustain = Math.max(0, Math.round(n.sLen || 0));
             const lane = ((n.id % 4) + 4) % 4;
             if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
-            convertedNotes.push({ time, lane, side, sustain });
+            const converted = { time, lane, side, sustain, lineId: line.id };
+            if (n.type !== undefined) {
+              converted.codenameType = n.type;
+              if (n.type === 'no-animation') converted.type = 'no-animation';
+            }
+            const codenameData = { ...n };
+            ['time', 'id', 'sLen', 'type'].forEach(key => delete codenameData[key]);
+            if (Object.keys(codenameData).length) converted.codenameData = codenameData;
+            convertedNotes.push(converted);
           });
         }
       });
@@ -1094,10 +1126,26 @@
       convertedNotes.sort((a, b) => a.time - b.time);
       return {
         notes: convertedNotes,
+        strumLines: validateStrumLines(canonicalLines),
+        codenameData,
+        customCharacters,
+        disableMiddleScroll,
         opponent: detectedOpponent || 'Rival',
         duration: Math.max(60, Math.ceil(maxTimeMs / 1000) + 3),
         scrollSpeed: typeof data.scrollSpeed === 'number' ? data.scrollSpeed : null
       };
+    }
+
+    function isCodenameEngineChartText(rawText) {
+      try {
+        const data = JSON.parse(rawText);
+        return Boolean(data && Array.isArray(data.strumLines) &&
+          data.strumLines.some(line => line && Array.isArray(line.notes)));
+      } catch (_) {
+        return rawText.includes('"strumLines"') &&
+          (rawText.includes('"position"') || rawText.includes('"keyCount"')) &&
+          /"notes"\s*:\s*\[/.test(rawText);
+      }
     }
 
     function importChartFromString(rawInput) {
@@ -1112,7 +1160,7 @@
       const keepExistingAudio = prevSong && prevSong.mediaType !== 'synth';
 
       // Check if input is a Codename Engine JSON chart (contains "strumLines")
-      if (clean.includes('"strumLines"')) {
+      if (isCodenameEngineChartText(clean)) {
         const cn = parseCodenameEngineChart(clean);
         if (!cn || cn.notes.length === 0) throw new Error('Codename Engine chart contains 0 notes');
 
@@ -1137,8 +1185,11 @@
           youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
           style: 'dad',
           notes: cn.notes,
-          customStage: null,
-          customCharacters: null
+          strumLines: cn.strumLines,
+          codenameData: cn.codenameData,
+          disableMiddleScroll: cn.disableMiddleScroll,
+          customCharacters: cn.customCharacters,
+          customStage: null
         };
         updateActiveSongHeader();
         refreshMenuSongList();
@@ -1146,11 +1197,8 @@
       }
 
       const data = JSON.parse(clean);
-      const notes = (data.n || data.notes || []).map(item =>
-        Array.isArray(item)
-          ? { time: item[0], lane: item[1], side: item[2], sustain: item[3] || 0 }
-          : item
-      );
+      const notes = (data.n || data.notes || []).map(parseChartNote);
+      const strumLines = data.strumLines ? validateStrumLines(data.strumLines) : undefined;
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
 
       const synthArrangement = normalizeSynthArrangement(data.synthArrangement);
@@ -1186,6 +1234,9 @@
         synthSeed: normalizeSynthSeed(data.synthSeed),
         synthArrangement,
         notes,
+        strumLines,
+        disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
+        codenameData: data.codenameData,
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
         healthIcons: normalizeHealthIcons(data.healthIcons),
@@ -1198,7 +1249,10 @@
               opponentOutline: normalizeCharacterOutline(data.customCharacters.opponentOutline),
               playerOutline: normalizeCharacterOutline(data.customCharacters.playerOutline),
               opponentModified: Boolean(data.customCharacters.opponent && data.customCharacters.opponent.length > 0),
-              playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0)
+              playerModified: Boolean(data.customCharacters.player && data.customCharacters.player.length > 0),
+              lines: data.customCharacters.lines || {},
+              linesOutline: data.customCharacters.linesOutline || {},
+              linesModified: Boolean(data.customCharacters.linesModified)
             }
           : null
       };
