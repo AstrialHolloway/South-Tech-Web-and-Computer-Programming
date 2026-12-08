@@ -58,6 +58,11 @@ test('strumline model accepts one through five lines and rejects the sixth or ma
   const song = {};
   for (let index = 0; index < 3; index++) h.addCustomStrumLine(song);
   assert.equal(song.strumLines.length, 5);
+  assert.deepEqual(JSON.parse(JSON.stringify(song.strumLines.slice(2).map(line => line.id))), [
+    'strumline-3', 'strumline-4', 'strumline-5'
+  ]);
+  assert.equal(h.getStrumLineDisplayName(song.strumLines[2], 2), 'Strumline 3');
+  assert.equal(h.getStrumLineDisplayName(song.strumLines[4], 4), 'Strumline 5');
   assert.throws(() => h.addCustomStrumLine(song), /at most 5/);
   assert.throws(() => h.validateStrumLines([{ id: 'bad', attachment: 'custom', x: 1.1, playable: true }]), /X coordinate/);
   assert.throws(() => h.validateStrumLines([{ id: 'bad', attachment: 'custom', x: 0.5, playable: 'yes' }]), /playable/);
@@ -77,6 +82,14 @@ test('line attachment and playable settings map notes to player judgement correc
   assert.equal(h.isPlayerNote({ lineId: 'custom-cpu', side: 1 }, song), false);
   assert.equal(h.getStrumLineX(song.strumLines[2], false, 0), 0.35);
   assert.equal(h.getStrumLineX(song.strumLines[2], true, 0), 0.5);
+});
+
+test('only the main strumline drives the legacy main-character pose', () => {
+  const h = modelContext();
+  assert.equal(h.isMainStrumLine({ id: 'opponent', attachment: 'opponent' }, 'opponent'), true);
+  assert.equal(h.isMainStrumLine({ id: 'custom-opponent', attachment: 'opponent' }, 'opponent'), false);
+  assert.equal(h.isMainStrumLine({ id: 'custom-player', attachment: 'custom', playable: true }, 'player'), false);
+  assert.equal(h.isMainStrumLine(null, 'opponent'), true);
 });
 
 test('chart grid indexes notes by strumline and keeps legacy sides in their original columns', () => {
@@ -104,6 +117,117 @@ test('editor movement snaps normally but preserves exact timing while Shift is h
   assert.equal(context.snapEditorNoteTime(126, 25), 125);
   assert.equal(context.snapEditorNoteTime(126, 25, true), 126);
   assert.equal(context.snapEditorNoteTime(-12, 25, true), 0);
+});
+
+test('paste-to targets a strumline while preserving exact time, lane, and metadata', () => {
+  const h = modelContext();
+  const song = {
+    bpm: 120,
+    notes: [],
+    strumLines: [
+      { id: 'opponent', attachment: 'opponent', playable: false },
+      { id: 'player', attachment: 'player', playable: true },
+      { id: 'extra', attachment: 'custom', playable: false }
+    ]
+  };
+  const context = vm.createContext({
+    AppState: { activeSong: song },
+    EditorState: { clipboardNotes: [
+      { time: 1000, lane: 3, side: 0, sustain: 250, lineId: 'opponent', type: 'no-animation', customData: 'kept' }
+    ] },
+    MediaController: { getCurrentTimeSec: () => 2 },
+    document: { getElementById: () => ({ value: '16' }) },
+    getSongStrumLines: h.getSongStrumLines,
+    getChartStrumLineIndex: h.getChartStrumLineIndex,
+    getNoteSide: h.getNoteSide,
+    recordStudioHistory() {},
+    setSelectedEditorNotes(notes) { this.selected = notes; },
+    updateEditorNoteCount() {},
+    snapEditorNoteTime(time, step) { return Math.round(time / step) * step; }
+  });
+  vm.runInContext(functionSource(editorSource, 'assignEditorNoteToStrumLine', 'snapEditorNoteTime'), context);
+  vm.runInContext(functionSource(editorSource, 'pasteCopiedNotes', 'moveSelectedNotesToStrumLine'), context);
+
+  assert.equal(context.pasteCopiedNotes('extra'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(song.notes[0])), {
+    time: 1000, lane: 3, side: 0, sustain: 250, lineId: 'extra', type: 'no-animation', customData: 'kept'
+  });
+  assert.equal(context.pasteCopiedNotes('missing-line'), false);
+  assert.equal(song.notes.length, 1);
+  assert.equal(context.pasteCopiedNotes(), true);
+  assert.equal(song.notes[1].time, 2000);
+  assert.equal(song.notes[1].lineId, 'opponent');
+});
+
+test('move-to changes only strumline identity, preserving selected note timing and lane', () => {
+  const h = modelContext();
+  const note = { time: 1375, lane: 2, side: 0, sustain: 125, lineId: 'opponent' };
+  const song = {
+    notes: [note],
+    strumLines: [
+      { id: 'opponent', attachment: 'opponent', playable: false },
+      { id: 'player', attachment: 'player', playable: true },
+      { id: 'extra', attachment: 'custom', playable: false }
+    ]
+  };
+  const context = vm.createContext({
+    AppState: { activeSong: song },
+    EditorState: { selectedNote: note, selectedNotes: new Set([note]) },
+    getSelectedEditorNotes() {
+      return [...this.EditorState.selectedNotes].filter(selected => song.notes.includes(selected));
+    },
+    getSongStrumLines: h.getSongStrumLines,
+    getNoteSide: h.getNoteSide,
+    assignEditorNoteToStrumLine(noteToMove, line, activeSong) {
+      noteToMove.side = h.getNoteSide({ lineId: line.id }, activeSong);
+      noteToMove.lineId = line.id;
+    },
+    recordStudioHistory() {},
+    syncStrumLineControls() {},
+    updateEditorNoteCount() {}
+  });
+  vm.runInContext(functionSource(editorSource, 'moveSelectedNotesToStrumLine', 'deleteSelectedNotes'), context);
+
+  assert.equal(context.moveSelectedNotesToStrumLine('extra'), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(note)), {
+    time: 1375, lane: 2, side: 0, sustain: 125, lineId: 'extra'
+  });
+});
+
+test('duplicate notes are retained when moved and removed if they remain stacked', () => {
+  const h = modelContext();
+  const original = { time: 500, lane: 1, side: 0, lineId: 'opponent' };
+  const song = {
+    notes: [original],
+    strumLines: [{ id: 'opponent', attachment: 'opponent', playable: false }]
+  };
+  const context = vm.createContext({
+    AppState: { activeSong: song },
+    EditorState: { selectedNote: original, selectedNotes: new Set([original]), pendingDuplicateNotes: new Set() },
+    getSelectedEditorNotes() {
+      return [...this.EditorState.selectedNotes].filter(note => song.notes.includes(note));
+    },
+    setSelectedEditorNotes(notes) {
+      this.EditorState.selectedNotes = new Set(notes);
+      this.EditorState.selectedNote = notes[0] || null;
+    },
+    getStackedChartNoteGroups: h.getStackedChartNoteGroups,
+    recordStudioHistory() {},
+    updateEditorNoteCount() {}
+  });
+  vm.runInContext(functionSource(editorSource, 'duplicateSelectedNotes', 'removeStackedDuplicateNotes'), context);
+  vm.runInContext(functionSource(editorSource, 'removeStackedDuplicateNotes', 'pasteCopiedNotes'), context);
+
+  assert.equal(context.duplicateSelectedNotes(), true);
+  assert.equal(song.notes.length, 2);
+  const duplicate = song.notes[1];
+  duplicate.time = 1000;
+  assert.equal(context.removeStackedDuplicateNotes(), 0);
+  assert.equal(song.notes.length, 2);
+  assert.equal(context.duplicateSelectedNotes(), true);
+  assert.equal(context.removeStackedDuplicateNotes(), 1);
+  assert.equal(song.notes.length, 2);
+  assert.ok(song.notes.includes(original));
 });
 
 test('stacked-note grouping only matches the same time, lane, and strumline', () => {

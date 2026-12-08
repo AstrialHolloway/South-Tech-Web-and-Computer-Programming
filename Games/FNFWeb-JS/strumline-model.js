@@ -60,10 +60,18 @@ function validateStrumLines(lines) {
 function addCustomStrumLine(song) {
   const lines = ensureSongStrumLines(song);
   if (lines.length >= MAX_STRUMLINES) throw new Error(`A song can have at most ${MAX_STRUMLINES} strumlines.`);
-  const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  let number = lines.length + 1;
+  while (lines.some(line => line.id === `strumline-${number}`)) number++;
+  const id = `strumline-${number}`;
   const line = { id, attachment: 'custom', x: 0.5, playable: true, preset: 'dad' };
   lines.push(line);
   return line;
+}
+
+function getStrumLineDisplayName(line, index) {
+  if (line && line.id === 'opponent') return 'Opponent';
+  if (line && line.id === 'player') return 'Player';
+  return `Strumline ${index + 1}`;
 }
 
 function getNoteStrumLine(note, song) {
@@ -111,6 +119,10 @@ function getStackedChartNoteGroups(notes, song, maxDistancePx = 2, pixelsPerMs =
 
 function isPlayerStrumLine(line) {
   return Boolean(line && (line.attachment === 'player' || (line.attachment === 'custom' && line.playable)));
+}
+
+function isMainStrumLine(line, role) {
+  return !line || line.id === role;
 }
 
 function isPlayerNote(note, song) {

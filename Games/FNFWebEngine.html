@@ -846,6 +846,21 @@
             </div>
           </div>
 
+          <div class="border-t border-slate-800 pt-2 space-y-2">
+            <label class="block text-[10px] font-mono-code text-cyan-300 font-bold">QUICK COPY</label>
+            <div class="grid grid-cols-3 gap-1">
+              <button id="ed-copy-notes" class="btn-fnf py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold">COPY</button>
+              <button id="ed-paste-notes" class="btn-fnf py-1.5 rounded-lg bg-cyan-700 text-white text-xs font-bold">PASTE</button>
+              <button id="ed-duplicate-notes" title="Duplicate selected notes in place; drag the copies to move them." class="btn-fnf py-1.5 rounded-lg bg-purple-700 text-white text-xs font-bold">DUPLICATE</button>
+            </div>
+            <div class="grid grid-cols-[1fr_auto] gap-1">
+              <select id="ed-paste-to-line" aria-label="Paste to strumline" class="min-w-0 px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white"></select>
+              <button id="ed-paste-to" class="btn-fnf px-2 py-1.5 rounded-lg bg-cyan-900 text-white text-xs font-bold">PASTE TO</button>
+              <select id="ed-move-to-line" aria-label="Move selected notes to strumline" class="min-w-0 px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white"></select>
+              <button id="ed-move-to" class="btn-fnf px-2 py-1.5 rounded-lg bg-amber-700 text-white text-xs font-bold">MOVE TO</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
             <label class="col-span-2 block text-[10px] font-mono-code text-cyan-300 font-bold">STRUMLINE LAYOUT</label>
             <select id="ed-strumline-select" class="px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs font-bold text-white"></select>
@@ -855,7 +870,7 @@
             </div>
             <select id="ed-line-attachment" class="px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white">
               <option value="opponent">Main opponent</option>
-              <option value="player">Main player</option>
+              <option value="player">Main player</option> 
               <option value="custom">Custom</option>
             </select>
             <label class="flex items-center gap-2 text-xs font-bold">
@@ -944,6 +959,7 @@
           <div>• Click empty grid to place; click an arrow to select it</div>
           <div>• Shift-click arrows or drag empty grid to multi-select</div>
           <div>• Drag selected arrows to move; hold Shift for unsnapped timing</div>
+          <div>• Quick Copy: duplicate in place, copy/paste at the playhead, or paste/move to a selected strumline</div>
           <div>• Ctrl/Cmd+C copies; Ctrl/Cmd+V pastes at the playhead; Delete removes selection</div>
           <div>• Right-click an arrow to delete it</div>
           <div>• Press keys [1-4] (CPU) or [5-8] (BF) while playing to tap &amp; hold notes live!</div>

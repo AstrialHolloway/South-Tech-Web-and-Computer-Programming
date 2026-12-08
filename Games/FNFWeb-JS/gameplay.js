@@ -426,8 +426,8 @@
         if (AppState.activeSong.mediaType === 'synth') {
           SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
         }
-
-        if (simultaneousTargets.some(note => note.type !== 'no-animation')) {
+        if (simultaneousTargets.some(note => note.type !== 'no-animation' &&
+            isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player'))) {
           GameState.bfPose = lane;
           GameState.bfPoseTimer = 0.35;
         }
@@ -588,7 +588,7 @@
                 const line = getNoteStrumLine(n, song);
                 const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
                 const animatedLines = dispatchNoteAnimations([n], song, n.lane, poseDuration, GameState.linePoses);
-                if (!line || line.id === 'opponent' || line.attachment === 'opponent') {
+                if (isMainStrumLine(line, 'opponent')) {
                   GameState.cpuPose = n.lane;
                   GameState.cpuPoseTimer = poseDuration;
                 }
@@ -598,7 +598,7 @@
                 }
               }
               const line = getNoteStrumLine(n, song);
-              if (!line || line.attachment === 'opponent') GameState.cpuReceptorsFlash[n.lane] = 0.16;
+              if (isMainStrumLine(line, 'opponent')) GameState.cpuReceptorsFlash[n.lane] = 0.16;
               if (song.mediaType === 'synth') {
                 SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
               }
@@ -608,9 +608,11 @@
             if (n.holding) {
               if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
                 if (n.type !== 'no-animation') {
-                  GameState.bfPose = n.lane;
-                  GameState.bfPoseTimer = 0.22;
                   const line = getNoteStrumLine(n, song);
+                  if (isMainStrumLine(line, 'player')) {
+                    GameState.bfPose = n.lane;
+                    GameState.bfPoseTimer = 0.22;
+                  }
                   if (line) GameState.linePoses[line.id] = { pose: n.lane, timer: 0.22 };
                 }
                 GameState.score += Math.round(250 * dt);

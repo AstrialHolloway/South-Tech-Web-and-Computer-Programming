@@ -133,13 +133,14 @@
           opacity: 1
         }
       ];
-      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+      getSongStrumLines(song).forEach((line, index) => {
+        if (line.id === 'opponent' || line.id === 'player') return;
         items.push({
           id: `char-${line.id}`,
           type: 'character',
           role: 'custom',
           lineId: line.id,
-          name: `${line.id} Character`,
+          name: `${getStrumLineDisplayName(line, index)} Character`,
           x: (line.x ?? 0.5) * 1280,
           y: 518,
           scaleX: 1,
@@ -901,11 +902,12 @@
         ? song.customStage
         : createDefaultStageData(song);
       const stageItems = stageData.items.slice();
-      getSongStrumLines(song).filter(line => line.id !== 'opponent' && line.id !== 'player').forEach(line => {
+      getSongStrumLines(song).forEach((line, index) => {
+        if (line.id === 'opponent' || line.id === 'player') return;
         if (!stageItems.some(item => item.type === 'character' && item.lineId === line.id)) {
           stageItems.push({
             id: `char-${line.id}`, type: 'character', role: 'custom', lineId: line.id,
-            name: `${line.id} Character`, x: (line.x ?? 0.5) * 1280, y: 518,
+            name: `${getStrumLineDisplayName(line, index)} Character`, x: (line.x ?? 0.5) * 1280, y: 518,
             scaleX: 1, scaleY: 1, opacity: 1
           });
         }
