@@ -234,7 +234,7 @@
             audioEl.seeking || audioEl.readyState < 2) return;
         const drift = Math.abs(voicesEl.currentTime - masterSec);
         const now = performance.now();
-        if (drift <= 0.25 * this.playbackRate || now - this.lastVoicesSyncAt < 1000) return;
+        if (drift <= 0.08 * this.playbackRate || now - this.lastVoicesSyncAt < 1000) return;
         try {
           voicesEl.currentTime = masterSec;
           this.lastVoicesSyncAt = now;

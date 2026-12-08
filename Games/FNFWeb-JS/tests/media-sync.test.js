@@ -39,28 +39,28 @@ function createHarness() {
 
 test('vocal sync ignores small drift and throttles large corrections', () => {
   const h = createHarness();
-  h.controller.syncVoicesClock(10.1);
+  h.controller.syncVoicesClock(10.05);
   assert.deepEqual(h.seeks, []);
 
-  h.controller.syncVoicesClock(10.5);
-  assert.deepEqual(h.seeks, [10.5]);
+  h.controller.syncVoicesClock(10.1);
+  assert.deepEqual(h.seeks, [10.1]);
   h.setNow(2500);
-  h.controller.syncVoicesClock(10.5);
-  assert.deepEqual(h.seeks, [10.5]);
+  h.controller.syncVoicesClock(10.1);
+  assert.deepEqual(h.seeks, [10.1]);
   h.setNow(3001);
-  h.controller.syncVoicesClock(10.5);
-  assert.deepEqual(h.seeks, [10.5, 10.5]);
+  h.controller.syncVoicesClock(10.1);
+  assert.deepEqual(h.seeks, [10.1, 10.1]);
 });
 
 test('vocal sync waits until both stems are ready and idle', () => {
   const h = createHarness();
   h.voicesEl.readyState = 1;
-  h.controller.syncVoicesClock(10.5);
+  h.controller.syncVoicesClock(10.1);
   h.voicesEl.readyState = 4;
   h.voicesEl.seeking = true;
-  h.controller.syncVoicesClock(10.5);
+  h.controller.syncVoicesClock(10.1);
   h.voicesEl.seeking = false;
   h.audioEl.seeking = true;
-  h.controller.syncVoicesClock(10.5);
+  h.controller.syncVoicesClock(10.1);
   assert.deepEqual(h.seeks, []);
 });

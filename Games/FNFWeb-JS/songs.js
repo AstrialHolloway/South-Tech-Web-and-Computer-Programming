@@ -95,6 +95,20 @@
       };
     }
 
+    function generateLadderBuiltInChart(bpm, durationSec) {
+      const ladder = [0, 1, 2, 3, 2, 1];
+      const stepMs = 15000 / bpm;
+      const totalSteps = Math.floor(durationSec * 1000 / stepMs);
+      return Array.from({ length: totalSteps }, (_, step) => {
+        return {
+          time: Math.round(step * stepMs),
+          lane: ladder[step % ladder.length],
+          side: 1,
+          sustain: 0
+        };
+      });
+    }
+
     const BUILT_IN_SONGS = [
       {
         id: 'builtin-bopeebo',
@@ -151,6 +165,22 @@
       { ...createGeneratedBuiltInSong('builtin-circuit-breaker', 'Circuit Breaker', 50, 60, 150, 'spookeez', 505, 'Hard'), opponent: 'Skid & Pump' },
       createGeneratedBuiltInSong('builtin-voltage-shift', 'Voltage Shift', 60, 60, 155, 'dadbattle', 606, 'Hard'),
       createGeneratedBuiltInSong('builtin-hyperdrive', 'Hyperdrive', 70, 60, 160, 'bopeebo', 707, 'Insane'),
+      {
+        id: 'builtin-ladder-climb',
+        title: 'Ladder Climb',
+        artist: 'Kawai Sprite (Web Synth)',
+        opponent: 'Daddy Dearest',
+        category: 'Default Songs',
+        difficultyNum: 75,
+        difficultyName: 'Insane',
+        bpm: 175,
+        duration: 72,
+        mediaType: 'synth',
+        style: 'overdrive',
+        synthArrangement: 'dadbattle',
+        synthSeed: 7501,
+        notes: generateLadderBuiltInChart(175, 72)
+      },
       createGeneratedBuiltInSong('builtin-night-shift', 'Night Shift', 48, 62, 166, 'bopeebo', 149, 'Hard'),
       createGeneratedBuiltInSong('builtin-static-rush', 'Static Rush', 50, 66, 174, 'spookeez', 274, 'Hard'),
       createGeneratedBuiltInSong('builtin-aftershock', 'Aftershock', 53, 70, 182, 'dadbattle', 412, 'Hard'),
