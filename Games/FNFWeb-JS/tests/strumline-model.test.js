@@ -387,6 +387,40 @@ test('active Codename imports preserve FNF Web custom characters', () => {
   assert.equal(context.AppState.activeSong.customCharacters.linesModified, true);
 });
 
+test('Codename import omits hidden lines and their notes while retaining visible line routing', () => {
+  const context = modelContext();
+  const parseStart = menuSource.indexOf('function parseCodenameEngineChart(');
+  const parseEnd = menuSource.indexOf('function isCodenameEngineChartText(', parseStart);
+  vm.runInContext(menuSource.slice(parseStart, parseEnd), context);
+  const result = context.parseCodenameEngineChart(JSON.stringify({
+    fnfWebCustomCharacters: {
+      lines: {
+        'hidden-line': [{ id: 'hidden-part' }],
+        'side-line': [{ id: 'visible-part' }]
+      },
+      linesOutline: {
+        'hidden-line': { color: '#000000' },
+        'side-line': { color: '#ffffff' }
+      }
+    },
+    strumLines: [
+      { position: 'dad', characters: ['dad'], visible: true, notes: [{ time: 100, id: 0 }] },
+      { position: 'boyfriend', characters: ['bf'], visible: false, notes: [{ time: 150, id: 1 }] },
+      { position: 'custom', strumLineId: 'side-line', attachment: 'custom', playable: true,
+        visible: true, notes: [{ time: 200, id: 2 }] },
+      { position: 'boyfriend', characters: ['bf'], visible: true, notes: [{ time: 300, id: 3 }] }
+    ]
+  }));
+  const normalized = JSON.parse(JSON.stringify(result));
+  assert.deepEqual(normalized.strumLines.map(line => line.id), ['opponent', 'side-line', 'player']);
+  assert.deepEqual(normalized.notes.map(note => note.time), [100, 200, 300]);
+  assert.deepEqual(normalized.notes.map(note => note.lineId), ['opponent', 'side-line', 'player']);
+  assert.deepEqual(normalized.notes.map(note => note.side), [0, 1, 1]);
+  assert.equal(normalized.customCharacters.lines['hidden-line'], undefined);
+  assert.equal(normalized.customCharacters.linesOutline['hidden-line'], undefined);
+  assert.equal(normalized.customCharacters.lines['side-line'][0].id, 'visible-part');
+});
+
 test('Codename export routes unlinked notes to existing lines by side and playability', () => {
   const context = modelContext();
   let exportedJSON;
@@ -396,11 +430,13 @@ test('Codename export routes unlinked notes to existing lines by side and playab
         title: 'Unlinked Notes',
         notes: [
           { time: 100, lane: 0, side: 0, sustain: 0 },
-          { time: 200, lane: 1, side: 1, sustain: 0 }
+          { time: 200, lane: 1, side: 1, sustain: 0 },
+          { time: 300, lane: 2, side: 0, sustain: 0, lineId: 'hidden-line' }
         ],
         strumLines: [
           { id: 'cpu-line', attachment: 'custom', x: 0.3, playable: false },
-          { id: 'player-line', attachment: 'custom', x: 0.7, playable: true }
+          { id: 'player-line', attachment: 'custom', x: 0.7, playable: true },
+          { id: 'hidden-line', attachment: 'custom', x: 0.5, playable: false, visible: false }
         ]
       },
       options: { scrollSpeed: 1 }
@@ -415,6 +451,7 @@ test('Codename export routes unlinked notes to existing lines by side and playab
   context.exportCodenameEngineJSON();
 
   const lines = JSON.parse(exportedJSON).strumLines;
+  assert.equal(lines.length, 2);
   assert.deepEqual(JSON.parse(JSON.stringify(lines.map(line => line.notes.map(note => note.time)))), [
     [100],
     [200]

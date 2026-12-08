@@ -1474,7 +1474,7 @@
     <div id="studio-view-icon" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto">
       <div class="lg:col-span-4 p-5 bg-[#120e24] space-y-4">
         <h2 class="font-display text-sm text-cyan-300">HEALTH ICONS</h2>
-        <label class="block text-xs font-mono-code text-slate-300" for="icon-target">EDIT SIDE</label>
+        <label class="block text-xs font-mono-code text-slate-300" for="icon-target">EDIT CHARACTER</label>
         <select id="icon-target" class="w-full px-3 py-2 rounded-xl bg-black border border-slate-600 text-white">
           <option value="opponent">Opponent</option>
           <option value="player">Player</option>
@@ -1486,7 +1486,7 @@
           <option value="spooky">Spooky Kids</option>
           <option value="custom">Custom drawing / upload</option>
         </select>
-        <p class="text-xs text-slate-400">Choose an icon for each side. Presets load their default image, color, flip, scale and offset. Draw or upload a custom image to replace that side's icon. Custom icons are saved in shared charts.</p>
+        <p class="text-xs text-slate-400">Choose an icon for each character/strumline. Presets load their default image, color, flip, scale and offset. Draw or upload a custom image to replace that character's icon. Character icons travel with their character JSON and shared charts.</p>
         <div class="flex flex-wrap gap-2">
           <button id="icon-new" class="btn-fnf px-3 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold">NEW BLANK</button>
           <label class="btn-fnf px-3 py-2 rounded-xl bg-purple-700 text-white text-xs font-bold cursor-pointer">
@@ -1662,6 +1662,17 @@
     </div>
 
   </section>
+
+  <div id="modal-studio-draft" class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="studio-draft-title" aria-describedby="studio-draft-description">
+    <div class="bg-[#140f29] border-4 border-[#ffe600] rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-4 shadow-2xl">
+      <h2 id="studio-draft-title" class="font-display text-xl sm:text-2xl text-[#ffe600] fnf-stroke">PREVIOUS CHART EDITS FOUND</h2>
+      <p id="studio-draft-description" class="text-sm text-slate-200 leading-relaxed">Would you like to load your previous chart edits, or discard them and open the current chart?</p>
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button id="btn-studio-draft-load" class="btn-fnf flex-1 py-3 px-4 rounded-xl bg-[#26ff6b] text-black font-display text-xs">LOAD PREVIOUS EDITS</button>
+        <button id="btn-studio-draft-discard" class="btn-fnf flex-1 py-3 px-4 rounded-xl bg-slate-700 text-white font-display text-xs">DISCARD PREVIOUS EDITS</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification Banner -->
   <div id="volume-osd" class="pointer-events-none opacity-0 transition-opacity fixed top-16 left-1/2 -translate-x-1/2 z-[100] bg-slate-950/90 border border-slate-700 px-4 py-2 rounded-2xl flex items-end gap-1" aria-live="polite">

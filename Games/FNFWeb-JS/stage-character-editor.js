@@ -761,6 +761,11 @@
       EditorState.selectedCharTarget = target;
       const list = getActiveCharacterShapes();
       EditorState.selectedCharShapeId = list.length > 0 ? list[list.length - 1].id : null;
+      const iconTarget = document.getElementById('icon-target');
+      if (iconTarget && Array.from(iconTarget.options).some(option => option.value === target)) {
+        iconTarget.value = target;
+        if (EditorState.activeTab === 'icon') syncIconEditor();
+      }
 
       document.getElementById('btn-char-target-opponent').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
         target === 'opponent' ? 'bg-[#c24bff] text-white' : 'bg-slate-800 text-slate-300'
@@ -1173,7 +1178,12 @@
     document.getElementById('btn-char-export').addEventListener('click', () => {
       const target = EditorState.selectedCharTarget;
       try {
-        const blob = new Blob([JSON.stringify({ version: 1, parts: getActiveCharacterShapes() }, null, 2)], {
+        const characterJson = {
+          version: 1,
+          parts: getActiveCharacterShapes(),
+          icon: getHealthIcon(AppState.activeSong, target)
+        };
+        const blob = new Blob([JSON.stringify(characterJson, null, 2)], {
           type: 'application/json'
         });
         const url = URL.createObjectURL(blob);
@@ -1199,11 +1209,17 @@
       try {
         const data = JSON.parse(await file.text());
         validateCharacterImport(data);
+        const importedIcon = data.icon === undefined
+          ? null : normalizeCharacterIcons({ [target]: data.icon })[target];
+        if (data.icon !== undefined && !importedIcon) {
+          throw new Error('Character icon is invalid.');
+        }
         if (AppState.activeSong !== song || EditorState.selectedCharTarget !== target) {
           throw new Error('The active song or selected character changed while reading the file.');
         }
         recordStudioHistory();
         setCharTargetParts(target, data.parts, 'custom');
+        if (importedIcon) setSongHealthIcon(song, target, importedIcon);
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
         renderCharLayerList();
@@ -1532,8 +1548,10 @@
     // Mouse Wheel Scrub in Editor
     editorCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      const current = MediaController.getCurrentTimeSec();
       const deltaSec = (e.deltaY > 0 ? 0.35 : -0.35);
-      const next = Math.max(0, Math.min(MediaController.getDurationSec(), MediaController.getCurrentTimeSec() + deltaSec));
+      const next = Math.max(0, Math.min(MediaController.getDurationSec(), current + deltaSec));
+      if (next < current) resetEditorPreviewHitsounds();
       MediaController.seek(next);
     }, { passive: false });
 
@@ -1549,20 +1567,25 @@
     document.getElementById('btn-ed-stop').addEventListener('click', () => {
       MediaController.stopAll();
       MediaController.seek(0);
+      resetEditorPreviewHitsounds();
     });
 
     document.getElementById('ed-timeline-scrubber').addEventListener('input', (e) => {
-      MediaController.seek(parseFloat(e.target.value));
+      const next = parseFloat(e.target.value);
+      if (next < MediaController.getCurrentTimeSec()) resetEditorPreviewHitsounds();
+      MediaController.seek(next);
     });
 
     document.getElementById('ed-song-title').addEventListener('input', (e) => {
       AppState.activeSong.title = e.target.value || 'Untitled Track';
+      scheduleStudioDraftSave();
     });
 
     document.getElementById('ed-bpm').addEventListener('change', (e) => {
       const val = parseInt(e.target.value, 10);
       if (val >= 40 && val <= 320) {
         AppState.activeSong.bpm = val;
+        scheduleStudioDraftSave();
         if (MediaController.isPlaying && MediaController.mode === 'synth') {
           SoundEngine.startSynthBacking(val, MediaController.getCurrentTimeSec());
         }

@@ -255,6 +255,22 @@ a:hover,a:focus {
     margin-left: 0.75rem;
 }
 
+.new-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--southTechRed);
+    border-radius: 8px;
+    background: #ffe600;
+    color: var(--bg-dark);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 footer {
     text-align: center;
     padding: 1.25rem 1rem 2rem;
