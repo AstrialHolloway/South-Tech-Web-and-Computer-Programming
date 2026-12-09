@@ -20,6 +20,7 @@
       cpuPose: -1,
       cpuPoseTimer: 0,
       linePoses: {},
+      lineAltIdle: {},
       judgementPopup: null, // { text, color, timer, combo }
       splashes: [], // { lane, timer }
       lastBeat: -1,
@@ -278,6 +279,7 @@
         GameState.cpuPose = -1;
         GameState.cpuPoseTimer = 0;
         GameState.linePoses = {};
+        GameState.lineAltIdle = {};
         GameState.judgementPopup = null;
         GameState.splashes = [];
         GameState.lastBeat = -1;
@@ -545,7 +547,7 @@
       if (!countdownMode) {
         while (GameState.chartEventIndex < (GameState.chartEvents || []).length &&
             GameState.chartEvents[GameState.chartEventIndex].time <= songTimeMs) {
-          dispatchChartEvent(GameState.chartEvents[GameState.chartEventIndex], song, GameState.linePoses, now / 1000);
+          dispatchChartEvent(GameState.chartEvents[GameState.chartEventIndex], song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
           GameState.chartEventIndex++;
         }
         updateGameplayVisualizer(now);
@@ -682,7 +684,7 @@
       ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
       ctx.translate(-viewW / 2, -viewH / 2);
 
-      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses);
+      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
       ctx.restore();
 
       // Strumline & Note Geometry inside the 16:9 viewport

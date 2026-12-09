@@ -1288,9 +1288,12 @@
     function syncEventControls() {
       const song = AppState.activeSong;
       if (!song) return;
+      const eventTypeSelect = document.getElementById('ed-event-type');
       const lineSelect = document.getElementById('ed-event-line');
       const animationSelect = document.getElementById('ed-event-animation');
       if (!lineSelect || !animationSelect) return;
+      const isToggleAltIdle = eventTypeSelect && eventTypeSelect.value === 'toggle-alt-idle';
+      animationSelect.classList.toggle('hidden', Boolean(isToggleAltIdle));
       const selectedLineId = lineSelect.value;
       const selectedAnimation = animationSelect.value;
       lineSelect.replaceChildren();
@@ -1475,13 +1478,18 @@
     });
     document.getElementById('ed-snap').addEventListener('change', () => SoundEngine.playEditorSFX('snappingChange'));
 
+    document.getElementById('ed-event-type').addEventListener('change', syncEventControls);
     document.getElementById('ed-event-line').addEventListener('change', syncEventControls);
 
     function addEditorEventAtPoint(point) {
       const eventType = document.getElementById('ed-event-type').value;
       const lineId = document.getElementById('ed-event-line').value;
       const animation = document.getElementById('ed-event-animation').value;
-      if (eventType !== 'play-animation' || !lineId || !animation) {
+      if (!lineId || !['play-animation', 'toggle-alt-idle'].includes(eventType)) {
+        showToast('Choose an event type and strumline before adding an event.', '#ff3355');
+        return false;
+      }
+      if (eventType === 'play-animation' && !animation) {
         showToast('Choose a sprite-sheet animation and strumline before adding an event.', '#ff3355');
         return false;
       }
@@ -1495,12 +1503,13 @@
       if (rawTimeMs < 0) return false;
       recordStudioHistory();
       if (!Array.isArray(song.events)) song.events = [];
-      song.events.push({
+      const newEvent = {
         time: snapEditorNoteTime(rawTimeMs, stepMs),
         type: eventType,
-        lineId,
-        animation
-      });
+        lineId
+      };
+      if (eventType === 'play-animation') newEvent.animation = animation;
+      song.events.push(newEvent);
       song.events.sort((a, b) => a.time - b.time);
       return true;
     }
@@ -1882,21 +1891,22 @@
         ) {
           SoundEngine.playEditorSFX('hitsound');
         }
-
-        (song.events || []).forEach(chartEvent => {
-          const y = playheadY + (chartEvent.time - curMs) * pxPerMs;
-          if (y < -30 || y > canvas.height + 30) return;
-          ctx.fillStyle = '#ffe600';
-          ctx.beginPath();
-          ctx.arc(eventColumnLeft + eventColumnWidth / 2, y, 7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#0b0814';
-          ctx.font = 'bold 8px "JetBrains Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('E', eventColumnLeft + eventColumnWidth / 2, y);
-        });
       }
+
+      (song.events || []).forEach(chartEvent => {
+        const y = playheadY + (chartEvent.time - curMs) * pxPerMs;
+        if (y < -30 || y > canvas.height + 30) return;
+        const isAltIdleEvent = chartEvent.type === 'toggle-alt-idle';
+        ctx.fillStyle = isAltIdleEvent ? '#c24bff' : '#ffe600';
+        ctx.beginPath();
+        ctx.arc(eventColumnLeft + eventColumnWidth / 2, y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isAltIdleEvent ? '#ffffff' : '#0b0814';
+        ctx.font = 'bold 8px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isAltIdleEvent ? 'A' : 'E', eventColumnLeft + eventColumnWidth / 2, y);
+      });
 
       // Playhead Receptor Line
       ctx.strokeStyle = '#ffe600';

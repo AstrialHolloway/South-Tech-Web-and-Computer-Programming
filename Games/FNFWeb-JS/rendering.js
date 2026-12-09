@@ -176,19 +176,101 @@
     }
 
     const imageAssetCache = new Map();
+    const spriteFrameCache = new Map();
+    const MAX_CACHED_SPRITE_FRAMES = 250;
+
+    function dataUrlToBlobUrl(dataUrl) {
+      try {
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx === -1) return dataUrl;
+        const header = dataUrl.slice(0, commaIdx);
+        const mimeMatch = /^data:([^;]+)/.exec(header);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+        const b64 = dataUrl.slice(commaIdx + 1);
+        const binStr = atob(b64);
+        const len = binStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: mime }));
+      } catch (e) {
+        return dataUrl;
+      }
+    }
 
     function getImageAsset(url) {
       if (typeof url !== 'string' || !url) return null;
-      const resolvedUrl = normalizeGitHubAudioUrl(url);
-      if (!imageAssetCache.has(resolvedUrl)) {
+      const cacheKey = url.length > 2048 ? `${url.length}:${url.slice(0, 64)}:${url.slice(-64)}` : normalizeGitHubAudioUrl(url);
+      let asset = imageAssetCache.get(cacheKey);
+      if (!asset) {
+        const resolvedUrl = url.startsWith('data:') && url.length > 1024 * 1024
+          ? dataUrlToBlobUrl(url)
+          : normalizeGitHubAudioUrl(url);
         const image = new Image();
-        const asset = { image, loaded: false, failed: false };
-        image.onload = () => { asset.loaded = true; };
+        image.decoding = 'async';
+        asset = {
+          image,
+          cacheKey,
+          loaded: false,
+          failed: false,
+          bitmap: null,
+          stageBitmap: null,
+          isLarge: false
+        };
+        image.onload = () => {
+          asset.loaded = true;
+          const w = image.naturalWidth || 0;
+          const h = image.naturalHeight || 0;
+          // Treat anything over 4096px or >16MP as a large texture to avoid GPU stalls
+          if (w > 4096 || h > 4096 || (w * h) > 16777216) {
+            asset.isLarge = true;
+          }
+          if (window.createImageBitmap) {
+            if (!asset.isLarge) {
+              createImageBitmap(image)
+                .then(bm => { asset.bitmap = bm; })
+                .catch(() => {});
+            } else {
+              // Create a downscaled max-2048px bitmap for standalone stage images
+              const scale = Math.min(1, 2048 / Math.max(w, h));
+              const targetW = Math.max(1, Math.round(w * scale));
+              const targetH = Math.max(1, Math.round(h * scale));
+              createImageBitmap(image, { resizeWidth: targetW, resizeHeight: targetH, resizeQuality: 'medium' })
+                .then(bm => { asset.stageBitmap = bm; })
+                .catch(() => {});
+            }
+          }
+        };
         image.onerror = () => { asset.failed = true; };
         image.src = resolvedUrl;
-        imageAssetCache.set(resolvedUrl, asset);
+        imageAssetCache.set(cacheKey, asset);
       }
-      return imageAssetCache.get(resolvedUrl);
+      return asset;
+    }
+
+    function getCachedSpriteFrame(asset, frame) {
+      const frameKey = `${asset.cacheKey}|${frame.x},${frame.y},${frame.width},${frame.height}`;
+      let cached = spriteFrameCache.get(frameKey);
+      if (cached) {
+        // Refresh LRU order
+        spriteFrameCache.delete(frameKey);
+        spriteFrameCache.set(frameKey, cached);
+        return cached;
+      }
+      if (spriteFrameCache.size >= MAX_CACHED_SPRITE_FRAMES) {
+        const oldestKey = spriteFrameCache.keys().next().value;
+        spriteFrameCache.delete(oldestKey);
+      }
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = frame.width;
+      offCanvas.height = frame.height;
+      const offCtx = offCanvas.getContext('2d', { alpha: true });
+      offCtx.drawImage(
+        asset.bitmap || asset.image,
+        frame.x, frame.y, frame.width, frame.height,
+        0, 0, frame.width, frame.height
+      );
+      spriteFrameCache.set(frameKey, offCanvas);
+      return offCanvas;
     }
 
     function getCharacterSpriteSheet(song, target) {
@@ -201,17 +283,70 @@
       if (!animations || typeof animations !== 'object') return '';
       const direction = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
       const base = pose >= 0 && pose <= 3 ? direction : 'idle';
-      const candidates = alt && direction
-        ? [`${direction}-alt`, `${direction}_alt`, `${direction} alt`, `alt${direction}`, direction]
+      const candidates = alt
+        ? (direction
+            ? [`${direction}-alt`, `${direction}_alt`, `${direction} alt`, `alt${direction}`, direction]
+            : ['idle-alt', 'idle_alt', 'idle alt', 'alt-idle', 'alt_idle', 'alt idle', 'altIdle', 'idleAlt', 'altidle', 'idle', sheet.previewAnimation])
         : [base, base.toLowerCase(), sheet.previewAnimation];
-      return candidates.find(name => name && Array.isArray(animations[name]) && animations[name].length) ||
-        Object.keys(animations).find(name => Array.isArray(animations[name]) && animations[name].length) || '';
+      const validKeys = Object.keys(animations).filter(name => Array.isArray(animations[name]) && animations[name].length);
+      for (const candidate of candidates) {
+        if (candidate && Array.isArray(animations[candidate]) && animations[candidate].length) return candidate;
+      }
+      const lowerCandidates = candidates.filter(Boolean).map(c => c.toLowerCase());
+      for (const lc of lowerCandidates) {
+        const match = validKeys.find(key => key.toLowerCase() === lc);
+        if (match) return match;
+      }
+      return validKeys[0] || '';
+    }
+
+    function prewarmSpriteSheetFrames(sheet, imageAsset) {
+      if (!sheet || !imageAsset || !imageAsset.loaded || !imageAsset.isLarge) return;
+      if (sheet._prewarmedFor === imageAsset.cacheKey) return;
+      sheet._prewarmedFor = imageAsset.cacheKey;
+
+      const queue = [];
+      const seen = new Set();
+      const animations = sheet.animations || {};
+      Object.values(animations).forEach(frames => {
+        if (!Array.isArray(frames)) return;
+        frames.forEach(frame => {
+          if (!frame || frame.width <= 0 || frame.height <= 0) return;
+          const key = `${frame.x},${frame.y},${frame.width},${frame.height}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            queue.push(frame);
+          }
+        });
+      });
+
+      let idx = 0;
+      function processBatch() {
+        const end = Math.min(idx + 3, queue.length);
+        for (; idx < end; idx++) {
+          getCachedSpriteFrame(imageAsset, queue[idx]);
+        }
+        if (idx < queue.length) {
+          if (window.requestIdleCallback) {
+            requestIdleCallback(processBatch, { timeout: 100 });
+          } else {
+            setTimeout(processBatch, 16);
+          }
+        }
+      }
+      setTimeout(processBatch, 0);
     }
 
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
-      const imageAsset = getImageAsset(sheet.pngUrl);
+      if (!sheet._cachedAsset || sheet._cachedAsset.rawUrl !== sheet.pngUrl) {
+        sheet._cachedAsset = getImageAsset(sheet.pngUrl);
+        if (sheet._cachedAsset) sheet._cachedAsset.rawUrl = sheet.pngUrl;
+      }
+      const imageAsset = sheet._cachedAsset;
       if (!imageAsset || !imageAsset.loaded) return;
-      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
+      if (imageAsset.isLarge) prewarmSpriteSheetFrames(sheet, imageAsset);
+
+      const animationName = (linePose && linePose.animation) || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
       const frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
       const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
@@ -224,7 +359,7 @@
       const requestedFrameIndex = linePose && Number.isFinite(linePose.frameIndex)
         ? linePose.frameIndex
         : Math.floor(elapsed * frameRate);
-      const shouldClamp = hasStartTime && !(animationSettings && animationSettings.looped === true);
+      const shouldClamp = hasStartTime && animationSettings && animationSettings.looped === false;
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
         : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
@@ -237,19 +372,27 @@
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
       ctx.save();
-      ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
+      if (opacity !== undefined && opacity !== 1) ctx.globalAlpha *= opacity;
       const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
         ? animationSettings.offsetX : (sheet.offsetX || 0);
       const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : (sheet.offsetY || 0);
       ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = sheet.flipX ? -1 : 1;
-      ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
-      ctx.drawImage(
-        imageAsset.image,
-        frame.x, frame.y, frame.width, frame.height,
-        -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
-      );
+      const finalScaleX = (scaleX || 1) * (sheet.scaleX || 1) * flipScaleX;
+      const finalScaleY = (scaleY || 1) * (sheet.scaleY || 1);
+      if (finalScaleX !== 1 || finalScaleY !== 1) ctx.scale(finalScaleX, finalScaleY);
+
+      if (imageAsset.isLarge) {
+        const frameTile = getCachedSpriteFrame(imageAsset, frame);
+        ctx.drawImage(frameTile, -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height);
+      } else {
+        ctx.drawImage(
+          imageAsset.bitmap || imageAsset.image,
+          frame.x, frame.y, frame.width, frame.height,
+          -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
+        );
+      }
       ctx.restore();
     }
 
@@ -945,57 +1088,7 @@
       }
     }
 
-    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1) {
-      const scaleW = width / 1280;
-      const scaleH = height / 720;
-
-      if (!song || !song.customStage || !song.customStage.modified) {
-        drawBuiltInStageBackdrop(ctx, width, height, song);
-        const charY = height * 0.72;
-        renderSongCharacter(ctx, song, false, width * 0.20, charY, cpuPose, scaleW, scaleH, 1);
-        renderSongCharacter(ctx, song, true, width * 0.80, charY, bfPose, scaleW, scaleH, 1);
-        drawSpookyForegroundOverlay(ctx, width, height, song);
-        return;
-      }
-
-      const stageData = song.customStage;
-
-      ctx.save();
-      ctx.scale(scaleW, scaleH);
-
-      for (const item of stageData.items) {
-        if (item.type === 'builtInBg') {
-          ctx.save();
-          ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
-          ctx.translate(item.x, item.y);
-          ctx.scale(item.scaleX || 1, item.scaleY || 1);
-          ctx.translate(-640, -360);
-          drawBuiltInStageBackdrop(ctx, 1280, 720, song);
-          ctx.restore();
-        } else if (item.type === 'character') {
-          const isPlayer = item.role === 'player';
-          const pose = isPlayer ? bfPose : cpuPose;
-          renderSongCharacter(
-            ctx,
-            song,
-            isPlayer,
-            item.x,
-            item.y,
-            pose,
-            item.scaleX || 1,
-            item.scaleY || 1,
-            item.opacity !== undefined ? item.opacity : 1
-          );
-        } else if (item.type === 'shape') {
-          drawCustomShapeItem(ctx, item);
-        }
-      }
-
-      drawSpookyForegroundOverlay(ctx, 1280, 720, song);
-      ctx.restore();
-    }
-
-    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}) {
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}, lineAltIdle = null) {
       const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
         ? song.customStage
         : createDefaultStageData(song);
@@ -1039,11 +1132,15 @@
           const spriteTarget = line ? line.id : (isPlayer ? 'player' : 'opponent');
           const spriteSheet = getCharacterSpriteSheet(song, spriteTarget);
           if (spriteSheet) {
+            const activeLinePose = item.lineId ? linePoses[item.lineId] : linePoses[spriteTarget];
+            const altIdleMap = lineAltIdle || (linePoses && linePoses._altIdle);
+            const isAltIdle = Boolean(altIdleMap && altIdleMap[spriteTarget]);
+            const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
             drawSpriteSheetCharacter(
               ctx, spriteSheet, item.x, item.y, pose,
               item.scaleX || 1, item.scaleY || 1,
               item.opacity !== undefined ? item.opacity : 1,
-              nowSec, item.lineId ? linePoses[item.lineId] : linePoses[spriteTarget]
+              nowSec, effectiveLinePose
             );
             continue;
           }
@@ -1069,11 +1166,14 @@
         } else if (item.type === 'image') {
           const asset = getImageAsset(item.url);
           if (asset && asset.loaded) {
+            const drawSrc = asset.stageBitmap || asset.bitmap || asset.image;
+            const natW = asset.image.naturalWidth;
+            const natH = asset.image.naturalHeight;
             ctx.save();
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
             ctx.translate(item.x, item.y);
             ctx.scale(item.scaleX || 1, item.scaleY || 1);
-            ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
+            ctx.drawImage(drawSrc, -natW / 2, -natH / 2, natW, natH);
             ctx.restore();
           }
         } else if (item.type === 'shape') {

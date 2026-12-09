@@ -184,11 +184,20 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
   return targets;
 }
 
-function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000) {
-  if (!event || event.type !== 'play-animation' || typeof event.lineId !== 'string' ||
-      typeof event.animation !== 'string' || !event.animation) return false;
+function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000, lineAltIdle = null) {
+  if (!event || typeof event.lineId !== 'string') return false;
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;
+  if (event.type === 'toggle-alt-idle') {
+    const targetMap = lineAltIdle || (linePoses && (linePoses._altIdle || (linePoses._altIdle = {})));
+    if (!targetMap) return false;
+    targetMap[line.id] = !targetMap[line.id];
+    if (linePoses && linePoses[line.id] && linePoses[line.id].pose === -1) {
+      delete linePoses[line.id];
+    }
+    return true;
+  }
+  if (event.type !== 'play-animation' || typeof event.animation !== 'string' || !event.animation) return false;
   linePoses[line.id] = { pose: -1, timer: Infinity, animation: event.animation, startedAt: nowSec };
   return true;
 }
