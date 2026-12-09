@@ -97,6 +97,24 @@
       ];
     }
 
+    const MIN_STAGE_CAMERA_ZOOM = 0.2;
+    const MAX_STAGE_CAMERA_ZOOM = 3;
+    const DEFAULT_STAGE_CAMERA_ZOOM = 1;
+
+    function clampStageCameraZoom(value) {
+      const numeric = Number(value);
+      if (!Number.isFinite(numeric)) return DEFAULT_STAGE_CAMERA_ZOOM;
+      return Math.round(Math.min(MAX_STAGE_CAMERA_ZOOM, Math.max(MIN_STAGE_CAMERA_ZOOM, numeric)) * 100) / 100;
+    }
+
+    function getStageCameraZoom(song = AppState.activeSong) {
+      const zoom = song && song.customStage ? Number(song.customStage.cameraZoom) : NaN;
+      if (!Number.isFinite(zoom) || zoom < MIN_STAGE_CAMERA_ZOOM || zoom > MAX_STAGE_CAMERA_ZOOM) {
+        return DEFAULT_STAGE_CAMERA_ZOOM;
+      }
+      return zoom;
+    }
+
     function createDefaultStageData(song = AppState.activeSong) {
       const theme = isSkidAndPumpSong(song) ? 'basement' : isDaddyDearestSong(song) ? 'main' : 'auto';
       const items = [
@@ -152,6 +170,7 @@
       return {
         modified: false,
         theme,
+        cameraZoom: DEFAULT_STAGE_CAMERA_ZOOM,
         items
       };
     }
@@ -160,15 +179,16 @@
 
     function getImageAsset(url) {
       if (typeof url !== 'string' || !url) return null;
-      if (!imageAssetCache.has(url)) {
+      const resolvedUrl = normalizeGitHubAudioUrl(url);
+      if (!imageAssetCache.has(resolvedUrl)) {
         const image = new Image();
         const asset = { image, loaded: false, failed: false };
         image.onload = () => { asset.loaded = true; };
         image.onerror = () => { asset.failed = true; };
-        image.src = url;
-        imageAssetCache.set(url, asset);
+        image.src = resolvedUrl;
+        imageAssetCache.set(resolvedUrl, asset);
       }
-      return imageAssetCache.get(url);
+      return imageAssetCache.get(resolvedUrl);
     }
 
     function getCharacterSpriteSheet(song, target) {
@@ -194,9 +214,20 @@
       const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
       const frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
-      const frameRate = Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
-      const elapsed = Math.max(0, nowSec - (linePose && Number.isFinite(linePose.startedAt) ? linePose.startedAt : 0));
-      const frameIndex = Math.floor(elapsed * frameRate) % frames.length;
+      const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+      const frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
+        ? animationSettings.fps
+        : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
+      const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+      const hasStartTime = linePose && Number.isFinite(linePose.startedAt) && linePose.startedAt > 0;
+      const elapsed = hasStartTime ? Math.max(0, safeNowSec - linePose.startedAt) : safeNowSec;
+      const requestedFrameIndex = linePose && Number.isFinite(linePose.frameIndex)
+        ? linePose.frameIndex
+        : Math.floor(elapsed * frameRate);
+      const shouldClamp = hasStartTime && !(animationSettings && animationSettings.looped === true);
+      const frameIndex = shouldClamp
+        ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
+        : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
       const frame = frames[frameIndex];
       if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) ||
           frame.width <= 0 || frame.height <= 0) return;
@@ -207,12 +238,17 @@
 
       ctx.save();
       ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
-      ctx.translate(x + (sheet.offsetX || 0), y + (sheet.offsetY || 0));
-      ctx.scale((scaleX || 1) * (sheet.scaleX || 1), (scaleY || 1) * (sheet.scaleY || 1));
+      const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+        ? animationSettings.offsetX : (sheet.offsetX || 0);
+      const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+        ? animationSettings.offsetY : (sheet.offsetY || 0);
+      ctx.translate(x + offsetX, y + offsetY);
+      const flipScaleX = sheet.flipX ? -1 : 1;
+      ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
       ctx.drawImage(
         imageAsset.image,
         frame.x, frame.y, frame.width, frame.height,
-        frameX - frameWidth / 2, frameY - frameHeight / 2, frame.width, frame.height
+        -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
       );
       ctx.restore();
     }

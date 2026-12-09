@@ -13,7 +13,7 @@
       lastMetronomeBeat: -1,
       previewHitsoundNotes: new WeakSet(),
       previewHitsoundTimeMs: null,
-      animId: null,
+      animId: null, 
       liveHoldNotes: {},
       selectedStageId: null,
       selectedCharTarget: 'opponent', // 'opponent' | 'player'
@@ -409,10 +409,12 @@
       updateStudioCustomBadge();
       if (EditorState.activeTab === 'stage') {
         EditorState.selectedStageId = null;
+        ensureSongStageInitialized();
         renderStageLayerList();
         syncStagePropPanel();
       } else if (EditorState.activeTab === 'char') {
         EditorState.selectedCharShapeId = null;
+        if (typeof syncSpriteSheetControls === 'function') syncSpriteSheetControls();
         renderCharLayerList();
         syncCharPropPanel();
       } else if (EditorState.activeTab === 'icon') {
@@ -459,6 +461,7 @@
         syncStagePropPanel();
       } else if (tab === 'char') {
         ensureSongCharactersInitialized();
+        syncSpriteSheetControls();
         renderCharLayerList();
         syncCharPropPanel();
       } else if (tab === 'icon') {
@@ -1109,7 +1112,9 @@
         if (item) song.customStage.items.push(item);
       });
       if (!song.customStage.theme) song.customStage.theme = 'auto';
+      song.customStage.cameraZoom = getStageCameraZoom(song);
       document.getElementById('select-stage-preset').value = song.customStage.theme;
+      if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
         EditorState.selectedStageId = song.customStage.items[0].id;
       }

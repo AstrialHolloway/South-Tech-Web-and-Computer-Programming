@@ -152,9 +152,10 @@
     });
 
     function normalizeEditorAssetUrl(value, label) {
+      const normalizedValue = normalizeGitHubAudioUrl(value);
       let parsed;
       try {
-        parsed = new URL(value);
+        parsed = new URL(normalizedValue);
       } catch {
         throw new Error(`${label} must be a complete URL.`);
       }
@@ -165,6 +166,7 @@
     document.getElementById('btn-stage-add-image').addEventListener('click', () => {
       try {
         const url = normalizeEditorAssetUrl(document.getElementById('stage-image-url').value.trim(), 'Image URL');
+        document.getElementById('stage-image-url').value = url;
         ensureSongStageInitialized();
         recordStudioHistory();
         const item = {
@@ -208,6 +210,7 @@
         if (item.type === 'image') {
           try {
             item.url = normalizeEditorAssetUrl(document.getElementById('st-prop-url').value.trim(), 'Image URL');
+            document.getElementById('st-prop-url').value = item.url;
             getImageAsset(item.url);
           } catch (error) {
             showToast(error.message, '#ff3355');
@@ -270,16 +273,95 @@
       recordStudioHistory();
       AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
       EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
+      document.getElementById('select-stage-preset').value = AppState.activeSong.customStage.theme;
+      syncStageCameraZoomControls(true);
       updateStudioCustomBadge();
       renderStageLayerList();
       syncStagePropPanel();
       showToast('Stage reset to default!', '#00f0ff');
     });
 
+    function syncStageCameraZoomControls(forceInput = false) {
+      const range = document.getElementById('stage-camera-zoom-range');
+      const input = document.getElementById('stage-camera-zoom');
+      const zoom = getStageCameraZoom(AppState.activeSong);
+      if (range) range.value = zoom;
+      if (input && (forceInput || document.activeElement !== input)) {
+        input.value = Number(zoom.toFixed(2));
+      }
+    }
+
+    let stageZoomEditInProgress = false;
+    function setStageCameraZoom(nextZoom, syncNumberInput = true) {
+      if (!AppState.activeSong.customStage || !Array.isArray(AppState.activeSong.customStage.items)) {
+        ensureSongStageInitialized();
+      }
+      const zoom = clampStageCameraZoom(nextZoom);
+      if (!stageZoomEditInProgress) {
+        recordStudioHistory();
+        stageZoomEditInProgress = true;
+      }
+      AppState.activeSong.customStage.cameraZoom = zoom;
+      AppState.activeSong.customStage.modified = true;
+      syncStageCameraZoomControls(syncNumberInput);
+      updateStudioCustomBadge();
+    }
+
+    const stageCamZoomRange = document.getElementById('stage-camera-zoom-range');
+    const stageCamZoomInput = document.getElementById('stage-camera-zoom');
+    const stageCamZoomReset = document.getElementById('btn-stage-camera-zoom-reset');
+    if (stageCamZoomRange) {
+      stageCamZoomRange.addEventListener('input', e => setStageCameraZoom(e.target.value, true));
+      stageCamZoomRange.addEventListener('change', () => { stageZoomEditInProgress = false; });
+      stageCamZoomRange.addEventListener('blur', () => { stageZoomEditInProgress = false; });
+    }
+    if (stageCamZoomInput) {
+      stageCamZoomInput.addEventListener('input', e => {
+        if (e.target.value.trim() === '') return;
+        const raw = Number(e.target.value);
+        if (!Number.isFinite(raw) || raw < MIN_STAGE_CAMERA_ZOOM || raw > MAX_STAGE_CAMERA_ZOOM) return;
+        setStageCameraZoom(raw, false);
+      });
+      const finishZoomInput = () => {
+        stageZoomEditInProgress = false;
+        const text = stageCamZoomInput.value.trim();
+        const raw = text === '' ? NaN : Number(text);
+        if (Number.isFinite(raw) && raw > 0) {
+          const clamped = clampStageCameraZoom(raw);
+          if (clamped !== getStageCameraZoom(AppState.activeSong)) {
+            setStageCameraZoom(clamped, true);
+            stageZoomEditInProgress = false;
+            return;
+          }
+        }
+        syncStageCameraZoomControls(true);
+      };
+      stageCamZoomInput.addEventListener('change', finishZoomInput);
+      stageCamZoomInput.addEventListener('blur', finishZoomInput);
+    }
+    if (stageCamZoomReset) {
+      stageCamZoomReset.addEventListener('click', () => {
+        if (!AppState.activeSong.customStage || !Array.isArray(AppState.activeSong.customStage.items)) {
+          ensureSongStageInitialized();
+        }
+        if (getStageCameraZoom(AppState.activeSong) === DEFAULT_STAGE_CAMERA_ZOOM) {
+          syncStageCameraZoomControls(true);
+          return;
+        }
+        stageZoomEditInProgress = false;
+        setStageCameraZoom(DEFAULT_STAGE_CAMERA_ZOOM, true);
+        stageZoomEditInProgress = false;
+      });
+    }
+
     function validateStageImport(stage) {
       if (!stage || typeof stage !== 'object' || Array.isArray(stage) ||
           !['auto', 'main', 'basement'].includes(stage.theme) || !Array.isArray(stage.items)) {
         throw new Error('Expected a stage with a valid theme and layers.');
+      }
+      if (stage.cameraZoom !== undefined &&
+          (!Number.isFinite(stage.cameraZoom) || stage.cameraZoom < MIN_STAGE_CAMERA_ZOOM || stage.cameraZoom > MAX_STAGE_CAMERA_ZOOM)) {
+        throw new Error(`cameraZoom must be between ${MIN_STAGE_CAMERA_ZOOM} and ${MAX_STAGE_CAMERA_ZOOM}.`);
       }
       const ids = new Set();
       stage.items.forEach((item, index) => {
@@ -417,8 +499,11 @@
         if (AppState.activeSong !== song) throw new Error('The active song changed while reading the file.');
         recordStudioHistory();
         stage.modified = true;
+        stage.cameraZoom = stage.cameraZoom !== undefined ? clampStageCameraZoom(stage.cameraZoom) : DEFAULT_STAGE_CAMERA_ZOOM;
         song.customStage = stage;
         EditorState.selectedStageId = stage.items.length ? stage.items[0].id : null;
+        document.getElementById('select-stage-preset').value = stage.theme;
+        syncStageCameraZoomControls();
         updateStudioCustomBadge();
         renderStageLayerList();
         syncStagePropPanel();
@@ -578,6 +663,7 @@
       canvas.height = canvas.parentElement.clientHeight;
 
       const { showCamFrame, scale, offsetX, offsetY } = getStageCanvasTransform(canvas);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
 
       ctx.fillStyle = '#07050e';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -586,9 +672,15 @@
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
 
+      ctx.save();
+      ctx.translate(640, 360);
+      ctx.scale(cameraZoom, cameraZoom);
+      ctx.translate(-640, -360);
+
       const nowSec = performance.now() / 1000;
       stagePreviewRig = getCharacterRigTransform(-1, nowSec, AppState.activeSong.bpm || 120);
       renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
+      ctx.restore();
 
       if (showCamFrame) {
         ctx.save();
@@ -627,14 +719,16 @@
         ctx.moveTo(640, 342); ctx.lineTo(640, 378);
         ctx.stroke();
 
+        const camLabel = `GAMEPLAY CAMERA (1280×720 · ${cameraZoom.toFixed(2)}×)`;
+        ctx.font = 'bold 13px "JetBrains Mono", monospace';
+        const pillW = Math.max(250, Math.ceil(ctx.measureText(camLabel).width) + 18);
         ctx.fillStyle = '#ffe600';
         ctx.beginPath();
-        ctx.roundRect(14, -30, 250, 24, 6);
+        ctx.roundRect(14, -30, pillW, 24, 6);
         ctx.fill();
         ctx.fillStyle = '#0b0814';
-        ctx.font = 'bold 13px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('GAMEPLAY CAMERA (1280×720)', 22, -13);
+        ctx.fillText(camLabel, 22, -13);
         ctx.restore();
       }
 
@@ -642,9 +736,12 @@
       const sel = getSelectedStageItem();
       if (sel) {
         ctx.save();
+        ctx.translate(640, 360);
+        ctx.scale(cameraZoom, cameraZoom);
+        ctx.translate(-640, -360);
         ctx.strokeStyle = '#00f0ff';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 3 / cameraZoom;
+        ctx.setLineDash([8 / cameraZoom, 6 / cameraZoom]);
         const b = getStageItemBounds(sel);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
         ctx.restore();
@@ -660,14 +757,18 @@
     function getStageCanvasLogicalCoords(e) {
       const rect = stageCanvasEl.getBoundingClientRect();
       const { scale, offsetX, offsetY } = getStageCanvasTransform(stageCanvasEl);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
+      const px = ((e.clientX - rect.left) * stageCanvasEl.width / rect.width - offsetX) / scale;
+      const py = ((e.clientY - rect.top) * stageCanvasEl.height / rect.height - offsetY) / scale;
       return {
-        lx: ((e.clientX - rect.left) * stageCanvasEl.width / rect.width - offsetX) / scale,
-        ly: ((e.clientY - rect.top) * stageCanvasEl.height / rect.height - offsetY) / scale
+        lx: 640 + (px - 640) / cameraZoom,
+        ly: 360 + (py - 360) / cameraZoom
       };
     }
 
     stageCanvasEl.addEventListener('mousedown', (e) => {
       const { lx, ly } = getStageCanvasLogicalCoords(e);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
 
       ensureSongStageInitialized();
       const items = AppState.activeSong.customStage.items;
@@ -675,7 +776,7 @@
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         const b = getStageItemBounds(it);
-        const pad = it.type === 'builtInBg' ? 0 : 8;
+        const pad = it.type === 'builtInBg' ? 0 : 8 / cameraZoom;
         if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
           stageDragSnapshot = createStudioSnapshot();
           EditorState.selectedStageId = it.id;
@@ -821,34 +922,320 @@
       select.value = EditorState.selectedCharTarget;
     }
 
+    let activeSpriteAnimation = '';
+    let activeSpriteAnimationTarget = '';
+    let activeSpriteSheet = null;
+    let activeSpriteAnimationStartedAt = 0;
+    let ghostSpriteAnimation = '';
+    const expandedSpriteAnimations = new Set();
+    let spritePropertyEditInProgress = false;
+
+    function getSpriteSheetAtlasFrames(sheet) {
+      if (Array.isArray(sheet.atlasFrames)) return sheet.atlasFrames;
+      const frames = new Map();
+      Object.values(sheet.animations || {}).forEach(animationFrames => {
+        if (!Array.isArray(animationFrames)) return;
+        animationFrames.forEach(frame => {
+          if (frame && frame.name) frames.set(frame.name, frame);
+        });
+      });
+      return Array.from(frames.values());
+    }
+
+    function getSpriteAnimationSettings(sheet, name) {
+      if (!sheet.animationSettings || typeof sheet.animationSettings !== 'object') sheet.animationSettings = {};
+      if (!sheet.animationSettings[name] || typeof sheet.animationSettings[name] !== 'object') {
+        const frames = sheet.animations[name] || [];
+        const prefix = sheet.animationPrefixes && sheet.animationPrefixes[name] ||
+          (frames[0] && typeof frames[0].name === 'string' ? frames[0].name.replace(/\d+$/, '') : name);
+        sheet.animationSettings[name] = {
+          prefix,
+          offsetX: Number.isFinite(sheet.offsetX) ? sheet.offsetX : 0,
+          offsetY: Number.isFinite(sheet.offsetY) ? sheet.offsetY : 0,
+          fps: Number.isFinite(sheet.frameRate) && sheet.frameRate > 0 ? sheet.frameRate : 24,
+          looped: false
+        };
+      }
+      const settings = sheet.animationSettings[name];
+      if (typeof settings.prefix !== 'string') settings.prefix = name;
+      if (!Number.isFinite(settings.offsetX)) settings.offsetX = 0;
+      if (!Number.isFinite(settings.offsetY)) settings.offsetY = 0;
+      if (!Number.isFinite(settings.fps) || settings.fps < 1) settings.fps = 24;
+      if (typeof settings.looped !== 'boolean') settings.looped = false;
+      return settings;
+    }
+
+    function syncSpriteAnimationPrefixOptions(sheet) {
+      const datalist = document.getElementById('char-sprite-prefix-options');
+      datalist.replaceChildren();
+      const prefixes = new Set(Object.values(sheet.animationPrefixes || {}));
+      getSpriteSheetAtlasFrames(sheet).forEach(frame => {
+        if (typeof frame.name === 'string') prefixes.add(frame.name.replace(/\d+$/, ''));
+      });
+      prefixes.forEach(prefix => {
+        if (!prefix) return;
+        const option = document.createElement('option');
+        option.value = prefix;
+        datalist.appendChild(option);
+      });
+    }
+
+    function updateSpriteAnimationPrefix(sheet, name, prefix) {
+      const settings = getSpriteAnimationSettings(sheet, name);
+      settings.prefix = prefix;
+      if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
+      sheet.animationPrefixes[name] = prefix;
+      sheet.animations[name] = getSpriteSheetAtlasFrames(sheet).filter(frame =>
+        typeof frame.name === 'string' && frame.name.startsWith(prefix));
+    }
+
+    function renderSpriteAnimationList() {
+      const container = document.getElementById('char-sprite-animation-list');
+      if (!container) return;
+      const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      container.replaceChildren();
+      if (!sheet) return;
+
+      Object.keys(sheet.animations || {}).forEach(name => {
+        const settings = getSpriteAnimationSettings(sheet, name);
+        const card = document.createElement('article');
+        card.dataset.animation = name;
+        card.className = 'rounded-xl border border-slate-700 bg-black/70 p-2 text-xs';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center gap-2 min-h-8 cursor-pointer';
+        const playIcon = document.createElement('span');
+        playIcon.className = 'text-green-400 font-bold';
+        playIcon.textContent = '▶';
+        const title = document.createElement('span');
+        title.className = 'min-w-0 flex-1 truncate font-mono-code text-white';
+        title.textContent = name;
+        const offsetReadout = document.createElement('span');
+        offsetReadout.className = 'char-animation-offset whitespace-nowrap font-mono-code text-slate-300';
+        offsetReadout.textContent = `(${settings.offsetX}, ${settings.offsetY})`;
+
+        const makeButton = (label, titleText, buttonClass) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.title = titleText;
+          button.setAttribute('aria-label', titleText);
+          button.className = `h-7 min-w-7 rounded border ${buttonClass}`;
+          button.textContent = label;
+          button.addEventListener('click', event => event.stopPropagation());
+          return button;
+        };
+        const ghostButton = makeButton('👻', 'Toggle first-frame ghost', 'border-slate-600 text-slate-300 hover:border-cyan-400');
+        const editButton = makeButton('✎', 'Edit animation', 'border-yellow-600 text-yellow-300 hover:bg-yellow-950');
+        const deleteButton = makeButton('🗑', 'Delete animation', 'border-red-700 text-red-400 hover:bg-red-950');
+        ghostButton.classList.toggle('bg-cyan-950', ghostSpriteAnimation === name);
+        editButton.setAttribute('aria-expanded', String(expandedSpriteAnimations.has(name)));
+
+        header.append(playIcon, title, offsetReadout, ghostButton, editButton, deleteButton);
+        card.appendChild(header);
+
+        const settingsDrawer = document.createElement('div');
+        settingsDrawer.className = `mt-2 space-y-2 border-t border-slate-700 pt-2${expandedSpriteAnimations.has(name) ? '' : ' hidden'}`;
+        const makeField = (labelText, type, value, options = {}) => {
+          const label = document.createElement('label');
+          label.className = 'block space-y-1 text-[10px] text-slate-400';
+          label.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = type;
+          input.value = value;
+          input.className = 'w-full rounded border border-slate-600 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(options).forEach(([key, optionValue]) => input.setAttribute(key, optionValue));
+          label.appendChild(input);
+          return { label, input };
+        };
+
+        const nameField = makeField('Animation Name', 'text', name);
+        const prefixField = makeField('XML Animation Name / Prefix', 'text', settings.prefix, {
+          list: 'char-sprite-prefix-options',
+          autocomplete: 'off'
+        });
+        const offsetXField = makeField('Offset X', 'number', settings.offsetX, { step: '1' });
+        const offsetYField = makeField('Offset Y', 'number', settings.offsetY, { step: '1' });
+        const fpsField = makeField('FPS', 'number', settings.fps, { min: '1', step: '1' });
+        const offsets = document.createElement('div');
+        offsets.className = 'grid grid-cols-2 gap-2';
+        offsets.append(offsetXField.label, offsetYField.label);
+        settingsDrawer.append(nameField.label, prefixField.label, offsets, fpsField.label);
+
+        const loopLabel = document.createElement('label');
+        loopLabel.className = 'flex items-center gap-2 text-[10px] font-bold text-slate-300';
+        const loopInput = document.createElement('input');
+        loopInput.type = 'checkbox';
+        loopInput.checked = settings.looped;
+        loopInput.className = 'accent-green-500';
+        loopLabel.append(loopInput, document.createTextNode('Looped'));
+        settingsDrawer.appendChild(loopLabel);
+        card.appendChild(settingsDrawer);
+
+        const playAnimation = () => {
+          if (activeSpriteAnimation !== name) recordStudioHistory();
+          activeSpriteAnimation = name;
+          activeSpriteAnimationStartedAt = performance.now() / 1000;
+          sheet.previewAnimation = name;
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+        };
+        card.addEventListener('click', event => {
+          if (event.target.closest('button, input, select, textarea, label')) return;
+          playAnimation();
+        });
+        ghostButton.addEventListener('click', () => {
+          ghostSpriteAnimation = ghostSpriteAnimation === name ? '' : name;
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        });
+        editButton.addEventListener('click', () => {
+          if (expandedSpriteAnimations.has(name)) expandedSpriteAnimations.delete(name);
+          else expandedSpriteAnimations.add(name);
+          renderSpriteAnimationList();
+        });
+        deleteButton.addEventListener('click', () => {
+          recordStudioHistory();
+          delete sheet.animations[name];
+          if (sheet.animationSettings) delete sheet.animationSettings[name];
+          if (sheet.animationPrefixes) delete sheet.animationPrefixes[name];
+          expandedSpriteAnimations.delete(name);
+          if (activeSpriteAnimation === name) activeSpriteAnimation = '';
+          if (ghostSpriteAnimation === name) ghostSpriteAnimation = '';
+          if (sheet.previewAnimation === name) {
+            sheet.previewAnimation = Object.keys(sheet.animations)[0] || '';
+          }
+          if (!activeSpriteAnimation) {
+            activeSpriteAnimation = sheet.previewAnimation;
+            activeSpriteAnimationStartedAt = performance.now() / 1000;
+          }
+          markActiveCharacterModified();
+          syncEventControls();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        });
+
+        nameField.input.addEventListener('change', () => {
+          const newName = nameField.input.value.trim();
+          if (!newName || (newName !== name && Object.prototype.hasOwnProperty.call(sheet.animations, newName))) {
+            nameField.input.value = name;
+            showToast(newName ? `Animation "${newName}" already exists.` : 'Animation name cannot be empty.', '#ff3355');
+            return;
+          }
+          if (newName === name) return;
+          recordStudioHistory();
+          const animations = {};
+          Object.entries(sheet.animations).forEach(([key, frames]) => {
+            animations[key === name ? newName : key] = frames;
+          });
+          sheet.animations = animations;
+          sheet.animationSettings[newName] = settings;
+          delete sheet.animationSettings[name];
+          if (sheet.animationPrefixes) {
+            sheet.animationPrefixes[newName] = sheet.animationPrefixes[name] || settings.prefix;
+            delete sheet.animationPrefixes[name];
+          }
+          if (sheet.previewAnimation === name) sheet.previewAnimation = newName;
+          if (activeSpriteAnimation === name) activeSpriteAnimation = newName;
+          if (ghostSpriteAnimation === name) ghostSpriteAnimation = newName;
+          if (expandedSpriteAnimations.delete(name)) expandedSpriteAnimations.add(newName);
+          markActiveCharacterModified();
+          syncEventControls();
+          renderSpriteAnimationList();
+        });
+        prefixField.input.addEventListener('change', () => {
+          const prefix = prefixField.input.value.trim();
+          if (!prefix || prefix === settings.prefix) {
+            prefixField.input.value = settings.prefix;
+            return;
+          }
+          const matchingFrames = getSpriteSheetAtlasFrames(sheet).filter(frame =>
+            typeof frame.name === 'string' && frame.name.startsWith(prefix));
+          if (!matchingFrames.length) {
+            prefixField.input.value = settings.prefix;
+            showToast(`No XML frames match prefix "${prefix}".`, '#ff3355');
+            return;
+          }
+          recordStudioHistory();
+          updateSpriteAnimationPrefix(sheet, name, prefix);
+          markActiveCharacterModified();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        });
+        [[offsetXField.input, 'offsetX'], [offsetYField.input, 'offsetY'], [fpsField.input, 'fps']].forEach(([input, key]) => {
+          input.addEventListener('input', () => {
+            const value = Number(input.value);
+            if (!Number.isFinite(value) || (key === 'fps' && value < 1)) return;
+            if (!spritePropertyEditInProgress) {
+              recordStudioHistory();
+              spritePropertyEditInProgress = true;
+            }
+            settings[key] = value;
+            if (key === 'offsetX' || key === 'offsetY') {
+              offsetReadout.textContent = `(${settings.offsetX}, ${settings.offsetY})`;
+            }
+            markActiveCharacterModified();
+            renderCharEditorCanvas();
+          });
+          input.addEventListener('change', () => { spritePropertyEditInProgress = false; });
+          input.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
+        });
+        loopInput.addEventListener('change', () => {
+          recordStudioHistory();
+          settings.looped = loopInput.checked;
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+        });
+        container.appendChild(card);
+      });
+    }
+
     function syncSpriteSheetControls() {
       const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       const props = document.getElementById('char-sprite-properties');
       const status = document.getElementById('char-sprite-status');
       const xmlUrl = document.getElementById('char-sprite-xml-url');
       const pngUrl = document.getElementById('char-sprite-png-url');
-      const animationSelect = document.getElementById('char-sprite-animation');
+      const flipXInput = document.getElementById('char-sprite-flip-x');
+      const hasSpriteSheet = Boolean(sheet);
       props.classList.toggle('hidden', !sheet);
+      document.getElementById('char-parts-editor').classList.toggle('hidden', hasSpriteSheet);
+      document.getElementById('char-part-properties').classList.toggle('hidden', hasSpriteSheet);
+      document.getElementById('char-sprite-animation-panel').classList.toggle('hidden', !hasSpriteSheet);
+      document.getElementById('char-pose-test-controls').classList.toggle('hidden', hasSpriteSheet);
+      const canvasPanel = document.getElementById('char-canvas-panel');
+      canvasPanel.classList.add('lg:col-span-6');
+      canvasPanel.classList.remove('lg:col-span-9');
       xmlUrl.value = sheet ? sheet.xmlUrl : '';
       pngUrl.value = sheet ? sheet.pngUrl : '';
       if (!sheet) {
+        if (flipXInput) flipXInput.checked = false;
         status.textContent = 'Paste public XML and PNG links. XML hosts must allow browser access (CORS).';
-        animationSelect.replaceChildren();
+        document.getElementById('char-sprite-animation-list').replaceChildren();
+        document.getElementById('char-sprite-prefix-options').replaceChildren();
+        activeSpriteAnimation = '';
+        activeSpriteAnimationTarget = '';
+        activeSpriteSheet = null;
+        ghostSpriteAnimation = '';
         return;
       }
-      document.getElementById('char-sprite-offset-x').value = sheet.offsetX || 0;
-      document.getElementById('char-sprite-offset-y').value = sheet.offsetY || 0;
+      if (flipXInput) flipXInput.checked = Boolean(sheet.flipX);
       document.getElementById('char-sprite-scale-x').value = sheet.scaleX || 1;
       document.getElementById('char-sprite-scale-y').value = sheet.scaleY || 1;
-      animationSelect.replaceChildren();
       const names = Object.keys(sheet.animations || {});
       names.forEach(name => {
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        animationSelect.appendChild(option);
+        getSpriteAnimationSettings(sheet, name);
       });
-      animationSelect.value = names.includes(sheet.previewAnimation) ? sheet.previewAnimation : names[0] || '';
+      sheet.previewAnimation = names.includes(sheet.previewAnimation) ? sheet.previewAnimation : names[0] || '';
+      if (activeSpriteSheet !== sheet || activeSpriteAnimationTarget !== EditorState.selectedCharTarget ||
+          !names.includes(activeSpriteAnimation)) {
+        activeSpriteAnimation = sheet.previewAnimation;
+        activeSpriteAnimationStartedAt = performance.now() / 1000;
+        activeSpriteAnimationTarget = EditorState.selectedCharTarget;
+        activeSpriteSheet = sheet;
+      }
+      if (!names.includes(ghostSpriteAnimation)) ghostSpriteAnimation = '';
+      syncSpriteAnimationPrefixOptions(sheet);
+      renderSpriteAnimationList();
       status.textContent = `${names.length} animations loaded.`;
       syncEventControls();
     }
@@ -876,11 +1263,13 @@
       if (!frames.length) throw new Error('The XML contains no valid Sparrow SubTexture frames.');
 
       const animations = {};
+      const animationPrefixes = {};
       frames.forEach(frame => {
         const name = frame.name.replace(/\d+$/, '');
         if (!name) return;
         if (!animations[name]) animations[name] = [];
         animations[name].push(frame);
+        animationPrefixes[name] = name;
       });
       Array.from(xml.getElementsByTagName('*')).forEach(node => {
         if (node.localName !== 'Animation') return;
@@ -888,10 +1277,13 @@
         const prefix = node.getAttribute('prefix') || name;
         if (!name || !prefix) return;
         const matchingFrames = frames.filter(frame => frame.name.startsWith(prefix));
-        if (matchingFrames.length) animations[name] = matchingFrames;
+        if (matchingFrames.length) {
+          animations[name] = matchingFrames;
+          animationPrefixes[name] = prefix;
+        }
       });
       if (!Object.keys(animations).length) throw new Error('No animations could be identified in the XML.');
-      return animations;
+      return { animations, animationPrefixes, frames };
     }
 
     document.getElementById('btn-char-load-sprite').addEventListener('click', async () => {
@@ -903,10 +1295,13 @@
       try {
         const xmlUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-xml-url').value.trim(), 'XML URL');
         const pngUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-png-url').value.trim(), 'PNG URL');
+        document.getElementById('char-sprite-xml-url').value = xmlUrl;
+        document.getElementById('char-sprite-png-url').value = pngUrl;
         status.textContent = 'Loading atlas XML and PNG…';
         const response = await fetch(xmlUrl);
         if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
-        const animations = parseSparrowAtlas(await response.text());
+        const parsedAtlas = parseSparrowAtlas(await response.text());
+        const animations = parsedAtlas.animations;
         const imageAsset = getImageAsset(pngUrl);
         if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
         if (!imageAsset.loaded) {
@@ -921,15 +1316,25 @@
         recordStudioHistory();
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
         const old = song.customCharacters.spriteSheets[target] || {};
+        const animationSettings = {};
+        Object.keys(animations).forEach(name => {
+          if (old.animationSettings && old.animationSettings[name]) {
+            animationSettings[name] = old.animationSettings[name];
+          }
+        });
         song.customCharacters.spriteSheets[target] = {
           xmlUrl,
           pngUrl,
           animations,
+          animationPrefixes: parsedAtlas.animationPrefixes,
+          atlasFrames: parsedAtlas.frames,
+          animationSettings,
           previewAnimation: Object.keys(animations)[0],
           offsetX: old.offsetX || 0,
           offsetY: old.offsetY || 0,
           scaleX: old.scaleX || 1,
           scaleY: old.scaleY || 1,
+          flipX: Boolean(document.getElementById('char-sprite-flip-x')?.checked),
           frameRate: 24
         };
         markActiveCharacterModified();
@@ -944,28 +1349,62 @@
       }
     });
 
-    let spritePropertyEditInProgress = false;
-    ['char-sprite-offset-x', 'char-sprite-offset-y', 'char-sprite-scale-x', 'char-sprite-scale-y', 'char-sprite-animation'].forEach(id => {
+    ['char-sprite-scale-x', 'char-sprite-scale-y'].forEach(id => {
       const element = document.getElementById(id);
       element.addEventListener('input', () => {
         const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
         if (!sheet) return;
         const value = Number(element.value);
-        if (id.includes('scale') && (!Number.isFinite(value) || value <= 0 || value > 10)) return;
+        if (!Number.isFinite(value) || value <= 0 || value > 10) return;
         if (!spritePropertyEditInProgress) {
           recordStudioHistory();
           spritePropertyEditInProgress = true;
         }
-        if (id === 'char-sprite-offset-x') sheet.offsetX = Number.isFinite(value) ? value : 0;
-        else if (id === 'char-sprite-offset-y') sheet.offsetY = Number.isFinite(value) ? value : 0;
-        else if (id === 'char-sprite-scale-x') sheet.scaleX = value;
-        else if (id === 'char-sprite-scale-y') sheet.scaleY = value;
-        else sheet.previewAnimation = element.value;
+        if (id === 'char-sprite-scale-x') sheet.scaleX = value;
+        else sheet.scaleY = value;
         markActiveCharacterModified();
         syncEventControls();
       });
       element.addEventListener('change', () => { spritePropertyEditInProgress = false; });
       element.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
+    });
+
+    const spriteFlipXInput = document.getElementById('char-sprite-flip-x');
+    if (spriteFlipXInput) {
+      spriteFlipXInput.addEventListener('change', () => {
+        const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+        if (!sheet) return;
+        recordStudioHistory();
+        sheet.flipX = spriteFlipXInput.checked;
+        markActiveCharacterModified();
+        renderCharEditorCanvas();
+      });
+    }
+
+    document.getElementById('btn-char-add-animation').addEventListener('click', () => {
+      const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      if (!sheet) return;
+      recordStudioHistory();
+      const baseName = 'new_animation';
+      let name = baseName;
+      let suffix = 2;
+      while (Object.prototype.hasOwnProperty.call(sheet.animations, name)) {
+        name = `${baseName}_${suffix++}`;
+      }
+      sheet.animations[name] = [];
+      if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
+      sheet.animationPrefixes[name] = '';
+      if (!sheet.animationSettings) sheet.animationSettings = {};
+      sheet.animationSettings[name] = { prefix: '', offsetX: 0, offsetY: 0, fps: 24, looped: false };
+      sheet.previewAnimation = name;
+      activeSpriteAnimation = name;
+      activeSpriteAnimationTarget = EditorState.selectedCharTarget;
+      activeSpriteAnimationStartedAt = performance.now() / 1000;
+      expandedSpriteAnimations.add(name);
+      markActiveCharacterModified();
+      syncEventControls();
+      renderSpriteAnimationList();
+      renderCharEditorCanvas();
     });
 
     function setCharEditorTarget(target) {
@@ -1397,13 +1836,49 @@
             !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
           throw new Error('Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
         }
+        if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
+          throw new Error('Sprite sheet flipX must be true or false.');
+        }
         Object.entries(sheet.animations).forEach(([name, frames]) => {
-          if (!name || !Array.isArray(frames) || !frames.length ||
+          if (!name || !Array.isArray(frames) ||
               !frames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
                 frame.width > 0 && frame.height > 0)) {
             throw new Error(`Sprite animation "${name}" has invalid frames.`);
           }
         });
+        if (sheet.atlasFrames !== undefined &&
+            (!Array.isArray(sheet.atlasFrames) ||
+             !sheet.atlasFrames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
+               frame.width > 0 && frame.height > 0 &&
+               (frame.name === undefined || typeof frame.name === 'string')))) {
+          throw new Error('Sprite sheet atlas frames are invalid.');
+        }
+        if (sheet.animationPrefixes !== undefined) {
+          if (!sheet.animationPrefixes || typeof sheet.animationPrefixes !== 'object' || Array.isArray(sheet.animationPrefixes)) {
+            throw new Error('Sprite animation prefixes are invalid.');
+          }
+          Object.entries(sheet.animationPrefixes).forEach(([name, prefix]) => {
+            if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || typeof prefix !== 'string') {
+              throw new Error(`Sprite animation "${name}" has an invalid prefix.`);
+            }
+          });
+        }
+        if (sheet.animationSettings !== undefined) {
+          if (!sheet.animationSettings || typeof sheet.animationSettings !== 'object' || Array.isArray(sheet.animationSettings)) {
+            throw new Error('Sprite animation settings are invalid.');
+          }
+          Object.entries(sheet.animationSettings).forEach(([name, settings]) => {
+            if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || !settings ||
+                typeof settings !== 'object' || Array.isArray(settings) ||
+                (settings.prefix !== undefined && typeof settings.prefix !== 'string') ||
+                (settings.offsetX !== undefined && !Number.isFinite(settings.offsetX)) ||
+                (settings.offsetY !== undefined && !Number.isFinite(settings.offsetY)) ||
+                (settings.fps !== undefined && (!Number.isFinite(settings.fps) || settings.fps < 1)) ||
+                (settings.looped !== undefined && typeof settings.looped !== 'boolean')) {
+              throw new Error(`Sprite animation "${name}" has invalid settings.`);
+            }
+          });
+        }
       }
     }
 
@@ -1498,14 +1973,32 @@
       const nowSec = performance.now() / 1000;
       charPreviewRig = getCharacterRigTransform(EditorState.charTestPose, nowSec, AppState.activeSong.bpm || 120);
       const linePoses = {};
-      if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player') {
+      const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      if (spriteSheet) {
+        const animation = spriteSheet.animations[activeSpriteAnimation]
+          ? activeSpriteAnimation : spriteSheet.previewAnimation;
+        linePoses[EditorState.selectedCharTarget] = {
+          pose: EditorState.charTestPose,
+          animation,
+          startedAt: activeSpriteAnimationStartedAt
+        };
+      } else if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player') {
         linePoses[EditorState.selectedCharTarget] = { pose: EditorState.charTestPose };
       }
       renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
 
+      const ghostFrames = spriteSheet && spriteSheet.animations[ghostSpriteAnimation];
+      const character = getCharacterStageTransform(EditorState.selectedCharTarget);
+      if (ghostFrames && ghostFrames.length && character) {
+        drawSpriteSheetCharacter(
+          ctx, spriteSheet, character.x, character.y, -1,
+          character.scaleX || 1, character.scaleY || 1, 0.28, nowSec,
+          { animation: ghostSpriteAnimation, startedAt: nowSec, frameIndex: 0 }
+        );
+      }
+
       // Highlight selected character part
       const selPart = getSelectedCharShape();
-      const character = getCharacterStageTransform(EditorState.selectedCharTarget);
       if (selPart && character) {
         const b = getCharPartBoundsInStage(selPart, character, charPreviewRig);
         ctx.save();
@@ -1993,7 +2486,7 @@
     document.getElementById('btn-ed-playtest').addEventListener('click', () => {
       MediaController.stopAll();
       startGameplay();
-    });
+    }); 
 
     document.getElementById('btn-ed-share').addEventListener('click', () => {
       MediaController.stopAll();

@@ -281,7 +281,7 @@
         GameState.judgementPopup = null;
         GameState.splashes = [];
         GameState.lastBeat = -1;
-        GameState.cameraZoom = 1.0;
+        GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
 
         requestAnimationFrame(gameLoop);
@@ -561,16 +561,17 @@
         }
 
         // Beat Pulse & Camera Zoom
+        const baseCameraZoom = getStageCameraZoom(song);
         const beat = Math.floor(songTimeSec / (60 / song.bpm));
         if (beat !== GameState.lastBeat && beat >= 0) {
           GameState.lastBeat = beat;
           if (beat % 4 === 0) {
-            GameState.cameraZoom = 1.035;
+            GameState.cameraZoom = baseCameraZoom * 1.035;
           } else {
-            GameState.cameraZoom = 1.012;
+            GameState.cameraZoom = baseCameraZoom * 1.012;
           }
         }
-        GameState.cameraZoom += (1.0 - GameState.cameraZoom) * 10 * dt;
+        GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * 10 * dt;
 
         // Pose Timers
         if (GameState.bfPoseTimer > 0) {
@@ -874,7 +875,9 @@
       const hbY = downscroll ? Math.round(36 * hudScale) : viewH - Math.round(58 * hudScale);
 
       ctx.save();
-      const iconPulse = (1 + (GameState.cameraZoom - 1) * 4) * hudScale;
+      const baseCameraZoom = getStageCameraZoom(song);
+      const zoomPulse = baseCameraZoom > 0 ? GameState.cameraZoom / baseCameraZoom - 1 : 0;
+      const iconPulse = (1 + zoomPulse * 4) * hudScale;
       drawHealthBar(ctx, song, {
         x: hbX, y: hbY, width: hbWidth, height: hbHeight, hudScale,
         health: GameState.health, iconPulse,

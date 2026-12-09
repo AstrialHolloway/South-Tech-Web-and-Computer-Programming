@@ -1119,6 +1119,16 @@
             <option value="basement">Spooky Basement</option>
           </select>
         </div>
+        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="stage-camera-zoom-range" class="text-[10px] font-mono-code text-cyan-300 font-bold">CAMERA ZOOM</label>
+            <button id="btn-stage-camera-zoom-reset" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono-code text-slate-300">1.00×</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="stage-camera-zoom-range" type="range" min="0.2" max="3" step="0.05" value="1" class="flex-1 min-w-0 accent-cyan-400" />
+            <input id="stage-camera-zoom" type="number" min="0.2" max="3" step="0.05" value="1" aria-label="Stage camera zoom" class="w-16 px-2 py-1 rounded bg-black border border-slate-700 text-xs font-mono-code text-cyan-300" />
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-1.5">
           <button id="btn-stage-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT STAGE</button>
           <button id="btn-stage-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT STAGE</button>
@@ -1336,89 +1346,86 @@
           <div class="text-[10px] font-mono-code text-cyan-300 font-bold">CUSTOM SPRITE SHEET (XML + PNG URL)</div>
           <input id="char-sprite-xml-url" type="url" placeholder="Sparrow XML URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
           <input id="char-sprite-png-url" type="url" placeholder="Sprite PNG URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+            <input id="char-sprite-flip-x" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+            <span>Flip X (Mirror Horizontally)</span>
+          </label>
           <button id="btn-char-load-sprite" type="button" class="btn-fnf w-full py-1.5 rounded-lg bg-purple-700 text-white text-[10px] font-bold">LOAD SPRITE SHEET</button>
           <div id="char-sprite-properties" class="hidden grid grid-cols-2 gap-1.5 pt-1">
-            <label class="text-[10px] text-slate-400">Animation X-Offset
-              <input id="char-sprite-offset-x" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
-            </label>
-            <label class="text-[10px] text-slate-400">Animation Y-Offset
-              <input id="char-sprite-offset-y" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
-            </label>
             <label class="text-[10px] text-slate-400">Animation Scale X
               <input id="char-sprite-scale-x" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
             </label>
             <label class="text-[10px] text-slate-400">Animation Scale Y
               <input id="char-sprite-scale-y" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
             </label>
-            <label class="col-span-2 text-[10px] text-slate-400">Animation
-              <select id="char-sprite-animation" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white"></select>
-            </label>
           </div>
           <p id="char-sprite-status" class="text-[10px] text-slate-400">Paste public XML and PNG links. XML hosts must allow browser access (CORS).</p>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="font-display text-xs text-[#26ff6b]">CHARACTER PARTS (Z-ORDER)</span>
-          <button id="btn-char-reset" class="px-2 py-0.5 rounded bg-rose-700/80 hover:bg-rose-600 text-[10px] font-bold">
-            USE DEFAULT
-          </button>
-        </div>
-        <p class="text-[11px] text-slate-400 font-mono-code">Add shapes to build your character. Drag layers to reorder Z-depth.</p>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-char-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT JSON</button>
-          <button id="btn-char-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT JSON</button>
-          <input id="input-char-import" type="file" accept=".json,application/json" class="hidden" />
-        </div>
-        <p class="text-[11px] text-slate-400 font-mono-code">Import replaces the selected character. Undo with Ctrl+Z or the editor undo button.</p>
-
-        <!-- Shape Creation Toolbar -->
-        <div class="grid grid-cols-3 gap-1.5">
-          <button data-char-shape="circle" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#00f0ff] text-black font-display text-[10px]">
-            + CIRCLE
-          </button>
-          <button data-char-shape="square" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#ffe600] text-black font-display text-[10px]">
-            + SQUARE
-          </button>
-          <button data-char-shape="triangle" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#ff2a85] text-white font-display text-[10px]">
-            + SPIKE
-          </button>
-          <button data-char-shape="arc" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#c24bff] text-white font-display text-[10px]">
-            + ARC/RING
-          </button>
-          <button data-char-shape="star" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-amber-400 text-black font-display text-[10px]">
-            + STAR
-          </button>
-          <button data-char-shape="line" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#26ff6b] text-black font-display text-[10px]">
-            + LINE
-          </button>
-        </div>
-
-        <!-- Draggable Character Parts Stack -->
-        <div id="char-layer-list" class="flex-1 space-y-1.5 overflow-y-auto pr-1">
-          <!-- Populated dynamically -->
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-900/95 border-2 border-cyan-500/40 space-y-2">
+        <div id="char-parts-editor" class="hidden flex-1 min-h-0 flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-cyan-300">
-              <input id="ch-outer-outline-enabled" type="checkbox" class="w-4 h-4 accent-cyan-400" />
-              <span>CHARACTER OUTLINE</span>
-            </label>
-            <input id="ch-outer-outline-color" type="color" value="#00f0ff" title="Outer Character Outline Color"
-              class="w-7 h-6 rounded bg-black border border-slate-700 cursor-pointer" />
+            <span class="font-display text-xs text-[#26ff6b]">CHARACTER PARTS (Z-ORDER)</span>
+            <button id="btn-char-reset" class="px-2 py-0.5 rounded bg-rose-700/80 hover:bg-rose-600 text-[10px] font-bold">
+              USE DEFAULT
+            </button>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <label for="ch-outer-outline-width" class="text-[10px] font-mono-code text-slate-400">BORDER WIDTH:</label>
-            <input id="ch-outer-outline-width" type="range" min="1" max="24" step="1" value="6" class="flex-1 accent-cyan-400" />
-            <span id="ch-outer-outline-width-val" class="text-[10px] font-mono-code text-white font-bold w-8 text-right">6px</span>
+          <p class="text-[11px] text-slate-400 font-mono-code">Add shapes to build your character. Drag layers to reorder Z-depth.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-char-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT JSON</button>
+            <button id="btn-char-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT JSON</button>
+            <input id="input-char-import" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono-code">Import replaces the selected character. Undo with Ctrl+Z or the editor undo button.</p>
+
+          <!-- Shape Creation Toolbar -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-char-shape="circle" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#00f0ff] text-black font-display text-[10px]">
+              + CIRCLE
+            </button>
+            <button data-char-shape="square" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#ffe600] text-black font-display text-[10px]">
+              + SQUARE
+            </button>
+            <button data-char-shape="triangle" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#ff2a85] text-white font-display text-[10px]">
+              + SPIKE
+            </button>
+            <button data-char-shape="arc" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#c24bff] text-white font-display text-[10px]">
+              + ARC/RING
+            </button>
+            <button data-char-shape="star" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-amber-400 text-black font-display text-[10px]">
+              + STAR
+            </button>
+            <button data-char-shape="line" class="btn-add-char-shape btn-fnf py-1.5 px-2 rounded-xl bg-[#26ff6b] text-black font-display text-[10px]">
+              + LINE
+            </button>
+          </div>
+
+          <!-- Draggable Character Parts Stack -->
+          <div id="char-layer-list" class="flex-1 space-y-1.5 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/95 border-2 border-cyan-500/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="flex items-center gap-2 text-xs font-bold cursor-pointer text-cyan-300">
+                <input id="ch-outer-outline-enabled" type="checkbox" class="w-4 h-4 accent-cyan-400" />
+                <span>CHARACTER OUTLINE</span>
+              </label>
+              <input id="ch-outer-outline-color" type="color" value="#00f0ff" title="Outer Character Outline Color"
+                class="w-7 h-6 rounded bg-black border border-slate-700 cursor-pointer" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <label for="ch-outer-outline-width" class="text-[10px] font-mono-code text-slate-400">BORDER WIDTH:</label>
+              <input id="ch-outer-outline-width" type="range" min="1" max="24" step="1" value="6" class="flex-1 accent-cyan-400" />
+              <span id="ch-outer-outline-width-val" class="text-[10px] font-mono-code text-white font-bold w-8 text-right">6px</span>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Center: Stage Context + Character Builder Canvas -->
-      <div class="lg:col-span-6 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
+      <div id="char-canvas-panel" class="lg:col-span-6 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 bg-[#141026] border-b-2 border-slate-800 text-xs font-mono-code">
           <span id="char-preview-label" class="text-purple-300 font-bold">EDITING: OPPONENT (ON ACTIVE STAGE)</span>
-          <div class="flex items-center gap-1">
+          <div id="char-pose-test-controls" class="flex items-center gap-1">
             <span class="text-slate-400">POSE TEST:</span>
             <button data-test-pose="-1" class="char-pose-btn px-2 py-0.5 rounded bg-pink-600 text-white font-bold">IDLE</button>
             <button data-test-pose="0" class="char-pose-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">←</button>
@@ -1434,7 +1441,7 @@
       </div>
 
       <!-- Right Sidebar: Selected Character Part Properties -->
-      <div class="lg:col-span-3 p-3.5 bg-[#120e24] overflow-y-auto space-y-3">
+      <div id="char-part-properties" class="lg:col-span-3 p-3.5 bg-[#120e24] overflow-y-auto space-y-3">
         <div class="font-display text-sm text-[#ffe600]">PART PROPERTIES</div>
         <div id="char-prop-empty" class="text-xs text-slate-400 font-mono-code p-3 rounded-xl bg-slate-900/80 border border-slate-800">
           Select any part on the left or add a new shape to customize your character!
@@ -1632,6 +1639,12 @@
             </div>
           </div>
         </div>
+      </div>
+      <div id="char-sprite-animation-panel" class="hidden lg:col-span-3 min-h-0 p-3 bg-[#120e24] border-l-2 border-[#0b0814] flex flex-col gap-2">
+        <div class="font-display text-sm text-[#26ff6b]">ANIMATIONS</div>
+        <div id="char-sprite-animation-list" class="flex-1 min-h-0 space-y-2 overflow-y-auto pr-1"></div>
+        <datalist id="char-sprite-prefix-options"></datalist>
+        <button id="btn-char-add-animation" type="button" title="Add Animation" class="w-full rounded border border-green-500 bg-green-950 py-1 text-lg font-bold leading-none text-green-400 hover:bg-green-900">+</button>
       </div>
     </div>
 
