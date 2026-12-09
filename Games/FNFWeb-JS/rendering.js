@@ -300,53 +300,10 @@
       return validKeys[0] || '';
     }
 
-    function prewarmSpriteSheetFrames(sheet, imageAsset) {
-      if (!sheet || !imageAsset || !imageAsset.loaded || !imageAsset.isLarge) return;
-      if (sheet._prewarmedFor === imageAsset.cacheKey) return;
-      sheet._prewarmedFor = imageAsset.cacheKey;
-
-      const queue = [];
-      const seen = new Set();
-      const animations = sheet.animations || {};
-      Object.values(animations).forEach(frames => {
-        if (!Array.isArray(frames)) return;
-        frames.forEach(frame => {
-          if (!frame || frame.width <= 0 || frame.height <= 0) return;
-          const key = `${frame.x},${frame.y},${frame.width},${frame.height}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            queue.push(frame);
-          }
-        });
-      });
-
-      let idx = 0;
-      function processBatch() {
-        const end = Math.min(idx + 3, queue.length);
-        for (; idx < end; idx++) {
-          getCachedSpriteFrame(imageAsset, queue[idx]);
-        }
-        if (idx < queue.length) {
-          if (window.requestIdleCallback) {
-            requestIdleCallback(processBatch, { timeout: 100 });
-          } else {
-            setTimeout(processBatch, 16);
-          }
-        }
-      }
-      setTimeout(processBatch, 0);
-    }
-
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
-      if (!sheet._cachedAsset || sheet._cachedAsset.rawUrl !== sheet.pngUrl) {
-        sheet._cachedAsset = getImageAsset(sheet.pngUrl);
-        if (sheet._cachedAsset) sheet._cachedAsset.rawUrl = sheet.pngUrl;
-      }
-      const imageAsset = sheet._cachedAsset;
+      const imageAsset = getImageAsset(sheet.pngUrl);
       if (!imageAsset || !imageAsset.loaded) return;
-      if (imageAsset.isLarge) prewarmSpriteSheetFrames(sheet, imageAsset);
-
-      const animationName = (linePose && linePose.animation) || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
+      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
       const frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
       const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
@@ -372,27 +329,19 @@
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
       ctx.save();
-      if (opacity !== undefined && opacity !== 1) ctx.globalAlpha *= opacity;
+      ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
       const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
         ? animationSettings.offsetX : (sheet.offsetX || 0);
       const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : (sheet.offsetY || 0);
       ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = sheet.flipX ? -1 : 1;
-      const finalScaleX = (scaleX || 1) * (sheet.scaleX || 1) * flipScaleX;
-      const finalScaleY = (scaleY || 1) * (sheet.scaleY || 1);
-      if (finalScaleX !== 1 || finalScaleY !== 1) ctx.scale(finalScaleX, finalScaleY);
-
-      if (imageAsset.isLarge) {
-        const frameTile = getCachedSpriteFrame(imageAsset, frame);
-        ctx.drawImage(frameTile, -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height);
-      } else {
-        ctx.drawImage(
-          imageAsset.bitmap || imageAsset.image,
-          frame.x, frame.y, frame.width, frame.height,
-          -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
-        );
-      }
+      ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
+      ctx.drawImage(
+        imageAsset.image,
+        frame.x, frame.y, frame.width, frame.height,
+        -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
+      );
       ctx.restore();
     }
 
@@ -1166,14 +1115,11 @@
         } else if (item.type === 'image') {
           const asset = getImageAsset(item.url);
           if (asset && asset.loaded) {
-            const drawSrc = asset.stageBitmap || asset.bitmap || asset.image;
-            const natW = asset.image.naturalWidth;
-            const natH = asset.image.naturalHeight;
             ctx.save();
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
             ctx.translate(item.x, item.y);
             ctx.scale(item.scaleX || 1, item.scaleY || 1);
-            ctx.drawImage(drawSrc, -natW / 2, -natH / 2, natW, natH);
+            ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
             ctx.restore();
           }
         } else if (item.type === 'shape') {
