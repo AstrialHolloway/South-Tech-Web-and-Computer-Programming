@@ -19,6 +19,8 @@
       selectedCharTarget: 'opponent', // 'opponent' | 'player'
       selectedCharShapeId: null,
       charTestPose: -1,
+      stageView: { zoom: 1, panX: 0, panY: 0 },
+      charView: { zoom: 1, panX: 0, panY: 0 },
       draggingItem: null,
       dragOffsetX: 0,
       dragOffsetY: 0,
@@ -1623,6 +1625,9 @@
       EditorState.liveHoldNotes = {};
       EditorState.selectedStageId = null;
       EditorState.selectedCharShapeId = null;
+      EditorState.stageView = { zoom: 1, panX: 0, panY: 0 };
+      EditorState.charView = { zoom: 1, panX: 0, panY: 0 };
+      if (typeof syncEditorViewControls === 'function') syncEditorViewControls();
       EditorState.undoStack = [];
       EditorState.redoStack = [];
       updateUndoRedoButtons();

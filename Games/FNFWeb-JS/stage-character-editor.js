@@ -536,15 +536,137 @@
       showToast(`Switched stage to ${theme === 'basement' ? 'Spooky Basement' : theme === 'main' ? 'Main Stage' : 'Song Default'}!`, '#00f0ff');
     });
 
+    const MIN_EDITOR_VIEW_ZOOM = 0.2;
+    const MAX_EDITOR_VIEW_ZOOM = 8;
+    const MAX_EDITOR_VIEW_PAN = 4000;
+
+    function getEditorViewportState(tab) {
+      const key = tab === 'char' ? 'charView' : 'stageView';
+      if (!EditorState[key]) EditorState[key] = { zoom: 1, panX: 0, panY: 0 };
+      return EditorState[key];
+    }
+
+    function computeCanvasViewportTransform(canvasWidth, canvasHeight, fitMultiplier, view) {
+      const zoom = Number.isFinite(view && view.zoom) ? view.zoom : 1;
+      const panX = Number.isFinite(view && view.panX) ? view.panX : 0;
+      const panY = Number.isFinite(view && view.panY) ? view.panY : 0;
+      const baseScale = Math.min(canvasWidth / 1280, canvasHeight / 720) * fitMultiplier;
+      const scale = baseScale * zoom;
+      return {
+        baseScale,
+        viewZoom: zoom,
+        scale,
+        offsetX: canvasWidth / 2 + panX - 640 * scale,
+        offsetY: canvasHeight / 2 + panY - 360 * scale
+      };
+    }
+
+    function panEditorView(view, dxCanvas, dyCanvas) {
+      const zoom = Number.isFinite(view.zoom) ? view.zoom : 1;
+      const limit = MAX_EDITOR_VIEW_PAN * Math.max(1, zoom);
+      view.panX = Math.max(-limit, Math.min(limit, (view.panX || 0) + dxCanvas));
+      view.panY = Math.max(-limit, Math.min(limit, (view.panY || 0) + dyCanvas));
+    }
+
+    function zoomEditorViewAtPoint(view, canvasWidth, canvasHeight, nextZoom, canvasX, canvasY) {
+      const clamped = Math.round(Math.min(MAX_EDITOR_VIEW_ZOOM, Math.max(MIN_EDITOR_VIEW_ZOOM, nextZoom)) * 1000) / 1000;
+      const oldZoom = Number.isFinite(view.zoom) && view.zoom > 0 ? view.zoom : 1;
+      if (clamped === oldZoom) return;
+      const cx = canvasWidth / 2;
+      const cy = canvasHeight / 2;
+      const ratio = clamped / oldZoom;
+      view.panX = canvasX - cx - (canvasX - cx - (view.panX || 0)) * ratio;
+      view.panY = canvasY - cy - (canvasY - cy - (view.panY || 0)) * ratio;
+      view.zoom = clamped;
+      panEditorView(view, 0, 0);
+    }
+
+    function syncEditorViewControls() {
+      const stageBtn = document.getElementById('btn-stage-view-reset');
+      const charBtn = document.getElementById('btn-char-view-reset');
+      if (stageBtn) stageBtn.textContent = `${Math.round(getEditorViewportState('stage').zoom * 100)}%`;
+      if (charBtn) charBtn.textContent = `${Math.round(getEditorViewportState('char').zoom * 100)}%`;
+    }
+
+    function resetEditorView(tab) {
+      const view = getEditorViewportState(tab);
+      view.zoom = 1;
+      view.panX = 0;
+      view.panY = 0;
+      syncEditorViewControls();
+    }
+
     function getStageCanvasTransform(canvas) {
       const showCamFrame = document.getElementById('chk-stage-cam-frame').checked;
-      const scale = Math.min(canvas.width / 1280, canvas.height / 720) * (showCamFrame ? 0.86 : 1);
+      const view = getEditorViewportState('stage');
       return {
         showCamFrame,
-        scale,
-        offsetX: (canvas.width - 1280 * scale) / 2,
-        offsetY: (canvas.height - 720 * scale) / 2
+        ...computeCanvasViewportTransform(canvas.width, canvas.height, showCamFrame ? 0.86 : 1, view)
       };
+    }
+
+    function getCharCanvasTransform(canvas) {
+      const showCamFrame = Boolean(document.getElementById('chk-char-cam-frame')?.checked);
+      return {
+        showCamFrame,
+        ...computeCanvasViewportTransform(canvas.width, canvas.height, showCamFrame ? 0.86 : 1, getEditorViewportState('char'))
+      };
+    }
+
+    function drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, boxX = 0, boxY = 0, boxW = 1280, boxH = 720) {
+      const uiScale = 1 / Math.max(0.25, viewZoom || 1);
+      const cornerLen = Math.min(36, boxW * 0.1, boxH * 0.1);
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+      ctx.beginPath();
+      ctx.rect(-offsetX / scale, -offsetY / scale, canvas.width / scale, canvas.height / scale);
+      ctx.rect(boxX, boxY, boxW, boxH);
+      ctx.fill('evenodd');
+
+      ctx.strokeStyle = '#ffe600';
+      ctx.lineWidth = 4 * uiScale;
+      ctx.setLineDash([14 * uiScale, 8 * uiScale]);
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+      const zoomInsetX = (boxW - boxW / 1.035) / 2;
+      const zoomInsetY = (boxH - boxH / 1.035) / 2;
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.35)';
+      ctx.lineWidth = 2 * uiScale;
+      ctx.setLineDash([6 * uiScale, 6 * uiScale]);
+      ctx.strokeRect(boxX + zoomInsetX, boxY + zoomInsetY, boxW - zoomInsetX * 2, boxH - zoomInsetY * 2);
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#ffe600';
+      ctx.lineWidth = 6 * uiScale;
+      ctx.beginPath();
+      ctx.moveTo(boxX, boxY + cornerLen); ctx.lineTo(boxX, boxY); ctx.lineTo(boxX + cornerLen, boxY);
+      ctx.moveTo(boxX + boxW - cornerLen, boxY); ctx.lineTo(boxX + boxW, boxY); ctx.lineTo(boxX + boxW, boxY + cornerLen);
+      ctx.moveTo(boxX, boxY + boxH - cornerLen); ctx.lineTo(boxX, boxY + boxH); ctx.lineTo(boxX + cornerLen, boxY + boxH);
+      ctx.moveTo(boxX + boxW - cornerLen, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH); ctx.lineTo(boxX + boxW, boxY + boxH - cornerLen);
+      ctx.stroke();
+
+      const centerX = boxX + boxW / 2;
+      const centerY = boxY + boxH / 2;
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.3)';
+      ctx.lineWidth = 2 * uiScale;
+      ctx.beginPath();
+      ctx.moveTo(centerX - 18 * uiScale, centerY); ctx.lineTo(centerX + 18 * uiScale, centerY);
+      ctx.moveTo(centerX, centerY - 18 * uiScale); ctx.lineTo(centerX, centerY + 18 * uiScale);
+      ctx.stroke();
+
+      const camLabel = `GAMEPLAY CAMERA (1280×720 · ${cameraZoom.toFixed(2)}×)`;
+      const fontSize = 13 * uiScale;
+      ctx.font = `bold ${fontSize}px "JetBrains Mono", monospace`;
+      const pillW = Math.max(250 * uiScale, Math.ceil(ctx.measureText(camLabel).width) + 18 * uiScale);
+      const pillH = 24 * uiScale;
+      ctx.fillStyle = '#ffe600';
+      ctx.beginPath();
+      ctx.roundRect(boxX + 14 * uiScale, boxY - 30 * uiScale, pillW, pillH, 6 * uiScale);
+      ctx.fill();
+      ctx.fillStyle = '#0b0814';
+      ctx.textAlign = 'left';
+      ctx.fillText(camLabel, boxX + 22 * uiScale, boxY - 13 * uiScale);
+      ctx.restore();
     }
 
     let stagePreviewRig = null;
@@ -662,7 +784,7 @@
       canvas.width = canvas.parentElement.clientWidth;
       canvas.height = canvas.parentElement.clientHeight;
 
-      const { showCamFrame, scale, offsetX, offsetY } = getStageCanvasTransform(canvas);
+      const { showCamFrame, scale, offsetX, offsetY, viewZoom } = getStageCanvasTransform(canvas);
       const cameraZoom = getStageCameraZoom(AppState.activeSong);
 
       ctx.fillStyle = '#07050e';
@@ -683,65 +805,20 @@
       ctx.restore();
 
       if (showCamFrame) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
-        ctx.beginPath();
-        ctx.rect(-offsetX / scale, -offsetY / scale, canvas.width / scale, canvas.height / scale);
-        ctx.rect(0, 0, 1280, 720);
-        ctx.fill('evenodd');
-
-        ctx.strokeStyle = '#ffe600';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([14, 8]);
-        ctx.strokeRect(0, 0, 1280, 720);
-
-        const zoomInsetX = (1280 - 1280 / 1.035) / 2;
-        const zoomInsetY = (720 - 720 / 1.035) / 2;
-        ctx.strokeStyle = 'rgba(255, 230, 0, 0.35)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 6]);
-        ctx.strokeRect(zoomInsetX, zoomInsetY, 1280 - zoomInsetX * 2, 720 - zoomInsetY * 2);
-
-        ctx.setLineDash([]);
-        ctx.strokeStyle = '#ffe600';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(0, 36); ctx.lineTo(0, 0); ctx.lineTo(36, 0);
-        ctx.moveTo(1244, 0); ctx.lineTo(1280, 0); ctx.lineTo(1280, 36);
-        ctx.moveTo(0, 684); ctx.lineTo(0, 720); ctx.lineTo(36, 720);
-        ctx.moveTo(1244, 720); ctx.lineTo(1280, 720); ctx.lineTo(1280, 684);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(255, 230, 0, 0.3)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(622, 360); ctx.lineTo(658, 360);
-        ctx.moveTo(640, 342); ctx.lineTo(640, 378);
-        ctx.stroke();
-
-        const camLabel = `GAMEPLAY CAMERA (1280×720 · ${cameraZoom.toFixed(2)}×)`;
-        ctx.font = 'bold 13px "JetBrains Mono", monospace';
-        const pillW = Math.max(250, Math.ceil(ctx.measureText(camLabel).width) + 18);
-        ctx.fillStyle = '#ffe600';
-        ctx.beginPath();
-        ctx.roundRect(14, -30, pillW, 24, 6);
-        ctx.fill();
-        ctx.fillStyle = '#0b0814';
-        ctx.textAlign = 'left';
-        ctx.fillText(camLabel, 22, -13);
-        ctx.restore();
+        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom);
       }
 
       // Selection Bounding Box for Selected Stage Layer
       const sel = getSelectedStageItem();
       if (sel) {
+        const viewZoom = getEditorViewportState('stage').zoom;
         ctx.save();
         ctx.translate(640, 360);
         ctx.scale(cameraZoom, cameraZoom);
         ctx.translate(-640, -360);
         ctx.strokeStyle = '#00f0ff';
-        ctx.lineWidth = 3 / cameraZoom;
-        ctx.setLineDash([8 / cameraZoom, 6 / cameraZoom]);
+        ctx.lineWidth = 3 / (cameraZoom * viewZoom);
+        ctx.setLineDash([8 / (cameraZoom * viewZoom), 6 / (cameraZoom * viewZoom)]);
         const b = getStageItemBounds(sel);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
         ctx.restore();
@@ -754,6 +831,48 @@
     const stageCanvasEl = document.getElementById('stage-editor-canvas');
     let stageDragSnapshot = null;
     let charDragSnapshot = null;
+    let editorPanState = null;
+    let spacePanHeld = false;
+
+    function updateEditorCanvasCursors() {
+      const cursor = editorPanState ? 'grabbing' : (spacePanHeld ? 'grab' : 'move');
+      if (stageCanvasEl) stageCanvasEl.style.cursor = cursor;
+      const charCanvas = document.getElementById('char-editor-canvas');
+      if (charCanvas) charCanvas.style.cursor = cursor;
+    }
+
+    function startEditorCanvasPan(tab, canvasEl, e) {
+      editorPanState = {
+        tab,
+        canvasEl,
+        view: getEditorViewportState(tab),
+        lastX: e.clientX,
+        lastY: e.clientY
+      };
+      updateEditorCanvasCursors();
+    }
+
+    function shouldPanOnMouseDown(e) {
+      return e.button === 1 || e.button === 2 || (e.button === 0 && (spacePanHeld || e.altKey));
+    }
+
+    function attachEditorViewportInteractions(tab, canvasEl) {
+      canvasEl.addEventListener('contextmenu', e => e.preventDefault());
+      canvasEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = canvasEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const canvasX = (e.clientX - rect.left) * canvasEl.width / rect.width;
+        const canvasY = (e.clientY - rect.top) * canvasEl.height / rect.height;
+        const view = getEditorViewportState(tab);
+        const factor = Math.exp(-Math.max(-180, Math.min(180, e.deltaY)) * 0.0018);
+        zoomEditorViewAtPoint(view, canvasEl.width, canvasEl.height, view.zoom * factor, canvasX, canvasY);
+        syncEditorViewControls();
+      }, { passive: false });
+    }
+
+    attachEditorViewportInteractions('stage', stageCanvasEl);
+
     function getStageCanvasLogicalCoords(e) {
       const rect = stageCanvasEl.getBoundingClientRect();
       const { scale, offsetX, offsetY } = getStageCanvasTransform(stageCanvasEl);
@@ -767,17 +886,27 @@
     }
 
     stageCanvasEl.addEventListener('mousedown', (e) => {
+      if (shouldPanOnMouseDown(e)) {
+        e.preventDefault();
+        startEditorCanvasPan('stage', stageCanvasEl, e);
+        return;
+      }
+      if (e.button !== 0) return;
+
       const { lx, ly } = getStageCanvasLogicalCoords(e);
       const cameraZoom = getStageCameraZoom(AppState.activeSong);
+      const viewZoom = getEditorViewportState('stage').zoom;
 
       ensureSongStageInitialized();
       const items = AppState.activeSong.customStage.items;
+      let hitItem = false;
       // Pick topmost item near cursor
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         const b = getStageItemBounds(it);
-        const pad = it.type === 'builtInBg' ? 0 : 8 / cameraZoom;
+        const pad = it.type === 'builtInBg' ? 0 : 8 / (cameraZoom * viewZoom);
         if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
+          hitItem = true;
           stageDragSnapshot = createStudioSnapshot();
           EditorState.selectedStageId = it.id;
           EditorState.draggingItem = it;
@@ -788,9 +917,23 @@
           break;
         }
       }
+      if (!hitItem) startEditorCanvasPan('stage', stageCanvasEl, e);
     });
 
     window.addEventListener('mousemove', (e) => {
+      if (editorPanState) {
+        const rect = editorPanState.canvasEl.getBoundingClientRect();
+        const scaleX = rect.width ? editorPanState.canvasEl.width / rect.width : 1;
+        const scaleY = rect.height ? editorPanState.canvasEl.height / rect.height : 1;
+        panEditorView(
+          editorPanState.view,
+          (e.clientX - editorPanState.lastX) * scaleX,
+          (e.clientY - editorPanState.lastY) * scaleY
+        );
+        editorPanState.lastX = e.clientX;
+        editorPanState.lastY = e.clientY;
+        return;
+      }
       if (!EditorState.draggingItem) return;
       if (EditorState.activeTab === 'stage') {
         const { lx, ly } = getStageCanvasLogicalCoords(e);
@@ -829,6 +972,53 @@
       EditorState.draggingItem = null;
       stageDragSnapshot = null;
       charDragSnapshot = null;
+      if (editorPanState) {
+        editorPanState = null;
+        updateEditorCanvasCursors();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || AppState.screen !== 'editor') return;
+      if (EditorState.activeTab !== 'stage' && EditorState.activeTab !== 'char') return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      e.preventDefault();
+      if (!spacePanHeld) {
+        spacePanHeld = true;
+        updateEditorCanvasCursors();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' && spacePanHeld) {
+        spacePanHeld = false;
+        updateEditorCanvasCursors();
+      }
+    });
+
+    window.addEventListener('blur', () => {
+      spacePanHeld = false;
+      editorPanState = null;
+      updateEditorCanvasCursors();
+    });
+
+    [
+      ['stage', 'stage-editor-canvas', 'btn-stage-view-zoom-in', 'btn-stage-view-zoom-out', 'btn-stage-view-reset'],
+      ['char', 'char-editor-canvas', 'btn-char-view-zoom-in', 'btn-char-view-zoom-out', 'btn-char-view-reset']
+    ].forEach(([tab, canvasId, zoomInId, zoomOutId, resetId]) => {
+      const canvasEl = document.getElementById(canvasId);
+      const zoomInBtn = document.getElementById(zoomInId);
+      const zoomOutBtn = document.getElementById(zoomOutId);
+      const resetBtn = document.getElementById(resetId);
+      const zoomBy = factor => {
+        if (!canvasEl) return;
+        const view = getEditorViewportState(tab);
+        zoomEditorViewAtPoint(view, canvasEl.width, canvasEl.height, view.zoom * factor, canvasEl.width / 2, canvasEl.height / 2);
+        syncEditorViewControls();
+      };
+      if (zoomInBtn) zoomInBtn.addEventListener('click', () => zoomBy(1.25));
+      if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => zoomBy(0.8));
+      if (resetBtn) resetBtn.addEventListener('click', () => resetEditorView(tab));
     });
 
     // --- Character Editor Controls ---
@@ -1954,9 +2144,8 @@
       canvas.width = canvas.parentElement.clientWidth;
       canvas.height = canvas.parentElement.clientHeight;
 
-      const scale = Math.min(canvas.width / 1280, canvas.height / 720);
-      const offsetX = (canvas.width - 1280 * scale) / 2;
-      const offsetY = (canvas.height - 720 * scale) / 2;
+      const { showCamFrame, scale, offsetX, offsetY, viewZoom } = getCharCanvasTransform(canvas);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
 
       ctx.fillStyle = '#07050e';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1997,14 +2186,23 @@
         );
       }
 
+      if (showCamFrame) {
+        const camW = 1280 / cameraZoom;
+        const camH = 720 / cameraZoom;
+        drawGameplayCameraBox(
+          ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom,
+          640 - camW / 2, 360 - camH / 2, camW, camH
+        );
+      }
+
       // Highlight selected character part
       const selPart = getSelectedCharShape();
       if (selPart && character) {
         const b = getCharPartBoundsInStage(selPart, character, charPreviewRig);
         ctx.save();
         ctx.strokeStyle = '#ffe600';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.5 / viewZoom;
+        ctx.setLineDash([6 / viewZoom, 4 / viewZoom]);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
         ctx.restore();
       }
@@ -2013,11 +2211,11 @@
     }
 
     const charCanvasEl = document.getElementById('char-editor-canvas');
+    attachEditorViewportInteractions('char', charCanvasEl);
+
     function getCharCanvasLogicalCoords(e) {
       const rect = charCanvasEl.getBoundingClientRect();
-      const scale = Math.min(charCanvasEl.width / 1280, charCanvasEl.height / 720);
-      const offsetX = (charCanvasEl.width - 1280 * scale) / 2;
-      const offsetY = (charCanvasEl.height - 720 * scale) / 2;
+      const { scale, offsetX, offsetY } = getCharCanvasTransform(charCanvasEl);
       return {
         lx: ((e.clientX - rect.left) * charCanvasEl.width / rect.width - offsetX) / scale,
         ly: ((e.clientY - rect.top) * charCanvasEl.height / rect.height - offsetY) / scale
@@ -2025,27 +2223,40 @@
     }
 
     charCanvasEl.addEventListener('mousedown', (e) => {
+      if (shouldPanOnMouseDown(e)) {
+        e.preventDefault();
+        startEditorCanvasPan('char', charCanvasEl, e);
+        return;
+      }
+      if (e.button !== 0) return;
+
       const { lx, ly } = getCharCanvasLogicalCoords(e);
       const character = getCharacterStageTransform(EditorState.selectedCharTarget);
-      if (!character || !charPreviewRig) return;
-
-      const shapes = getActiveCharacterShapes();
-      for (let i = shapes.length - 1; i >= 0; i--) {
-        const s = shapes[i];
-        if (!isCharacterPartVisible(s, EditorState.charTestPose)) continue;
-        const b = getCharPartBoundsInStage(s, character, charPreviewRig);
-        if (Math.abs(lx - b.cx) <= b.halfW + 8 && Math.abs(ly - b.cy) <= b.halfH + 8) {
-          const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());
-          charDragSnapshot = createStudioSnapshot();
-          EditorState.selectedCharShapeId = s.id;
-          EditorState.draggingItem = s;
-          EditorState.dragOffsetX = point.x - s.x;
-          EditorState.dragOffsetY = point.y - s.y;
-          renderCharLayerList();
-          syncCharPropPanel();
-          break;
+      const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      let hitShape = false;
+      if (character && charPreviewRig && !spriteSheet) {
+        const viewZoom = getEditorViewportState('char').zoom;
+        const shapes = getActiveCharacterShapes();
+        for (let i = shapes.length - 1; i >= 0; i--) {
+          const s = shapes[i];
+          if (!isCharacterPartVisible(s, EditorState.charTestPose)) continue;
+          const b = getCharPartBoundsInStage(s, character, charPreviewRig);
+          const pad = 8 / viewZoom;
+          if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
+            hitShape = true;
+            const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());
+            charDragSnapshot = createStudioSnapshot();
+            EditorState.selectedCharShapeId = s.id;
+            EditorState.draggingItem = s;
+            EditorState.dragOffsetX = point.x - s.x;
+            EditorState.dragOffsetY = point.y - s.y;
+            renderCharLayerList();
+            syncCharPropPanel();
+            break;
+          }
         }
       }
+      if (!hitShape) startEditorCanvasPan('char', charCanvasEl, e);
     });
 
     // Chart note selection, placement, and movement.

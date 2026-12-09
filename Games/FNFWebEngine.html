@@ -1177,10 +1177,16 @@
             <input id="chk-stage-cam-frame" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-400" />
             <span>CAMERA BOX</span>
           </label>
+          <div class="flex items-center gap-1 bg-black/50 border border-slate-700 rounded-lg px-1.5 py-0.5">
+            <span class="text-[10px] text-slate-400 mr-0.5">VIEW</span>
+            <button id="btn-stage-view-zoom-out" type="button" title="Zoom Out View" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">−</button>
+            <button id="btn-stage-view-reset" type="button" title="Reset View Pan & Zoom" class="px-1.5 rounded bg-slate-900 hover:bg-slate-800 text-cyan-300 font-bold min-w-[46px] text-center">100%</button>
+            <button id="btn-stage-view-zoom-in" type="button" title="Zoom In View" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+          </div>
           <span id="studio-custom-badge" class="ml-auto text-[11px] font-mono-code text-slate-400">Using Default Stage & Characters</span>
         </div>
         <div class="relative flex-1 overflow-hidden">
-          <canvas id="stage-editor-canvas" class="w-full h-full cursor-move"></canvas>
+          <canvas id="stage-editor-canvas" title="Scroll to zoom · Right-drag, Middle-drag, Space+drag, or drag empty space to pan" class="w-full h-full cursor-move"></canvas>
         </div>
       </div>
 
@@ -1425,6 +1431,16 @@
       <div id="char-canvas-panel" class="lg:col-span-6 relative flex flex-col bg-[#090712] border-r-4 border-[#0b0814] overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 bg-[#141026] border-b-2 border-slate-800 text-xs font-mono-code">
           <span id="char-preview-label" class="text-purple-300 font-bold">EDITING: OPPONENT (ON ACTIVE STAGE)</span>
+          <label class="flex items-center gap-1.5 text-[11px] text-amber-300 font-bold cursor-pointer">
+            <input id="chk-char-cam-frame" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-400" />
+            <span>CAMERA BOX</span>
+          </label>
+          <div class="flex items-center gap-1 bg-black/50 border border-slate-700 rounded-lg px-1.5 py-0.5">
+            <span class="text-[10px] text-slate-400 mr-0.5">VIEW</span>
+            <button id="btn-char-view-zoom-out" type="button" title="Zoom Out View" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">−</button>
+            <button id="btn-char-view-reset" type="button" title="Reset View Pan & Zoom" class="px-1.5 rounded bg-slate-900 hover:bg-slate-800 text-purple-300 font-bold min-w-[46px] text-center">100%</button>
+            <button id="btn-char-view-zoom-in" type="button" title="Zoom In View" class="px-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-bold">+</button>
+          </div>
           <div id="char-pose-test-controls" class="flex items-center gap-1">
             <span class="text-slate-400">POSE TEST:</span>
             <button data-test-pose="-1" class="char-pose-btn px-2 py-0.5 rounded bg-pink-600 text-white font-bold">IDLE</button>
@@ -1436,7 +1452,7 @@
           </div>
         </div>
         <div class="relative flex-1 overflow-hidden">
-          <canvas id="char-editor-canvas" class="w-full h-full cursor-move"></canvas>
+          <canvas id="char-editor-canvas" title="Scroll to zoom · Right-drag, Middle-drag, Space+drag, or drag empty space to pan" class="w-full h-full cursor-move"></canvas>
         </div>
       </div>
 
