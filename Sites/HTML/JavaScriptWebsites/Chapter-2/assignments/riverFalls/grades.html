@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- DO ../../../../ FOR FILES THAT ARE NOT HTML -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="keyword" content="">
+		<meta name="description" content="">
+		<meta name="viewport" content="">
+		<link rel="stylesheet" href="../../../../">
+		<title>Ashers Website Temp Name</title>
+		<script>
+			function calculatePrice(){
+				let homework = document.getElementById("homework").value;
+				let projects = document.getElementById("projects").value;
+				let quizzes = document.getElementById("quizzes").value;
+				let exams = document.getElementById("exams").value;
+				let finalExam = document.getElementById("finalExam").value;
+				let finalGrade = (homework * 0.10) + (projects * 0.35) + (quizzes * 0.10) + (exams * 0.30) + (finalExam * 0.15);
+				
+				document.getElementById("finalSection").innerHTML = "Your final grade is " + finalGrade.toFixed(2) + "%";
+			}
+		</script>
+	</head>
+	<body>
+		<nav>
+		<p><a href="index.html">Q1</a> | <a href="grades.html">Q2</a> | <a href="changeCalc.html">Q3</a></p>
+		</nav>
+		<header>
+			<h1>Grade Calculator</h1>
+		</header>
+		<main>
+			<h2>Find your grade!</h2>
+			<p>Homework (10%): <input type="number" min="0" max="100" id="homework"></p>
+			<p>Projects (35%): <input type="number" min="0" max="100"  id="projects"></p>
+			<p>Quizzes: (10%) <input type="number" min="0" max="100"  id="quizzes"></p>
+			<p>Exams: (30%) <input type="number" min="0" max="100"  id="exams"></p>
+			<p>Final Exam: (15%) <input type="number" min="0" max="100"  id="finalExam"></p>
+			<button onclick="calculatePrice()">Calculate</button>
+			<P id="finalSection"></p>
+		</main>
+		<footer>
+			<p>&copy; 2026 Asher <b>|</b> <a href="../../../../../../index.html">Main Homepage</a></p>
+		</footer>
+		
+	</body>
+</html>

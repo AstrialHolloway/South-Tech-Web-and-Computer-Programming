@@ -278,12 +278,17 @@
       return sheets && sheets[target] && typeof sheets[target] === 'object' ? sheets[target] : null;
     }
 
-    function getSpriteAnimationName(sheet, pose, alt = false) {
+    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null) {
       const animations = sheet && sheet.animations;
       if (!animations || typeof animations !== 'object') return '';
       const direction = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
       const base = pose >= 0 && pose <= 3 ? direction : 'idle';
-      const candidates = alt
+      const missDirection = Number.isInteger(missLane)
+        ? ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][missLane]
+        : '';
+      const candidates = missDirection
+        ? [`${missDirection}miss`, base, base.toLowerCase(), sheet.previewAnimation]
+        : alt
         ? (direction
             ? [`${direction}-alt`, `${direction}_alt`, `${direction} alt`, `alt${direction}`, direction]
             : ['idle-alt', 'idle_alt', 'idle alt', 'alt-idle', 'alt_idle', 'alt idle', 'altIdle', 'idleAlt', 'altidle', 'idle', sheet.previewAnimation])
@@ -303,7 +308,9 @@
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
       const imageAsset = getImageAsset(sheet.pngUrl);
       if (!imageAsset || !imageAsset.loaded) return;
-      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
+      const animationName = linePose && linePose.animation || getSpriteAnimationName(
+        sheet, pose, Boolean(linePose && linePose.alt), linePose && linePose.missLane
+      );
       const frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
       const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];

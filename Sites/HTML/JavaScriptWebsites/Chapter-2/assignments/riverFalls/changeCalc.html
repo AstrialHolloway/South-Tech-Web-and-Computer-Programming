@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- DO ../../../../ FOR FILES THAT ARE NOT HTML -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="keyword" content="">
+		<meta name="description" content="">
+		<meta name="viewport" content="">
+		<link rel="stylesheet" href="../../../../">
+		<title>Ashers Website Temp Name</title>
+		<script>
+			function convertCoins() {
+				let inputStr = document.getElementById("amount").value.trim();
+				let amount = parseFloat(inputStr);
+				if (isNaN(amount) || amount < 0) {
+					document.getElementById("finalSection").innerHTML = "Please enter a valid positive amount.";
+					return;
+				}
+				let totalCents = Math.round(amount * 100);
+				let quarters = Math.floor(totalCents / 25);
+				totalCents %= 25;
+				let dimes = Math.floor(totalCents / 10);
+				totalCents %= 10;
+				let nickels = Math.floor(totalCents / 5);
+				let pennies = totalCents % 5;
+				
+				document.getElementById("finalSection").innerHTML = 
+					inputStr + " will convert to:<br>" +
+					quarters + " Quarters<br>" +
+					dimes + " Dime<br>" +
+					nickels + " Nickels<br>" +
+					pennies + " Pennies";
+			}
+		</script>
+	</head>
+	<body>
+		<nav>
+			<p><a href="index.html">Q1</a> | <a href="grades.html">Q2</a> | <a href="changeCalc.html">Q3</a></p>
+		</nav>
+		<header>
+			<h1>Coin Converter</h1>
+		</header>
+		<main>
+			<h2>Convert your money!</h2>
+			<p>Enter the amount of money: <input type="text" id="amount" placeholder="e.g., 1.92"></p>
+			<button onclick="convertCoins()">Convert</button>
+			<p id="finalSection"></p>
+		</main>
+		<footer>
+			<p>&copy; 2026 Asher <b>|</b> <a href="../../../../../../index.html">Main Homepage</a></p>
+		</footer>
+		
+	</body>
+</html>

@@ -392,6 +392,17 @@
       document.getElementById('modal-results').classList.add('flex');
     }
 
+    function setMissPose(lane, lineId, duration) {
+      GameState.bfPose = 4;
+      GameState.bfPoseTimer = duration;
+      GameState.linePoses[lineId] = {
+        pose: 4,
+        missLane: lane,
+        timer: duration,
+        startedAt: performance.now() / 1000
+      };
+    }
+
     // Player Input Handling for 4 Lanes
     function handleLanePress(lane) {
       if (AppState.screen !== 'game' || !GameState.running || GameState.paused) return;
@@ -488,8 +499,7 @@
         GameState.combo = 0;
         GameState.health = Math.max(0, GameState.health - 3.5);
         GameState.score = Math.max(0, GameState.score - 50);
-        GameState.bfPose = 4; // Miss pose
-        GameState.bfPoseTimer = 0.35;
+        setMissPose(lane, 'player', 0.35);
         SoundEngine.playMenuSFX('miss');
       }
     }
@@ -651,8 +661,8 @@
               GameState.hits.miss++;
               GameState.health = Math.max(0, GameState.health - 5.5);
               GameState.score = Math.max(0, GameState.score - 100);
-              GameState.bfPose = 4; // Miss pose
-              GameState.bfPoseTimer = 0.4;
+              const missedLine = getNoteStrumLine(n, song);
+              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4);
               GameState.screenShake = 0.18;
               MediaController.setVoicesMuted(true);
               SoundEngine.playMenuSFX('miss');

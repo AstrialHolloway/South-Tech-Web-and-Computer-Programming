@@ -18,6 +18,24 @@ function functionSource(source, name) {
   throw new Error(`Could not find end of ${name}`);
 }
 
+test('miss poses use the directional sing miss animation when available', () => {
+  const context = vm.createContext({});
+  vm.runInContext(functionSource(renderingSource, 'getSpriteAnimationName'), context);
+  const directions = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
+
+  directions.forEach((direction, lane) => {
+    const sheet = {
+      animations: {
+        idle: [{}],
+        [`sing${direction}miss`]: [{}]
+      }
+    };
+    assert.equal(context.getSpriteAnimationName(sheet, 4, false, lane), `sing${direction}miss`);
+  });
+
+  assert.equal(context.getSpriteAnimationName({ animations: { idle: [{}] } }, 4, false, 1), 'idle');
+});
+
 test('Sparrow trim offsets position frames inside their centered source frame', () => {
   const context = vm.createContext({
     getImageAsset: () => ({ loaded: true, image: {} }),
