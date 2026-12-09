@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- DO ../../../../ FOR FILES THAT ARE NOT HTML -->
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="keyword" content="">
+		<meta name="description" content="">
+		<meta name="viewport" content="">
+		<link rel="stylesheet" href="../../../../">
+		<title>Ashers Website Temp Name</title>
+		<script>
+		function complete(){
+			let emp = document.getElementById("employee").value;
+			let job = document.getElementById("job").value;
+			let years = parseInt(document.getElementById("years").value);
+			let bonus = years * 100
+			document.getElementById("work").innerHTML = job;
+			document.getElementById("output").innerHTML = "You earned a bonus of "+ bonus +".<br> Thank you for filling out the form " + emp + "!";
+			
+		}
+		</script>
+	</head>
+	<body>
+		<header>
+			<h1>Work Information</h1>
+		</header>
+		<nav>
+			
+		</nav>
+		<main>
+			<p>Enter Employee Name: <input type="text" id="employee"></p>
+			<p>Enter Current Job: <input type="text" id="job"></p>
+			<p>Enter Years of Employment: <input type="text" id="years"></p>
+			<button onclick="complete()">Complete</button>
+			<ul>
+				<li>World Wide Technology</li>
+				<li>Poeing</li>
+				<li id="work"></li>
+			</ul>
+			<p id="output"></p>
+		</main>
+		<footer>
+			<p>&copy; 2026 Asher <b>|</b> <a href="../../../../../index.html">Main Homepage</a></p>
+		</footer>
+		
+	</body>
+</html>
