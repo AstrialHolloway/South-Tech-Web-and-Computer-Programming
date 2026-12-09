@@ -175,10 +175,9 @@
       };
     }
 
-    const imageUrlCache = new Map();
+    const imageAssetCache = new Map();
     const spriteFrameCache = new Map();
-    const MAX_CACHED_SPRITE_FRAMES = 400;
-    const MAX_TEXTURE_DIM = 4096;
+    const MAX_CACHED_SPRITE_FRAMES = 250;
 
     function dataUrlToBlobUrl(dataUrl) {
       try {
@@ -198,22 +197,12 @@
       }
     }
 
-    function getFastUrlCacheKey(url) {
-      if (url.length <= 256) return normalizeGitHubAudioUrl(url);
-      return `${url.length}:${url.slice(0, 48)}:${url.slice(url.length >> 1, (url.length >> 1) + 32)}:${url.slice(-48)}`;
-    }
-
-    function getImageAsset(url, sheetOwner = null) {
+    function getImageAsset(url) {
       if (typeof url !== 'string' || !url) return null;
-
-      if (sheetOwner && typeof sheetOwner === 'object' && sheetOwner._cachedAsset && sheetOwner._cachedAssetUrl === url) {
-        return sheetOwner._cachedAsset;
-      }
-
-      const cacheKey = getFastUrlCacheKey(url);
-      let asset = imageUrlCache.get(cacheKey);
+      const cacheKey = url.length > 2048 ? `${url.length}:${url.slice(0, 64)}:${url.slice(-64)}` : normalizeGitHubAudioUrl(url);
+      let asset = imageAssetCache.get(cacheKey);
       if (!asset) {
-        const resolvedUrl = url.startsWith('data:') && url.length > 512 * 1024
+        const resolvedUrl = url.startsWith('data:') && url.length > 1024 * 1024
           ? dataUrlToBlobUrl(url)
           : normalizeGitHubAudioUrl(url);
         const image = new Image();
@@ -225,243 +214,63 @@
           failed: false,
           bitmap: null,
           stageBitmap: null,
-          atlasScale: 1,
-          isLarge: false,
-          prewarmed: false
+          isLarge: false
         };
-
         image.onload = () => {
           asset.loaded = true;
           const w = image.naturalWidth || 0;
           const h = image.naturalHeight || 0;
-          const maxSide = Math.max(w, h);
-
-          if (maxSide > MAX_TEXTURE_DIM || (w * h) > 16777216) {
+          // Treat anything over 4096px or >16MP as a large texture to avoid GPU stalls
+          if (w > 4096 || h > 4096 || (w * h) > 16777216) {
             asset.isLarge = true;
-            asset.atlasScale = Math.min(1, MAX_TEXTURE_DIM / maxSide);
           }
-
           if (window.createImageBitmap) {
             if (!asset.isLarge) {
               createImageBitmap(image)
                 .then(bm => { asset.bitmap = bm; })
                 .catch(() => {});
             } else {
-              const targetW = Math.max(1, Math.round(w * asset.atlasScale));
-              const targetH = Math.max(1, Math.round(h * asset.atlasScale));
-              createImageBitmap(image, {
-                resizeWidth: targetW,
-                resizeHeight: targetH,
-                resizeQuality: 'medium'
-              })
-                .then(bm => {
-                  asset.bitmap = bm;
-                  asset.stageBitmap = bm;
-                })
+              // Create a downscaled max-2048px bitmap for standalone stage images
+              const scale = Math.min(1, 2048 / Math.max(w, h));
+              const targetW = Math.max(1, Math.round(w * scale));
+              const targetH = Math.max(1, Math.round(h * scale));
+              createImageBitmap(image, { resizeWidth: targetW, resizeHeight: targetH, resizeQuality: 'medium' })
+                .then(bm => { asset.stageBitmap = bm; })
                 .catch(() => {});
             }
           }
         };
-
         image.onerror = () => { asset.failed = true; };
         image.src = resolvedUrl;
-        imageUrlCache.set(cacheKey, asset);
-      }
-
-      if (sheetOwner && typeof sheetOwner === 'object') {
-        sheetOwner._cachedAsset = asset;
-        sheetOwner._cachedAssetUrl = url;
+        imageAssetCache.set(cacheKey, asset);
       }
       return asset;
     }
 
     function getCachedSpriteFrame(asset, frame) {
-      let frameKey = frame._cacheKey;
-      if (!frameKey) {
-        frameKey = `${asset.cacheKey}|${frame.x},${frame.y},${frame.width},${frame.height}`;
-        frame._cacheKey = frameKey;
-      }
-
-      const cached = spriteFrameCache.get(frameKey);
+      const frameKey = `${asset.cacheKey}|${frame.x},${frame.y},${frame.width},${frame.height}`;
+      let cached = spriteFrameCache.get(frameKey);
       if (cached) {
+        // Refresh LRU order
         spriteFrameCache.delete(frameKey);
         spriteFrameCache.set(frameKey, cached);
         return cached;
       }
-
       if (spriteFrameCache.size >= MAX_CACHED_SPRITE_FRAMES) {
         const oldestKey = spriteFrameCache.keys().next().value;
-        const oldestEntry = spriteFrameCache.get(oldestKey);
-        if (oldestEntry && oldestEntry.source && typeof oldestEntry.source.close === 'function') {
-          oldestEntry.source.close();
-        }
         spriteFrameCache.delete(oldestKey);
       }
-
-      const sourceImg = asset.bitmap || asset.image;
-      const scale = asset.bitmap ? asset.atlasScale : 1;
-
-      const sx = Math.floor(frame.x * scale);
-      const sy = Math.floor(frame.y * scale);
-      const sw = Math.max(1, Math.round(frame.width * scale));
-      const sh = Math.max(1, Math.round(frame.height * scale));
-
-      const frameDownscale = Math.min(1, 1024 / Math.max(sw, sh));
-      const dw = Math.max(1, Math.round(sw * frameDownscale));
-      const dh = Math.max(1, Math.round(sh * frameDownscale));
-
       const offCanvas = document.createElement('canvas');
-      offCanvas.width = dw;
-      offCanvas.height = dh;
+      offCanvas.width = frame.width;
+      offCanvas.height = frame.height;
       const offCtx = offCanvas.getContext('2d', { alpha: true });
-      offCtx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, dw, dh);
-
-      const entry = {
-        source: offCanvas,
-        width: dw,
-        height: dh
-      };
-
-      if (window.createImageBitmap) {
-        createImageBitmap(offCanvas)
-          .then(bm => {
-            if (spriteFrameCache.get(frameKey) === entry) {
-              entry.source = bm;
-            } else {
-              bm.close();
-            }
-          })
-          .catch(() => {});
-      }
-
-      spriteFrameCache.set(frameKey, entry);
-      return entry;
-    }
-
-    function prewarmSpriteSheet(sheet) {
-      if (!sheet || !sheet.pngUrl || !sheet.animations) return;
-      const asset = getImageAsset(sheet.pngUrl, sheet);
-      if (!asset || !asset.loaded || asset.prewarmed) return;
-      if (asset.isLarge && !asset.bitmap) return;
-
-      asset.prewarmed = true;
-      const allFrames = [];
-      const seen = new Set();
-
-      for (const animName of Object.keys(sheet.animations)) {
-        const frames = sheet.animations[animName];
-        if (!Array.isArray(frames)) continue;
-        for (const frame of frames) {
-          if (!frame || frame.width <= 0 || frame.height <= 0) continue;
-          const sig = `${frame.x},${frame.y},${frame.width},${frame.height}`;
-          if (!seen.has(sig)) {
-            seen.add(sig);
-            allFrames.push(frame);
-          }
-        }
-      }
-
-      const framesToWarm = allFrames.slice(0, MAX_CACHED_SPRITE_FRAMES);
-      let index = 0;
-
-      function warmChunk(deadline) {
-        while (index < framesToWarm.length && (!deadline || deadline.timeRemaining() > 4)) {
-          getCachedSpriteFrame(asset, framesToWarm[index++]);
-        }
-        if (index < framesToWarm.length) {
-          if (window.requestIdleCallback) {
-            requestIdleCallback(warmChunk, { timeout: 200 });
-          } else {
-            setTimeout(() => warmChunk(null), 16);
-          }
-        }
-      }
-
-      if (window.requestIdleCallback) {
-        requestIdleCallback(warmChunk, { timeout: 200 });
-      } else {
-        setTimeout(() => warmChunk(null), 16);
-      }
-    }
-    // Tracks loading progress for all images/spritesheets in the active song
-    function getSongAssetLoadProgress(song = AppState.activeSong) {
-      if (!song) return { ready: true, loaded: 1, total: 1, label: 'Ready' };
-
-      const urls = new Set();
-      const sheets = [];
-
-      // Collect character spritesheets
-      const spriteSheets = song.customCharacters && song.customCharacters.spriteSheets;
-      if (spriteSheets && typeof spriteSheets === 'object') {
-        Object.values(spriteSheets).forEach(sheet => {
-          if (sheet && typeof sheet.pngUrl === 'string' && sheet.pngUrl) {
-            urls.add(sheet.pngUrl);
-            sheets.push(sheet);
-          }
-        });
-      }
-
-      // Collect stage images
-      if (song.customStage && Array.isArray(song.customStage.items)) {
-        song.customStage.items.forEach(item => {
-          if (item && item.type === 'image' && typeof item.url === 'string' && item.url) {
-            urls.add(item.url);
-          }
-        });
-      }
-
-      // Collect health icons
-      ['player', 'opponent'].forEach(side => {
-        const icon = getHealthIcon(song, side);
-        if (icon && typeof icon.image === 'string' && icon.image) {
-          urls.add(icon.image);
-        }
-      });
-
-      if (urls.size === 0) return { ready: true, loaded: 1, total: 1, label: 'Ready' };
-
-      let totalUnits = 0;
-      let completedUnits = 0;
-      let statusLabel = 'Loading stage & characters...';
-
-      for (const url of urls) {
-        totalUnits += 2; // 1 for network/image decode, 1 for GPU bitmap resize/slice
-        const asset = getImageAsset(url);
-        if (!asset) {
-          completedUnits += 2;
-          continue;
-        }
-        if (asset.failed) {
-          completedUnits += 2;
-          continue;
-        }
-        if (asset.loaded) {
-          completedUnits += 1;
-          // If it's a massive >4096px texture, wait for the downscaled GPU bitmap to finish
-          if (!asset.isLarge || asset.bitmap) {
-            completedUnits += 1;
-          } else {
-            statusLabel = 'Optimizing large spritesheet for GPU...';
-          }
-        } else {
-          statusLabel = 'Decoding spritesheet textures...';
-        }
-      }
-
-      // Kick off pre-warming for all sheets so initial frames are cached before frame 1
-      for (const sheet of sheets) {
-        const asset = getImageAsset(sheet.pngUrl, sheet);
-        if (asset && asset.loaded && (!asset.isLarge || asset.bitmap) && !asset.prewarmed) {
-          prewarmSpriteSheet(sheet);
-        }
-      }
-
-      return {
-        ready: completedUnits >= totalUnits,
-        loaded: completedUnits,
-        total: Math.max(1, totalUnits),
-        label: statusLabel
-      };
+      offCtx.drawImage(
+        asset.bitmap || asset.image,
+        frame.x, frame.y, frame.width, frame.height,
+        0, 0, frame.width, frame.height
+      );
+      spriteFrameCache.set(frameKey, offCanvas);
+      return offCanvas;
     }
 
     function getCharacterSpriteSheet(song, target) {
@@ -469,17 +278,12 @@
       return sheets && sheets[target] && typeof sheets[target] === 'object' ? sheets[target] : null;
     }
 
-    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null) {
+    function getSpriteAnimationName(sheet, pose, alt = false) {
       const animations = sheet && sheet.animations;
       if (!animations || typeof animations !== 'object') return '';
       const direction = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
       const base = pose >= 0 && pose <= 3 ? direction : 'idle';
-      const missDirection = Number.isInteger(missLane)
-        ? ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][missLane]
-        : '';
-      const candidates = missDirection
-        ? [`${missDirection}miss`, base, base.toLowerCase(), sheet.previewAnimation]
-        : alt
+      const candidates = alt
         ? (direction
             ? [`${direction}-alt`, `${direction}_alt`, `${direction} alt`, `alt${direction}`, direction]
             : ['idle-alt', 'idle_alt', 'idle alt', 'alt-idle', 'alt_idle', 'alt idle', 'altIdle', 'idleAlt', 'altidle', 'idle', sheet.previewAnimation])
@@ -497,50 +301,21 @@
     }
 
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
-      const imageAsset = getImageAsset(sheet.pngUrl, sheet);
+      const imageAsset = getImageAsset(sheet.pngUrl);
       if (!imageAsset || !imageAsset.loaded) return;
-
-      if (!imageAsset.prewarmed) {
-        prewarmSpriteSheet(sheet);
-      }
-
-      const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
-      const alt = Boolean(linePose && linePose.alt);
-      const missLane = linePose && linePose.missLane;
-
-      let animationName = (linePose && linePose.animation) || getSpriteAnimationName(sheet, pose, alt, missLane);
-      let frames = sheet.animations && sheet.animations[animationName];
+      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
+      const frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
-
-      let animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
-      let frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
+      const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+      const frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
         ? animationSettings.fps
         : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
-
-      let hasStartTime = linePose && Number.isFinite(linePose.startedAt) && linePose.startedAt > 0;
-      let elapsed = hasStartTime ? Math.max(0, safeNowSec - linePose.startedAt) : safeNowSec;
-      let requestedFrameIndex = linePose && Number.isFinite(linePose.frameIndex)
+      const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+      const hasStartTime = linePose && Number.isFinite(linePose.startedAt) && linePose.startedAt > 0;
+      const elapsed = hasStartTime ? Math.max(0, safeNowSec - linePose.startedAt) : safeNowSec;
+      const requestedFrameIndex = linePose && Number.isFinite(linePose.frameIndex)
         ? linePose.frameIndex
         : Math.floor(elapsed * frameRate);
-
-      // Return to idle once a non-looping custom event animation finishes
-      const isInEditor = typeof AppState !== 'undefined' && AppState && AppState.screen === 'editor';
-      if (!isInEditor && linePose && linePose.animation && hasStartTime &&
-          animationSettings && animationSettings.looped === false &&
-          requestedFrameIndex >= frames.length) {
-        animationName = getSpriteAnimationName(sheet, -1, alt, null);
-        frames = sheet.animations && sheet.animations[animationName];
-        if (!Array.isArray(frames) || !frames.length) return;
-
-        animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
-        frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
-          ? animationSettings.fps
-          : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
-
-        hasStartTime = false;
-        requestedFrameIndex = Math.floor(safeNowSec * frameRate);
-      }
-
       const shouldClamp = hasStartTime && animationSettings && animationSettings.looped === false;
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
@@ -548,13 +323,10 @@
       const frame = frames[frameIndex];
       if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) ||
           frame.width <= 0 || frame.height <= 0) return;
-
       const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
       const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
       const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
-
-      const cachedFrame = getCachedSpriteFrame(imageAsset, frame);
 
       ctx.save();
       ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
@@ -565,10 +337,9 @@
       ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = sheet.flipX ? -1 : 1;
       ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
-
       ctx.drawImage(
-        cachedFrame.source,
-        0, 0, cachedFrame.width, cachedFrame.height,
+        imageAsset.image,
+        frame.x, frame.y, frame.width, frame.height,
         -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
       );
       ctx.restore();
@@ -1512,93 +1283,6 @@
       const variantOffsetY = Number.isFinite(variantOffset?.y) && Math.abs(variantOffset.y) <= 100 ? variantOffset.y : 0;
       drawHealthBarIcon(ctx, x + (offsetX + variantOffsetX) * unitScale, y + (offsetY + variantOffsetY) * unitScale,
         pulseScale * scale, isPlayer, song, isDanger);
-    }
-
-    function drawSongLoadingScreen(ctx, width, height, song = AppState.activeSong, customStatus = null) {
-      const progressInfo = getSongAssetLoadProgress(song);
-      const ratio = Math.min(1, Math.max(0, progressInfo.loaded / progressInfo.total));
-      const now = performance.now() / 1000;
-
-      ctx.save();
-
-      // Dark FNF backdrop
-      const bg = ctx.createLinearGradient(0, 0, 0, height);
-      bg.addColorStop(0, '#0f0722');
-      bg.addColorStop(1, '#070412');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, width, height);
-
-      // Animated subtle grid/pulse accents
-      const pulse = 0.5 + 0.5 * Math.sin(now * 5);
-      ctx.fillStyle = `rgba(255, 42, 133, ${0.05 + pulse * 0.04})`;
-      ctx.beginPath();
-      ctx.arc(width * 0.5, height * 0.45, 220 + pulse * 20, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Song title
-      const songTitle = (song && (song.title || song.name)) || 'LOADING TRACK';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 42px system-ui, -apple-system, sans-serif';
-      ctx.fillText(songTitle.toUpperCase(), width * 0.5, height * 0.38);
-
-      // Status subtitle
-      const statusText = customStatus || progressInfo.label || 'Preparing stage...';
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-      ctx.fillText(statusText, width * 0.5, height * 0.46);
-
-      // Progress bar container
-      const barW = Math.min(540, width * 0.65);
-      const barH = 22;
-      const barX = (width - barW) * 0.5;
-      const barY = height * 0.54;
-
-      ctx.fillStyle = '#1e1633';
-      ctx.strokeStyle = '#ff2a85';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(barX, barY, barW, barH, 11);
-      } else {
-        ctx.rect(barX, barY, barW, barH);
-      }
-      ctx.fill();
-      ctx.stroke();
-
-      // Progress bar fill
-      const fillW = Math.max(0, (barW - 6) * ratio);
-      if (fillW > 0) {
-        const fillGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-        fillGrad.addColorStop(0, '#ff2a85');
-        fillGrad.addColorStop(1, '#00f0ff');
-        ctx.fillStyle = fillGrad;
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(barX + 3, barY + 3, fillW, barH - 6, 8);
-        } else {
-          ctx.rect(barX + 3, barY + 3, fillW, barH - 6);
-        }
-        ctx.fill();
-      }
-
-      // Percentage readout
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 15px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`${Math.round(ratio * 100)}%`, width * 0.5, barY + barH + 26);
-
-      // Animated bouncing mini-arrows at the bottom
-      const arrowColors = ['#c24b99', '#00ffff', '#12fa05', '#f9393f'];
-      for (let i = 0; i < 4; i++) {
-        const bounceY = Math.sin(now * 8 - i * 0.7) * 8;
-        const ax = width * 0.5 + (i - 1.5) * 44;
-        const ay = height * 0.72 + bounceY;
-        drawArrowShape(ctx, ax, ay, 28, i, arrowColors[i], '#0b0814', 0.9);
-      }
-
-      ctx.restore();
-      return progressInfo.ready;
     }
 
     function drawHealthBar(ctx, song, { x, y, width, height, hudScale, health, iconPulse, opponentLosing, playerLosing }) {
