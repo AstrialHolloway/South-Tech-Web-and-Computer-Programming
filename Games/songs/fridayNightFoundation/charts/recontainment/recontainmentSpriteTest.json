@@ -3140,98 +3140,112 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 75405,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 75568,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 75730,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 75892,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 76054,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 76378,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 76703,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 76865,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77027,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77189,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77351,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77514,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77676,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 77838,
@@ -3336,98 +3350,112 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 80603,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 80765,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 80928,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 81090,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 81414,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 81576,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 81900,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82063,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82225,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82387,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82549,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82711,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 82873,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 83027,
@@ -3441,7 +3469,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 83189,
@@ -3539,7 +3568,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 85622,
@@ -3553,119 +3583,136 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 85863,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 85945,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 86107,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 86269,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 86431,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 86755,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87080,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87161,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87242,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87404,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87566,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87647,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87728,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 87890,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 88053,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 88215,
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 88216,
@@ -3791,7 +3838,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 90811,
@@ -3805,112 +3853,128 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91051,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91132,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91294,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91457,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91781,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91862,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 91943,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92024,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92105,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92186,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92267,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92430,
       "lane": 0,
       "side": 0,
       "sustain": 203,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92754,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 92916,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 93078,
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 93405,
@@ -4813,133 +4877,152 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 106541,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 106622,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 106703,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 106865,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107027,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107189,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107270,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107351,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107514,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107676,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 107838,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108000,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108162,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108324,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108486,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108568,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108649,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108811,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 108973,
@@ -4953,7 +5036,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 109135,
@@ -5093,112 +5177,128 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 111733,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 111814,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 111895,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 112057,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 112219,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 112543,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 112706,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 112868,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113030,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113192,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113354,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113516,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113679,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 113841,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 114003,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 114162,
@@ -5212,7 +5312,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 114324,
@@ -5898,7 +5999,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 126811,
@@ -5912,7 +6014,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 126973,
@@ -5926,7 +6029,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 127135,
@@ -5940,280 +6044,320 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 127457,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 127619,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 127781,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 127943,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128024,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128105,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128267,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128430,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128592,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128754,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 128916,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129078,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129159,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129240,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129321,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129403,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129565,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129727,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 129889,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130051,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130213,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130376,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130457,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130538,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130700,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 130862,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131024,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131186,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131267,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131348,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131430,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131511,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131673,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131754,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131835,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131916,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 131997,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 132159,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 132321,
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 132324,
@@ -7900,7 +8044,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 155676,
@@ -7921,7 +8066,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 155838,
@@ -7942,7 +8088,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 155919,
@@ -7963,7 +8110,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156000,
@@ -7984,7 +8132,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156162,
@@ -8005,7 +8154,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156324,
@@ -8026,7 +8176,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156486,
@@ -8047,7 +8198,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156568,
@@ -8068,7 +8220,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156649,
@@ -8089,7 +8242,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156811,
@@ -8110,7 +8264,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 156973,
@@ -8131,7 +8286,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157135,
@@ -8152,7 +8308,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157297,
@@ -8173,7 +8330,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157459,
@@ -8194,7 +8352,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157622,
@@ -8215,7 +8374,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157703,
@@ -8236,7 +8396,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157784,
@@ -8257,7 +8418,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157865,
@@ -8278,7 +8440,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 157946,
@@ -8299,7 +8462,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 158027,
@@ -8320,7 +8484,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 158108,
@@ -8341,7 +8506,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 158189,
@@ -8572,7 +8738,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162323,
@@ -8586,7 +8753,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162485,
@@ -8600,7 +8768,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162566,
@@ -8614,7 +8783,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162647,
@@ -8628,7 +8798,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162810,
@@ -8642,7 +8813,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 162972,
@@ -8656,7 +8828,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 163053,
@@ -8670,7 +8843,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 163134,
@@ -8684,7 +8858,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 163296,
@@ -8698,7 +8873,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 163458,
@@ -8712,7 +8888,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 163459,
@@ -9083,7 +9260,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170189,
@@ -9104,7 +9282,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170270,
@@ -9125,7 +9304,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170351,
@@ -9146,7 +9326,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170432,
@@ -9167,7 +9348,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170514,
@@ -9188,7 +9370,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170595,
@@ -9209,7 +9392,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170757,
@@ -9230,7 +9414,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170838,
@@ -9251,7 +9436,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 170919,
@@ -9272,7 +9458,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 171081,
@@ -9293,7 +9480,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 171162,
@@ -9314,7 +9502,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 171243,
@@ -9342,7 +9531,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 171405,
@@ -9496,7 +9686,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 173838,
@@ -9510,119 +9701,136 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174161,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174323,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174485,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174647,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174810,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174891,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 174972,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175134,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175296,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175458,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175620,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175783,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 175945,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 176026,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 176107,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 176269,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 176432,
@@ -9888,126 +10096,144 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 179194,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 179356,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 179518,
       "lane": 0,
       "side": 0,
       "sustain": 162,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 179843,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180005,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180167,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180329,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180491,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180572,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180653,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180735,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180816,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 180978,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181140,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181221,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181302,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181464,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181622,
@@ -10021,7 +10247,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 243,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 181784,
@@ -11512,7 +11739,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 204973,
@@ -11533,7 +11761,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 205297,
@@ -11554,7 +11783,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 205622,
@@ -11575,7 +11805,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 205784,
@@ -11596,7 +11827,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 205865,
@@ -11617,7 +11849,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 205946,
@@ -11638,7 +11871,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 206108,
@@ -11659,7 +11893,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 206432,
@@ -11680,7 +11915,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 206757,
@@ -11701,7 +11937,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 206919,
@@ -11722,7 +11959,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207000,
@@ -11743,7 +11981,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207081,
@@ -11764,7 +12003,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207243,
@@ -11785,7 +12025,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207405,
@@ -11806,7 +12047,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207565,
@@ -11834,7 +12076,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 207890,
@@ -11862,7 +12105,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 208214,
@@ -11890,7 +12134,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 208376,
@@ -11918,7 +12163,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 208538,
@@ -11946,7 +12192,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 122,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 208701,
@@ -11974,7 +12221,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209025,
@@ -12002,7 +12250,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209106,
@@ -12030,7 +12279,8 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209187,
@@ -12058,7 +12308,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209349,
@@ -12086,7 +12337,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209511,
@@ -12114,7 +12366,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209674,
@@ -12142,7 +12395,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209836,
@@ -12170,7 +12424,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 209998,
@@ -12198,7 +12453,8 @@
       "lane": 3,
       "side": 0,
       "sustain": 2473,
-      "lineId": "custom-1796738604571-edr9k2"
+      "lineId": "custom-1796738604571-edr9k2",
+      "type": "alt-animation"
     },
     {
       "time": 210160,
@@ -23147,7 +23403,7 @@
           "idle-alt": {
             "prefix": "Visor_idle",
             "offsetX": 45,
-            "offsetY": 5,
+            "offsetY": 15,
             "fps": 24,
             "looped": false
           },
@@ -23161,7 +23417,7 @@
           "singRIGHT-alt": {
             "prefix": "Visor_right",
             "offsetX": -10,
-            "offsetY": 0,
+            "offsetY": 10,
             "fps": 24,
             "looped": false
           },
@@ -23173,7 +23429,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "singDOWN-alt",
+        "previewAnimation": "bampot",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -28766,7 +29022,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|5703,3912,525,943"
             }
           ],
-          "down": [
+          "singDOWN": [
             {
               "x": 2260,
               "y": 2842,
@@ -29058,7 +29314,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|6784,4715,488,928"
             }
           ],
-          "left": [
+          "singLEFT": [
             {
               "x": 1692,
               "y": 2842,
@@ -29180,7 +29436,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|1676,4056,519,900"
             }
           ],
-          "right": [
+          "singRIGHT": [
             {
               "x": 2725,
               "y": 4056,
@@ -29302,7 +29558,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|3227,4973,503,884"
             }
           ],
-          "up": [
+          "singUP": [
             {
               "x": 6784,
               "y": 0,
@@ -29762,7 +30018,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|4573,2052,530,934"
             }
           ],
-          "down_alt": [
+          "singDOWN-alt": [
             {
               "x": 6784,
               "y": 1929,
@@ -29884,7 +30140,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|4573,2986,521,922"
             }
           ],
-          "idle_alt": [
+          "idle-alt": [
             {
               "x": 6239,
               "y": 1894,
@@ -30054,7 +30310,7 @@
               "_cacheKey": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png|6239,4801,516,973"
             }
           ],
-          "left_alt": [
+          "singLEFT-alt": [
             {
               "x": 933,
               "y": 0,
@@ -30168,7 +30424,7 @@
               "name": "left_alt0009"
             }
           ],
-          "right_alt": [
+          "singRIGHT-alt": [
             {
               "x": 6239,
               "y": 2871,
@@ -30282,7 +30538,7 @@
               "name": "right_alt0009"
             }
           ],
-          "up_alt": [
+          "singUP-alt": [
             {
               "x": 787,
               "y": 921,
@@ -30403,17 +30659,17 @@
         },
         "animationPrefixes": {
           "Lock_in": "Lock_in",
-          "down": "down",
           "idle": "idle",
-          "left": "left",
-          "right": "right",
-          "up": "up",
           "cheer": "cheer",
-          "down_alt": "down_alt",
-          "idle_alt": "idle_alt",
-          "left_alt": "left_alt",
-          "right_alt": "right_alt",
-          "up_alt": "up_alt"
+          "singDOWN": "down",
+          "singLEFT": "left",
+          "singUP": "up",
+          "singRIGHT": "right",
+          "singDOWN-alt": "down_alt",
+          "idle-alt": "idle_alt",
+          "singLEFT-alt": "left_alt",
+          "singRIGHT-alt": "right_alt",
+          "singUP-alt": "up_alt"
         },
         "atlasFrames": [
           {
@@ -32561,14 +32817,7 @@
           "Lock_in": {
             "prefix": "Lock_in",
             "offsetX": -5,
-            "offsetY": -45,
-            "fps": 24,
-            "looped": false
-          },
-          "down": {
-            "prefix": "down",
-            "offsetX": 75,
-            "offsetY": 19,
+            "offsetY": -55,
             "fps": 24,
             "looped": false
           },
@@ -32579,27 +32828,6 @@
             "fps": 24,
             "looped": false
           },
-          "left": {
-            "prefix": "left",
-            "offsetX": -32,
-            "offsetY": 10,
-            "fps": 24,
-            "looped": false
-          },
-          "right": {
-            "prefix": "right",
-            "offsetX": 71,
-            "offsetY": 17,
-            "fps": 24,
-            "looped": false
-          },
-          "up": {
-            "prefix": "up",
-            "offsetX": -5,
-            "offsetY": -5,
-            "fps": 24,
-            "looped": false
-          },
           "cheer": {
             "prefix": "cheer",
             "offsetX": 5,
@@ -32607,43 +32835,71 @@
             "fps": 24,
             "looped": false
           },
-          "down_alt": {
+          "singDOWN": {
+            "prefix": "down",
+            "offsetX": 75,
+            "offsetY": 19,
+            "fps": 24,
+            "looped": false
+          },
+          "singLEFT": {
+            "prefix": "left",
+            "offsetX": -32,
+            "offsetY": 10,
+            "fps": 24,
+            "looped": false
+          },
+          "singUP": {
+            "prefix": "up",
+            "offsetX": -5,
+            "offsetY": -5,
+            "fps": 24,
+            "looped": false
+          },
+          "singRIGHT": {
+            "prefix": "right",
+            "offsetX": 71,
+            "offsetY": 17,
+            "fps": 24,
+            "looped": false
+          },
+          "singDOWN-alt": {
             "prefix": "down_alt",
             "offsetX": 33,
             "offsetY": 0,
             "fps": 24,
             "looped": false
           },
-          "idle_alt": {
+          "idle-alt": {
             "prefix": "idle_alt",
             "offsetX": 49,
             "offsetY": -21,
             "fps": 24,
             "looped": false
           },
-          "left_alt": {
+          "singLEFT-alt": {
             "prefix": "left_alt",
-            "offsetX": 0,
-            "offsetY": 0,
+            "offsetX": 112,
+            "offsetY": 5,
             "fps": 24,
             "looped": false
           },
-          "right_alt": {
+          "singRIGHT-alt": {
             "prefix": "right_alt",
-            "offsetX": 0,
-            "offsetY": 0,
+            "offsetX": 115,
+            "offsetY": -25,
             "fps": 24,
             "looped": false
           },
-          "up_alt": {
+          "singUP-alt": {
             "prefix": "up_alt",
-            "offsetX": 0,
-            "offsetY": 0,
+            "offsetX": 187,
+            "offsetY": -15,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "idle_alt",
+        "previewAnimation": "Lock_in",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
