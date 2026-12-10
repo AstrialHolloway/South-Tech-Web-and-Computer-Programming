@@ -625,7 +625,12 @@
         GameState.combo = 0;
         GameState.health = Math.max(0, GameState.health - 3.5);
         GameState.score = Math.max(0, GameState.score - 50);
-        setMissPose(lane, 'player', 0.35);
+        const playerLines = getSongStrumLines(AppState.activeSong).filter(l => isPlayerStrumLine(l));
+        if (playerLines.length) {
+          playerLines.forEach(l => setMissPose(lane, l.id, 0.35));
+        } else {
+          setMissPose(lane, 'player', 0.35);
+        }
         SoundEngine.playMenuSFX('miss');
       }
     }

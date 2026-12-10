@@ -282,11 +282,40 @@
       const animations = sheet && sheet.animations;
       if (!animations || typeof animations !== 'object') return '';
       if (pose === 4) {
-        const missDir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][missLane ?? 0];
+        const laneIdx = missLane ?? 0;
+        const missDir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][laneIdx];
+        const dirWord = ['LEFT', 'DOWN', 'UP', 'RIGHT'][laneIdx];
         const standardMisses = [
-          `${missDir}miss`, `${missDir}Miss`, `${missDir}-miss`, `${missDir}_miss`,
+          `${missDir}miss`, `${missDir}Miss`, `${missDir}-miss`, `${missDir}_miss`, `${missDir} miss`,
           'miss', 'singLEFTmiss', 'singDOWNmiss', 'singUPmiss', 'singRIGHTmiss'
         ];
+        const missCandidates = alt
+          ? [
+              `${missDir}miss-alt`, `${missDir}miss_alt`, `${missDir}miss alt`,
+              `${missDir}-alt-miss`, `${missDir}_alt_miss`, `${missDir}AltMiss`, `${missDir}MissAlt`,
+              `alt${missDir}miss`, 'miss-alt', 'miss_alt', 'alt-miss',
+              ...standardMisses
+            ]
+          : standardMisses;
+        const validKeys = Object.keys(animations).filter(name => Array.isArray(animations[name]) && animations[name].length);
+        for (const candidate of missCandidates) {
+          if (candidate && Array.isArray(animations[candidate]) && animations[candidate].length) return candidate;
+        }
+        for (const lc of missCandidates.map(c => c.toLowerCase())) {
+          const match = validKeys.find(key => key.toLowerCase() === lc);
+          if (match) return match;
+        }
+        // Fallback: match any animation key containing both the direction (LEFT/DOWN/UP/RIGHT) and "miss"
+        const fuzzyMiss = validKeys.find(key => {
+          const upper = key.toUpperCase();
+          return upper.includes('MISS') && upper.includes(dirWord) && (!alt || upper.includes('ALT'));
+        }) || validKeys.find(key => {
+          const upper = key.toUpperCase();
+          return upper.includes('MISS') && upper.includes(dirWord);
+        }) || validKeys.find(key => key.toUpperCase().includes('MISS'));
+        if (fuzzyMiss) return fuzzyMiss;
+        return validKeys[0] || '';
+      }
         const missCandidates = alt
           ? [
               `${missDir}miss-alt`, `${missDir}miss_alt`, `${missDir}miss alt`,
@@ -1119,21 +1148,25 @@
           drawBuiltInStageBackdrop(ctx, 1280, 720, song);
           ctx.restore();
         } else if (item.type === 'character') {
-          const line = item.lineId && getSongStrumLines(song).find(entry => entry.id === item.lineId);
+          const allLines = getSongStrumLines(song);
+          const line = item.lineId
+            ? allLines.find(entry => entry.id === item.lineId)
+            : allLines.find(entry => (item.role === 'player' ? isPlayerStrumLine(entry) : !isPlayerStrumLine(entry)));
           const isPlayer = line ? isPlayerStrumLine(line) : item.role === 'player';
-          const pose = item.lineId
-            ? (linePoses[item.lineId] ? linePoses[item.lineId].pose : -1)
-            : (isPlayer ? bfPose : cpuPose);
+          const spriteTarget = line ? line.id : (isPlayer ? 'player' : 'opponent');
+          const activeLinePose = linePoses[spriteTarget] || (isPlayer ? linePoses.player : linePoses.opponent) || null;
+          const pose = activeLinePose
+            ? activeLinePose.pose
+            : (item.lineId ? -1 : (isPlayer ? bfPose : cpuPose));
           const customList = song && song.customCharacters
             ? (item.lineId && song.customCharacters.lines && song.customCharacters.lines[item.lineId]) ||
               (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
             : null;
-          const spriteTarget = line ? line.id : (isPlayer ? 'player' : 'opponent');
-          const spriteSheet = getCharacterSpriteSheet(song, spriteTarget);
+          const spriteSheet = getCharacterSpriteSheet(song, spriteTarget) ||
+            getCharacterSpriteSheet(song, isPlayer ? 'player' : 'opponent');
           if (spriteSheet) {
-            const activeLinePose = item.lineId ? linePoses[item.lineId] : linePoses[spriteTarget];
             const altIdleMap = lineAltIdle || (linePoses && linePoses._altIdle);
-            const isAltIdle = Boolean(altIdleMap && altIdleMap[spriteTarget]);
+            const isAltIdle = Boolean(altIdleMap && (altIdleMap[spriteTarget] || altIdleMap[isPlayer ? 'player' : 'opponent']));
             const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
             drawSpriteSheetCharacter(
               ctx, spriteSheet, item.x, item.y, pose,
