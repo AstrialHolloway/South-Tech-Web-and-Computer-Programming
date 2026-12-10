@@ -12504,21 +12504,6 @@
     }
   ],
   "healthIcons": {
-    "player": {
-      "preset": "custom",
-      "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/bf-recon.gif",
-      "flip": false,
-      "healthColor": "#31b0d1",
-      "scale": 2,
-      "offsetX": 12,
-      "offsetY": 2,
-      "variantOffsets": {
-        "losing": {
-          "x": -3,
-          "y": 6
-        }
-      }
-    },
     "opponent": {
       "preset": "custom",
       "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/ryan-icon.png",
@@ -38197,6 +38182,41 @@
         "scaleY": 1,
         "flipX": false,
         "frameRate": 24
+      }
+    },
+    "characterIcons": {
+      "custom-1796738604571-edr9k2": {
+        "preset": "custom",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/rookie-icon.png",
+        "flip": false,
+        "scale": 2,
+        "offsetX": -7,
+        "offsetY": 0,
+        "healthColor": "#6694ae"
+      },
+      "custom-1796738609517-1p6btu": {
+        "preset": "custom",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/dutch-icon.png",
+        "flip": false,
+        "scale": 2,
+        "offsetX": -7,
+        "offsetY": 0,
+        "healthColor": "#3c3552"
+      },
+      "player": {
+        "preset": "custom",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/bf-recon.gif",
+        "flip": false,
+        "healthColor": "#00d1cf",
+        "scale": 2,
+        "offsetX": 12,
+        "offsetY": 2,
+        "variantOffsets": {
+          "losing": {
+            "x": -3,
+            "y": 6
+          }
+        }
       }
     }
   }
