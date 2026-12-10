@@ -1,0 +1,91 @@
+{
+  "modified": true,
+  "theme": "main",
+  "items": [
+    {
+      "id": "bg-sky",
+      "type": "builtInBg",
+      "name": "Main Stage Backdrop",
+      "x": -899,
+      "y": 257,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796928292761-766",
+      "type": "image",
+      "name": "crowd",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/crowd.png",
+      "x": 2803,
+      "y": 1318,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796928090953-425",
+      "type": "image",
+      "name": "background",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/bg.png",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796928142220-80",
+      "type": "image",
+      "name": "serverRack",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/server.png",
+      "x": -427,
+      "y": 521,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 1320,
+      "y": 654,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796928222679-622",
+      "type": "image",
+      "name": "truss",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/lights.png",
+      "x": 626,
+      "y": -68,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 99,
+      "y": 492,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    }
+  ],
+  "cameraZoom": 0.6
+}
