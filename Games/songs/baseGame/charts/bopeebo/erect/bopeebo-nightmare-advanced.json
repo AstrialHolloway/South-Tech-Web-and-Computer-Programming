@@ -588,17 +588,115 @@
         "opacity": 1
       },
       {
-        "id": "st-image-1796928292761-766",
-        "type": "image",
-        "name": "crowd",
-        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/crowd.png",
-        "x": 2803,
-        "y": 1318,
+        "id": "st-sprite-1796930957540-754",
+        "type": "spritesheet",
+        "name": "Crowd",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/crowd.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/crowd.png",
+        "animations": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1873,
+              "height": 450,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0000"
+            },
+            {
+              "x": 1878,
+              "y": 0,
+              "width": 1863,
+              "height": 443,
+              "frameX": -10,
+              "frameY": -9,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0001"
+            },
+            {
+              "x": 0,
+              "y": 455,
+              "width": 1859,
+              "height": 442,
+              "frameX": -10,
+              "frameY": -9,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0002"
+            },
+            {
+              "x": 1864,
+              "y": 455,
+              "width": 1865,
+              "height": 436,
+              "frameX": -4,
+              "frameY": -15,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0003"
+            },
+            {
+              "x": 0,
+              "y": 902,
+              "width": 1869,
+              "height": 436,
+              "frameX": -4,
+              "frameY": -15,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0004"
+            },
+            {
+              "x": 1874,
+              "y": 902,
+              "width": 1869,
+              "height": 451,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0005"
+            },
+            {
+              "x": 0,
+              "y": 1358,
+              "width": 1867,
+              "height": 451,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0006"
+            },
+            {
+              "x": 1872,
+              "y": 1358,
+              "width": 1871,
+              "height": 449,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0007"
+            }
+          ]
+        },
+        "defaultAnimation": "idle",
+        "looping": true,
+        "frameRate": 12,
+        "flipX": false,
+        "x": 1563,
+        "y": 505,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "opacity": 1,
+        "cornerRadius": 0,
+        "_startedAt": 704.1190999999997
       },
       {
         "id": "st-image-1796928090953-425",
