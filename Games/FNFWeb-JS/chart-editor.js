@@ -1285,44 +1285,387 @@
       return getSongStrumLines(AppState.activeSong).find(line => line.id === EditorState.selectedStrumLineId) || null;
     }
 
-    function syncEventControls() {
-      const song = AppState.activeSong;
-      if (!song) return;
-      const eventTypeSelect = document.getElementById('ed-event-type');
-      const lineSelect = document.getElementById('ed-event-line');
-      const animationSelect = document.getElementById('ed-event-animation');
-      if (!lineSelect || !animationSelect) return;
-      const isToggleAltIdle = eventTypeSelect && eventTypeSelect.value === 'toggle-alt-idle';
-      animationSelect.classList.toggle('hidden', Boolean(isToggleAltIdle));
-      const selectedLineId = lineSelect.value;
-      const selectedAnimation = animationSelect.value;
-      lineSelect.replaceChildren();
-      getSongStrumLines(song).forEach(line => {
-        const option = document.createElement('option');
-        option.value = line.id;
-        option.textContent = line.id;
-        lineSelect.appendChild(option);
-      });
-      if (getSongStrumLines(song).some(line => line.id === selectedLineId)) lineSelect.value = selectedLineId;
-      else lineSelect.value = EditorState.selectedStrumLineId;
+    //aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    const CODENAME_EVENT_ICONS = {
+      'play-animation': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Play%20Animation.png',
+      'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png'
+    };
 
-      const sheet = getCharacterSpriteSheet(song, lineSelect.value);
-      const names = sheet && sheet.animations ? Object.keys(sheet.animations) : [];
-      animationSelect.replaceChildren();
-      names.forEach(name => {
-        const option = document.createElement('option');
-        option.value = name;
-        option.textContent = name;
-        animationSelect.appendChild(option);
-      });
-      if (!names.length) {
-        const option = document.createElement('option');
-        option.value = '';
-        option.textContent = 'Load a sprite sheet to choose animations';
-        animationSelect.appendChild(option);
-      } else {
-        animationSelect.value = names.includes(selectedAnimation) ? selectedAnimation : names[0];
+    const loadedEventIconCache = {};
+    function getCodenameEventIcon(type) {
+      const url = CODENAME_EVENT_ICONS[type];
+      if (!url) return null;
+      if (!loadedEventIconCache[type]) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = url;
+        loadedEventIconCache[type] = img;
       }
+      return loadedEventIconCache[type];
+    }
+    Object.keys(CODENAME_EVENT_ICONS).forEach(getCodenameEventIcon);
+
+    function formatStrumLineLabel(line, index) {
+      const charName = line.characterName || line.preset ||
+        (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'bf' : line.id);
+      return `Strumline #${index + 1} (${charName})`;
+    }
+
+    let activeEventEditTime = null;
+    let activeEventEditIndex = 0;
+
+    function closeCodenameEventPopover() {
+      activeEventEditTime = null;
+      const pop = document.getElementById('codename-event-popover');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function ensureCodenameEventPopover() {
+      let pop = document.getElementById('codename-event-popover');
+      if (pop) return pop;
+      pop = document.createElement('div');
+      pop.id = 'codename-event-popover';
+      pop.className = 'hidden fixed z-50 w-[360px] select-none font-mono-code text-white shadow-2xl';
+      pop.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <div id="cne-tab-icons" class="flex items-center gap-1.5 rounded-tl-lg border border-b-0 border-amber-500/70 bg-gradient-to-b from-amber-700/95 to-amber-900/95 px-2.5 py-1.5 min-h-[28px]"></div>
+            <div class="rounded-tr-lg border border-b-0 border-l-0 border-amber-500/70 bg-gradient-to-b from-amber-600/95 to-amber-800/95 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-100">Edit</div>
+          </div>
+          <button id="cne-close-btn" type="button" class="mr-1 rounded bg-slate-800/90 px-2 py-0.5 text-xs text-slate-300 hover:bg-rose-700 hover:text-white">✕</button>
+        </div>
+        <div class="grid grid-cols-[64px_1fr] gap-3 rounded-b-xl rounded-tr-xl border border-slate-600 bg-[#141418]/95 p-3">
+          <div class="flex flex-col gap-1.5">
+            <div id="cne-stack-list" class="flex max-h-[210px] flex-col gap-1.5 overflow-y-auto"></div>
+            <button id="cne-add-btn" type="button" title="Add event at this timestamp" class="flex h-8 w-full items-center justify-center rounded-md border border-emerald-500 bg-emerald-950/90 text-lg font-bold text-emerald-400 hover:bg-emerald-800/70">+</button>
+          </div>
+          <div id="cne-form-body" class="min-w-0 space-y-2.5"></div>
+        </div>
+      `;
+      document.body.appendChild(pop);
+      document.getElementById('cne-close-btn').addEventListener('click', closeCodenameEventPopover);
+      document.getElementById('cne-add-btn').addEventListener('click', () => {
+        if (activeEventEditTime === null) return;
+        const song = AppState.activeSong;
+        if (!Array.isArray(song.events)) song.events = [];
+        recordStudioHistory();
+        const defaultLine = getSongStrumLines(song)[0]?.id || 'opponent';
+        const created = {
+          time: activeEventEditTime,
+          type: 'play-animation',
+          lineId: defaultLine,
+          animation: 'animation',
+          forced: true,
+          context: 'NONE'
+        };
+        song.events.push(created);
+        song.events.sort((a, b) => a.time - b.time);
+        const sameTimeEvents = song.events.filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+        activeEventEditIndex = Math.max(0, sameTimeEvents.length - 1);
+        renderCodenameEventPopover();
+      });
+      return pop;
+    }
+
+    function openCodenameEventPopover(timeMs, clientX, clientY) {
+      const song = AppState.activeSong;
+      if (!Array.isArray(song.events)) song.events = [];
+      let group = song.events.filter(ev => Math.abs(ev.time - timeMs) <= 2);
+      if (!group.length) {
+        recordStudioHistory();
+        const defaultLine = getSongStrumLines(song)[0]?.id || 'opponent';
+        const created = {
+          time: timeMs,
+          type: 'play-animation',
+          lineId: defaultLine,
+          animation: 'animation',
+          forced: true,
+          context: 'NONE'
+        };
+        song.events.push(created);
+        song.events.sort((a, b) => a.time - b.time);
+        group = [created];
+      }
+      activeEventEditTime = group[0].time;
+      activeEventEditIndex = 0;
+
+      const pop = ensureCodenameEventPopover();
+      pop.classList.remove('hidden');
+
+      // Anchor right next to the EVENTS column on the left side of the click
+      const canvasRect = document.getElementById('editor-canvas')?.getBoundingClientRect();
+      const anchorRight = canvasRect ? canvasRect.right - 64 : clientX - 24;
+      const left = Math.max(12, Math.min(window.innerWidth - 380, anchorRight - 360));
+      const top = Math.max(56, Math.min(window.innerHeight - 310, clientY - 40));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      renderCodenameEventPopover();
+    }
+
+    function renderCodenameEventPopover() {
+      if (activeEventEditTime === null) return;
+      const song = AppState.activeSong;
+      const group = (song.events || []).filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+      if (!group.length) {
+        closeCodenameEventPopover();
+        return;
+      }
+      if (activeEventEditIndex >= group.length) activeEventEditIndex = group.length - 1;
+      const currentEvent = group[activeEventEditIndex];
+
+      // Top tab icon strip
+      const tabIcons = document.getElementById('cne-tab-icons');
+      tabIcons.replaceChildren();
+      group.forEach(ev => {
+        const img = document.createElement('img');
+        img.src = CODENAME_EVENT_ICONS[ev.type] || CODENAME_EVENT_ICONS['play-animation'];
+        img.className = 'h-4 w-4 object-contain';
+        img.style.imageRendering = 'pixelated';
+        tabIcons.appendChild(img);
+      });
+
+      // Left stacked event list with red trash buttons
+      const stackList = document.getElementById('cne-stack-list');
+      stackList.replaceChildren();
+      group.forEach((ev, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between rounded-md border px-1.5 py-1 cursor-pointer ${
+          idx === activeEventEditIndex ? 'border-amber-400 bg-slate-800' : 'border-slate-700 bg-black/70 hover:border-slate-500'
+        }`;
+        const icon = document.createElement('img');
+        icon.src = CODENAME_EVENT_ICONS[ev.type] || CODENAME_EVENT_ICONS['play-animation'];
+        icon.className = 'h-5 w-5 object-contain';
+        icon.style.imageRendering = 'pixelated';
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete this event';
+        delBtn.className = 'flex h-6 w-6 items-center justify-center rounded border border-red-800 bg-red-950/80 text-xs text-red-400 hover:bg-red-800 hover:text-white';
+        delBtn.textContent = '🗑';
+        delBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          recordStudioHistory();
+          const globalIdx = song.events.indexOf(ev);
+          if (globalIdx !== -1) song.events.splice(globalIdx, 1);
+          renderCodenameEventPopover();
+        });
+
+        row.addEventListener('click', () => {
+          activeEventEditIndex = idx;
+          renderCodenameEventPopover();
+        });
+        row.append(icon, delBtn);
+        stackList.appendChild(row);
+      });
+
+      // Right inspector form matching Codename Engine
+      const formBody = document.getElementById('cne-form-body');
+      formBody.replaceChildren();
+
+      const headerRow = document.createElement('div');
+      headerRow.className = 'flex items-center justify-between gap-2';
+      const titleEl = document.createElement('div');
+      titleEl.className = 'text-base font-bold tracking-tight text-white';
+      titleEl.textContent = currentEvent.type === 'toggle-alt-idle' ? 'Alt Animation Toggle' : 'Play Animation';
+
+      const typeSwitch = document.createElement('select');
+      typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
+      typeSwitch.innerHTML = `
+        <option value="play-animation">Play Animation</option>
+        <option value="toggle-alt-idle">Alt Animation Toggle</option>
+      `;
+      typeSwitch.value = currentEvent.type;
+      typeSwitch.addEventListener('change', () => {
+        recordStudioHistory();
+        currentEvent.type = typeSwitch.value;
+        if (currentEvent.type === 'toggle-alt-idle') {
+          delete currentEvent.animation;
+          delete currentEvent.forced;
+          delete currentEvent.context;
+          if (currentEvent.enableSing === undefined) currentEvent.enableSing = true;
+          if (currentEvent.enableIdle === undefined) currentEvent.enableIdle = true;
+        } else {
+          delete currentEvent.enableSing;
+          delete currentEvent.enableIdle;
+          currentEvent.animation = currentEvent.animation || 'animation';
+          if (currentEvent.forced === undefined) currentEvent.forced = true;
+          if (!currentEvent.context) currentEvent.context = 'NONE';
+        }
+        renderCodenameEventPopover();
+      });
+      headerRow.append(titleEl, typeSwitch);
+      formBody.appendChild(headerRow);
+
+      const lines = getSongStrumLines(song);
+      const makeStrumlineSelect = labelText => {
+        const wrap = document.createElement('label');
+        wrap.className = 'block space-y-1 text-xs text-slate-200';
+        wrap.appendChild(document.createTextNode(labelText));
+        const select = document.createElement('select');
+        select.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+        lines.forEach((line, index) => {
+          const opt = document.createElement('option');
+          opt.value = line.id;
+          opt.textContent = formatStrumLineLabel(line, index);
+          select.appendChild(opt);
+        });
+        select.value = lines.some(l => l.id === currentEvent.lineId) ? currentEvent.lineId : lines[0].id;
+        select.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.lineId = select.value;
+          renderCodenameEventPopover();
+        });
+        wrap.appendChild(select);
+        return wrap;
+      };
+
+      if (currentEvent.type === 'play-animation') {
+        formBody.appendChild(makeStrumlineSelect('Character'));
+
+        const animWrap = document.createElement('label');
+        animWrap.className = 'block space-y-1 text-xs text-slate-200';
+        animWrap.appendChild(document.createTextNode('Animation'));
+        const animInput = document.createElement('input');
+        animInput.type = 'text';
+        animInput.setAttribute('list', 'cne-anim-datalist');
+        animInput.value = currentEvent.animation || 'animation';
+        animInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+
+        const datalist = document.createElement('datalist');
+        datalist.id = 'cne-anim-datalist';
+        const sheet = getCharacterSpriteSheet(song, currentEvent.lineId);
+        Object.keys((sheet && sheet.animations) || {}).forEach(animName => {
+          const opt = document.createElement('option');
+          opt.value = animName;
+          datalist.appendChild(opt);
+        });
+
+        animInput.addEventListener('input', () => {
+          currentEvent.animation = animInput.value;
+        });
+        animInput.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.animation = animInput.value.trim() || 'animation';
+        });
+        animWrap.append(animInput, datalist);
+        formBody.appendChild(animWrap);
+
+        const forcedLabel = document.createElement('label');
+        forcedLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+        const forcedCheck = document.createElement('input');
+        forcedCheck.type = 'checkbox';
+        forcedCheck.checked = currentEvent.forced !== false;
+        forcedCheck.className = 'h-4 w-4 accent-purple-500';
+        forcedCheck.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.forced = forcedCheck.checked;
+        });
+        forcedLabel.append(forcedCheck, document.createTextNode('Is forced?'));
+        formBody.appendChild(forcedLabel);
+
+        const ctxWrap = document.createElement('label');
+        ctxWrap.className = 'block space-y-1 text-xs text-slate-200';
+        ctxWrap.appendChild(document.createTextNode('Animation Context'));
+        const ctxSelect = document.createElement('select');
+        ctxSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+        ['NONE', 'SING', 'DANCE', 'MISS', 'LOCK'].forEach(ctxVal => {
+          const opt = document.createElement('option');
+          opt.value = ctxVal;
+          opt.textContent = ctxVal;
+          ctxSelect.appendChild(opt);
+        });
+        ctxSelect.value = currentEvent.context || 'NONE';
+        ctxSelect.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.context = ctxSelect.value;
+        });
+        ctxWrap.appendChild(ctxSelect);
+        formBody.appendChild(ctxWrap);
+      } else {
+        const makeCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = currentEvent[key] !== false;
+          chk.className = 'h-4 w-4 accent-purple-500';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+        formBody.append(
+          makeCheck('Enable On Sing Poses', 'enableSing'),
+          makeCheck('Enable On Idle', 'enableIdle'),
+          makeStrumlineSelect('Strumline')
+        );
+      }
+    }
+
+    function syncEventControls() {
+      const legacyBox = document.getElementById('ed-event-type')?.closest('div');
+      if (legacyBox) legacyBox.classList.add('hidden');
+      if (activeEventEditTime !== null) renderCodenameEventPopover();
+    }
+
+    function addEditorEventAtPoint(point, nativeEvent) {
+      const song = AppState.activeSong;
+      const beatMs = 60000 / song.bpm;
+      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
+      if (rawTimeMs < 0) return false;
+      const snappedMs = snapEditorNoteTime(rawTimeMs, stepMs);
+      openCodenameEventPopover(snappedMs, nativeEvent?.clientX || 480, nativeEvent?.clientY || 240);
+      return true;
+    }
+
+    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      let targetTime = null;
+      let closestDistance = Infinity;
+      (song.events || []).forEach(event => {
+        const y = playheadY + (event.time - curMs) * 0.24;
+        const distance = Math.abs(point.y - y);
+        if (distance <= 14 && point.x >= eventColumnLeft && distance < closestDistance) {
+          targetTime = event.time;
+          closestDistance = distance;
+        }
+      });
+      if (targetTime === null) return false;
+      recordStudioHistory();
+      song.events = song.events.filter(ev => Math.abs(ev.time - targetTime) > 2);
+      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - targetTime) <= 2) {
+        closeCodenameEventPopover();
+      }
+      return true;
+    }
+
+    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+      const curMs = MediaController.getCurrentTimeSec() * 1000;
+      const playheadY = editorCanvas.height * 0.22;
+      let targetTime = null;
+      let closestDistance = Infinity;
+      (song.events || []).forEach(event => {
+        const y = playheadY + (event.time - curMs) * 0.24;
+        const distance = Math.abs(point.y - y);
+        if (distance <= 14 && point.x >= eventColumnLeft && distance < closestDistance) {
+          targetTime = event.time;
+          closestDistance = distance;
+        }
+      });
+      if (targetTime === null) return false;
+      recordStudioHistory();
+      song.events = song.events.filter(ev => Math.abs(ev.time - targetTime) > 2);
+      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - targetTime) <= 2) {
+        closeCodenameEventPopover();
+      }
+      return true;
     }
 
     function drawEditorNoteTypeLabel(ctx, note, x, y, size) {
@@ -1478,60 +1821,7 @@
     });
     document.getElementById('ed-snap').addEventListener('change', () => SoundEngine.playEditorSFX('snappingChange'));
 
-    document.getElementById('ed-event-type').addEventListener('change', syncEventControls);
-    document.getElementById('ed-event-line').addEventListener('change', syncEventControls);
-
-    function addEditorEventAtPoint(point) {
-      const eventType = document.getElementById('ed-event-type').value;
-      const lineId = document.getElementById('ed-event-line').value;
-      const animation = document.getElementById('ed-event-animation').value;
-      if (!lineId || !['play-animation', 'toggle-alt-idle'].includes(eventType)) {
-        showToast('Choose an event type and strumline before adding an event.', '#ff3355');
-        return false;
-      }
-      if (eventType === 'play-animation' && !animation) {
-        showToast('Choose a sprite-sheet animation and strumline before adding an event.', '#ff3355');
-        return false;
-      }
-      const song = AppState.activeSong;
-      const beatMs = 60000 / song.bpm;
-      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
-      const stepMs = beatMs / (snapDiv / 4);
-      const curMs = MediaController.getCurrentTimeSec() * 1000;
-      const playheadY = editorCanvas.height * 0.22;
-      const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
-      if (rawTimeMs < 0) return false;
-      recordStudioHistory();
-      if (!Array.isArray(song.events)) song.events = [];
-      const newEvent = {
-        time: snapEditorNoteTime(rawTimeMs, stepMs),
-        type: eventType,
-        lineId
-      };
-      if (eventType === 'play-animation') newEvent.animation = animation;
-      song.events.push(newEvent);
-      song.events.sort((a, b) => a.time - b.time);
-      return true;
-    }
-
-    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
-      const curMs = MediaController.getCurrentTimeSec() * 1000;
-      const playheadY = editorCanvas.height * 0.22;
-      let closestIndex = -1;
-      let closestDistance = Infinity;
-      (song.events || []).forEach((event, index) => {
-        const y = playheadY + (event.time - curMs) * 0.24;
-        const distance = Math.abs(point.y - y);
-        if (distance <= 12 && point.x >= eventColumnLeft && distance < closestDistance) {
-          closestIndex = index;
-          closestDistance = distance;
-        }
-      });
-      if (closestIndex < 0) return false;
-      recordStudioHistory();
-      song.events.splice(closestIndex, 1);
-      return true;
-    }
+    
 
     function createDefaultCharacterOutline() {
       return { enabled: false, color: '#00f0ff', width: 6 };
@@ -1893,19 +2183,48 @@
         }
       }
 
+      // Group stacked events by timestamp and draw Codename event icons
+      const eventGroups = [];
       (song.events || []).forEach(chartEvent => {
-        const y = playheadY + (chartEvent.time - curMs) * pxPerMs;
+        const existing = eventGroups.find(g => Math.abs(g.time - chartEvent.time) <= 2);
+        if (existing) existing.events.push(chartEvent);
+        else eventGroups.push({ time: chartEvent.time, events: [chartEvent] });
+      });
+
+      eventGroups.forEach(group => {
+        const y = playheadY + (group.time - curMs) * pxPerMs;
         if (y < -30 || y > canvas.height + 30) return;
-        const isAltIdleEvent = chartEvent.type === 'toggle-alt-idle';
-        ctx.fillStyle = isAltIdleEvent ? '#c24bff' : '#ffe600';
+        const count = group.events.length;
+        const iconSize = 16;
+        const pillW = Math.min(eventColumnWidth - 6, count * (iconSize + 2) + 6);
+        const pillH = 20;
+        const centerX = eventColumnLeft + eventColumnWidth / 2;
+        const isEditingGroup = activeEventEditTime !== null && Math.abs(activeEventEditTime - group.time) <= 2;
+
+        ctx.save();
+        ctx.fillStyle = isEditingGroup ? 'rgba(180, 120, 20, 0.92)' : 'rgba(22, 20, 32, 0.92)';
+        ctx.strokeStyle = isEditingGroup ? '#ffe600' : 'rgba(255, 230, 0, 0.65)';
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(eventColumnLeft + eventColumnWidth / 2, y, 7, 0, Math.PI * 2);
+        ctx.roundRect(centerX - pillW / 2, y - pillH / 2, pillW, pillH, 5);
         ctx.fill();
-        ctx.fillStyle = isAltIdleEvent ? '#ffffff' : '#0b0814';
-        ctx.font = 'bold 8px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(isAltIdleEvent ? 'A' : 'E', eventColumnLeft + eventColumnWidth / 2, y);
+        ctx.stroke();
+
+        ctx.imageSmoothingEnabled = false;
+        const step = count > 1 ? Math.min(iconSize + 1, (pillW - iconSize - 4) / (count - 1)) : 0;
+        const startX = centerX - ((count - 1) * step + iconSize) / 2;
+        group.events.forEach((ev, idx) => {
+          const iconImg = getCodenameEventIcon(ev.type);
+          const drawX = startX + idx * step;
+          const drawY = y - iconSize / 2;
+          if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
+            ctx.drawImage(iconImg, drawX, drawY, iconSize, iconSize);
+          } else {
+            ctx.fillStyle = ev.type === 'toggle-alt-idle' ? '#c24bff' : '#26ff6b';
+            ctx.fillRect(drawX + 2, drawY + 2, iconSize - 4, iconSize - 4);
+          }
+        });
+        ctx.restore();
       });
 
       // Playhead Receptor Line
