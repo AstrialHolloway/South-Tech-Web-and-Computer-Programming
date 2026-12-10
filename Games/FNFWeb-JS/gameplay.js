@@ -238,6 +238,124 @@
       });
     }
 
+    async function preloadSongAssets(song) {
+      const overlay = document.getElementById('game-loading-overlay');
+      const songLabel = document.getElementById('game-loading-song');
+      const bar = document.getElementById('game-loading-bar');
+      const detail = document.getElementById('game-loading-detail');
+
+      const setProgress = (pct, text) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (bar) bar.style.width = `${clamped}%`;
+        if (detail) detail.textContent = `${clamped}% • ${text}`;
+      };
+
+      if (overlay) {
+        if (songLabel) songLabel.textContent = `${song.title} (${song.bpm} BPM)`;
+        setProgress(5, 'Checking assets...');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+
+      try {
+        // Yield a frame so the loading overlay renders immediately
+        await new Promise(resolve => requestAnimationFrame(resolve));
+
+        // 1. Collect all image URLs (sprite sheets, health icons, custom stage items)
+        const imageUrls = new Set();
+        const sheets = song?.customCharacters?.spriteSheets;
+        if (sheets && typeof sheets === 'object') {
+          Object.values(sheets).forEach(sheet => {
+            if (sheet && typeof sheet.pngUrl === 'string' && sheet.pngUrl) imageUrls.add(sheet.pngUrl);
+          });
+        }
+        const charIcons = song?.customCharacters?.characterIcons;
+        if (charIcons && typeof charIcons === 'object') {
+          Object.values(charIcons).forEach(icon => {
+            if (icon && typeof icon.url === 'string' && icon.url) imageUrls.add(icon.url);
+          });
+        }
+        if (song?.healthIcons) {
+          ['opponent', 'player'].forEach(side => {
+            const url = song.healthIcons[side]?.url;
+            if (typeof url === 'string' && url) imageUrls.add(url);
+          });
+        }
+        if (Array.isArray(song?.customStage?.items)) {
+          song.customStage.items.forEach(item => {
+            if (item && typeof item.imageUrl === 'string' && item.imageUrl) imageUrls.add(item.imageUrl);
+          });
+        }
+
+        // 2. Wait for all images to finish downloading & decoding
+        const urlList = Array.from(imageUrls);
+        let loadedImages = 0;
+        setProgress(15, urlList.length ? `Loading sprites (${loadedImages}/${urlList.length})...` : 'Preparing audio...');
+
+        await Promise.all(urlList.map(url => new Promise(resolve => {
+          const asset = typeof getImageAsset === 'function' ? getImageAsset(url) : null;
+          if (asset && asset.loaded) {
+            loadedImages++;
+            setProgress(15 + (loadedImages / urlList.length) * 45, `Loading sprites (${loadedImages}/${urlList.length})...`);
+            resolve();
+            return;
+          }
+          const img = asset && asset.image ? asset.image : new Image();
+          img.crossOrigin = 'anonymous';
+          const done = () => {
+            loadedImages++;
+            setProgress(15 + (loadedImages / urlList.length) * 45, `Loading sprites (${loadedImages}/${urlList.length})...`);
+            resolve();
+          };
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          if (!img.src) img.src = url;
+        })));
+
+        // 3. Pre-decode audio buffer (for local/GitHub audio tracks)
+        setProgress(65, 'Buffering audio track...');
+        if (song.mediaType === 'audio' && song.audioUrl && typeof getDecodedSongAudio === 'function') {
+          try {
+            await getDecodedSongAudio(song.audioUrl);
+          } catch (_) {}
+        }
+
+        // 4. Pre-crop all sprite sheet frames onto offscreen canvases (chunked so the UI never freezes)
+        setProgress(80, 'Baking animation frames...');
+        if (sheets && typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
+          const framesToBake = [];
+          Object.values(sheets).forEach(sheet => {
+            if (!sheet || !sheet.pngUrl || !sheet.animations) return;
+            const asset = getImageAsset(sheet.pngUrl);
+            if (!asset || !asset.loaded) return;
+            Object.values(sheet.animations).forEach(frames => {
+              if (Array.isArray(frames)) {
+                frames.forEach(frame => {
+                  if (frame && frame.width > 0 && frame.height > 0) framesToBake.push({ asset, frame });
+                });
+              }
+            });
+          });
+
+          for (let i = 0; i < framesToBake.length; i++) {
+            getCachedSpriteFrame(framesToBake[i].asset, framesToBake[i].frame);
+            // Yield every 25 frames so the progress bar animates smoothly without stalling the browser
+            if (i % 25 === 24) {
+              setProgress(80 + ((i + 1) / framesToBake.length) * 18, `Baking frames (${i + 1}/${framesToBake.length})...`);
+              await new Promise(resolve => setTimeout(resolve, 0));
+            }
+          }
+        }
+
+        setProgress(100, 'Ready!');
+        await new Promise(resolve => setTimeout(resolve, 120));
+      } finally {
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+      }
+    }
     async function startGameplay() {
       if (GameState.starting || GameState.running) return;
       GameState.starting = true;
@@ -258,6 +376,9 @@
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
+        await preloadSongAssets(song);
+        if (AppState.screen !== 'game') return;
+
         GameState.notes = JSON.parse(JSON.stringify(song.notes))
           .sort((a, b) => a.time - b.time)
           .map(n => ({ ...n, hit: false, missed: false, holding: false }));

@@ -56,7 +56,7 @@
             refreshMenuSongList();
             return;
           }
-          AppState.activeSong = resolvePlayableSong(JSON.parse(JSON.stringify(variant)));
+          AppState.activeSong = resolvePlayableSong(variant);
           AppState.voicesBuffer = null;
           SoundEngine.playMenuSFX('scroll');
           updateActiveSongHeader();
@@ -107,7 +107,7 @@
         item.githubVariants ? Object.values(item.githubVariants) : [item]
       ).find(item => item.id === active.id);
       if (song) {
-        AppState.activeSong = resolvePlayableSong(JSON.parse(JSON.stringify(song)));
+        AppState.activeSong = resolvePlayableSong(song);
         AppState.voicesBuffer = null;
       }
     }
@@ -226,7 +226,7 @@
             SoundEngine.playMenuSFX('scroll');
             if (isSelected) return;
             const source = getPreferredMenuSong(song);
-            const cloned = resolvePlayableSong(JSON.parse(JSON.stringify(source)));
+            const cloned = resolvePlayableSong(source);
             if (usesSelectableDifficulty(cloned)) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
             AppState.activeSong = cloned;
             AppState.voicesBuffer = null;
@@ -238,7 +238,70 @@
       });
     }
 
+    function cloneCleanSong(song) {
+      const copy = { ...song };
+      delete copy.baseVariant;
+      delete copy.advancedVariant;
+      return JSON.parse(JSON.stringify(copy));
+    }
+
+    function resolvePlayableSong(song) {
+      if (!song) return song;
+      const base = song.baseVariant ? cloneCleanSong(song.baseVariant) : cloneCleanSong(song);
+      const adv = song.advancedVariant ? cloneCleanSong(song.advancedVariant) : null;
+
+      if (AppState.options.advancedStages && adv) {
+        return {
+          ...adv,
+          id: base.id,
+          title: base.title,
+          category: base.category,
+          githubGroupId: base.githubGroupId,
+          githubDifficulty: base.githubDifficulty,
+          githubKey: base.githubKey,
+          githubVersion: base.githubVersion,
+          githubVersionSnapshot: base.githubVersionSnapshot,
+          baseVariant: base,
+          advancedVariant: adv
+        };
+      }
+      if (adv) {
+        return {
+          ...base,
+          baseVariant: base,
+          advancedVariant: adv
+        };
+      }
+      return base;
+    }
+
     function groupGithubCharts(charts) {
+      // Pair -advanced charts onto their matching base chart instead of listing them separately
+      const advancedMap = new Map();
+      const standardCharts = [];
+      charts.forEach(chart => {
+        const advMatch = chart.baseName.match(/^(.+)[-_.]advanced$/i);
+        if (advMatch) {
+          const dir = (chart.directory || '').toLowerCase();
+          const key = `${dir ? `${dir}/` : ''}${advMatch[1].toLowerCase()}`;
+          advancedMap.set(key, cloneCleanSong(chart.song));
+        } else {
+          standardCharts.push(chart);
+        }
+      });
+
+      standardCharts.forEach(chart => {
+        const dir = (chart.directory || '').toLowerCase();
+        const exactKey = `${dir ? `${dir}/` : ''}${chart.baseName.toLowerCase()}`;
+        const advSong = advancedMap.get(exactKey);
+        if (advSong) {
+          const cleanBase = cloneCleanSong(chart.song);
+          chart.song.baseVariant = cleanBase;
+          chart.song.advancedVariant = advSong;
+        }
+      });
+
+      charts = standardCharts;
       const groups = new Map();
       charts.forEach((chart, index) => {
         const match = chart.baseName.match(/^(.+)[-_.](easy|normal|hard|erect|nightmare)$/i);
@@ -1393,6 +1456,8 @@
       document.getElementById('opt-circlenotes').checked = AppState.options.circleNotes;
       document.getElementById('opt-disablesplashes').checked = AppState.options.disableSplashes;
       document.getElementById('opt-hide-middle-opponent').checked = AppState.options.hideMiddleOpponent;
+      const advEl = document.getElementById('opt-advanced-stages');
+      if (advEl) advEl.checked = Boolean(AppState.options.advancedStages);
       document.getElementById('opt-visualizer-position').value = AppState.options.visualizerPosition;
       document.getElementById('opt-visualizer-controls').disabled = AppState.options.visualizerPosition === 'off';
       document.getElementById('opt-visualizer-opacity').value = AppState.options.visualizerOpacity;
@@ -1515,10 +1580,19 @@
     });
 
     [['opt-middlescroll', 'middleScroll'], ['opt-circlenotes', 'circleNotes'],
-      ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent']].forEach(([id, option]) => {
-      document.getElementById(id).addEventListener('change', e => {
+      ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent'],
+      ['opt-advanced-stages', 'advancedStages']].forEach(([id, option]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', e => {
         AppState.options[option] = e.target.checked;
         saveOptions();
+        if (option === 'advancedStages' && AppState.activeSong) {
+          AppState.activeSong = resolvePlayableSong(AppState.activeSong);
+          AppState.voicesBuffer = null;
+          updateActiveSongHeader();
+          refreshMenuSongList();
+        }
       });
     });
     document.getElementById('opt-volume').addEventListener('input', e => setMasterVolume(Number(e.target.value)));

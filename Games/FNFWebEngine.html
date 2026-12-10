@@ -795,6 +795,22 @@
     <div id="game-countdown-overlay" aria-live="assertive" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#0b0717]/30">
       <span id="game-countdown-text" class="font-display text-7xl text-[#ffe600] drop-shadow-[0_0_16px_#ff9d00]"></span>
     </div>
+    <div id="game-loading-overlay" class="hidden fixed inset-0 z-50 bg-[#0b0814]/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
+      <div class="max-w-md w-full space-y-4">
+        <div class="font-display text-2xl sm:text-3xl text-[#00f0ff] tracking-wider fnf-stroke animate-pulse">
+          LOADING STAGE...
+        </div>
+        <div id="game-loading-song" class="font-mono-code text-xs text-slate-300 truncate">
+          Preparing chart assets...
+        </div>
+        <div class="w-full h-4 rounded-full bg-slate-900 border-2 border-slate-700 overflow-hidden p-0.5">
+          <div id="game-loading-bar" class="h-full rounded-full bg-gradient-to-r from-[#ff2a85] via-[#ffe600] to-[#00f0ff] transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="game-loading-detail" class="font-mono-code text-[11px] text-slate-400">
+          0% • Initializing
+        </div>
+      </div>
+    </div>
     <div id="game-visualizer-top" aria-hidden="true" class="hidden absolute top-0 inset-x-0 z-10 h-16 items-start gap-px pointer-events-none"></div>
     <div id="game-visualizer-bottom" aria-hidden="true" class="hidden absolute bottom-0 inset-x-0 z-10 h-16 items-end gap-px pointer-events-none"></div>
     <div id="game-visualizer-status" role="status" class="hidden absolute top-16 left-3 z-20 rounded-lg bg-black/75 px-2 py-1 text-xs text-white pointer-events-none">Loading waveform...</div>
