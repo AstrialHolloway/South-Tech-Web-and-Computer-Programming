@@ -795,18 +795,20 @@
     <div id="game-countdown-overlay" aria-live="assertive" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#0b0717]/30">
       <span id="game-countdown-text" class="font-display text-7xl text-[#ffe600] drop-shadow-[0_0_16px_#ff9d00]"></span>
     </div>
-    <div id="game-loading-overlay" class="hidden fixed inset-0 z-50 bg-[#0b0814]/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center select-none">
-      <div class="max-w-md w-full space-y-4">
-        <div class="font-display text-2xl sm:text-3xl text-[#00f0ff] tracking-wider fnf-stroke animate-pulse">
-          LOADING STAGE...
-        </div>
-        <div id="game-loading-song" class="font-mono-code text-xs text-slate-300 truncate">
+    <div id="game-loading-overlay" class="hidden fixed inset-0 z-50 bg-[#caff4d] flex-col items-center justify-center select-none overflow-hidden">
+      <img
+        src="https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/loading.png"
+        alt="Loading..."
+        class="w-full h-full object-contain pointer-events-none"
+      />
+      <div class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 bg-[#0b0814]/85 backdrop-blur-sm border-2 border-black rounded-xl p-3 shadow-lg">
+        <div id="game-loading-song" class="font-mono-code text-xs text-white font-bold truncate mb-1.5">
           Preparing chart assets...
         </div>
-        <div class="w-full h-4 rounded-full bg-slate-900 border-2 border-slate-700 overflow-hidden p-0.5">
+        <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-700 overflow-hidden p-0.5">
           <div id="game-loading-bar" class="h-full rounded-full bg-gradient-to-r from-[#ff2a85] via-[#ffe600] to-[#00f0ff] transition-all duration-150" style="width: 0%"></div>
         </div>
-        <div id="game-loading-detail" class="font-mono-code text-[11px] text-slate-400">
+        <div id="game-loading-detail" class="font-mono-code text-[10px] text-slate-300 mt-1">
           0% • Initializing
         </div>
       </div>
