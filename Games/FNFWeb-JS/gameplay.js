@@ -25,7 +25,9 @@
       splashes: [], // { lane, timer }
       lastBeat: -1,
       cameraZoom: 1.0,
-      screenShake: 0
+      screenShake: 0,
+      freezeGraceUntil: 0,
+      lastRenderedSongTimeSec: 0
     };
 
     const GAMEPLAY_COUNTDOWN_CUES = [
@@ -285,6 +287,25 @@
         GameState.lastBeat = -1;
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
+        GameState.freezeGraceUntil = 0;
+        GameState.lastRenderedSongTimeSec = 0;
+
+        // Pre-warm all sprite sheet frames before countdown ends to prevent mid-song texture stalls
+        const sheets = song?.customCharacters?.spriteSheets;
+        if (sheets && typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
+          Object.values(sheets).forEach(sheet => {
+            if (!sheet || !sheet.pngUrl || !sheet.animations) return;
+            const asset = getImageAsset(sheet.pngUrl);
+            if (!asset || !asset.loaded) return;
+            Object.values(sheet.animations).forEach(frames => {
+              if (Array.isArray(frames)) {
+                frames.forEach(frame => {
+                  if (frame && frame.width > 0 && frame.height > 0) getCachedSpriteFrame(asset, frame);
+                });
+              }
+            });
+          });
+        }
 
         requestAnimationFrame(gameLoop);
         try {
@@ -519,8 +540,16 @@
       const countdownMode = GameState.starting && !GameState.running;
       if ((!GameState.running && !countdownMode) || GameState.paused || AppState.screen !== 'game') return;
 
-      const dt = countdownMode ? 0 : Math.min(0.05, (now - lastGameFrameTime) / 1000);
+      const rawDeltaMs = now - lastGameFrameTime;
+      const dt = countdownMode ? 0 : Math.min(0.05, rawDeltaMs / 1000);
       lastGameFrameTime = now;
+
+      // Freeze failsafe: if a frame stalls > 150ms during active play, rewind audio back to the pre-freeze timestamp and grant a grace window
+      if (!countdownMode && rawDeltaMs > 150) {
+        const recoverSec = Math.max(0, (GameState.lastRenderedSongTimeSec || MediaController.getCurrentTimeSec()) - 0.35);
+        if (typeof MediaController.seek === 'function') MediaController.seek(recoverSec);
+        GameState.freezeGraceUntil = now + 700;
+      }
 
       const canvas = document.getElementById('game-canvas');
       if (!canvas) return;
@@ -655,7 +684,8 @@
               }
             }
 
-            if (!n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
+            const inFreezeGrace = now < GameState.freezeGraceUntil;
+            if (!inFreezeGrace && !n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
               n.missed = true;
               GameState.combo = 0;
               GameState.hits.miss++;
@@ -670,6 +700,7 @@
           }
         }
         MediaController.syncVoicesClock(songTimeSec);
+        GameState.lastRenderedSongTimeSec = songTimeSec;
       }
 
       // Fill entire screen with pure black for letterbox / pillarbox bars
