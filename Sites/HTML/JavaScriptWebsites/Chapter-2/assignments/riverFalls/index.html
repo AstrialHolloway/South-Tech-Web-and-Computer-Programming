@@ -10,10 +10,15 @@
 		<title>Ashers Website Temp Name</title>
 		<script>
 			function calculatePrice(){
+				const baseCost = 50000;
+				const bedroomPrice = 17000;
+				const bathroomPrice = 12500;
+				const carsPrice = 6000;
+
 				let bedrooms = document.getElementById("bedrooms").value;
 				let bathrooms = document.getElementById("bathrooms").value;
 				let cars = document.getElementById("cars").value;
-				let finalPrice = (bedrooms * 17000) + (bathrooms * 12500) + ( cars * 6000) + 50000;
+				let finalPrice = (bedrooms * bedroomPrice) + (bathrooms * bathroomPrice) + ( cars * carsPrice) + baseCost;
 	
 				document.getElementById("finalSection").innerHTML = "Your final price of your house with " + bedrooms + " bedrooms, " + bathrooms + " bathrooms, " + cars + " car garage, and a base price of &dollar;50,000 is &dollar;" + finalPrice;
 			}
