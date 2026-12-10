@@ -550,12 +550,15 @@
           if (item.xmlUrl && (typeof item.xmlUrl !== 'string' || !/^https?:\/\//i.test(item.xmlUrl))) invalid('XML URL must use HTTP or HTTPS.');
           if (item.pngUrl && (typeof item.pngUrl !== 'string' || !/^https?:\/\//i.test(item.pngUrl))) invalid('PNG URL must use HTTP or HTTPS.');
           if (item.defaultAnimation !== undefined && typeof item.defaultAnimation !== 'string') invalid('defaultAnimation must be text.');
-          if (item.looping !== undefined && typeof item.looping !== 'boolean') invalid('looping must be true or false.');
+          if (item.looping === undefined) item.looping = true;
+          if (typeof item.looping !== 'boolean') invalid('looping must be true or false.');
           if (item.flipX !== undefined && typeof item.flipX !== 'boolean') invalid('flipX must be true or false.');
           if (item.frameRate !== undefined && (!Number.isFinite(item.frameRate) || item.frameRate < 1)) invalid('frameRate must be at least 1.');
           if (item.animations !== undefined && (!item.animations || typeof item.animations !== 'object' || Array.isArray(item.animations))) {
             invalid('animations must be an object.');
           }
+          item._startedAt = performance.now() / 1000;
+          if (item.pngUrl) getImageAsset(item.pngUrl);
         }
         if (item.type !== 'image' && item.type !== 'builtInBg' && item.type !== 'character' && item.type !== 'shape' && item.type !== 'spritesheet') invalid('unknown layer type.');
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {

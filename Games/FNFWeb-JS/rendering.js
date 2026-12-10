@@ -1213,12 +1213,15 @@
                 : animKeys[0];
               const frames = animName ? item.animations[animName] : null;
               if (frames && frames.length) {
-                const fps = Number.isFinite(item.frameRate) && item.frameRate > 0 ? item.frameRate : 24;
-                const isLooped = item.looping !== false;
+                const fps = Number.isFinite(Number(item.frameRate)) && Number(item.frameRate) > 0 ? Number(item.frameRate) : 24;
+                const isLooped = item.looping === undefined || item.looping === null
+                  ? true
+                  : (item.looping === true || item.looping === 'true');
+                const safeNow = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
                 if (!Number.isFinite(item._startedAt) || item._startedAt <= 0) {
-                  item._startedAt = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+                  item._startedAt = safeNow;
                 }
-                const elapsed = Math.max(0, (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) - item._startedAt);
+                const elapsed = Math.max(0, safeNow - item._startedAt);
                 const rawIndex = Math.floor(elapsed * fps);
                 const frameIndex = isLooped
                   ? ((rawIndex % frames.length) + frames.length) % frames.length

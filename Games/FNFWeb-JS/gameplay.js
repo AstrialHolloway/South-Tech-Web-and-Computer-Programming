@@ -419,6 +419,15 @@
         GameState.lastBeat = -1;
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
+        if (Array.isArray(song?.customStage?.items)) {
+          const resetTime = performance.now() / 1000;
+          song.customStage.items.forEach(item => {
+            if (item && item.type === 'spritesheet') {
+              item._startedAt = resetTime;
+              if (item.looping === undefined) item.looping = true;
+            }
+          });
+        }
 
         requestAnimationFrame(gameLoop);
         try {
