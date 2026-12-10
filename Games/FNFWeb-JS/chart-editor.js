@@ -2059,8 +2059,8 @@
       const gridHeight = Math.max(1, gridScroll.clientHeight - headers.offsetHeight);
       gridContent.style.width = `${gridWidth}px`;
       headers.style.width = `${gridWidth}px`;
-      canvas.width = gridWidth;
-      canvas.height = gridHeight;
+      if (canvas.width !== gridWidth) canvas.width = gridWidth;
+    if (canvas.height !== gridHeight) canvas.height = gridHeight;
       canvas.style.width = `${gridWidth}px`;
       canvas.style.height = `${gridHeight}px`;
 

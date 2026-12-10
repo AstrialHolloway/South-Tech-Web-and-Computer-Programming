@@ -363,9 +363,9 @@
       ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = sheet.flipX ? -1 : 1;
       ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
+      const frameSource = getCachedSpriteFrame(imageAsset, frame);
       ctx.drawImage(
-        imageAsset.image,
-        frame.x, frame.y, frame.width, frame.height,
+        frameSource,
         -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
       );
       ctx.restore();
