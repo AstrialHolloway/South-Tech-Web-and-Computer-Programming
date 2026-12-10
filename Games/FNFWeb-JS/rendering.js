@@ -278,9 +278,33 @@
       return sheets && sheets[target] && typeof sheets[target] === 'object' ? sheets[target] : null;
     }
 
-    function getSpriteAnimationName(sheet, pose, alt = false) {
+    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null) {
       const animations = sheet && sheet.animations;
       if (!animations || typeof animations !== 'object') return '';
+      if (pose === 4) {
+        const missDir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][missLane ?? 0];
+        const standardMisses = [
+          `${missDir}miss`, `${missDir}Miss`, `${missDir}-miss`, `${missDir}_miss`,
+          'miss', 'singLEFTmiss', 'singDOWNmiss', 'singUPmiss', 'singRIGHTmiss'
+        ];
+        const missCandidates = alt
+          ? [
+              `${missDir}miss-alt`, `${missDir}miss_alt`, `${missDir}miss alt`,
+              `${missDir}-alt-miss`, `${missDir}_alt_miss`, `${missDir}AltMiss`, `${missDir}MissAlt`,
+              `alt${missDir}miss`, 'miss-alt', 'miss_alt', 'alt-miss',
+              ...standardMisses
+            ]
+          : standardMisses;
+        const validKeys = Object.keys(animations).filter(name => Array.isArray(animations[name]) && animations[name].length);
+        for (const candidate of missCandidates) {
+          if (candidate && Array.isArray(animations[candidate]) && animations[candidate].length) return candidate;
+        }
+        for (const lc of missCandidates.map(c => c.toLowerCase())) {
+          const match = validKeys.find(key => key.toLowerCase() === lc);
+          if (match) return match;
+        }
+        return validKeys[0] || '';
+      }
       const direction = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
       const base = pose >= 0 && pose <= 3 ? direction : 'idle';
       const candidates = alt
@@ -309,7 +333,7 @@
       let activeLinePose = linePose;
       let animationName = activeLinePose && activeLinePose.animation
         ? activeLinePose.animation
-        : getSpriteAnimationName(sheet, pose, useAlt);
+        : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane);
       let frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
 

@@ -516,12 +516,14 @@
       document.getElementById('modal-results').classList.add('flex');
     }
 
-    function setMissPose(lane, lineId, duration) {
+    function setMissPose(lane, lineId, duration, forceAlt = false) {
       GameState.bfPose = 4;
       GameState.bfPoseTimer = duration;
+      const isAlt = Boolean(forceAlt || (GameState.lineAltIdle && GameState.lineAltIdle[lineId]));
       GameState.linePoses[lineId] = {
         pose: 4,
         missLane: lane,
+        alt: isAlt,
         timer: duration,
         startedAt: performance.now() / 1000
       };
@@ -786,7 +788,7 @@
               GameState.health = Math.max(0, GameState.health - 5.5);
               GameState.score = Math.max(0, GameState.score - 100);
               const missedLine = getNoteStrumLine(n, song);
-              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4);
+              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4, n.type === 'alt-animation');
               GameState.screenShake = 0.18;
               MediaController.setVoicesMuted(true);
               SoundEngine.playMenuSFX('miss');
