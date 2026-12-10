@@ -275,6 +275,8 @@
       EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
       document.getElementById('select-stage-preset').value = AppState.activeSong.customStage.theme;
       syncStageCameraZoomControls(true);
+      fitEditorViewToStageCamera('stage');
+      fitEditorViewToStageCamera('char');
       updateStudioCustomBadge();
       renderStageLayerList();
       syncStagePropPanel();
@@ -304,6 +306,8 @@
       AppState.activeSong.customStage.cameraZoom = zoom;
       AppState.activeSong.customStage.modified = true;
       syncStageCameraZoomControls(syncNumberInput);
+      fitEditorViewToStageCamera('stage');
+      fitEditorViewToStageCamera('char');
       updateStudioCustomBadge();
     }
 
@@ -504,6 +508,8 @@
         EditorState.selectedStageId = stage.items.length ? stage.items[0].id : null;
         document.getElementById('select-stage-preset').value = stage.theme;
         syncStageCameraZoomControls();
+        fitEditorViewToStageCamera('stage');
+        fitEditorViewToStageCamera('char');
         updateStudioCustomBadge();
         renderStageLayerList();
         syncStagePropPanel();
@@ -588,12 +594,16 @@
       if (charBtn) charBtn.textContent = `${Math.round(getEditorViewportState('char').zoom * 100)}%`;
     }
 
-    function resetEditorView(tab) {
+    function fitEditorViewToStageCamera(tab) {
       const view = getEditorViewportState(tab);
       view.zoom = 1;
       view.panX = 0;
       view.panY = 0;
       syncEditorViewControls();
+    }
+
+    function resetEditorView(tab) {
+      fitEditorViewToStageCamera(tab);
     }
 
     function getStageCanvasTransform(canvas) {
@@ -1179,6 +1189,33 @@
         typeof frame.name === 'string' && frame.name.startsWith(prefix));
     }
 
+    function reorderSpriteAnimations(sheet, fromIdx, toIdx) {
+      if (!sheet || !sheet.animations || fromIdx === toIdx) return false;
+      const keys = Object.keys(sheet.animations);
+      if (fromIdx < 0 || fromIdx >= keys.length || toIdx < 0 || toIdx >= keys.length) return false;
+
+      const [movedKey] = keys.splice(fromIdx, 1);
+      keys.splice(toIdx, 0, movedKey);
+
+      const reorderedAnimations = {};
+      const reorderedSettings = {};
+      const reorderedPrefixes = {};
+      keys.forEach(key => {
+        reorderedAnimations[key] = sheet.animations[key];
+        if (sheet.animationSettings && Object.prototype.hasOwnProperty.call(sheet.animationSettings, key)) {
+          reorderedSettings[key] = sheet.animationSettings[key];
+        }
+        if (sheet.animationPrefixes && Object.prototype.hasOwnProperty.call(sheet.animationPrefixes, key)) {
+          reorderedPrefixes[key] = sheet.animationPrefixes[key];
+        }
+      });
+
+      sheet.animations = reorderedAnimations;
+      if (sheet.animationSettings) sheet.animationSettings = reorderedSettings;
+      if (sheet.animationPrefixes) sheet.animationPrefixes = reorderedPrefixes;
+      return true;
+    }
+
     function renderSpriteAnimationList() {
       const container = document.getElementById('char-sprite-animation-list');
       if (!container) return;
@@ -1186,14 +1223,58 @@
       container.replaceChildren();
       if (!sheet) return;
 
-      Object.keys(sheet.animations || {}).forEach(name => {
+      let draggedAnimIdx = null;
+      Object.keys(sheet.animations || {}).forEach((name, idx) => {
         const settings = getSpriteAnimationSettings(sheet, name);
         const card = document.createElement('article');
+        card.draggable = true;
+        card.dataset.idx = idx;
         card.dataset.animation = name;
-        card.className = 'rounded-xl border border-slate-700 bg-black/70 p-2 text-xs';
+        card.className = 'rounded-xl border border-slate-700 bg-black/70 p-2 text-xs transition-all';
+
+        card.addEventListener('dragstart', event => {
+          if (event.target.closest('input, select, textarea, button')) {
+            event.preventDefault();
+            return;
+          }
+          draggedAnimIdx = idx;
+          card.classList.add('opacity-50');
+        });
+        card.addEventListener('dragend', () => {
+          draggedAnimIdx = null;
+          card.classList.remove('opacity-50');
+          card.classList.remove('border-[#00f0ff]');
+        });
+        card.addEventListener('dragover', event => {
+          event.preventDefault();
+          if (draggedAnimIdx !== null && draggedAnimIdx !== idx) {
+            card.classList.add('border-[#00f0ff]');
+          }
+        });
+        card.addEventListener('dragleave', () => {
+          card.classList.remove('border-[#00f0ff]');
+        });
+        card.addEventListener('drop', event => {
+          event.preventDefault();
+          card.classList.remove('border-[#00f0ff]');
+          const fromIdx = draggedAnimIdx;
+          const toIdx = idx;
+          draggedAnimIdx = null;
+          if (fromIdx === null || fromIdx === toIdx) return;
+          recordStudioHistory();
+          if (reorderSpriteAnimations(sheet, fromIdx, toIdx)) {
+            markActiveCharacterModified();
+            syncEventControls();
+            renderSpriteAnimationList();
+            SoundEngine.playEditorSFX('scroll');
+          }
+        });
 
         const header = document.createElement('div');
         header.className = 'flex items-center gap-2 min-h-8 cursor-pointer';
+        const dragHandle = document.createElement('span');
+        dragHandle.className = 'cursor-grab text-slate-500 select-none';
+        dragHandle.textContent = '☰';
         const playIcon = document.createElement('span');
         playIcon.className = 'text-green-400 font-bold';
         playIcon.textContent = '▶';
@@ -1220,7 +1301,7 @@
         ghostButton.classList.toggle('bg-cyan-950', ghostSpriteAnimation === name);
         editButton.setAttribute('aria-expanded', String(expandedSpriteAnimations.has(name)));
 
-        header.append(playIcon, title, offsetReadout, ghostButton, editButton, deleteButton);
+        header.append(dragHandle, playIcon, title, offsetReadout, ghostButton, editButton, deleteButton);
         card.appendChild(header);
 
         const settingsDrawer = document.createElement('div');
@@ -1529,6 +1610,7 @@
         };
         markActiveCharacterModified();
         syncSpriteSheetControls();
+        fitEditorViewToStageCamera('char');
         status.textContent = `${Object.keys(animations).length} animations loaded.`;
         showToast('Custom sprite sheet loaded.', '#26ff6b');
       } catch (error) {
@@ -1617,6 +1699,7 @@
         `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
       syncCharTargetOptions();
       syncSpriteSheetControls();
+      fitEditorViewToStageCamera('char');
 
       renderCharLayerList();
       syncCharPropPanel();
@@ -1965,9 +2048,11 @@
     });
 
     function validateCharacterImport(data) {
+      const hasSpriteSheet = data && typeof data === 'object' && data.spriteSheet !== undefined;
       if (!data || typeof data !== 'object' || Array.isArray(data) ||
-          data.version !== 1 || !Array.isArray(data.parts) || data.parts.length === 0) {
-        throw new Error('Expected character JSON version 1 with at least one part.');
+          data.version !== 1 || !Array.isArray(data.parts) ||
+          (!hasSpriteSheet && data.parts.length === 0)) {
+        throw new Error('Expected character JSON version 1 with at least one part or a spriteSheet.');
       }
 
       const ids = new Set();
@@ -2076,11 +2161,17 @@
       const target = EditorState.selectedCharTarget;
       try {
         const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
+        // Strip transient runtime cache references before serializing
+        let cleanSpriteSheet = null;
+        if (spriteSheet) {
+          const { _cachedAsset, _cachedAssetUrl, ...serializableSheet } = spriteSheet;
+          cleanSpriteSheet = serializableSheet;
+        }
         const characterJson = {
           version: 1,
-          parts: getActiveCharacterShapes(),
+          parts: cleanSpriteSheet ? [] : getActiveCharacterShapes(),
           icon: getHealthIcon(AppState.activeSong, target),
-          ...(spriteSheet ? { spriteSheet } : {})
+          ...(cleanSpriteSheet ? { spriteSheet: cleanSpriteSheet } : {})
         };
         const blob = new Blob([JSON.stringify(characterJson, null, 2)], {
           type: 'application/json'
@@ -2091,7 +2182,10 @@
         a.download = `${AppState.activeSong.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_${target}_character.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast('Downloaded character JSON!', '#00f0ff');
+        showToast(
+          cleanSpriteSheet ? 'Downloaded XML+PNG character JSON!' : 'Downloaded character JSON!',
+          '#00f0ff'
+        );
       } catch (e) {
         console.warn('Could not export character:', e);
         showToast('Could not export character JSON.', '#ff3355');
@@ -2117,18 +2211,33 @@
           throw new Error('The active song or selected character changed while reading the file.');
         }
         recordStudioHistory();
-        setCharTargetParts(target, data.parts, 'custom');
+        ensureSongCharactersInitialized();
+        setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
-        if (data.spriteSheet) song.customCharacters.spriteSheets[target] = data.spriteSheet;
-        else delete song.customCharacters.spriteSheets[target];
+        if (data.spriteSheet) {
+          song.customCharacters.spriteSheets[target] = data.spriteSheet;
+          // Preload the PNG texture immediately so the character appears right away
+          if (data.spriteSheet.pngUrl) {
+            getImageAsset(data.spriteSheet.pngUrl, data.spriteSheet);
+          }
+        } else {
+          delete song.customCharacters.spriteSheets[target];
+        }
         if (importedIcon) setSongHealthIcon(song, target, importedIcon);
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
         syncSpriteSheetControls();
+        fitEditorViewToStageCamera('char');
         renderCharLayerList();
         syncCharPropPanel();
+        renderCharEditorCanvas();
         SoundEngine.playMenuSFX('confirm');
-        showToast('Character imported! Export the chart to save it with this song.', '#26ff6b');
+        showToast(
+          data.spriteSheet
+            ? 'XML+PNG character imported! Export the chart to save it with this song.'
+            : 'Character imported! Export the chart to save it with this song.',
+          '#26ff6b'
+        );
       } catch (e) {
         console.warn('Could not import character:', e);
         showToast(`Could not import character: ${e.message}`, '#ff3355');
@@ -2153,6 +2262,11 @@
       ctx.save();
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
+
+      ctx.save();
+      ctx.translate(640, 360);
+      ctx.scale(cameraZoom, cameraZoom);
+      ctx.translate(-640, -360);
 
       const isPlayer = EditorState.selectedCharTarget === 'player';
       const bfPose = isPlayer ? EditorState.charTestPose : -1;
@@ -2186,25 +2300,22 @@
         );
       }
 
-      if (showCamFrame) {
-        const camW = 1280 / cameraZoom;
-        const camH = 720 / cameraZoom;
-        drawGameplayCameraBox(
-          ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom,
-          640 - camW / 2, 360 - camH / 2, camW, camH
-        );
-      }
-
       // Highlight selected character part
       const selPart = getSelectedCharShape();
       if (selPart && character) {
         const b = getCharPartBoundsInStage(selPart, character, charPreviewRig);
         ctx.save();
         ctx.strokeStyle = '#ffe600';
-        ctx.lineWidth = 2.5 / viewZoom;
-        ctx.setLineDash([6 / viewZoom, 4 / viewZoom]);
+        ctx.lineWidth = 2.5 / (cameraZoom * viewZoom);
+        ctx.setLineDash([6 / (cameraZoom * viewZoom), 4 / (cameraZoom * viewZoom)]);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
         ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (showCamFrame) {
+        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom);
       }
 
       ctx.restore();
@@ -2216,9 +2327,12 @@
     function getCharCanvasLogicalCoords(e) {
       const rect = charCanvasEl.getBoundingClientRect();
       const { scale, offsetX, offsetY } = getCharCanvasTransform(charCanvasEl);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
+      const px = ((e.clientX - rect.left) * charCanvasEl.width / rect.width - offsetX) / scale;
+      const py = ((e.clientY - rect.top) * charCanvasEl.height / rect.height - offsetY) / scale;
       return {
-        lx: ((e.clientX - rect.left) * charCanvasEl.width / rect.width - offsetX) / scale,
-        ly: ((e.clientY - rect.top) * charCanvasEl.height / rect.height - offsetY) / scale
+        lx: 640 + (px - 640) / cameraZoom,
+        ly: 360 + (py - 360) / cameraZoom
       };
     }
 
@@ -2231,6 +2345,7 @@
       if (e.button !== 0) return;
 
       const { lx, ly } = getCharCanvasLogicalCoords(e);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
       const character = getCharacterStageTransform(EditorState.selectedCharTarget);
       const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       let hitShape = false;
@@ -2241,7 +2356,7 @@
           const s = shapes[i];
           if (!isCharacterPartVisible(s, EditorState.charTestPose)) continue;
           const b = getCharPartBoundsInStage(s, character, charPreviewRig);
-          const pad = 8 / viewZoom;
+          const pad = 8 / (cameraZoom * viewZoom);
           if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
             hitShape = true;
             const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());

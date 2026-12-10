@@ -1369,6 +1369,16 @@
           <p id="char-sprite-status" class="text-[10px] text-slate-400">Paste public XML and PNG links. XML hosts must allow browser access (CORS).</p>
         </div>
 
+        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1.5">
+          <div class="text-[10px] font-mono-code text-cyan-300 font-bold">CHARACTER FILE (JSON)</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-char-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT JSON</button>
+            <button id="btn-char-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT JSON</button>
+            <input id="input-char-import" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <p class="text-[10px] text-slate-400 font-mono-code">Saves/loads vector parts or XML+PNG sprite sheets &amp; animations. Undo with Ctrl+Z.</p>
+        </div>
+
         <div id="char-parts-editor" class="hidden flex-1 min-h-0 flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <span class="font-display text-xs text-[#26ff6b]">CHARACTER PARTS (Z-ORDER)</span>
@@ -1377,12 +1387,6 @@
             </button>
           </div>
           <p class="text-[11px] text-slate-400 font-mono-code">Add shapes to build your character. Drag layers to reorder Z-depth.</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button id="btn-char-export" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-cyan-600 text-white font-bold text-xs">EXPORT JSON</button>
-            <button id="btn-char-import" type="button" class="btn-fnf py-2 px-2 rounded-xl bg-amber-400 text-black font-bold text-xs">IMPORT JSON</button>
-            <input id="input-char-import" type="file" accept=".json,application/json" class="hidden" />
-          </div>
-          <p class="text-[11px] text-slate-400 font-mono-code">Import replaces the selected character. Undo with Ctrl+Z or the editor undo button.</p>
 
           <!-- Shape Creation Toolbar -->
           <div class="grid grid-cols-3 gap-1.5">
