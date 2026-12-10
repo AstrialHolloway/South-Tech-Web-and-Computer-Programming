@@ -271,11 +271,17 @@
         document.getElementById('st-prop-sprite-png').value = pngUrl;
         statusEl.textContent = 'Loading Sparrow XML and PNG...';
 
-        const response = await fetch(xmlUrl);
+        const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
+        const response = await fetch(fetchXmlUrl);
         if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
         const parsedAtlas = parseSparrowAtlas(await response.text());
+        const animNames = Object.keys(parsedAtlas.animations || {}).filter(
+          k => Array.isArray(parsedAtlas.animations[k]) && parsedAtlas.animations[k].length > 0
+        );
+        if (!animNames.length) throw new Error('No <SubTexture> animations found in XML.');
 
         const imageAsset = getImageAsset(pngUrl);
+        if (!imageAsset) throw new Error('Invalid sprite PNG URL.');
         if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
         if (!imageAsset.loaded) {
           await new Promise((resolve, reject) => {
@@ -285,11 +291,10 @@
         }
 
         recordStudioHistory();
-        const animNames = Object.keys(parsedAtlas.animations);
         item.xmlUrl = xmlUrl;
         item.pngUrl = pngUrl;
         item.animations = parsedAtlas.animations;
-        item.defaultAnimation = animNames.includes(item.defaultAnimation) ? item.defaultAnimation : (animNames[0] || '');
+        item.defaultAnimation = animNames.includes(item.defaultAnimation) ? item.defaultAnimation : animNames[0];
         item._startedAt = performance.now() / 1000;
         AppState.activeSong.customStage.modified = true;
         updateStudioCustomBadge();

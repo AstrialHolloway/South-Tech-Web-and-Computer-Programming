@@ -283,7 +283,10 @@
         }
         if (Array.isArray(song?.customStage?.items)) {
           song.customStage.items.forEach(item => {
-            if (item && typeof item.imageUrl === 'string' && item.imageUrl) imageUrls.add(item.imageUrl);
+            if (!item) return;
+            if (typeof item.imageUrl === 'string' && item.imageUrl) imageUrls.add(item.imageUrl);
+            if (typeof item.url === 'string' && item.url) imageUrls.add(item.url);
+            if (item.type === 'spritesheet' && typeof item.pngUrl === 'string' && item.pngUrl) imageUrls.add(item.pngUrl);
           });
         }
 
@@ -322,9 +325,16 @@
 
         // 4. Pre-crop all sprite sheet frames onto offscreen canvases (chunked so the UI never freezes)
         setProgress(80, 'Baking animation frames...');
-        if (sheets && typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
+        if (typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
           const framesToBake = [];
-          Object.values(sheets).forEach(sheet => {
+          const stageSheets = Array.isArray(song?.customStage?.items)
+            ? song.customStage.items.filter(item => item && item.type === 'spritesheet')
+            : [];
+          const allSheets = [
+            ...(sheets && typeof sheets === 'object' ? Object.values(sheets) : []),
+            ...stageSheets
+          ];
+          allSheets.forEach(sheet => {
             if (!sheet || !sheet.pngUrl || !sheet.animations) return;
             const asset = getImageAsset(sheet.pngUrl);
             if (!asset || !asset.loaded) return;

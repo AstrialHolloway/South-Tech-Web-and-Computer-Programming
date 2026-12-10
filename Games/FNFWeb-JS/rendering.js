@@ -377,7 +377,11 @@
         requestedFrameIndex = Math.floor(safeNowSec * frameRate);
       }
 
-      const shouldClamp = hasStartTime && animationSettings && animationSettings.looped === false;
+      const isSingOrMiss = pose >= 0 && pose <= 4;
+      const explicitLoop = animationSettings && typeof animationSettings.looped === 'boolean'
+        ? animationSettings.looped
+        : !isSingOrMiss;
+      const shouldClamp = hasStartTime && !explicitLoop;
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
         : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
@@ -1131,24 +1135,34 @@
           ctx.restore();
         } else if (item.type === 'character') {
           const allLines = getSongStrumLines(song);
-          const line = item.lineId
+          const isCustomLineItem = Boolean(item.lineId && item.lineId !== 'player' && item.lineId !== 'opponent');
+          const line = isCustomLineItem
             ? allLines.find(entry => entry.id === item.lineId)
-            : allLines.find(entry => (item.role === 'player' ? isPlayerStrumLine(entry) : !isPlayerStrumLine(entry)));
-          const isPlayer = line ? isPlayerStrumLine(line) : item.role === 'player';
-          const spriteTarget = line ? line.id : (isPlayer ? 'player' : 'opponent');
-          const activeLinePose = linePoses[spriteTarget] || (isPlayer ? linePoses.player : linePoses.opponent) || null;
+            : allLines.find(entry => entry.id === (item.role === 'player' ? 'player' : 'opponent')) ||
+              allLines.find(entry => (item.role === 'player' ? isPlayerStrumLine(entry) : !isPlayerStrumLine(entry)));
+          const isPlayer = isCustomLineItem ? Boolean(line && isPlayerStrumLine(line)) : (line ? isPlayerStrumLine(line) : item.role === 'player');
+          const spriteTarget = isCustomLineItem ? item.lineId : (line ? line.id : (isPlayer ? 'player' : 'opponent'));
+          const activeLinePose = isCustomLineItem
+            ? (linePoses[spriteTarget] || null)
+            : (linePoses[spriteTarget] || (isPlayer ? linePoses.player : linePoses.opponent) || null);
           const pose = activeLinePose
             ? activeLinePose.pose
-            : (item.lineId ? -1 : (isPlayer ? bfPose : cpuPose));
+            : (isCustomLineItem ? -1 : (isPlayer ? bfPose : cpuPose));
           const customList = song && song.customCharacters
-            ? (item.lineId && song.customCharacters.lines && song.customCharacters.lines[item.lineId]) ||
-              (isPlayer ? song.customCharacters.player : song.customCharacters.opponent)
+            ? (isCustomLineItem
+                ? (song.customCharacters.lines && song.customCharacters.lines[item.lineId])
+                : (isPlayer ? song.customCharacters.player : song.customCharacters.opponent))
             : null;
-          const spriteSheet = getCharacterSpriteSheet(song, spriteTarget) ||
-            getCharacterSpriteSheet(song, isPlayer ? 'player' : 'opponent');
+          const spriteSheet = isCustomLineItem
+            ? getCharacterSpriteSheet(song, spriteTarget)
+            : (getCharacterSpriteSheet(song, spriteTarget) || getCharacterSpriteSheet(song, isPlayer ? 'player' : 'opponent'));
           if (spriteSheet) {
             const altIdleMap = lineAltIdle || (linePoses && linePoses._altIdle);
-            const isAltIdle = Boolean(altIdleMap && (altIdleMap[spriteTarget] || altIdleMap[isPlayer ? 'player' : 'opponent']));
+            const isAltIdle = Boolean(altIdleMap && (
+              isCustomLineItem
+                ? altIdleMap[spriteTarget]
+                : (altIdleMap[spriteTarget] || altIdleMap[isPlayer ? 'player' : 'opponent'])
+            ));
             const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
             drawSpriteSheetCharacter(
               ctx, spriteSheet, item.x, item.y, pose,
@@ -1188,7 +1202,7 @@
             ctx.restore();
           }
         } else if (item.type === 'spritesheet') {
-          if (item.pngUrl && item.animations) {
+          if (item.pngUrl && item.animations && typeof item.animations === 'object') {
             const asset = getImageAsset(item.pngUrl);
             if (asset && asset.loaded) {
               const animKeys = Object.keys(item.animations).filter(
@@ -1201,8 +1215,10 @@
               if (frames && frames.length) {
                 const fps = Number.isFinite(item.frameRate) && item.frameRate > 0 ? item.frameRate : 24;
                 const isLooped = item.looping !== false;
-                const startedAt = Number.isFinite(item._startedAt) ? item._startedAt : 0;
-                const elapsed = Math.max(0, (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) - startedAt);
+                if (!Number.isFinite(item._startedAt) || item._startedAt <= 0) {
+                  item._startedAt = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+                }
+                const elapsed = Math.max(0, (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) - item._startedAt);
                 const rawIndex = Math.floor(elapsed * fps);
                 const frameIndex = isLooped
                   ? ((rawIndex % frames.length) + frames.length) % frames.length
