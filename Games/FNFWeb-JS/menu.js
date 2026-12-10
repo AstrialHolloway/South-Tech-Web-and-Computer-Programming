@@ -129,7 +129,9 @@
       prepareActiveSongWaveform();
       const diffNumStr = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15))).padStart(2, '0');
       const diffLabel = getSongDifficultyLabel(s, AppState.difficulty.toUpperCase());
-      const catLabel = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
+      const hasAdv = Boolean(s.advancedVariant || (s.githubVariants && Object.values(s.githubVariants).some(v => v && v.advancedVariant)));
+      const catLabel = (s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods')) +
+        (hasAdv ? (AppState.options.advancedStages ? ' • ADV ACTIVE' : ' • ADV AVAILABLE') : '');
       const group = s.isGithub ? getGithubSongGroup(s) : null;
       const speedUnavailable = s.mediaType === 'youtube';
       document.getElementById('song-speed').value = getSongPlaybackRate(s);
