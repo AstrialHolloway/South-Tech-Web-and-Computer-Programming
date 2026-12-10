@@ -1522,32 +1522,87 @@
       if (currentEvent.type === 'play-animation') {
         formBody.appendChild(makeStrumlineSelect('Character'));
 
+        // Gather all animations from the character's loaded sprite sheet + standard/preset animations
+        const animSet = new Set();
+        const sheet = getCharacterSpriteSheet(song, currentEvent.lineId);
+        if (sheet && sheet.animations) {
+          Object.keys(sheet.animations).forEach(name => {
+            if (name) animSet.add(name);
+          });
+        }
+        if (sheet && Array.isArray(sheet.frames)) {
+          sheet.frames.forEach(f => {
+            const raw = (f.name || '').replace(/\d+$/, '').trim();
+            if (raw) animSet.add(raw);
+          });
+        }
+        // Fallback standard character poses if no custom sprite sheet is loaded (or in addition to it)
+        if (animSet.size === 0) {
+          ['idle', 'singLEFT', 'singDOWN', 'singUP', 'singRIGHT', 'singLEFTmiss', 'singDOWNmiss', 'singUPmiss', 'singRIGHTmiss', 'hey', 'cheer'].forEach(a => animSet.add(a));
+        }
+
+        const animNames = Array.from(animSet);
         const animWrap = document.createElement('label');
         animWrap.className = 'block space-y-1 text-xs text-slate-200';
         animWrap.appendChild(document.createTextNode('Animation'));
-        const animInput = document.createElement('input');
-        animInput.type = 'text';
-        animInput.setAttribute('list', 'cne-anim-datalist');
-        animInput.value = currentEvent.animation || 'animation';
-        animInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
 
-        const datalist = document.createElement('datalist');
-        datalist.id = 'cne-anim-datalist';
-        const sheet = getCharacterSpriteSheet(song, currentEvent.lineId);
-        Object.keys((sheet && sheet.animations) || {}).forEach(animName => {
+        const animSelect = document.createElement('select');
+        animSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+
+        animNames.forEach(animName => {
           const opt = document.createElement('option');
           opt.value = animName;
-          datalist.appendChild(opt);
+          opt.textContent = animName;
+          animSelect.appendChild(opt);
         });
 
-        animInput.addEventListener('input', () => {
-          currentEvent.animation = animInput.value;
-        });
-        animInput.addEventListener('change', () => {
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = 'Custom animation name...';
+        animSelect.appendChild(customOpt);
+
+        const customInput = document.createElement('input');
+        customInput.type = 'text';
+        customInput.placeholder = 'Enter animation name';
+        customInput.className = 'mt-1.5 w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+
+        const currentAnim = currentEvent.animation || '';
+        const isKnownAnim = animNames.includes(currentAnim);
+        if (isKnownAnim) {
+          animSelect.value = currentAnim;
+          customInput.classList.add('hidden');
+        } else if (currentAnim && currentAnim !== 'animation') {
+          animSelect.value = '__custom__';
+          customInput.value = currentAnim;
+          customInput.classList.remove('hidden');
+        } else {
+          // Default to first available animation on the selected character
+          currentEvent.animation = animNames[0] || 'idle';
+          animSelect.value = currentEvent.animation;
+          customInput.classList.add('hidden');
+        }
+
+        animSelect.addEventListener('change', () => {
           recordStudioHistory();
-          currentEvent.animation = animInput.value.trim() || 'animation';
+          if (animSelect.value === '__custom__') {
+            customInput.classList.remove('hidden');
+            customInput.focus();
+            currentEvent.animation = customInput.value.trim() || 'animation';
+          } else {
+            customInput.classList.add('hidden');
+            currentEvent.animation = animSelect.value;
+          }
         });
-        animWrap.append(animInput, datalist);
+
+        customInput.addEventListener('input', () => {
+          currentEvent.animation = customInput.value;
+        });
+        customInput.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.animation = customInput.value.trim() || 'animation';
+        });
+
+        animWrap.append(animSelect, customInput);
         formBody.appendChild(animWrap);
 
         const forcedLabel = document.createElement('label');

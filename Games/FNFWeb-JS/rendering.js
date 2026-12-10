@@ -300,22 +300,48 @@
       return validKeys[0] || '';
     }
 
-    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null) {
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false) {
       const imageAsset = getImageAsset(sheet.pngUrl);
       if (!imageAsset || !imageAsset.loaded) return;
-      const animationName = linePose && linePose.animation || getSpriteAnimationName(sheet, pose, Boolean(linePose && linePose.alt));
-      const frames = sheet.animations && sheet.animations[animationName];
+      const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+      const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
+
+      let activeLinePose = linePose;
+      let animationName = activeLinePose && activeLinePose.animation
+        ? activeLinePose.animation
+        : getSpriteAnimationName(sheet, pose, useAlt);
+      let frames = sheet.animations && sheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
-      const animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
-      const frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
+
+      let animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+      let frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
         ? animationSettings.fps
         : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
-      const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
-      const hasStartTime = linePose && Number.isFinite(linePose.startedAt) && linePose.startedAt > 0;
-      const elapsed = hasStartTime ? Math.max(0, safeNowSec - linePose.startedAt) : safeNowSec;
-      const requestedFrameIndex = linePose && Number.isFinite(linePose.frameIndex)
-        ? linePose.frameIndex
+      let hasStartTime = activeLinePose && Number.isFinite(activeLinePose.startedAt) && activeLinePose.startedAt > 0;
+      let elapsed = hasStartTime ? Math.max(0, safeNowSec - activeLinePose.startedAt) : safeNowSec;
+      let requestedFrameIndex = activeLinePose && Number.isFinite(activeLinePose.frameIndex)
+        ? activeLinePose.frameIndex
         : Math.floor(elapsed * frameRate);
+
+      // Only revert non-looped animations to idle during gameplay/chart events—never while editing in the Character tab
+      const isEditingCharacter = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
+        typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
+      const isEventAnim = Boolean(activeLinePose && activeLinePose.animation && !isEditingCharacter);
+      const isLooped = Boolean(animationSettings && animationSettings.looped === true);
+      if (isEventAnim && !isLooped && hasStartTime && requestedFrameIndex >= frames.length) {
+        if (activeLinePose.isEvent) activeLinePose.finished = true;
+        activeLinePose = null;
+        animationName = getSpriteAnimationName(sheet, -1, Boolean(altIdleActive));
+        frames = sheet.animations && sheet.animations[animationName];
+        if (!Array.isArray(frames) || !frames.length) return;
+        animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+        frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
+          ? animationSettings.fps
+          : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
+        hasStartTime = false;
+        requestedFrameIndex = Math.floor(safeNowSec * frameRate);
+      }
+
       const shouldClamp = hasStartTime && animationSettings && animationSettings.looped === false;
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
@@ -1089,7 +1115,7 @@
               ctx, spriteSheet, item.x, item.y, pose,
               item.scaleX || 1, item.scaleY || 1,
               item.opacity !== undefined ? item.opacity : 1,
-              nowSec, effectiveLinePose
+              nowSec, effectiveLinePose, isAltIdle
             );
             continue;
           }
