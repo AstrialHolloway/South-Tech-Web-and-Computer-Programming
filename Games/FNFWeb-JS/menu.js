@@ -56,7 +56,7 @@
             refreshMenuSongList();
             return;
           }
-          AppState.activeSong = JSON.parse(JSON.stringify(variant));
+          AppState.activeSong = resolvePlayableSong(JSON.parse(JSON.stringify(variant)));
           AppState.voicesBuffer = null;
           SoundEngine.playMenuSFX('scroll');
           updateActiveSongHeader();
@@ -106,10 +106,8 @@
       const song = AppState.githubSongs.flatMap(item =>
         item.githubVariants ? Object.values(item.githubVariants) : [item]
       ).find(item => item.id === active.id);
-      if (song && (song.githubGroupId !== active.githubGroupId ||
-          song.githubDifficulty !== active.githubDifficulty ||
-          JSON.stringify(song.githubVersionSnapshot) !== JSON.stringify(active.githubVersionSnapshot))) {
-        AppState.activeSong = JSON.parse(JSON.stringify(song));
+      if (song) {
+        AppState.activeSong = resolvePlayableSong(JSON.parse(JSON.stringify(song)));
         AppState.voicesBuffer = null;
       }
     }
@@ -228,7 +226,7 @@
             SoundEngine.playMenuSFX('scroll');
             if (isSelected) return;
             const source = getPreferredMenuSong(song);
-            const cloned = JSON.parse(JSON.stringify(source));
+            const cloned = resolvePlayableSong(JSON.parse(JSON.stringify(source)));
             if (usesSelectableDifficulty(cloned)) cloned.notes = generateBuiltInChart(cloned.bpm, cloned.duration, cloned.style, AppState.difficulty);
             AppState.activeSong = cloned;
             AppState.voicesBuffer = null;

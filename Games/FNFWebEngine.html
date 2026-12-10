@@ -717,6 +717,25 @@
               <label class="flex items-center gap-2"><input id="opt-disablesplashes" type="checkbox" class="w-5 h-5 accent-amber-400" /> Disable Note Splashes</label>
               <label class="flex items-center gap-2"><input id="opt-hide-middle-opponent" type="checkbox" class="w-5 h-5 accent-pink-400" /> Hide Opponent Notes & Receptors in Middle Scroll</label>
             </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-purple-500/60 space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <label for="opt-advanced-stages" class="font-display text-sm text-white cursor-pointer flex items-center gap-2">
+                  <input id="opt-advanced-stages" type="checkbox" class="w-5 h-5 accent-purple-400 cursor-pointer" />
+                  <span>Toggle Advanced Stages</span>
+                </label>
+                <span class="px-2 py-0.5 rounded bg-purple-600/40 border border-purple-400/50 font-mono-code text-[10px] text-purple-200 uppercase">Experimental</span>
+              </div>
+              <p class="text-xs font-mono-code text-slate-300 leading-relaxed">
+                When enabled, songs that have a matching <span class="text-cyan-300">-advanced.json</span> chart will automatically load the high-detail stage, extra visual effects, and custom animations instead of the standard version. Both versions share the same high scores and ranks.
+              </p>
+              <div class="p-2.5 rounded-xl bg-amber-950/80 border border-amber-400/80 flex items-start gap-2.5">
+                <span class="text-amber-300 font-display text-sm leading-none mt-0.5">⚠</span>
+                <p class="text-xs font-mono-code font-bold text-amber-200">
+                  WARNING: ACTIVATING THIS MAY RESULT IN MAJOR LAG, FRAME DROPS, OR LONG LOAD TIMES ON LOWER-END DEVICES.
+                </p>
+              </div>
+            </div>
             <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-3">
               <label for="opt-visualizer-position" class="block text-xs font-mono-code text-cyan-300 font-bold">GAMEPLAY AUDIO VISUALIZER</label>
               <select id="opt-visualizer-position" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 text-sm text-white">
@@ -1037,7 +1056,7 @@
 
           <div class="flex items-center justify-between pt-1">
             <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input id="ed-metronome" type="checkbox" checked class="w-4 h-4 accent-yellow-400" />
+              <input id="ed-metronome" type="checkbox" class="w-4 h-4 accent-yellow-400" />
               <span>Metronome Tick</span>
             </label>
             <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">

@@ -254,6 +254,9 @@
         document.getElementById('modal-results').classList.add('hidden');
         document.getElementById('modal-results').classList.remove('flex');
 
+        if (typeof resolvePlayableSong === 'function' && AppState.activeSong) {
+          AppState.activeSong = resolvePlayableSong(AppState.activeSong);
+        }
         const song = AppState.activeSong;
         GameState.notes = JSON.parse(JSON.stringify(song.notes))
           .sort((a, b) => a.time - b.time)

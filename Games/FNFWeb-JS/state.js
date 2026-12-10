@@ -3,7 +3,7 @@
      * Rhythm engine, procedural Web Audio synthesizer,
      * custom audio/YouTube loader, 8-lane chart editor, and share/import codec.
      */
-
+ 
     // =========================================================================
     // 1. GLOBAL STATE & CONFIGURATION
     // =========================================================================
@@ -44,6 +44,7 @@
         circleNotes: false,
         disableSplashes: false,
         hideMiddleOpponent: false,
+        advancedStages: false,
         visualizerPosition: 'off',
         visualizerOpacity: 70,
         visualizerColorStart: '#ff2a85',

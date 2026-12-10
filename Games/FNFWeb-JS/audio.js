@@ -7,7 +7,7 @@
       console.warn('Invalid synth seed:', value);
       return 0;
     }
-
+ 
     const SYNTH_ARRANGEMENTS = {
       overdrive: { transpose: 0, bass: 'sawtooth', pad: 'triangle', groove: 'driving' },
       bopeebo: { transpose: 2, bass: 'triangle', pad: 'triangle', groove: 'funk' },
