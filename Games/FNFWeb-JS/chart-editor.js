@@ -441,6 +441,7 @@
     }
 
     function switchStudioTab(tab) {
+      if (tab !== 'chart') closeCodenameEventPopover();
       EditorState.activeTab = tab;
       ['chart', 'stage', 'char', 'icon'].forEach(t => {
         const view = document.getElementById(`studio-view-${t}`);
@@ -1966,6 +1967,7 @@
     }
 
     function initEditorScreen() {
+      closeCodenameEventPopover();
       MediaController.stopAll();
       const song = AppState.activeSong;
       if (!savedStudioCharts.has(song)) markStudioChartSaved(song);
@@ -2023,7 +2025,10 @@
     }
 
     function editorLoop() {
-      if (AppState.screen !== 'editor') return;
+      if (AppState.screen !== 'editor') {
+        closeCodenameEventPopover();
+        return;
+      }
 
       if (EditorState.activeTab === 'stage') {
         renderStageEditorCanvas();
