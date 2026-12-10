@@ -1187,6 +1187,45 @@
             ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
             ctx.restore();
           }
+        } else if (item.type === 'spritesheet') {
+          if (item.pngUrl && item.animations) {
+            const asset = getImageAsset(item.pngUrl);
+            if (asset && asset.loaded) {
+              const animKeys = Object.keys(item.animations).filter(
+                k => Array.isArray(item.animations[k]) && item.animations[k].length > 0
+              );
+              const animName = item.defaultAnimation && animKeys.includes(item.defaultAnimation)
+                ? item.defaultAnimation
+                : animKeys[0];
+              const frames = animName ? item.animations[animName] : null;
+              if (frames && frames.length) {
+                const fps = Number.isFinite(item.frameRate) && item.frameRate > 0 ? item.frameRate : 24;
+                const isLooped = item.looping !== false;
+                const startedAt = Number.isFinite(item._startedAt) ? item._startedAt : 0;
+                const elapsed = Math.max(0, (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) - startedAt);
+                const rawIndex = Math.floor(elapsed * fps);
+                const frameIndex = isLooped
+                  ? ((rawIndex % frames.length) + frames.length) % frames.length
+                  : Math.min(frames.length - 1, Math.max(0, rawIndex));
+                const frame = frames[frameIndex];
+                if (frame && [frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) &&
+                    frame.width > 0 && frame.height > 0) {
+                  const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
+                  const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
+                  const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
+                  const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
+                  ctx.save();
+                  ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
+                  ctx.translate(item.x, item.y);
+                  if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
+                  ctx.scale((item.scaleX || 1) * (item.flipX ? -1 : 1), item.scaleY || 1);
+                  const frameSource = getCachedSpriteFrame(asset, frame);
+                  ctx.drawImage(frameSource, -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height);
+                  ctx.restore();
+                }
+              }
+            }
+          }
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);
         }
