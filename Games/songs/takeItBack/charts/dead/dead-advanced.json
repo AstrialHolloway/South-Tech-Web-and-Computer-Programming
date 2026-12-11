@@ -5022,7 +5022,7 @@
               "name": "idle0007"
             }
           ],
-          "up": [
+          "singUP": [
             {
               "x": 3701,
               "y": 5,
@@ -5112,7 +5112,7 @@
               "name": "up0007"
             }
           ],
-          "down": [
+          "singDOWN": [
             {
               "x": 5,
               "y": 5,
@@ -5202,7 +5202,7 @@
               "name": "down0007"
             }
           ],
-          "left": [
+          "singLEFT": [
             {
               "x": 1830,
               "y": 5,
@@ -5292,7 +5292,7 @@
               "name": "left0007"
             }
           ],
-          "right": [
+          "singRIGHT": [
             {
               "x": 2779,
               "y": 5,
@@ -5385,10 +5385,10 @@
         },
         "animationPrefixes": {
           "idle": "idle",
-          "up": "up",
-          "down": "down",
-          "left": "left",
-          "right": "right"
+          "singUP": "up",
+          "singDOWN": "down",
+          "singLEFT": "left",
+          "singRIGHT": "right"
         },
         "atlasFrames": [
           {
@@ -5840,28 +5840,28 @@
             "fps": 24,
             "looped": false
           },
-          "up": {
+          "singUP": {
             "prefix": "up",
             "offsetX": 0,
             "offsetY": 0,
             "fps": 24,
             "looped": false
           },
-          "down": {
+          "singDOWN": {
             "prefix": "down",
             "offsetX": 0,
             "offsetY": 0,
             "fps": 24,
             "looped": false
           },
-          "left": {
+          "singLEFT": {
             "prefix": "left",
             "offsetX": 30,
             "offsetY": 0,
             "fps": 24,
             "looped": false
           },
-          "right": {
+          "singRIGHT": {
             "prefix": "right",
             "offsetX": 61,
             "offsetY": 0,
@@ -5869,7 +5869,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "up",
+        "previewAnimation": "singUP",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 0.3,
