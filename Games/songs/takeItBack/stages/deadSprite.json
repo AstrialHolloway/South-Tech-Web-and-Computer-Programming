@@ -1,0 +1,102 @@
+{
+  "modified": true,
+  "items": [
+    {
+      "id": "bg-sky",
+      "type": "builtInBg",
+      "name": "Stage Backdrop & Spotlights",
+      "x": -1522,
+      "y": 540,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 0,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796967257782-238",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/stages/dead/sky.png",
+      "x": 369,
+      "y": 255,
+      "scaleX": 2,
+      "scaleY": 2,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796967310954-448",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/stages/dead/train.png",
+      "x": -108,
+      "y": 426,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796967123643-636",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/stages/dead/bg_street.png",
+      "x": -99,
+      "y": 791,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796967084521-782",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/stages/dead/bgStore.png",
+      "x": 298,
+      "y": 328,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796967057157-775",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/stages/dead/bgBuildingFront.png",
+      "x": 852,
+      "y": 567,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 1064,
+      "y": 649,
+      "scaleX": 4.9,
+      "scaleY": 4.9,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 160,
+      "y": 627,
+      "scaleX": 4.4,
+      "scaleY": 4.45,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    }
+  ],
+  "theme": "auto",
+  "cameraZoom": 0.8
+}
