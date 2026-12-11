@@ -1318,7 +1318,12 @@
       switchScreen('editor');
     });
     document.getElementById('btn-pause-resume').addEventListener('click', resumeGameplay);
-    document.getElementById('btn-pause-restart').addEventListener('click', startGameplay);
+    document.getElementById('btn-pause-restart').addEventListener('click', () => {
+      GameState.running = false;
+      GameState.paused = false;
+      MediaController.stopAll();
+      startGameplay();
+    });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
