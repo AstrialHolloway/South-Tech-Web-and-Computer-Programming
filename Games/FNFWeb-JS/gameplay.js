@@ -312,12 +312,79 @@
           if (!img.src) img.src = url;
         })));
 
-        // 3. Pre-decode audio buffer (for local/GitHub audio tracks)
-        setProgress(65, 'Buffering audio track...');
-        if (song.mediaType === 'audio' && song.audioUrl && typeof getDecodedSongAudio === 'function') {
-          try {
-            await getDecodedSongAudio(song.audioUrl);
-          } catch (_) {}
+        // 3. Verify & pre-buffer instrumental and vocal audio files before starting
+        setProgress(65, 'Verifying audio files...');
+        if (song.mediaType === 'audio') {
+          const checkAudioElementReady = (el, url, label) => new Promise((resolve, reject) => {
+            if (!url) {
+              reject(new Error(`Missing ${label} audio URL.`));
+              return;
+            }
+            const resolvedUrl = typeof normalizeGitHubAudioUrl === 'function'
+              ? normalizeGitHubAudioUrl(url)
+              : url;
+            if (!el) {
+              reject(new Error(`${label} audio player is unavailable.`));
+              return;
+            }
+            if (el.error) {
+              reject(new Error(`Failed to load ${label} audio file.`));
+              return;
+            }
+            if (el.src && el.src.includes(resolvedUrl) && el.readyState >= 3) {
+              resolve();
+              return;
+            }
+            let settled = false;
+            const timeoutId = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              reject(new Error(`Timed out loading ${label} audio file.`));
+            }, 15000);
+            const cleanup = () => {
+              clearTimeout(timeoutId);
+              el.removeEventListener('canplay', onReady);
+              el.removeEventListener('canplaythrough', onReady);
+              el.removeEventListener('loadeddata', onReady);
+              el.removeEventListener('error', onError);
+            };
+            const onReady = () => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              resolve();
+            };
+            const onError = () => {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              reject(new Error(`Could not load ${label} audio file.`));
+            };
+            el.addEventListener('canplay', onReady);
+            el.addEventListener('canplaythrough', onReady);
+            el.addEventListener('loadeddata', onReady);
+            el.addEventListener('error', onError);
+            if (!el.src || !el.src.includes(resolvedUrl)) {
+              el.src = resolvedUrl;
+            }
+            el.load();
+          });
+
+          const audioChecks = [
+            checkAudioElementReady(audioEl, song.audioUrl, 'instrumental')
+          ];
+          const voicesUrl = song.voicesUrl || song.vocalUrl || song.vocalsUrl || '';
+          if (voicesUrl && typeof voicesEl !== 'undefined' && voicesEl) {
+            audioChecks.push(checkAudioElementReady(voicesEl, voicesUrl, 'vocals'));
+          }
+          await Promise.all(audioChecks);
+
+          if (song.audioUrl && typeof getDecodedSongAudio === 'function') {
+            try {
+              await getDecodedSongAudio(song.audioUrl);
+            } catch (_) {}
+          }
         }
 
         // 4. Pre-crop all sprite sheet frames onto offscreen canvases (chunked so the UI never freezes)
@@ -376,7 +443,14 @@
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
-        await preloadSongAssets(song);
+        try {
+          await preloadSongAssets(song);
+        } catch (audioLoadError) {
+          console.error('Audio preload check failed:', audioLoadError);
+          showToast(audioLoadError.message || 'Audio files failed to load.', '#ff3355');
+          switchScreen('menu');
+          return;
+        }
         if (AppState.screen !== 'game') return;
 
         GameState.notes = JSON.parse(JSON.stringify(song.notes))
@@ -731,6 +805,7 @@
             // Opponent CPU notes
             if (!n.hit && songTimeMs >= n.time) {
               n.hit = true;
+              MediaController.setVoicesMuted(false);
               if (n.type !== 'no-animation') {
                 const line = getNoteStrumLine(n, song);
                 const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
@@ -793,7 +868,14 @@
             }
           }
         }
-        MediaController.syncVoicesClock(songTimeSec);
+        if (typeof voicesEl !== 'undefined' && voicesEl && !voicesEl.paused && !voicesEl.seeking) {
+          const drift = Math.abs((voicesEl.currentTime || 0) - songTimeSec);
+          if (drift > 0.18) {
+            MediaController.syncVoicesClock(songTimeSec);
+          }
+        } else {
+          MediaController.syncVoicesClock(songTimeSec);
+        }
       }
 
       // Fill entire screen with pure black for letterbox / pillarbox bars
