@@ -1646,3 +1646,77 @@
       syncOptionsUI();
     });
 
+    async function loadMenuMusicOptions() {
+      const select = document.getElementById('opt-menu-music');
+      const status = document.getElementById('opt-menu-music-status');
+      if (!select) return;
+
+      const saved = AppState.options.menuMusic || 'default';
+      select.innerHTML = '<option value="default">default</option>';
+      if (saved !== 'default') {
+        const fallbackLabel = decodeURIComponent(saved.split('/').pop() || saved).replace(/\.[^/.]+$/, '');
+        const opt = document.createElement('option');
+        opt.value = saved;
+        opt.textContent = fallbackLabel;
+        select.appendChild(opt);
+      }
+      select.value = saved;
+
+      try {
+        const apiUrl = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/contents/Games/songs/music/menuMusic?ref=main';
+        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const entries = await res.json();
+        if (!Array.isArray(entries)) throw new Error('Unexpected GitHub response');
+
+        const tracks = entries.filter(item =>
+          item && item.type === 'file' && /\.(mp3|ogg|wav|m4a|flac)$/i.test(item.name)
+        );
+
+        select.innerHTML = '<option value="default">default</option>';
+        tracks.forEach(item => {
+          const rawUrl = item.download_url ||
+            `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/music/menuMusic/${encodeURIComponent(item.name)}`;
+          const option = document.createElement('option');
+          option.value = rawUrl;
+          option.textContent = item.name.replace(/\.[^/.]+$/, '');
+          select.appendChild(option);
+        });
+
+        if (saved !== 'default' && !Array.from(select.options).some(o => o.value === saved)) {
+          const customOpt = document.createElement('option');
+          customOpt.value = saved;
+          customOpt.textContent = decodeURIComponent(saved.split('/').pop() || saved).replace(/\.[^/.]+$/, '');
+          select.appendChild(customOpt);
+        }
+        select.value = saved;
+        if (status) status.textContent = `${tracks.length} track${tracks.length === 1 ? '' : 's'} found`;
+      } catch (err) {
+        console.warn('Could not scan GitHub menuMusic folder:', err);
+        if (status) status.textContent = 'GitHub scan unavailable';
+      }
+    }
+
+    document.getElementById('btn-apply-menu-music')?.addEventListener('click', async () => {
+      const select = document.getElementById('opt-menu-music');
+      const applyBtn = document.getElementById('btn-apply-menu-music');
+      if (!select || !applyBtn) return;
+
+      const chosen = select.value || 'default';
+      const label = select.options[select.selectedIndex]?.textContent || 'default';
+      AppState.options.menuMusic = chosen;
+      saveOptions();
+
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'APPLYING...';
+      try {
+        await SoundEngine.transitionMenuMusic(chosen);
+        showToast(`Menu music set to "${label}"`, '#00f0ff');
+      } finally {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'APPLY';
+      }
+    });
+
+    loadMenuMusicOptions();
+

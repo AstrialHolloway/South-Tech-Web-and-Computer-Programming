@@ -225,6 +225,11 @@
       menuMusicTimer: null,
       menuMusicBus: null,
       menuMusicAnalyser: null,
+      menuMusicAudio: null,
+      menuMusicSourceNode: null,
+      menuMusicCurrentTrack: 'default',
+      menuMusicFadeRaf: null,
+      menuMusicFadeGen: 0,
       playEditorSFX(type) {
         const source = EDITOR_SFX_FILES[type];
         if (!source) {
@@ -261,22 +266,83 @@
         }
         return this.synthNoise;
       },
-      startMenuMusic() {
+      _cancelMenuMusicFade() {
+        this.menuMusicFadeGen++;
+        if (this.menuMusicFadeRaf) {
+          cancelAnimationFrame(this.menuMusicFadeRaf);
+          this.menuMusicFadeRaf = null;
+        }
+      },
+      _fadeMenuMusicBus(targetGain, durationMs = 450) {
+        this._cancelMenuMusicFade();
+        const bus = this.menuMusicBus;
+        if (!bus) return Promise.resolve();
+        const gen = this.menuMusicFadeGen;
+        const startGain = bus.gain.value;
+        const startTime = performance.now();
+        return new Promise(resolve => {
+          const step = (now) => {
+            if (gen !== this.menuMusicFadeGen || this.menuMusicBus !== bus) {
+              resolve();
+              return;
+            }
+            const t = Math.min(1, (now - startTime) / Math.max(1, durationMs));
+            bus.gain.value = startGain + (targetGain - startGain) * t;
+            if (t < 1) {
+              this.menuMusicFadeRaf = requestAnimationFrame(step);
+            } else {
+              this.menuMusicFadeRaf = null;
+              resolve();
+            }
+          };
+          this.menuMusicFadeRaf = requestAnimationFrame(step);
+        });
+      },
+      startMenuMusic(trackOverride = null, initialGain = 0.4) {
         const ctx = this.ensureContext();
         if (!ctx) {
           console.warn('Menu music requires Web Audio');
           document.getElementById('menu-music-prompt').textContent = 'Menu music requires Web Audio support';
           return;
         }
-        if (this.menuMusicTimer) return;
+        const track = trackOverride || AppState.options.menuMusic || 'default';
+        if (this.menuMusicBus && this.menuMusicCurrentTrack === track) {
+          if (this.menuMusicAudio && this.menuMusicAudio.paused && ctx.state === 'running') {
+            this.menuMusicAudio.play().catch(() => {});
+          }
+          return;
+        }
+        this.stopMenuMusic();
+        this.menuMusicCurrentTrack = track;
+
         const output = ctx.createGain();
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 2048;
-        output.gain.value = 0.4;
+        output.gain.value = initialGain;
         output.connect(analyser);
         analyser.connect(this.masterGain);
         this.menuMusicBus = output;
         this.menuMusicAnalyser = analyser;
+
+        if (track !== 'default') {
+          const audio = new Audio();
+          audio.crossOrigin = 'anonymous';
+          audio.loop = true;
+          audio.preload = 'auto';
+          audio.src = track;
+          const sourceNode = ctx.createMediaElementSource(audio);
+          sourceNode.connect(output);
+          this.menuMusicAudio = audio;
+          this.menuMusicSourceNode = sourceNode;
+          audio.play().then(() => {
+            const prompt = document.getElementById('menu-music-prompt');
+            if (prompt) prompt.classList.add('hidden');
+          }).catch(err => {
+            console.warn('Menu music file playback blocked or failed:', err);
+          });
+          return;
+        }
+
         const noise = this.getSynthNoise(ctx);
         const stepSec = 30 / MENU_MUSIC_SONG.bpm;
         let nextTime = ctx.currentTime + 0.02;
@@ -297,10 +363,29 @@
         tick();
         this.menuMusicTimer = setInterval(tick, 25);
       },
+      async transitionMenuMusic(track) {
+        const nextTrack = track || 'default';
+        if (this.menuMusicBus) {
+          await this._fadeMenuMusicBus(0, 450);
+        }
+        this.stopMenuMusic();
+        this.startMenuMusic(nextTrack, 0);
+        await this._fadeMenuMusicBus(0.4, 550);
+      },
       stopMenuMusic() {
+        this._cancelMenuMusicFade();
         if (this.menuMusicTimer) {
           clearInterval(this.menuMusicTimer);
           this.menuMusicTimer = null;
+        }
+        if (this.menuMusicAudio) {
+          this.menuMusicAudio.pause();
+          this.menuMusicAudio.src = '';
+          this.menuMusicAudio = null;
+        }
+        if (this.menuMusicSourceNode) {
+          try { this.menuMusicSourceNode.disconnect(); } catch (_) {}
+          this.menuMusicSourceNode = null;
         }
         if (this.menuMusicBus) {
           this.menuMusicBus.disconnect();

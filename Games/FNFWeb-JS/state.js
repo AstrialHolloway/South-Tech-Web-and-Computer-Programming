@@ -49,6 +49,7 @@
         visualizerOpacity: 70,
         visualizerColorStart: '#ff2a85',
         visualizerColorEnd: '#00f0ff',
+        menuMusic: 'default',
         volume: 0.8,
         keybinds: null
       },
@@ -93,6 +94,9 @@
         AppState.options[key] = key === 'visualizerColorStart' ? '#ff2a85' : '#00f0ff';
       }
     });
+    if (typeof AppState.options.menuMusic !== 'string' || !AppState.options.menuMusic.trim()) {
+      AppState.options.menuMusic = 'default';
+    }
     if (!AppState.options.keybinds || !Array.isArray(AppState.options.keybinds.lanes) ||
         AppState.options.keybinds.lanes.length !== 4 ||
         !AppState.options.keybinds.lanes.every(lane => Array.isArray(lane) && lane.length > 0 && lane.every(key => typeof key === 'string')) ||
