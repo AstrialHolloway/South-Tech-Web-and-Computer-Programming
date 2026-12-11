@@ -352,8 +352,10 @@
       let frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
         ? animationSettings.fps
         : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
-      let hasStartTime = activeLinePose && Number.isFinite(activeLinePose.startedAt) && activeLinePose.startedAt > 0;
-      let elapsed = hasStartTime ? Math.max(0, safeNowSec - activeLinePose.startedAt) : safeNowSec;
+      let hasStartTime = Boolean(activeLinePose && Number.isFinite(activeLinePose.startedAt) && activeLinePose.startedAt > 0);
+      let elapsed = hasStartTime
+        ? Math.max(0, (performance.now() / 1000) - activeLinePose.startedAt)
+        : safeNowSec;
       let requestedFrameIndex = activeLinePose && Number.isFinite(activeLinePose.frameIndex)
         ? activeLinePose.frameIndex
         : Math.floor(elapsed * frameRate);
