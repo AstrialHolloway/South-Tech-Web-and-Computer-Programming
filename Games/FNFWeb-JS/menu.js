@@ -507,6 +507,32 @@
               }
             } else {
               const data = JSON.parse(rawText);
+              if (isPsychSectionChartData(data)) {
+                const sfg = parsePsychSectionChart(rawText);
+                if (sfg && sfg.notes.length > 0) {
+                  parsedSong = {
+                    id: `gh-${prefix}${baseName}`,
+                    githubKey,
+                    isGithub: true,
+                    title: sfg.title || baseName.replace(/[-_]+/g, ' '),
+                    artist: sfg.artist || 'GitHub Community',
+                    opponent: sfg.opponent,
+                    category: 'GitHub Community',
+                    difficultyNum: 20,
+                    difficultyName: 'Normal',
+                    bpm: sfg.bpm,
+                    duration: sfg.duration,
+                    mediaType: matchedAudio ? 'audio' : 'synth',
+                    audioUrl: matchedAudio && matchedAudio.url,
+                    voicesUrl: matchedVoices && matchedVoices.url,
+                    youtubeId: null,
+                    style: 'dad',
+                    notes: sfg.notes,
+                    events: sfg.events,
+                    customStage: null
+                  };
+                }
+              } else {
               const notes = (data.n || data.notes || []).map(parseChartNote);
               const strumLines = data.strumLines ? validateStrumLines(data.strumLines) : undefined;
               if (notes.length > 0) {
@@ -556,6 +582,7 @@
                       }
                     : null
                 };
+              }
               }
             }
 
@@ -1271,6 +1298,87 @@
       };
     }
 
+    function isPsychSectionChartData(data) {
+      if (!data || typeof data !== 'object') return false;
+      const root = data.song && typeof data.song === 'object' && !Array.isArray(data.song) ? data.song : data;
+      return Array.isArray(root.sections || root.notes) &&
+        (root.sections || root.notes).some(sec => sec && Array.isArray(sec.sectionNotes));
+    }
+
+    function parsePsychSectionChart(rawText) {
+      const parsed = JSON.parse(rawText);
+      const data = parsed.song && typeof parsed.song === 'object' && !Array.isArray(parsed.song) ? parsed.song : parsed;
+      const sections = Array.isArray(data.sections) ? data.sections : (Array.isArray(data.notes) ? data.notes : null);
+      if (!sections) return null;
+
+      const flippedNotes = Boolean(data.flippedNotes);
+      const convertedNotes = [];
+      let maxTimeMs = 0;
+
+      sections.forEach(sec => {
+        if (!sec || !Array.isArray(sec.sectionNotes)) return;
+        const mustHit = Boolean(sec.mustHitSection);
+        const secAlt = Boolean(sec.altAnim);
+
+        sec.sectionNotes.forEach(entry => {
+          if (!Array.isArray(entry) || entry.length < 2) return;
+          const time = Math.round(Number(entry[0]));
+          const rawLane = Number(entry[1]);
+          const sustain = Math.max(0, Math.round(Number(entry[2]) || 0));
+          const noteType = entry[3];
+          if (!Number.isFinite(time) || !Number.isFinite(rawLane) || rawLane < 0) return;
+
+          const lane = ((Math.floor(rawLane) % 4) + 4) % 4;
+          const isSecondSet = Math.floor(rawLane) >= 4;
+          let side = mustHit ? (isSecondSet ? 0 : 1) : (isSecondSet ? 1 : 0);
+          if (flippedNotes) side = side === 1 ? 0 : 1;
+
+          if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
+
+          const note = { time, lane, side, sustain };
+          if (noteType === 'No Animation' || noteType === 'no-animation') {
+            note.type = 'no-animation';
+          } else if (secAlt || noteType === 'Alt Animation' || noteType === 'alt-animation') {
+            note.type = 'alt-animation';
+          }
+          convertedNotes.push(note);
+        });
+      });
+
+      convertedNotes.sort((a, b) => a.time - b.time);
+
+      const convertedEvents = [];
+      if (Array.isArray(data.events)) {
+        data.events.forEach(ev => {
+          if (!Array.isArray(ev) || ev.length < 2 || !Array.isArray(ev[1])) return;
+          const time = Math.round(Number(ev[0]));
+          if (!Number.isFinite(time)) return;
+          ev[1].forEach(sub => {
+            if (Array.isArray(sub) && sub.length >= 1) {
+              convertedEvents.push({
+                time,
+                name: String(sub[0] ?? ''),
+                val1: String(sub[1] ?? ''),
+                val2: String(sub[2] ?? '')
+              });
+            }
+          });
+        });
+      }
+
+      const rawTitle = typeof data.song === 'string' ? data.song : (typeof parsed.song === 'string' ? parsed.song : null);
+      return {
+        title: rawTitle || null,
+        artist: data.songArtist || data.songComposer || null,
+        opponent: data.opponent || data.player2 || 'Rival',
+        bpm: Number.isFinite(Number(data.bpm)) && Number(data.bpm) > 0 ? Number(data.bpm) : 120,
+        scrollSpeed: Number.isFinite(Number(data.speed)) && Number(data.speed) > 0 ? Number(data.speed) : null,
+        notes: convertedNotes,
+        events: convertedEvents,
+        duration: Math.max(45, Math.ceil(maxTimeMs / 1000) + 3)
+      };
+    }
+
     function isCodenameEngineChartText(rawText) {
       try {
         const data = JSON.parse(rawText);
@@ -1332,6 +1440,39 @@
       }
 
       const data = JSON.parse(clean);
+      if (isPsychSectionChartData(data)) {
+        const sfg = parsePsychSectionChart(clean);
+        if (!sfg || sfg.notes.length === 0) throw new Error('Chart contains 0 notes');
+
+        if (sfg.scrollSpeed && sfg.scrollSpeed >= 0.6 && sfg.scrollSpeed <= 3.0) {
+          AppState.options.scrollSpeed = sfg.scrollSpeed;
+          saveOptions();
+        }
+
+        AppState.activeSong = {
+          id: 'sfg-' + Date.now(),
+          title: sfg.title || (keepExistingAudio ? prevSong.title : 'Super Funkin Galaxy Chart'),
+          artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'SFG Charter'),
+          opponent: sfg.opponent,
+          category: 'Custom Mods',
+          difficultyNum: 20,
+          difficultyName: 'Normal',
+          bpm: sfg.bpm,
+          duration: keepExistingAudio ? prevSong.duration : sfg.duration,
+          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
+          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
+          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
+          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          style: 'dad',
+          notes: sfg.notes,
+          events: sfg.events,
+          customStage: null
+        };
+        updateActiveSongHeader();
+        refreshMenuSongList();
+        return;
+      }
+
       const notes = (data.n || data.notes || []).map(parseChartNote);
       const strumLines = data.strumLines ? validateStrumLines(data.strumLines) : undefined;
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
