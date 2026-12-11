@@ -283,7 +283,10 @@
         }
         if (Array.isArray(song?.customStage?.items)) {
           song.customStage.items.forEach(item => {
-            if (item && typeof item.imageUrl === 'string' && item.imageUrl) imageUrls.add(item.imageUrl);
+            if (!item) return;
+            if (typeof item.imageUrl === 'string' && item.imageUrl) imageUrls.add(item.imageUrl);
+            if (typeof item.url === 'string' && item.url) imageUrls.add(item.url);
+            if (item.type === 'spritesheet' && typeof item.pngUrl === 'string' && item.pngUrl) imageUrls.add(item.pngUrl);
           });
         }
 
@@ -389,9 +392,16 @@
 
         // 4. Pre-crop all sprite sheet frames onto offscreen canvases (chunked so the UI never freezes)
         setProgress(80, 'Baking animation frames...');
-        if (sheets && typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
+        if (typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
           const framesToBake = [];
-          Object.values(sheets).forEach(sheet => {
+          const stageSheets = Array.isArray(song?.customStage?.items)
+            ? song.customStage.items.filter(item => item && item.type === 'spritesheet')
+            : [];
+          const allSheets = [
+            ...(sheets && typeof sheets === 'object' ? Object.values(sheets) : []),
+            ...stageSheets
+          ];
+          allSheets.forEach(sheet => {
             if (!sheet || !sheet.pngUrl || !sheet.animations) return;
             const asset = getImageAsset(sheet.pngUrl);
             if (!asset || !asset.loaded) return;
@@ -483,6 +493,15 @@
         GameState.lastBeat = -1;
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
+        if (Array.isArray(song?.customStage?.items)) {
+          const resetTime = performance.now() / 1000;
+          song.customStage.items.forEach(item => {
+            if (item && item.type === 'spritesheet') {
+              item._startedAt = resetTime;
+              if (item.looping === undefined) item.looping = true;
+            }
+          });
+        }
 
         requestAnimationFrame(gameLoop);
         try {
@@ -590,12 +609,14 @@
       document.getElementById('modal-results').classList.add('flex');
     }
 
-    function setMissPose(lane, lineId, duration) {
+    function setMissPose(lane, lineId, duration, forceAlt = false) {
       GameState.bfPose = 4;
       GameState.bfPoseTimer = duration;
+      const isAlt = Boolean(forceAlt || (GameState.lineAltIdle && GameState.lineAltIdle[lineId]));
       GameState.linePoses[lineId] = {
         pose: 4,
         missLane: lane,
+        alt: isAlt,
         timer: duration,
         startedAt: performance.now() / 1000
       };
@@ -697,7 +718,12 @@
         GameState.combo = 0;
         GameState.health = Math.max(0, GameState.health - 3.5);
         GameState.score = Math.max(0, GameState.score - 50);
-        setMissPose(lane, 'player', 0.35);
+        const playerLines = getSongStrumLines(AppState.activeSong).filter(l => isPlayerStrumLine(l));
+        if (playerLines.length) {
+          playerLines.forEach(l => setMissPose(lane, l.id, 0.35));
+        } else {
+          setMissPose(lane, 'player', 0.35);
+        }
         SoundEngine.playMenuSFX('miss');
       }
     }
@@ -861,7 +887,7 @@
               GameState.health = Math.max(0, GameState.health - 5.5);
               GameState.score = Math.max(0, GameState.score - 100);
               const missedLine = getNoteStrumLine(n, song);
-              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4);
+              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4, n.type === 'alt-animation');
               GameState.screenShake = 0.18;
               MediaController.setVoicesMuted(true);
               SoundEngine.playMenuSFX('miss');

@@ -1,0 +1,78 @@
+{
+  "modified": true,
+  "theme": "main",
+  "cameraZoom": 0.6,
+  "items": [
+    {
+      "id": "bg-sky",
+      "type": "builtInBg",
+      "name": "Main Stage Backdrop",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 0,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796919597062-448",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/stageback.png",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "st-image-1796919677935-693",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/stagefront.png",
+      "x": 659,
+      "y": 1050,
+      "scaleX": 1.25,
+      "scaleY": 1.25,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 256,
+      "y": 518,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 1070,
+      "y": 670,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1796919617672-15",
+      "type": "image",
+      "name": "Image Layer",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/stagecurtains.png",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1
+    }
+  ]
+}

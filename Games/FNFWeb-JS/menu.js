@@ -249,7 +249,20 @@
 
     function resolvePlayableSong(song) {
       if (!song) return song;
-      const base = song.baseVariant ? cloneCleanSong(song.baseVariant) : cloneCleanSong(song);
+      const base = song.baseVariant
+        ? {
+            ...cloneCleanSong(song.baseVariant),
+            id: song.id,
+            title: song.title,
+            category: song.category,
+            isGithub: song.isGithub,
+            githubGroupId: song.githubGroupId,
+            githubDifficulty: song.githubDifficulty,
+            githubKey: song.githubKey,
+            githubVersion: song.githubVersion,
+            githubVersionSnapshot: song.githubVersionSnapshot
+          }
+        : cloneCleanSong(song);
       const adv = song.advancedVariant ? cloneCleanSong(song.advancedVariant) : null;
 
       if (AppState.options.advancedStages && adv) {
@@ -258,6 +271,7 @@
           id: base.id,
           title: base.title,
           category: base.category,
+          isGithub: base.isGithub,
           githubGroupId: base.githubGroupId,
           githubDifficulty: base.githubDifficulty,
           githubKey: base.githubKey,
@@ -333,9 +347,19 @@
         const variants = {};
         chosen.forEach(candidate => {
           consumed.add(candidate.index);
+          const variantTitle = stripDifficulty(candidate.song.title) || title;
+          const variantMeta = {
+            title: variantTitle,
+            githubGroupId,
+            githubDifficulty: candidate.difficulty
+          };
           // Each difficulty keeps its own chart title (e.g. "Bopeebo (Erect Mix)").
           variants[candidate.difficulty] = {
-            ...candidate.song, title: stripDifficulty(candidate.song.title) || title, githubGroupId, githubDifficulty: candidate.difficulty
+            ...candidate.song,
+            ...variantMeta,
+            ...(candidate.song.baseVariant
+              ? { baseVariant: { ...candidate.song.baseVariant, ...variantMeta } }
+              : {})
           };
         });
         const firstIndex = Math.min(...Array.from(chosen.values(), candidate => candidate.index));
