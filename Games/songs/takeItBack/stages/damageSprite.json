@@ -1,0 +1,68 @@
+{
+  "modified": true,
+  "theme": "main",
+  "items": [
+    {
+      "id": "bg-sky",
+      "type": "builtInBg",
+      "name": "Main Stage Backdrop",
+      "x": 2118,
+      "y": 381,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 0,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-shape-1796965886646-792",
+      "type": "shape",
+      "shape": "square",
+      "name": "Square Layer",
+      "x": 640,
+      "y": 360,
+      "scaleX": 60,
+      "scaleY": 60,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "opacity": 1,
+      "fillColor": "#000000",
+      "strokeColor": "#0b0814",
+      "hasOutline": false,
+      "strokeWidth": 4,
+      "gradientEnabled": false,
+      "gradientColor": "#770e0e",
+      "gradientAngle": 136,
+      "antialias": true,
+      "cropped": false,
+      "cropDir": "top"
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": -333,
+      "y": 1081,
+      "scaleX": 3,
+      "scaleY": 3,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 1502,
+      "y": 906,
+      "scaleX": 3,
+      "scaleY": 3,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    }
+  ],
+  "cameraZoom": 0.25
+}
