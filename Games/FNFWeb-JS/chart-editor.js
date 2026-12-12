@@ -1874,19 +1874,30 @@
             ? 'h-7 w-full cursor-pointer rounded border border-slate-500 bg-black px-1'
             : 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
           Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
-          input.addEventListener('change', () => {
+          input.addEventListener('focus', () => {
             recordStudioHistory();
+          }, { once: true });
+          const syncField = (clampInput = false) => {
             if (type === 'number') {
               const parsed = parseFloat(input.value);
+              if (!Number.isFinite(parsed)) {
+                if (clampInput) {
+                  input.value = defaultVal;
+                  currentEvent[key] = defaultVal;
+                }
+                return;
+              }
               const min = attrs.min !== undefined ? parseFloat(attrs.min) : -Infinity;
               const max = attrs.max !== undefined ? parseFloat(attrs.max) : Infinity;
-              const clamped = Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : defaultVal;
-              input.value = clamped;
+              const clamped = Math.max(min, Math.min(max, parsed));
+              if (clampInput) input.value = clamped;
               currentEvent[key] = clamped;
             } else {
               currentEvent[key] = input.value;
             }
-          });
+          };
+          input.addEventListener('input', () => syncField(false));
+          input.addEventListener('change', () => syncField(true));
           wrap.appendChild(input);
           return wrap;
         };
