@@ -160,7 +160,7 @@
       lastVoicesSyncAt: -Infinity,
 
       play(startSec = 0) {
-        this.stopAll();
+        this.stopAll(true);
         this.lastVoicesSyncAt = -Infinity;
         const song = AppState.activeSong;
         const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
@@ -273,12 +273,12 @@
         }
       },
 
-      stopAll() {
+      stopAll(keepVideo = false) {
         this.isPlaying = false;
         this.hasVoices = false;
         audioEl.pause();
         voicesEl.pause();
-        EventVideoController.stop();
+        if (!keepVideo) EventVideoController.stop();
         this.voicesMuted = false;
         voicesEl.volume = AppState.options.volume;
         const wrap = document.getElementById('yt-player-wrapper');
