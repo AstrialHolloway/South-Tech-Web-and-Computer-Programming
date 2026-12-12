@@ -424,6 +424,13 @@
           }
         }
 
+        const videoEvents = (Array.isArray(song?.events) ? song.events : [])
+          .filter(ev => ev && ev.type === 'play-video' && typeof ev.videoUrl === 'string' && ev.videoUrl);
+        if (videoEvents.length) {
+          setProgress(98, `Loading event videos (${videoEvents.length})...`);
+          await Promise.all(videoEvents.map(ev => EventVideoController.preload(ev.videoUrl)));
+        }
+
         setProgress(100, 'Ready!');
         await new Promise(resolve => setTimeout(resolve, 120));
       } finally {
@@ -493,6 +500,7 @@
         GameState.lastBeat = -1;
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
+        EventVideoController.stop();
         if (Array.isArray(song?.customStage?.items)) {
           const resetTime = performance.now() / 1000;
           song.customStage.items.forEach(item => {
@@ -978,6 +986,9 @@
 
       renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
       ctx.restore();
+
+      // Full-stage Video Event layer (covers stage & characters, beneath strumlines & HUD)
+      EventVideoController.draw(ctx, viewW, viewH);
 
       // Strumline & Note Geometry inside the 16:9 viewport
       const isMobile = canvas.width < 640;

@@ -185,7 +185,15 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
 }
 
 function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000, lineAltIdle = null) {
-  if (!event || typeof event.lineId !== 'string') return false;
+  if (!event) return false;
+  if (event.type === 'play-video') {
+    if (typeof EventVideoController !== 'undefined') {
+      EventVideoController.play(event, song);
+      return true;
+    }
+    return false;
+  }
+  if (typeof event.lineId !== 'string') return false;
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;
   if (event.type === 'toggle-alt-idle') {

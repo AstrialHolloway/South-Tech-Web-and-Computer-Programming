@@ -1289,7 +1289,8 @@
     //aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     const CODENAME_EVENT_ICONS = {
       'play-animation': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Play%20Animation.png',
-      'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png'
+      'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png',
+      'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png'
     };
 
     const loadedEventIconCache = {};
@@ -1467,30 +1468,46 @@
       headerRow.className = 'flex items-center justify-between gap-2';
       const titleEl = document.createElement('div');
       titleEl.className = 'text-base font-bold tracking-tight text-white';
-      titleEl.textContent = currentEvent.type === 'toggle-alt-idle' ? 'Alt Animation Toggle' : 'Play Animation';
+      titleEl.textContent = currentEvent.type === 'toggle-alt-idle'
+        ? 'Alt Animation Toggle'
+        : currentEvent.type === 'play-video'
+          ? 'Play Video'
+          : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
       typeSwitch.innerHTML = `
         <option value="play-animation">Play Animation</option>
         <option value="toggle-alt-idle">Alt Animation Toggle</option>
+        <option value="play-video">Play Video</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
         recordStudioHistory();
         currentEvent.type = typeSwitch.value;
+        delete currentEvent.animation;
+        delete currentEvent.forced;
+        delete currentEvent.context;
+        delete currentEvent.enableSing;
+        delete currentEvent.enableIdle;
+        delete currentEvent.videoUrl;
+        delete currentEvent.videoName;
+        delete currentEvent.loop;
+        delete currentEvent.muteAudio;
+        delete currentEvent.fit;
         if (currentEvent.type === 'toggle-alt-idle') {
-          delete currentEvent.animation;
-          delete currentEvent.forced;
-          delete currentEvent.context;
-          if (currentEvent.enableSing === undefined) currentEvent.enableSing = true;
-          if (currentEvent.enableIdle === undefined) currentEvent.enableIdle = true;
+          currentEvent.enableSing = true;
+          currentEvent.enableIdle = true;
+        } else if (currentEvent.type === 'play-video') {
+          currentEvent.videoUrl = '';
+          currentEvent.videoName = '';
+          currentEvent.loop = false;
+          currentEvent.muteAudio = false;
+          currentEvent.fit = 'cover';
         } else {
-          delete currentEvent.enableSing;
-          delete currentEvent.enableIdle;
-          currentEvent.animation = currentEvent.animation || 'animation';
-          if (currentEvent.forced === undefined) currentEvent.forced = true;
-          if (!currentEvent.context) currentEvent.context = 'NONE';
+          currentEvent.animation = 'animation';
+          currentEvent.forced = true;
+          currentEvent.context = 'NONE';
         }
         renderCodenameEventPopover();
       });
@@ -1637,7 +1654,7 @@
         });
         ctxWrap.appendChild(ctxSelect);
         formBody.appendChild(ctxWrap);
-      } else {
+      } else if (currentEvent.type === 'toggle-alt-idle') {
         const makeCheck = (labelText, key) => {
           const lbl = document.createElement('label');
           lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
@@ -1656,6 +1673,91 @@
           makeCheck('Enable On Sing Poses', 'enableSing'),
           makeCheck('Enable On Idle', 'enableIdle'),
           makeStrumlineSelect('Strumline')
+        );
+      } else if (currentEvent.type === 'play-video') {
+        const fileWrap = document.createElement('div');
+        fileWrap.className = 'space-y-1.5 text-xs text-slate-200';
+        const fileTitle = document.createElement('div');
+        fileTitle.textContent = 'Video File (.mp4 / .webm)';
+
+        const fileBtn = document.createElement('label');
+        fileBtn.className = 'block w-full cursor-pointer rounded-md border border-cyan-500/70 bg-cyan-950/60 px-2.5 py-1.5 text-center font-bold text-cyan-200 hover:bg-cyan-900/70 truncate';
+        fileBtn.textContent = currentEvent.videoName || (currentEvent.videoUrl ? 'Loaded Video File' : 'Choose Local Video File...');
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'video/mp4,video/webm,video/ogg,video/*';
+        fileInput.className = 'hidden';
+        fileInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          recordStudioHistory();
+          currentEvent.videoUrl = URL.createObjectURL(file);
+          currentEvent.videoName = file.name;
+          EventVideoController.preload(currentEvent.videoUrl);
+          renderCodenameEventPopover();
+        });
+        fileBtn.appendChild(fileInput);
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.placeholder = 'Or direct .mp4/.webm URL (no YouTube)';
+        urlInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-[11px] text-white';
+        urlInput.value = currentEvent.videoUrl && !currentEvent.videoUrl.startsWith('blob:') ? currentEvent.videoUrl : '';
+        urlInput.addEventListener('change', () => {
+          const raw = urlInput.value.trim();
+          if (extractYouTubeID(raw)) {
+            showToast('YouTube links are not supported for Video Events. Use a video file.', '#ff3355');
+            urlInput.value = '';
+            return;
+          }
+          recordStudioHistory();
+          currentEvent.videoUrl = raw;
+          currentEvent.videoName = raw ? raw.split('/').pop().split('?')[0] : '';
+          if (raw) EventVideoController.preload(raw);
+          renderCodenameEventPopover();
+        });
+
+        fileWrap.append(fileTitle, fileBtn, urlInput);
+        formBody.appendChild(fileWrap);
+
+        const makeVideoCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-4 w-4 accent-cyan-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const fitWrap = document.createElement('label');
+        fitWrap.className = 'block space-y-1 text-xs text-slate-200';
+        fitWrap.appendChild(document.createTextNode('Fit Mode'));
+        const fitSelect = document.createElement('select');
+        fitSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        fitSelect.innerHTML = `
+          <option value="cover">Cover (Fill 16:9 Stage)</option>
+          <option value="contain">Contain (Letterbox)</option>
+          <option value="stretch">Stretch</option>
+        `;
+        fitSelect.value = currentEvent.fit || 'cover';
+        fitSelect.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.fit = fitSelect.value;
+        });
+        fitWrap.appendChild(fitSelect);
+
+        formBody.append(
+          makeVideoCheck('Loop Video', 'loop'),
+          makeVideoCheck('Mute Video Audio', 'muteAudio'),
+          fitWrap
         );
       }
     }

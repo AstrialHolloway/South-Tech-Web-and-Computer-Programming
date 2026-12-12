@@ -21,6 +21,9 @@
       }
       audioEl.volume = AppState.options.volume;
       voicesEl.volume = MediaController.voicesMuted ? 0 : AppState.options.volume;
+      if (EventVideoController.videoEl && !EventVideoController.videoEl.muted) {
+        EventVideoController.videoEl.volume = AppState.options.volume;
+      }
       updateYouTubeVolume();
       const pct = Math.round(AppState.options.volume * 100);
       document.getElementById('opt-volume').value = AppState.options.volume;
@@ -253,12 +256,14 @@
           document.getElementById('yt-player-frame').innerHTML = '';
         }
         if (this.hasVoices) voicesEl.pause();
+        EventVideoController.pause();
         SoundEngine.stopSynthBacking();
       },
 
       resume() {
         if (this.isPlaying) return;
         this.play(this.pausedAtSec);
+        EventVideoController.resume();
       },
 
       seek(sec) {
@@ -273,6 +278,7 @@
         this.hasVoices = false;
         audioEl.pause();
         voicesEl.pause();
+        EventVideoController.stop();
         this.voicesMuted = false;
         voicesEl.volume = AppState.options.volume;
         const wrap = document.getElementById('yt-player-wrapper');
@@ -298,6 +304,126 @@
           return audioEl.duration;
         }
         return song ? (song.duration || 60) : 60;
+      }
+    };
+
+    const EventVideoController = {
+      videoEl: null,
+      cache: new Map(),
+      active: false,
+      loop: false,
+      fit: 'cover',
+
+      ensureElement() {
+        if (!this.videoEl) {
+          const v = document.createElement('video');
+          v.playsInline = true;
+          v.preload = 'auto';
+          v.controls = false;
+          v.disablePictureInPicture = true;
+          this.videoEl = v;
+        }
+        return this.videoEl;
+      },
+
+      resolveUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        if (url.startsWith('blob:') || url.startsWith('data:')) return url;
+        return typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(url) : url;
+      },
+
+      preload(url) {
+        const resolved = this.resolveUrl(url);
+        if (!resolved || extractYouTubeID(resolved)) return Promise.resolve(null);
+        if (this.cache.has(resolved)) return Promise.resolve(this.cache.get(resolved));
+        return new Promise(resolve => {
+          const v = document.createElement('video');
+          v.playsInline = true;
+          v.preload = 'auto';
+          v.controls = false;
+          v.disablePictureInPicture = true;
+          let settled = false;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            if (ok) this.cache.set(resolved, v);
+            resolve(ok ? v : null);
+          };
+          const timer = setTimeout(() => finish(false), 12000);
+          v.addEventListener('canplaythrough', () => { clearTimeout(timer); finish(true); }, { once: true });
+          v.addEventListener('loadeddata', () => { clearTimeout(timer); finish(true); }, { once: true });
+          v.addEventListener('error', () => { clearTimeout(timer); finish(false); }, { once: true });
+          v.src = resolved;
+          v.load();
+        });
+      },
+
+      play(ev, song) {
+        const resolved = this.resolveUrl(ev && ev.videoUrl);
+        if (!resolved || extractYouTubeID(resolved)) return;
+        const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
+        const cached = this.cache.get(resolved);
+        const v = cached || this.ensureElement();
+        if (!cached && v.src !== resolved) {
+          v.src = resolved;
+        }
+        this.videoEl = v;
+        this.active = true;
+        this.loop = Boolean(ev.loop);
+        this.fit = ev.fit || 'cover';
+        v.loop = this.loop;
+        v.muted = Boolean(ev.muteAudio);
+        v.volume = ev.muteAudio ? 0 : AppState.options.volume;
+        try {
+          v.defaultPlaybackRate = rate;
+          v.playbackRate = rate;
+        } catch (_) {}
+        v.currentTime = Math.max(0, Number(ev.startOffsetSec) || 0);
+        v.onended = () => {
+          if (!this.loop && this.videoEl === v) this.active = false;
+        };
+        v.play().catch(err => {
+          console.warn('Video event playback failed:', err);
+          this.active = false;
+        });
+      },
+
+      pause() {
+        if (this.active && this.videoEl && !this.videoEl.paused) {
+          this.videoEl.pause();
+        }
+      },
+
+      resume() {
+        if (this.active && this.videoEl && this.videoEl.paused && !this.videoEl.ended) {
+          this.videoEl.volume = this.videoEl.muted ? 0 : AppState.options.volume;
+          this.videoEl.play().catch(() => {});
+        }
+      },
+
+      stop() {
+        this.active = false;
+        if (this.videoEl) {
+          this.videoEl.pause();
+          this.videoEl.onended = null;
+        }
+      },
+
+      draw(ctx, viewW, viewH) {
+        const v = this.videoEl;
+        if (!this.active || !v || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return;
+        ctx.save();
+        if (this.fit === 'stretch') {
+          ctx.drawImage(v, 0, 0, viewW, viewH);
+        } else {
+          const scale = this.fit === 'contain'
+            ? Math.min(viewW / v.videoWidth, viewH / v.videoHeight)
+            : Math.max(viewW / v.videoWidth, viewH / v.videoHeight);
+          const dw = v.videoWidth * scale;
+          const dh = v.videoHeight * scale;
+          ctx.drawImage(v, (viewW - dw) / 2, (viewH - dh) / 2, dw, dh);
+        }
+        ctx.restore();
       }
     };
 
