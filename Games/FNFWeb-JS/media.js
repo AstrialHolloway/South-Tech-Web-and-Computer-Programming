@@ -24,6 +24,9 @@
       if (EventVideoController.videoEl && !EventVideoController.videoEl.muted) {
         EventVideoController.videoEl.volume = AppState.options.volume;
       }
+      if (typeof StageVideoController !== 'undefined') {
+        StageVideoController.updateVolume();
+      }
       updateYouTubeVolume();
       const pct = Math.round(AppState.options.volume * 100);
       document.getElementById('opt-volume').value = AppState.options.volume;
@@ -257,6 +260,7 @@
         }
         if (this.hasVoices) voicesEl.pause();
         EventVideoController.pause();
+        if (typeof StageVideoController !== 'undefined') StageVideoController.pauseAll();
         SoundEngine.stopSynthBacking();
       },
 
@@ -264,6 +268,7 @@
         if (this.isPlaying) return;
         this.play(this.pausedAtSec);
         EventVideoController.resume();
+        if (typeof StageVideoController !== 'undefined') StageVideoController.resumeAll();
       },
 
       seek(sec) {
@@ -278,7 +283,10 @@
         this.hasVoices = false;
         audioEl.pause();
         voicesEl.pause();
-        if (!keepVideo) EventVideoController.stop();
+        if (!keepVideo) {
+          EventVideoController.stop();
+          if (typeof StageVideoController !== 'undefined') StageVideoController.stopAll();
+        }
         this.voicesMuted = false;
         voicesEl.volume = AppState.options.volume;
         const wrap = document.getElementById('yt-player-wrapper');
@@ -673,6 +681,394 @@
           });
 
           ctx.restore();
+        }
+      }
+    };
+
+    const StageElementTweenController = {
+      tweens: new Map(),
+      initialStates: new Map(),
+      lastTickPerf: null,
+
+      ensureStageItems(song) {
+        if (!song) return [];
+        if (!song.customStage || !Array.isArray(song.customStage.items)) {
+          song.customStage = createDefaultStageData(song);
+        }
+        return song.customStage.items;
+      },
+
+      captureInitialStates(song) {
+        this.initialStates.clear();
+        const items = this.ensureStageItems(song);
+        items.forEach(item => {
+          if (!item || !item.id) return;
+          item.x = Number.isFinite(Number(item.x)) ? Number(item.x) : 0;
+          item.y = Number.isFinite(Number(item.y)) ? Number(item.y) : 0;
+          item.opacity = Number.isFinite(Number(item.opacity)) ? Number(item.opacity) : 1;
+          this.initialStates.set(item.id, {
+            item,
+            opacity: item.opacity,
+            x: item.x,
+            y: item.y,
+            looping: item.looping,
+            playAudio: item.playAudio,
+            defaultAnimation: item.defaultAnimation
+          });
+        });
+      },
+
+      restoreAll() {
+        for (const [id, state] of this.initialStates.entries()) {
+          const { item, opacity, x, y, looping, playAudio, defaultAnimation } = state;
+          if (!item) continue;
+          if (opacity === undefined) delete item.opacity;
+          else item.opacity = opacity;
+          if (x === undefined) delete item.x;
+          else item.x = x;
+          if (y === undefined) delete item.y;
+          else item.y = y;
+          if (looping === undefined) delete item.looping;
+          else item.looping = looping;
+          if (playAudio === undefined) delete item.playAudio;
+          else item.playAudio = playAudio;
+          if (defaultAnimation === undefined) delete item.defaultAnimation;
+          else item.defaultAnimation = defaultAnimation;
+        }
+        this.initialStates.clear();
+      },
+
+      reset() {
+        this.restoreAll();
+        this.tweens.clear();
+        this.lastTickPerf = null;
+      },
+
+      evalEase(easeName, t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        switch (easeName) {
+          case 'instant': return 1;
+          case 'quadIn': return clamped * clamped;
+          case 'quadOut': return clamped * (2 - clamped);
+          case 'quadInOut': return clamped < 0.5 ? 2 * clamped * clamped : -1 + (4 - 2 * clamped) * clamped;
+          case 'cubeIn': return clamped * clamped * clamped;
+          case 'cubeOut': return 1 - Math.pow(1 - clamped, 3);
+          case 'cubeInOut': return clamped < 0.5 ? 4 * clamped * clamped * clamped : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
+          case 'sineIn': return 1 - Math.cos((clamped * Math.PI) / 2);
+          case 'sineOut': return Math.sin((clamped * Math.PI) / 2);
+          case 'sineInOut': return -(Math.cos(Math.PI * clamped) - 1) / 2;
+          case 'backOut': {
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(clamped - 1, 3) + c1 * Math.pow(clamped - 1, 2);
+          }
+          case 'bounceOut': {
+            const n1 = 7.5625;
+            const d1 = 2.75;
+            let x = clamped;
+            if (x < 1 / d1) return n1 * x * x;
+            if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+            if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+            return n1 * (x -= 2.625 / d1) * x + 0.984375;
+          }
+          case 'linear':
+          default:
+            return clamped;
+        }
+      },
+
+      trigger(ev, song) {
+        if (!ev || !song) return false;
+        if (!song.customStage || !Array.isArray(song.customStage.items)) {
+          song.customStage = createDefaultStageData(song);
+        }
+        const item = song.customStage.items.find(it => it && it.id === ev.stageItemId);
+        if (!item) return false;
+
+        if (!this.initialStates.has(item.id)) {
+          this.initialStates.set(item.id, {
+            item,
+            opacity: item.opacity,
+            x: item.x,
+            y: item.y,
+            looping: item.looping,
+            playAudio: item.playAudio,
+            defaultAnimation: item.defaultAnimation
+          });
+        }
+
+        let entry = this.tweens.get(item.id);
+        if (!entry) {
+          entry = { item, opacityTween: null, posTween: null };
+          this.tweens.set(item.id, entry);
+        }
+
+        if (ev.changeOpacity) {
+          const rawOp = parseFloat(ev.opacity);
+          const targetOp = Number.isFinite(rawOp) ? Math.max(0, Math.min(1, rawOp)) : 1;
+          const ease = ev.opacityEase || 'linear';
+          const rawTime = parseFloat(ev.opacityTime);
+          const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
+          const parsedOp = Number(item.opacity);
+          const startOp = Number.isFinite(parsedOp) ? parsedOp : 1;
+
+          if (dur <= 0) {
+            item.opacity = targetOp;
+            entry.opacityTween = null;
+          } else {
+            entry.opacityTween = { start: startOp, end: targetOp, duration: dur, elapsed: 0, ease };
+          }
+        }
+
+        if (ev.changePosition) {
+          const parsedX = Number(item.x);
+          const parsedY = Number(item.y);
+          const curX = Number.isFinite(parsedX) ? parsedX : 0;
+          const curY = Number.isFinite(parsedY) ? parsedY : 0;
+          item.x = curX;
+          item.y = curY;
+          const baseX = entry.posTween ? entry.posTween.endX : curX;
+          const baseY = entry.posTween ? entry.posTween.endY : curY;
+          const inX = parseFloat(ev.newX);
+          const inY = parseFloat(ev.newY);
+          const targetX = ev.isOffset
+            ? baseX + (Number.isFinite(inX) ? inX : 0)
+            : (Number.isFinite(inX) ? inX : curX);
+          const targetY = ev.isOffset
+            ? baseY + (Number.isFinite(inY) ? inY : 0)
+            : (Number.isFinite(inY) ? inY : curY);
+          const ease = ev.positionEase || 'linear';
+          const rawTime = parseFloat(ev.positionTime);
+          const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
+
+          if (dur <= 0) {
+            item.x = targetX;
+            item.y = targetY;
+            entry.posTween = null;
+          } else {
+            entry.posTween = { startX: curX, startY: curY, endX: targetX, endY: targetY, duration: dur, elapsed: 0, ease };
+          }
+        }
+
+        if (item.type === 'spritesheet' && typeof ev.stageAnimation === 'string' && ev.stageAnimation) {
+          if (item.animations && Array.isArray(item.animations[ev.stageAnimation]) && item.animations[ev.stageAnimation].length > 0) {
+            item.defaultAnimation = ev.stageAnimation;
+            item._startedAt = performance.now() / 1000;
+          }
+        }
+
+        if (item.type === 'video' && typeof StageVideoController !== 'undefined') {
+          StageVideoController.applyStageEvent(item, ev, song);
+        }
+
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = performance.now();
+        }
+
+        return true;
+      },
+
+      update(isPaused = false) {
+        const now = performance.now();
+        if (isPaused) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+
+        if (typeof StageVideoController !== 'undefined') {
+          StageVideoController.updatePlaybackState(isPaused);
+        }
+
+        for (const [id, entry] of this.tweens.entries()) {
+          const { item, opacityTween, posTween } = entry;
+          if (opacityTween) {
+            opacityTween.elapsed += dt;
+            const rawT = Math.min(1, opacityTween.elapsed / opacityTween.duration);
+            const eased = this.evalEase(opacityTween.ease, rawT);
+            item.opacity = opacityTween.start + (opacityTween.end - opacityTween.start) * eased;
+            if (rawT >= 1) {
+              item.opacity = opacityTween.end;
+              entry.opacityTween = null;
+            }
+          }
+          if (posTween) {
+            posTween.elapsed += dt;
+            const rawT = Math.min(1, posTween.elapsed / posTween.duration);
+            const eased = this.evalEase(posTween.ease, rawT);
+            item.x = posTween.startX + (posTween.endX - posTween.startX) * eased;
+            item.y = posTween.startY + (posTween.endY - posTween.startY) * eased;
+            if (rawT >= 1) {
+              item.x = posTween.endX;
+              item.y = posTween.endY;
+              entry.posTween = null;
+            }
+          }
+          if (!entry.opacityTween && !entry.posTween) {
+            this.tweens.delete(id);
+          }
+        }
+      }
+    };
+
+    const StageVideoController = {
+      entries: new Map(),
+
+      resolveUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        if (url.startsWith('blob:') || url.startsWith('data:')) return url;
+        return typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(url) : url;
+      },
+
+      getOrCreate(item) {
+        if (!item || !item.id) return null;
+        const resolved = this.resolveUrl(item.url);
+        let entry = this.entries.get(item.id);
+        if (!entry) {
+          const v = document.createElement('video');
+          v.playsInline = true;
+          v.preload = 'auto';
+          v.controls = false;
+          v.disablePictureInPicture = true;
+          entry = { video: v, url: '', initialized: false, userStarted: false };
+          this.entries.set(item.id, entry);
+        }
+        const v = entry.video;
+        if (resolved && entry.url !== resolved) {
+          entry.url = resolved;
+          entry.initialized = false;
+          v.src = resolved;
+          v.load();
+        }
+        return entry;
+      },
+
+      syncElementSettings(item, song = AppState.activeSong, forceStart = false) {
+        const entry = this.getOrCreate(item);
+        if (!entry || !entry.url) return null;
+        const v = entry.video;
+        const isGameplay = AppState.screen === 'game';
+        const rate = isGameplay && typeof getSongPlaybackRate === 'function' ? getSongPlaybackRate(song) : 1;
+
+        v.loop = Boolean(item.looping);
+        const audioOn = Boolean(item.playAudio);
+        v.muted = !audioOn;
+        v.volume = audioOn ? AppState.options.volume : 0;
+
+        try {
+          v.defaultPlaybackRate = rate;
+          v.playbackRate = rate;
+        } catch (_) {}
+
+        if (forceStart || !entry.initialized) {
+          entry.initialized = true;
+          const shouldAutoPlay = item.playByDefault !== false;
+          entry.userStarted = shouldAutoPlay;
+          if (shouldAutoPlay && !(isGameplay && GameState.paused)) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        }
+        return v;
+      },
+
+      resetForSong(song) {
+        this.stopAll();
+        const items = Array.isArray(song?.customStage?.items) ? song.customStage.items : [];
+        const activeIds = new Set();
+        items.forEach(item => {
+          if (!item || item.type !== 'video') return;
+          activeIds.add(item.id);
+          const entry = this.getOrCreate(item);
+          if (!entry) return;
+          entry.initialized = false;
+          entry.userStarted = item.playByDefault !== false;
+          try { entry.video.currentTime = 0; } catch (_) {}
+          this.syncElementSettings(item, song, true);
+        });
+        for (const [id, entry] of this.entries.entries()) {
+          if (!activeIds.has(id)) {
+            entry.video.pause();
+            entry.video.src = '';
+            this.entries.delete(id);
+          }
+        }
+      },
+
+      applyStageEvent(item, ev, song) {
+        const entry = this.getOrCreate(item);
+        if (!entry) return;
+        const v = entry.video;
+
+        if (ev.videoToggleLoop) {
+          item.looping = !Boolean(item.looping);
+          v.loop = item.looping;
+        }
+        if (ev.videoToggleAudio) {
+          item.playAudio = !Boolean(item.playAudio);
+          v.muted = !item.playAudio;
+          v.volume = item.playAudio ? AppState.options.volume : 0;
+        }
+        if (ev.videoSetTime) {
+          const targetSec = Math.max(0, parseFloat(ev.videoTime) || 0);
+          try { v.currentTime = targetSec; } catch (_) {}
+          entry.userStarted = true;
+          if (!(AppState.screen === 'game' && GameState.paused)) {
+            v.play().catch(() => {});
+          }
+        } else if (ev.videoRestart) {
+          try { v.currentTime = 0; } catch (_) {}
+          entry.userStarted = true;
+          if (!(AppState.screen === 'game' && GameState.paused)) {
+            v.play().catch(() => {});
+          }
+        }
+      },
+
+      updatePlaybackState(isPaused) {
+        for (const entry of this.entries.values()) {
+          const v = entry.video;
+          if (!entry.url) continue;
+          if (isPaused) {
+            if (!v.paused) v.pause();
+          } else if (entry.userStarted && v.paused && !v.ended) {
+            v.play().catch(() => {});
+          }
+        }
+      },
+
+      updateVolume() {
+        for (const entry of this.entries.values()) {
+          const v = entry.video;
+          if (!v.muted) v.volume = AppState.options.volume;
+        }
+      },
+
+      pauseAll() {
+        for (const entry of this.entries.values()) {
+          if (!entry.video.paused) entry.video.pause();
+        }
+      },
+
+      resumeAll() {
+        for (const entry of this.entries.values()) {
+          if (entry.userStarted && entry.video.paused && !entry.video.ended) {
+            entry.video.play().catch(() => {});
+          }
+        }
+      },
+
+      stopAll() {
+        for (const entry of this.entries.values()) {
+          entry.video.pause();
+          entry.initialized = false;
+          try { entry.video.currentTime = 0; } catch (_) {}
         }
       }
     };

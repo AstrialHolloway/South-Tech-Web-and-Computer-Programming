@@ -31,6 +31,10 @@
         refreshMenuSongList();
         syncOptionsUI();
       } else if (screenName === 'editor') {
+        if (typeof StageElementTweenController !== 'undefined') StageElementTweenController.reset();
+        if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+          StageVideoController.resetForSong(AppState.activeSong);
+        }
         initEditorScreen();
       }
     }

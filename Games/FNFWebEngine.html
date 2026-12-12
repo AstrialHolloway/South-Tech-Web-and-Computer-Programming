@@ -980,15 +980,20 @@
         </div>
 
         <!-- Bottom Timeline Scrubber -->
-        <div class="px-4 py-2.5 bg-[#141026] border-t-2 border-slate-800 flex items-center gap-3">
+        <div class="px-4 py-2.5 bg-[#141026] border-t-2 border-slate-800 flex flex-wrap items-center gap-3">
           <button id="btn-ed-playpause" class="btn-fnf px-4 py-1.5 rounded-xl bg-[#00f0ff] text-black font-display text-xs">
             PLAY / PAUSE [SPACE]
           </button>
           <button id="btn-ed-stop" class="btn-fnf px-3 py-1.5 rounded-xl bg-slate-700 text-white font-bold text-xs">
             STOP
           </button>
-          <input id="ed-timeline-scrubber" type="range" min="0" max="60" step="0.05" value="0" class="flex-1 accent-pink-500" />
+          <input id="ed-timeline-scrubber" type="range" min="0" max="60" step="0.05" value="0" class="flex-1 min-w-[120px] accent-pink-500" />
           <span id="ed-time-display" class="font-mono-code text-xs text-cyan-300 w-24 text-right">0:00.00</span>
+          <div id="ed-playtest-status-pill" role="status" aria-live="polite"
+            class="px-3 py-1 rounded-xl bg-emerald-950/90 border border-emerald-400/70 text-[11px] font-mono-code font-bold text-emerald-300 flex items-center gap-1.5 transition-all duration-200">
+            <span id="ed-playtest-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="ed-playtest-status-text">✓ READY TO TEST</span>
+          </div>
         </div>
       </div>
 

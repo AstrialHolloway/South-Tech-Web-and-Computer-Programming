@@ -297,19 +297,23 @@
 
         await Promise.all(urlList.map(url => new Promise(resolve => {
           const asset = typeof getImageAsset === 'function' ? getImageAsset(url) : null;
-          if (asset && asset.loaded) {
-            loadedImages++;
-            setProgress(15 + (loadedImages / urlList.length) * 45, `Loading sprites (${loadedImages}/${urlList.length})...`);
-            resolve();
-            return;
-          }
           const img = asset && asset.image ? asset.image : new Image();
-          img.crossOrigin = 'anonymous';
+          let settled = false;
+          let timer = null;
           const done = () => {
+            if (settled) return;
+            settled = true;
+            if (timer !== null) clearTimeout(timer);
             loadedImages++;
             setProgress(15 + (loadedImages / urlList.length) * 45, `Loading sprites (${loadedImages}/${urlList.length})...`);
             resolve();
           };
+          if ((asset && asset.loaded) || (img.src && img.complete)) {
+            done();
+            return;
+          }
+          timer = setTimeout(done, 10000);
+          img.crossOrigin = 'anonymous';
           img.addEventListener('load', done, { once: true });
           img.addEventListener('error', done, { once: true });
           if (!img.src) img.src = url;
@@ -323,18 +327,14 @@
               reject(new Error(`Missing ${label} audio URL.`));
               return;
             }
-            const resolvedUrl = typeof normalizeGitHubAudioUrl === 'function'
-              ? normalizeGitHubAudioUrl(url)
-              : url;
+            const resolvedUrl = (url.startsWith('blob:') || url.startsWith('data:'))
+              ? url
+              : (typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(url) : url);
             if (!el) {
               reject(new Error(`${label} audio player is unavailable.`));
               return;
             }
-            if (el.error) {
-              reject(new Error(`Failed to load ${label} audio file.`));
-              return;
-            }
-            if (el.src && el.src.includes(resolvedUrl) && el.readyState >= 3) {
+            if (!el.error && el.src && el.src.includes(resolvedUrl) && el.readyState >= 2) {
               resolve();
               return;
             }
@@ -368,10 +368,12 @@
             el.addEventListener('canplaythrough', onReady);
             el.addEventListener('loadeddata', onReady);
             el.addEventListener('error', onError);
-            if (!el.src || !el.src.includes(resolvedUrl)) {
+            if (el.error || !el.src || !el.src.includes(resolvedUrl)) {
               el.src = resolvedUrl;
+              el.load();
+            } else if (el.readyState >= 2) {
+              onReady();
             }
-            el.load();
           });
 
           const audioChecks = [
@@ -424,11 +426,16 @@
           }
         }
 
+        const stageVideos = (Array.isArray(song?.customStage?.items) ? song.customStage.items : [])
+          .filter(it => it && it.type === 'video' && typeof it.url === 'string' && it.url);
         const videoEvents = (Array.isArray(song?.events) ? song.events : [])
           .filter(ev => ev && ev.type === 'play-video' && typeof ev.videoUrl === 'string' && ev.videoUrl);
-        if (videoEvents.length) {
-          setProgress(98, `Loading event videos (${videoEvents.length})...`);
-          await Promise.all(videoEvents.map(ev => EventVideoController.preload(ev.videoUrl)));
+        if (videoEvents.length || stageVideos.length) {
+          setProgress(98, `Loading videos (${videoEvents.length + stageVideos.length})...`);
+          await Promise.all([
+            ...videoEvents.map(ev => EventVideoController.preload(ev.videoUrl)),
+            ...stageVideos.map(it => EventVideoController.preload(it.url))
+          ]);
         }
 
         setProgress(100, 'Ready!');
@@ -456,8 +463,15 @@
         document.getElementById('modal-results').classList.add('hidden');
         document.getElementById('modal-results').classList.remove('flex');
 
+        const isFromEditor = AppState.activeSong && (
+          AppState.activeSong.isCustomDraft ||
+          savedStudioCharts.has(AppState.activeSong) ||
+          (Array.isArray(AppState.activeSong.strumLines) && AppState.activeSong.strumLines.length > 2) ||
+          String(AppState.activeSong.audioUrl || '').startsWith('blob:') ||
+          String(AppState.activeSong.voicesUrl || '').startsWith('blob:')
+        );
         const hadStartBlackout = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
-        if (typeof resolvePlayableSong === 'function' && AppState.activeSong) {
+        if (!isFromEditor && typeof resolvePlayableSong === 'function' && AppState.activeSong) {
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
@@ -465,10 +479,8 @@
         try {
           await preloadSongAssets(song);
         } catch (audioLoadError) {
-          console.error('Audio preload check failed:', audioLoadError);
-          showToast(audioLoadError.message || 'Audio files failed to load.', '#ff3355');
-          switchScreen('menu');
-          return;
+          console.warn('Audio preload warning (continuing with fallback):', audioLoadError);
+          showToast(audioLoadError.message || 'Audio preload warning; starting playback...', '#ffe600');
         }
         if (AppState.screen !== 'game') return;
 
@@ -503,8 +515,16 @@
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
         EventVideoController.stop();
+        if (song && (!song.customStage || !Array.isArray(song.customStage.items))) {
+          song.customStage = createDefaultStageData(song);
+        }
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
         StageSubtitleController.reset();
+        StageElementTweenController.reset();
+        if (typeof StageElementTweenController.captureInitialStates === 'function') {
+          StageElementTweenController.captureInitialStates(song);
+        }
+        if (typeof StageVideoController !== 'undefined') StageVideoController.resetForSong(song);
         if (Array.isArray(song?.customStage?.items)) {
           const resetTime = performance.now() / 1000;
           song.customStage.items.forEach(item => {
@@ -585,6 +605,7 @@
       GameState.running = false;
       stopGameplayVisualizer();
       MediaController.stopAll();
+      StageElementTweenController.reset();
 
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
       const playerNotes = GameState.notes.filter(note => isPlayerNote(note, AppState.activeSong)).length;
@@ -988,6 +1009,7 @@
       ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
       ctx.translate(-viewW / 2, -viewH / 2);
 
+      StageElementTweenController.update(Boolean(GameState.paused || countdownMode));
       renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
       ctx.restore();
 
@@ -1334,6 +1356,10 @@
     document.getElementById('btn-game-editor').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      StageElementTweenController.reset();
+      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+        StageVideoController.resetForSong(AppState.activeSong);
+      }
       switchScreen('editor');
     });
     document.getElementById('btn-pause-resume').addEventListener('click', resumeGameplay);
@@ -1341,26 +1367,37 @@
       GameState.running = false;
       GameState.paused = false;
       MediaController.stopAll();
+      StageElementTweenController.reset();
       startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      StageElementTweenController.reset();
+      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+        StageVideoController.resetForSong(AppState.activeSong);
+      }
       switchScreen('editor');
     });
     document.getElementById('btn-pause-quit').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      StageElementTweenController.reset();
+      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+        StageVideoController.resetForSong(AppState.activeSong);
+      }
       switchScreen('menu');
     });
 
     document.getElementById('btn-res-retry').addEventListener('click', startGameplay);
     document.getElementById('btn-res-share').addEventListener('click', () => {
+      StageElementTweenController.reset();
       switchScreen('menu');
       generateShareExportCode();
       showMenuPanel('panel-share');
     });
     document.getElementById('btn-res-menu').addEventListener('click', () => {
+      StageElementTweenController.reset();
       switchScreen('menu');
     });
 

@@ -207,6 +207,12 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     }
     return false;
   }
+  if (event.type === 'stage-event') {
+    if (typeof StageElementTweenController !== 'undefined') {
+      return StageElementTweenController.trigger(event, song);
+    }
+    return false;
+  }
   if (typeof event.lineId !== 'string') return false;
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;

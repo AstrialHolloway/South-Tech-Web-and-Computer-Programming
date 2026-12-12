@@ -1203,6 +1203,36 @@
             ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
             ctx.restore();
           }
+        } else if (item.type === 'video') {
+          const videoEl = typeof StageVideoController !== 'undefined'
+            ? StageVideoController.syncElementSettings(item, song, false)
+            : null;
+          const drawW = Number.isFinite(Number(item.width)) && Number(item.width) > 0
+            ? Number(item.width)
+            : (videoEl && videoEl.videoWidth ? videoEl.videoWidth : 1280);
+          const drawH = Number.isFinite(Number(item.height)) && Number(item.height) > 0
+            ? Number(item.height)
+            : (videoEl && videoEl.videoHeight ? videoEl.videoHeight : 720);
+          ctx.save();
+          ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
+          ctx.translate(item.x, item.y);
+          if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
+          ctx.scale(item.scaleX || 1, item.scaleY || 1);
+          if (videoEl && videoEl.readyState >= 2) {
+            ctx.drawImage(videoEl, -drawW / 2, -drawH / 2, drawW, drawH);
+          } else {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.fillRect(-drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = 'bold 18px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.url ? 'LOADING VIDEO...' : 'VIDEO ELEMENT (NO SOURCE)', 0, 0);
+          }
+          ctx.restore();
         } else if (item.type === 'spritesheet') {
           if (item.pngUrl && item.animations && typeof item.animations === 'object') {
             const asset = getImageAsset(item.pngUrl);

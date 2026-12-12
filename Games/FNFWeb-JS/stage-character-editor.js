@@ -17,7 +17,7 @@
           isSel ? 'bg-cyan-950/90 border-[#00f0ff] text-white' : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
         }`;
 
-        const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.type === 'image' ? 'IMG' : item.type === 'spritesheet' ? 'XML' : item.shape.toUpperCase();
+        const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.type === 'image' ? 'IMG' : item.type === 'video' ? 'VID' : item.type === 'spritesheet' ? 'XML' : (item.shape || 'SHAPE').toUpperCase();
         row.innerHTML = `
           <div class="flex items-center gap-1.5 truncate">
             <span class="cursor-grab text-slate-500">☰</span>
@@ -92,12 +92,26 @@
 
       const isShape = item.type === 'shape';
       const isSprite = item.type === 'spritesheet';
+      const isVideo = item.type === 'video';
+      ensureStageVideoInspectorUI();
       document.getElementById('st-shape-style-box').classList.toggle('hidden', !isShape);
       document.getElementById('st-image-props').classList.toggle('hidden', item.type !== 'image');
       document.getElementById('st-sprite-props').classList.toggle('hidden', !isSprite);
+      const videoPropsEl = document.getElementById('st-video-props');
+      if (videoPropsEl) videoPropsEl.classList.toggle('hidden', !isVideo);
       document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
-      document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet'].includes(item.type));
-      document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image', 'spritesheet'].includes(item.type));
+      document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
+      document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
+
+      if (isVideo) {
+        document.getElementById('st-prop-video-url').value = item.url && !item.url.startsWith('blob:') ? item.url : '';
+        document.getElementById('st-prop-video-file-label').textContent = item.videoName || (item.url ? 'Loaded Video File' : 'Choose Local Video (.mp4/.webm)...');
+        document.getElementById('st-prop-video-w').value = Math.round(item.width || 1280);
+        document.getElementById('st-prop-video-h').value = Math.round(item.height || 720);
+        document.getElementById('st-prop-video-loop').checked = Boolean(item.looping);
+        document.getElementById('st-prop-video-audio').checked = Boolean(item.playAudio);
+        document.getElementById('st-prop-video-default').checked = item.playByDefault !== false;
+      }
 
       if (isSprite) {
         document.getElementById('st-prop-sprite-xml').value = item.xmlUrl || '';
@@ -226,6 +240,176 @@
         showToast(`Could not add image: ${error.message}`, '#ff3355');
       }
     });
+
+    function ensureStageVideoInspectorUI() {
+      const spriteBtn = document.getElementById('btn-stage-add-spritesheet');
+      if (spriteBtn && !document.getElementById('btn-stage-add-video')) {
+        const addVidBtn = document.createElement('button');
+        addVidBtn.type = 'button';
+        addVidBtn.id = 'btn-stage-add-video';
+        addVidBtn.className = spriteBtn.className;
+        addVidBtn.textContent = '+ Video Background';
+        addVidBtn.addEventListener('click', () => {
+          const song = AppState.activeSong;
+          if (!song) return;
+          if (typeof ensureSongStageInitialized === 'function') {
+            ensureSongStageInitialized(song);
+          } else if (!song.customStage || !Array.isArray(song.customStage.items)) {
+            song.customStage = { modified: true, items: [] };
+          }
+          recordStudioHistory();
+          const item = {
+            id: `st-video-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+            type: 'video',
+            name: 'Video Background',
+            url: '',
+            videoName: '',
+            width: 1280,
+            height: 720,
+            looping: true,
+            playAudio: false,
+            playByDefault: true,
+            x: 640,
+            y: 360,
+            scaleX: 1,
+            scaleY: 1,
+            rotation: 0,
+            opacity: 1
+          };
+          // Insert right after builtInBg so it acts as a background layer by default
+          const items = song.customStage.items;
+          const bgIdx = items.findIndex(it => it.type === 'builtInBg');
+          items.splice(bgIdx >= 0 ? bgIdx + 1 : 0, 0, item);
+          song.customStage.modified = true;
+          EditorState.selectedStageId = item.id;
+          updateStudioCustomBadge();
+          renderStageLayerList();
+          syncStagePropPanel();
+          SoundEngine.playMenuSFX('confirm');
+        });
+        spriteBtn.insertAdjacentElement('afterend', addVidBtn);
+      }
+
+      const spriteProps = document.getElementById('st-sprite-props');
+      if (spriteProps && !document.getElementById('st-video-props')) {
+        const box = document.createElement('div');
+        box.id = 'st-video-props';
+        box.className = 'hidden space-y-2 rounded-xl border border-cyan-500/40 bg-cyan-950/25 p-2.5 text-xs';
+        box.innerHTML = `
+          <div class="font-bold text-cyan-300">Video Background Settings</div>
+          <label class="block w-full cursor-pointer rounded-lg border border-cyan-500/70 bg-cyan-950/60 px-2.5 py-1.5 text-center font-bold text-cyan-200 hover:bg-cyan-900/70 truncate">
+            <span id="st-prop-video-file-label">Choose Local Video (.mp4/.webm)...</span>
+            <input id="st-prop-video-file" type="file" accept="video/mp4,video/webm,video/ogg,video/*" class="hidden" />
+          </label>
+          <input id="st-prop-video-url" type="text" placeholder="Or direct .mp4 / .webm / GitHub URL" class="w-full rounded-lg border border-slate-700 bg-black/70 px-2 py-1.5 text-xs text-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-[11px] text-slate-300">Width (px)
+              <input id="st-prop-video-w" type="number" min="1" max="8192" step="1" class="mt-1 w-full rounded-lg border border-slate-700 bg-black/70 px-2 py-1 text-xs text-white" />
+            </label>
+            <label class="block text-[11px] text-slate-300">Height (px)
+              <input id="st-prop-video-h" type="number" min="1" max="8192" step="1" class="mt-1 w-full rounded-lg border border-slate-700 bg-black/70 px-2 py-1 text-xs text-white" />
+            </label>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="st-prop-video-loop" type="checkbox" class="h-4 w-4 accent-cyan-400" />
+            <span>Looping</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="st-prop-video-audio" type="checkbox" class="h-4 w-4 accent-cyan-400" />
+            <span>Play Audio</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="st-prop-video-default" type="checkbox" class="h-4 w-4 accent-cyan-400" />
+            <span>Play By Default</span>
+          </label>
+        `;
+        spriteProps.insertAdjacentElement('afterend', box);
+
+        document.getElementById('st-prop-video-file').addEventListener('change', e => {
+          const item = getSelectedStageItem();
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!item || item.type !== 'video' || !file) return;
+          recordStudioHistory();
+          item.url = URL.createObjectURL(file);
+          item.videoName = file.name;
+          AppState.activeSong.customStage.modified = true;
+          if (typeof StageVideoController !== 'undefined') {
+            StageVideoController.syncElementSettings(item, AppState.activeSong, true);
+          }
+          updateStudioCustomBadge();
+          syncStagePropPanel();
+          showToast(`Loaded stage video: ${file.name}`, '#26ff6b');
+        });
+
+        document.getElementById('st-prop-video-url').addEventListener('change', e => {
+          const item = getSelectedStageItem();
+          if (!item || item.type !== 'video') return;
+          const raw = e.target.value.trim();
+          if (!raw) {
+            recordStudioHistory();
+            item.url = '';
+            item.videoName = '';
+            AppState.activeSong.customStage.modified = true;
+            updateStudioCustomBadge();
+            syncStagePropPanel();
+            return;
+          }
+          if (typeof extractYouTubeID === 'function' && extractYouTubeID(raw)) {
+            showToast('YouTube links are not supported for stage video elements. Use a direct video file.', '#ff3355');
+            e.target.value = '';
+            return;
+          }
+          try {
+            const normalized = normalizeEditorAssetUrl(raw, 'Video URL');
+            recordStudioHistory();
+            item.url = normalized;
+            item.videoName = decodeURIComponent(normalized.split('/').pop().split('?')[0]);
+            AppState.activeSong.customStage.modified = true;
+            if (typeof StageVideoController !== 'undefined') {
+              StageVideoController.syncElementSettings(item, AppState.activeSong, true);
+            }
+            updateStudioCustomBadge();
+            syncStagePropPanel();
+            showToast('Updated stage video URL!', '#26ff6b');
+          } catch (error) {
+            showToast(error.message, '#ff3355');
+          }
+        });
+
+        ['st-prop-video-w', 'st-prop-video-h'].forEach(id => {
+          document.getElementById(id).addEventListener('input', () => {
+            const item = getSelectedStageItem();
+            if (!item || item.type !== 'video') return;
+            const w = parseFloat(document.getElementById('st-prop-video-w').value);
+            const h = parseFloat(document.getElementById('st-prop-video-h').value);
+            if (Number.isFinite(w) && w > 0) item.width = Math.round(w);
+            if (Number.isFinite(h) && h > 0) item.height = Math.round(h);
+            AppState.activeSong.customStage.modified = true;
+            updateStudioCustomBadge();
+          });
+        });
+
+        [
+          ['st-prop-video-loop', 'looping'],
+          ['st-prop-video-audio', 'playAudio'],
+          ['st-prop-video-default', 'playByDefault']
+        ].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('change', e => {
+            const item = getSelectedStageItem();
+            if (!item || item.type !== 'video') return;
+            recordStudioHistory();
+            item[key] = e.target.checked;
+            AppState.activeSong.customStage.modified = true;
+            if (typeof StageVideoController !== 'undefined') {
+              StageVideoController.syncElementSettings(item, AppState.activeSong, key === 'playByDefault');
+            }
+            updateStudioCustomBadge();
+          });
+        });
+      }
+    }
+    ensureStageVideoInspectorUI();
 
     document.getElementById('btn-stage-add-spritesheet').addEventListener('click', () => {
       ensureSongStageInitialized();
@@ -399,7 +583,7 @@
 
     document.getElementById('btn-st-duplicate').addEventListener('click', () => {
       const item = getSelectedStageItem();
-      if (!item || !['shape', 'image', 'spritesheet'].includes(item.type)) return;
+      if (!item || !['shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
       const copy = JSON.parse(JSON.stringify(item));
       copy.id = 'st-shape-' + Date.now();
       copy.name = item.name + ' Copy';
@@ -416,7 +600,7 @@
 
     document.getElementById('btn-st-delete').addEventListener('click', () => {
       const item = getSelectedStageItem();
-      if (!item || !['shape', 'image', 'spritesheet'].includes(item.type)) return;
+      if (!item || !['shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
       const items = AppState.activeSong.customStage.items;
       const idx = items.indexOf(item);
       if (idx !== -1) items.splice(idx, 1);
@@ -532,7 +716,7 @@
         if (typeof item.id !== 'string' || !item.id || ids.has(item.id)) invalid('ID must be unique and nonempty.');
         ids.add(item.id);
         if (typeof item.name !== 'string') invalid('name must be text.');
-        if (!['builtInBg', 'character', 'shape', 'image', 'spritesheet'].includes(item.type)) invalid('unknown layer type.');
+        if (!['builtInBg', 'character', 'shape', 'image', 'spritesheet', 'video'].includes(item.type)) invalid('unknown layer type.');
         if (item.type === 'character' && !['player', 'opponent', 'custom'].includes(item.role)) invalid('unknown character role.');
         if (item.type === 'character' && item.role === 'custom' && item.strumlineIndex !== undefined &&
             (!Number.isInteger(item.strumlineIndex) || item.strumlineIndex < 1 || item.strumlineIndex > MAX_STRUMLINES)) {
@@ -545,6 +729,14 @@
         if (item.type === 'shape' && !['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon'].includes(item.shape)) invalid('unknown shape.');
         if (item.type === 'image') {
           if (typeof item.url !== 'string' || !/^https?:\/\//i.test(item.url)) invalid('image URL must use HTTP or HTTPS.');
+        }
+        if (item.type === 'video') {
+          if (item.url && (typeof item.url !== 'string' || !/^(?:https?:\/\/|blob:)/i.test(item.url))) invalid('video URL must use HTTP or HTTPS.');
+          if (item.width !== undefined && (!Number.isFinite(item.width) || item.width <= 0)) invalid('video width must be a positive number.');
+          if (item.height !== undefined && (!Number.isFinite(item.height) || item.height <= 0)) invalid('video height must be a positive number.');
+          if (item.looping !== undefined && typeof item.looping !== 'boolean') invalid('looping must be true or false.');
+          if (item.playAudio !== undefined && typeof item.playAudio !== 'boolean') invalid('playAudio must be true or false.');
+          if (item.playByDefault !== undefined && typeof item.playByDefault !== 'boolean') invalid('playByDefault must be true or false.');
         }
         if (item.type === 'spritesheet') {
           if (item.xmlUrl && (typeof item.xmlUrl !== 'string' || !/^https?:\/\//i.test(item.xmlUrl))) invalid('XML URL must use HTTP or HTTPS.');
@@ -560,7 +752,7 @@
           item._startedAt = performance.now() / 1000;
           if (item.pngUrl) getImageAsset(item.pngUrl);
         }
-        if (item.type !== 'image' && item.type !== 'builtInBg' && item.type !== 'character' && item.type !== 'shape' && item.type !== 'spritesheet') invalid('unknown layer type.');
+        if (item.type !== 'image' && item.type !== 'builtInBg' && item.type !== 'character' && item.type !== 'shape' && item.type !== 'spritesheet' && item.type !== 'video') invalid('unknown layer type.');
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
           if (!Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
         });
@@ -932,6 +1124,15 @@
         const asset = getImageAsset(item.url);
         const width = asset && asset.loaded ? asset.image.naturalWidth : 100;
         const height = asset && asset.loaded ? asset.image.naturalHeight : 100;
+        return {
+          cx: item.x, cy: item.y,
+          halfW: width * Math.abs(item.scaleX || 1) / 2,
+          halfH: height * Math.abs(item.scaleY || 1) / 2
+        };
+      }
+      if (item.type === 'video') {
+        const width = Number.isFinite(Number(item.width)) && Number(item.width) > 0 ? Number(item.width) : 1280;
+        const height = Number.isFinite(Number(item.height)) && Number(item.height) > 0 ? Number(item.height) : 720;
         return {
           cx: item.x, cy: item.y,
           halfW: width * Math.abs(item.scaleX || 1) / 2,

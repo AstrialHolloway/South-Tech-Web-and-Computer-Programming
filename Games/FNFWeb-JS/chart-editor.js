@@ -93,10 +93,61 @@
       }
     }
 
-    function scheduleStudioDraftSave() {
-      clearTimeout(studioDraftSaveTimer);
-      studioDraftSaveTimer = setTimeout(() => persistStudioDraft(), 0);
+    let chartReadyPulseTimer = null;
+
+    function setEditorPlaytestReadyState(state, customText = null) {
+      const pill = document.getElementById('ed-playtest-status-pill');
+      const dot = document.getElementById('ed-playtest-status-dot');
+      const text = document.getElementById('ed-playtest-status-text');
+      const playtestBtn = document.getElementById('btn-ed-playtest');
+      if (!pill || !dot || !text) return;
+
+      clearTimeout(chartReadyPulseTimer);
+
+      if (state === 'syncing') {
+        pill.className = 'px-3 py-1 rounded-xl bg-amber-950/95 border border-amber-400 text-[11px] font-mono-code font-bold text-amber-200 flex items-center gap-1.5 transition-all duration-150';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        text.textContent = customText || 'SYNCING CHART...';
+        if (playtestBtn) playtestBtn.classList.add('opacity-75');
+      } else {
+        pill.className = 'px-3 py-1 rounded-xl bg-emerald-950/95 border border-emerald-400 text-[11px] font-mono-code font-bold text-emerald-300 flex items-center gap-1.5 shadow-[0_0_12px_rgba(38,255,107,0.35)] scale-105 transition-all duration-150';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = customText || '✓ READY TO TEST!';
+        if (playtestBtn) playtestBtn.classList.remove('opacity-75');
+
+        chartReadyPulseTimer = setTimeout(() => {
+          pill.classList.remove('scale-105', 'shadow-[0_0_12px_rgba(38,255,107,0.35)]');
+        }, 900);
+      }
     }
+
+    function scheduleStudioDraftSave() {
+      setEditorPlaytestReadyState('syncing', 'SAVING EDITS...');
+      clearTimeout(studioDraftSaveTimer);
+      studioDraftSaveTimer = setTimeout(() => {
+        if (AppState.activeSong && Array.isArray(AppState.activeSong.notes)) {
+          AppState.activeSong.notes.sort((a, b) => a.time - b.time);
+        }
+        if (AppState.activeSong && Array.isArray(AppState.activeSong.events)) {
+          AppState.activeSong.events.sort((a, b) => a.time - b.time);
+        }
+        persistStudioDraft();
+        setEditorPlaytestReadyState('ready', '✓ CHART SAVED — READY TO TEST!');
+      }, 120);
+    }
+
+    // Flush any pending save immediately if Playtest is clicked before the 120ms debounce finishes
+    document.getElementById('btn-ed-playtest')?.addEventListener('pointerdown', () => {
+      clearTimeout(studioDraftSaveTimer);
+      if (AppState.activeSong && Array.isArray(AppState.activeSong.notes)) {
+        AppState.activeSong.notes.sort((a, b) => a.time - b.time);
+      }
+      if (AppState.activeSong && Array.isArray(AppState.activeSong.events)) {
+        AppState.activeSong.events.sort((a, b) => a.time - b.time);
+      }
+      persistStudioDraft();
+      setEditorPlaytestReadyState('ready', '✓ READY TO TEST!');
+    }, true);
 
     function promptToRestoreStudioDraft() {
       if (!pendingStudioDraft || studioDraftPrompted) return false;
@@ -1311,7 +1362,8 @@
       'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png',
       'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Video%20Event.png',
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
-      'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png'
+      'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
+      'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png'
     };
 
     const loadedEventIconCache = {};
@@ -1497,7 +1549,9 @@
             ? 'Blackout'
             : currentEvent.type === 'subtitle'
               ? 'Subtitle'
-              : 'Play Animation';
+              : currentEvent.type === 'stage-event'
+                ? 'Stage Event'
+                : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -1507,6 +1561,7 @@
         <option value="play-video">Play Video</option>
         <option value="blackout">Blackout</option>
         <option value="subtitle">Subtitle</option>
+        <option value="stage-event">Stage Event</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
@@ -1535,6 +1590,23 @@
         delete currentEvent.fontName;
         delete currentEvent.fontExt;
         delete currentEvent.textSize;
+        delete currentEvent.stageItemId;
+        delete currentEvent.changeOpacity;
+        delete currentEvent.opacity;
+        delete currentEvent.opacityEase;
+        delete currentEvent.opacityTime;
+        delete currentEvent.changePosition;
+        delete currentEvent.isOffset;
+        delete currentEvent.newX;
+        delete currentEvent.newY;
+        delete currentEvent.positionEase;
+        delete currentEvent.positionTime;
+        delete currentEvent.stageAnimation;
+        delete currentEvent.videoToggleLoop;
+        delete currentEvent.videoToggleAudio;
+        delete currentEvent.videoRestart;
+        delete currentEvent.videoSetTime;
+        delete currentEvent.videoTime;
         if (currentEvent.type === 'toggle-alt-idle') {
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -1559,6 +1631,28 @@
           currentEvent.fontName = 'pixel';
           currentEvent.fontExt = 'otf';
           currentEvent.textSize = 24;
+        } else if (currentEvent.type === 'stage-event') {
+          const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+            ? song.customStage.items
+            : createDefaultStageData(song).items;
+          const firstItem = stageItems[0] || null;
+          currentEvent.stageItemId = firstItem ? firstItem.id : '';
+          currentEvent.changeOpacity = false;
+          currentEvent.opacity = firstItem && Number.isFinite(firstItem.opacity) ? firstItem.opacity : 1;
+          currentEvent.opacityEase = 'linear';
+          currentEvent.opacityTime = 1;
+          currentEvent.changePosition = false;
+          currentEvent.isOffset = false;
+          currentEvent.newX = firstItem && Number.isFinite(firstItem.x) ? firstItem.x : 0;
+          currentEvent.newY = firstItem && Number.isFinite(firstItem.y) ? firstItem.y : 0;
+          currentEvent.positionEase = 'linear';
+          currentEvent.positionTime = 1;
+          currentEvent.stageAnimation = '';
+          currentEvent.videoToggleLoop = false;
+          currentEvent.videoToggleAudio = false;
+          currentEvent.videoRestart = false;
+          currentEvent.videoSetTime = false;
+          currentEvent.videoTime = 0;
         } else {
           currentEvent.animation = 'animation';
           currentEvent.forced = true;
@@ -1962,7 +2056,225 @@
           makeSubInput('Text Size (Default is 24)', 'number', 'textSize', 24, { min: '1', max: '9999', step: '1' })
         );
         formBody.appendChild(subContainer);
+      } else if (currentEvent.type === 'stage-event') {
+        const stageContainer = document.createElement('div');
+        stageContainer.className = 'max-h-[250px] space-y-2 overflow-y-auto pr-1';
+
+        const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+          ? song.customStage.items
+          : createDefaultStageData(song).items;
+
+        if (!stageItems.some(it => it.id === currentEvent.stageItemId)) {
+          currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+        }
+        const selectedItem = stageItems.find(it => it.id === currentEvent.stageItemId) || stageItems[0] || null;
+
+        const itemWrap = document.createElement('label');
+        itemWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+        itemWrap.appendChild(document.createTextNode('Stage Item'));
+        const itemSel = document.createElement('select');
+        itemSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        stageItems.forEach((it, idx) => {
+          const opt = document.createElement('option');
+          opt.value = it.id;
+          opt.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
+          itemSel.appendChild(opt);
+        });
+        itemSel.value = currentEvent.stageItemId;
+        itemSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.stageItemId = itemSel.value;
+          const nextItem = stageItems.find(it => it.id === itemSel.value);
+          if (nextItem && !currentEvent.isOffset) {
+            currentEvent.newX = Number.isFinite(Number(nextItem.x)) ? Number(nextItem.x) : 0;
+            currentEvent.newY = Number.isFinite(Number(nextItem.y)) ? Number(nextItem.y) : 0;
+          }
+          if (nextItem && nextItem.type === 'spritesheet' && nextItem.animations) {
+            const keys = Object.keys(nextItem.animations).filter(k => Array.isArray(nextItem.animations[k]) && nextItem.animations[k].length > 0);
+            if (currentEvent.stageAnimation && !keys.includes(currentEvent.stageAnimation)) {
+              currentEvent.stageAnimation = '';
+            }
+          } else {
+            currentEvent.stageAnimation = '';
+          }
+          renderCodenameEventPopover();
+        });
+        itemWrap.appendChild(itemSel);
+        stageContainer.appendChild(itemWrap);
+
+        const makeStageCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-3.5 w-3.5 accent-amber-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+            if (key === 'isOffset' && selectedItem) {
+              if (chk.checked) {
+                currentEvent.newX = 0;
+                currentEvent.newY = 0;
+              } else {
+                currentEvent.newX = Number.isFinite(Number(selectedItem.x)) ? Number(selectedItem.x) : 0;
+                currentEvent.newY = Number.isFinite(Number(selectedItem.y)) ? Number(selectedItem.y) : 0;
+              }
+              renderCodenameEventPopover();
+            }
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const makeStageNumber = (labelText, key, defaultVal, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.value = currentEvent[key] !== undefined ? currentEvent[key] : defaultVal;
+          input.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('focus', () => {
+            recordStudioHistory();
+          }, { once: true });
+          const syncNum = (clampInput = false) => {
+            const parsed = parseFloat(input.value);
+            if (!Number.isFinite(parsed)) {
+              if (clampInput) {
+                input.value = defaultVal;
+                currentEvent[key] = defaultVal;
+              }
+              return;
+            }
+            const min = attrs.min !== undefined ? parseFloat(attrs.min) : -Infinity;
+            const max = attrs.max !== undefined ? parseFloat(attrs.max) : Infinity;
+            const clamped = Math.max(min, Math.min(max, parsed));
+            if (clampInput) input.value = clamped;
+            currentEvent[key] = clamped;
+          };
+          input.addEventListener('input', () => syncNum(false));
+          input.addEventListener('change', () => syncNum(true));
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const EASE_OPTIONS = [
+          ['linear', 'Linear'],
+          ['instant', 'Instant'],
+          ['quadIn', 'Quad In'],
+          ['quadOut', 'Quad Out'],
+          ['quadInOut', 'Quad In/Out'],
+          ['cubeIn', 'Cube In'],
+          ['cubeOut', 'Cube Out'],
+          ['cubeInOut', 'Cube In/Out'],
+          ['sineIn', 'Sine In'],
+          ['sineOut', 'Sine Out'],
+          ['sineInOut', 'Sine In/Out'],
+          ['backOut', 'Back Out'],
+          ['bounceOut', 'Bounce Out']
+        ];
+
+        const makeEaseSelect = (labelText, key) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const sel = document.createElement('select');
+          sel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          EASE_OPTIONS.forEach(([val, text]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = text;
+            sel.appendChild(opt);
+          });
+          sel.value = currentEvent[key] || 'linear';
+          sel.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = sel.value;
+          });
+          wrap.appendChild(sel);
+          return wrap;
+        };
+
+        stageContainer.append(
+          makeStageCheck('Change Opacity?', 'changeOpacity'),
+          makeStageNumber('Opacity (0–1)', 'opacity', 1, { min: '0', max: '1', step: '0.05' }),
+          makeEaseSelect('Opacity Change', 'opacityEase'),
+          makeStageNumber('Opacity Change Time (0–99s)', 'opacityTime', 1, { min: '0', max: '99', step: '0.1' }),
+          makeStageCheck('Change Position?', 'changePosition'),
+          makeStageCheck('Offset?', 'isOffset'),
+          makeStageNumber('New X', 'newX', 0, { step: '1' }),
+          makeStageNumber('New Y', 'newY', 0, { step: '1' }),
+          makeEaseSelect('Position Change', 'positionEase'),
+          makeStageNumber('Position Change Time (0–99s)', 'positionTime', 1, { min: '0', max: '99', step: '0.1' })
+        );
+
+        // Animation dropdown: only visible if the selected element is a spritesheet
+        if (selectedItem && selectedItem.type === 'spritesheet') {
+          const animWrap = document.createElement('label');
+          animWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          animWrap.appendChild(document.createTextNode('Animation'));
+          const animSel = document.createElement('select');
+          animSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+
+          const noneOpt = document.createElement('option');
+          noneOpt.value = '';
+          noneOpt.textContent = '(Keep Current)';
+          animSel.appendChild(noneOpt);
+
+          const animKeys = selectedItem.animations && typeof selectedItem.animations === 'object'
+            ? Object.keys(selectedItem.animations).filter(k => Array.isArray(selectedItem.animations[k]) && selectedItem.animations[k].length > 0)
+            : [];
+          animKeys.forEach(animName => {
+            const opt = document.createElement('option');
+            opt.value = animName;
+            opt.textContent = animName;
+            animSel.appendChild(opt);
+          });
+
+          animSel.value = animKeys.includes(currentEvent.stageAnimation) ? currentEvent.stageAnimation : '';
+          animSel.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.stageAnimation = animSel.value;
+          });
+          animWrap.appendChild(animSel);
+          stageContainer.appendChild(animWrap);
+        }
+
+        // Video controls: only visible if the selected stage element is a video
+        if (selectedItem && selectedItem.type === 'video') {
+          const videoSection = document.createElement('div');
+          videoSection.className = 'mt-1.5 space-y-2 rounded-md border border-cyan-500/40 bg-cyan-950/30 p-2';
+
+          const videoHeader = document.createElement('div');
+          videoHeader.className = 'text-[10px] font-bold uppercase tracking-wider text-cyan-300';
+          videoHeader.textContent = 'Video Element Controls';
+          videoSection.appendChild(videoHeader);
+
+          const setTimeChk = makeStageCheck('Set Video Time?', 'videoSetTime');
+          const timeInputWrap = makeStageNumber('Video Time (Seconds)', 'videoTime', 0, { min: '0', max: '9999', step: '0.1' });
+          timeInputWrap.classList.toggle('hidden', !currentEvent.videoSetTime);
+
+          setTimeChk.querySelector('input').addEventListener('change', e => {
+            timeInputWrap.classList.toggle('hidden', !e.target.checked);
+          });
+
+          videoSection.append(
+            makeStageCheck('Toggle Loop', 'videoToggleLoop'),
+            makeStageCheck('Toggle Audio', 'videoToggleAudio'),
+            makeStageCheck('Restart Video', 'videoRestart'),
+            setTimeChk,
+            timeInputWrap
+          );
+
+          stageContainer.appendChild(videoSection);
+        }
+
+        formBody.appendChild(stageContainer);
       }
+
+      scheduleStudioDraftSave();
     }
 
     function syncEventControls() {
@@ -2294,6 +2606,7 @@
       updateUndoRedoButtons();
       updateEditorNoteCount();
       updateStudioCustomBadge();
+      setEditorPlaytestReadyState('ready', '✓ READY TO TEST');
       switchStudioTab('chart');
       syncStrumLineControls();
       const sbEl = document.getElementById('ed-start-blackout');
