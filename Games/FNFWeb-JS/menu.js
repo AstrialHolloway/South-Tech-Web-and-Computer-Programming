@@ -501,6 +501,7 @@
                   strumLines: cn.strumLines,
                   codenameData: cn.codenameData,
                   disableMiddleScroll: cn.disableMiddleScroll,
+                  startBlackout: cn.startBlackout,
                   customCharacters: cn.customCharacters,
                   customStage: null
                 };
@@ -562,6 +563,7 @@
                   strumLines,
                   events: Array.isArray(data.events) ? data.events : [],
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
+                  startBlackout: Boolean(data.startBlackout),
                   customStage: data.customStage || null,
                   healthIcons: normalizeHealthIcons(data.healthIcons),
                   customCharacters: data.customCharacters
@@ -966,6 +968,7 @@
       if (Array.isArray(s.events) && s.events.length) payload.events = s.events;
       if (Array.isArray(s.strumLines)) payload.strumLines = s.strumLines;
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
+      if (s.startBlackout) payload.startBlackout = true;
       if (s.codenameData) payload.codenameData = s.codenameData;
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
@@ -1098,6 +1101,7 @@
       };
       if (s.customCharacters) codenameChart.fnfWebCustomCharacters = s.customCharacters;
       if (s.disableMiddleScroll) codenameChart.fnfWebDisableMiddleScroll = true;
+      if (s.startBlackout) codenameChart.fnfWebStartBlackout = true;
 
       const jsonStr = JSON.stringify(codenameChart, null, '\t');
       const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -1203,6 +1207,8 @@
       delete codenameData.fnfWebCustomCharacters;
       const disableMiddleScroll = normalizeDisableMiddleScroll(codenameData.fnfWebDisableMiddleScroll);
       delete codenameData.fnfWebDisableMiddleScroll;
+      const startBlackout = Boolean(codenameData.fnfWebStartBlackout);
+      delete codenameData.fnfWebStartBlackout;
       const sourceLines = data.strumLines.map((sl, index) => {
         if (!sl || typeof sl !== 'object' || Array.isArray(sl)) {
           throw new Error(`Codename strumline ${index + 1} must be an object.`);
@@ -1292,6 +1298,7 @@
         codenameData,
         customCharacters,
         disableMiddleScroll,
+        startBlackout,
         opponent: detectedOpponent || 'Rival',
         duration: Math.max(60, Math.ceil(maxTimeMs / 1000) + 3),
         scrollSpeed: typeof data.scrollSpeed === 'number' ? data.scrollSpeed : null
@@ -1513,6 +1520,7 @@
         strumLines,
         events: Array.isArray(data.events) ? data.events : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
+        startBlackout: Boolean(data.startBlackout),
         codenameData: data.codenameData,
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
