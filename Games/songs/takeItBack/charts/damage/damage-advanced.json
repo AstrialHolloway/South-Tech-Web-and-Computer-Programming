@@ -1213,6 +1213,45 @@
     [236000, 2, 0, 231],
     [236000, 1, 1, 231]
   ],
+  "events": [
+    {
+      "time": 9462,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 0.5
+    },
+    {
+      "time": 118154,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/videos/damage-transition.mp4",
+      "videoName": "damage-transition.mp4",
+      "loop": false,
+      "muteAudio": true,
+      "fit": "cover"
+    },
+    {
+      "time": 215423,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/videos/ending.mp4",
+      "videoName": "ending.mp4",
+      "loop": false,
+      "muteAudio": true,
+      "fit": "cover"
+    },
+    {
+      "time": 265269,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": true,
+      "fadeOut": false,
+      "fadeTime": 0
+    }
+  ],
+  "startBlackout": true,
   "healthIcons": {
     "player": {
       "preset": "custom",

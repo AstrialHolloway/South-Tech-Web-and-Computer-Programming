@@ -12521,6 +12521,7 @@
       "characterName": "custom"
     }
   ],
+  "startBlackout": true,
   "healthIcons": {
     "opponent": {
       "preset": "custom",

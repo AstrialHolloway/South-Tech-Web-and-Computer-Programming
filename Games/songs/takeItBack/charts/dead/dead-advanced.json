@@ -1254,6 +1254,27 @@
     [227626, 1, 1, 324],
     [237770, 3, 1, 0]
   ],
+  "events": [
+    {
+      "time": 0,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 0
+    },
+    {
+      "time": 0,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/videos/dead_fix.mp4",
+      "videoName": "dead_fix.mp4",
+      "loop": false,
+      "muteAudio": true,
+      "fit": "cover"
+    }
+  ],
+  "startBlackout": true,
   "healthIcons": {
     "player": {
       "preset": "custom",
