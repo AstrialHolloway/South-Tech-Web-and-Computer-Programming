@@ -1,0 +1,59 @@
+{
+  "modified": true,
+  "items": [
+    {
+      "id": "st-image-1797034869981-526",
+      "type": "image",
+      "name": "background",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/stages/lyrics/Purple%20Coin%20Lyrics.png",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 550,
+      "y": 510,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "st-image-1797034886407-629",
+      "type": "image",
+      "name": "overlay",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/stages/lyrics/I%20did%20this.png",
+      "x": 640,
+      "y": 360,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 1060,
+      "y": 537,
+      "scaleX": 0.15,
+      "scaleY": 0.15,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0
+    }
+  ],
+  "theme": "auto",
+  "cameraZoom": 0.7
+}
