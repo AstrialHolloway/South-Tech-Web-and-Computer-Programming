@@ -456,10 +456,12 @@
         document.getElementById('modal-results').classList.add('hidden');
         document.getElementById('modal-results').classList.remove('flex');
 
+        const hadStartBlackout = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
         if (typeof resolvePlayableSong === 'function' && AppState.activeSong) {
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
+        if (song && hadStartBlackout) song.startBlackout = true;
         try {
           await preloadSongAssets(song);
         } catch (audioLoadError) {
@@ -501,6 +503,8 @@
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
         EventVideoController.stop();
+        StageBlackoutController.reset(Boolean(song && song.startBlackout));
+        StageSubtitleController.reset();
         if (Array.isArray(song?.customStage?.items)) {
           const resetTime = performance.now() / 1000;
           song.customStage.items.forEach(item => {
@@ -987,12 +991,16 @@
       renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
       ctx.restore();
 
-      // Full-stage Video Event layer (covers stage & characters, beneath strumlines & HUD)
+      // Full-stage Video Event & Blackout layers (cover stage & characters, beneath subtitles, strumlines & HUD)
       EventVideoController.draw(ctx, viewW, viewH);
+      StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
       // Strumline & Note Geometry inside the 16:9 viewport
       const isMobile = canvas.width < 640;
       const downscroll = AppState.options.downscroll;
+
+      // Subtitles render above stage, video events & blackout, while remaining underneath strumlines & HUD
+      StageSubtitleController.draw(ctx, viewW, viewH, downscroll, Boolean(GameState.paused || countdownMode));
       const receptorY = downscroll
         ? viewH - (isMobile ? 95 : 120)
         : (isMobile ? 85 : 110);

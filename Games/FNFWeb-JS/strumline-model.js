@@ -193,6 +193,20 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     }
     return false;
   }
+  if (event.type === 'blackout') {
+    if (typeof StageBlackoutController !== 'undefined') {
+      StageBlackoutController.trigger(event);
+      return true;
+    }
+    return false;
+  }
+  if (event.type === 'subtitle') {
+    if (typeof StageSubtitleController !== 'undefined') {
+      StageSubtitleController.trigger(event, song);
+      return true;
+    }
+    return false;
+  }
   if (typeof event.lineId !== 'string') return false;
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;

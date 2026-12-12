@@ -427,6 +427,256 @@
       }
     };
 
+    const StageBlackoutController = {
+      alpha: 0,
+      startAlpha: 0,
+      targetAlpha: 0,
+      durationSec: 0,
+      elapsedSec: 0,
+      lastTickPerf: null,
+
+      reset(startBlackout = false) {
+        const initial = startBlackout ? 1 : 0;
+        this.alpha = initial;
+        this.startAlpha = initial;
+        this.targetAlpha = initial;
+        this.durationSec = 0;
+        this.elapsedSec = 0;
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev) {
+        const fadeIn = Boolean(ev && ev.fadeIn);
+        const fadeOut = Boolean(ev && ev.fadeOut);
+        const rawTime = parseFloat(ev && ev.fadeTime);
+        const timeSec = Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0;
+
+        // Fade out = fade black screen out (reveal stage -> alpha 0)
+        // Fade in  = fade black screen in  (cover stage  -> alpha 1)
+        let target;
+        if (fadeOut && !fadeIn) {
+          target = 0;
+        } else if (fadeIn && !fadeOut) {
+          target = 1;
+        } else {
+          // Neither or both checked: toggle current blackout state
+          target = this.targetAlpha >= 0.5 ? 0 : 1;
+        }
+
+        if (timeSec <= 0) {
+          this.alpha = target;
+          this.startAlpha = target;
+          this.targetAlpha = target;
+          this.durationSec = 0;
+          this.elapsedSec = 0;
+          this.lastTickPerf = null;
+        } else {
+          this.startAlpha = this.alpha;
+          this.targetAlpha = target;
+          this.durationSec = timeSec;
+          this.elapsedSec = 0;
+          this.lastTickPerf = performance.now();
+        }
+      },
+
+      update(isPaused = false) {
+        if (this.durationSec <= 0) {
+          this.alpha = this.targetAlpha;
+          this.lastTickPerf = null;
+          return;
+        }
+        const now = performance.now();
+        if (isPaused) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dtSec = Math.max(0, (now - this.lastTickPerf) / 1000);
+        this.lastTickPerf = now;
+        this.elapsedSec += dtSec;
+        const progress = Math.min(1, this.elapsedSec / this.durationSec);
+        this.alpha = this.startAlpha + (this.targetAlpha - this.startAlpha) * progress;
+        if (progress >= 1) {
+          this.alpha = this.targetAlpha;
+          this.durationSec = 0;
+        }
+      },
+
+      draw(ctx, viewW, viewH, isPaused = false) {
+        this.update(isPaused);
+        if (this.alpha <= 0.001) return;
+        ctx.save();
+        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, Math.max(0, this.alpha))})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+        ctx.restore();
+      }
+    };
+
+    const StageSubtitleController = {
+      activeSubtitles: [],
+      loadedFonts: new Set(),
+      failedFonts: new Set(),
+      lastTickPerf: null,
+
+      reset() {
+        this.activeSubtitles = [];
+        this.lastTickPerf = null;
+      },
+
+      ensureFont(fontName, fontExt) {
+        const cleanName = (fontName || 'pixel').trim();
+        const cleanExt = fontExt === 'ttf' ? 'ttf' : 'otf';
+        const family = `cne_sub_${cleanName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${cleanExt}`;
+        if (this.loadedFonts.has(family) || this.failedFonts.has(family) || typeof FontFace === 'undefined') {
+          return family;
+        }
+        this.loadedFonts.add(family);
+        const fontUrl = `fonts/${encodeURIComponent(cleanName)}.${cleanExt}`;
+        const face = new FontFace(family, `url("${fontUrl}")`);
+        face.load().then(loaded => {
+          document.fonts.add(loaded);
+        }).catch(() => {
+          this.loadedFonts.delete(family);
+          this.failedFonts.add(family);
+        });
+        return family;
+      },
+
+      trigger(ev, song) {
+        if (!ev) return;
+        const message = ev.text !== undefined ? String(ev.text) : '';
+        const holdTime = Math.max(0, Math.min(99, parseFloat(ev.duration) || 0));
+
+        // Default white, overridden by Icon Color, then overridden by Custom Color (matches Haxe order)
+        let color = '#FFFFFF';
+        if (ev.useIconColor) {
+          const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+          const lineIdx = Math.max(0, Math.min(lines.length - 1, parseInt(ev.strumLineIndex, 10) || 0));
+          const targetLine = lines[lineIdx];
+          if (targetLine && typeof getHealthIcon === 'function') {
+            const icon = getHealthIcon(song, targetLine.id);
+            if (icon && icon.healthColor) color = icon.healthColor;
+          }
+        }
+        if (ev.customColorEnabled && ev.customColor) {
+          color = ev.customColor;
+        }
+
+        const fontName = (ev.fontName || 'pixel').trim();
+        const fontExt = ev.fontExt === 'ttf' ? 'ttf' : 'otf';
+        const fontFamily = this.ensureFont(fontName, fontExt);
+        const fontSize = Math.max(1, Math.min(9999, parseFloat(ev.textSize) || 24));
+
+        this.activeSubtitles.push({
+          message,
+          holdTime,
+          color,
+          fontFamily,
+          fontName,
+          fontSize,
+          phase: 'enter', // 'enter' | 'hold' | 'exit'
+          elapsed: 0
+        });
+      },
+
+      draw(ctx, viewW, viewH, downscroll = false, isPaused = false) {
+        const now = performance.now();
+        const dt = isPaused || this.lastTickPerf === null
+          ? 0
+          : Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+
+        if (!this.activeSubtitles.length) return;
+
+        const scaleFactor = viewH / 720;
+        const enterDur = 0.15;
+        const exitDur = 0.15;
+
+        for (let i = this.activeSubtitles.length - 1; i >= 0; i--) {
+          const sub = this.activeSubtitles[i];
+          sub.elapsed += dt;
+
+          let alpha = 1;
+          let yOffset = 0;
+          const enterOffset = (downscroll ? -10 : 10) * scaleFactor;
+          const exitOffset = (downscroll ? -10 : 10) * scaleFactor;
+
+          if (sub.phase === 'enter') {
+            const t = Math.min(1, sub.elapsed / enterDur);
+            // FlxEase.quadOut: t * (2 - t)
+            const eased = t * (2 - t);
+            alpha = eased;
+            yOffset = enterOffset * (1 - eased);
+            if (t >= 1) {
+              sub.phase = 'hold';
+              sub.elapsed = 0;
+            }
+          } else if (sub.phase === 'hold') {
+            alpha = 1;
+            yOffset = 0;
+            if (sub.elapsed >= sub.holdTime) {
+              sub.phase = 'exit';
+              sub.elapsed = 0;
+            }
+          } else if (sub.phase === 'exit') {
+            const t = Math.min(1, sub.elapsed / exitDur);
+            // FlxEase.quadIn: t * t
+            const eased = t * t;
+            alpha = 1 - eased;
+            yOffset = exitOffset * eased;
+            if (t >= 1) {
+              this.activeSubtitles.splice(i, 1);
+              continue;
+            }
+          }
+
+          const scaledFontSize = Math.max(8, sub.fontSize * scaleFactor);
+          const fallbackFont = sub.fontName.toLowerCase().includes('pixel')
+            ? '"Press Start 2P", "JetBrains Mono", monospace'
+            : '"Rubik Mono One", sans-serif';
+          const fontSpec = `bold ${scaledFontSize}px "${sub.fontFamily}", ${fallbackFont}`;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.font = fontSpec;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          const lines = sub.message.split('\n');
+          const lineHeight = scaledFontSize * 1.25;
+          let maxTextW = 0;
+          lines.forEach(line => {
+            maxTextW = Math.max(maxTextW, ctx.measureText(line).width);
+          });
+          const totalTextH = Math.max(lineHeight, lines.length * lineHeight);
+
+          const baseTargetY = downscroll
+            ? 175 * scaleFactor
+            : viewH - 175 * scaleFactor - totalTextH;
+          const drawY = baseTargetY + yOffset;
+          const centerX = viewW / 2;
+          const pad = 10 * scaleFactor;
+
+          // textBG (0xAA000000 -> rgba(0, 0, 0, 0.667))
+          const bgW = maxTextW + pad * 2;
+          const bgH = totalTextH + pad * 2;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.667)';
+          ctx.fillRect(centerX - bgW / 2, drawY - pad, bgW, bgH);
+
+          // Subtitle text
+          ctx.fillStyle = sub.color;
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, centerX, drawY + idx * lineHeight);
+          });
+
+          ctx.restore();
+        }
+      }
+    };
+
     window.addEventListener('message', e => {
       const player = document.querySelector('#yt-player-frame iframe');
       if (e.origin !== 'https://www.youtube.com' || !player || e.source !== player.contentWindow) return;

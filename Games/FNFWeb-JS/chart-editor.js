@@ -174,6 +174,7 @@
         events: s.events || [],
         strumLines: s.strumLines || null,
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
+        startBlackout: Boolean(s.startBlackout),
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null,
         healthIcons: s.healthIcons || null
@@ -385,6 +386,7 @@
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
       else delete s.strumLines;
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
+      s.startBlackout = Boolean(parsed.startBlackout);
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       s.healthIcons = parsed.healthIcons || null;
@@ -1276,7 +1278,24 @@
           ? song.customCharacters && song.customCharacters.playerPreset || line.preset
           : line.preset;
       document.getElementById('ed-line-character-preset').value = linePreset || (line.attachment === 'player' ? 'bf' : 'dad');
-      document.getElementById('ed-disable-middle-scroll').checked = Boolean(song.disableMiddleScroll);
+      const midScrollEl = document.getElementById('ed-disable-middle-scroll');
+      midScrollEl.checked = Boolean(song.disableMiddleScroll);
+      let startBlackoutEl = document.getElementById('ed-start-blackout');
+      if (!startBlackoutEl && midScrollEl && midScrollEl.parentElement) {
+        const lbl = document.createElement('label');
+        lbl.className = midScrollEl.parentElement.className || 'flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer';
+        startBlackoutEl = document.createElement('input');
+        startBlackoutEl.type = 'checkbox';
+        startBlackoutEl.id = 'ed-start-blackout';
+        startBlackoutEl.className = midScrollEl.className;
+        startBlackoutEl.addEventListener('change', e => {
+          recordStudioHistory();
+          AppState.activeSong.startBlackout = e.target.checked;
+        });
+        lbl.append(startBlackoutEl, document.createTextNode('Start Blackout'));
+        midScrollEl.parentElement.insertAdjacentElement('afterend', lbl);
+      }
+      if (startBlackoutEl) startBlackoutEl.checked = Boolean(song.startBlackout);
       document.getElementById('ed-add-strumline').disabled = lines.length >= MAX_STRUMLINES;
       document.getElementById('ed-remove-strumline').disabled = lines.length <= 1;
       syncEventControls();
@@ -1290,7 +1309,9 @@
     const CODENAME_EVENT_ICONS = {
       'play-animation': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Play%20Animation.png',
       'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png',
-      'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png'
+      'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Video%20Event.png',
+      'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
+      'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png'
     };
 
     const loadedEventIconCache = {};
@@ -1472,7 +1493,11 @@
         ? 'Alt Animation Toggle'
         : currentEvent.type === 'play-video'
           ? 'Play Video'
-          : 'Play Animation';
+          : currentEvent.type === 'blackout'
+            ? 'Blackout'
+            : currentEvent.type === 'subtitle'
+              ? 'Subtitle'
+              : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -1480,6 +1505,8 @@
         <option value="play-animation">Play Animation</option>
         <option value="toggle-alt-idle">Alt Animation Toggle</option>
         <option value="play-video">Play Video</option>
+        <option value="blackout">Blackout</option>
+        <option value="subtitle">Subtitle</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
@@ -1495,6 +1522,19 @@
         delete currentEvent.loop;
         delete currentEvent.muteAudio;
         delete currentEvent.fit;
+        delete currentEvent.fadeIn;
+        delete currentEvent.fadeOut;
+        delete currentEvent.fadeTime;
+        delete currentEvent.text;
+        delete currentEvent.duration;
+        delete currentEvent.useIconColor;
+        delete currentEvent.strumLineIndex;
+        delete currentEvent.charIndex;
+        delete currentEvent.customColorEnabled;
+        delete currentEvent.customColor;
+        delete currentEvent.fontName;
+        delete currentEvent.fontExt;
+        delete currentEvent.textSize;
         if (currentEvent.type === 'toggle-alt-idle') {
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -1504,6 +1544,21 @@
           currentEvent.loop = false;
           currentEvent.muteAudio = false;
           currentEvent.fit = 'cover';
+        } else if (currentEvent.type === 'blackout') {
+          currentEvent.fadeIn = false;
+          currentEvent.fadeOut = true;
+          currentEvent.fadeTime = 1;
+        } else if (currentEvent.type === 'subtitle') {
+          currentEvent.text = '';
+          currentEvent.duration = 2.0;
+          currentEvent.useIconColor = false;
+          currentEvent.strumLineIndex = 0;
+          currentEvent.charIndex = 0;
+          currentEvent.customColorEnabled = false;
+          currentEvent.customColor = '#FFFFFF';
+          currentEvent.fontName = 'pixel';
+          currentEvent.fontExt = 'otf';
+          currentEvent.textSize = 24;
         } else {
           currentEvent.animation = 'animation';
           currentEvent.forced = true;
@@ -1702,7 +1757,7 @@
 
         const urlInput = document.createElement('input');
         urlInput.type = 'text';
-        urlInput.placeholder = 'Or direct .mp4/.webm URL (no YouTube)';
+        urlInput.placeholder = 'Or GitHub / direct .mp4/.webm URL (no YouTube)';
         urlInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-[11px] text-white';
         urlInput.value = currentEvent.videoUrl && !currentEvent.videoUrl.startsWith('blob:') ? currentEvent.videoUrl : '';
         urlInput.addEventListener('change', () => {
@@ -1712,10 +1767,14 @@
             urlInput.value = '';
             return;
           }
+          const converted = raw && typeof normalizeGitHubAudioUrl === 'function'
+            ? normalizeGitHubAudioUrl(raw)
+            : raw.replace(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
+          urlInput.value = converted;
           recordStudioHistory();
-          currentEvent.videoUrl = raw;
-          currentEvent.videoName = raw ? raw.split('/').pop().split('?')[0] : '';
-          if (raw) EventVideoController.preload(raw);
+          currentEvent.videoUrl = converted;
+          currentEvent.videoName = converted ? decodeURIComponent(converted.split('/').pop().split('?')[0]) : '';
+          if (converted) EventVideoController.preload(converted);
           renderCodenameEventPopover();
         });
 
@@ -1759,6 +1818,139 @@
           makeVideoCheck('Mute Video Audio', 'muteAudio'),
           fitWrap
         );
+      } else if (currentEvent.type === 'blackout') {
+        const makeBlackoutCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-4 w-4 accent-amber-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const timeWrap = document.createElement('label');
+        timeWrap.className = 'block space-y-1 text-xs text-slate-200';
+        timeWrap.appendChild(document.createTextNode('Fade time (seconds, 0–99)'));
+        const timeInput = document.createElement('input');
+        timeInput.type = 'number';
+        timeInput.min = '0';
+        timeInput.max = '99';
+        timeInput.step = '0.1';
+        timeInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        const initialTime = parseFloat(currentEvent.fadeTime);
+        timeInput.value = Number.isFinite(initialTime) ? Math.max(0, Math.min(99, initialTime)) : 0;
+        timeInput.addEventListener('change', () => {
+          const parsed = parseFloat(timeInput.value);
+          const clamped = Number.isFinite(parsed) ? Math.max(0, Math.min(99, parsed)) : 0;
+          timeInput.value = clamped;
+          recordStudioHistory();
+          currentEvent.fadeTime = clamped;
+        });
+        timeWrap.appendChild(timeInput);
+
+        formBody.append(
+          makeBlackoutCheck('Fade in', 'fadeIn'),
+          makeBlackoutCheck('Fade out', 'fadeOut'),
+          timeWrap
+        );
+      } else if (currentEvent.type === 'subtitle') {
+        const subContainer = document.createElement('div');
+        subContainer.className = 'max-h-[250px] space-y-2 overflow-y-auto pr-1';
+
+        const makeSubInput = (labelText, type, key, defaultVal, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = type;
+          input.value = currentEvent[key] !== undefined ? currentEvent[key] : defaultVal;
+          input.className = type === 'color'
+            ? 'h-7 w-full cursor-pointer rounded border border-slate-500 bg-black px-1'
+            : 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('change', () => {
+            recordStudioHistory();
+            if (type === 'number') {
+              const parsed = parseFloat(input.value);
+              const min = attrs.min !== undefined ? parseFloat(attrs.min) : -Infinity;
+              const max = attrs.max !== undefined ? parseFloat(attrs.max) : Infinity;
+              const clamped = Number.isFinite(parsed) ? Math.max(min, Math.min(max, parsed)) : defaultVal;
+              input.value = clamped;
+              currentEvent[key] = clamped;
+            } else {
+              currentEvent[key] = input.value;
+            }
+          });
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const makeSubCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-3.5 w-3.5 accent-amber-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const strumWrap = document.createElement('label');
+        strumWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+        strumWrap.appendChild(document.createTextNode('StrumLine of Character (if using icon color)'));
+        const strumSel = document.createElement('select');
+        strumSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        lines.forEach((line, index) => {
+          const opt = document.createElement('option');
+          opt.value = String(index);
+          opt.textContent = formatStrumLineLabel(line, index);
+          strumSel.appendChild(opt);
+        });
+        const savedIdx = Number.isInteger(currentEvent.strumLineIndex) ? currentEvent.strumLineIndex : 0;
+        strumSel.value = String(Math.max(0, Math.min(lines.length - 1, savedIdx)));
+        strumSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.strumLineIndex = parseInt(strumSel.value, 10) || 0;
+        });
+        strumWrap.appendChild(strumSel);
+
+        const fontExtWrap = document.createElement('label');
+        fontExtWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+        fontExtWrap.appendChild(document.createTextNode('Font File Type'));
+        const fontExtSel = document.createElement('select');
+        fontExtSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        fontExtSel.innerHTML = `<option value="otf">otf</option><option value="ttf">ttf</option>`;
+        fontExtSel.value = currentEvent.fontExt || 'otf';
+        fontExtSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.fontExt = fontExtSel.value;
+        });
+        fontExtWrap.appendChild(fontExtSel);
+
+        subContainer.append(
+          makeSubInput('Text', 'text', 'text', ''),
+          makeSubInput('Time (Seconds)', 'number', 'duration', 2.0, { min: '0', max: '99', step: '0.1' }),
+          makeSubCheck('Use Icon Color?', 'useIconColor'),
+          strumWrap,
+          makeSubInput('Character In Strumline (if using icon color)', 'number', 'charIndex', 0, { min: '0', max: '99', step: '1' }),
+          makeSubCheck('Custom Color?', 'customColorEnabled'),
+          makeSubInput('Custom Color', 'color', 'customColor', '#FFFFFF'),
+          makeSubInput('Font Name', 'text', 'fontName', 'pixel'),
+          fontExtWrap,
+          makeSubInput('Text Size (Default is 24)', 'number', 'textSize', 24, { min: '1', max: '9999', step: '1' })
+        );
+        formBody.appendChild(subContainer);
       }
     }
 
@@ -2093,6 +2285,8 @@
       updateStudioCustomBadge();
       switchStudioTab('chart');
       syncStrumLineControls();
+      const sbEl = document.getElementById('ed-start-blackout');
+      if (sbEl) sbEl.checked = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
 
       const waveformLoading = prepareActiveSongWaveform();
       if (!waveformLoading && !AppState.waveformPeaks && song.mediaType === 'audio' && song.audioUrl) {
