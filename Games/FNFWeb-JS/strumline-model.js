@@ -135,8 +135,8 @@ function getNoteSide(note, song) {
 }
 
 function getStrumLineX(line, middleScroll, fallbackX) {
-  if (!line) return fallbackX;
   if (middleScroll) return 0.5;
+  if (!line) return fallbackX;
   if (line.attachment === 'opponent') return 0.24;
   if (line.attachment === 'player') return 0.76;
   return Number.isFinite(line.x) ? line.x : 0.5;
@@ -157,7 +157,7 @@ function getRenderableNoteGroups(notes, song, middleScroll) {
   const groups = new Map();
   notes.forEach(note => {
     const line = getNoteStrumLine(note, song);
-    const x = getStrumLineX(line, middleScroll, getNoteSide(note, song) ? 0.76 : 0.24);
+    const x = middleScroll ? 0.5 : getStrumLineX(line, middleScroll, getNoteSide(note, song) ? 0.76 : 0.24);
     const key = `${note.time}|${note.lane}|${x}`;
     if (!groups.has(key)) groups.set(key, { time: note.time, lane: note.lane, x, notes: [], player: false });
     const group = groups.get(key);

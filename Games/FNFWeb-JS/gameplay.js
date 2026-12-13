@@ -1109,7 +1109,7 @@
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
         const line = getNoteStrumLine(n, song);
-        const lineX = getStrumLineX(line, middleScroll, isPlayerNote(n, song) ? 0.76 : 0.24);
+        const lineX = middleScroll ? 0.5 : getStrumLineX(line, middleScroll, isPlayerNote(n, song) ? 0.76 : 0.24);
         const baseX = viewW * lineX + (n.lane - 1.5) * laneGap;
         const timeDiff = n.time - songTimeMs;
         const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
@@ -1159,7 +1159,8 @@
         const yPos = receptorY + (group.time - songTimeMs) * pxPerMs * scrollDir;
         if (yPos < -250 || yPos > viewH + 250) continue;
         const missed = group.notes.every(item => item.missed);
-        const x = viewW * group.x + (group.lane - 1.5) * laneGap;
+        const groupX = middleScroll ? 0.5 : group.x;
+        const x = viewW * groupX + (group.lane - 1.5) * laneGap;
         drawGameplayNote(ctx, x, yPos, arrowSize, group.lane, LANE_COLORS[group.lane], '#0b0814',
           (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1));
       }
