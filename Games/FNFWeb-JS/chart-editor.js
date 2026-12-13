@@ -1511,21 +1511,30 @@
           });
         }
         if (ev.stageAnimation) {
-          const item = stageItems.find(it => it.id === ev.stageItemId);
-          if (item && item.type === 'spritesheet' && item.animations) {
-            const frames = item.animations[ev.stageAnimation];
-            if (Array.isArray(frames) && frames.length > 0) {
-              const fps = Number(item.fps) > 0 ? Number(item.fps) : 24;
-              const animMs = (frames.length / fps) * 1000;
-              if (animMs > 0) {
-                segments.push({
-                  color: '#ff9d00',
-                  colorName: 'Orange',
-                  label: 'Stage Animation Duration',
-                  durationMs: animMs
-                });
+          const stageGroups = Array.isArray(song?.customStage?.groups) ? song.customStage.groups : [];
+          const targetGroup = String(ev.stageItemId || '').startsWith('group:')
+            ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+            : null;
+          const targetItems = targetGroup
+            ? stageItems.filter(it => Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
+            : stageItems.filter(it => it.id === ev.stageItemId);
+          let maxAnimMs = 0;
+          targetItems.forEach(item => {
+            if (item && item.type === 'spritesheet' && item.animations) {
+              const frames = item.animations[ev.stageAnimation];
+              if (Array.isArray(frames) && frames.length > 0) {
+                const fps = Number(item.fps) > 0 ? Number(item.fps) : 24;
+                maxAnimMs = Math.max(maxAnimMs, (frames.length / fps) * 1000);
               }
             }
+          });
+          if (maxAnimMs > 0) {
+            segments.push({
+              color: '#ff9d00',
+              colorName: 'Orange',
+              label: 'Stage Animation Duration',
+              durationMs: maxAnimMs
+            });
           }
         }
       } else {
@@ -2341,47 +2350,181 @@
         const stageContainer = document.createElement('div');
         stageContainer.className = 'max-h-[250px] space-y-2 overflow-y-auto pr-1';
 
-        const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
-          ? song.customStage.items
-          : createDefaultStageData(song).items;
+        if (!song.customStage || !Array.isArray(song.customStage.items)) {
+          song.customStage = createDefaultStageData(song);
+        }
+        if (!Array.isArray(song.customStage.groups)) {
+          song.customStage.groups = [];
+        }
 
-        if (!stageItems.some(it => it.id === currentEvent.stageItemId)) {
+        const stageItems = song.customStage.items;
+        const stageGroups = song.customStage.groups;
+
+        const isValidGroupTarget = stageGroups.some(g => `group:${g.id}` === currentEvent.stageItemId);
+        const isValidItemTarget = stageItems.some(it => it.id === currentEvent.stageItemId);
+        if (!isValidGroupTarget && !isValidItemTarget) {
           currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
         }
-        const selectedItem = stageItems.find(it => it.id === currentEvent.stageItemId) || stageItems[0] || null;
+
+        const selectedGroup = isValidGroupTarget
+          ? stageGroups.find(g => `group:${g.id}` === currentEvent.stageItemId)
+          : null;
+        const targetItems = selectedGroup
+          ? stageItems.filter(it => Array.isArray(selectedGroup.itemIds) && selectedGroup.itemIds.includes(it.id))
+          : stageItems.filter(it => it.id === currentEvent.stageItemId);
+        const selectedItem = targetItems[0] || stageItems[0] || null;
 
         const itemWrap = document.createElement('label');
         itemWrap.className = 'block space-y-1 text-[11px] text-slate-200';
-        itemWrap.appendChild(document.createTextNode('Stage Item'));
+        itemWrap.appendChild(document.createTextNode('Stage Item / Group'));
         const itemSel = document.createElement('select');
         itemSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+
+        if (stageGroups.length > 0) {
+          const groupOptGroup = document.createElement('optgroup');
+          groupOptGroup.label = 'Groups (Multi-Edit)';
+          stageGroups.forEach(grp => {
+            const count = Array.isArray(grp.itemIds) ? grp.itemIds.filter(id => stageItems.some(it => it.id === id)).length : 0;
+            const opt = document.createElement('option');
+            opt.value = `group:${grp.id}`;
+            opt.textContent = `📁 ${grp.name || 'Unnamed Group'} (${count} items)`;
+            groupOptGroup.appendChild(opt);
+          });
+          itemSel.appendChild(groupOptGroup);
+        }
+
+        const singleOptGroup = document.createElement('optgroup');
+        singleOptGroup.label = 'Individual Stage Items';
         stageItems.forEach((it, idx) => {
           const opt = document.createElement('option');
           opt.value = it.id;
           opt.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
-          itemSel.appendChild(opt);
+          singleOptGroup.appendChild(opt);
         });
+        itemSel.appendChild(singleOptGroup);
+
         itemSel.value = currentEvent.stageItemId;
         itemSel.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.stageItemId = itemSel.value;
-          const nextItem = stageItems.find(it => it.id === itemSel.value);
-          if (nextItem && !currentEvent.isOffset) {
-            currentEvent.newX = Number.isFinite(Number(nextItem.x)) ? Number(nextItem.x) : 0;
-            currentEvent.newY = Number.isFinite(Number(nextItem.y)) ? Number(nextItem.y) : 0;
-          }
-          if (nextItem && nextItem.type === 'spritesheet' && nextItem.animations) {
-            const keys = Object.keys(nextItem.animations).filter(k => Array.isArray(nextItem.animations[k]) && nextItem.animations[k].length > 0);
-            if (currentEvent.stageAnimation && !keys.includes(currentEvent.stageAnimation)) {
-              currentEvent.stageAnimation = '';
-            }
+          const nextIsGroup = itemSel.value.startsWith('group:');
+          if (nextIsGroup) {
+            currentEvent.isOffset = true;
+            currentEvent.newX = 0;
+            currentEvent.newY = 0;
           } else {
-            currentEvent.stageAnimation = '';
+            const nextItem = stageItems.find(it => it.id === itemSel.value);
+            if (nextItem && !currentEvent.isOffset) {
+              currentEvent.newX = Number.isFinite(Number(nextItem.x)) ? Number(nextItem.x) : 0;
+              currentEvent.newY = Number.isFinite(Number(nextItem.y)) ? Number(nextItem.y) : 0;
+            }
           }
           renderCodenameEventPopover();
         });
         itemWrap.appendChild(itemSel);
         stageContainer.appendChild(itemWrap);
+
+        // Collapsible Group Manager so you can create/edit multi-edit groups right here
+        const groupDetails = document.createElement('details');
+        groupDetails.className = 'rounded-md border border-purple-500/40 bg-purple-950/25 p-1.5 text-[11px]';
+        if (selectedGroup) groupDetails.open = true;
+
+        const groupSummary = document.createElement('summary');
+        groupSummary.className = 'cursor-pointer font-bold text-purple-300 select-none';
+        groupSummary.textContent = `Manage Groups (${stageGroups.length})`;
+        groupDetails.appendChild(groupSummary);
+
+        const groupBody = document.createElement('div');
+        groupBody.className = 'mt-2 space-y-2';
+
+        const createRow = document.createElement('div');
+        createRow.className = 'flex gap-1';
+        const newGroupInput = document.createElement('input');
+        newGroupInput.type = 'text';
+        newGroupInput.placeholder = 'New group name...';
+        newGroupInput.className = 'min-w-0 flex-1 rounded border border-slate-600 bg-black px-2 py-1 text-xs text-white';
+
+        const createGroupBtn = document.createElement('button');
+        createGroupBtn.type = 'button';
+        createGroupBtn.className = 'rounded bg-purple-600 px-2 py-1 text-xs font-bold text-white hover:bg-purple-500';
+        createGroupBtn.textContent = '+ Group';
+        createGroupBtn.addEventListener('click', () => {
+          const name = newGroupInput.value.trim() || `Group ${stageGroups.length + 1}`;
+          recordStudioHistory();
+          const newId = `grp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          const initialMembers = (!selectedGroup && selectedItem) ? [selectedItem.id] : [];
+          stageGroups.push({ id: newId, name, itemIds: initialMembers });
+          song.customStage.modified = true;
+          currentEvent.stageItemId = `group:${newId}`;
+          currentEvent.isOffset = true;
+          currentEvent.newX = 0;
+          currentEvent.newY = 0;
+          renderCodenameEventPopover();
+        });
+        createRow.append(newGroupInput, createGroupBtn);
+        groupBody.appendChild(createRow);
+
+        if (selectedGroup) {
+          const editHeader = document.createElement('div');
+          editHeader.className = 'flex items-center gap-1';
+          const renameInput = document.createElement('input');
+          renameInput.type = 'text';
+          renameInput.value = selectedGroup.name || '';
+          renameInput.className = 'min-w-0 flex-1 rounded border border-slate-600 bg-black px-2 py-0.5 text-xs text-white';
+          renameInput.addEventListener('change', () => {
+            recordStudioHistory();
+            selectedGroup.name = renameInput.value.trim() || 'Unnamed Group';
+            song.customStage.modified = true;
+            renderCodenameEventPopover();
+          });
+
+          const delGroupBtn = document.createElement('button');
+          delGroupBtn.type = 'button';
+          delGroupBtn.title = 'Delete Group';
+          delGroupBtn.className = 'rounded bg-rose-700 px-2 py-0.5 text-xs font-bold text-white hover:bg-rose-600';
+          delGroupBtn.textContent = '🗑';
+          delGroupBtn.addEventListener('click', () => {
+            recordStudioHistory();
+            const idx = stageGroups.indexOf(selectedGroup);
+            if (idx !== -1) stageGroups.splice(idx, 1);
+            currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+            renderCodenameEventPopover();
+          });
+          editHeader.append(renameInput, delGroupBtn);
+          groupBody.appendChild(editHeader);
+
+          const memberList = document.createElement('div');
+          memberList.className = 'max-h-[110px] space-y-1 overflow-y-auto rounded border border-slate-700 bg-black/70 p-1.5';
+          if (!Array.isArray(selectedGroup.itemIds)) selectedGroup.itemIds = [];
+
+          stageItems.forEach((it, idx) => {
+            const mLbl = document.createElement('label');
+            mLbl.className = 'flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer hover:text-white';
+            const mChk = document.createElement('input');
+            mChk.type = 'checkbox';
+            mChk.checked = selectedGroup.itemIds.includes(it.id);
+            mChk.className = 'h-3 w-3 accent-purple-400';
+            mChk.addEventListener('change', () => {
+              recordStudioHistory();
+              if (mChk.checked) {
+                if (!selectedGroup.itemIds.includes(it.id)) selectedGroup.itemIds.push(it.id);
+              } else {
+                selectedGroup.itemIds = selectedGroup.itemIds.filter(id => id !== it.id);
+              }
+              song.customStage.modified = true;
+              renderCodenameEventPopover();
+            });
+            const mName = document.createElement('span');
+            mName.className = 'truncate';
+            mName.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
+            mLbl.append(mChk, mName);
+            memberList.appendChild(mLbl);
+          });
+          groupBody.appendChild(memberList);
+        }
+
+        groupDetails.appendChild(groupBody);
+        stageContainer.appendChild(groupDetails);
 
         const makeStageCheck = (labelText, key) => {
           const lbl = document.createElement('label');
@@ -2491,8 +2634,9 @@
           makeStageNumber('Position Change Time (0–99s)', 'positionTime', 1, { min: '0', max: '99', step: '0.1' })
         );
 
-        // Animation dropdown: only visible if the selected element is a spritesheet
-        if (selectedItem && selectedItem.type === 'spritesheet') {
+        // Animation dropdown: visible if any targeted element is a spritesheet
+        const spriteTargets = targetItems.filter(it => it && it.type === 'spritesheet');
+        if (spriteTargets.length > 0) {
           const animWrap = document.createElement('label');
           animWrap.className = 'block space-y-1 text-[11px] text-slate-200';
           animWrap.appendChild(document.createTextNode('Animation'));
@@ -2504,9 +2648,15 @@
           noneOpt.textContent = '(Keep Current)';
           animSel.appendChild(noneOpt);
 
-          const animKeys = selectedItem.animations && typeof selectedItem.animations === 'object'
-            ? Object.keys(selectedItem.animations).filter(k => Array.isArray(selectedItem.animations[k]) && selectedItem.animations[k].length > 0)
-            : [];
+          const animSet = new Set();
+          spriteTargets.forEach(sp => {
+            if (sp.animations && typeof sp.animations === 'object') {
+              Object.keys(sp.animations).forEach(k => {
+                if (Array.isArray(sp.animations[k]) && sp.animations[k].length > 0) animSet.add(k);
+              });
+            }
+          });
+          const animKeys = Array.from(animSet);
           animKeys.forEach(animName => {
             const opt = document.createElement('option');
             opt.value = animName;
@@ -2523,8 +2673,8 @@
           stageContainer.appendChild(animWrap);
         }
 
-        // Video controls: only visible if the selected stage element is a video
-        if (selectedItem && selectedItem.type === 'video') {
+        // Video controls: visible if any targeted element is a video
+        if (targetItems.some(it => it && it.type === 'video')) {
           const videoSection = document.createElement('div');
           videoSection.className = 'mt-1.5 space-y-2 rounded-md border border-cyan-500/40 bg-cyan-950/30 p-2';
 

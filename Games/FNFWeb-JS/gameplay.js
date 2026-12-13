@@ -577,7 +577,9 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('modal-pause').classList.remove('flex');
       MediaController.resume();
-      EventVideoController.resumeAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.resumeAll === 'function') {
+        EventVideoController.resumeAll();
+      }
       requestAnimationFrame(gameLoop);
     }
 
@@ -1380,6 +1382,7 @@
     document.getElementById('btn-game-editor').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
@@ -1391,12 +1394,14 @@
       GameState.running = false;
       GameState.paused = false;
       MediaController.stopAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
@@ -1406,6 +1411,7 @@
     document.getElementById('btn-pause-quit').addEventListener('click', () => {
       GameState.running = false;
       MediaController.stopAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
