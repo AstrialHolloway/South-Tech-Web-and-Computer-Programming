@@ -8771,7 +8771,7 @@
       "type": "camera-flash",
       "lineId": "opponent",
       "color": "#ff5252",
-      "duration": 0.5,
+      "duration": 1.5,
       "reversed": false
     },
     {
@@ -9680,7 +9680,7 @@
         "scaleY": 1.25,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 1269.8415,
+        "_startedAt": 1584.7675,
         "cornerRadius": 0,
         "aboveVideoEvents": true
       }
