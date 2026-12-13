@@ -1135,6 +1135,7 @@
           ctx.translate(-640, -360);
           drawBuiltInStageBackdrop(ctx, 1280, 720, song);
           ctx.restore();
+          EventVideoController.draw(ctx, 1280, 720, 'background');
         } else if (item.type === 'character') {
           const allLines = getSongStrumLines(song);
           const isCustomLineItem = Boolean(item.lineId && item.lineId !== 'player' && item.lineId !== 'opponent');

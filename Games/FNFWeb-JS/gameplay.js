@@ -433,8 +433,8 @@
         if (videoEvents.length || stageVideos.length) {
           setProgress(98, `Loading videos (${videoEvents.length + stageVideos.length})...`);
           await Promise.all([
-            ...videoEvents.map(ev => EventVideoController.preload(ev.videoUrl)),
-            ...stageVideos.map(it => EventVideoController.preload(it.url))
+            ...videoEvents.map(ev => EventVideoController.preload(ev.videoUrl, ev.channel || 'main', ev.startTime)),
+            ...stageVideos.map(it => EventVideoController.preload(it.url, `stage:${it.id || it.url}`, it.startTime))
           ]);
         }
 
@@ -519,6 +519,7 @@
           song.customStage = createDefaultStageData(song);
         }
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
+        CameraFlashController.reset();
         StageSubtitleController.reset();
         StageElementTweenController.reset();
         if (typeof StageElementTweenController.captureInitialStates === 'function') {
@@ -560,6 +561,7 @@
       if (!GameState.running || GameState.paused) return;
       GameState.paused = true;
       MediaController.pause();
+      EventVideoController.pauseAll();
       resetGameplayVisualizerBars();
       document.getElementById('pause-song-info').textContent =
         `${AppState.activeSong.title} • ${AppState.activeSong.bpm} BPM`;
@@ -573,6 +575,7 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('modal-pause').classList.remove('flex');
       MediaController.resume();
+      EventVideoController.resumeAll();
       requestAnimationFrame(gameLoop);
     }
 
@@ -605,6 +608,7 @@
       GameState.running = false;
       stopGameplayVisualizer();
       MediaController.stopAll();
+      EventVideoController.stop();
       StageElementTweenController.reset();
 
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
@@ -1010,12 +1014,19 @@
       ctx.translate(-viewW / 2, -viewH / 2);
 
       StageElementTweenController.update(Boolean(GameState.paused || countdownMode));
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
+        EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
+      }
       renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
+        EventVideoController.draw(ctx, viewW, viewH, 'stage');
+      }
       ctx.restore();
 
       // Full-stage Video Event & Blackout layers (cover stage & characters, beneath subtitles, strumlines & HUD)
-      EventVideoController.draw(ctx, viewW, viewH);
+      EventVideoController.draw(ctx, viewW, viewH, 'overlay');
       StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
+      CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
       // Strumline & Note Geometry inside the 16:9 viewport
       const isMobile = canvas.width < 640;

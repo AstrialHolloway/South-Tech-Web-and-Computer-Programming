@@ -437,15 +437,17 @@
 
     const StageBlackoutController = {
       alpha: 0,
+      color: '#000000',
       startAlpha: 0,
       targetAlpha: 0,
       durationSec: 0,
       elapsedSec: 0,
       lastTickPerf: null,
 
-      reset(startBlackout = false) {
+      reset(startBlackout = false, startColor = '#000000') {
         const initial = startBlackout ? 1 : 0;
         this.alpha = initial;
+        this.color = typeof startColor === 'string' && startColor ? startColor : '#000000';
         this.startAlpha = initial;
         this.targetAlpha = initial;
         this.durationSec = 0;
@@ -459,8 +461,14 @@
         const rawTime = parseFloat(ev && ev.fadeTime);
         const timeSec = Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0;
 
-        // Fade out = fade black screen out (reveal stage -> alpha 0)
-        // Fade in  = fade black screen in  (cover stage  -> alpha 1)
+        if (ev && typeof ev.color === 'string' && ev.color) {
+          this.color = ev.color;
+        } else if (!this.color) {
+          this.color = '#000000';
+        }
+
+        // Fade out = fade overlay out (reveal stage -> alpha 0)
+        // Fade in  = fade overlay in  (cover stage  -> alpha 1)
         let target;
         if (fadeOut && !fadeIn) {
           target = 0;
@@ -517,7 +525,80 @@
         this.update(isPaused);
         if (this.alpha <= 0.001) return;
         ctx.save();
-        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, Math.max(0, this.alpha))})`;
+        ctx.globalAlpha = Math.min(1, Math.max(0, this.alpha));
+        ctx.fillStyle = this.color || '#000000';
+        ctx.fillRect(0, 0, viewW, viewH);
+        ctx.restore();
+      }
+    };
+
+    const CameraFlashController = {
+      alpha: 0,
+      color: '#ffffff',
+      durationSec: 0,
+      elapsedSec: 0,
+      reversed: false,
+      lastTickPerf: null,
+
+      reset() {
+        this.alpha = 0;
+        this.color = '#ffffff';
+        this.durationSec = 0;
+        this.elapsedSec = 0;
+        this.reversed = false;
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev) {
+        if (!ev) return;
+        this.color = typeof ev.color === 'string' && ev.color ? ev.color : '#ffffff';
+        const rawDur = parseFloat(ev.duration);
+        this.durationSec = Number.isFinite(rawDur) ? Math.max(0, Math.min(99, rawDur)) : 0.5;
+        this.reversed = Boolean(ev.reversed);
+        this.elapsedSec = 0;
+        this.lastTickPerf = performance.now();
+
+        if (this.durationSec <= 0) {
+          this.alpha = 0;
+        } else {
+          this.alpha = this.reversed ? 0 : 1;
+        }
+      },
+
+      update(isPaused = false) {
+        if (this.durationSec <= 0) {
+          this.alpha = 0;
+          this.lastTickPerf = null;
+          return;
+        }
+        const now = performance.now();
+        if (isPaused) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dtSec = Math.max(0, (now - this.lastTickPerf) / 1000);
+        this.lastTickPerf = now;
+        this.elapsedSec += dtSec;
+
+        const progress = Math.min(1, this.elapsedSec / this.durationSec);
+        if (progress >= 1) {
+          this.alpha = 0;
+          this.durationSec = 0;
+        } else {
+          this.alpha = this.reversed ? progress : 1 - progress;
+        }
+      },
+
+      draw(ctx, viewW, viewH, isPaused = false) {
+        this.update(isPaused);
+        if (this.alpha <= 0.001) return;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.max(0, this.alpha));
+        ctx.fillStyle = this.color;
         ctx.fillRect(0, 0, viewW, viewH);
         ctx.restore();
       }

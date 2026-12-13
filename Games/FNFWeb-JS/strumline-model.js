@@ -213,6 +213,12 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     }
     return false;
   }
+  if (event.type === 'camera-flash') {
+    if (typeof CameraFlashController !== 'undefined') {
+      return CameraFlashController.trigger(event);
+    }
+    return false;
+  }
   if (typeof event.lineId !== 'string') return false;
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;

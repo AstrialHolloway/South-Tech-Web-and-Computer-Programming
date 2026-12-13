@@ -1091,7 +1091,7 @@
             <p class="col-span-2 text-[10px] text-slate-400">Events follow the chart timeline. Right-click an event marker to remove it.</p>
           </div>
 
-          <div class="flex items-center justify-between pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
               <input id="ed-metronome" type="checkbox" class="w-4 h-4 accent-yellow-400" />
               <span>Metronome Tick</span>
@@ -1104,6 +1104,10 @@
               <input id="ed-show-waveform" type="checkbox" class="w-4 h-4 accent-pink-500" />
               <span>Show Audio Waveform</span>
             </label>
+            <button id="btn-ed-toggle-event-bars" type="button" aria-pressed="true"
+              class="btn-fnf px-2.5 py-1 rounded-lg bg-amber-400 text-black font-mono-code font-bold text-xs">
+              EVENT TIMING BARS: ON
+            </button>
           </div>
         </div>
 

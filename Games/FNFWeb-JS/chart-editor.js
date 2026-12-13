@@ -1363,7 +1363,8 @@
       'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Video%20Event.png',
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
-      'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png'
+      'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png',
+      'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png'
     };
 
     const loadedEventIconCache = {};
@@ -1380,6 +1381,168 @@
     }
     Object.keys(CODENAME_EVENT_ICONS).forEach(getCodenameEventIcon);
 
+    function getEventDisplayIconSource(ev, song = AppState.activeSong) {
+      if (ev && ev.type === 'character-focus' && song) {
+        const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+        const targetId = lines.some(l => l.id === ev.lineId) ? ev.lineId : (lines[0]?.id || 'opponent');
+        const iconCfg = typeof getHealthIcon === 'function' ? getHealthIcon(song, targetId) : null;
+        if (iconCfg && iconCfg.image) {
+          const img = typeof getHealthIconImage === 'function' ? getHealthIconImage(iconCfg.image, targetId) : null;
+          const isSheet = Boolean(
+            iconCfg.preset === 'dad' || iconCfg.preset === 'bf' || iconCfg.preset === 'spooky' ||
+            (img && img.complete && img.naturalWidth > 0 &&
+              (isGifHealthIcon(iconCfg.image) || img.naturalWidth === img.naturalHeight * 2))
+          );
+          return { url: iconCfg.image, img, isSheet, side: targetId };
+        }
+      }
+      const fallbackUrl = CODENAME_EVENT_ICONS[ev?.type] || CODENAME_EVENT_ICONS['play-animation'];
+      return { url: fallbackUrl, img: getCodenameEventIcon(ev?.type), isSheet: false, side: null };
+    }
+
+    const EVENT_TIMELINE_META = {
+      'play-animation': {
+        color: '#26ff6b',
+        colorName: 'Green',
+        label: 'Character Animation Duration'
+      },
+      'play-video': {
+        color: '#ff2a85',
+        colorName: 'Pink',
+        label: 'Video Playback Duration'
+      },
+      'blackout': {
+        color: '#ffe600',
+        colorName: 'Yellow',
+        label: 'Blackout Fade Time'
+      },
+      'subtitle': {
+        color: '#00f0ff',
+        colorName: 'Cyan',
+        label: 'Subtitle Time (Seconds)'
+      },
+      'camera-flash': {
+        color: '#ff5555',
+        colorName: 'Red',
+        label: 'Flash Duration'
+      },
+      'stage-event': {
+        color: '#ffffff',
+        colorName: 'White',
+        label: 'Stage Opacity / Position / Anim Time (Purple = Position)'
+      }
+    };
+
+    const eventVideoDurationCache = new Map();
+    function getCachedEventVideoDurationMs(url) {
+      if (!url || typeof url !== 'string') return 0;
+      const entry = eventVideoDurationCache.get(url);
+      if (entry) return entry.durationMs || 0;
+
+      const record = { durationMs: 0 };
+      eventVideoDurationCache.set(url, record);
+      const vid = document.createElement('video');
+      vid.preload = 'metadata';
+      vid.muted = true;
+      vid.src = url;
+      vid.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(vid.duration) && vid.duration > 0) {
+          record.durationMs = vid.duration * 1000;
+        }
+      }, { once: true });
+      return 0;
+    }
+
+    function getTimedEventSegments(ev, song, stageItems) {
+      if (!ev || !ev.type) return [];
+      const segments = [];
+
+      if (ev.type === 'play-animation') {
+        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, ev.lineId) : null;
+        const animName = ev.animation || 'idle';
+        const frames = sheet && sheet.animations ? sheet.animations[animName] : null;
+        if (Array.isArray(frames) && frames.length > 0) {
+          const fps = Number(sheet.fps) > 0 ? Number(sheet.fps) : 24;
+          const ms = (frames.length / fps) * 1000;
+          if (ms > 0) {
+            segments.push({ ...EVENT_TIMELINE_META['play-animation'], durationMs: ms });
+          }
+        }
+      } else if (ev.type === 'play-video') {
+        const ms = getCachedEventVideoDurationMs(ev.videoUrl);
+        if (ms > 0) {
+          segments.push({ ...EVENT_TIMELINE_META['play-video'], durationMs: ms });
+        }
+      } else if (ev.type === 'blackout') {
+        const fadeSec = Number(ev.fadeTime);
+        if (Number.isFinite(fadeSec) && fadeSec > 0) {
+          segments.push({ ...EVENT_TIMELINE_META['blackout'], durationMs: fadeSec * 1000 });
+        }
+      } else if (ev.type === 'subtitle') {
+        const durSec = Number(ev.duration);
+        if (Number.isFinite(durSec) && durSec > 0) {
+          segments.push({ ...EVENT_TIMELINE_META['subtitle'], durationMs: durSec * 1000 });
+        }
+      } else if (ev.type === 'camera-flash') {
+        const flashSec = Number(ev.duration);
+        if (Number.isFinite(flashSec) && flashSec > 0) {
+          segments.push({
+            color: ev.color || EVENT_TIMELINE_META['camera-flash'].color,
+            colorName: 'Flash Color',
+            label: 'Flash Duration',
+            durationMs: flashSec * 1000
+          });
+        }
+      } else if (ev.type === 'stage-event') {
+        if (ev.changeOpacity && Number(ev.opacityTime) > 0) {
+          segments.push({
+            color: '#ffffff',
+            colorName: 'White',
+            label: 'Opacity Change Time',
+            durationMs: Number(ev.opacityTime) * 1000
+          });
+        }
+        if (ev.changePosition && Number(ev.positionTime) > 0) {
+          segments.push({
+            color: '#c24bff',
+            colorName: 'Purple',
+            label: 'Position Change Time',
+            durationMs: Number(ev.positionTime) * 1000
+          });
+        }
+        if (ev.stageAnimation) {
+          const item = stageItems.find(it => it.id === ev.stageItemId);
+          if (item && item.type === 'spritesheet' && item.animations) {
+            const frames = item.animations[ev.stageAnimation];
+            if (Array.isArray(frames) && frames.length > 0) {
+              const fps = Number(item.fps) > 0 ? Number(item.fps) : 24;
+              const animMs = (frames.length / fps) * 1000;
+              if (animMs > 0) {
+                segments.push({
+                  color: '#ff9d00',
+                  colorName: 'Orange',
+                  label: 'Stage Animation Duration',
+                  durationMs: animMs
+                });
+              }
+            }
+          }
+        }
+      } else {
+        const genericSec = Number(ev.duration ?? ev.fadeTime);
+        if (Number.isFinite(genericSec) && genericSec > 0) {
+          segments.push({
+            color: '#00f0ff',
+            colorName: 'Cyan',
+            label: 'Event Duration',
+            durationMs: genericSec * 1000
+          });
+        }
+      }
+
+      return segments;
+    }
+
     function formatStrumLineLabel(line, index) {
       const charName = line.characterName || line.preset ||
         (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'bf' : line.id);
@@ -1388,6 +1551,18 @@
 
     let activeEventEditTime = null;
     let activeEventEditIndex = 0;
+    let showEventTimingBars = true;
+
+    document.getElementById('btn-ed-toggle-event-bars')?.addEventListener('click', e => {
+      showEventTimingBars = !showEventTimingBars;
+      const btn = e.currentTarget;
+      btn.setAttribute('aria-pressed', String(showEventTimingBars));
+      btn.textContent = `EVENT TIMING BARS: ${showEventTimingBars ? 'ON' : 'OFF'}`;
+      btn.className = showEventTimingBars
+        ? 'btn-fnf px-2.5 py-1 rounded-lg bg-amber-400 text-black font-mono-code font-bold text-xs'
+        : 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono-code font-bold text-xs';
+      SoundEngine.playEditorSFX('scroll');
+    });
 
     function closeCodenameEventPopover() {
       activeEventEditTime = null;
@@ -1492,9 +1667,12 @@
       const tabIcons = document.getElementById('cne-tab-icons');
       tabIcons.replaceChildren();
       group.forEach(ev => {
+        const iconInfo = getEventDisplayIconSource(ev, song);
         const img = document.createElement('img');
-        img.src = CODENAME_EVENT_ICONS[ev.type] || CODENAME_EVENT_ICONS['play-animation'];
-        img.className = 'h-4 w-4 object-contain';
+        img.src = iconInfo.url;
+        img.className = iconInfo.isSheet
+          ? 'h-4 w-4 object-cover object-left rounded-sm'
+          : 'h-4 w-4 object-contain';
         img.style.imageRendering = 'pixelated';
         tabIcons.appendChild(img);
       });
@@ -1507,9 +1685,12 @@
         row.className = `flex items-center justify-between rounded-md border px-1.5 py-1 cursor-pointer ${
           idx === activeEventEditIndex ? 'border-amber-400 bg-slate-800' : 'border-slate-700 bg-black/70 hover:border-slate-500'
         }`;
+        const iconInfo = getEventDisplayIconSource(ev, song);
         const icon = document.createElement('img');
-        icon.src = CODENAME_EVENT_ICONS[ev.type] || CODENAME_EVENT_ICONS['play-animation'];
-        icon.className = 'h-5 w-5 object-contain';
+        icon.src = iconInfo.url;
+        icon.className = iconInfo.isSheet
+          ? 'h-5 w-5 object-cover object-left rounded-sm'
+          : 'h-5 w-5 object-contain';
         icon.style.imageRendering = 'pixelated';
 
         const delBtn = document.createElement('button');
@@ -1551,7 +1732,11 @@
               ? 'Subtitle'
               : currentEvent.type === 'stage-event'
                 ? 'Stage Event'
-                : 'Play Animation';
+                : currentEvent.type === 'camera-flash'
+                  ? 'Camera Flash'
+                  : currentEvent.type === 'character-focus'
+                    ? 'Character Focus'
+                    : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -1560,6 +1745,8 @@
         <option value="toggle-alt-idle">Alt Animation Toggle</option>
         <option value="play-video">Play Video</option>
         <option value="blackout">Blackout</option>
+        <option value="camera-flash">Camera Flash</option>
+        <option value="character-focus">Character Focus</option>
         <option value="subtitle">Subtitle</option>
         <option value="stage-event">Stage Event</option>
       `;
@@ -1577,9 +1764,12 @@
         delete currentEvent.loop;
         delete currentEvent.muteAudio;
         delete currentEvent.fit;
+        delete currentEvent.fitBetweenBlackBars;
         delete currentEvent.fadeIn;
         delete currentEvent.fadeOut;
         delete currentEvent.fadeTime;
+        delete currentEvent.color;
+        delete currentEvent.reversed;
         delete currentEvent.text;
         delete currentEvent.duration;
         delete currentEvent.useIconColor;
@@ -1616,10 +1806,17 @@
           currentEvent.loop = false;
           currentEvent.muteAudio = false;
           currentEvent.fit = 'cover';
+          currentEvent.fitBetweenBlackBars = true;
         } else if (currentEvent.type === 'blackout') {
           currentEvent.fadeIn = false;
           currentEvent.fadeOut = true;
           currentEvent.fadeTime = 1;
+        } else if (currentEvent.type === 'camera-flash') {
+          currentEvent.color = '#ffffff';
+          currentEvent.duration = 0.5;
+          currentEvent.reversed = false;
+        } else if (currentEvent.type === 'character-focus') {
+          currentEvent.lineId = getSongStrumLines(song)[0]?.id || 'opponent';
         } else if (currentEvent.type === 'subtitle') {
           currentEvent.text = '';
           currentEvent.duration = 2.0;
@@ -1662,6 +1859,20 @@
       });
       headerRow.append(titleEl, typeSwitch);
       formBody.appendChild(headerRow);
+
+      const timelineMeta = EVENT_TIMELINE_META[currentEvent.type];
+      if (timelineMeta) {
+        const colorLegend = document.createElement('div');
+        colorLegend.className = 'flex items-center gap-2 rounded-md border border-slate-700 bg-black/75 px-2 py-1 text-[10px] text-slate-300';
+        const swatch = document.createElement('span');
+        swatch.className = 'inline-block h-2.5 w-2.5 shrink-0 rounded-full';
+        swatch.style.backgroundColor = timelineMeta.color;
+        swatch.style.boxShadow = `0 0 6px ${timelineMeta.color}`;
+        const label = document.createElement('span');
+        label.innerHTML = `<strong style="color:${timelineMeta.color}">${timelineMeta.colorName} Line</strong> = ${timelineMeta.label}`;
+        colorLegend.append(swatch, label);
+        formBody.appendChild(colorLegend);
+      }
 
       const lines = getSongStrumLines(song);
       const makeStrumlineSelect = labelText => {
@@ -1907,11 +2118,81 @@
         });
         fitWrap.appendChild(fitSelect);
 
+        const fitBlackBarsLabel = document.createElement('label');
+        fitBlackBarsLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+        const fitBlackBarsChk = document.createElement('input');
+        fitBlackBarsChk.type = 'checkbox';
+        fitBlackBarsChk.checked = currentEvent.fitBetweenBlackBars !== false;
+        fitBlackBarsChk.className = 'h-4 w-4 accent-cyan-400';
+        fitBlackBarsChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.fitBetweenBlackBars = fitBlackBarsChk.checked;
+        });
+        fitBlackBarsLabel.append(fitBlackBarsChk, document.createTextNode('Fit Between Top & Bottom Black Bars'));
+
         formBody.append(
           makeVideoCheck('Loop Video', 'loop'),
           makeVideoCheck('Mute Video Audio', 'muteAudio'),
+          fitBlackBarsLabel,
           fitWrap
         );
+      } else if (currentEvent.type === 'camera-flash') {
+        const colorWrap = document.createElement('label');
+        colorWrap.className = 'block space-y-1 text-xs text-slate-200';
+        colorWrap.appendChild(document.createTextNode('Flash Color'));
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = currentEvent.color || '#ffffff';
+        colorInput.className = 'h-8 w-full cursor-pointer rounded border border-slate-500 bg-black px-1';
+        colorInput.addEventListener('focus', () => {
+          recordStudioHistory();
+        }, { once: true });
+        colorInput.addEventListener('input', () => {
+          currentEvent.color = colorInput.value;
+        });
+        colorWrap.appendChild(colorInput);
+
+        const durWrap = document.createElement('label');
+        durWrap.className = 'block space-y-1 text-xs text-slate-200';
+        durWrap.appendChild(document.createTextNode('Flash Duration (seconds, 0–99)'));
+        const durInput = document.createElement('input');
+        durInput.type = 'number';
+        durInput.min = '0';
+        durInput.max = '99';
+        durInput.step = '0.05';
+        durInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        const initialDur = parseFloat(currentEvent.duration);
+        durInput.value = Number.isFinite(initialDur) ? Math.max(0, Math.min(99, initialDur)) : 0.5;
+        durInput.addEventListener('input', () => {
+          const parsed = parseFloat(durInput.value);
+          if (Number.isFinite(parsed)) {
+            currentEvent.duration = Math.max(0, Math.min(99, parsed));
+          }
+        });
+        durInput.addEventListener('change', () => {
+          const parsed = parseFloat(durInput.value);
+          const clamped = Number.isFinite(parsed) ? Math.max(0, Math.min(99, parsed)) : 0.5;
+          durInput.value = clamped;
+          recordStudioHistory();
+          currentEvent.duration = clamped;
+        });
+        durWrap.appendChild(durInput);
+
+        const revLabel = document.createElement('label');
+        revLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+        const revChk = document.createElement('input');
+        revChk.type = 'checkbox';
+        revChk.checked = Boolean(currentEvent.reversed);
+        revChk.className = 'h-4 w-4 accent-rose-400';
+        revChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.reversed = revChk.checked;
+        });
+        revLabel.append(revChk, document.createTextNode('Reversed? (Fade in, hold until end)'));
+
+        formBody.append(colorWrap, durWrap, revLabel);
+      } else if (currentEvent.type === 'character-focus') {
+        formBody.appendChild(makeStrumlineSelect('Character'));
       } else if (currentEvent.type === 'blackout') {
         const makeBlackoutCheck = (labelText, key) => {
           const lbl = document.createElement('label');
@@ -2644,6 +2925,41 @@
       document.getElementById('ed-note-count').textContent = `${AppState.activeSong.notes.length} Notes`;
     }
 
+    function hexToRgba(hex, alpha) {
+      const cleaned = typeof hex === 'string' ? hex.trim().replace(/^#/, '') : '';
+      if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return `rgba(255, 255, 255, ${alpha})`;
+      const r = parseInt(cleaned.slice(0, 2), 16);
+      const g = parseInt(cleaned.slice(2, 4), 16);
+      const b = parseInt(cleaned.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getFocusedStrumLineInfoAtTime(song, lines, timeMs) {
+      const events = Array.isArray(song?.events) ? song.events : [];
+      let activeFocusEvent = null;
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        if (!ev || ev.type !== 'character-focus') continue;
+        if (ev.time <= timeMs) {
+          if (!activeFocusEvent || ev.time >= activeFocusEvent.time) {
+            activeFocusEvent = ev;
+          }
+        }
+      }
+      if (!activeFocusEvent) return null;
+      const targetId = activeFocusEvent.lineId || lines[0]?.id || 'opponent';
+      const lineIndex = lines.findIndex(line => line.id === targetId);
+      if (lineIndex < 0) return null;
+      const line = lines[lineIndex];
+      const icon = typeof getHealthIcon === 'function' ? getHealthIcon(song, line.id) : null;
+      const fallbackColor = line.attachment === 'player' ? '#26ff6b' : line.attachment === 'custom' ? '#ffe600' : '#a855f7';
+      return {
+        lineIndex,
+        lineId: line.id,
+        color: (icon && icon.healthColor) || fallbackColor
+      };
+    }
+
     function editorLoop() {
       if (AppState.screen !== 'editor') {
         closeCodenameEventPopover();
@@ -2732,20 +3048,58 @@
       ctx.fillStyle = '#090712';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Alternating lane shading
+      const focusedInfo = getFocusedStrumLineInfoAtTime(song, lines, curMs);
+
+      // Highlight the matching header tab at the top of the chart grid
+      const headerEls = headers.children;
+      for (let i = 0; i < lines.length && i < headerEls.length; i++) {
+        const isFocusedHeader = focusedInfo && focusedInfo.lineIndex === i;
+        headerEls[i].style.backgroundColor = isFocusedHeader ? hexToRgba(focusedInfo.color, 0.22) : '';
+        headerEls[i].style.boxShadow = isFocusedHeader ? `inset 0 -3px 0 ${focusedInfo.color}` : '';
+      }
+
+      // Alternating lane shading + Codename-style icon-colored focus highlight
       for (let c = 0; c < cols; c++) {
+        const lineIdx = Math.floor(c / 4);
+        const line = lines[lineIdx];
+        const isFocusedLine = focusedInfo && focusedInfo.lineIndex === lineIdx;
+
         ctx.fillStyle = c % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.008)';
         ctx.fillRect(c * colW, 0, colW, canvas.height);
 
-        const line = lines[Math.floor(c / 4)];
+        if (isFocusedLine) {
+          ctx.fillStyle = c % 2 === 0
+            ? hexToRgba(focusedInfo.color, 0.16)
+            : hexToRgba(focusedInfo.color, 0.10);
+          ctx.fillRect(c * colW, 0, colW, canvas.height);
+        }
+
         ctx.strokeStyle = c % 4 === 0
-          ? line.attachment === 'player' ? '#00f0ff' : line.attachment === 'custom' ? '#ffe600' : '#c24bff'
-          : 'rgba(255,255,255,0.08)';
-        ctx.lineWidth = c % 4 === 0 ? 2 : 1;
+          ? (isFocusedLine
+              ? focusedInfo.color
+              : (line.attachment === 'player' ? '#00f0ff' : line.attachment === 'custom' ? '#ffe600' : '#c24bff'))
+          : (isFocusedLine ? hexToRgba(focusedInfo.color, 0.22) : 'rgba(255,255,255,0.08)');
+        ctx.lineWidth = c % 4 === 0 ? (isFocusedLine ? 3 : 2) : 1;
         ctx.beginPath();
         ctx.moveTo(c * colW, 0);
         ctx.lineTo(c * colW, canvas.height);
         ctx.stroke();
+      }
+
+      // Outer glow border around the focused 4-lane strumline
+      if (focusedInfo) {
+        const focusLeft = focusedInfo.lineIndex * 4 * colW;
+        const focusWidth = 4 * colW;
+        const topGlow = ctx.createLinearGradient(0, playheadY - 80, 0, playheadY + 140);
+        topGlow.addColorStop(0, hexToRgba(focusedInfo.color, 0.04));
+        topGlow.addColorStop(0.36, hexToRgba(focusedInfo.color, 0.24));
+        topGlow.addColorStop(1, hexToRgba(focusedInfo.color, 0.02));
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(focusLeft, 0, focusWidth, canvas.height);
+
+        ctx.strokeStyle = focusedInfo.color;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(focusLeft + 1, 1, focusWidth - 2, canvas.height - 2);
       }
 
       ctx.fillStyle = 'rgba(255, 230, 0, 0.045)';
@@ -2863,6 +3217,10 @@
         }
       }
 
+      const stageItemsForEvents = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+        ? song.customStage.items
+        : createDefaultStageData(song).items;
+
       // Group stacked events by timestamp and draw Codename event icons
       const eventGroups = [];
       (song.events || []).forEach(chartEvent => {
@@ -2873,7 +3231,16 @@
 
       eventGroups.forEach(group => {
         const y = playheadY + (group.time - curMs) * pxPerMs;
-        if (y < -30 || y > canvas.height + 30) return;
+        const allSegments = showEventTimingBars ? [] : [];
+        if (showEventTimingBars) {
+          group.events.forEach(ev => {
+            getTimedEventSegments(ev, song, stageItemsForEvents).forEach(seg => allSegments.push(seg));
+          });
+        }
+        const maxDurationMs = allSegments.reduce((max, seg) => Math.max(max, seg.durationMs), 0);
+        const maxEndY = y + maxDurationMs * pxPerMs;
+        if (maxEndY < -30 || y > canvas.height + 30) return;
+
         const count = group.events.length;
         const iconSize = 16;
         const pillW = Math.min(eventColumnWidth - 6, count * (iconSize + 2) + 6);
@@ -2882,6 +3249,32 @@
         const isEditingGroup = activeEventEditTime !== null && Math.abs(activeEventEditTime - group.time) <= 2;
 
         ctx.save();
+        if (showEventTimingBars && allSegments.length > 0) {
+          const lineStartY = y + pillH / 2;
+          const segCount = allSegments.length;
+          const laneSpacing = segCount > 1 ? Math.min(8, (eventColumnWidth - 16) / (segCount - 1)) : 0;
+          const firstLineX = centerX - ((segCount - 1) * laneSpacing) / 2;
+
+          allSegments.forEach((seg, sIdx) => {
+            const lineX = firstLineX + sIdx * laneSpacing;
+            const lineEndY = Math.max(lineStartY, y + seg.durationMs * pxPerMs);
+            ctx.strokeStyle = seg.color;
+            ctx.lineWidth = segCount > 2 ? 2.5 : 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(lineX, lineStartY);
+            ctx.lineTo(lineX, lineEndY);
+            ctx.stroke();
+
+            // End cap marker showing exact finish timestamp
+            const capHalf = segCount > 1 ? 3.5 : 6;
+            ctx.beginPath();
+            ctx.moveTo(lineX - capHalf, lineEndY);
+            ctx.lineTo(lineX + capHalf, lineEndY);
+            ctx.stroke();
+          });
+        }
+
         ctx.fillStyle = isEditingGroup ? 'rgba(180, 120, 20, 0.92)' : 'rgba(22, 20, 32, 0.92)';
         ctx.strokeStyle = isEditingGroup ? '#ffe600' : 'rgba(255, 230, 0, 0.65)';
         ctx.lineWidth = 1.5;
@@ -2894,11 +3287,20 @@
         const step = count > 1 ? Math.min(iconSize + 1, (pillW - iconSize - 4) / (count - 1)) : 0;
         const startX = centerX - ((count - 1) * step + iconSize) / 2;
         group.events.forEach((ev, idx) => {
-          const iconImg = getCodenameEventIcon(ev.type);
+          const iconInfo = getEventDisplayIconSource(ev, song);
+          const iconImg = iconInfo.img;
           const drawX = startX + idx * step;
           const drawY = y - iconSize / 2;
           if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
-            ctx.drawImage(iconImg, drawX, drawY, iconSize, iconSize);
+            if (iconInfo.isSheet) {
+              const isGif = isGifHealthIcon(iconInfo.url);
+              const srcW = isGif ? Math.floor(iconImg.naturalWidth / 2) : iconImg.naturalHeight;
+              ctx.drawImage(iconImg, 0, 0, srcW, iconImg.naturalHeight, drawX, drawY, iconSize, iconSize);
+            } else {
+              ctx.drawImage(iconImg, drawX, drawY, iconSize, iconSize);
+            }
+          } else if (ev.type === 'character-focus' && typeof drawHealthBarIcon === 'function') {
+            drawHealthBarIcon(ctx, drawX + iconSize / 2, drawY + iconSize / 2, iconSize / 48, iconInfo.side || 'opponent', song, false);
           } else {
             ctx.fillStyle = ev.type === 'toggle-alt-idle' ? '#c24bff' : '#26ff6b';
             ctx.fillRect(drawX + 2, drawY + 2, iconSize - 4, iconSize - 4);
