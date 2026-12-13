@@ -99,6 +99,32 @@
       document.getElementById('st-sprite-props').classList.toggle('hidden', !isSprite);
       const videoPropsEl = document.getElementById('st-video-props');
       if (videoPropsEl) videoPropsEl.classList.toggle('hidden', !isVideo);
+      let aboveVidWrap = document.getElementById('st-above-video-wrap');
+      if (!aboveVidWrap && formEl) {
+        aboveVidWrap = document.createElement('label');
+        aboveVidWrap.id = 'st-above-video-wrap';
+        aboveVidWrap.className = 'flex items-center gap-2 rounded-lg border border-pink-500/40 bg-pink-950/25 px-2.5 py-1.5 text-xs text-slate-200 cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'st-prop-above-video';
+        chk.className = 'h-4 w-4 accent-[#ff2a85]';
+        chk.addEventListener('change', e => {
+          const cur = getSelectedStageItem();
+          if (!cur) return;
+          recordStudioHistory();
+          cur.aboveVideoEvents = e.target.checked;
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+        });
+        aboveVidWrap.append(chk, document.createTextNode('Appear Above Video Events'));
+        const opEl = document.getElementById('st-prop-opacity');
+        const anchor = opEl ? opEl.closest('div, label') : formEl.firstElementChild;
+        if (anchor) anchor.insertAdjacentElement('afterend', aboveVidWrap);
+        else formEl.prepend(aboveVidWrap);
+      }
+      const aboveVidChk = document.getElementById('st-prop-above-video');
+      if (aboveVidChk) aboveVidChk.checked = Boolean(item.aboveVideoEvents);
+
       document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
       document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
       document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));

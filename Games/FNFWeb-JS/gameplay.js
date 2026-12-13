@@ -561,7 +561,9 @@
       if (!GameState.running || GameState.paused) return;
       GameState.paused = true;
       MediaController.pause();
-      EventVideoController.pauseAll();
+      if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.pauseAll === 'function') {
+        EventVideoController.pauseAll();
+      }
       resetGameplayVisualizerBars();
       document.getElementById('pause-song-info').textContent =
         `${AppState.activeSong.title} • ${AppState.activeSong.bpm} BPM`;
@@ -1017,14 +1019,24 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
-      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle);
+      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
         EventVideoController.draw(ctx, viewW, viewH, 'stage');
       }
       ctx.restore();
 
-      // Full-stage Video Event & Blackout layers (cover stage & characters, beneath subtitles, strumlines & HUD)
+      // Full-stage Video Event layer (covers standard stage & characters)
       EventVideoController.draw(ctx, viewW, viewH, 'overlay');
+
+      // Stage elements marked "Appear Above Video Events" render on top of the video event
+      ctx.save();
+      ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
+      ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
+      ctx.translate(-viewW / 2, -viewH / 2);
+      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
+      ctx.restore();
+
+      // Blackout & Camera Flash layers (cover stage, video events & above-video stage elements, beneath subtitles & HUD)
       StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 

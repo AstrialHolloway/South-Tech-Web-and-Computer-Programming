@@ -1104,7 +1104,7 @@
       }
     }
 
-    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}, lineAltIdle = null) {
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}, lineAltIdle = null, layerMode = 'all') {
       const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
         ? song.customStage
         : createDefaultStageData(song);
@@ -1120,13 +1120,21 @@
         }
       });
 
+      const visibleStageItems = layerMode === 'belowVideo'
+        ? stageItems.filter(it => !it.aboveVideoEvents)
+        : layerMode === 'aboveVideo'
+          ? stageItems.filter(it => Boolean(it.aboveVideoEvents))
+          : stageItems;
+
+      if (!visibleStageItems.length) return;
+
       const scaleXRatio = width / 1280;
       const scaleYRatio = height / 720;
 
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
 
-      for (const item of stageItems) {
+      for (const item of visibleStageItems) {
         if (item.type === 'builtInBg') {
           ctx.save();
           ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
@@ -1283,7 +1291,9 @@
         }
       }
 
-      drawSpookyForegroundOverlay(ctx, 1280, 720, song);
+      if (layerMode !== 'aboveVideo') {
+        drawSpookyForegroundOverlay(ctx, 1280, 720, song);
+      }
       ctx.restore();
     }
 
