@@ -1768,6 +1768,7 @@
         delete currentEvent.context;
         delete currentEvent.enableSing;
         delete currentEvent.enableIdle;
+        delete currentEvent.removeVideo;
         delete currentEvent.videoUrl;
         delete currentEvent.videoName;
         delete currentEvent.loop;
@@ -2044,107 +2045,128 @@
           makeStrumlineSelect('Strumline')
         );
       } else if (currentEvent.type === 'play-video') {
-        const fileWrap = document.createElement('div');
-        fileWrap.className = 'space-y-1.5 text-xs text-slate-200';
-        const fileTitle = document.createElement('div');
-        fileTitle.textContent = 'Video File (.mp4 / .webm)';
-
-        const fileBtn = document.createElement('label');
-        fileBtn.className = 'block w-full cursor-pointer rounded-md border border-cyan-500/70 bg-cyan-950/60 px-2.5 py-1.5 text-center font-bold text-cyan-200 hover:bg-cyan-900/70 truncate';
-        fileBtn.textContent = currentEvent.videoName || (currentEvent.videoUrl ? 'Loaded Video File' : 'Choose Local Video File...');
-
-        const fileInput = document.createElement('input');
-        fileInput.type = 'file';
-        fileInput.accept = 'video/mp4,video/webm,video/ogg,video/*';
-        fileInput.className = 'hidden';
-        fileInput.addEventListener('change', e => {
-          const file = e.target.files && e.target.files[0];
-          e.target.value = '';
-          if (!file) return;
+        const removeVideoLabel = document.createElement('label');
+        removeVideoLabel.className = 'flex items-center gap-2 text-xs font-semibold text-rose-300 cursor-pointer';
+        const removeVideoChk = document.createElement('input');
+        removeVideoChk.type = 'checkbox';
+        removeVideoChk.checked = Boolean(currentEvent.removeVideo);
+        removeVideoChk.className = 'h-4 w-4 accent-rose-500';
+        removeVideoChk.addEventListener('change', () => {
           recordStudioHistory();
-          currentEvent.videoUrl = URL.createObjectURL(file);
-          currentEvent.videoName = file.name;
-          EventVideoController.preload(currentEvent.videoUrl);
+          currentEvent.removeVideo = removeVideoChk.checked;
           renderCodenameEventPopover();
         });
-        fileBtn.appendChild(fileInput);
+        removeVideoLabel.append(removeVideoChk, document.createTextNode('Remove Current Video'));
+        formBody.appendChild(removeVideoLabel);
 
-        const urlInput = document.createElement('input');
-        urlInput.type = 'text';
-        urlInput.placeholder = 'Or GitHub / direct .mp4/.webm URL (no YouTube)';
-        urlInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-[11px] text-white';
-        urlInput.value = currentEvent.videoUrl && !currentEvent.videoUrl.startsWith('blob:') ? currentEvent.videoUrl : '';
-        urlInput.addEventListener('change', () => {
-          const raw = urlInput.value.trim();
-          if (extractYouTubeID(raw)) {
-            showToast('YouTube links are not supported for Video Events. Use a video file.', '#ff3355');
-            urlInput.value = '';
-            return;
-          }
-          const converted = raw && typeof normalizeGitHubAudioUrl === 'function'
-            ? normalizeGitHubAudioUrl(raw)
-            : raw.replace(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
-          urlInput.value = converted;
-          recordStudioHistory();
-          currentEvent.videoUrl = converted;
-          currentEvent.videoName = converted ? decodeURIComponent(converted.split('/').pop().split('?')[0]) : '';
-          if (converted) EventVideoController.preload(converted);
-          renderCodenameEventPopover();
-        });
+        if (currentEvent.removeVideo) {
+          const hint = document.createElement('p');
+          hint.className = 'text-[11px] text-slate-400';
+          hint.textContent = 'Stops and removes the video currently playing from the Video Event.';
+          formBody.appendChild(hint);
+        } else {
+          const fileWrap = document.createElement('div');
+          fileWrap.className = 'space-y-1.5 text-xs text-slate-200';
+          const fileTitle = document.createElement('div');
+          fileTitle.textContent = 'Video File (.mp4 / .webm)';
 
-        fileWrap.append(fileTitle, fileBtn, urlInput);
-        formBody.appendChild(fileWrap);
+          const fileBtn = document.createElement('label');
+          fileBtn.className = 'block w-full cursor-pointer rounded-md border border-cyan-500/70 bg-cyan-950/60 px-2.5 py-1.5 text-center font-bold text-cyan-200 hover:bg-cyan-900/70 truncate';
+          fileBtn.textContent = currentEvent.videoName || (currentEvent.videoUrl ? 'Loaded Video File' : 'Choose Local Video File...');
 
-        const makeVideoCheck = (labelText, key) => {
-          const lbl = document.createElement('label');
-          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
-          const chk = document.createElement('input');
-          chk.type = 'checkbox';
-          chk.checked = Boolean(currentEvent[key]);
-          chk.className = 'h-4 w-4 accent-cyan-400';
-          chk.addEventListener('change', () => {
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'video/mp4,video/webm,video/ogg,video/*';
+          fileInput.className = 'hidden';
+          fileInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
             recordStudioHistory();
-            currentEvent[key] = chk.checked;
+            currentEvent.videoUrl = URL.createObjectURL(file);
+            currentEvent.videoName = file.name;
+            EventVideoController.preload(currentEvent.videoUrl);
+            renderCodenameEventPopover();
           });
-          lbl.append(chk, document.createTextNode(labelText));
-          return lbl;
-        };
+          fileBtn.appendChild(fileInput);
 
-        const fitWrap = document.createElement('label');
-        fitWrap.className = 'block space-y-1 text-xs text-slate-200';
-        fitWrap.appendChild(document.createTextNode('Fit Mode'));
-        const fitSelect = document.createElement('select');
-        fitSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
-        fitSelect.innerHTML = `
-          <option value="cover">Cover (Fill 16:9 Stage)</option>
-          <option value="contain">Contain (Letterbox)</option>
-          <option value="stretch">Stretch</option>
-        `;
-        fitSelect.value = currentEvent.fit || 'cover';
-        fitSelect.addEventListener('change', () => {
-          recordStudioHistory();
-          currentEvent.fit = fitSelect.value;
-        });
-        fitWrap.appendChild(fitSelect);
+          const urlInput = document.createElement('input');
+          urlInput.type = 'text';
+          urlInput.placeholder = 'Or GitHub / direct .mp4/.webm URL (no YouTube)';
+          urlInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-[11px] text-white';
+          urlInput.value = currentEvent.videoUrl && !currentEvent.videoUrl.startsWith('blob:') ? currentEvent.videoUrl : '';
+          urlInput.addEventListener('change', () => {
+            const raw = urlInput.value.trim();
+            if (extractYouTubeID(raw)) {
+              showToast('YouTube links are not supported for Video Events. Use a video file.', '#ff3355');
+              urlInput.value = '';
+              return;
+            }
+            const converted = raw && typeof normalizeGitHubAudioUrl === 'function'
+              ? normalizeGitHubAudioUrl(raw)
+              : raw.replace(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
+            urlInput.value = converted;
+            recordStudioHistory();
+            currentEvent.videoUrl = converted;
+            currentEvent.videoName = converted ? decodeURIComponent(converted.split('/').pop().split('?')[0]) : '';
+            if (converted) EventVideoController.preload(converted);
+            renderCodenameEventPopover();
+          });
 
-        const fitBlackBarsLabel = document.createElement('label');
-        fitBlackBarsLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
-        const fitBlackBarsChk = document.createElement('input');
-        fitBlackBarsChk.type = 'checkbox';
-        fitBlackBarsChk.checked = currentEvent.fitBetweenBlackBars !== false;
-        fitBlackBarsChk.className = 'h-4 w-4 accent-cyan-400';
-        fitBlackBarsChk.addEventListener('change', () => {
-          recordStudioHistory();
-          currentEvent.fitBetweenBlackBars = fitBlackBarsChk.checked;
-        });
-        fitBlackBarsLabel.append(fitBlackBarsChk, document.createTextNode('Fit Between Top & Bottom Black Bars'));
+          fileWrap.append(fileTitle, fileBtn, urlInput);
+          formBody.appendChild(fileWrap);
 
-        formBody.append(
-          makeVideoCheck('Loop Video', 'loop'),
-          makeVideoCheck('Mute Video Audio', 'muteAudio'),
-          fitBlackBarsLabel,
-          fitWrap
-        );
+          const makeVideoCheck = (labelText, key) => {
+            const lbl = document.createElement('label');
+            lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = Boolean(currentEvent[key]);
+            chk.className = 'h-4 w-4 accent-cyan-400';
+            chk.addEventListener('change', () => {
+              recordStudioHistory();
+              currentEvent[key] = chk.checked;
+            });
+            lbl.append(chk, document.createTextNode(labelText));
+            return lbl;
+          };
+
+          const fitWrap = document.createElement('label');
+          fitWrap.className = 'block space-y-1 text-xs text-slate-200';
+          fitWrap.appendChild(document.createTextNode('Fit Mode'));
+          const fitSelect = document.createElement('select');
+          fitSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          fitSelect.innerHTML = `
+            <option value="cover">Cover (Fill 16:9 Stage)</option>
+            <option value="contain">Contain (Letterbox)</option>
+            <option value="stretch">Stretch</option>
+          `;
+          fitSelect.value = currentEvent.fit || 'cover';
+          fitSelect.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.fit = fitSelect.value;
+          });
+          fitWrap.appendChild(fitSelect);
+
+          const fitBlackBarsLabel = document.createElement('label');
+          fitBlackBarsLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const fitBlackBarsChk = document.createElement('input');
+          fitBlackBarsChk.type = 'checkbox';
+          fitBlackBarsChk.checked = currentEvent.fitBetweenBlackBars !== false;
+          fitBlackBarsChk.className = 'h-4 w-4 accent-cyan-400';
+          fitBlackBarsChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.fitBetweenBlackBars = fitBlackBarsChk.checked;
+          });
+          fitBlackBarsLabel.append(fitBlackBarsChk, document.createTextNode('Fit Between Top & Bottom Black Bars'));
+
+          formBody.append(
+            makeVideoCheck('Loop Video', 'loop'),
+            makeVideoCheck('Mute Video Audio', 'muteAudio'),
+            fitBlackBarsLabel,
+            fitWrap
+          );
+        }
       } else if (currentEvent.type === 'camera-flash') {
         const colorWrap = document.createElement('label');
         colorWrap.className = 'block space-y-1 text-xs text-slate-200';

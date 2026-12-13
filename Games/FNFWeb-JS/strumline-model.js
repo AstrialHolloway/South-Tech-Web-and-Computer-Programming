@@ -188,6 +188,10 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
   if (!event) return false;
   if (event.type === 'play-video') {
     if (typeof EventVideoController !== 'undefined') {
+      if (event.removeVideo) {
+        EventVideoController.stop(event.channel || 'main');
+        return true;
+      }
       EventVideoController.play(event, song);
       return true;
     }
