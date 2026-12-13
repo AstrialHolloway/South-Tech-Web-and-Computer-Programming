@@ -213,6 +213,22 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
   }
   if (event.type === 'stage-event') {
     if (typeof StageElementTweenController !== 'undefined') {
+      const targetId = String(event.stageItemId || '');
+      if (targetId.startsWith('group:')) {
+        const groups =
+          (song && song.customStage && Array.isArray(song.customStage.groups) && song.customStage.groups) ||
+          (typeof AppState !== 'undefined' && AppState.activeSong && AppState.activeSong.customStage && Array.isArray(AppState.activeSong.customStage.groups) && AppState.activeSong.customStage.groups) ||
+          [];
+        const group = groups.find(g => g && `group:${g.id}` === targetId);
+        if (!group || !Array.isArray(group.itemIds) || !group.itemIds.length) return false;
+        let triggeredAny = false;
+        group.itemIds.forEach(itemId => {
+          if (StageElementTweenController.trigger({ ...event, stageItemId: itemId }, song)) {
+            triggeredAny = true;
+          }
+        });
+        return triggeredAny;
+      }
       return StageElementTweenController.trigger(event, song);
     }
     return false;
