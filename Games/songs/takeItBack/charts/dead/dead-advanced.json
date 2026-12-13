@@ -8767,6 +8767,18 @@
       "videoTime": 0
     },
     {
+      "time": 24577,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "",
+      "videoName": "",
+      "loop": false,
+      "muteAudio": false,
+      "fit": "cover",
+      "fitBetweenBlackBars": true,
+      "removeVideo": true
+    },
+    {
       "time": 49269,
       "type": "camera-flash",
       "lineId": "opponent",
@@ -9680,7 +9692,7 @@
         "scaleY": 1.25,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 1584.7675,
+        "_startedAt": 63.44430000000028,
         "cornerRadius": 0,
         "aboveVideoEvents": true
       }
