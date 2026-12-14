@@ -438,17 +438,27 @@
       try {
         const files = await getGithubSongFiles();
 
-        // Match audio and voices within the chart's directory.
+        // Match audio and all vocal tracks within the chart's directory.
         const audioMap = new Map();
         const voicesMap = new Map();
+        const dirVoicesMap = new Map();
         files.forEach(f => {
           if (/\.(mp3|ogg|wav|m4a)$/i.test(f.path)) {
             const slash = f.path.lastIndexOf('/');
             const directory = slash < 0 ? '' : f.path.slice(0, slash + 1);
-            const base = f.path.slice(slash + 1).replace(/\.[^/.]+$/, '').toLowerCase();
-            const audioFile = { url: githubSongRawUrl(f.path), revision: `${f.path}:${f.sha || f.size || ''}` };
-            if (/[-_.]voices$/i.test(base)) {
-              voicesMap.set(directory + base.replace(/[-_.]voices$/i, ''), audioFile);
+            const rawBase = f.path.slice(slash + 1).replace(/\.[^/.]+$/, '');
+            const base = rawBase.toLowerCase();
+            const audioFile = {
+              url: githubSongRawUrl(f.path),
+              revision: `${f.path}:${f.sha || f.size || ''}`,
+              name: rawBase
+            };
+            // Matches Voices.ogg, song-voices.ogg, Voices-bf.ogg, Voices-dad.ogg, Voices_2.ogg, etc.
+            if (/^voices(?:[-_.].+)?$/i.test(base) || /[-_.]voices(?:[-_.].+)?$/i.test(base)) {
+              const key = directory + base.replace(/(?:^|[-_.])voices(?:[-_.].+)?$/i, '');
+              if (!voicesMap.has(key)) voicesMap.set(key, audioFile);
+              if (!dirVoicesMap.has(directory)) dirVoicesMap.set(directory, []);
+              dirVoicesMap.get(directory).push(audioFile);
             } else if (/[-_.]inst$/i.test(base)) {
               audioMap.set(directory + base.replace(/[-_.]inst$/i, ''), audioFile);
             } else {
@@ -589,10 +599,54 @@
             }
 
             if (parsedSong) {
+              // Build multi-track audioTracks if JSON provided audioTracks OR folder has 2+ vocal files
+              let jsonData = null;
+              try { jsonData = JSON.parse(rawText); } catch (_) {}
+
+              if (jsonData && Array.isArray(jsonData.audioTracks) && jsonData.audioTracks.length > 0) {
+                parsedSong.audioTracks = jsonData.audioTracks.map((t, idx) => ({
+                  ...t,
+                  url: normalizeGitHubAudioUrl(t.url) || t.url || (idx === 0 ? parsedSong.audioUrl : '')
+                }));
+              } else {
+                const dirVoices = (dirVoicesMap.get(prefix) || []).slice().sort((a, b) => a.name.localeCompare(b.name));
+                if (dirVoices.length > 1) {
+                  parsedSong.audioTracks = [
+                    ...(parsedSong.audioUrl ? [{
+                      id: 'track-inst',
+                      name: 'Instrumental',
+                      url: parsedSong.audioUrl,
+                      strumLineId: '',
+                      volume: 1
+                    }] : []),
+                    ...dirVoices.map((vf, idx) => {
+                      const lower = vf.name.toLowerCase();
+                      const strumLineId = /(bf|boyfriend|player)/i.test(lower) ? 'player'
+                        : /(dad|opp|opponent)/i.test(lower) ? 'opponent'
+                        : '';
+                      return {
+                        id: `track-vocals-${idx + 1}`,
+                        name: vf.name,
+                        url: vf.url,
+                        strumLineId,
+                        volume: 1
+                      };
+                    })
+                  ];
+                }
+              }
+
+              if (Array.isArray(parsedSong.audioTracks) && parsedSong.audioTracks.length > 0 &&
+                  typeof syncLegacySongAudioFields === 'function') {
+                syncLegacySongAudioFields(parsedSong);
+              }
+
+              const dirVoicesRevs = (dirVoicesMap.get(prefix) || []).map(v => v.revision);
               parsedSong.githubVersion = JSON.stringify([
                 githubKey,
                 matchedAudio && parsedSong.audioUrl === matchedAudio.url ? matchedAudio.revision : null,
-                matchedVoices && parsedSong.voicesUrl === matchedVoices.url ? matchedVoices.revision : null
+                matchedVoices && parsedSong.voicesUrl === matchedVoices.url ? matchedVoices.revision : null,
+                dirVoicesRevs
               ]);
               loadedCharts.push({ baseName, directory, song: parsedSong });
             }
