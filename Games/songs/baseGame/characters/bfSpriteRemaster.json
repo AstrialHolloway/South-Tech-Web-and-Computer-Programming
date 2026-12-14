@@ -6877,7 +6877,7 @@
         "offsetX": 4,
         "offsetY": 3,
         "fps": 24,
-        "looped": false
+        "looped": true
       },
       "singUP": {
         "prefix": "BF NOTE UP",

@@ -1397,6 +1397,15 @@
 
         if (item.type === 'spritesheet' && typeof ev.stageAnimation === 'string' && ev.stageAnimation) {
           if (item.animations && Array.isArray(item.animations[ev.stageAnimation]) && item.animations[ev.stageAnimation].length > 0) {
+            if (ev.stageAnimResetOnEnd) {
+              if (!item._resetAnimOnEnd) {
+                item._prevAnimation = item.defaultAnimation || Object.keys(item.animations)[0] || '';
+              }
+              item._resetAnimOnEnd = true;
+            } else {
+              delete item._prevAnimation;
+              delete item._resetAnimOnEnd;
+            }
             item.defaultAnimation = ev.stageAnimation;
             item._startedAt = performance.now() / 1000;
           }

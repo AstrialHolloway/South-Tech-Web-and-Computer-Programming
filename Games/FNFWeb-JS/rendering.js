@@ -365,8 +365,19 @@
         typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
       const isEventAnim = Boolean(activeLinePose && activeLinePose.animation && !isEditingCharacter);
       const isLooped = Boolean(animationSettings && animationSettings.looped === true);
-      if (isEventAnim && !isLooped && hasStartTime && requestedFrameIndex >= frames.length) {
+      const loopEndSec = Number(activeLinePose && activeLinePose.endTimeSec);
+      const loopTimedOut = isEventAnim && isLooped && hasStartTime &&
+        Number.isFinite(loopEndSec) && loopEndSec > 0 && elapsed >= loopEndSec;
+
+      if (isEventAnim && hasStartTime && ((!isLooped && requestedFrameIndex >= frames.length) || loopTimedOut)) {
         if (activeLinePose.isEvent) activeLinePose.finished = true;
+        delete activeLinePose.animation;
+        delete activeLinePose.endTimeSec;
+        delete activeLinePose.forced;
+        delete activeLinePose.isEvent;
+        delete activeLinePose.startTime;
+        delete activeLinePose.time;
+        activeLinePose.timer = 0;
         activeLinePose = null;
         animationName = getSpriteAnimationName(sheet, -1, Boolean(altIdleActive));
         frames = sheet.animations && sheet.animations[animationName];
@@ -1249,21 +1260,36 @@
               const animKeys = Object.keys(item.animations).filter(
                 k => Array.isArray(item.animations[k]) && item.animations[k].length > 0
               );
-              const animName = item.defaultAnimation && animKeys.includes(item.defaultAnimation)
+              let animName = item.defaultAnimation && animKeys.includes(item.defaultAnimation)
                 ? item.defaultAnimation
                 : animKeys[0];
-              const frames = animName ? item.animations[animName] : null;
+              let frames = animName ? item.animations[animName] : null;
               if (frames && frames.length) {
                 const fps = Number.isFinite(Number(item.frameRate)) && Number(item.frameRate) > 0 ? Number(item.frameRate) : 24;
-                const isLooped = item.looping === undefined || item.looping === null
-                  ? true
-                  : (item.looping === true || item.looping === 'true');
                 const safeNow = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
                 if (!Number.isFinite(item._startedAt) || item._startedAt <= 0) {
                   item._startedAt = safeNow;
                 }
-                const elapsed = Math.max(0, safeNow - item._startedAt);
-                const rawIndex = Math.floor(elapsed * fps);
+                let elapsed = Math.max(0, safeNow - item._startedAt);
+                let rawIndex = Math.floor(elapsed * fps);
+
+                if (item._resetAnimOnEnd && rawIndex >= frames.length) {
+                  const prevAnim = item._prevAnimation;
+                  delete item._resetAnimOnEnd;
+                  delete item._prevAnimation;
+                  if (prevAnim && animKeys.includes(prevAnim)) {
+                    item.defaultAnimation = prevAnim;
+                    item._startedAt = safeNow;
+                    animName = prevAnim;
+                    frames = item.animations[prevAnim];
+                    elapsed = 0;
+                    rawIndex = 0;
+                  }
+                }
+
+                const isLooped = item.looping === undefined || item.looping === null
+                  ? true
+                  : (item.looping === true || item.looping === 'true');
                 const frameIndex = isLooped
                   ? ((rawIndex % frames.length) + frames.length) % frames.length
                   : Math.min(frames.length - 1, Math.max(0, rawIndex));

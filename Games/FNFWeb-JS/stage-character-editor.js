@@ -2881,6 +2881,20 @@
         return;
       }
       if (e.button === 0 && point.x >= eventColumnLeft) {
+        const hitEventGroup = findEditorEventGroupAtPoint(point, song, eventColumnLeft);
+        if (hitEventGroup) {
+          setSelectedEditorEvents(hitEventGroup.events, hitEventGroup.time);
+          EditorState.eventPointerState = {
+            startY: point.y,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            originalTime: hitEventGroup.time,
+            currentTime: hitEventGroup.time,
+            preSnapshot: createStudioSnapshot(),
+            moved: false
+          };
+          return;
+        }
         addEditorEventAtPoint(point);
         return;
       }
@@ -2919,6 +2933,27 @@
     editorCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     window.addEventListener('mousemove', e => {
+      if (EditorState.eventPointerState) {
+        const evState = EditorState.eventPointerState;
+        const point = getEditorCanvasPoint(e);
+        if (!evState.moved && Math.abs(e.clientY - evState.startClientY) >= 4) {
+          evState.moved = true;
+          closeCodenameEventPopover();
+        }
+        if (evState.moved) {
+          const song = AppState.activeSong;
+          const beatMs = 60000 / song.bpm;
+          const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+          const stepMs = beatMs / (snapDiv / 4);
+          const deltaMs = (point.y - evState.startY) / 0.24;
+          const nextTime = snapEditorNoteTime(evState.originalTime + deltaMs, stepMs, e.shiftKey || e.altKey);
+          if (moveEventGroupToTime(evState.currentTime, nextTime)) {
+            evState.currentTime = nextTime;
+          }
+        }
+        return;
+      }
+
       const state = EditorState.notePointerState;
       if (!state) return;
       const point = getEditorCanvasPoint(e);
@@ -2974,6 +3009,21 @@
     });
 
     window.addEventListener('mouseup', () => {
+      if (EditorState.eventPointerState) {
+        const evState = EditorState.eventPointerState;
+        EditorState.eventPointerState = null;
+        if (evState.moved) {
+          if (evState.currentTime !== evState.originalTime) {
+            recordStudioHistory(evState.preSnapshot);
+            scheduleStudioDraftSave();
+            SoundEngine.playEditorSFX('notePlace');
+          }
+        } else {
+          openCodenameEventPopover(evState.originalTime, evState.startClientX, evState.startClientY);
+        }
+        return;
+      }
+
       const state = EditorState.notePointerState;
       if (!state) {
         removeStackedDuplicateNotes();
@@ -3001,6 +3051,18 @@
           const y = playheadY + (note.time - curMs) * 0.24;
           if (x >= left && x <= right && y >= top && y <= bottom && !selected.includes(note)) selected.push(note);
         });
+        const eventColumnLeft = editorCanvas.width - 56;
+        if (right >= eventColumnLeft) {
+          const selectedEvs = (song.events || []).filter(ev => {
+            const y = playheadY + (ev.time - curMs) * 0.24;
+            return y >= top && y <= bottom;
+          });
+          if (selectedEvs.length && !selected.length) {
+            EditorState.noteSelectionBox = null;
+            setSelectedEditorEvents(selectedEvs, selectedEvs[0].time);
+            return;
+          }
+        }
         EditorState.noteSelectionBox = null;
         setSelectedEditorNotes(selected, selected[selected.length - 1] || null);
       } else if (state.kind === 'pending-note' && state.toggleOnClick) {
@@ -3024,6 +3086,7 @@
     window.addEventListener('blur', () => {
       EditorState.notePointerState = null;
       EditorState.noteSelectionBox = null;
+      EditorState.eventPointerState = null;
       removeStackedDuplicateNotes();
     });
 

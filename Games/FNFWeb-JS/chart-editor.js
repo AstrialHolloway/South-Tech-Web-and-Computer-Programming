@@ -9,6 +9,10 @@
       pendingDuplicateNotes: new Set(),
       notePointerState: null,
       noteSelectionBox: null,
+      selectedEventTime: null,
+      selectedEvents: new Set(),
+      clipboardEvents: [],
+      eventPointerState: null,
       selectedStrumLineId: 'opponent',
       lastMetronomeBeat: -1,
       previewHitsoundNotes: new WeakSet(),
@@ -268,7 +272,131 @@
     function setSelectedEditorNotes(notes, primary = notes[0] || null) {
       EditorState.selectedNotes = new Set(notes);
       EditorState.selectedNote = primary;
+      if (notes.length) {
+        EditorState.selectedEvents.clear();
+        EditorState.selectedEventTime = null;
+      }
       syncSelectedNoteControls();
+    }
+
+    function getSelectedEditorEvents() {
+      const song = AppState.activeSong;
+      const allEvents = Array.isArray(song?.events) ? song.events : [];
+      const selected = Array.from(EditorState.selectedEvents || []).filter(ev => allEvents.includes(ev));
+      if (selected.length) return selected;
+      if (EditorState.selectedEventTime !== null) {
+        return allEvents.filter(ev => Math.abs(ev.time - EditorState.selectedEventTime) <= 2);
+      }
+      if (activeEventEditTime !== null) {
+        return allEvents.filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+      }
+      return [];
+    }
+
+    function setSelectedEditorEvents(events, primaryTime = null) {
+      const list = Array.isArray(events) ? events : [];
+      EditorState.selectedEvents = new Set(list);
+      EditorState.selectedEventTime = primaryTime !== null ? primaryTime : (list[0] ? list[0].time : null);
+      if (list.length) {
+        EditorState.selectedNotes.clear();
+        EditorState.selectedNote = null;
+        syncSelectedNoteControls();
+      }
+    }
+
+    function clearSelectedEditorEvents() {
+      EditorState.selectedEvents.clear();
+      EditorState.selectedEventTime = null;
+    }
+
+    function copySelectedEvents() {
+      const selected = getSelectedEditorEvents();
+      if (!selected.length) return false;
+      EditorState.clipboardEvents = selected
+        .map(ev => JSON.parse(JSON.stringify(ev)))
+        .sort((a, b) => a.time - b.time);
+      SoundEngine.playEditorSFX('scroll');
+      showToast(
+        `Copied ${EditorState.clipboardEvents.length} event${EditorState.clipboardEvents.length === 1 ? '' : 's'}!`,
+        '#ffe600'
+      );
+      return true;
+    }
+
+    function pasteCopiedEvents(targetTimeMs = null) {
+      if (!Array.isArray(EditorState.clipboardEvents) || !EditorState.clipboardEvents.length) return false;
+      const song = AppState.activeSong;
+      if (!song) return false;
+      if (!Array.isArray(song.events)) song.events = [];
+
+      const beatMs = 60000 / song.bpm;
+      const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const earliest = Math.min(...EditorState.clipboardEvents.map(ev => Number(ev.time) || 0));
+      const baseTime = targetTimeMs !== null
+        ? Math.max(0, Math.round(targetTimeMs))
+        : snapEditorNoteTime(MediaController.getCurrentTimeSec() * 1000, stepMs);
+      const offset = baseTime - earliest;
+
+      recordStudioHistory();
+      const pasted = EditorState.clipboardEvents.map(source => {
+        const clone = JSON.parse(JSON.stringify(source));
+        clone.time = Math.max(0, Math.round((Number(clone.time) || 0) + offset));
+        return clone;
+      });
+
+      song.events.push(...pasted);
+      song.events.sort((a, b) => a.time - b.time);
+      setSelectedEditorEvents(pasted, baseTime);
+      if (activeEventEditTime !== null) {
+        activeEventEditTime = baseTime;
+        activeEventEditIndex = 0;
+        renderCodenameEventPopover();
+      }
+      scheduleStudioDraftSave();
+      SoundEngine.playEditorSFX('notePlace');
+      showToast(
+        `Pasted ${pasted.length} event${pasted.length === 1 ? '' : 's'} at ${baseTime} ms!`,
+        '#26ff6b'
+      );
+      return true;
+    }
+
+    function deleteSelectedEvents() {
+      const selected = getSelectedEditorEvents();
+      if (!selected.length) return false;
+      const song = AppState.activeSong;
+      const selectedSet = new Set(selected);
+      recordStudioHistory();
+      song.events = (song.events || []).filter(ev => !selectedSet.has(ev));
+      clearSelectedEditorEvents();
+      if (activeEventEditTime !== null) {
+        const remaining = (song.events || []).filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+        if (!remaining.length) closeCodenameEventPopover();
+        else renderCodenameEventPopover();
+      }
+      scheduleStudioDraftSave();
+      SoundEngine.playEditorSFX('noteDelete');
+      showToast(`Deleted ${selected.length} event${selected.length === 1 ? '' : 's'}.`, '#ff3355');
+      return true;
+    }
+
+    function moveEventGroupToTime(sourceTimeMs, targetTimeMs) {
+      const song = AppState.activeSong;
+      if (!song || !Array.isArray(song.events)) return false;
+      const clampedTarget = Math.max(0, Math.round(targetTimeMs));
+      const group = song.events.filter(ev => Math.abs(ev.time - sourceTimeMs) <= 2);
+      if (!group.length || Math.abs(clampedTarget - sourceTimeMs) < 1) return false;
+      group.forEach(ev => {
+        ev.time = clampedTarget;
+      });
+      song.events.sort((a, b) => a.time - b.time);
+      setSelectedEditorEvents(group, clampedTarget);
+      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - sourceTimeMs) <= 2) {
+        activeEventEditTime = clampedTarget;
+        renderCodenameEventPopover();
+      }
+      return true;
     }
 
     function assignEditorNoteToStrumLine(note, line, song) {
@@ -465,6 +593,8 @@
       EditorState.selectedNotes = new Set();
       EditorState.notePointerState = null;
       EditorState.noteSelectionBox = null;
+      clearSelectedEditorEvents();
+      EditorState.eventPointerState = null;
       updateEditorNoteCount();
       updateStudioCustomBadge();
       if (EditorState.activeTab === 'stage') {
@@ -1544,12 +1674,26 @@
       if (ev.type === 'play-animation') {
         const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, ev.lineId) : null;
         const animName = ev.animation || 'idle';
-        const frames = sheet && sheet.animations ? sheet.animations[animName] : null;
-        if (Array.isArray(frames) && frames.length > 0) {
-          const fps = Number(sheet.fps) > 0 ? Number(sheet.fps) : 24;
-          const ms = (frames.length / fps) * 1000;
-          if (ms > 0) {
-            segments.push({ ...EVENT_TIMELINE_META['play-animation'], durationMs: ms });
+        const animSettings = sheet && sheet.animationSettings ? sheet.animationSettings[animName] : null;
+        const isLooped = Boolean(animSettings && animSettings.looped === true);
+        const endSec = Number(ev.endTime);
+
+        if (isLooped && Number.isFinite(endSec) && endSec > 0) {
+          segments.push({
+            ...EVENT_TIMELINE_META['play-animation'],
+            label: 'Looped Animation End Time',
+            durationMs: endSec * 1000
+          });
+        } else {
+          const frames = sheet && sheet.animations ? sheet.animations[animName] : null;
+          if (Array.isArray(frames) && frames.length > 0) {
+            const fps = Number(animSettings && animSettings.fps) > 0
+              ? Number(animSettings.fps)
+              : (Number(sheet.fps || sheet.frameRate) > 0 ? Number(sheet.fps || sheet.frameRate) : 24);
+            const ms = (frames.length / fps) * 1000;
+            if (ms > 0) {
+              segments.push({ ...EVENT_TIMELINE_META['play-animation'], durationMs: ms });
+            }
           }
         }
       } else if (ev.type === 'play-video') {
@@ -1841,7 +1985,11 @@
             <div id="cne-tab-icons" class="flex items-center gap-1.5 rounded-tl-lg border border-b-0 border-amber-500/70 bg-gradient-to-b from-amber-700/95 to-amber-900/95 px-2.5 py-1.5 min-h-[28px]"></div>
             <div class="rounded-tr-lg border border-b-0 border-l-0 border-amber-500/70 bg-gradient-to-b from-amber-600/95 to-amber-800/95 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-100">Edit</div>
           </div>
-          <button id="cne-close-btn" type="button" class="mr-1 rounded bg-slate-800/90 px-2 py-0.5 text-xs text-slate-300 hover:bg-rose-700 hover:text-white">✕</button>
+          <div class="mr-1 flex items-center gap-1">
+            <button id="cne-copy-btn" type="button" title="Copy events at this timestamp (Ctrl+C)" class="rounded bg-slate-800/90 px-2 py-0.5 text-[11px] font-bold text-amber-300 hover:bg-amber-600 hover:text-black">Copy</button>
+            <button id="cne-paste-btn" type="button" title="Paste copied events at playhead (Ctrl+V)" class="rounded bg-slate-800/90 px-2 py-0.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-600 hover:text-black">Paste</button>
+            <button id="cne-close-btn" type="button" class="rounded bg-slate-800/90 px-2 py-0.5 text-xs text-slate-300 hover:bg-rose-700 hover:text-white">✕</button>
+          </div>
         </div>
         <div class="grid grid-cols-[64px_1fr] gap-3 rounded-b-xl rounded-tr-xl border border-slate-600 bg-[#141418]/95 p-3">
           <div class="flex flex-col gap-1.5">
@@ -1852,6 +2000,15 @@
         </div>
       `;
       document.body.appendChild(pop);
+      document.getElementById('cne-copy-btn').addEventListener('click', () => {
+        if (activeEventEditTime === null) return;
+        const group = (AppState.activeSong?.events || []).filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+        if (group.length) setSelectedEditorEvents(group, activeEventEditTime);
+        copySelectedEvents();
+      });
+      document.getElementById('cne-paste-btn').addEventListener('click', () => {
+        pasteCopiedEvents();
+      });
       document.getElementById('cne-close-btn').addEventListener('click', closeCodenameEventPopover);
       document.getElementById('cne-add-btn').addEventListener('click', () => {
         if (activeEventEditTime === null) return;
@@ -1897,6 +2054,7 @@
       }
       activeEventEditTime = group[0].time;
       activeEventEditIndex = 0;
+      setSelectedEditorEvents(group, activeEventEditTime);
 
       const pop = ensureCodenameEventPopover();
       pop.classList.remove('hidden');
@@ -2019,6 +2177,7 @@
         delete currentEvent.animation;
         delete currentEvent.forced;
         delete currentEvent.context;
+        delete currentEvent.endTime;
         delete currentEvent.enableSing;
         delete currentEvent.enableIdle;
         delete currentEvent.removeVideo;
@@ -2060,6 +2219,7 @@
         delete currentEvent.positionEase;
         delete currentEvent.positionTime;
         delete currentEvent.stageAnimation;
+        delete currentEvent.stageAnimResetOnEnd;
         delete currentEvent.videoToggleLoop;
         delete currentEvent.videoToggleAudio;
         delete currentEvent.videoRestart;
@@ -2120,6 +2280,7 @@
           currentEvent.positionEase = 'linear';
           currentEvent.positionTime = 1;
           currentEvent.stageAnimation = '';
+          currentEvent.stageAnimResetOnEnd = false;
           currentEvent.videoToggleLoop = false;
           currentEvent.videoToggleAudio = false;
           currentEvent.videoRestart = false;
@@ -2134,6 +2295,31 @@
       });
       headerRow.append(titleEl, typeSwitch);
       formBody.appendChild(headerRow);
+
+      const timeMoveRow = document.createElement('div');
+      timeMoveRow.className = 'flex items-center justify-between gap-2 rounded-md border border-slate-700 bg-black/75 px-2 py-1 text-[11px] text-slate-300';
+      const timeLabel = document.createElement('span');
+      timeLabel.textContent = 'Event Time (ms):';
+      const timeMoverInput = document.createElement('input');
+      timeMoverInput.type = 'number';
+      timeMoverInput.min = '0';
+      timeMoverInput.step = '10';
+      timeMoverInput.value = Math.round(activeEventEditTime);
+      timeMoverInput.className = 'w-28 rounded border border-slate-600 bg-slate-950 px-1.5 py-0.5 text-right text-xs text-amber-300';
+      timeMoverInput.addEventListener('change', () => {
+        const nextMs = parseInt(timeMoverInput.value, 10);
+        if (!Number.isFinite(nextMs) || nextMs < 0) {
+          timeMoverInput.value = Math.round(activeEventEditTime);
+          return;
+        }
+        recordStudioHistory();
+        if (moveEventGroupToTime(activeEventEditTime, nextMs)) {
+          scheduleStudioDraftSave();
+          SoundEngine.playEditorSFX('notePlace');
+        }
+      });
+      timeMoveRow.append(timeLabel, timeMoverInput);
+      formBody.appendChild(timeMoveRow);
 
       const timelineMeta = EVENT_TIMELINE_META[currentEvent.type];
       if (timelineMeta) {
@@ -2235,6 +2421,61 @@
           customInput.classList.add('hidden');
         }
 
+        const endTimeWrap = document.createElement('label');
+        endTimeWrap.className = 'block space-y-1 rounded-md border border-emerald-500/40 bg-emerald-950/25 p-2 text-xs text-emerald-200';
+        endTimeWrap.appendChild(document.createTextNode('Animation End Time (Seconds, 0 = Infinite Loop)'));
+
+        const endTimeInput = document.createElement('input');
+        endTimeInput.type = 'number';
+        endTimeInput.min = '0';
+        endTimeInput.max = '999';
+        endTimeInput.step = '0.05';
+        endTimeInput.placeholder = '0 (loop until next pose)';
+        endTimeInput.className = 'w-full rounded-md border border-emerald-500/60 bg-black px-2 py-1 text-xs text-white';
+        const initialEndTime = parseFloat(currentEvent.endTime);
+        endTimeInput.value = Number.isFinite(initialEndTime) && initialEndTime > 0 ? initialEndTime : '';
+
+        endTimeInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        endTimeInput.addEventListener('input', () => {
+          const parsed = parseFloat(endTimeInput.value);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            currentEvent.endTime = Math.min(999, parsed);
+          } else {
+            delete currentEvent.endTime;
+          }
+        });
+        endTimeInput.addEventListener('change', () => {
+          const parsed = parseFloat(endTimeInput.value);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            const clamped = Math.min(999, parsed);
+            endTimeInput.value = clamped;
+            currentEvent.endTime = clamped;
+          } else {
+            endTimeInput.value = '';
+            delete currentEvent.endTime;
+          }
+          scheduleStudioDraftSave();
+        });
+        endTimeWrap.appendChild(endTimeInput);
+
+        const syncLoopEndTimeVisibility = (clearIfNotLooped = false) => {
+          const selectedName = animSelect.value === '__custom__'
+            ? customInput.value.trim()
+            : animSelect.value;
+          const animSettingsInfo = sheet && sheet.animationSettings ? sheet.animationSettings[selectedName] : null;
+          const animDirectInfo = sheet && sheet.animations ? sheet.animations[selectedName] : null;
+          const hasExistingEndTime = Number.isFinite(Number(currentEvent.endTime)) && Number(currentEvent.endTime) > 0;
+          const isLooped = Boolean(
+            (animSettingsInfo && (animSettingsInfo.looped === true || animSettingsInfo.loop === true)) ||
+            (animDirectInfo && !Array.isArray(animDirectInfo) && (animDirectInfo.looped === true || animDirectInfo.loop === true)) ||
+            hasExistingEndTime
+          );
+          endTimeWrap.classList.toggle('hidden', !isLooped);
+          if (!isLooped && clearIfNotLooped) {
+            delete currentEvent.endTime;
+          }
+        };
+
         animSelect.addEventListener('change', () => {
           recordStudioHistory();
           if (animSelect.value === '__custom__') {
@@ -2245,18 +2486,24 @@
             customInput.classList.add('hidden');
             currentEvent.animation = animSelect.value;
           }
+          syncLoopEndTimeVisibility();
+          scheduleStudioDraftSave();
         });
 
         customInput.addEventListener('input', () => {
           currentEvent.animation = customInput.value;
+          syncLoopEndTimeVisibility();
         });
         customInput.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.animation = customInput.value.trim() || 'animation';
+          syncLoopEndTimeVisibility();
+          scheduleStudioDraftSave();
         });
 
+        syncLoopEndTimeVisibility();
         animWrap.append(animSelect, customInput);
-        formBody.appendChild(animWrap);
+        formBody.append(animWrap, endTimeWrap);
 
         const forcedLabel = document.createElement('label');
         forcedLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
@@ -3093,12 +3340,16 @@
           });
 
           animSel.value = animKeys.includes(currentEvent.stageAnimation) ? currentEvent.stageAnimation : '';
+          const resetAnimChk = makeStageCheck('Reset to previous animation when finished?', 'stageAnimResetOnEnd');
+          resetAnimChk.classList.toggle('hidden', !animSel.value);
+
           animSel.addEventListener('change', () => {
             recordStudioHistory();
             currentEvent.stageAnimation = animSel.value;
+            resetAnimChk.classList.toggle('hidden', !animSel.value);
           });
           animWrap.appendChild(animSel);
-          stageContainer.appendChild(animWrap);
+          stageContainer.append(animWrap, resetAnimChk);
         }
 
         // Video controls: visible if any targeted element is a video
@@ -3156,7 +3407,8 @@
       return true;
     }
 
-    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+    function findEditorEventGroupAtPoint(point, song, eventColumnLeft) {
+      if (point.x < eventColumnLeft) return null;
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
       let targetTime = null;
@@ -3164,21 +3416,31 @@
       (song.events || []).forEach(event => {
         const y = playheadY + (event.time - curMs) * 0.24;
         const distance = Math.abs(point.y - y);
-        if (distance <= 14 && point.x >= eventColumnLeft && distance < closestDistance) {
+        if (distance <= 14 && distance < closestDistance) {
           targetTime = event.time;
           closestDistance = distance;
         }
       });
-      if (targetTime === null) return false;
-      recordStudioHistory();
-      song.events = song.events.filter(ev => Math.abs(ev.time - targetTime) > 2);
-      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - targetTime) <= 2) {
-        closeCodenameEventPopover();
-      }
-      return true;
+      if (targetTime === null) return null;
+      const events = (song.events || []).filter(ev => Math.abs(ev.time - targetTime) <= 2);
+      return events.length ? { time: targetTime, events } : null;
     }
 
     function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+      const hit = findEditorEventGroupAtPoint(point, song, eventColumnLeft);
+      if (!hit) return false;
+      recordStudioHistory();
+      song.events = song.events.filter(ev => Math.abs(ev.time - hit.time) > 2);
+      clearSelectedEditorEvents();
+      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - hit.time) <= 2) {
+        closeCodenameEventPopover();
+      }
+      scheduleStudioDraftSave();
+      return true;
+    }
+
+    function findEditorEventGroupAtPoint(point, song, eventColumnLeft) {
+      if (point.x < eventColumnLeft) return null;
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
       let targetTime = null;
@@ -3186,17 +3448,26 @@
       (song.events || []).forEach(event => {
         const y = playheadY + (event.time - curMs) * 0.24;
         const distance = Math.abs(point.y - y);
-        if (distance <= 14 && point.x >= eventColumnLeft && distance < closestDistance) {
+        if (distance <= 14 && distance < closestDistance) {
           targetTime = event.time;
           closestDistance = distance;
         }
       });
-      if (targetTime === null) return false;
+      if (targetTime === null) return null;
+      const events = (song.events || []).filter(ev => Math.abs(ev.time - targetTime) <= 2);
+      return events.length ? { time: targetTime, events } : null;
+    }
+
+    function removeEditorEventAtPoint(point, song, eventColumnLeft) {
+      const hit = findEditorEventGroupAtPoint(point, song, eventColumnLeft);
+      if (!hit) return false;
       recordStudioHistory();
-      song.events = song.events.filter(ev => Math.abs(ev.time - targetTime) > 2);
-      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - targetTime) <= 2) {
+      song.events = song.events.filter(ev => Math.abs(ev.time - hit.time) > 2);
+      clearSelectedEditorEvents();
+      if (activeEventEditTime !== null && Math.abs(activeEventEditTime - hit.time) <= 2) {
         closeCodenameEventPopover();
       }
+      scheduleStudioDraftSave();
       return true;
     }
 
@@ -3825,6 +4096,8 @@
         const pillH = 20;
         const centerX = eventColumnLeft + eventColumnWidth / 2;
         const isEditingGroup = activeEventEditTime !== null && Math.abs(activeEventEditTime - group.time) <= 2;
+        const isSelectedGroup = group.events.some(ev => EditorState.selectedEvents.has(ev)) ||
+          (EditorState.selectedEventTime !== null && Math.abs(EditorState.selectedEventTime - group.time) <= 2);
 
         ctx.save();
         if (showEventTimingBars && allSegments.length > 0) {
@@ -3853,9 +4126,9 @@
           });
         }
 
-        ctx.fillStyle = isEditingGroup ? 'rgba(180, 120, 20, 0.92)' : 'rgba(22, 20, 32, 0.92)';
-        ctx.strokeStyle = isEditingGroup ? '#ffe600' : 'rgba(255, 230, 0, 0.65)';
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = (isEditingGroup || isSelectedGroup) ? 'rgba(180, 120, 20, 0.95)' : 'rgba(22, 20, 32, 0.92)';
+        ctx.strokeStyle = (isEditingGroup || isSelectedGroup) ? '#00f0ff' : 'rgba(255, 230, 0, 0.65)';
+        ctx.lineWidth = (isEditingGroup || isSelectedGroup) ? 2.5 : 1.5;
         ctx.beginPath();
         ctx.roundRect(centerX - pillW / 2, y - pillH / 2, pillW, pillH, 5);
         ctx.fill();

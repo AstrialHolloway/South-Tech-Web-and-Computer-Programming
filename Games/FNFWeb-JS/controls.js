@@ -52,17 +52,21 @@
 
       if (AppState.screen === 'editor' && EditorState.activeTab === 'chart') {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-          if (copySelectedNotes()) e.preventDefault();
+          if (copySelectedNotes() || copySelectedEvents()) e.preventDefault();
           return;
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
           e.preventDefault();
-          pasteCopiedNotes();
+          if ((EditorState.selectedEvents.size > 0 || activeEventEditTime !== null || !EditorState.clipboardNotes.length) && EditorState.clipboardEvents.length) {
+            pasteCopiedEvents();
+          } else if (!pasteCopiedNotes()) {
+            pasteCopiedEvents();
+          }
           return;
         }
         if (!e.repeat && (e.key === 'Delete' || e.key === 'Backspace')) {
           e.preventDefault();
-          deleteSelectedNotes();
+          if (!deleteSelectedNotes()) deleteSelectedEvents();
           return;
         }
       }

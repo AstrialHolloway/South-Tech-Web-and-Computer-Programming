@@ -548,6 +548,8 @@
           song.customStage.items.forEach(item => {
             if (item && item.type === 'spritesheet') {
               item._startedAt = resetTime;
+              delete item._prevAnimation;
+              delete item._resetAnimOnEnd;
               if (item.looping === undefined) item.looping = true;
             }
           });
@@ -871,6 +873,14 @@
             EventSoundController.play(chartEv, song);
           } else {
             dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
+            if (chartEv.type === 'play-animation') {
+              const targetId = chartEv.lineId || 'opponent';
+              const endSec = Number(chartEv.endTime);
+              if (GameState.linePoses[targetId] && Number.isFinite(endSec) && endSec > 0) {
+                GameState.linePoses[targetId].endTimeSec = endSec;
+                GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+              }
+            }
           }
           GameState.chartEventIndex++;
         }
@@ -961,7 +971,12 @@
                 }
               }
               const line = getNoteStrumLine(n, song);
-              if (isMainStrumLine(line, 'opponent')) GameState.cpuReceptorsFlash[n.lane] = 0.16;
+              if (isMainStrumLine(line, 'opponent')) {
+                const holdFlashSec = n.sustain > 0
+                  ? Math.max(0.16, (n.sustain / 1000) / playbackRate)
+                  : 0.16;
+                GameState.cpuReceptorsFlash[n.lane] = Math.max(GameState.cpuReceptorsFlash[n.lane] || 0, holdFlashSec);
+              }
               if (song.mediaType === 'synth') {
                 SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
               }
