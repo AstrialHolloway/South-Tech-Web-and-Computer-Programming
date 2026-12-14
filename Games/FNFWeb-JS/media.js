@@ -484,10 +484,22 @@
         this.voicesMuted = false;
         SoundEngine.ensureContext();
 
+        const syncTrackToMaster = (trackEl) => {
+          if (!trackEl || trackEl.paused || trackEl.seeking) return;
+          const targetTime = (song.mediaType === 'audio' && instUrl && !audioEl.paused && audioEl.readyState >= 2)
+            ? audioEl.currentTime
+            : startSec;
+          if (Math.abs((trackEl.currentTime || 0) - targetTime) > 0.025) {
+            try { trackEl.currentTime = targetTime; } catch (_) {}
+          }
+        };
+
         if (this.hasVoices) {
           if (voicesEl.src !== vocalUrl) voicesEl.src = vocalUrl;
           voicesEl.currentTime = startSec;
-          voicesEl.play().catch(() => { this.hasVoices = false; });
+          voicesEl.play()
+            .then(() => syncTrackToMaster(voicesEl))
+            .catch(() => { this.hasVoices = false; });
         }
 
         // Start any additional audio tracks (Track 3+)
@@ -505,7 +517,9 @@
           } catch (_) {}
           extraAudio.currentTime = startSec;
           this.extraTrackPlayers.set(track.id, { audio: extraAudio, track, index });
-          extraAudio.play().catch(err => console.warn(`Extra track ${index + 1} play failed:`, err));
+          extraAudio.play()
+            .then(() => syncTrackToMaster(extraAudio))
+            .catch(err => console.warn(`Extra track ${index + 1} play failed:`, err));
         });
 
         this._applyTrackVolumes();
@@ -516,7 +530,14 @@
             audioEl.src = instUrl;
           }
           audioEl.currentTime = startSec;
-          audioEl.play().catch(() => {
+          audioEl.play().then(() => {
+            this.audioEndTimePerf = null;
+            this.startTimePerf = performance.now() - audioEl.currentTime * 1000 / rate;
+            if (this.hasVoices) syncTrackToMaster(voicesEl);
+            for (const entry of this.extraTrackPlayers.values()) {
+              syncTrackToMaster(entry.audio);
+            }
+          }).catch(() => {
             this.mode = 'synth';
             this.startTimePerf = performance.now() - startSec * 1000 / this.playbackRate;
             SoundEngine.startSynthBacking(song.bpm, startSec);
@@ -542,12 +563,13 @@
       },
 
       syncVoicesClock(masterSec) {
-        if (!this.isPlaying || this.mode !== 'audio' || audioEl.seeking || audioEl.readyState < 2) return;
+        if (!this.isPlaying || this.mode !== 'audio' || audioEl.paused || audioEl.seeking || audioEl.readyState < 2) return;
         const now = performance.now();
-        if (now - this.lastVoicesSyncAt < 1000) return;
+        if (now - this.lastVoicesSyncAt < 250) return;
+        const driftThreshold = 0.035 * this.playbackRate;
 
         if (this.hasVoices && !voicesEl.paused && !voicesEl.seeking && voicesEl.readyState >= 2) {
-          if (Math.abs(voicesEl.currentTime - masterSec) > 0.08 * this.playbackRate) {
+          if (Math.abs(voicesEl.currentTime - masterSec) > driftThreshold) {
             try {
               voicesEl.currentTime = masterSec;
               this.lastVoicesSyncAt = now;
@@ -558,7 +580,7 @@
         for (const entry of this.extraTrackPlayers.values()) {
           const aud = entry.audio;
           if (!aud.paused && !aud.seeking && aud.readyState >= 2) {
-            if (Math.abs(aud.currentTime - masterSec) > 0.08 * this.playbackRate) {
+            if (Math.abs(aud.currentTime - masterSec) > driftThreshold) {
               try {
                 aud.currentTime = masterSec;
                 this.lastVoicesSyncAt = now;
@@ -630,7 +652,12 @@
       getCurrentTimeSec() {
         if (!this.isPlaying) return this.pausedAtSec;
         if (this.mode === 'audio' && !isNaN(audioEl.currentTime)) {
-          if (!audioEl.ended) return audioEl.currentTime;
+          const dur = audioEl.duration;
+          const trulyEnded = audioEl.ended && isFinite(dur) && dur > 0 && audioEl.currentTime >= dur - 0.15;
+          if (!trulyEnded) {
+            this.audioEndTimePerf = null;
+            return audioEl.currentTime;
+          }
           if (this.audioEndTimePerf === null) this.audioEndTimePerf = performance.now();
           return audioEl.currentTime + (performance.now() - this.audioEndTimePerf) / 1000 * this.playbackRate;
         }
