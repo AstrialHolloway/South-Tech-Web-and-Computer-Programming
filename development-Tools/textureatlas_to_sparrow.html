@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextureAtlas &rarr; Sparrow v2 Converter — Adobe Animate Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              950: '#080a0f',
+              900: '#0e1118',
+              850: '#141822',
+              800: '#1b202e',
+              700: '#272f42',
+              600: '#37425c',
+              accent: '#6366f1',
+              cyan: '#06b6d4',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0e1118; }
+    ::-webkit-scrollbar-thumb { background: #272f42; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #37425c; }
+
+    .bg-checker-dark {
+      background-color: #111520;
+      background-image:
+        linear-gradient(45deg, #191f2e 25%, transparent 25%),
+        linear-gradient(-45deg, #191f2e 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #191f2e 75%),
+        linear-gradient(-45deg, transparent 75%, #191f2e 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .bg-checker-light {
+      background-color: #e5e7eb;
+      background-image:
+        linear-gradient(45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(-45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d1d5db 75%),
+        linear-gradient(-45deg, transparent 75%, #d1d5db 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    input[type="range"] { -webkit-appearance: none; background: transparent; }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px; background: #272f42; border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 14px; width: 14px; border-radius: 50%;
+      background: #06b6d4; margin-top: -4.5px; cursor: pointer; border: 2px solid #cffafe;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  </style>
+</head>
+<body class="bg-studio-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-studio-900 border-b border-studio-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-rose-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">Animate Atlas &rarr; Spritesheet Studio</h1>
+          <span class="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Sparrow v2</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Adobe Animate Texture Atlas (<code class="text-slate-300">Animation.json</code> + <code class="text-slate-300">spritemap1</code>) &rarr; Composited XML Spritesheet</p>
+      </div>
+    </div>
+
+    <!-- Multi-File Upload & Export Controls -->
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="bundle-upload" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Upload Atlas Bundle (JSON + Image)</span>
+        <input id="bundle-upload" type="file" multiple accept=".json,image/*" class="hidden" />
+      </label>
+
+      <div class="h-5 w-px bg-studio-800 mx-0.5 hidden sm:block"></div>
+
+      <button id="btn-download-png" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition">
+        <span>PNG</span>
+      </button>
+      <button id="btn-download-xml" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold shadow-md shadow-cyan-600/20 transition">
+        <span>XML</span>
+      </button>
+      <button id="btn-download-both" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs font-medium border border-studio-700 transition" title="Download bundle.zip containing spritesheet.png and spritesheet.xml">
+        <span>Download ZIP</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Studio Workspace -->
+  <main class="grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-57px)]">
+
+    <!-- LEFT SIDEBAR: Bundle Status, Keying, Animations & Packing Settings -->
+    <aside class="lg:col-span-3 bg-studio-900 border-b lg:border-b-0 lg:border-r border-studio-800 p-3.5 flex flex-col gap-3.5 overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+
+      <!-- 1. Texture Atlas Bundle Status & Diagnostics -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            1. Atlas Bundle &amp; Diagnostics
+          </h2>
+          <span id="atlas-scale-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-studio-950 text-cyan-300 border border-studio-800">1.00x scale</span>
+        </div>
+
+        <!-- Individual File Upload Buttons -->
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <label class="cursor-pointer text-center py-1 px-1.5 rounded bg-studio-900 hover:bg-studio-800 border border-studio-700 text-slate-300 truncate">
+            + Anim JSON
+            <input id="upload-anim-only" type="file" accept=".json" class="hidden" />
+          </label>
+          <label class="cursor-pointer text-center py-1 px-1.5 rounded bg-studio-900 hover:bg-studio-800 border border-studio-700 text-slate-300 truncate">
+            + Map JSON
+            <input id="upload-map-only" type="file" multiple accept=".json" class="hidden" />
+          </label>
+          <label class="cursor-pointer text-center py-1 px-1.5 rounded bg-studio-900 hover:bg-studio-800 border border-studio-700 text-slate-300 truncate">
+            + Map Img
+            <input id="upload-img-only" type="file" multiple accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="space-y-1.5 text-[11px]">
+          <div id="pill-anim-json" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-950 border border-rose-500/40">
+            <span class="font-mono text-slate-300 truncate">Animation.json</span>
+            <span class="text-rose-400 font-medium shrink-0 ml-2">Missing</span>
+          </div>
+          <div id="pill-sprite-json" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-950 border border-rose-500/40">
+            <span class="font-mono text-slate-300 truncate">spritemap1.json</span>
+            <span class="text-rose-400 font-medium shrink-0 ml-2">Missing</span>
+          </div>
+          <div id="pill-sprite-img" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-950 border border-rose-500/40">
+            <span class="font-mono text-slate-300 truncate">spritemap1.png</span>
+            <span class="text-rose-400 font-medium shrink-0 ml-2">Missing</span>
+          </div>
+        </div>
+
+        <div id="diagnostic-banner" class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-500/40 text-[10px] text-amber-200 leading-snug"></div>
+      </section>
+
+      <!-- 2. Background Removal / Keying -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            2. Background Keying
+          </h2>
+          <span id="alpha-status-tag" class="text-[10px] font-mono text-slate-400">Native Alpha</span>
+        </div>
+
+        <select id="select-key-mode" class="w-full bg-studio-950 border border-studio-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+          <option value="auto">Auto (Keep Alpha / Key Solid BG)</option>
+          <option value="none">None (Keep Original Alpha)</option>
+          <option value="corner">Auto Corner Flood-Fill</option>
+          <option value="global">Global Color Key (Smart Edge-Safe)</option>
+        </select>
+
+        <div id="key-tolerance-row" class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="text-slate-400">Color / Edge Tolerance</span>
+            <span id="val-key-tol" class="font-mono text-amber-300">28</span>
+          </div>
+          <input id="input-key-tol" type="range" min="1" max="100" value="28" class="w-full" />
+        </div>
+      </section>
+
+      <!-- 3. Animations Checklist & Sparrow XML Prefixes -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5 flex-1 flex flex-col min-h-[210px]">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            3. Animations &amp; XML Prefixes
+          </h2>
+          <div class="flex items-center gap-1">
+            <button id="btn-anims-all" class="px-1.5 py-0.5 rounded bg-studio-800 hover:bg-studio-700 text-[10px] text-slate-300 border border-studio-700">All</button>
+            <button id="btn-anims-none" class="px-1.5 py-0.5 rounded bg-studio-800 hover:bg-studio-700 text-[10px] text-slate-300 border border-studio-700">None</button>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-slate-400 leading-tight">Click an animation to preview it live. Edit prefix names for Sparrow XML (<code class="text-slate-300">prefix0000</code>).</p>
+
+        <div id="animation-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1 max-h-56">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- 4. Sparrow v2 Packing & Output Settings -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            4. Spritesheet Packing
+          </h2>
+          <span id="packed-dims-badge" class="text-[11px] font-mono text-emerald-400">0 × 0</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Packing Layout</label>
+            <select id="pack-mode" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs">
+              <option value="maxrects">Compact MaxRects (Tightest)</option>
+              <option value="grouped-rows">Grouped by Animation (Clean Rows)</option>
+              <option value="sparrow-trimmed">Shelf Pack (Height Sorted)</option>
+              <option value="uniform-grid">Uniform Grid</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Timeline Frames</label>
+            <select id="frame-sampling" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs">
+              <option value="alias" selected>Keep All (Preserve Timing / Reuse Pixels)</option>
+              <option value="all">Keep All (Separate Sprites)</option>
+              <option value="unique">Deduplicate Consecutive (2x–3x Faster)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Scale</label>
+            <select id="output-scale" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs font-mono">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Padding</label>
+            <input id="pack-padding" type="number" min="0" max="32" value="4" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Max Width</label>
+            <select id="max-atlas-width" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs font-mono">
+              <option value="auto" selected>Auto Balanced</option>
+              <option value="1024">1024</option>
+              <option value="2048">2048</option>
+              <option value="4096">4096</option>
+              <option value="8192">8192</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Columns <span class="text-slate-500">(0 = Auto)</span></label>
+            <input id="grid-cols" type="number" min="0" max="256" value="0" placeholder="Auto" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Rows <span class="text-slate-500">(0 = Auto)</span></label>
+            <input id="grid-rows" type="number" min="0" max="256" value="0" placeholder="Auto" class="w-full bg-studio-900 border border-studio-700 rounded-lg px-2 py-1 text-xs font-mono" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input id="shared-pivot-mode" type="checkbox" checked class="rounded bg-studio-900 border-studio-700 text-cyan-500 focus:ring-0" />
+            <span>Lock Origin (Zero Jitter)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input id="pot-size-mode" type="checkbox" class="rounded bg-studio-900 border-studio-700 text-cyan-500 focus:ring-0" />
+            <span>Power-of-2 Size</span>
+          </label>
+        </div>
+
+        <button id="btn-rebuild-sheet" class="w-full py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
+          Rebuild Spritesheet &amp; XML
+        </button>
+      </section>
+    </aside>
+
+    <!-- CENTER WORKSPACE: Tabbed Viewport (Packed Spritesheet / Source Parts / Sparrow XML) -->
+    <section class="lg:col-span-6 bg-studio-950 flex flex-col border-b lg:border-b-0 lg:border-r border-studio-800 min-h-[480px]">
+
+      <!-- Center Viewport Top Bar -->
+      <div class="bg-studio-900/95 border-b border-studio-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <!-- Main Tabs -->
+        <div class="flex items-center gap-1 bg-studio-950 p-1 rounded-lg border border-studio-800 text-xs font-medium">
+          <button data-tab="packed" class="center-tab-btn px-2.5 py-1 rounded-md bg-indigo-600 text-white shadow">Packed Spritesheet</button>
+          <button data-tab="source" class="center-tab-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Source Spritemap</button>
+          <button data-tab="xml" class="center-tab-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">Sparrow v2 XML</button>
+        </div>
+
+        <!-- Viewport Controls -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer px-2 py-1 rounded-md bg-studio-850 border border-studio-800">
+            <input id="toggle-boxes" type="checkbox" checked class="rounded bg-studio-900 border-studio-700 text-cyan-500 focus:ring-0" />
+            <span class="text-slate-300">SubTexture Boxes</span>
+          </label>
+
+          <!-- Backdrop Switcher -->
+          <div class="flex items-center gap-1 bg-studio-950 p-1 rounded-lg border border-studio-800">
+            <button data-backdrop="checker-dark" class="backdrop-btn w-4 h-4 rounded bg-checker-dark ring-1 ring-cyan-400" title="Dark Checker"></button>
+            <button data-backdrop="checker-light" class="backdrop-btn w-4 h-4 rounded bg-checker-light" title="Light Checker"></button>
+            <button data-backdrop="solid-black" class="backdrop-btn w-4 h-4 rounded bg-black border border-slate-700" title="Solid Black"></button>
+          </div>
+
+          <!-- Zoom Controls -->
+          <div class="flex items-center gap-1 bg-studio-850 border border-studio-800 rounded-lg px-1.5 py-0.5">
+            <button id="btn-zoom-out" class="p-1 text-slate-400 hover:text-white">&minus;</button>
+            <span id="zoom-label" class="font-mono text-[11px] w-10 text-center text-slate-300">50%</span>
+            <button id="btn-zoom-in" class="p-1 text-slate-400 hover:text-white">+</button>
+            <button id="btn-zoom-fit" class="px-1.5 py-0.5 text-[10px] rounded bg-studio-800 hover:bg-studio-700 text-slate-300 ml-0.5">Fit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SubTexture Inspector Bar -->
+      <div id="subtexture-inspector" class="hidden bg-cyan-950/50 border-b border-cyan-500/30 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+        <span id="inspector-name" class="text-cyan-300 font-semibold">animation0000</span>
+        <span id="inspector-coords" class="text-slate-300">x:0 y:0 w:100 h:100 | frameX:-10 frameY:-5 frameW:120 frameH:110</span>
+      </div>
+
+      <!-- TAB 1: Packed Spritesheet Canvas -->
+      <div id="tab-packed" class="tab-pane flex-1 relative overflow-hidden flex flex-col bg-checker-dark">
+        <div id="drop-overlay" class="hidden absolute inset-0 z-40 bg-indigo-950/90 backdrop-blur-sm border-2 border-dashed border-cyan-400 flex flex-col items-center justify-center pointer-events-none">
+          <p class="text-base font-semibold text-white">Drop Animation.json, spritemap1.json &amp; spritemap1.png/.jpg</p>
+          <p class="text-xs text-cyan-200 mt-1">Drop one or all files together at once</p>
+        </div>
+
+        <!-- Empty State Overlay -->
+        <div id="empty-state-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+          <div class="max-w-sm bg-studio-900/90 backdrop-blur-md border border-studio-700/80 rounded-2xl p-6 shadow-2xl pointer-events-auto">
+            <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-white">No Texture Atlas Loaded</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Drag &amp; drop or upload your Adobe Animate Texture Atlas bundle (<code class="text-slate-300">Animation.json</code>, <code class="text-slate-300">spritemap1.json</code>, and <code class="text-slate-300">spritemap1.png/.jpg</code>) to begin.
+            </p>
+            <label for="bundle-upload" class="mt-4 cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md transition">
+              <span>Select Atlas Files</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="packed-scroll" class="flex-1 overflow-auto flex items-center justify-center p-6">
+          <canvas id="packed-canvas" class="cursor-pointer transition-transform duration-75"></canvas>
+        </div>
+      </div>
+
+      <!-- TAB 2: Source Spritemap Canvas -->
+      <div id="tab-source" class="tab-pane hidden flex-1 relative overflow-hidden flex flex-col bg-checker-dark">
+        <div id="source-empty-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+          <div class="max-w-xs bg-studio-900/90 backdrop-blur-md border border-studio-700/80 rounded-2xl p-5 shadow-xl pointer-events-auto">
+            <h3 class="text-xs font-semibold text-white">No Source Spritemap Loaded</h3>
+            <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+              Upload <code class="text-slate-300">spritemap1.png/.jpg</code> (and <code class="text-slate-300">spritemap1.json</code>) to inspect source parts.
+            </p>
+            <label for="upload-img-only" class="mt-3 cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs font-medium border border-studio-700 transition">
+              <span>Select Spritemap Image</span>
+            </label>
+          </div>
+        </div>
+        <div id="source-scroll" class="flex-1 overflow-auto flex items-center justify-center p-6">
+          <canvas id="source-canvas" class="transition-transform duration-75"></canvas>
+        </div>
+      </div>
+
+      <!-- TAB 3: Sparrow v2 XML Output -->
+      <div id="tab-xml" class="tab-pane hidden flex-1 flex flex-col bg-studio-950 overflow-hidden">
+        <div class="bg-studio-900 border-b border-studio-800 px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-mono text-slate-300">spritesheet.xml <span id="xml-line-count" class="text-slate-500 ml-2"></span></span>
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-xml" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Copy XML</button>
+            <button id="btn-download-xml-2" class="px-2.5 py-1 rounded bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs border border-studio-700 transition">Download .XML</button>
+          </div>
+        </div>
+        <pre id="xml-code-view" class="flex-1 overflow-auto p-4 text-[11px] font-mono leading-relaxed text-cyan-200 select-all whitespace-pre"></pre>
+      </div>
+
+      <!-- Footer Status Bar -->
+      <div class="bg-studio-900 border-t border-studio-800 px-3 py-1.5 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="footer-hint">Drag &amp; drop Animation.json + spritemap1.json + spritemap1.png/.jpg anywhere</span>
+        <span id="footer-stats" class="font-mono text-slate-300">0 SubTextures</span>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Live Animation Stage & Composited Frame Strip -->
+    <aside class="lg:col-span-3 bg-studio-900 p-3.5 flex flex-col gap-3.5 overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+
+      <!-- Live Animation Stage -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              Live Stage Preview
+            </h2>
+            <p id="active-anim-title" class="text-xs font-mono text-cyan-300 font-semibold mt-0.5 truncate max-w-[190px]">No Animation</p>
+          </div>
+          <span id="stage-frame-counter" class="font-mono text-[11px] px-2 py-0.5 rounded bg-studio-950 text-slate-300 border border-studio-800">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- TAB 3: Sparrow v2 XML Output -->
+      <div id="tab-xml" class="tab-pane hidden flex-1 flex flex-col bg-studio-950 overflow-hidden">
+        <div class="bg-studio-900 border-b border-studio-800 px-3.5 py-2 flex items-center justify-between">
+          <span class="text-xs font-mono text-slate-300">spritesheet.xml <span id="xml-line-count" class="text-slate-500 ml-2"></span></span>
+          <div class="flex items-center gap-2">
+            <button id="btn-copy-xml" class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">Copy XML</button>
+            <button id="btn-download-xml-2" class="px-2.5 py-1 rounded bg-studio-800 hover:bg-studio-700 text-slate-200 text-xs border border-studio-700 transition">Download .XML</button>
+          </div>
+        </div>
+        <pre id="xml-code-view" class="flex-1 overflow-auto p-4 text-[11px] font-mono leading-relaxed text-cyan-200 select-all whitespace-pre"></pre>
+      </div>
+
+      <!-- Footer Status Bar -->
+      <div class="bg-studio-900 border-t border-studio-800 px-3 py-1.5 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="footer-hint">Drag &amp; drop Animation.json + spritemap1.json + spritemap1.png/.jpg anywhere</span>
+        <span id="footer-stats" class="font-mono text-slate-300">0 SubTextures</span>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Live FNF Animation Stage & Composited Frame Strip -->
+    <aside class="lg:col-span-3 bg-studio-900 p-3.5 flex flex-col gap-3.5 overflow-y-auto lg:max-h-[calc(100vh-57px)]">
+
+      <!-- Live Animation Stage -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              Live Stage Preview
+            </h2>
+            <p id="active-anim-title" class="text-xs font-mono text-cyan-300 font-semibold mt-0.5 truncate max-w-[190px]">BF idle dance</p>
+          </div>
+          <span id="stage-frame-counter" class="font-mono text-[11px] px-2 py-0.5 rounded bg-studio-950 text-slate-300 border border-studio-800">1 / 14</span>
+        </div>
+
+        <!-- Stage Canvas -->
+        <div id="stage-backdrop" class="relative h-56 rounded-xl bg-checker-dark border border-studio-700/80 flex items-center justify-center overflow-hidden">
+          <canvas id="stage-canvas" class="max-w-full max-h-full"></canvas>
+
+          <div class="absolute top-2 left-2 flex items-center gap-1">
+            <button id="btn-stage-crosshair" class="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-600 text-white border border-indigo-400/50 transition">
+              Origin
+            </button>
+            <button id="btn-stage-onion" class="px-2 py-0.5 rounded text-[10px] font-medium bg-studio-950/85 text-slate-400 hover:text-white border border-studio-700 transition">
+              Onion Skin
+            </button>
+            <button id="btn-stage-flipx" class="px-2 py-0.5 rounded text-[10px] font-medium bg-studio-950/85 text-slate-400 hover:text-white border border-studio-700 transition">
+              Flip X
+            </button>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev-frame" class="p-2 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-700 transition" title="Previous Frame">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M8.445 14.832A1 1 0 0010 14v-2.798l5.445 3.63A1 1 0 0017 14V6a1 1 0 00-1.555-.832L10 8.798V6a1 1 0 00-1.555-.832l-6 4a1 1 0 000 1.664l6 4z"/></svg>
+          </button>
+
+          <button id="btn-play-pause" class="flex-1 py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow">
+            <span id="play-pause-label">Pause</span>
+          </button>
+
+          <button id="btn-next-frame" class="p-2 rounded-lg bg-studio-800 hover:bg-studio-700 text-slate-200 border border-studio-700 transition" title="Next Frame">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M4.555 5.168A1 1 0 003 6v8a1 1 0 001.555.832L10 11.202V14a1 1 0 001.555.832l6-4a1 1 0 000-1.664l-6-4A1 1 0 0010 6v2.798l-5.445-3.63z"/></svg>
+          </button>
+        </div>
+
+        <!-- Timeline Scrubber & FPS -->
+        <div class="space-y-1.5">
+          <input id="stage-scrubber" type="range" min="0" max="13" value="0" class="w-full" />
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Framerate (FRT)</span>
+            <div class="flex items-center gap-2">
+              <input id="input-fps" type="range" min="6" max="60" value="24" class="w-24" />
+              <span id="val-fps" class="font-mono text-cyan-300 w-11 text-right">24 fps</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-0.5">
+            <span class="text-slate-400">Stage Timing</span>
+            <select id="stage-timing-mode" class="bg-studio-950 border border-studio-700 rounded px-1.5 py-0.5 text-[10px] text-slate-200">
+              <option value="timeline" selected>Exact Timeline (Hold DU)</option>
+              <option value="unique">Keyframes Only (No Holds)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Composited Frames Strip for Selected Animation -->
+      <section class="bg-studio-850/90 border border-studio-800 rounded-xl p-3 flex-1 flex flex-col min-h-[220px]">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Composited Frames</h2>
+            <p class="text-[10px] text-slate-400">Reconstructed from symbol matrices (<code class="text-slate-300">MX</code>)</p>
+          </div>
+          <span id="strip-count-badge" class="text-[10px] font-mono text-slate-400">0 frames</span>
+        </div>
+
+        <div id="composited-strip" class="grid grid-cols-3 gap-2 overflow-y-auto pr-1 flex-1 content-start">
+          <!-- Thumbnails injected dynamically -->
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * TextureAtlas -> Sparrow v2 Converter (Adobe Animate Studio)
+     * Full hierarchical symbol evaluator (SD.S, TL.L, FR, SI, ASI, MX, TRP, FF, LP, ST),
+     * automatic scale compensation for resized JPG spritemaps, solid background keying,
+     * shared-origin frame trimming, MaxRects / shelf / grid packing, and Sparrow v2 XML export.
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // APPLICATION STATE
+      // =========================================================================
+      const state = {
+        animJson: null,
+        animFileName: 'Animation.json',
+        spritemapPages: new Map(), // pageId -> { json, jsonName, rawImage, imgName, keyedCanvas, scaleX, scaleY, hasNativeAlpha }
+        symbolMap: new Map(),      // SN -> symbol definition
+        spriteParts: new Map(),    // spriteName -> { pageId, x, y, w, h, rotated, sourceCanvas }
+
+        animations: [],            // [{ id, name, prefix, enabled, startFrame, duration, symbolName, firstFrame, loopType, frames: [], uniqueFrames: [] }]
+        activeAnimId: null,
+        activeFrameIdx: 0,
+        isPlaying: true,
+        fps: 24,
+        stageTimingMode: 'timeline',
+        frameAccumulator: 0,
+        lastTimestamp: 0,
+
+        // Keying options
+        keyMode: 'auto',
+        keyTolerance: 28,
+
+        // Packing options
+        packMode: 'maxrects',
+        frameSampling: 'alias',
+        outputScale: 1,
+        padding: 4,
+        maxAtlasWidth: 'auto',
+        gridCols: 0,
+        gridRows: 0,
+        sharedPivot: true,
+        potSize: false,
+
+        // Packed output
+        packedCanvas: null,
+        subTextures: [],           // [{ name, x, y, w, h, frameX, frameY, frameW, frameH, animName, frameIndex }]
+        xmlString: '',
+        selectedSubTextureIdx: -1,
+
+        // Viewport options
+        activeTab: 'packed',
+        showBoxes: true,
+        backdrop: 'checker-dark',
+        zoom: 0.5,
+        stageCrosshair: true,
+        stageOnion: false,
+        stageFlipX: false
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const dom = {
+        bundleUpload: document.getElementById('bundle-upload'),
+        uploadAnimOnly: document.getElementById('upload-anim-only'),
+        uploadMapOnly: document.getElementById('upload-map-only'),
+        uploadImgOnly: document.getElementById('upload-img-only'),
+        emptyStateOverlay: document.getElementById('empty-state-overlay'),
+        btnDownloadPng: document.getElementById('btn-download-png'),
+        btnDownloadXml: document.getElementById('btn-download-xml'),
+        btnDownloadBoth: document.getElementById('btn-download-both'),
+        btnDownloadXml2: document.getElementById('btn-download-xml-2'),
+        btnCopyXml: document.getElementById('btn-copy-xml'),
+
+        pillAnimJson: document.getElementById('pill-anim-json'),
+        pillSpriteJson: document.getElementById('pill-sprite-json'),
+        pillSpriteImg: document.getElementById('pill-sprite-img'),
+        atlasScaleBadge: document.getElementById('atlas-scale-badge'),
+        diagnosticBanner: document.getElementById('diagnostic-banner'),
+
+        alphaStatusTag: document.getElementById('alpha-status-tag'),
+        selectKeyMode: document.getElementById('select-key-mode'),
+        inputKeyTol: document.getElementById('input-key-tol'),
+        valKeyTol: document.getElementById('val-key-tol'),
+
+        btnAnimsAll: document.getElementById('btn-anims-all'),
+        btnAnimsNone: document.getElementById('btn-anims-none'),
+        animationList: document.getElementById('animation-list'),
+
+        packMode: document.getElementById('pack-mode'),
+        frameSampling: document.getElementById('frame-sampling'),
+        outputScale: document.getElementById('output-scale'),
+        packPadding: document.getElementById('pack-padding'),
+        maxAtlasWidth: document.getElementById('max-atlas-width'),
+        gridCols: document.getElementById('grid-cols'),
+        gridRows: document.getElementById('grid-rows'),
+        sharedPivotMode: document.getElementById('shared-pivot-mode'),
+        potSizeMode: document.getElementById('pot-size-mode'),
+        btnRebuildSheet: document.getElementById('btn-rebuild-sheet'),
+        packedDimsBadge: document.getElementById('packed-dims-badge'),
+
+        toggleBoxes: document.getElementById('toggle-boxes'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        btnZoomFit: document.getElementById('btn-zoom-fit'),
+        zoomLabel: document.getElementById('zoom-label'),
+
+        subtextureInspector: document.getElementById('subtexture-inspector'),
+        inspectorName: document.getElementById('inspector-name'),
+        inspectorCoords: document.getElementById('inspector-coords'),
+
+        dropOverlay: document.getElementById('drop-overlay'),
+        tabPacked: document.getElementById('tab-packed'),
+        tabSource: document.getElementById('tab-source'),
+        tabXml: document.getElementById('tab-xml'),
+        sourceEmptyOverlay: document.getElementById('source-empty-overlay'),
+        packedCanvas: document.getElementById('packed-canvas'),
+        sourceCanvas: document.getElementById('source-canvas'),
+        xmlCodeView: document.getElementById('xml-code-view'),
+        xmlLineCount: document.getElementById('xml-line-count'),
+        footerHint: document.getElementById('footer-hint'),
+        footerStats: document.getElementById('footer-stats'),
+
+        activeAnimTitle: document.getElementById('active-anim-title'),
+        stageFrameCounter: document.getElementById('stage-frame-counter'),
+        stageBackdrop: document.getElementById('stage-backdrop'),
+        stageCanvas: document.getElementById('stage-canvas'),
+        btnStageCrosshair: document.getElementById('btn-stage-crosshair'),
+        btnStageOnion: document.getElementById('btn-stage-onion'),
+        btnStageFlipX: document.getElementById('btn-stage-flipx'),
+        btnPrevFrame: document.getElementById('btn-prev-frame'),
+        btnPlayPause: document.getElementById('btn-play-pause'),
+        playPauseLabel: document.getElementById('play-pause-label'),
+        btnNextFrame: document.getElementById('btn-next-frame'),
+        stageScrubber: document.getElementById('stage-scrubber'),
+        inputFps: document.getElementById('input-fps'),
+        valFps: document.getElementById('val-fps'),
+        stageTimingMode: document.getElementById('stage-timing-mode'),
+
+        stripCountBadge: document.getElementById('strip-count-badge'),
+        compositedStrip: document.getElementById('composited-strip')
+      };
+
+      // =========================================================================
+      // MATRIX & GEOMETRY MATH HELPERS
+      // =========================================================================
+      const IDENTITY_MATRIX = [1, 0, 0, 1, 0, 0];
+
+      function multiplyMatrix(m1, m2) {
+        return [
+          m1[0] * m2[0] + m1[2] * m2[1],
+          m1[1] * m2[0] + m1[3] * m2[1],
+          m1[0] * m2[2] + m1[2] * m2[3],
+          m1[1] * m2[2] + m1[3] * m2[3],
+          m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+          m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+        ];
+      }
+
+      function transformPoint(m, x, y) {
+        return {
+          x: m[0] * x + m[2] * y + m[4],
+          y: m[1] * x + m[3] * y + m[5]
+        };
+      }
+
+      function parseMatrix(mx) {
+        if (Array.isArray(mx) && mx.length >= 6) {
+          return [
+            Number(mx[0]) || 0,
+            Number(mx[1]) || 0,
+            Number(mx[2]) || 0,
+            Number(mx[3]) || 0,
+            Number(mx[4]) || 0,
+            Number(mx[5]) || 0
+          ];
+        }
+        if (mx && typeof mx === 'object') {
+          return [
+            mx.a !== undefined ? Number(mx.a) : 1,
+            mx.b !== undefined ? Number(mx.b) : 0,
+            mx.c !== undefined ? Number(mx.c) : 0,
+            mx.d !== undefined ? Number(mx.d) : 1,
+            mx.tx !== undefined ? Number(mx.tx) : 0,
+            mx.ty !== undefined ? Number(mx.ty) : 0
+          ];
+        }
+        return IDENTITY_MATRIX;
+      }
+
+      function nextPowerOfTwo(n) {
+        let v = 1;
+        while (v < n) v <<= 1;
+        return v;
+      }
+
+      // =========================================================================
+      // BACKGROUND KEYING & ALPHA DETECTION
+      // =========================================================================
+      function detectNativeAlpha(img) {
+        const c = document.createElement('canvas');
+        const w = Math.min(256, img.width || img.naturalWidth || 1);
+        const h = Math.min(256, img.height || img.naturalHeight || 1);
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        for (let i = 3; i < data.length; i += 16) {
+          if (data[i] < 250) return true;
+        }
+        return false;
+      }
+
+      function createKeyedCanvas(img, mode, tolerance, hasNativeAlpha) {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const effectiveMode = mode === 'auto' ? (hasNativeAlpha ? 'none' : 'global') : mode;
+        if (effectiveMode === 'none') return canvas;
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        // Sample top-left corner color as background key
+        const bgR = data[0];
+        const bgG = data[1];
+        const bgB = data[2];
+        const tolSq = tolerance * tolerance * 3;
+
+        const matchesBg = (idx) => {
+          const dr = data[idx] - bgR;
+          const dg = data[idx + 1] - bgG;
+          const db = data[idx + 2] - bgB;
+          return (dr * dr + dg * dg + db * db) <= tolSq;
+        };
+
+        if (effectiveMode === 'corner') {
+          const visited = new Uint8Array(w * h);
+          const stack = [0, w - 1, (h - 1) * w, h * w - 1];
+          while (stack.length > 0) {
+            const p = stack.pop();
+            if (p < 0 || p >= w * h || visited[p]) continue;
+            visited[p] = 1;
+            const idx = p * 4;
+            if (!matchesBg(idx)) continue;
+            data[idx + 3] = 0;
+            const x = p % w;
+            const y = (p / w) | 0;
+            if (x > 0) stack.push(p - 1);
+            if (x < w - 1) stack.push(p + 1);
+            if (y > 0) stack.push(p - w);
+            if (y < h - 1) stack.push(p + w);
+          }
+        } else {
+          // Smart edge-safe global color key: protect thin ink outlines adjacent to colorful pixels
+          const isBgMask = new Uint8Array(w * h);
+          for (let p = 0; p < w * h; p++) {
+            if (matchesBg(p * 4)) isBgMask[p] = 1;
+          }
+          // Erode mask by 1px so 1-2px dark outlines touching colored interior pixels stay opaque
+          const eroded = new Uint8Array(w * h);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const p = y * w + x;
+              if (
+                isBgMask[p] &&
+                isBgMask[p - 1] && isBgMask[p + 1] &&
+                isBgMask[p - w] && isBgMask[p + w]
+              ) {
+                eroded[p] = 1;
+              }
+            }
+          }
+          // Border pixels
+          for (let x = 0; x < w; x++) {
+            if (isBgMask[x]) eroded[x] = 1;
+            const bp = (h - 1) * w + x;
+            if (isBgMask[bp]) eroded[bp] = 1;
+          }
+          for (let y = 0; y < h; y++) {
+            const lp = y * w;
+            const rp = y * w + (w - 1);
+            if (isBgMask[lp]) eroded[lp] = 1;
+            if (isBgMask[rp]) eroded[rp] = 1;
+          }
+          // Dilate back 1px into pure background pixels
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const p = y * w + x;
+              if (!isBgMask[p]) continue;
+              const nearOpenBg =
+                eroded[p] ||
+                (x > 0 && eroded[p - 1]) ||
+                (x < w - 1 && eroded[p + 1]) ||
+                (y > 0 && eroded[p - w]) ||
+                (y < h - 1 && eroded[p + w]);
+              if (nearOpenBg) {
+                data[p * 4 + 3] = 0;
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        return canvas;
+      }
+
+      // =========================================================================
+      // FILE INGESTION & BUNDLE SYNCHRONIZATION
+      // =========================================================================
+      function inferPageId(name) {
+        const match = String(name || '').match(/spritemap(\d+)/i);
+        return match ? match[1] : '1';
+      }
+
+      function getOrCreatePage(pageId) {
+        if (!state.spritemapPages.has(pageId)) {
+          state.spritemapPages.set(pageId, {
+            json: null,
+            jsonName: `spritemap${pageId}.json`,
+            rawImage: null,
+            imgName: `spritemap${pageId}.png`,
+            keyedCanvas: null,
+            scaleX: 1,
+            scaleY: 1,
+            hasNativeAlpha: true
+          });
+        }
+        return state.spritemapPages.get(pageId);
+      }
+
+      async function handleUploadedFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        for (const file of files) {
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith('.json')) {
+            try {
+              const text = await file.text();
+              const parsed = JSON.parse(text);
+              if (parsed.AN || parsed.SD) {
+                state.animJson = parsed;
+                state.animFileName = file.name;
+              } else if (parsed.ATLAS && parsed.ATLAS.SPRITES) {
+                const pageId = inferPageId(file.name);
+                const page = getOrCreatePage(pageId);
+                page.json = parsed;
+                page.jsonName = file.name;
+              } else {
+                showToast(`Unrecognized JSON structure in ${file.name}`, 'warn');
+              }
+            } catch (err) {
+              showToast(`Failed to parse ${file.name}: ${err.message}`, 'error');
+            }
+          } else if (file.type.startsWith('image/') || /\.(png|jpg|jpeg|webp)$/i.test(lower)) {
+            await new Promise((resolve) => {
+              const url = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = () => {
+                const pageId = inferPageId(file.name);
+                const page = getOrCreatePage(pageId);
+                page.rawImage = img;
+                page.imgName = file.name;
+                page.hasNativeAlpha = detectNativeAlpha(img);
+                URL.revokeObjectURL(url);
+                resolve();
+              };
+              img.onerror = () => {
+                URL.revokeObjectURL(url);
+                showToast(`Could not load image ${file.name}`, 'error');
+                resolve();
+              };
+              img.src = url;
+            });
+          }
+        }
+
+        syncAtlasDataAndRebuild();
+      }
+
+      function updateDiagnosticPills() {
+        const hasAnim = Boolean(state.animJson);
+        const page1 = state.spritemapPages.get('1') || Array.from(state.spritemapPages.values())[0];
+        const hasMapJson = Boolean(page1 && page1.json);
+        const hasMapImg = Boolean(page1 && page1.rawImage);
+
+        const setPill = (el, label, ok, statusText) => {
+          el.className = `flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-950 border ${
+            ok ? 'border-emerald-500/40' : 'border-rose-500/40'
+          }`;
+          el.innerHTML = `<span class="font-mono text-slate-300 truncate">${escapeXml(label)}</span>` +
+            `<span class="${ok ? 'text-emerald-400' : 'text-rose-400'} font-medium shrink-0 ml-2">${escapeXml(statusText)}</span>`;
+        };
+
+        setPill(dom.pillAnimJson, state.animFileName, hasAnim, hasAnim ? 'Loaded' : 'Missing');
+        setPill(
+          dom.pillSpriteJson,
+          page1 ? page1.jsonName : 'spritemap1.json',
+          hasMapJson,
+          hasMapJson ? `${page1.json.ATLAS.SPRITES.length} parts` : 'Missing'
+        );
+        setPill(
+          dom.pillSpriteImg,
+          page1 ? page1.imgName : 'spritemap1.png',
+          hasMapImg,
+          hasMapImg ? `${page1.rawImage.naturalWidth}×${page1.rawImage.naturalHeight}` : 'Missing'
+        );
+
+        if (page1 && page1.rawImage) {
+          dom.atlasScaleBadge.textContent = `${page1.scaleX.toFixed(2)}x scale`;
+          dom.alphaStatusTag.textContent = page1.hasNativeAlpha ? 'Native Alpha' : 'Opaque BG';
+        } else {
+          dom.atlasScaleBadge.textContent = '1.00x scale';
+          dom.alphaStatusTag.textContent = 'No Image';
+        }
+
+        const missing = [];
+        if (!hasAnim) missing.push('Animation.json');
+        if (!hasMapJson) missing.push('spritemap1.json');
+        if (!hasMapImg) missing.push('spritemap1.png / .jpg');
+
+        if (dom.emptyStateOverlay) {
+          dom.emptyStateOverlay.classList.toggle('hidden', hasAnim && hasMapJson && hasMapImg);
+        }
+
+        if (missing.length > 0) {
+          dom.diagnosticBanner.classList.remove('hidden');
+          dom.diagnosticBanner.textContent = `Waiting for: ${missing.join(', ')}. Drop or upload them together to composite animations.`;
+        } else {
+          dom.diagnosticBanner.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // ATLAS SYMBOL & TIMELINE EVALUATION
+      // =========================================================================
+      function buildSpritePartsLookup() {
+        state.spriteParts.clear();
+
+        for (const [pageId, page] of state.spritemapPages.entries()) {
+          if (!page.json || !page.rawImage) continue;
+
+          const metaW = page.json.meta && page.json.meta.size ? Number(page.json.meta.size.w) : page.rawImage.naturalWidth;
+          const metaH = page.json.meta && page.json.meta.size ? Number(page.json.meta.size.h) : page.rawImage.naturalHeight;
+          page.scaleX = metaW > 0 ? page.rawImage.naturalWidth / metaW : 1;
+          page.scaleY = metaH > 0 ? page.rawImage.naturalHeight / metaH : 1;
+
+          page.keyedCanvas = createKeyedCanvas(page.rawImage, state.keyMode, state.keyTolerance, page.hasNativeAlpha);
+
+          const sprites = (page.json.ATLAS && page.json.ATLAS.SPRITES) || [];
+          for (const item of sprites) {
+            const sp = item.SPRITE;
+            if (!sp || sp.name === undefined) continue;
+            state.spriteParts.set(String(sp.name), {
+              pageId,
+              x: Number(sp.x) || 0,
+              y: Number(sp.y) || 0,
+              w: Number(sp.w) || 0,
+              h: Number(sp.h) || 0,
+              rotated: Boolean(sp.rotated),
+              scaleX: page.scaleX,
+              scaleY: page.scaleY,
+              sourceCanvas: page.keyedCanvas
+            });
+          }
+        }
+      }
+
+      function getSymbolTotalFrames(symbolDef) {
+        if (!symbolDef || !symbolDef.TL || !Array.isArray(symbolDef.TL.L)) return 1;
+        let maxF = 1;
+        for (const layer of symbolDef.TL.L) {
+          if (!Array.isArray(layer.FR)) continue;
+          for (const fr of layer.FR) {
+            const end = (Number(fr.I) || 0) + Math.max(1, Number(fr.DU) || 1);
+            if (end > maxF) maxF = end;
+          }
+        }
+        return maxF;
+      }
+
+      function collectLeafDrawOps(symbolDef, frameIndex, parentMatrix, ops, depth) {
+        if (depth > 16 || !symbolDef || !symbolDef.TL || !Array.isArray(symbolDef.TL.L)) return;
+
+        const layers = symbolDef.TL.L;
+        // Layers in Adobe Animate JSON are ordered top-to-bottom (L[0] is frontmost)
+        for (let li = layers.length - 1; li >= 0; li--) {
+          const layer = layers[li];
+          if (!Array.isArray(layer.FR) || layer.FR.length === 0) continue;
+
+          let activeKf = null;
+          for (const fr of layer.FR) {
+            const start = Number(fr.I) || 0;
+            const dur = Math.max(1, Number(fr.DU) || 1);
+            if (frameIndex >= start && frameIndex < start + dur) {
+              activeKf = fr;
+              break;
+            }
+          }
+          if (!activeKf || !Array.isArray(activeKf.E)) continue;
+
+          const kfStart = Number(activeKf.I) || 0;
+          const elapsedInKf = Math.max(0, frameIndex - kfStart);
+
+          // Elements inside a keyframe are ordered back-to-front (E[0] drawn first)
+          for (let ei = 0; ei < activeKf.E.length; ei++) {
+            const el = activeKf.E[ei];
+            if (el.ASI) {
+              const asi = el.ASI;
+              const part = state.spriteParts.get(String(asi.N));
+              if (!part) continue;
+              const m = multiplyMatrix(parentMatrix, parseMatrix(asi.MX));
+              ops.push({ part, matrix: m });
+            } else if (el.SI) {
+              const si = el.SI;
+              const childSym = state.symbolMap.get(String(si.SN));
+              if (!childSym) continue;
+              const childTotal = getSymbolTotalFrames(childSym);
+              const ff = Number(si.FF) || 0;
+              const loopMode = si.LP || 'LP';
+              let childFrame = ff;
+              if (loopMode === 'SF') {
+                childFrame = ff;
+              } else if (loopMode === 'PO') {
+                childFrame = Math.min(childTotal - 1, ff + elapsedInKf);
+              } else {
+                childFrame = (ff + elapsedInKf) % Math.max(1, childTotal);
+              }
+              const m = multiplyMatrix(parentMatrix, parseMatrix(si.MX));
+              collectLeafDrawOps(childSym, childFrame, m, ops, depth + 1);
+            }
+          }
+        }
+      }
+
+      function computeOpsBounds(ops) {
+        if (!ops || ops.length === 0) return { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+
+        for (const op of ops) {
+          const w = op.part.rotated ? op.part.h : op.part.w;
+          const h = op.part.rotated ? op.part.w : op.part.h;
+          const corners = [
+            transformPoint(op.matrix, 0, 0),
+            transformPoint(op.matrix, w, 0),
+            transformPoint(op.matrix, w, h),
+            transformPoint(op.matrix, 0, h)
+          ];
+          for (const pt of corners) {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y > maxY) maxY = pt.y;
+          }
+        }
+
+        if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 1, maxY: 1 };
+        return {
+          minX: Math.floor(minX),
+          minY: Math.floor(minY),
+          maxX: Math.ceil(maxX),
+          maxY: Math.ceil(maxY)
+        };
+      }
+
+      function renderOpsToCanvas(ops, bounds, scale = 1) {
+        const rawW = Math.max(1, bounds.maxX - bounds.minX);
+        const rawH = Math.max(1, bounds.maxY - bounds.minY);
+        const cw = Math.max(1, Math.round(rawW * scale));
+        const ch = Math.max(1, Math.round(rawH * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+
+        for (const op of ops) {
+          const p = op.part;
+          const sx = p.x * p.scaleX;
+          const sy = p.y * p.scaleY;
+          const sw = p.w * p.scaleX;
+          const sh = p.h * p.scaleY;
+          if (sw <= 0 || sh <= 0) continue;
+
+          ctx.save();
+          ctx.scale(scale, scale);
+          ctx.translate(-bounds.minX, -bounds.minY);
+          const m = op.matrix;
+          ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+
+          if (p.rotated) {
+            ctx.translate(0, p.w);
+            ctx.rotate(-Math.PI / 2);
+            ctx.drawImage(p.sourceCanvas, sx, sy, sw, sh, 0, 0, p.w, p.h);
+          } else {
+            ctx.drawImage(p.sourceCanvas, sx, sy, sw, sh, 0, 0, p.w, p.h);
+          }
+          ctx.restore();
+        }
+
+        return canvas;
+      }
+
+      function getFrameVisualSignature(ops) {
+        if (!ops || ops.length === 0) return 'empty';
+        return ops
+          .map((op) => `${op.part.pageId}:${op.part.x},${op.part.y},${op.part.w},${op.part.h}@${op.matrix.map((v) => v.toFixed(2)).join(',')}`)
+          .join('|');
+      }
+
+      function parseAnimationsFromAtlas() {
+        state.symbolMap.clear();
+        const prevSettings = new Map(state.animations.map((a) => [a.name, { enabled: a.enabled, prefix: a.prefix }]));
+        state.animations = [];
+
+        if (!state.animJson) return;
+
+        if (state.animJson.MD && Number(state.animJson.MD.FRT) > 0) {
+          state.fps = Number(state.animJson.MD.FRT);
+          dom.inputFps.value = state.fps;
+          dom.valFps.textContent = `${state.fps} fps`;
+        }
+
+        const symbols = (state.animJson.SD && state.animJson.SD.S) || [];
+        for (const sym of symbols) {
+          if (sym && sym.SN) state.symbolMap.set(String(sym.SN), sym);
+        }
+
+        const an = state.animJson.AN;
+        if (!an || !an.TL || !Array.isArray(an.TL.L)) return;
+
+        // Collect label frames and symbol instance frames across main timeline layers
+        const labels = [];
+        const symbolPlacements = [];
+
+        for (const layer of an.TL.L) {
+          if (!Array.isArray(layer.FR)) continue;
+          for (const fr of layer.FR) {
+            const start = Number(fr.I) || 0;
+            const dur = Math.max(1, Number(fr.DU) || 1);
+            if (fr.N) {
+              labels.push({ name: String(fr.N), start, dur });
+            }
+            if (Array.isArray(fr.E)) {
+              for (const el of fr.E) {
+                if (el.SI && el.SI.SN) {
+                  symbolPlacements.push({
+                    start,
+                    dur,
+                    symbolName: String(el.SI.SN),
+                    firstFrame: Number(el.SI.FF) || 0,
+                    loopType: el.SI.LP || 'LP',
+                    matrix: parseMatrix(el.SI.MX)
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        const entries = labels.length > 0
+          ? labels.map((lbl) => {
+              const matched = symbolPlacements.find((sp) => lbl.start >= sp.start && lbl.start < sp.start + sp.dur) ||
+                symbolPlacements.find((sp) => sp.start === lbl.start);
+              return {
+                name: lbl.name,
+                start: lbl.start,
+                dur: lbl.dur,
+                symbolName: matched ? matched.symbolName : (an.SN || lbl.name),
+                firstFrame: matched ? matched.firstFrame : 0,
+                loopType: matched ? matched.loopType : 'LP',
+                matrix: matched ? matched.matrix : IDENTITY_MATRIX
+              };
+            })
+          : symbolPlacements.map((sp, idx) => ({
+              name: sp.symbolName || `Animation_${idx}`,
+              start: sp.start,
+              dur: sp.dur,
+              symbolName: sp.symbolName,
+              firstFrame: sp.firstFrame,
+              loopType: sp.loopType,
+              matrix: sp.matrix
+            }));
+
+        // Fallback if AN itself points directly to a symbol with no nested labels
+        if (entries.length === 0 && an.SN && state.symbolMap.has(String(an.SN))) {
+          const sym = state.symbolMap.get(String(an.SN));
+          entries.push({
+            name: an.N || an.SN,
+            start: 0,
+            dur: getSymbolTotalFrames(sym),
+            symbolName: String(an.SN),
+            firstFrame: 0,
+            loopType: 'LP',
+            matrix: IDENTITY_MATRIX
+          });
+        }
+
+        entries.forEach((entry, idx) => {
+          const sym = state.symbolMap.get(entry.symbolName);
+          const symTotal = sym ? getSymbolTotalFrames(sym) : 1;
+          const totalFrames = Math.max(1, Math.min(entry.dur, symTotal > 1 ? Math.max(entry.dur, symTotal) : 1));
+          const frames = [];
+          const uniqueFrames = [];
+          let lastSig = null;
+
+          // Shared origin bounds across all frames of this animation
+          let sharedMinX = Infinity;
+          let sharedMinY = Infinity;
+          let sharedMaxX = -Infinity;
+          let sharedMaxY = -Infinity;
+
+          const rawFrameData = [];
+          for (let f = 0; f < totalFrames; f++) {
+            const ops = [];
+            if (sym) {
+              const targetF = entry.loopType === 'SF'
+                ? entry.firstFrame
+                : (entry.firstFrame + f) % Math.max(1, symTotal);
+              collectLeafDrawOps(sym, targetF, entry.matrix, ops, 0);
+            }
+            const bounds = computeOpsBounds(ops);
+            if (bounds.minX < sharedMinX) sharedMinX = bounds.minX;
+            if (bounds.minY < sharedMinY) sharedMinY = bounds.minY;
+            if (bounds.maxX > sharedMaxX) sharedMaxX = bounds.maxX;
+            if (bounds.maxY > sharedMaxY) sharedMaxY = bounds.maxY;
+            rawFrameData.push({ ops, bounds, sig: getFrameVisualSignature(ops) });
+          }
+
+          if (!Number.isFinite(sharedMinX)) {
+            sharedMinX = 0; sharedMinY = 0; sharedMaxX = 1; sharedMaxY = 1;
+          }
+          const sharedBounds = { minX: sharedMinX, minY: sharedMinY, maxX: sharedMaxX, maxY: sharedMaxY };
+
+          rawFrameData.forEach((fd, fIdx) => {
+            const canvas = renderOpsToCanvas(fd.ops, fd.bounds, state.outputScale);
+            const frameObj = {
+              index: fIdx,
+              ops: fd.ops,
+              bounds: fd.bounds,
+              sharedBounds,
+              sig: fd.sig,
+              canvas
+            };
+            frames.push(frameObj);
+            if (fd.sig !== lastSig) {
+              uniqueFrames.push(frameObj);
+              lastSig = fd.sig;
+            }
+          });
+
+          const saved = prevSettings.get(entry.name);
+          state.animations.push({
+            id: `anim_${idx}_${entry.name}`,
+            name: entry.name,
+            prefix: saved ? saved.prefix : (entry.symbolName || entry.name),
+            enabled: saved ? saved.enabled : true,
+            symbolName: entry.symbolName,
+            sharedBounds,
+            frames,
+            uniqueFrames
+          });
+        });
+
+        if (!state.animations.some((a) => a.id === state.activeAnimId)) {
+          state.activeAnimId = state.animations.length > 0 ? state.animations[0].id : null;
+          state.activeFrameIdx = 0;
+        }
+      }
+
+      // =========================================================================
+      // BIN PACKING & SPARROW v2 XML GENERATION
+      // =========================================================================
+      function packMaxRects(items, maxW, pad) {
+        let totalArea = 0;
+        let maxItemW = 1;
+        for (const it of items) {
+          totalArea += (it.w + pad) * (it.h + pad);
+          if (it.w + pad * 2 > maxItemW) maxItemW = it.w + pad * 2;
+        }
+        const targetW = maxW === 'auto'
+          ? Math.max(maxItemW, Math.ceil(Math.sqrt(totalArea * 1.15)))
+          : Math.max(maxItemW, Number(maxW) || 2048);
+
+        const sorted = [...items].sort((a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h));
+        const freeRects = [{ x: pad, y: pad, w: Math.max(1, targetW - pad), h: 1000000 }];
+        const placements = new Map();
+        let usedW = 1;
+        let usedH = 1;
+
+        for (const item of sorted) {
+          const rw = item.w + pad;
+          const rh = item.h + pad;
+          let bestIdx = -1;
+          let bestShortSide = Infinity;
+          let bestLongSide = Infinity;
+
+          for (let i = 0; i < freeRects.length; i++) {
+            const fr = freeRects[i];
+            if (fr.w >= rw && fr.h >= rh) {
+              const leftoverH = Math.abs(fr.w - rw);
+              const leftoverV = Math.abs(fr.h - rh);
+              const shortSide = Math.min(leftoverH, leftoverV);
+              const longSide = Math.max(leftoverH, leftoverV);
+              if (shortSide < bestShortSide || (shortSide === bestShortSide && longSide < bestLongSide)) {
+                bestIdx = i;
+                bestShortSide = shortSide;
+                bestLongSide = longSide;
+              }
+            }
+          }
+
+          if (bestIdx === -1) continue;
+          const chosen = freeRects[bestIdx];
+          placements.set(item.uid, { x: chosen.x, y: chosen.y });
+          usedW = Math.max(usedW, chosen.x + item.w + pad);
+          usedH = Math.max(usedH, chosen.y + item.h + pad);
+
+          // Split intersecting free rectangles
+          const placedBox = { x: chosen.x, y: chosen.y, w: rw, h: rh };
+          const nextFree = [];
+          for (const fr of freeRects) {
+            const intersects = !(
+              placedBox.x >= fr.x + fr.w ||
+              placedBox.x + placedBox.w <= fr.x ||
+              placedBox.y >= fr.y + fr.h ||
+              placedBox.y + placedBox.h <= fr.y
+            );
+            if (!intersects) {
+              nextFree.push(fr);
+              continue;
+            }
+            if (placedBox.x > fr.x) {
+              nextFree.push({ x: fr.x, y: fr.y, w: placedBox.x - fr.x, h: fr.h });
+            }
+            if (placedBox.x + placedBox.w < fr.x + fr.w) {
+              nextFree.push({
+                x: placedBox.x + placedBox.w,
+                y: fr.y,
+                w: fr.x + fr.w - (placedBox.x + placedBox.w),
+                h: fr.h
+              });
+            }
+            if (placedBox.y > fr.y) {
+              nextFree.push({ x: fr.x, y: fr.y, w: fr.w, h: placedBox.y - fr.y });
+            }
+            if (placedBox.y + placedBox.h < fr.y + fr.h) {
+              nextFree.push({
+                x: fr.x,
+                y: placedBox.y + placedBox.h,
+                w: fr.w,
+                h: fr.y + fr.h - (placedBox.y + placedBox.h)
+              });
+            }
+          }
+
+          // Prune redundant contained rectangles cleanly
+          freeRects.length = 0;
+          for (let i = 0; i < nextFree.length; i++) {
+            const a = nextFree[i];
+            if (a.w <= 0 || a.h <= 0) continue;
+            let contained = false;
+            for (let j = 0; j < nextFree.length; j++) {
+              if (i === j) continue;
+              const b = nextFree[j];
+              if (a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h) {
+                contained = true;
+                break;
+              }
+            }
+            if (!contained) freeRects.push(a);
+          }
+        }
+
+        return { placements, width: usedW, height: usedH };
+      }
+
+      function buildPackedSpritesheet() {
+        const enabledAnims = state.animations.filter((a) => a.enabled);
+        const scale = state.outputScale;
+        const pad = Math.max(0, state.padding);
+
+        if (enabledAnims.length === 0 || state.spriteParts.size === 0) {
+          state.packedCanvas = null;
+          state.subTextures = [];
+          state.xmlString = '<?xml version="1.0" encoding="utf-8"?>\n<TextureAtlas imagePath="spritesheet.png">\n</TextureAtlas>';
+          dom.xmlCodeView.textContent = state.xmlString;
+          dom.xmlLineCount.textContent = '(3 lines)';
+          dom.packedDimsBadge.textContent = '0 × 0';
+          dom.footerStats.textContent = '0 SubTextures';
+          const ctx = dom.packedCanvas.getContext('2d');
+          dom.packedCanvas.width = 400;
+          dom.packedCanvas.height = 240;
+          ctx.clearRect(0, 0, 400, 240);
+          return;
+        }
+
+        const logicalEntries = [];
+        const uniqueTextures = [];
+        const sigToUnique = new Map();
+
+        enabledAnims.forEach((anim) => {
+          const sourceFrames = state.frameSampling === 'unique' ? anim.uniqueFrames : anim.frames;
+          sourceFrames.forEach((fr, seqIdx) => {
+            const subName = `${anim.prefix}${String(seqIdx).padStart(4, '0')}`;
+            const frameX = state.sharedPivot
+              ? Math.round((anim.sharedBounds.minX - fr.bounds.minX) * scale)
+              : 0;
+            const frameY = state.sharedPivot
+              ? Math.round((anim.sharedBounds.minY - fr.bounds.minY) * scale)
+              : 0;
+            const frameW = state.sharedPivot
+              ? Math.max(fr.canvas.width, Math.round((anim.sharedBounds.maxX - anim.sharedBounds.minX) * scale))
+              : fr.canvas.width;
+            const frameH = state.sharedPivot
+              ? Math.max(fr.canvas.height, Math.round((anim.sharedBounds.maxY - anim.sharedBounds.minY) * scale))
+              : fr.canvas.height;
+
+            const aliasKey = `${anim.id}::${fr.sig}`;
+            let texItem = null;
+            if (state.frameSampling === 'alias' && sigToUnique.has(aliasKey)) {
+              texItem = sigToUnique.get(aliasKey);
+            } else {
+              texItem = {
+                uid: `tex_${uniqueTextures.length}`,
+                animId: anim.id,
+                canvas: fr.canvas,
+                w: fr.canvas.width,
+                h: fr.canvas.height
+              };
+              uniqueTextures.push(texItem);
+              if (state.frameSampling === 'alias') {
+                sigToUnique.set(aliasKey, texItem);
+              }
+            }
+
+            logicalEntries.push({
+              name: subName,
+              animName: anim.name,
+              frameIndex: fr.index,
+              texItem,
+              frameX,
+              frameY,
+              frameW,
+              frameH
+            });
+          });
+        });
+
+        let sheetW = 1;
+        let sheetH = 1;
+        let placements = new Map();
+
+        let effectiveMode = state.packMode;
+        if (state.gridRows > 0 && state.gridCols === 0 && effectiveMode !== 'uniform-grid') {
+          effectiveMode = 'uniform-grid';
+        }
+
+        if (effectiveMode === 'uniform-grid') {
+          let maxCellW = 1;
+          let maxCellH = 1;
+          for (const t of uniqueTextures) {
+            if (t.w > maxCellW) maxCellW = t.w;
+            if (t.h > maxCellH) maxCellH = t.h;
+          }
+          const cellW = maxCellW + pad;
+          const cellH = maxCellH + pad;
+          const count = uniqueTextures.length;
+          let cols = state.gridCols > 0 ? state.gridCols : 0;
+          let rows = state.gridRows > 0 ? state.gridRows : 0;
+
+          if (cols === 0 && rows > 0) {
+            cols = Math.max(1, Math.ceil(count / rows));
+          } else if (cols === 0 && rows === 0) {
+            cols = Math.max(1, Math.ceil(Math.sqrt(count)));
+          }
+          rows = Math.max(rows, Math.ceil(count / cols));
+
+          uniqueTextures.forEach((t, idx) => {
+            const c = idx % cols;
+            const r = Math.floor(idx / cols);
+            placements.set(t.uid, {
+              x: pad + c * cellW,
+              y: pad + r * cellH
+            });
+          });
+          sheetW = pad + cols * cellW;
+          sheetH = pad + rows * cellH;
+        } else if (effectiveMode === 'grouped-rows') {
+          let curY = pad;
+          let maxRowW = 1;
+          for (const anim of enabledAnims) {
+            const animTextures = uniqueTextures.filter((t) => t.animId === anim.id);
+            if (animTextures.length === 0) continue;
+            let curX = pad;
+            let rowH = 0;
+            let colCounter = 0;
+            const limitW = state.maxAtlasWidth === 'auto' ? Infinity : Number(state.maxAtlasWidth);
+
+            for (const t of animTextures) {
+              const hitColLimit = state.gridCols > 0 && colCounter >= state.gridCols;
+              const hitWidthLimit = curX + t.w + pad > limitW && colCounter > 0;
+              if (hitColLimit || hitWidthLimit) {
+                maxRowW = Math.max(maxRowW, curX);
+                curY += rowH + pad;
+                curX = pad;
+                rowH = 0;
+                colCounter = 0;
+              }
+              placements.set(t.uid, { x: curX, y: curY });
+              curX += t.w + pad;
+              rowH = Math.max(rowH, t.h);
+              colCounter++;
+            }
+            maxRowW = Math.max(maxRowW, curX);
+            curY += rowH + pad;
+          }
+          sheetW = maxRowW;
+          sheetH = curY;
+        } else if (effectiveMode === 'sparrow-trimmed') {
+          const sorted = [...uniqueTextures].sort((a, b) => b.h - a.h);
+          const totalArea = sorted.reduce((acc, t) => acc + (t.w + pad) * (t.h + pad), 0);
+          const limitW = state.maxAtlasWidth === 'auto'
+            ? Math.max(sorted[0].w + pad * 2, Math.ceil(Math.sqrt(totalArea * 1.15)))
+            : Number(state.maxAtlasWidth);
+
+          let curX = pad;
+          let curY = pad;
+          let rowH = 0;
+          let maxRowW = 1;
+          let colCounter = 0;
+
+          for (const t of sorted) {
+            const hitColLimit = state.gridCols > 0 && colCounter >= state.gridCols;
+            const hitWidthLimit = curX + t.w + pad > limitW && colCounter > 0;
+            if (hitColLimit || hitWidthLimit) {
+              maxRowW = Math.max(maxRowW, curX);
+              curY += rowH + pad;
+              curX = pad;
+              rowH = 0;
+              colCounter = 0;
+            }
+            placements.set(t.uid, { x: curX, y: curY });
+            curX += t.w + pad;
+            rowH = Math.max(rowH, t.h);
+            colCounter++;
+          }
+          sheetW = Math.max(maxRowW, curX);
+          sheetH = curY + rowH + pad;
+        } else {
+          const res = packMaxRects(uniqueTextures, state.maxAtlasWidth, pad);
+          placements = res.placements;
+          sheetW = res.width;
+          sheetH = res.height;
+        }
+
+        if (state.potSize) {
+          sheetW = nextPowerOfTwo(sheetW);
+          sheetH = nextPowerOfTwo(sheetH);
+        }
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = Math.max(1, sheetW);
+        outCanvas.height = Math.max(1, sheetH);
+        const outCtx = outCanvas.getContext('2d');
+
+        for (const t of uniqueTextures) {
+          const pos = placements.get(t.uid);
+          if (pos) {
+            outCtx.drawImage(t.canvas, pos.x, pos.y);
+          }
+        }
+        state.packedCanvas = outCanvas;
+
+        // Build SubTexture array & Sparrow v2 XML
+        const xmlLines = ['<?xml version="1.0" encoding="utf-8"?>', '<TextureAtlas imagePath="spritesheet.png">'];
+        state.subTextures = [];
+
+        for (const entry of logicalEntries) {
+          const pos = placements.get(entry.texItem.uid) || { x: 0, y: 0 };
+          const sub = {
+            name: entry.name,
+            x: pos.x,
+            y: pos.y,
+            w: entry.texItem.w,
+            h: entry.texItem.h,
+            frameX: entry.frameX,
+            frameY: entry.frameY,
+            frameW: entry.frameW,
+            frameH: entry.frameH,
+            animName: entry.animName,
+            frameIndex: entry.frameIndex
+          };
+          state.subTextures.push(sub);
+
+          xmlLines.push(
+            `\t<SubTexture name="${escapeXml(sub.name)}" x="${sub.x}" y="${sub.y}" width="${sub.w}" height="${sub.h}" frameX="${sub.frameX}" frameY="${sub.frameY}" frameWidth="${sub.frameW}" frameHeight="${sub.frameH}"/>`
+          );
+        }
+        xmlLines.push('</TextureAtlas>');
+        state.xmlString = xmlLines.join('\n');
+
+        dom.xmlCodeView.textContent = state.xmlString;
+        dom.xmlLineCount.textContent = `(${xmlLines.length} lines)`;
+        dom.packedDimsBadge.textContent = `${outCanvas.width} × ${outCanvas.height}`;
+        dom.footerStats.textContent = `${state.subTextures.length} SubTextures (${uniqueTextures.length} unique)`;
+
+        renderPackedCanvas();
+      }
+
+      // =========================================================================
+      // UI RENDERING (ANIMATION LIST, CANVASES, FRAME STRIP & LIVE STAGE)
+      // =========================================================================
+      function renderAnimationChecklist() {
+        dom.animationList.innerHTML = '';
+        if (state.animations.length === 0) {
+          dom.animationList.innerHTML = '<div class="text-[11px] text-slate-500 italic py-4 text-center">No animations parsed yet.</div>';
+          return;
+        }
+
+        state.animations.forEach((anim) => {
+          const isSelected = anim.id === state.activeAnimId;
+          const row = document.createElement('div');
+          row.className = `p-2 rounded-lg border transition cursor-pointer ${
+            isSelected
+              ? 'bg-indigo-950/60 border-cyan-500/60 shadow-sm'
+              : 'bg-studio-950/80 border-studio-800 hover:border-studio-700'
+          }`;
+
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 min-w-0 cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" ${anim.enabled ? 'checked' : ''} class="anim-enable-cb rounded bg-studio-900 border-studio-700 text-cyan-500 focus:ring-0" />
+                <span class="text-xs font-semibold truncate ${isSelected ? 'text-cyan-200' : 'text-slate-200'}">${escapeXml(anim.name)}</span>
+              </label>
+              <span class="text-[10px] font-mono text-slate-400 shrink-0">${anim.frames.length}f</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5" onclick="event.stopPropagation()">
+              <span class="text-[10px] text-slate-500 font-mono">XML:</span>
+              <input type="text" value="${escapeXml(anim.prefix)}" class="anim-prefix-input flex-1 bg-studio-900 border border-studio-700/80 rounded px-1.5 py-0.5 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-500" />
+            </div>
+          `;
+
+          row.addEventListener('click', () => {
+            state.activeAnimId = anim.id;
+            state.activeFrameIdx = 0;
+            state.frameAccumulator = 0;
+            renderAnimationChecklist();
+            renderCompositedStrip();
+            renderStageFrame();
+          });
+
+          const cb = row.querySelector('.anim-enable-cb');
+          cb.addEventListener('change', (e) => {
+            anim.enabled = e.target.checked;
+            buildPackedSpritesheet();
+          });
+
+          const prefixInput = row.querySelector('.anim-prefix-input');
+          prefixInput.addEventListener('change', (e) => {
+            anim.prefix = e.target.value.trim() || anim.name;
+            buildPackedSpritesheet();
+          });
+
+          dom.animationList.appendChild(row);
+        });
+      }
+
+      function renderPackedCanvas() {
+        const canvas = dom.packedCanvas;
+        const ctx = canvas.getContext('2d');
+        if (!state.packedCanvas) {
+          canvas.width = 0;
+          canvas.height = 0;
+          canvas.classList.remove('shadow-2xl');
+          return;
+        }
+
+        canvas.classList.add('shadow-2xl');
+        const w = state.packedCanvas.width;
+        const h = state.packedCanvas.height;
+        canvas.width = Math.max(1, Math.round(w * state.zoom));
+        canvas.height = Math.max(1, Math.round(h * state.zoom));
+
+        ctx.save();
+        ctx.scale(state.zoom, state.zoom);
+        ctx.drawImage(state.packedCanvas, 0, 0);
+
+        if (state.showBoxes) {
+          state.subTextures.forEach((sub, idx) => {
+            const isSel = idx === state.selectedSubTextureIdx;
+            ctx.strokeStyle = isSel ? '#f43f5e' : 'rgba(6, 182, 212, 0.75)';
+            ctx.lineWidth = (isSel ? 2.5 : 1) / state.zoom;
+            ctx.strokeRect(sub.x, sub.y, sub.w, sub.h);
+          });
+        }
+        ctx.restore();
+      }
+
+      function renderSourceCanvas() {
+        const canvas = dom.sourceCanvas;
+        const ctx = canvas.getContext('2d');
+        const page = state.spritemapPages.get('1') || Array.from(state.spritemapPages.values())[0];
+
+        if (!page || (!page.keyedCanvas && !page.rawImage)) {
+          canvas.width = 0;
+          canvas.height = 0;
+          canvas.classList.remove('shadow-2xl');
+          if (dom.sourceEmptyOverlay) dom.sourceEmptyOverlay.classList.remove('hidden');
+          return;
+        }
+
+        if (dom.sourceEmptyOverlay) dom.sourceEmptyOverlay.classList.add('hidden');
+        canvas.classList.add('shadow-2xl');
+        const src = page.keyedCanvas || page.rawImage;
+        const w = src.width || src.naturalWidth;
+        const h = src.height || src.naturalHeight;
+        canvas.width = Math.max(1, Math.round(w * state.zoom));
+        canvas.height = Math.max(1, Math.round(h * state.zoom));
+
+        ctx.save();
+        ctx.scale(state.zoom, state.zoom);
+        ctx.drawImage(src, 0, 0);
+
+        if (state.showBoxes) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+          ctx.lineWidth = 1.2 / state.zoom;
+          for (const part of state.spriteParts.values()) {
+            ctx.strokeRect(
+              part.x * part.scaleX,
+              part.y * part.scaleY,
+              part.w * part.scaleX,
+              part.h * part.scaleY
+            );
+          }
+        }
+        ctx.restore();
+      }
+
+      function getActiveAnimationFrames() {
+        const anim = state.animations.find((a) => a.id === state.activeAnimId);
+        if (!anim) return { anim: null, frames: [] };
+        const frames = state.stageTimingMode === 'unique' ? anim.uniqueFrames : anim.frames;
+        return { anim, frames };
+      }
+
+      function renderCompositedStrip() {
+        const { anim, frames } = getActiveAnimationFrames();
+        dom.compositedStrip.innerHTML = '';
+
+        if (!anim || frames.length === 0) {
+          dom.activeAnimTitle.textContent = 'No Animation';
+          dom.stripCountBadge.textContent = '0 frames';
+          return;
+        }
+
+        dom.activeAnimTitle.textContent = anim.name;
+        dom.stripCountBadge.textContent = `${frames.length} frames`;
+
+        frames.forEach((fr, idx) => {
+          const card = document.createElement('button');
+          const isCurrent = idx === state.activeFrameIdx;
+          card.className = `group relative rounded-lg border p-1.5 flex flex-col items-center justify-between transition bg-checker-dark ${
+            isCurrent ? 'border-cyan-400 ring-1 ring-cyan-400/60' : 'border-studio-700 hover:border-slate-500'
+          }`;
+
+          const thumb = document.createElement('canvas');
+          thumb.width = 64;
+          thumb.height = 64;
+          const tctx = thumb.getContext('2d');
+          const scale = Math.min(58 / fr.canvas.width, 58 / fr.canvas.height, 1);
+          const dw = fr.canvas.width * scale;
+          const dh = fr.canvas.height * scale;
+          tctx.drawImage(fr.canvas, (64 - dw) / 2, (64 - dh) / 2, dw, dh);
+
+          card.appendChild(thumb);
+          const lbl = document.createElement('span');
+          lbl.className = 'text-[9px] font-mono text-slate-300 bg-studio-950/85 px-1 rounded mt-1';
+          lbl.textContent = `#${idx}`;
+          card.appendChild(lbl);
+
+          card.addEventListener('click', () => {
+            state.activeFrameIdx = idx;
+            state.isPlaying = false;
+            dom.playPauseLabel.textContent = 'Play';
+            renderCompositedStrip();
+            renderStageFrame();
+          });
+
+          dom.compositedStrip.appendChild(card);
+        });
+      }
+
+      function renderStageFrame() {
+        const canvas = dom.stageCanvas;
+        const ctx = canvas.getContext('2d');
+        const box = dom.stageBackdrop.getBoundingClientRect();
+        const cw = Math.max(220, Math.floor(box.width || 280));
+        const ch = Math.max(180, Math.floor(box.height || 224));
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        ctx.clearRect(0, 0, cw, ch);
+
+        const { anim, frames } = getActiveAnimationFrames();
+        if (!anim || frames.length === 0) {
+          dom.stageFrameCounter.textContent = '0 / 0';
+          dom.stageScrubber.max = 0;
+          dom.stageScrubber.value = 0;
+          return;
+        }
+
+        if (state.activeFrameIdx >= frames.length) state.activeFrameIdx = 0;
+        const cur = frames[state.activeFrameIdx];
+
+        dom.stageFrameCounter.textContent = `${state.activeFrameIdx + 1} / ${frames.length}`;
+        dom.stageScrubber.max = Math.max(0, frames.length - 1);
+        dom.stageScrubber.value = state.activeFrameIdx;
+
+        const sb = anim.sharedBounds;
+        const totalW = Math.max(1, (sb.maxX - sb.minX) * state.outputScale);
+        const totalH = Math.max(1, (sb.maxY - sb.minY) * state.outputScale);
+        const fitScale = Math.min((cw - 32) / totalW, (ch - 32) / totalH, 1.5);
+
+        const baseX = (cw - totalW * fitScale) / 2;
+        const baseY = (ch - totalH * fitScale) / 2;
+
+        const drawFrame = (fr, alpha) => {
+          const offX = (fr.bounds.minX - sb.minX) * state.outputScale * fitScale;
+          const offY = (fr.bounds.minY - sb.minY) * state.outputScale * fitScale;
+          const dw = fr.canvas.width * fitScale;
+          const dh = fr.canvas.height * fitScale;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (state.stageFlipX) {
+            ctx.translate(cw, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(fr.canvas, baseX + offX, baseY + offY, dw, dh);
+          ctx.restore();
+        };
+
+        if (state.stageOnion && frames.length > 1) {
+          const prevIdx = (state.activeFrameIdx - 1 + frames.length) % frames.length;
+          drawFrame(frames[prevIdx], 0.25);
+        }
+
+        drawFrame(cur, 1);
+
+        if (state.stageCrosshair) {
+          const originX = baseX + (0 - sb.minX) * state.outputScale * fitScale;
+          const originY = baseY + (0 - sb.minY) * state.outputScale * fitScale;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(0, originY);
+          ctx.lineTo(cw, originY);
+          ctx.moveTo(originX, 0);
+          ctx.lineTo(originX, ch);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function syncAtlasDataAndRebuild() {
+        buildSpritePartsLookup();
+        updateDiagnosticPills();
+        parseAnimationsFromAtlas();
+        renderAnimationChecklist();
+        buildPackedSpritesheet();
+        renderSourceCanvas();
+        renderCompositedStrip();
+        renderStageFrame();
+      }
+
+      // =========================================================================
+      // EXPORT & CLIPBOARD UTILITIES (PNG, XML, PURE-JS ZIP)
+      // =========================================================================
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const border = type === 'error'
+          ? 'border-rose-500/60 bg-rose-950/90 text-rose-100'
+          : type === 'warn'
+            ? 'border-amber-500/60 bg-amber-950/90 text-amber-100'
+            : 'border-cyan-500/50 bg-studio-900/95 text-slate-100';
+        el.className = `px-3.5 py-2 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-opacity duration-300 ${border}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function downloadPng() {
+        if (!state.packedCanvas) {
+          showToast('Nothing to export yet — load an atlas bundle first.', 'warn');
+          return;
+        }
+        state.packedCanvas.toBlob((blob) => {
+          if (blob) {
+            triggerBlobDownload(blob, 'spritesheet.png');
+            showToast('Downloaded spritesheet.png');
+          }
+        }, 'image/png');
+      }
+
+      function downloadXml() {
+        if (!state.xmlString) {
+          showToast('No XML generated yet.', 'warn');
+          return;
+        }
+        const blob = new Blob([state.xmlString], { type: 'application/xml;charset=utf-8' });
+        triggerBlobDownload(blob, 'spritesheet.xml');
+        showToast('Downloaded spritesheet.xml');
+      }
+
+      function copyXmlToClipboard() {
+        if (!state.xmlString) return;
+        const ta = document.createElement('textarea');
+        ta.value = state.xmlString;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Sparrow v2 XML copied to clipboard!');
+        } catch (err) {
+          showToast('Failed to copy XML to clipboard.', 'error');
+        }
+        ta.remove();
+      }
+
+      function crc32(bytes) {
+        let crc = -1;
+        for (let i = 0; i < bytes.length; i++) {
+          crc ^= bytes[i];
+          for (let j = 0; j < 8; j++) {
+            crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+          }
+        }
+        return (crc ^ -1) >>> 0;
+      }
+
+      async function downloadZipBundle() {
+        if (!state.packedCanvas) {
+          showToast('Nothing to export yet — load an atlas bundle first.', 'warn');
+          return;
+        }
+        const pngBlob = await new Promise((res) => state.packedCanvas.toBlob(res, 'image/png'));
+        const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+        const xmlBytes = new TextEncoder().encode(state.xmlString);
+
+        const files = [
+          { name: 'spritesheet.png', data: pngBytes },
+          { name: 'spritesheet.xml', data: xmlBytes }
+        ];
+
+        const chunks = [];
+        const centralDir = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = new TextEncoder().encode(f.name);
+          const checksum = crc32(f.data);
+
+          const localHeader = new Uint8Array(30 + nameBytes.length);
+          const lView = new DataView(localHeader.buffer);
+          lView.setUint32(0, 0x04034b50, true);
+          lView.setUint16(4, 20, true);
+          lView.setUint16(6, 0, true);
+          lView.setUint16(8, 0, true);
+          lView.setUint16(10, 0, true);
+          lView.setUint16(12, 0, true);
+          lView.setUint32(14, checksum, true);
+          lView.setUint32(18, f.data.length, true);
+          lView.setUint32(22, f.data.length, true);
+          lView.setUint16(26, nameBytes.length, true);
+          lView.setUint16(28, 0, true);
+          localHeader.set(nameBytes, 30);
+
+          chunks.push(localHeader, f.data);
+
+          const cdHeader = new Uint8Array(46 + nameBytes.length);
+          const cView = new DataView(cdHeader.buffer);
+          cView.setUint32(0, 0x02014b50, true);
+          cView.setUint16(4, 20, true);
+          cView.setUint16(6, 20, true);
+          cView.setUint16(8, 0, true);
+          cView.setUint16(10, 0, true);
+          cView.setUint16(12, 0, true);
+          cView.setUint16(14, 0, true);
+          cView.setUint32(16, checksum, true);
+          cView.setUint32(20, f.data.length, true);
+          cView.setUint32(24, f.data.length, true);
+          cView.setUint16(28, nameBytes.length, true);
+          cView.setUint16(30, 0, true);
+          cView.setUint16(32, 0, true);
+          cView.setUint16(34, 0, true);
+          cView.setUint16(36, 0, true);
+          cView.setUint32(38, 0, true);
+          cView.setUint32(42, offset, true);
+          cdHeader.set(nameBytes, 46);
+
+          centralDir.push(cdHeader);
+          offset += localHeader.length + f.data.length;
+        }
+
+        const cdSize = centralDir.reduce((s, b) => s + b.length, 0);
+        const eocd = new Uint8Array(22);
+        const eView = new DataView(eocd.buffer);
+        eView.setUint32(0, 0x06054b50, true);
+        eView.setUint16(4, 0, true);
+        eView.setUint16(6, 0, true);
+        eView.setUint16(8, files.length, true);
+        eView.setUint16(10, files.length, true);
+        eView.setUint32(12, cdSize, true);
+        eView.setUint32(16, offset, true);
+        eView.setUint16(20, 0, true);
+
+        const zipBlob = new Blob([...chunks, ...centralDir, eocd], { type: 'application/zip' });
+        triggerBlobDownload(zipBlob, 'spritesheet_bundle.zip');
+        showToast('Downloaded spritesheet_bundle.zip');
+      }
+
+      // =========================================================================
+      // EVENT LISTENERS & MAIN ANIMATION LOOP
+      // =========================================================================
+      function bindEvents() {
+        dom.bundleUpload.addEventListener('change', (e) => handleUploadedFiles(e.target.files));
+        dom.uploadAnimOnly.addEventListener('change', (e) => handleUploadedFiles(e.target.files));
+        dom.uploadMapOnly.addEventListener('change', (e) => handleUploadedFiles(e.target.files));
+        dom.uploadImgOnly.addEventListener('change', (e) => handleUploadedFiles(e.target.files));
+
+        window.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dom.dropOverlay.classList.remove('hidden');
+        });
+        window.addEventListener('dragleave', (e) => {
+          if (e.relatedTarget === null) dom.dropOverlay.classList.add('hidden');
+        });
+        window.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dom.dropOverlay.classList.add('hidden');
+          if (e.dataTransfer && e.dataTransfer.files) {
+            handleUploadedFiles(e.dataTransfer.files);
+          }
+        });
+
+        // Exports
+        dom.btnDownloadPng.addEventListener('click', downloadPng);
+        dom.btnDownloadXml.addEventListener('click', downloadXml);
+        dom.btnDownloadXml2.addEventListener('click', downloadXml);
+        dom.btnDownloadBoth.addEventListener('click', downloadZipBundle);
+        dom.btnCopyXml.addEventListener('click', copyXmlToClipboard);
+
+        // Keying
+        dom.selectKeyMode.addEventListener('change', (e) => {
+          state.keyMode = e.target.value;
+          syncAtlasDataAndRebuild();
+        });
+        dom.inputKeyTol.addEventListener('input', (e) => {
+          state.keyTolerance = Number(e.target.value);
+          dom.valKeyTol.textContent = String(state.keyTolerance);
+        });
+        dom.inputKeyTol.addEventListener('change', () => syncAtlasDataAndRebuild());
+
+        // Animation checklist bulk toggles
+        dom.btnAnimsAll.addEventListener('click', () => {
+          state.animations.forEach((a) => (a.enabled = true));
+          renderAnimationChecklist();
+          buildPackedSpritesheet();
+        });
+        dom.btnAnimsNone.addEventListener('click', () => {
+          state.animations.forEach((a) => (a.enabled = false));
+          renderAnimationChecklist();
+          buildPackedSpritesheet();
+        });
+
+        // Packing settings
+        dom.packMode.addEventListener('change', (e) => {
+          state.packMode = e.target.value;
+          buildPackedSpritesheet();
+        });
+        dom.frameSampling.addEventListener('change', (e) => {
+          state.frameSampling = e.target.value;
+          buildPackedSpritesheet();
+        });
+        dom.outputScale.addEventListener('change', (e) => {
+          state.outputScale = Number(e.target.value) || 1;
+          syncAtlasDataAndRebuild();
+        });
+        dom.packPadding.addEventListener('change', (e) => {
+          state.padding = Math.max(0, Number(e.target.value) || 0);
+          buildPackedSpritesheet();
+        });
+        dom.maxAtlasWidth.addEventListener('change', (e) => {
+          state.maxAtlasWidth = e.target.value;
+          buildPackedSpritesheet();
+        });
+        dom.gridCols.addEventListener('change', (e) => {
+          state.gridCols = Math.max(0, Number(e.target.value) || 0);
+          buildPackedSpritesheet();
+        });
+        dom.gridRows.addEventListener('change', (e) => {
+          state.gridRows = Math.max(0, Number(e.target.value) || 0);
+          buildPackedSpritesheet();
+        });
+        dom.sharedPivotMode.addEventListener('change', (e) => {
+          state.sharedPivot = e.target.checked;
+          buildPackedSpritesheet();
+        });
+        dom.potSizeMode.addEventListener('change', (e) => {
+          state.potSize = e.target.checked;
+          buildPackedSpritesheet();
+        });
+        dom.btnRebuildSheet.addEventListener('click', () => {
+          syncAtlasDataAndRebuild();
+          showToast('Rebuilt spritesheet & Sparrow v2 XML');
+        });
+
+        // Center tabs
+        document.querySelectorAll('.center-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            document.querySelectorAll('.center-tab-btn').forEach((b) => {
+              const active = b.dataset.tab === state.activeTab;
+              b.className = `center-tab-btn px-2.5 py-1 rounded-md ${
+                active ? 'bg-indigo-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              }`;
+            });
+            dom.tabPacked.classList.toggle('hidden', state.activeTab !== 'packed');
+            dom.tabSource.classList.toggle('hidden', state.activeTab !== 'source');
+            dom.tabXml.classList.toggle('hidden', state.activeTab !== 'xml');
+            if (state.activeTab === 'source') renderSourceCanvas();
+            if (state.activeTab === 'packed') renderPackedCanvas();
+          });
+        });
+
+        // Boxes, Backdrop & Zoom
+        dom.toggleBoxes.addEventListener('change', (e) => {
+          state.showBoxes = e.target.checked;
+          renderPackedCanvas();
+          renderSourceCanvas();
+        });
+
+        document.querySelectorAll('.backdrop-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.backdrop = btn.dataset.backdrop;
+            const cls = state.backdrop === 'checker-light'
+              ? 'bg-checker-light'
+              : state.backdrop === 'solid-black'
+                ? 'bg-black'
+                : 'bg-checker-dark';
+            dom.tabPacked.className = `tab-pane ${state.activeTab === 'packed' ? '' : 'hidden'} flex-1 relative overflow-hidden flex flex-col ${cls}`;
+            dom.tabSource.className = `tab-pane ${state.activeTab === 'source' ? '' : 'hidden'} flex-1 relative overflow-hidden flex flex-col ${cls}`;
+          });
+        });
+
+        const updateZoom = (newZoom) => {
+          state.zoom = Math.max(0.1, Math.min(4, newZoom));
+          dom.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+          renderPackedCanvas();
+          renderSourceCanvas();
+        };
+
+        dom.btnZoomOut.addEventListener('click', () => updateZoom(state.zoom - 0.1));
+        dom.btnZoomIn.addEventListener('click', () => updateZoom(state.zoom + 0.1));
+        dom.btnZoomFit.addEventListener('click', () => {
+          const target = state.activeTab === 'source'
+            ? (state.spritemapPages.get('1') && state.spritemapPages.get('1').keyedCanvas)
+            : state.packedCanvas;
+          if (!target) return updateZoom(0.5);
+          const container = dom.tabPacked.getBoundingClientRect();
+          const fit = Math.min((container.width - 64) / target.width, (container.height - 64) / target.height, 1);
+          updateZoom(Math.max(0.1, fit));
+        });
+
+        // SubTexture click inspection
+        dom.packedCanvas.addEventListener('click', (e) => {
+          if (!state.packedCanvas || state.subTextures.length === 0) return;
+          const rect = dom.packedCanvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / state.zoom;
+          const y = (e.clientY - rect.top) / state.zoom;
+          const foundIdx = state.subTextures.findIndex(
+            (s) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h
+          );
+          state.selectedSubTextureIdx = foundIdx;
+          if (foundIdx >= 0) {
+            const s = state.subTextures[foundIdx];
+            dom.subtextureInspector.classList.remove('hidden');
+            dom.inspectorName.textContent = s.name;
+            dom.inspectorCoords.textContent = `x:${s.x} y:${s.y} w:${s.w} h:${s.h} | frameX:${s.frameX} frameY:${s.frameY} frameW:${s.frameW} frameH:${s.frameH}`;
+          } else {
+            dom.subtextureInspector.classList.add('hidden');
+          }
+          renderPackedCanvas();
+        });
+
+        // Stage playback controls
+        dom.btnPlayPause.addEventListener('click', () => {
+          state.isPlaying = !state.isPlaying;
+          dom.playPauseLabel.textContent = state.isPlaying ? 'Pause' : 'Play';
+        });
+        dom.btnPrevFrame.addEventListener('click', () => {
+          const { frames } = getActiveAnimationFrames();
+          if (frames.length === 0) return;
+          state.isPlaying = false;
+          dom.playPauseLabel.textContent = 'Play';
+          state.activeFrameIdx = (state.activeFrameIdx - 1 + frames.length) % frames.length;
+          renderCompositedStrip();
+          renderStageFrame();
+        });
+        dom.btnNextFrame.addEventListener('click', () => {
+          const { frames } = getActiveAnimationFrames();
+          if (frames.length === 0) return;
+          state.isPlaying = false;
+          dom.playPauseLabel.textContent = 'Play';
+          state.activeFrameIdx = (state.activeFrameIdx + 1) % frames.length;
+          renderCompositedStrip();
+          renderStageFrame();
+        });
+        dom.stageScrubber.addEventListener('input', (e) => {
+          state.isPlaying = false;
+          dom.playPauseLabel.textContent = 'Play';
+          state.activeFrameIdx = Number(e.target.value) || 0;
+          renderCompositedStrip();
+          renderStageFrame();
+        });
+        dom.inputFps.addEventListener('input', (e) => {
+          state.fps = Number(e.target.value) || 24;
+          dom.valFps.textContent = `${state.fps} fps`;
+        });
+        dom.stageTimingMode.addEventListener('change', (e) => {
+          state.stageTimingMode = e.target.value;
+          state.activeFrameIdx = 0;
+          renderCompositedStrip();
+          renderStageFrame();
+        });
+        dom.btnStageCrosshair.addEventListener('click', () => {
+          state.stageCrosshair = !state.stageCrosshair;
+          dom.btnStageCrosshair.className = `px-2 py-0.5 rounded text-[10px] font-medium border transition ${
+            state.stageCrosshair
+              ? 'bg-indigo-600 text-white border-indigo-400/50'
+              : 'bg-studio-950/85 text-slate-400 hover:text-white border-studio-700'
+          }`;
+          renderStageFrame();
+        });
+        dom.btnStageOnion.addEventListener('click', () => {
+          state.stageOnion = !state.stageOnion;
+          dom.btnStageOnion.className = `px-2 py-0.5 rounded text-[10px] font-medium border transition ${
+            state.stageOnion
+              ? 'bg-indigo-600 text-white border-indigo-400/50'
+              : 'bg-studio-950/85 text-slate-400 hover:text-white border-studio-700'
+          }`;
+          renderStageFrame();
+        });
+        dom.btnStageFlipX.addEventListener('click', () => {
+          state.stageFlipX = !state.stageFlipX;
+          dom.btnStageFlipX.className = `px-2 py-0.5 rounded text-[10px] font-medium border transition ${
+            state.stageFlipX
+              ? 'bg-indigo-600 text-white border-indigo-400/50'
+              : 'bg-studio-950/85 text-slate-400 hover:text-white border-studio-700'
+          }`;
+          renderStageFrame();
+        });
+      }
+
+      function animationLoop(timestamp) {
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+        const dt = (timestamp - state.lastTimestamp) / 1000;
+        state.lastTimestamp = timestamp;
+
+        if (state.isPlaying) {
+          const { frames } = getActiveAnimationFrames();
+          if (frames.length > 1) {
+            const step = 1 / Math.max(1, state.fps);
+            state.frameAccumulator += Math.min(dt, 0.25);
+            if (state.frameAccumulator >= step) {
+              const advance = Math.floor(state.frameAccumulator / step);
+              state.frameAccumulator %= step;
+              state.activeFrameIdx = (state.activeFrameIdx + advance) % frames.length;
+              renderStageFrame();
+            }
+          }
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      window.onload = function () {
+        bindEvents();
+        syncAtlasDataAndRebuild();
+        requestAnimationFrame(animationLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

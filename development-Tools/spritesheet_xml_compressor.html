@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spritesheet &amp; XML Compressor Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#111115',
+              850: '#16161c',
+              800: '#1e1e26',
+              700: '#2a2a35',
+            },
+            accent: {
+              500: '#6366f1',
+              400: '#818cf8',
+              emerald: '#10b981',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Transparency Checkerboard Patterns */
+    .bg-checkerboard {
+      background-color: #18181b;
+      background-image:
+        linear-gradient(45deg, #232329 25%, transparent 25%),
+        linear-gradient(-45deg, #232329 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #232329 75%),
+        linear-gradient(-45deg, transparent 75%, #232329 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .bg-stage-dark {
+      background-color: #0d0d11;
+    }
+
+    .bg-stage-green {
+      background-color: #16a34a;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -6px;
+      background: linear-gradient(135deg, #818cf8, #06b6d4);
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.65);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      background: linear-gradient(135deg, #818cf8, #06b6d4);
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.65);
+    }
+
+    .dropzone-active {
+      border-color: #818cf8 !important;
+      background-color: rgba(99, 102, 241, 0.12) !important;
+    }
+
+    /* High-contrast native select dropdown options */
+    select option {
+      background-color: #18181b;
+      color: #f4f4f5;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- TOP HEADER & IMPORT / PLAYBACK TOOLBAR -->
+  <header class="sticky top-0 z-30 bg-surface-900/95 backdrop-blur-md border-b border-zinc-800/90 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Brand & Status -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">Atlas Studio</h1>
+              <span id="sourceBadge" class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">
+                Awaiting Files
+              </span>
+            </div>
+            <p class="text-[11px] text-zinc-400 hidden sm:block">Alpha-safe downscaling &amp; Sparrow v2 XML jitter stabilizer</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher Tabs (Compressor vs. Stabilizer) -->
+        <div class="flex items-center bg-surface-950 border border-zinc-800 rounded-xl p-1 gap-1">
+          <button id="tabCompressorBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer">
+            1. Atlas Compressor
+          </button>
+          <button id="tabStabilizerBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-1.5">
+            <span>2. XML Jitter Stabilizer</span>
+            <span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono text-[9px] uppercase">Fix Jitter</span>
+          </button>
+        </div>
+
+        <!-- Mobile Clear Workspace -->
+        <button id="clearWorkspaceBtnMobile" type="button" class="lg:hidden text-xs px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 transition">
+          Clear
+        </button>
+      </div>
+
+      <!-- Compressor File Import Dropzones -->
+      <div id="compressorImportGroup" class="flex flex-wrap items-center gap-2">
+        <!-- Image Upload -->
+        <label id="imgDropZone" for="imageInput" class="flex-1 sm:flex-initial cursor-pointer group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700/80 border border-dashed border-zinc-700 hover:border-indigo-400 transition">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 truncate max-w-[125px]" id="imgFileName">No image loaded</span>
+              <span id="imgImportChip" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">0 KB</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">Drop PNG / WebP / JPG</div>
+          </div>
+          <input id="imageInput" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+        </label>
+
+        <!-- XML Upload -->
+        <label id="xmlDropZone" for="xmlInput" class="flex-1 sm:flex-initial cursor-pointer group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700/80 border border-dashed border-zinc-700 hover:border-indigo-400 transition">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 truncate max-w-[125px]" id="xmlFileName">No XML loaded</span>
+              <span id="xmlImportChip" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">0 KB</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">Drop Sparrow XML</div>
+          </div>
+          <input id="xmlInput" type="file" accept=".xml,text/xml" class="hidden" />
+        </label>
+
+        <!-- Total Imported Pill -->
+        <div class="hidden xl:flex flex-col justify-center px-3 py-1.5 rounded-xl bg-surface-850 border border-zinc-800 font-mono">
+          <span class="text-[9px] uppercase tracking-wider text-zinc-400">Total Imported</span>
+          <span id="totalImportedTopBadge" class="text-xs font-bold text-white">0 KB</span>
+        </div>
+
+        <button id="clearWorkspaceBtn" type="button" title="Clear loaded files" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-300 border border-zinc-700/80 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+          Clear
+        </button>
+      </div>
+
+      <!-- Stabilizer File Import Dropzones (Hidden until Stabilizer tab is active) -->
+      <div id="stabilizerImportGroup" class="hidden flex flex-wrap items-center gap-2">
+        <!-- Original / Reference XML -->
+        <label id="stabRefXmlDropZone" for="stabRefXmlInput" class="flex-1 sm:flex-initial cursor-pointer group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700/80 border border-dashed border-zinc-700 hover:border-cyan-400 transition">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 truncate max-w-[130px]" id="stabRefXmlName">1. Reference XML</span>
+              <span id="stabRefXmlChip" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">Optional</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">Original clean XML</div>
+          </div>
+          <input id="stabRefXmlInput" type="file" accept=".xml,text/xml" class="hidden" />
+        </label>
+
+        <!-- Jittery / Target XML -->
+        <label id="stabTargetXmlDropZone" for="stabTargetXmlInput" class="flex-1 sm:flex-initial cursor-pointer group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700/80 border border-dashed border-amber-500/50 hover:border-amber-400 transition">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 truncate max-w-[130px]" id="stabTargetXmlName">2. Jittery XML</span>
+              <span id="stabTargetXmlChip" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">0 KB</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">XML with position jitter</div>
+          </div>
+          <input id="stabTargetXmlInput" type="file" accept=".xml,text/xml" class="hidden" />
+        </label>
+
+        <!-- Target Spritesheet Image (Optional for visual preview) -->
+        <label id="stabImgDropZone" for="stabImgInput" class="flex-1 sm:flex-initial cursor-pointer group flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700/80 border border-dashed border-zinc-700 hover:border-emerald-400 transition">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-zinc-200 truncate max-w-[130px]" id="stabImgName">3. Spritesheet</span>
+              <span id="stabImgChip" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Preview</span>
+            </div>
+            <div class="text-[10px] text-zinc-400">PNG / WebP / JPG</div>
+          </div>
+          <input id="stabImgInput" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Playback & Inspection Sub-bar -->
+    <div class="max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-zinc-800/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Animation Selector -->
+        <div class="flex items-center gap-1.5 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 shadow-inner">
+          <span class="text-zinc-400 text-[11px] font-medium">Anim:</span>
+          <select id="animSelect" class="bg-zinc-900 text-zinc-100 font-mono text-xs font-semibold px-1.5 py-0.5 rounded focus:outline-none focus:ring-1 focus:ring-indigo-400 cursor-pointer">
+            <option value="" class="bg-zinc-900 text-zinc-300">-- Load XML --</option>
+          </select>
+        </div>
+
+        <!-- Play / Pause -->
+        <button id="playPauseBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition shadow-sm">
+          <svg id="pauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6 4a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1zm7 0a1 1 0 011 1v10a1 1 0 11-2 0V5a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          <svg id="playIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M6.5 4.5a1 1 0 011.53-.848l8 5a1 1 0 010 1.696l-8 5A1 1 0 016.5 14.5v-10z" clip-rule="evenodd" />
+          </svg>
+          <span id="playPauseText">Pause</span>
+        </button>
+
+        <!-- Frame Step & Indicator -->
+        <div class="flex items-center gap-1 bg-surface-800 border border-zinc-700/80 rounded-lg px-2 py-1 font-mono text-[11px] text-zinc-300">
+          <button id="prevFrameBtn" type="button" title="Previous Frame" class="hover:text-white px-1">&lt;</button>
+          <span id="frameCounter" class="min-w-[68px] text-center text-cyan-300">00 / 00</span>
+          <button id="nextFrameBtn" type="button" title="Next Frame" class="hover:text-white px-1">&gt;</button>
+        </div>
+
+        <!-- FPS Control -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-surface-800 border border-zinc-700/80 rounded-lg px-2.5 py-1">
+          <span class="text-zinc-400 text-[11px]">FPS:</span>
+          <input id="fpsInput" type="number" min="1" max="60" value="24" class="w-10 bg-transparent text-white font-mono text-xs text-center focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Visual Inspection Controls (Zoom, Background, Diff Mode) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Zoom -->
+        <div class="flex items-center gap-1.5 bg-surface-800 border border-zinc-700/80 rounded-lg px-2.5 py-1">
+          <span class="text-zinc-400 text-[11px]">Zoom:</span>
+          <input id="zoomSlider" type="range" min="50" max="250" value="100" class="w-16 sm:w-20" />
+          <span id="zoomLabel" class="font-mono text-[11px] text-zinc-200 w-9 text-right">100%</span>
+        </div>
+
+        <!-- Backdrop Switcher -->
+        <div class="flex items-center bg-surface-800 border border-zinc-700/80 rounded-lg p-0.5" title="Switch stage backdrop to inspect edge halos">
+          <button type="button" data-bg="checker" class="bg-toggle-btn px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-700 text-white">Grid</button>
+          <button type="button" data-bg="dark" class="bg-toggle-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white">Dark</button>
+          <button type="button" data-bg="green" class="bg-toggle-btn px-2 py-0.5 rounded-md text-[11px] font-medium text-zinc-400 hover:text-white">Green</button>
+        </div>
+
+        <!-- XML Frame Bounds Overlay Toggle -->
+        <button id="boundsToggleBtn" type="button" title="Overlay XML SubTexture bounds and frameX/frameY alignment box" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-300 text-[11px] font-medium transition">
+          Bounds: Off
+        </button>
+
+        <!-- Diff Highlight Toggle -->
+        <button id="diffToggleBtn" type="button" title="Highlight pixel differences between original and compressed" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-zinc-700/80 text-zinc-300 text-[11px] font-medium transition">
+          Diff: Off
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICATION / WARNING BANNER (Dynamic) -->
+  <div id="statusBanner" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3">
+    <div id="statusBannerInner" class="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span id="statusBannerText"></span>
+      </div>
+      <button id="closeBannerBtn" type="button" class="text-amber-300 hover:text-white font-bold px-1.5">&times;</button>
+    </div>
+  </div>
+
+  <!-- CENTER VIEWPORT: EQUAL-SIZE SIDE-BY-SIDE COMPARISON STAGE -->
+  <main class="flex-1 flex flex-col items-center justify-center px-3 sm:px-6 py-4 sm:py-6">
+    <div class="max-w-7xl w-full mx-auto">
+      
+      <!-- Comparison Cards Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+        
+        <!-- LEFT CARD: ORIGINAL IMPORT -->
+        <section class="flex flex-col rounded-2xl bg-surface-900 border border-zinc-800 shadow-2xl overflow-hidden">
+          <!-- Card Header -->
+          <div class="px-4 py-2.5 bg-surface-850 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="leftCardDot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+              <h2 id="leftCardTitle" class="text-xs font-bold uppercase tracking-wider text-zinc-200">Original Import</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+              <span id="origDimsBadge" class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/80">0 × 0 px</span>
+              <span id="origSizeBadge" class="px-2 py-0.5 rounded-md bg-cyan-950/70 text-cyan-200 border border-cyan-500/30 font-semibold">Image: 0 KB</span>
+              <span id="origXmlSizeBadge" class="px-2 py-0.5 rounded-md bg-amber-950/60 text-amber-200 border border-amber-500/30">XML: 0 KB</span>
+            </div>
+          </div>
+
+          <!-- Canvas Stage -->
+          <div id="leftStageWrap" class="relative flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[430px] bg-checkerboard flex items-center justify-center overflow-hidden p-3">
+            <canvas id="originalCanvas" class="max-w-full max-h-full block rounded-lg"></canvas>
+            <div id="leftEmptyPrompt" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+              <div class="px-4 py-3 rounded-2xl bg-surface-950/85 border border-zinc-800/90 backdrop-blur-sm max-w-xs">
+                <p class="text-xs font-semibold text-zinc-200 mb-1">Import Spritesheet &amp; XML</p>
+                <p class="text-[11px] text-zinc-400">Drop your PNG/WebP/JPG spritesheet and Sparrow v2 XML in the top bar to inspect and compress.</p>
+              </div>
+            </div>
+            <div class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[10px] text-zinc-300">
+              Raw Frame: <span id="origFrameDimText" class="text-white">--</span>
+            </div>
+            <div class="absolute bottom-2.5 right-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[10px] text-zinc-300">
+              Total Imported: <span id="origTotalStageText" class="text-white font-semibold">0 KB</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT CARD: COMPRESSED PREVIEW -->
+        <section class="flex flex-col rounded-2xl bg-surface-900 border border-indigo-500/40 shadow-2xl shadow-indigo-950/20 overflow-hidden">
+          <!-- Card Header -->
+          <div class="px-4 py-2.5 bg-surface-850 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="compStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 id="rightCardTitle" class="text-xs font-bold uppercase tracking-wider text-indigo-300">Compressed Preview</h2>
+              <span id="savingsBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold">
+                -0.0% saved
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+              <span id="compDimsBadge" class="px-2 py-0.5 rounded-md bg-indigo-950/60 text-indigo-200 border border-indigo-500/30">0 × 0 px</span>
+              <span id="compSizeBadge" class="px-2 py-0.5 rounded-md bg-emerald-950/70 text-emerald-200 border border-emerald-500/30 font-semibold">Image: 0 KB</span>
+              <span id="compXmlSizeBadge" class="px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700/80">XML: 0 KB</span>
+            </div>
+          </div>
+
+          <!-- Canvas Stage -->
+          <div id="rightStageWrap" class="relative flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[430px] bg-checkerboard flex items-center justify-center overflow-hidden p-3">
+            <canvas id="compressedCanvas" class="max-w-full max-h-full block rounded-lg"></canvas>
+            <div id="rightEmptyPrompt" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+              <div class="px-4 py-3 rounded-2xl bg-surface-950/85 border border-zinc-800/90 backdrop-blur-sm max-w-xs">
+                <p class="text-xs font-semibold text-indigo-300 mb-1">Live Output Preview</p>
+                <p class="text-[11px] text-zinc-400">Your compressed or jitter-stabilized animation preview will render here at 1:1 normalized scale.</p>
+              </div>
+            </div>
+            
+            <!-- Processing Overlay -->
+            <div id="processingOverlay" class="hidden absolute inset-0 bg-surface-950/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2 z-10">
+              <div class="w-7 h-7 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
+              <span class="text-xs font-medium text-indigo-200">Re-sampling atlas &amp; syncing XML...</span>
+            </div>
+
+            <div class="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[10px] text-zinc-300">
+              Frame: <span id="compFrameDimText" class="text-emerald-300">--</span>
+            </div>
+            <div class="absolute bottom-2.5 right-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-sm border border-white/10 font-mono text-[10px] text-cyan-300" id="compBundleStageText">
+              Bundle: 0 KB
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Subtle Helper Caption -->
+      <p class="text-center text-[11px] text-zinc-500 mt-2.5">
+        Both previews render inside identical normalized bounding boxes so you can inspect line sharpness, alpha edges, and animation alignment at 1:1 display scale.
+      </p>
+    </div>
+  </main>
+
+  <!-- BOTTOM DOCKED COMPRESSION & EXPORT BAR -->
+  <footer class="sticky bottom-0 z-30 bg-surface-900/95 backdrop-blur-xl border-t border-zinc-800 px-3 sm:px-6 py-3 shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+    <div id="compressorFooterInner" class="max-w-7xl mx-auto flex flex-col gap-2.5">
+      
+      <!-- Live Before vs. After File Size Summary Strip -->
+      <div id="sizeComparisonStrip" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-surface-850/90 border border-zinc-800/90 font-mono text-[11px]">
+        <div class="flex flex-wrap items-center gap-2 text-zinc-300">
+          <span class="text-zinc-400">Original Image:</span>
+          <span id="bottomOrigImgSize" class="font-bold text-white">0 KB</span>
+          <span class="text-indigo-400 font-bold">&rarr;</span>
+          <span class="text-zinc-400">Compressed Image:</span>
+          <span id="bottomCompImgSize" class="font-bold text-emerald-300">0 KB</span>
+          <span id="bottomSavingsPill" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+            (-0.0% saved)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-[11px]">
+          <span id="formatIncreaseHint" class="hidden text-amber-300 font-sans text-[11px]">
+            Tip: Source was compressed JPEG; PNG/WebP preserves transparency. Increase slider or use WebP to shrink further.
+          </span>
+          <span class="text-zinc-400">
+            Total Bundle: <span id="bottomOrigTotalSize" class="text-zinc-200">0 KB</span> &rarr; <span id="bottomCompTotalSize" class="text-cyan-300 font-semibold">0 KB</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- In-Engine Restore Scale Readout & Scale Calculator Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-950/60 via-surface-850 to-cyan-950/50 border border-indigo-500/30 text-xs">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5 text-indigo-300 font-semibold">
+            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span>Scale Compressed Sprite to Match Original Size:</span>
+          </div>
+          <div class="flex items-center gap-1.5 font-mono">
+            <span id="restoreMultiplierBadge" class="px-2.5 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-bold text-xs shadow-xs">
+              1.56x (156.3%)
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+          <label for="baseJsonScaleInput" class="text-zinc-400 font-sans">Original Engine Scale:</label>
+          <input
+            id="baseJsonScaleInput"
+            type="number"
+            step="0.05"
+            min="0.05"
+            max="20"
+            value="1.0"
+            title="Enter your sprite's original scale multiplier (default 1.0)"
+            class="w-16 px-2 py-0.5 rounded-lg bg-surface-950 border border-zinc-700 text-white text-center font-mono text-xs focus:outline-none focus:border-cyan-400"
+          />
+          <span class="text-zinc-500">&rarr;</span>
+          <span class="text-zinc-300 font-sans">New <code class="text-indigo-300 font-mono">"scale"</code>:</span>
+          <span id="newJsonScaleVal" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/25 text-white border border-indigo-400/40 font-bold text-xs">
+            1.56
+          </span>
+          <button
+            id="copyScaleBtn"
+            type="button"
+            title="Copy new scale multiplier to clipboard"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-sans font-semibold text-[11px] transition cursor-pointer"
+          >
+            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyScaleBtnText">Copy Scale</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      
+      <!-- Left: Compression Slider -->
+      <div class="flex-1 min-w-[260px]">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <label for="compressionSlider" class="text-xs font-bold uppercase tracking-wider text-zinc-200">
+              Compression Amount
+            </label>
+            <span id="compressionAmountVal" class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              45%
+            </span>
+          </div>
+          <div class="font-mono text-[11px] text-zinc-400">
+            Scale: <span id="scalePercentText" class="text-white font-semibold">64%</span>
+            <span class="mx-1 text-zinc-600">|</span>
+            Palette: <span id="paletteStatusText" class="text-cyan-300">Full RGBA Crisp</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[10px] font-mono text-zinc-500">0%</span>
+          <input id="compressionSlider" type="range" min="0" max="90" value="45" class="w-full" />
+          <span class="text-[10px] font-mono text-zinc-500">90%</span>
+        </div>
+      </div>
+
+      <!-- Middle: Quality Mode & XML Options -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Filtering / Encoding Mode -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Quality Engine</span>
+          <select id="qualityModeSelect" class="bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 font-medium focus:outline-none focus:border-indigo-400 cursor-pointer">
+            <option value="crisp-png" class="bg-zinc-900 text-zinc-100">Crisp Line-Art PNG (Alpha-Safe)</option>
+            <option value="quant-png" class="bg-zinc-900 text-zinc-100">Smart Palette PNG (High Compression)</option>
+            <option value="webp-hq" class="bg-zinc-900 text-zinc-100">Web-Optimized WebP (Smallest Size)</option>
+            <option value="pixel" class="bg-zinc-900 text-zinc-100">Pixel Art Nearest-Neighbor</option>
+          </select>
+        </div>
+
+        <!-- Atlas Layout / XML Packing Mode -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Atlas &amp; XML Mode</span>
+          <select id="atlasModeSelect" class="bg-zinc-900 border border-zinc-700 rounded-xl px-2.5 py-1.5 text-xs text-zinc-100 font-medium focus:outline-none focus:border-indigo-400 cursor-pointer">
+            <option value="direct" class="bg-zinc-900 text-zinc-100">Direct Scale (Exact 1:1 Atlas Map)</option>
+            <option value="repack" class="bg-zinc-900 text-zinc-100">Repack Tight Atlas (Trim &amp; Dedupe)</option>
+          </select>
+        </div>
+
+        <!-- XML Sync Toggles -->
+        <div class="flex flex-col gap-1 bg-surface-800/80 border border-zinc-700/80 rounded-xl px-3 py-1.5">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-zinc-200 select-none" title="Scales frameX, frameY, frameWidth, and frameHeight proportionally so sprite offsets stay locked in-engine">
+            <input id="autoScaleXmlCheck" type="checkbox" checked class="rounded accent-indigo-500 w-3.5 h-3.5 cursor-pointer" />
+            <span>Scale Frame Offsets</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] text-zinc-400 select-none" title="Includes frameX, frameY, frameWidth, and frameHeight attributes in exported XML">
+            <input id="cleanXmlCheck" type="checkbox" checked class="rounded accent-indigo-500 w-3.5 h-3.5 cursor-pointer" />
+            <span>Preserve Frame Offsets</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Right: Export Buttons -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="downloadImgBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="downloadImgBtnLabel">Image</span>
+        </button>
+
+        <button id="downloadXmlBtn" type="button" class="px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-zinc-200 border border-zinc-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="downloadXmlBtnLabel">XML</span>
+        </button>
+
+        <button id="downloadZipBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+          </svg>
+          <span id="downloadZipBtnLabel">Download .ZIP</span>
+        </button>
+      </div>
+
+      </div>
+    </div>
+
+    <!-- STABILIZER FOOTER CONTROLS (Shown when XML Jitter Stabilizer tab is active) -->
+    <div id="stabilizerFooterInner" class="hidden max-w-7xl mx-auto flex flex-col gap-2.5">
+      <!-- Diagnostics Summary Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-950/50 via-surface-850 to-cyan-950/50 border border-emerald-500/30 font-mono text-[11px]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold" id="stabActiveMethodBadge">
+            Reference Ratio Lock
+          </span>
+          <span class="text-zinc-300" id="stabDiagnosticSummary">
+            Load your Reference XML &amp; Jittery XML to recalculate exact sub-pixel frameX / frameY offsets.
+          </span>
+        </div>
+        <div class="flex items-center gap-3 text-zinc-400">
+          <span>Max Jitter Detected: <strong id="stabMaxJitterText" class="text-amber-300">0.0 px</strong></span>
+          <span>Frames Fixed: <strong id="stabFramesFixedText" class="text-emerald-300">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Stabilizer Settings & Export Row -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Stabilization Algorithm Selector -->
+          <div class="flex flex-col gap-1">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Stabilization Mode</span>
+            <select id="stabMethodSelect" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-zinc-100 font-medium focus:outline-none focus:border-emerald-400 cursor-pointer">
+              <option value="reference" class="bg-zinc-900 text-zinc-100">Match Original Reference XML (Exact Ratio Sync)</option>
+              <option value="duplicate-lock" class="bg-zinc-900 text-zinc-100">Lock Duplicate Frames + Smooth Micro-Jitter</option>
+              <option value="anchor-center" class="bg-zinc-900 text-zinc-100">Normalize Virtual Frame Anchor (Bottom-Center Lock)</option>
+            </select>
+          </div>
+
+          <!-- Jitter Threshold / Smoothing Strength -->
+          <div class="flex flex-col gap-1 min-w-[200px]">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Jitter Snap Threshold</span>
+              <span id="stabThresholdVal" class="font-mono text-[11px] font-bold text-emerald-300">2.5 px</span>
+            </div>
+            <input id="stabThresholdSlider" type="range" min="1" max="12" step="0.5" value="2.5" class="w-full" />
+          </div>
+
+          <!-- Options -->
+          <div class="flex flex-col gap-1 bg-surface-800/80 border border-zinc-700/80 rounded-xl px-3 py-1.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-zinc-200 select-none">
+              <input id="stabLockIdenticalCheck" type="checkbox" checked class="rounded accent-emerald-500 w-3.5 h-3.5 cursor-pointer" />
+              <span>Sync Identical Frame Rects</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] text-zinc-400 select-none">
+              <input id="stabNormalizeVirtualBoxCheck" type="checkbox" checked class="rounded accent-emerald-500 w-3.5 h-3.5 cursor-pointer" />
+              <span>Unify frameWidth / frameHeight per Anim</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Export Stabilized XML -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="downloadStabilizedXmlBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="downloadStabilizedXmlLabel">Download Stabilized .XML</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Spritesheet & Sparrow v2 XML Compressor Studio
+     * ----------------------------------------------------
+     * Handles:
+     * 1. Parsing custom Sparrow v2 XML files and grouping SubTextures into named animations (defaulting to 'idle').
+     * 2. Automatic coordinate space ratio detection when a downscaled image is paired with a larger XML.
+     * 3. Alpha-safe multi-step downsampling + optional palette quantization so dark outlines never develop halos.
+     * 4. Equal-scale side-by-side live animation playback with frame synchronization and pixel-diff inspection.
+     * 5. Sparrow v2 XML Jitter Stabilizer to eliminate sub-pixel rounding drift in frameX / frameY / frameWidth / frameHeight.
+     * 6. Zero-dependency CRC32 ZIP archive builder for instant offline `.zip` export of the compressed spritesheet + `.xml`.
+     */
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STATE MANAGEMENT
+      // =========================================================================
+      const state = {
+        activeTab: 'compressor',    // 'compressor' | 'stabilizer'
+        sourceImage: null,          // HTMLImageElement or HTMLCanvasElement
+        sourceImageName: '',
+        sourceImageBytes: 0,
+        sourceImageMime: 'image/png',
+        compressedCanvas: null,     // HTMLCanvasElement at exported resolution
+        compressedBlob: null,
+        compressedExt: 'png',
+        exportedSubTextures: [],    // Exact SubTexture coords matching compressedCanvas
+        xmlRawText: '',
+        xmlBytes: 0,
+        updatedXmlBytes: 0,
+        xmlFileName: '',
+        xmlImagePathAttr: 'spritesheet.png',
+        xmlNativeW: 0,              // Max right bound (x + width) from XML
+        xmlNativeH: 0,              // Max bottom bound (y + height) from XML
+        subTextures: [],            // Parsed SubTexture entries
+        animations: {},             // Map: animName -> array of frame objects
+        currentAnim: '',
+        currentFrameIdx: 0,
+        fps: 24,
+        isPlaying: true,
+        lastFrameTime: 0,
+        zoom: 1.0,
+        showBounds: false,
+        diffMode: false,
+        compressionAmount: 45,      // 0 to 90 (%)
+        qualityMode: 'crisp-png',   // 'crisp-png' | 'quant-png' | 'webp-hq' | 'pixel'
+        atlasMode: 'direct',        // 'direct' | 'repack'
+        autoScaleXml: true,
+        preserveOffsets: true,
+        baseJsonScale: 1.0,
+        coordScaleX: 1,             // Auto-detected ratio if image dims != XML max dims
+        coordScaleY: 1,
+        compressTimer: null,
+
+        // XML Jitter Stabilizer State
+        stab: {
+          refXmlText: '',
+          refXmlName: 'Reference XML',
+          refSubTextures: [],
+          targetXmlText: '',
+          targetXmlName: 'Jittery XML',
+          targetXmlBytes: 0,
+          targetImagePathAttr: 'spritesheet.png',
+          targetSubTextures: [],
+          stabilizedSubTextures: [],
+          animations: {},
+          currentAnim: '',
+          image: null,
+          imageName: '',
+          coordScaleX: 1,
+          coordScaleY: 1,
+          method: 'reference',      // 'reference' | 'duplicate-lock' | 'anchor-center'
+          thresholdPx: 2.5,
+          lockIdentical: true,
+          unifyVirtualBox: true,
+          maxJitterPx: 0,
+          framesFixed: 0
+        }
+      };
+
+      // =========================================================================
+      // DOM REFERENCES
+      // =========================================================================
+      const els = {
+        tabCompressorBtn: document.getElementById('tabCompressorBtn'),
+        tabStabilizerBtn: document.getElementById('tabStabilizerBtn'),
+        compressorImportGroup: document.getElementById('compressorImportGroup'),
+        stabilizerImportGroup: document.getElementById('stabilizerImportGroup'),
+        compressorFooterInner: document.getElementById('compressorFooterInner'),
+        stabilizerFooterInner: document.getElementById('stabilizerFooterInner'),
+        leftCardDot: document.getElementById('leftCardDot'),
+        leftCardTitle: document.getElementById('leftCardTitle'),
+        rightCardTitle: document.getElementById('rightCardTitle'),
+        leftEmptyPrompt: document.getElementById('leftEmptyPrompt'),
+        rightEmptyPrompt: document.getElementById('rightEmptyPrompt'),
+
+        stabRefXmlDropZone: document.getElementById('stabRefXmlDropZone'),
+        stabRefXmlInput: document.getElementById('stabRefXmlInput'),
+        stabRefXmlName: document.getElementById('stabRefXmlName'),
+        stabRefXmlChip: document.getElementById('stabRefXmlChip'),
+
+        stabTargetXmlDropZone: document.getElementById('stabTargetXmlDropZone'),
+        stabTargetXmlInput: document.getElementById('stabTargetXmlInput'),
+        stabTargetXmlName: document.getElementById('stabTargetXmlName'),
+        stabTargetXmlChip: document.getElementById('stabTargetXmlChip'),
+
+        stabImgDropZone: document.getElementById('stabImgDropZone'),
+        stabImgInput: document.getElementById('stabImgInput'),
+        stabImgName: document.getElementById('stabImgName'),
+        stabImgChip: document.getElementById('stabImgChip'),
+
+        stabActiveMethodBadge: document.getElementById('stabActiveMethodBadge'),
+        stabDiagnosticSummary: document.getElementById('stabDiagnosticSummary'),
+        stabMaxJitterText: document.getElementById('stabMaxJitterText'),
+        stabFramesFixedText: document.getElementById('stabFramesFixedText'),
+        stabMethodSelect: document.getElementById('stabMethodSelect'),
+        stabThresholdSlider: document.getElementById('stabThresholdSlider'),
+        stabThresholdVal: document.getElementById('stabThresholdVal'),
+        stabLockIdenticalCheck: document.getElementById('stabLockIdenticalCheck'),
+        stabNormalizeVirtualBoxCheck: document.getElementById('stabNormalizeVirtualBoxCheck'),
+        downloadStabilizedXmlBtn: document.getElementById('downloadStabilizedXmlBtn'),
+        downloadStabilizedXmlLabel: document.getElementById('downloadStabilizedXmlLabel'),
+
+        sourceBadge: document.getElementById('sourceBadge'),
+        imgDropZone: document.getElementById('imgDropZone'),
+        xmlDropZone: document.getElementById('xmlDropZone'),
+        imageInput: document.getElementById('imageInput'),
+        xmlInput: document.getElementById('xmlInput'),
+        imgFileName: document.getElementById('imgFileName'),
+        xmlFileName: document.getElementById('xmlFileName'),
+        imgImportChip: document.getElementById('imgImportChip'),
+        xmlImportChip: document.getElementById('xmlImportChip'),
+        totalImportedTopBadge: document.getElementById('totalImportedTopBadge'),
+        clearWorkspaceBtn: document.getElementById('clearWorkspaceBtn'),
+        clearWorkspaceBtnMobile: document.getElementById('clearWorkspaceBtnMobile'),
+
+        animSelect: document.getElementById('animSelect'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        playIcon: document.getElementById('playIcon'),
+        playPauseText: document.getElementById('playPauseText'),
+        prevFrameBtn: document.getElementById('prevFrameBtn'),
+        nextFrameBtn: document.getElementById('nextFrameBtn'),
+        frameCounter: document.getElementById('frameCounter'),
+        fpsInput: document.getElementById('fpsInput'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomLabel: document.getElementById('zoomLabel'),
+        boundsToggleBtn: document.getElementById('boundsToggleBtn'),
+        diffToggleBtn: document.getElementById('diffToggleBtn'),
+
+        statusBanner: document.getElementById('statusBanner'),
+        statusBannerText: document.getElementById('statusBannerText'),
+        closeBannerBtn: document.getElementById('closeBannerBtn'),
+
+        leftStageWrap: document.getElementById('leftStageWrap'),
+        rightStageWrap: document.getElementById('rightStageWrap'),
+        originalCanvas: document.getElementById('originalCanvas'),
+        compressedCanvas: document.getElementById('compressedCanvas'),
+        processingOverlay: document.getElementById('processingOverlay'),
+
+        origDimsBadge: document.getElementById('origDimsBadge'),
+        origSizeBadge: document.getElementById('origSizeBadge'),
+        origXmlSizeBadge: document.getElementById('origXmlSizeBadge'),
+        origFrameDimText: document.getElementById('origFrameDimText'),
+        origTotalStageText: document.getElementById('origTotalStageText'),
+
+        compStatusDot: document.getElementById('compStatusDot'),
+        compDimsBadge: document.getElementById('compDimsBadge'),
+        compSizeBadge: document.getElementById('compSizeBadge'),
+        compXmlSizeBadge: document.getElementById('compXmlSizeBadge'),
+        compFrameDimText: document.getElementById('compFrameDimText'),
+        compBundleStageText: document.getElementById('compBundleStageText'),
+        savingsBadge: document.getElementById('savingsBadge'),
+
+        bottomOrigImgSize: document.getElementById('bottomOrigImgSize'),
+        bottomCompImgSize: document.getElementById('bottomCompImgSize'),
+        bottomSavingsPill: document.getElementById('bottomSavingsPill'),
+        formatIncreaseHint: document.getElementById('formatIncreaseHint'),
+        bottomOrigTotalSize: document.getElementById('bottomOrigTotalSize'),
+        bottomCompTotalSize: document.getElementById('bottomCompTotalSize'),
+
+        restoreMultiplierBadge: document.getElementById('restoreMultiplierBadge'),
+        baseJsonScaleInput: document.getElementById('baseJsonScaleInput'),
+        newJsonScaleVal: document.getElementById('newJsonScaleVal'),
+        copyScaleBtn: document.getElementById('copyScaleBtn'),
+        copyScaleBtnText: document.getElementById('copyScaleBtnText'),
+
+        compressionSlider: document.getElementById('compressionSlider'),
+        compressionAmountVal: document.getElementById('compressionAmountVal'),
+        scalePercentText: document.getElementById('scalePercentText'),
+        paletteStatusText: document.getElementById('paletteStatusText'),
+        qualityModeSelect: document.getElementById('qualityModeSelect'),
+        atlasModeSelect: document.getElementById('atlasModeSelect'),
+        autoScaleXmlCheck: document.getElementById('autoScaleXmlCheck'),
+        cleanXmlCheck: document.getElementById('cleanXmlCheck'),
+
+        downloadImgBtn: document.getElementById('downloadImgBtn'),
+        downloadImgBtnLabel: document.getElementById('downloadImgBtnLabel'),
+        downloadXmlBtn: document.getElementById('downloadXmlBtn'),
+        downloadXmlBtnLabel: document.getElementById('downloadXmlBtnLabel'),
+        downloadZipBtn: document.getElementById('downloadZipBtn'),
+        downloadZipBtnLabel: document.getElementById('downloadZipBtnLabel')
+      };
+
+      // =========================================================================
+      // UTILITY HELPERS
+      // =========================================================================
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 B';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function getByteLengthOfString(str) {
+        return new TextEncoder().encode(str || '').length;
+      }
+
+      function showBanner(msg) {
+        els.statusBannerText.textContent = msg;
+        els.statusBanner.classList.remove('hidden');
+      }
+
+      function hideBanner() {
+        els.statusBanner.classList.add('hidden');
+      }
+
+      // Compute output scale factor (0.15 to 1.0) from compression slider (0 to 90%)
+      function getScaleFactor() {
+        // 0% compression -> 1.00 scale
+        // 45% compression -> ~0.64 scale
+        // 90% compression -> 0.20 scale
+        const t = state.compressionAmount / 90;
+        const scale = 1.0 - t * 0.80;
+        return Math.max(0.15, Math.min(1.0, Number(scale.toFixed(3))));
+      }
+
+      // =========================================================================
+      // SPARROW V2 XML PARSER & COORDINATE SPACE NORMALIZER
+      // =========================================================================
+      function parseSparrowXml(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'application/xml');
+        const parseErr = doc.querySelector('parsererror');
+        if (parseErr) {
+          throw new Error('Invalid XML syntax in uploaded Sparrow file.');
+        }
+
+        const atlasEl = doc.querySelector('TextureAtlas');
+        if (!atlasEl) {
+          throw new Error('Missing <TextureAtlas> root tag in XML.');
+        }
+
+        const imagePathAttr = atlasEl.getAttribute('imagePath') || 'spritesheet.png';
+        const subNodes = Array.from(atlasEl.querySelectorAll('SubTexture'));
+        if (subNodes.length === 0) {
+          throw new Error('No <SubTexture> entries found inside XML.');
+        }
+
+        const subTextures = subNodes.map((node) => {
+          const name = node.getAttribute('name') || 'frame0000';
+          const x = parseFloat(node.getAttribute('x') || '0');
+          const y = parseFloat(node.getAttribute('y') || '0');
+          const width = parseFloat(node.getAttribute('width') || '0');
+          const height = parseFloat(node.getAttribute('height') || '0');
+          const frameX = node.hasAttribute('frameX') ? parseFloat(node.getAttribute('frameX')) : 0;
+          const frameY = node.hasAttribute('frameY') ? parseFloat(node.getAttribute('frameY')) : 0;
+          const frameWidth = node.hasAttribute('frameWidth') ? parseFloat(node.getAttribute('frameWidth')) : width;
+          const frameHeight = node.hasAttribute('frameHeight') ? parseFloat(node.getAttribute('frameHeight')) : height;
+          const rotated = node.getAttribute('rotated') === 'true';
+
+          return {
+            name,
+            x,
+            y,
+            width,
+            height,
+            frameX,
+            frameY,
+            frameWidth,
+            frameHeight,
+            rotated
+          };
+        });
+
+        // Group SubTextures by animation prefix (strip trailing digits like idle0000 -> idle)
+        const animations = {};
+        subTextures.forEach((st) => {
+          const prefix = st.name.replace(/\d+$/, '') || st.name;
+          if (!animations[prefix]) {
+            animations[prefix] = [];
+          }
+          animations[prefix].push(st);
+        });
+
+        return {
+          imagePathAttr,
+          subTextures,
+          animations
+        };
+      }
+
+      /**
+       * Detects if the loaded image's natural dimensions differ from the XML's coordinate bounds
+       * (for example, when a downscaled preview JPG is loaded with a 14366x13541 XML).
+       */
+      function detectCoordinateSpaceScale() {
+        if (!state.sourceImage || !state.subTextures.length) {
+          state.coordScaleX = 1;
+          state.coordScaleY = 1;
+          state.xmlNativeW = 0;
+          state.xmlNativeH = 0;
+          return;
+        }
+
+        let maxRight = 0;
+        let maxBottom = 0;
+        for (const st of state.subTextures) {
+          if (st.x + st.width > maxRight) maxRight = st.x + st.width;
+          if (st.y + st.height > maxBottom) maxBottom = st.y + st.height;
+        }
+
+        state.xmlNativeW = maxRight;
+        state.xmlNativeH = maxBottom;
+
+        const imgW = state.sourceImage.naturalWidth || state.sourceImage.width;
+        const imgH = state.sourceImage.naturalHeight || state.sourceImage.height;
+
+        // Check if XML coordinates belong to a significantly larger/different resolution than the loaded image
+        const ratioX = maxRight > 0 ? imgW / maxRight : 1;
+        const ratioY = maxBottom > 0 ? imgH / maxBottom : 1;
+
+        if (maxRight > imgW * 1.04 || maxBottom > imgH * 1.04) {
+          // Use independent X/Y ratios (or uniform if aspect matches closely) so slicing lands on exact pixels
+          const aspectDiff = Math.abs(ratioX - ratioY) / Math.max(ratioX, ratioY);
+          if (aspectDiff < 0.02) {
+            const uniform = Math.min(ratioX, ratioY);
+            state.coordScaleX = uniform;
+            state.coordScaleY = uniform;
+          } else {
+            state.coordScaleX = ratioX;
+            state.coordScaleY = ratioY;
+          }
+          showBanner(
+            `Detected XML coordinate space (${Math.round(maxRight)}×${Math.round(maxBottom)}px) vs loaded image (${imgW}×${imgH}px). Exported XML & Restore Scale are automatically calibrated to match the image pixels!`
+          );
+        } else {
+          state.coordScaleX = 1;
+          state.coordScaleY = 1;
+          hideBanner();
+        }
+      }
+
+      function populateAnimationDropdown() {
+        const animSource = state.activeTab === 'stabilizer' ? state.stab.animations : state.animations;
+        const animNames = Object.keys(animSource);
+        els.animSelect.innerHTML = '';
+
+        if (animNames.length === 0) {
+          const placeholder = document.createElement('option');
+          placeholder.value = '';
+          placeholder.textContent = '-- Load XML --';
+          placeholder.className = 'bg-zinc-900 text-zinc-300';
+          els.animSelect.appendChild(placeholder);
+          els.frameCounter.textContent = '00 / 00';
+          return;
+        }
+
+        animNames.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = `${name} (${animSource[name].length}f)`;
+          opt.className = 'bg-zinc-900 text-zinc-100';
+          els.animSelect.appendChild(opt);
+        });
+
+        // Default to 'idle' (case-insensitive match) if available
+        const idleMatch = animNames.find((n) => n.toLowerCase() === 'idle') ||
+                          animNames.find((n) => n.toLowerCase().includes('idle')) ||
+                          animNames[0];
+        if (state.activeTab === 'stabilizer') {
+          state.stab.currentAnim = idleMatch || '';
+        } else {
+          state.currentAnim = idleMatch || '';
+        }
+        state.currentFrameIdx = 0;
+        els.animSelect.value = idleMatch || '';
+      }
+
+      // =========================================================================
+      // XML JITTER STABILIZER ENGINE
+      // =========================================================================
+      function switchStudioTab(tabName) {
+        state.activeTab = tabName;
+        const isStab = tabName === 'stabilizer';
+
+        els.tabCompressorBtn.className = isStab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+
+        els.tabStabilizerBtn.className = isStab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer flex items-center gap-1.5';
+
+        els.compressorImportGroup.classList.toggle('hidden', isStab);
+        els.stabilizerImportGroup.classList.toggle('hidden', !isStab);
+        els.compressorFooterInner.classList.toggle('hidden', isStab);
+        els.stabilizerFooterInner.classList.toggle('hidden', !isStab);
+
+        if (isStab) {
+          els.leftCardDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+          els.leftCardTitle.textContent = 'Jittery Input XML';
+          els.rightCardTitle.textContent = 'Stabilized Output Preview';
+          els.sourceBadge.textContent = 'Jitter Stabilizer';
+          els.sourceBadge.className = 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+          populateAnimationDropdown();
+          if (state.stab.targetSubTextures.length > 0) {
+            runXmlStabilizer();
+          } else {
+            updateEmptyPrompts();
+          }
+        } else {
+          els.leftCardDot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+          els.leftCardTitle.textContent = 'Original Import';
+          els.rightCardTitle.textContent = 'Compressed Preview';
+          const hasLoaded = Boolean(state.sourceImage || state.subTextures.length > 0);
+          els.sourceBadge.textContent = hasLoaded ? 'Files Loaded' : 'Awaiting Files';
+          els.sourceBadge.className = hasLoaded
+            ? 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
+          hideBanner();
+          populateAnimationDropdown();
+          updateEmptyPrompts();
+          if (state.sourceImage) {
+            scheduleCompression();
+          }
+        }
+      }
+
+      function updateEmptyPrompts() {
+        const isStab = state.activeTab === 'stabilizer';
+        const hasDrawable = isStab
+          ? Boolean((state.stab.image || state.sourceImage) && state.stab.targetSubTextures.length > 0)
+          : Boolean(state.sourceImage && state.subTextures.length > 0);
+
+        els.leftEmptyPrompt.classList.toggle('hidden', hasDrawable);
+        els.rightEmptyPrompt.classList.toggle('hidden', hasDrawable);
+      }
+
+      function rebuildStabilizerAnimations() {
+        const anims = {};
+        state.stab.targetSubTextures.forEach((st) => {
+          const prefix = st.name.replace(/\d+$/, '') || st.name;
+          if (!anims[prefix]) anims[prefix] = [];
+          anims[prefix].push(st);
+        });
+        state.stab.animations = anims;
+      }
+
+      function detectStabilizerImageRatio() {
+        const img = state.stab.image || state.sourceImage;
+        if (!img || state.stab.targetSubTextures.length === 0) {
+          state.stab.coordScaleX = 1;
+          state.stab.coordScaleY = 1;
+          return;
+        }
+        let maxR = 0;
+        let maxB = 0;
+        for (const st of state.stab.targetSubTextures) {
+          if (st.x + st.width > maxR) maxR = st.x + st.width;
+          if (st.y + st.height > maxB) maxB = st.y + st.height;
+        }
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        if (maxR > imgW * 1.04 || maxB > imgH * 1.04) {
+          state.stab.coordScaleX = maxR > 0 ? imgW / maxR : 1;
+          state.stab.coordScaleY = maxB > 0 ? imgH / maxB : 1;
+        } else {
+          state.stab.coordScaleX = 1;
+          state.stab.coordScaleY = 1;
+        }
+      }
+
+      /**
+       * Stabilizes frameX, frameY, frameWidth, and frameHeight across all SubTextures:
+       * 1. Global Reference Ratio Sync: Computes the exact global scale factor between the Reference
+       *    XML and Target XML (avoiding per-frame integer width rounding noise!) and recalculates
+       *    sub-pixel-accurate frameX, frameY, frameWidth, and frameHeight.
+       * 2. Duplicate Frame Lock: Forces frames sharing identical source atlas rects (x, y, width, height)
+       *    to share identical frameX / frameY offsets so held poses never vibrate.
+       * 3. Virtual Box Anchor Compensation: When unifying frameWidth / frameHeight across an animation
+       *    (e.g., fixing Visor_equip0010's 455px vs 453px jump), shifts frameX / frameY proportionally
+       *    so the character never jumps when the bounding box changes.
+       */
+      function runXmlStabilizer() {
+        const targets = state.stab.targetSubTextures;
+        if (!targets || targets.length === 0) return;
+
+        const refMap = new Map();
+        for (const r of state.stab.refSubTextures) {
+          refMap.set(r.name, r);
+        }
+
+        const hasRef = refMap.size > 0;
+        const method = state.stab.method;
+        const threshold = state.stab.thresholdPx;
+        let maxJitter = 0;
+        let fixedCount = 0;
+
+        // Compute exact global scale ratio between Reference XML and Target XML
+        // using sum of widths/heights across all matched frames so single-frame rounding never skews the ratio
+        let globalRx = 1;
+        let globalRy = 1;
+        if (hasRef) {
+          let sumRefW = 0, sumTgtW = 0;
+          let sumRefH = 0, sumTgtH = 0;
+          targets.forEach((t, idx) => {
+            const ref = refMap.get(t.name) || state.stab.refSubTextures[idx];
+            if (ref && ref.width > 0 && ref.height > 0) {
+              sumRefW += ref.width;
+              sumTgtW += t.width;
+              sumRefH += ref.height;
+              sumTgtH += t.height;
+            }
+          });
+          if (sumRefW > 0 && sumRefH > 0) {
+            globalRx = sumTgtW / sumRefW;
+            globalRy = sumTgtH / sumRefH;
+          }
+        }
+
+        // Pass 1: Compute base stabilized frameX / frameY / frameWidth / frameHeight
+        let stabilized = targets.map((t, idx) => {
+          let fx = t.frameX || 0;
+          let fy = t.frameY || 0;
+          let fw = t.frameWidth || t.width;
+          let fh = t.frameHeight || t.height;
+
+          if (method === 'reference' && hasRef) {
+            const ref = refMap.get(t.name) || state.stab.refSubTextures[idx];
+            if (ref && ref.width > 0 && ref.height > 0) {
+              // Use global scale ratio + exact center/bottom registration error minimization
+              const idealCenterOffsetX = (ref.frameX || 0) * globalRx;
+              const idealCenterOffsetY = (ref.frameY || 0) * globalRy;
+              fx = Math.round(idealCenterOffsetX);
+              fy = Math.round(idealCenterOffsetY);
+              fw = Math.max(t.width, Math.round((ref.frameWidth || ref.width) * globalRx));
+              fh = Math.max(t.height, Math.round((ref.frameHeight || ref.height) * globalRy));
+            }
+          } else if (method === 'anchor-center') {
+            // Lock bottom-center foot registration across each animation
+            const prefix = t.name.replace(/\d+$/, '') || t.name;
+            const group = state.stab.animations[prefix] || [t];
+            const maxW = group.reduce((m, g) => Math.max(m, g.frameWidth || g.width), t.width);
+            const maxH = group.reduce((m, g) => Math.max(m, g.frameHeight || g.height), t.height);
+            fx = -Math.round((maxW - t.width) * 0.5);
+            fy = -(maxH - t.height);
+            fw = maxW;
+            fh = maxH;
+          }
+
+          return {
+            ...t,
+            frameX: fx,
+            frameY: fy,
+            frameWidth: fw,
+            frameHeight: fh
+          };
+        });
+
+        // Pass 2: Temporal micro-jitter smoothing within each animation prefix
+        if (method === 'duplicate-lock' || (!hasRef && method === 'reference')) {
+          const byAnim = {};
+          stabilized.forEach((st) => {
+            const prefix = st.name.replace(/\d+$/, '') || st.name;
+            if (!byAnim[prefix]) byAnim[prefix] = [];
+            byAnim[prefix].push(st);
+          });
+
+          Object.values(byAnim).forEach((seq) => {
+            for (let i = 1; i < seq.length; i++) {
+              const prev = seq[i - 1];
+              const curr = seq[i];
+              // Account for natural width/height delta so intentional pose expansion isn't erased
+              const expectedDx = Math.round((curr.width - prev.width) * 0.5);
+              const expectedDy = curr.height - prev.height;
+              const actualDx = prev.frameX - curr.frameX;
+              const actualDy = prev.frameY - curr.frameY;
+
+              if (Math.abs(actualDx - expectedDx) <= threshold) {
+                curr.frameX = prev.frameX - expectedDx;
+              }
+              if (Math.abs(actualDy - expectedDy) <= threshold) {
+                curr.frameY = prev.frameY - expectedDy;
+              }
+            }
+          });
+        }
+
+        // Pass 3: Lock identical source atlas rects (x|y|w|h) so held frames never vibrate
+        if (state.stab.lockIdentical) {
+          const rectAnchor = new Map();
+          for (const st of stabilized) {
+            const key = `${st.x}|${st.y}|${st.width}|${st.height}`;
+            if (!rectAnchor.has(key)) {
+              rectAnchor.set(key, { frameX: st.frameX, frameY: st.frameY });
+            } else {
+              const anchor = rectAnchor.get(key);
+              st.frameX = anchor.frameX;
+              st.frameY = anchor.frameY;
+            }
+          }
+        }
+
+        // Pass 4: Unify virtual frameWidth & frameHeight per animation AND compensate frameX/frameY
+        // so changing frameWidth (e.g. Visor_equip0010's 455 vs 453) keeps the sprite centered in-place
+        if (state.stab.unifyVirtualBox) {
+          const maxBoxByAnim = new Map();
+          for (const st of stabilized) {
+            const prefix = st.name.replace(/\d+$/, '') || st.name;
+            const cur = maxBoxByAnim.get(prefix) || { w: 0, h: 0 };
+            cur.w = Math.max(cur.w, st.frameWidth, st.width - st.frameX);
+            cur.h = Math.max(cur.h, st.frameHeight, st.height - st.frameY);
+            maxBoxByAnim.set(prefix, cur);
+          }
+          for (const st of stabilized) {
+            const prefix = st.name.replace(/\d+$/, '') || st.name;
+            const box = maxBoxByAnim.get(prefix);
+            if (box) {
+              const dw = box.w - st.frameWidth;
+              const dh = box.h - st.frameHeight;
+              if (dw !== 0) {
+                st.frameX -= Math.round(dw * 0.5);
+                st.frameWidth = box.w;
+              }
+              if (dh !== 0) {
+                st.frameY -= dh;
+                st.frameHeight = box.h;
+              }
+            }
+          }
+        }
+
+        // Compute jitter stats
+        stabilized.forEach((st, i) => {
+          const orig = targets[i];
+          const jx = Math.abs((st.frameX || 0) - (orig.frameX || 0));
+          const jy = Math.abs((st.frameY || 0) - (orig.frameY || 0));
+          const fwDiff = Math.abs((st.frameWidth || st.width) - (orig.frameWidth || orig.width));
+          const fhDiff = Math.abs((st.frameHeight || st.height) - (orig.frameHeight || orig.height));
+          const dist = Math.hypot(jx, jy);
+          if (dist > maxJitter) maxJitter = dist;
+          if (jx > 0 || jy > 0 || fwDiff > 0 || fhDiff > 0) fixedCount++;
+        });
+
+        state.stab.stabilizedSubTextures = stabilized;
+        state.stab.maxJitterPx = maxJitter;
+        state.stab.framesFixed = fixedCount;
+
+        updateStabilizerStatsUI();
+        renderCurrentFrame();
+      }
+
+      function buildStabilizedXmlString() {
+        const imgAttr = state.stab.targetImagePathAttr || 'spritesheet.png';
+        const lines = [
+          '<?xml version="1.0" encoding="utf-8"?>',
+          `<TextureAtlas imagePath="${escapeXml(imgAttr)}">`
+        ];
+        for (const st of state.stab.stabilizedSubTextures) {
+          let attrs = `name="${escapeXml(st.name)}" x="${st.x}" y="${st.y}" width="${st.width}" height="${st.height}" frameX="${st.frameX}" frameY="${st.frameY}" frameWidth="${st.frameWidth}" frameHeight="${st.frameHeight}"`;
+          if (st.rotated) attrs += ` rotated="true"`;
+          lines.push(`\t<SubTexture ${attrs}/>`);
+        }
+        lines.push('</TextureAtlas>');
+        return lines.join('\n');
+      }
+
+      function updateStabilizerStatsUI() {
+        const xmlStr = buildStabilizedXmlString();
+        const outBytes = getByteLengthOfString(xmlStr);
+        const inBytes = state.stab.targetXmlBytes || 0;
+
+        els.stabTargetXmlName.textContent = state.stab.targetXmlName;
+        els.stabTargetXmlChip.textContent = formatBytes(inBytes);
+        els.stabMaxJitterText.textContent = `${state.stab.maxJitterPx.toFixed(1)} px`;
+        els.stabFramesFixedText.textContent = `${state.stab.framesFixed} / ${state.stab.stabilizedSubTextures.length}`;
+
+        const methodNames = {
+          'reference': state.stab.refSubTextures.length > 0 ? 'Reference XML Ratio Lock' : 'Auto Jitter Snap (No Ref XML)',
+          'duplicate-lock': 'Duplicate & Micro-Jitter Lock',
+          'anchor-center': 'Bottom-Center Anchor Lock'
+        };
+        els.stabActiveMethodBadge.textContent = methodNames[state.stab.method] || 'Stabilized';
+        els.stabDiagnosticSummary.textContent = state.stab.framesFixed > 0
+          ? `Corrected ${state.stab.framesFixed} jittering frame offsets (up to ${state.stab.maxJitterPx.toFixed(1)}px drift eliminated).`
+          : 'All frame offsets are already aligned (0px drift detected).';
+
+        els.origDimsBadge.textContent = `${state.stab.targetSubTextures.length} Frames`;
+        els.origSizeBadge.textContent = `Jittery XML: ${formatBytes(inBytes)}`;
+        els.origXmlSizeBadge.textContent = state.stab.refSubTextures.length > 0 ? `Ref: ${state.stab.refSubTextures.length}f` : 'No Ref XML';
+        els.origTotalStageText.textContent = state.stab.targetXmlName;
+
+        els.compDimsBadge.textContent = `${state.stab.stabilizedSubTextures.length} Frames`;
+        els.compSizeBadge.textContent = `Fixed XML: ${formatBytes(outBytes)}`;
+        els.compXmlSizeBadge.textContent = `Fixed: ${state.stab.framesFixed}f`;
+        els.compBundleStageText.textContent = `Max Jitter Fixed: ${state.stab.maxJitterPx.toFixed(1)}px`;
+
+        els.savingsBadge.textContent = state.stab.framesFixed > 0 ? `${state.stab.framesFixed} frames stabilized` : '0px jitter';
+        els.savingsBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold';
+
+        els.downloadStabilizedXmlLabel.textContent = `Download Stabilized .XML (${formatBytes(outBytes)})`;
+      }
+
+      // =========================================================================
+      // COMPRESSION ENGINE & XML COORDINATE RE-CALCULATOR
+      // =========================================================================
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function scheduleCompression() {
+        if (!state.sourceImage) return;
+        clearTimeout(state.compressTimer);
+        els.processingOverlay.classList.remove('hidden');
+        state.compressTimer = setTimeout(() => {
+          runCompressionPipeline();
+        }, 45);
+      }
+
+      function multiStepAlphaSafeDownscale(srcImg, targetW, targetH, isPixel) {
+        let curCanvas = document.createElement('canvas');
+        let curW = srcImg.naturalWidth || srcImg.width;
+        let curH = srcImg.naturalHeight || srcImg.height;
+        curCanvas.width = curW;
+        curCanvas.height = curH;
+        const initCtx = curCanvas.getContext('2d');
+        initCtx.drawImage(srcImg, 0, 0, curW, curH);
+
+        if (isPixel || (curW === targetW && curH === targetH)) {
+          const out = document.createElement('canvas');
+          out.width = targetW;
+          out.height = targetH;
+          const octx = out.getContext('2d');
+          octx.imageSmoothingEnabled = !isPixel;
+          if (!isPixel) octx.imageSmoothingQuality = 'high';
+          octx.drawImage(curCanvas, 0, 0, targetW, targetH);
+          return out;
+        }
+
+        while (curW * 0.55 > targetW && curH * 0.55 > targetH) {
+          const nextW = Math.max(targetW, Math.round(curW * 0.5));
+          const nextH = Math.max(targetH, Math.round(curH * 0.5));
+          const stepCanvas = document.createElement('canvas');
+          stepCanvas.width = nextW;
+          stepCanvas.height = nextH;
+          const sctx = stepCanvas.getContext('2d');
+          sctx.imageSmoothingEnabled = true;
+          sctx.imageSmoothingQuality = 'high';
+          sctx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, nextW, nextH);
+          curCanvas = stepCanvas;
+          curW = nextW;
+          curH = nextH;
+        }
+
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = targetW;
+        finalCanvas.height = targetH;
+        const fctx = finalCanvas.getContext('2d');
+        fctx.imageSmoothingEnabled = true;
+        fctx.imageSmoothingQuality = 'high';
+        fctx.drawImage(curCanvas, 0, 0, curW, curH, 0, 0, targetW, targetH);
+        return finalCanvas;
+      }
+
+      function applyCleanPaletteQuantization(canvas, compressionPct) {
+        const ctx = canvas.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+        const levels = Math.max(16, Math.round(64 - (compressionPct / 90) * 40));
+        const step = 255 / (levels - 1);
+
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a < 8) {
+            data[i] = 0;
+            data[i + 1] = 0;
+            data[i + 2] = 0;
+            data[i + 3] = 0;
+            continue;
+          }
+          data[i] = Math.round(Math.round(data[i] / step) * step);
+          data[i + 1] = Math.round(Math.round(data[i + 1] / step) * step);
+          data[i + 2] = Math.round(Math.round(data[i + 2] / step) * step);
+          if (a > 245) data[i + 3] = 255;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function computeDirectScaledSubTextures(outW, outH) {
+        const origW = state.sourceImage.naturalWidth || state.sourceImage.width;
+        const origH = state.sourceImage.naturalHeight || state.sourceImage.height;
+        const sx = state.coordScaleX * (outW / Math.max(1, origW));
+        const sy = state.coordScaleY * (outH / Math.max(1, origH));
+        const rectCache = new Map();
+
+        return state.subTextures.map((st) => {
+          const key = `${st.x}|${st.y}|${st.width}|${st.height}`;
+          let mapped = rectCache.get(key);
+          if (!mapped) {
+            const nx = Math.max(0, Math.min(outW - 1, Math.round(st.x * sx)));
+            const ny = Math.max(0, Math.min(outH - 1, Math.round(st.y * sy)));
+            const nr = Math.max(nx + 1, Math.min(outW, Math.round((st.x + st.width) * sx)));
+            const nb = Math.max(ny + 1, Math.min(outH, Math.round((st.y + st.height) * sy)));
+            mapped = { x: nx, y: ny, width: nr - nx, height: nb - ny };
+            rectCache.set(key, mapped);
+          }
+
+          const fx = state.autoScaleXml ? Math.round((st.frameX || 0) * sx) : Math.round(st.frameX || 0);
+          const fy = state.autoScaleXml ? Math.round((st.frameY || 0) * sy) : Math.round(st.frameY || 0);
+          const fw = state.autoScaleXml
+            ? Math.max(mapped.width, Math.round((st.frameWidth || st.width) * sx))
+            : Math.max(mapped.width, Math.round(st.frameWidth || st.width));
+          const fh = state.autoScaleXml
+            ? Math.max(mapped.height, Math.round((st.frameHeight || st.height) * sy))
+            : Math.max(mapped.height, Math.round(st.frameHeight || st.height));
+
+          return {
+            name: st.name,
+            x: mapped.x,
+            y: mapped.y,
+            width: mapped.width,
+            height: mapped.height,
+            frameX: fx,
+            frameY: fy,
+            frameWidth: fw,
+            frameHeight: fh,
+            rotated: st.rotated
+          };
+        });
+      }
+
+      function buildRepackedAtlas(scale, isPixel) {
+        const pad = 2;
+        const uniqueMap = new Map();
+        const items = [];
+
+        for (const st of state.subTextures) {
+          const key = `${st.x}|${st.y}|${st.width}|${st.height}`;
+          if (!uniqueMap.has(key)) {
+            const sw = Math.max(1, Math.round(st.width * state.coordScaleX * scale));
+            const sh = Math.max(1, Math.round(st.height * state.coordScaleY * scale));
+            const item = { key, st, sw, sh, px: 0, py: 0 };
+            uniqueMap.set(key, item);
+            items.push(item);
+          }
+        }
+
+        const totalArea = items.reduce((acc, it) => acc + (it.sw + pad * 2) * (it.sh + pad * 2), 0);
+        const maxItemW = items.reduce((m, it) => Math.max(m, it.sw + pad * 2), 64);
+        const targetRowW = Math.max(maxItemW, Math.ceil(Math.sqrt(totalArea) * 1.15));
+
+        const sorted = [...items].sort((a, b) => b.sh - a.sh);
+        let curX = pad;
+        let curY = pad;
+        let rowH = 0;
+        let atlasW = 0;
+
+        for (const it of sorted) {
+          if (curX + it.sw + pad > targetRowW && curX > pad) {
+            curX = pad;
+            curY += rowH + pad;
+            rowH = 0;
+          }
+          it.px = curX;
+          it.py = curY;
+          curX += it.sw + pad;
+          rowH = Math.max(rowH, it.sh);
+          atlasW = Math.max(atlasW, curX);
+        }
+
+        const atlasH = Math.max(16, curY + rowH + pad);
+        atlasW = Math.max(16, atlasW);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = atlasW;
+        canvas.height = atlasH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = !isPixel;
+        if (!isPixel) ctx.imageSmoothingQuality = 'high';
+
+        for (const it of sorted) {
+          const sx = it.st.x * state.coordScaleX;
+          const sy = it.st.y * state.coordScaleY;
+          const sw = it.st.width * state.coordScaleX;
+          const sh = it.st.height * state.coordScaleY;
+          ctx.drawImage(state.sourceImage, sx, sy, sw, sh, it.px, it.py, it.sw, it.sh);
+        }
+
+        const sxRatio = state.coordScaleX * scale;
+        const syRatio = state.coordScaleY * scale;
+
+        const exportedSubs = state.subTextures.map((st) => {
+          const key = `${st.x}|${st.y}|${st.width}|${st.height}`;
+          const packed = uniqueMap.get(key);
+          const fx = state.autoScaleXml ? Math.round((st.frameX || 0) * sxRatio) : Math.round(st.frameX || 0);
+          const fy = state.autoScaleXml ? Math.round((st.frameY || 0) * syRatio) : Math.round(st.frameY || 0);
+          const fw = state.autoScaleXml
+            ? Math.max(packed.sw, Math.round((st.frameWidth || st.width) * sxRatio))
+            : Math.max(packed.sw, Math.round(st.frameWidth || st.width));
+          const fh = state.autoScaleXml
+            ? Math.max(packed.sh, Math.round((st.frameHeight || st.height) * syRatio))
+            : Math.max(packed.sh, Math.round(st.frameHeight || st.height));
+
+          return {
+            name: st.name,
+            x: packed.px,
+            y: packed.py,
+            width: packed.sw,
+            height: packed.sh,
+            frameX: fx,
+            frameY: fy,
+            frameWidth: fw,
+            frameHeight: fh,
+            rotated: st.rotated
+          };
+        });
+
+        return { canvas, exportedSubs };
+      }
+
+      function buildExportedXml() {
+        const baseName = state.sourceImageName.replace(/\.[^.]+$/, '') || 'spritesheet';
+        const imgAttr = `${baseName}_compressed.${state.compressedExt}`;
+        const lines = [
+          '<?xml version="1.0" encoding="utf-8"?>',
+          `<TextureAtlas imagePath="${escapeXml(imgAttr)}">`
+        ];
+
+        for (const st of state.exportedSubTextures) {
+          let attrs = `name="${escapeXml(st.name)}" x="${st.x}" y="${st.y}" width="${st.width}" height="${st.height}"`;
+          if (state.preserveOffsets) {
+            attrs += ` frameX="${st.frameX}" frameY="${st.frameY}" frameWidth="${st.frameWidth}" frameHeight="${st.frameHeight}"`;
+          }
+          if (st.rotated) attrs += ` rotated="true"`;
+          lines.push(`\t<SubTexture ${attrs}/>`);
+        }
+
+        lines.push('</TextureAtlas>');
+        return lines.join('\n');
+      }
+
+      function runCompressionPipeline() {
+        if (!state.sourceImage) return;
+        const scale = getScaleFactor();
+        const isPixel = state.qualityMode === 'pixel';
+        const origW = state.sourceImage.naturalWidth || state.sourceImage.width;
+        const origH = state.sourceImage.naturalHeight || state.sourceImage.height;
+
+        let outCanvas;
+        if (state.atlasMode === 'repack' && state.subTextures.length > 0) {
+          const repacked = buildRepackedAtlas(scale, isPixel);
+          outCanvas = repacked.canvas;
+          state.exportedSubTextures = repacked.exportedSubs;
+        } else {
+          const targetW = Math.max(16, Math.round(origW * scale));
+          const targetH = Math.max(16, Math.round(origH * scale));
+          outCanvas = multiStepAlphaSafeDownscale(state.sourceImage, targetW, targetH, isPixel);
+          state.exportedSubTextures = computeDirectScaledSubTextures(targetW, targetH);
+        }
+
+        if (state.qualityMode === 'quant-png') {
+          applyCleanPaletteQuantization(outCanvas, state.compressionAmount);
+        }
+
+        state.compressedCanvas = outCanvas;
+        const isWebp = state.qualityMode === 'webp-hq';
+        const mime = isWebp ? 'image/webp' : 'image/png';
+        state.compressedExt = isWebp ? 'webp' : 'png';
+        const webpQuality = Math.max(0.45, 0.96 - (state.compressionAmount / 90) * 0.45);
+
+        outCanvas.toBlob((blob) => {
+          state.compressedBlob = blob;
+          const xmlStr = buildExportedXml();
+          state.updatedXmlBytes = getByteLengthOfString(xmlStr);
+          els.processingOverlay.classList.add('hidden');
+          updateStatsUI();
+          renderCurrentFrame();
+        }, mime, isWebp ? webpQuality : undefined);
+      }
+
+      function updateRestoreScaleReadout() {
+        const scale = getScaleFactor();
+        const effectiveRatio = scale * Math.min(state.coordScaleX || 1, state.coordScaleY || 1);
+        const restoreMult = 1 / Math.max(0.01, effectiveRatio);
+        const restorePct = restoreMult * 100;
+
+        els.restoreMultiplierBadge.textContent = `${restoreMult.toFixed(2)}x (${restorePct.toFixed(1)}%)`;
+
+        const baseScale = parseFloat(els.baseJsonScaleInput.value);
+        const validBase = (!isNaN(baseScale) && baseScale > 0) ? baseScale : 1.0;
+        state.baseJsonScale = validBase;
+        const newScale = validBase * restoreMult;
+        els.newJsonScaleVal.textContent = Number(newScale.toFixed(3)).toString();
+      }
+
+      function updateStatsUI() {
+        if (!state.sourceImage) {
+          updateEmptyPrompts();
+          return;
+        }
+        const origW = state.sourceImage.naturalWidth || state.sourceImage.width;
+        const origH = state.sourceImage.naturalHeight || state.sourceImage.height;
+        const compW = state.compressedCanvas ? state.compressedCanvas.width : origW;
+        const compH = state.compressedCanvas ? state.compressedCanvas.height : origH;
+
+        const origImgBytes = state.sourceImageBytes || 0;
+        const origXmlBytes = state.xmlBytes || 0;
+        const totalImported = origImgBytes + origXmlBytes;
+
+        const compImgBytes = state.compressedBlob ? state.compressedBlob.size : 0;
+        const compXmlBytes = state.updatedXmlBytes || 0;
+        const totalCompressed = compImgBytes + compXmlBytes;
+
+        els.imgFileName.textContent = state.sourceImageName || 'No image loaded';
+        els.xmlFileName.textContent = state.xmlFileName || 'No XML loaded';
+        els.imgImportChip.textContent = formatBytes(origImgBytes);
+        els.xmlImportChip.textContent = formatBytes(origXmlBytes);
+        els.totalImportedTopBadge.textContent = formatBytes(totalImported);
+
+        els.origDimsBadge.textContent = `${origW} × ${origH} px`;
+        els.origSizeBadge.textContent = `Image: ${formatBytes(origImgBytes)}`;
+        els.origXmlSizeBadge.textContent = `XML: ${formatBytes(origXmlBytes)}`;
+        els.origTotalStageText.textContent = formatBytes(totalImported);
+
+        els.compDimsBadge.textContent = `${compW} × ${compH} px`;
+        els.compSizeBadge.textContent = `Image: ${formatBytes(compImgBytes)}`;
+        els.compXmlSizeBadge.textContent = `XML: ${formatBytes(compXmlBytes)}`;
+        els.compBundleStageText.textContent = `Bundle: ${formatBytes(totalCompressed)}`;
+
+        const savedPct = origImgBytes > 0 ? ((origImgBytes - compImgBytes) / origImgBytes) * 100 : 0;
+        const isSmaller = savedPct >= 0;
+        const badgeText = isSmaller
+          ? `-${savedPct.toFixed(1)}% saved`
+          : `+${Math.abs(savedPct).toFixed(1)}% larger`;
+
+        els.savingsBadge.textContent = badgeText;
+        els.savingsBadge.className = isSmaller
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold'
+          : 'px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px] font-bold';
+
+        els.bottomOrigImgSize.textContent = formatBytes(origImgBytes);
+        els.bottomCompImgSize.textContent = formatBytes(compImgBytes);
+        els.bottomSavingsPill.textContent = `(${badgeText})`;
+        els.bottomSavingsPill.className = isSmaller
+          ? 'px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold'
+          : 'px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold';
+
+        els.bottomOrigTotalSize.textContent = formatBytes(totalImported);
+        els.bottomCompTotalSize.textContent = formatBytes(totalCompressed);
+
+        if (!isSmaller && state.sourceImageMime === 'image/jpeg') {
+          els.formatIncreaseHint.classList.remove('hidden');
+        } else {
+          els.formatIncreaseHint.classList.add('hidden');
+        }
+
+        const paletteLabels = {
+          'crisp-png': 'Full RGBA Crisp',
+          'quant-png': 'Quantized Palette',
+          'webp-hq': 'WebP Lossy/HQ',
+          'pixel': 'Nearest-Neighbor'
+        };
+        els.paletteStatusText.textContent = paletteLabels[state.qualityMode] || 'Full RGBA';
+
+        els.downloadImgBtnLabel.textContent = `Image (${formatBytes(compImgBytes)})`;
+        els.downloadXmlBtnLabel.textContent = `XML (${formatBytes(compXmlBytes)})`;
+        els.downloadZipBtnLabel.textContent = `Download .ZIP (${formatBytes(totalCompressed)})`;
+
+        updateEmptyPrompts();
+        updateRestoreScaleReadout();
+      }
+
+      // =========================================================================
+      // SIDE-BY-SIDE EQUAL-SIZE LIVE ANIMATION RENDERER
+      // =========================================================================
+      function renderCurrentFrame() {
+        updateEmptyPrompts();
+        const isStab = state.activeTab === 'stabilizer';
+        const activeImg = isStab ? (state.stab.image || state.sourceImage) : state.sourceImage;
+        if (!activeImg) return;
+
+        const activeAnims = isStab ? state.stab.animations : state.animations;
+        const activeAnimName = isStab ? state.stab.currentAnim : state.currentAnim;
+        const frames = activeAnims[activeAnimName];
+        if (!frames || frames.length === 0) return;
+
+        if (state.currentFrameIdx < 0) state.currentFrameIdx = frames.length - 1;
+        if (state.currentFrameIdx >= frames.length) state.currentFrameIdx = 0;
+
+        els.frameCounter.textContent = `${String(state.currentFrameIdx + 1).padStart(2, '0')} / ${String(frames.length).padStart(2, '0')}`;
+
+        const origSub = frames[state.currentFrameIdx];
+        let compSub = origSub;
+
+        if (isStab) {
+          const stabMatch = state.stab.stabilizedSubTextures.find((s) => s.name === origSub.name);
+          if (stabMatch) compSub = stabMatch;
+        } else if (state.exportedSubTextures && state.exportedSubTextures.length > 0) {
+          const expMatch = state.exportedSubTextures.find((s) => s.name === origSub.name);
+          if (expMatch) compSub = expMatch;
+        }
+
+        const activeCoordX = isStab ? state.stab.coordScaleX : state.coordScaleX;
+        const activeCoordY = isStab ? state.stab.coordScaleY : state.coordScaleY;
+
+        let maxVirtualW = 1;
+        let maxVirtualH = 1;
+        for (const f of frames) {
+          const vw = Math.max(f.width, f.frameWidth || f.width);
+          const vh = Math.max(f.height, f.frameHeight || f.height);
+          if (vw > maxVirtualW) maxVirtualW = vw;
+          if (vh > maxVirtualH) maxVirtualH = vh;
+        }
+
+        const wrapRect = els.leftStageWrap.getBoundingClientRect();
+        const availW = Math.max(220, Math.floor(wrapRect.width - 24));
+        const availH = Math.max(220, Math.floor(wrapRect.height - 24));
+
+        const baseFit = Math.min(availW / maxVirtualW, availH / maxVirtualH);
+        const fitScale = baseFit * state.zoom;
+
+        const canvasW = Math.max(120, Math.min(1400, Math.round(maxVirtualW * fitScale)));
+        const canvasH = Math.max(120, Math.min(1400, Math.round(maxVirtualH * fitScale)));
+
+        const origCanvas = els.originalCanvas;
+        const compCanvas = els.compressedCanvas;
+
+        if (origCanvas.width !== canvasW || origCanvas.height !== canvasH) {
+          origCanvas.width = canvasW;
+          origCanvas.height = canvasH;
+        }
+        if (compCanvas.width !== canvasW || compCanvas.height !== canvasH) {
+          compCanvas.width = canvasW;
+          compCanvas.height = canvasH;
+        }
+
+        const origCtx = origCanvas.getContext('2d');
+        const compCtx = compCanvas.getContext('2d');
+
+        origCtx.clearRect(0, 0, canvasW, canvasH);
+        compCtx.clearRect(0, 0, canvasW, canvasH);
+
+        const isPixel = state.qualityMode === 'pixel';
+        origCtx.imageSmoothingEnabled = !isPixel;
+        compCtx.imageSmoothingEnabled = !isPixel;
+        if (!isPixel) {
+          origCtx.imageSmoothingQuality = 'high';
+          compCtx.imageSmoothingQuality = 'high';
+        }
+
+        // 1. Draw Left Frame (Original Import or Jittery Input)
+        const sx1 = origSub.x * activeCoordX;
+        const sy1 = origSub.y * activeCoordY;
+        const sw1 = origSub.width * activeCoordX;
+        const sh1 = origSub.height * activeCoordY;
+
+        const origVirtualW = Math.max(origSub.width, origSub.frameWidth || origSub.width);
+        const origVirtualH = Math.max(origSub.height, origSub.frameHeight || origSub.height);
+        const origOffsetX = (maxVirtualW - origVirtualW) * 0.5 - (origSub.frameX || 0);
+        const origOffsetY = (maxVirtualH - origVirtualH) * 0.5 - (origSub.frameY || 0);
+
+        const dx1 = origOffsetX * fitScale;
+        const dy1 = origOffsetY * fitScale;
+        const dw1 = origSub.width * fitScale;
+        const dh1 = origSub.height * fitScale;
+
+        origCtx.drawImage(activeImg, sx1, sy1, sw1, sh1, dx1, dy1, dw1, dh1);
+        els.origFrameDimText.textContent = isStab
+          ? `frameX:${origSub.frameX} frameY:${origSub.frameY}`
+          : `${Math.round(sw1)}×${Math.round(sh1)}`;
+
+        if (state.showBounds) {
+          drawFrameBoundsOverlay(
+            origCtx,
+            (maxVirtualW - origVirtualW) * 0.5 * fitScale,
+            (maxVirtualH - origVirtualH) * 0.5 * fitScale,
+            origVirtualW * fitScale,
+            origVirtualH * fitScale,
+            dx1,
+            dy1,
+            dw1,
+            dh1,
+            '#38bdf8'
+          );
+        }
+
+        // 2. Draw Right Frame (Compressed Preview or Stabilized Output)
+        const compSource = isStab ? activeImg : (state.compressedCanvas || state.sourceImage);
+        const compVirtualW = Math.max(compSub.width, compSub.frameWidth || compSub.width);
+        const compVirtualH = Math.max(compSub.height, compSub.frameHeight || compSub.height);
+
+        // Normalize right virtual canvas to match left virtual box size 1:1
+        const normScaleX = (origVirtualW / Math.max(1, compVirtualW)) * fitScale;
+        const normScaleY = (origVirtualH / Math.max(1, compVirtualH)) * fitScale;
+
+        const compOffsetX = ((maxVirtualW - origVirtualW) * 0.5) * fitScale - (compSub.frameX || 0) * normScaleX;
+        const compOffsetY = ((maxVirtualH - origVirtualH) * 0.5) * fitScale - (compSub.frameY || 0) * normScaleY;
+        const dw2 = compSub.width * normScaleX;
+        const dh2 = compSub.height * normScaleY;
+
+        const sx2 = isStab ? compSub.x * activeCoordX : compSub.x;
+        const sy2 = isStab ? compSub.y * activeCoordY : compSub.y;
+        const sw2 = isStab ? compSub.width * activeCoordX : compSub.width;
+        const sh2 = isStab ? compSub.height * activeCoordY : compSub.height;
+
+        compCtx.drawImage(
+          compSource,
+          sx2,
+          sy2,
+          sw2,
+          sh2,
+          compOffsetX,
+          compOffsetY,
+          dw2,
+          dh2
+        );
+        els.compFrameDimText.textContent = isStab
+          ? `frameX:${compSub.frameX} frameY:${compSub.frameY} (Stabilized)`
+          : `${compSub.width}×${compSub.height} (Scaled to match)`;
+
+        if (state.showBounds) {
+          drawFrameBoundsOverlay(
+            compCtx,
+            (maxVirtualW - origVirtualW) * 0.5 * fitScale,
+            (maxVirtualH - origVirtualH) * 0.5 * fitScale,
+            compVirtualW * normScaleX,
+            compVirtualH * normScaleY,
+            compOffsetX,
+            compOffsetY,
+            dw2,
+            dh2,
+            '#34d399'
+          );
+        }
+
+        // 3. Optional Pixel Difference Heatmap Overlay
+        if (state.diffMode) {
+          renderDifferenceHighlight(origCtx, compCtx, canvasW, canvasH);
+        }
+      }
+
+      function drawFrameBoundsOverlay(ctx, vx, vy, vw, vh, rx, ry, rw, rh, color) {
+        ctx.save();
+        // Outer virtual frameWidth x frameHeight box
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(vx + 0.5, vy + 0.5, Math.max(1, vw - 1), Math.max(1, vh - 1));
+
+        // Inner SubTexture crop box positioned via frameX / frameY
+        ctx.setLineDash([]);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(rx + 0.5, ry + 0.5, Math.max(1, rw - 1), Math.max(1, rh - 1));
+        ctx.restore();
+      }
+
+      function renderDifferenceHighlight(origCtx, compCtx, w, h) {
+        const origData = origCtx.getImageData(0, 0, w, h).data;
+        const compImg = compCtx.getImageData(0, 0, w, h);
+        const compData = compImg.data;
+
+        for (let i = 0; i < origData.length; i += 4) {
+          const dr = Math.abs(origData[i] - compData[i]);
+          const dg = Math.abs(origData[i + 1] - compData[i + 1]);
+          const db = Math.abs(origData[i + 2] - compData[i + 2]);
+          const da = Math.abs(origData[i + 3] - compData[i + 3]);
+          const diff = Math.min(255, (dr + dg + db + da) * 2.5);
+
+          if (diff > 14) {
+            compData[i] = 244;
+            compData[i + 1] = 63;
+            compData[i + 2] = 94;
+            compData[i + 3] = Math.max(140, diff);
+          } else {
+            compData[i + 3] = Math.round(compData[i + 3] * 0.25);
+          }
+        }
+
+        compCtx.putImageData(compImg, 0, 0);
+      }
+
+      // =========================================================================
+      // ANIMATION LOOP
+      // =========================================================================
+      function animationLoop(timestamp) {
+        const activeAnims = state.activeTab === 'stabilizer' ? state.stab.animations : state.animations;
+        const activeAnimName = state.activeTab === 'stabilizer' ? state.stab.currentAnim : state.currentAnim;
+        if (state.isPlaying && activeAnims[activeAnimName]) {
+          const interval = 1000 / Math.max(1, state.fps);
+          if (timestamp - state.lastFrameTime >= interval) {
+            state.lastFrameTime = timestamp;
+            const len = activeAnims[activeAnimName].length;
+            if (len > 0) {
+              state.currentFrameIdx = (state.currentFrameIdx + 1) % len;
+              renderCurrentFrame();
+            }
+          }
+        }
+        requestAnimationFrame(animationLoop);
+      }
+
+      // =========================================================================
+      // FILE IMPORT & DRAG-AND-DROP HANDLERS
+      // =========================================================================
+      function handleStabRefXmlFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = parseSparrowXml(e.target.result);
+            state.stab.refXmlText = e.target.result;
+            state.stab.refXmlName = file.name;
+            state.stab.refSubTextures = parsed.subTextures;
+            els.stabRefXmlName.textContent = file.name;
+            els.stabRefXmlChip.textContent = `${parsed.subTextures.length}f`;
+            if (state.stab.targetSubTextures.length > 0) {
+              runXmlStabilizer();
+            }
+          } catch (err) {
+            showBanner(`Reference XML Error: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function handleStabTargetXmlFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = parseSparrowXml(e.target.result);
+            state.stab.targetXmlText = e.target.result;
+            state.stab.targetXmlName = file.name;
+            state.stab.targetXmlBytes = file.size;
+            state.stab.targetImagePathAttr = parsed.imagePathAttr;
+            state.stab.targetSubTextures = parsed.subTextures;
+            state.stab.animations = parsed.animations;
+
+            detectStabilizerImageRatio();
+            populateAnimationDropdown();
+            runXmlStabilizer();
+          } catch (err) {
+            showBanner(`Jittery XML Error: ${err.message}`);
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function handleStabImageFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            state.stab.image = img;
+            state.stab.imageName = file.name;
+            els.stabImgName.textContent = file.name;
+            els.stabImgChip.textContent = formatBytes(file.size);
+            detectStabilizerImageRatio();
+            renderCurrentFrame();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function handleImageFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            state.sourceImage = img;
+            state.sourceImageName = file.name;
+            state.sourceImageBytes = file.size;
+            state.sourceImageMime = file.type || 'image/png';
+
+            els.sourceBadge.textContent = 'Files Loaded';
+            els.sourceBadge.className = 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+            detectCoordinateSpaceScale();
+            scheduleCompression();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function handleXmlFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const text = e.target.result;
+            const parsed = parseSparrowXml(text);
+            state.xmlRawText = text;
+            state.xmlBytes = file.size;
+            state.xmlFileName = file.name;
+            state.xmlImagePathAttr = parsed.imagePathAttr;
+            state.subTextures = parsed.subTextures;
+            state.animations = parsed.animations;
+
+            els.xmlFileName.textContent = file.name;
+            els.xmlImportChip.textContent = formatBytes(file.size);
+            els.sourceBadge.textContent = 'Files Loaded';
+            els.sourceBadge.className = 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+
+            populateAnimationDropdown();
+            detectCoordinateSpaceScale();
+            if (state.sourceImage) {
+              scheduleCompression();
+            } else {
+              updateEmptyPrompts();
+            }
+          } catch (err) {
+            showBanner(err.message || 'Could not parse XML file.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function wireDropZone(zoneEl, inputEl, onFile) {
+        zoneEl.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zoneEl.classList.add('dropzone-active');
+        });
+        zoneEl.addEventListener('dragleave', () => {
+          zoneEl.classList.remove('dropzone-active');
+        });
+        zoneEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          zoneEl.classList.remove('dropzone-active');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            onFile(e.dataTransfer.files[0]);
+          }
+        });
+        inputEl.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            onFile(e.target.files[0]);
+          }
+        });
+      }
+
+      // =========================================================================
+      // WORKSPACE RESET & UI EVENT LISTENERS
+      // =========================================================================
+      function clearWorkspace() {
+        state.sourceImage = null;
+        state.sourceImageName = '';
+        state.sourceImageBytes = 0;
+        state.sourceImageMime = 'image/png';
+        state.compressedCanvas = null;
+        state.compressedBlob = null;
+        state.exportedSubTextures = [];
+        state.xmlRawText = '';
+        state.xmlBytes = 0;
+        state.updatedXmlBytes = 0;
+        state.xmlFileName = '';
+        state.subTextures = [];
+        state.animations = {};
+        state.currentAnim = '';
+        state.currentFrameIdx = 0;
+
+        els.imageInput.value = '';
+        els.xmlInput.value = '';
+        els.imgFileName.textContent = 'No image loaded';
+        els.xmlFileName.textContent = 'No XML loaded';
+        els.imgImportChip.textContent = '0 KB';
+        els.xmlImportChip.textContent = '0 KB';
+        els.totalImportedTopBadge.textContent = '0 KB';
+
+        els.origDimsBadge.textContent = '0 × 0 px';
+        els.origSizeBadge.textContent = 'Image: 0 KB';
+        els.origXmlSizeBadge.textContent = 'XML: 0 KB';
+        els.origFrameDimText.textContent = '--';
+        els.origTotalStageText.textContent = '0 KB';
+
+        els.compDimsBadge.textContent = '0 × 0 px';
+        els.compSizeBadge.textContent = 'Image: 0 KB';
+        els.compXmlSizeBadge.textContent = 'XML: 0 KB';
+        els.compFrameDimText.textContent = '--';
+        els.compBundleStageText.textContent = 'Bundle: 0 KB';
+        els.savingsBadge.textContent = '-0.0% saved';
+
+        els.bottomOrigImgSize.textContent = '0 KB';
+        els.bottomCompImgSize.textContent = '0 KB';
+        els.bottomSavingsPill.textContent = '(-0.0% saved)';
+        els.bottomOrigTotalSize.textContent = '0 KB';
+        els.bottomCompTotalSize.textContent = '0 KB';
+
+        els.downloadImgBtnLabel.textContent = 'Image';
+        els.downloadXmlBtnLabel.textContent = 'XML';
+        els.downloadZipBtnLabel.textContent = 'Download .ZIP';
+
+        els.sourceBadge.textContent = 'Awaiting Files';
+        els.sourceBadge.className = 'text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700';
+
+        const origCtx = els.originalCanvas.getContext('2d');
+        const compCtx = els.compressedCanvas.getContext('2d');
+        origCtx.clearRect(0, 0, els.originalCanvas.width, els.originalCanvas.height);
+        compCtx.clearRect(0, 0, els.compressedCanvas.width, els.compressedCanvas.height);
+
+        hideBanner();
+        populateAnimationDropdown();
+        updateEmptyPrompts();
+        updateRestoreScaleReadout();
+      }
+
+      function initEvents() {
+        els.tabCompressorBtn.addEventListener('click', () => switchStudioTab('compressor'));
+        els.tabStabilizerBtn.addEventListener('click', () => switchStudioTab('stabilizer'));
+
+        wireDropZone(els.imgDropZone, els.imageInput, handleImageFile);
+        wireDropZone(els.xmlDropZone, els.xmlInput, handleXmlFile);
+
+        wireDropZone(els.stabRefXmlDropZone, els.stabRefXmlInput, handleStabRefXmlFile);
+        wireDropZone(els.stabTargetXmlDropZone, els.stabTargetXmlInput, handleStabTargetXmlFile);
+        wireDropZone(els.stabImgDropZone, els.stabImgInput, handleStabImageFile);
+
+        els.stabMethodSelect.addEventListener('change', (e) => {
+          state.stab.method = e.target.value;
+          runXmlStabilizer();
+        });
+
+        els.stabThresholdSlider.addEventListener('input', (e) => {
+          state.stab.thresholdPx = parseFloat(e.target.value);
+          els.stabThresholdVal.textContent = `${state.stab.thresholdPx.toFixed(1)} px`;
+          runXmlStabilizer();
+        });
+
+        els.stabLockIdenticalCheck.addEventListener('change', (e) => {
+          state.stab.lockIdentical = e.target.checked;
+          runXmlStabilizer();
+        });
+
+        els.stabNormalizeVirtualBoxCheck.addEventListener('change', (e) => {
+          state.stab.unifyVirtualBox = e.target.checked;
+          runXmlStabilizer();
+        });
+
+        els.downloadStabilizedXmlBtn.addEventListener('click', () => {
+          if (state.stab.stabilizedSubTextures.length === 0) return;
+          const xmlStr = buildStabilizedXmlString();
+          const blob = new Blob([xmlStr], { type: 'application/xml;charset=utf-8' });
+          const baseName = state.stab.targetXmlName.replace(/\.[^.]+$/, '') || 'spritesheet';
+          triggerDownload(blob, `${baseName}_stabilized.xml`);
+        });
+
+        els.clearWorkspaceBtn.addEventListener('click', clearWorkspace);
+        els.clearWorkspaceBtnMobile.addEventListener('click', clearWorkspace);
+        els.closeBannerBtn.addEventListener('click', hideBanner);
+
+        // Animation dropdown
+        els.animSelect.addEventListener('change', (e) => {
+          if (state.activeTab === 'stabilizer') {
+            state.stab.currentAnim = e.target.value;
+          } else {
+            state.currentAnim = e.target.value;
+          }
+          state.currentFrameIdx = 0;
+          renderCurrentFrame();
+        });
+
+        // Play / Pause toggle
+        els.playPauseBtn.addEventListener('click', () => {
+          state.isPlaying = !state.isPlaying;
+          els.pauseIcon.classList.toggle('hidden', !state.isPlaying);
+          els.playIcon.classList.toggle('hidden', state.isPlaying);
+          els.playPauseText.textContent = state.isPlaying ? 'Pause' : 'Play';
+        });
+
+        // Prev / Next Frame buttons
+        els.prevFrameBtn.addEventListener('click', () => {
+          state.isPlaying = false;
+          els.pauseIcon.classList.add('hidden');
+          els.playIcon.classList.remove('hidden');
+          els.playPauseText.textContent = 'Play';
+          state.currentFrameIdx--;
+          renderCurrentFrame();
+        });
+
+        els.nextFrameBtn.addEventListener('click', () => {
+          state.isPlaying = false;
+          els.pauseIcon.classList.add('hidden');
+          els.playIcon.classList.remove('hidden');
+          els.playPauseText.textContent = 'Play';
+          state.currentFrameIdx++;
+          renderCurrentFrame();
+        });
+
+        // FPS input
+        els.fpsInput.addEventListener('change', (e) => {
+          const val = parseInt(e.target.value, 10);
+          state.fps = Math.max(1, Math.min(60, isNaN(val) ? 24 : val));
+          e.target.value = state.fps;
+        });
+
+        // Zoom slider
+        els.zoomSlider.addEventListener('input', (e) => {
+          const pct = parseInt(e.target.value, 10);
+          state.zoom = pct / 100;
+          els.zoomLabel.textContent = `${pct}%`;
+          renderCurrentFrame();
+        });
+
+        // Stage background switcher
+        document.querySelectorAll('.bg-toggle-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.bg-toggle-btn').forEach((b) => {
+              b.classList.remove('bg-zinc-700', 'text-white');
+              b.classList.add('text-zinc-400');
+            });
+            btn.classList.add('bg-zinc-700', 'text-white');
+            btn.classList.remove('text-zinc-400');
+
+            const mode = btn.dataset.bg;
+            [els.leftStageWrap, els.rightStageWrap].forEach((wrap) => {
+              wrap.classList.remove('bg-checkerboard', 'bg-stage-dark', 'bg-stage-green');
+              if (mode === 'dark') wrap.classList.add('bg-stage-dark');
+              else if (mode === 'green') wrap.classList.add('bg-stage-green');
+              else wrap.classList.add('bg-checkerboard');
+            });
+          });
+        });
+
+        // Bounds overlay toggle
+        els.boundsToggleBtn.addEventListener('click', () => {
+          state.showBounds = !state.showBounds;
+          els.boundsToggleBtn.textContent = `Bounds: ${state.showBounds ? 'On' : 'Off'}`;
+          els.boundsToggleBtn.classList.toggle('border-cyan-500/50', state.showBounds);
+          els.boundsToggleBtn.classList.toggle('text-cyan-300', state.showBounds);
+          renderCurrentFrame();
+        });
+
+        // Diff highlight toggle
+        els.diffToggleBtn.addEventListener('click', () => {
+          state.diffMode = !state.diffMode;
+          els.diffToggleBtn.textContent = `Diff: ${state.diffMode ? 'On' : 'Off'}`;
+          els.diffToggleBtn.classList.toggle('border-rose-500/50', state.diffMode);
+          els.diffToggleBtn.classList.toggle('text-rose-300', state.diffMode);
+          renderCurrentFrame();
+        });
+
+        // Compression slider
+        els.compressionSlider.addEventListener('input', (e) => {
+          state.compressionAmount = parseInt(e.target.value, 10);
+          els.compressionAmountVal.textContent = `${state.compressionAmount}%`;
+          els.scalePercentText.textContent = `${Math.round(getScaleFactor() * 100)}%`;
+          updateRestoreScaleReadout();
+          scheduleCompression();
+        });
+
+        // Quality engine & atlas mode selectors
+        els.qualityModeSelect.addEventListener('change', (e) => {
+          state.qualityMode = e.target.value;
+          scheduleCompression();
+        });
+
+        els.atlasModeSelect.addEventListener('change', (e) => {
+          state.atlasMode = e.target.value;
+          scheduleCompression();
+        });
+
+        // XML checkboxes
+        els.autoScaleXmlCheck.addEventListener('change', (e) => {
+          state.autoScaleXml = e.target.checked;
+          scheduleCompression();
+        });
+
+        els.cleanXmlCheck.addEventListener('change', (e) => {
+          state.preserveOffsets = e.target.checked;
+          scheduleCompression();
+        });
+
+        // Base JSON scale calculator
+        els.baseJsonScaleInput.addEventListener('input', () => {
+          updateRestoreScaleReadout();
+        });
+
+        // Copy scale multiplier button
+        els.copyScaleBtn.addEventListener('click', () => {
+          const valText = els.newJsonScaleVal.textContent;
+          const tempInput = document.createElement('input');
+          tempInput.value = valText;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          try {
+            document.execCommand('copy');
+            els.copyScaleBtnText.textContent = 'Copied!';
+            setTimeout(() => {
+              els.copyScaleBtnText.textContent = 'Copy Scale';
+            }, 1500);
+          } catch (err) {
+            showBanner(`Scale value: ${valText}`);
+          }
+          document.body.removeChild(tempInput);
+        });
+
+        // Download buttons
+        els.downloadImgBtn.addEventListener('click', () => {
+          if (!state.compressedBlob) return;
+          const baseName = state.sourceImageName.replace(/\.[^.]+$/, '') || 'spritesheet';
+          triggerDownload(state.compressedBlob, `${baseName}_compressed.${state.compressedExt}`);
+        });
+
+        els.downloadXmlBtn.addEventListener('click', () => {
+          if (state.exportedSubTextures.length === 0) return;
+          const xmlStr = buildExportedXml();
+          const blob = new Blob([xmlStr], { type: 'application/xml;charset=utf-8' });
+          const baseName = state.sourceImageName.replace(/\.[^.]+$/, '') || 'spritesheet';
+          triggerDownload(blob, `${baseName}_compressed.xml`);
+        });
+
+        els.downloadZipBtn.addEventListener('click', async () => {
+          if (!state.compressedBlob) return;
+          const baseName = state.sourceImageName.replace(/\.[^.]+$/, '') || 'spritesheet';
+          const imgFilename = `${baseName}_compressed.${state.compressedExt}`;
+          const xmlFilename = `${baseName}_compressed.xml`;
+
+          const imgBuf = await state.compressedBlob.arrayBuffer();
+          const xmlBytes = new TextEncoder().encode(buildExportedXml());
+
+          const zipBlob = createZipBlob([
+            { name: imgFilename, data: new Uint8Array(imgBuf) },
+            { name: xmlFilename, data: xmlBytes }
+          ]);
+
+          triggerDownload(zipBlob, `${baseName}_compressed.zip`);
+        });
+
+        window.addEventListener('resize', () => {
+          renderCurrentFrame();
+        });
+      }
+
+      window.onload = function () {
+        initEvents();
+        clearWorkspace();
+        requestAnimationFrame(animationLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
