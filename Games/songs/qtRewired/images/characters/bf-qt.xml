@@ -1,0 +1,478 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="spritesheet.png">
+	<SubTexture name="export/bf pre dance0000" x="1202" y="3345" width="410" height="413" frameX="-33" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0001" x="1202" y="3345" width="410" height="413" frameX="-33" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0002" x="1664" y="2965" width="414" height="413" frameX="-29" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0003" x="368" y="3709" width="417" height="413" frameX="-26" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0004" x="368" y="3709" width="417" height="413" frameX="-26" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0005" x="368" y="3709" width="417" height="413" frameX="-26" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0006" x="3787" y="2903" width="417" height="413" frameX="-26" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0007" x="3787" y="2903" width="417" height="413" frameX="-26" frameY="-21" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0008" x="3961" y="2480" width="410" height="419" frameX="-36" frameY="-15" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0009" x="3961" y="2480" width="410" height="419" frameX="-36" frameY="-15" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0010" x="4160" y="1622" width="417" height="426" frameX="-40" frameY="-8" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0011" x="1944" y="1262" width="407" height="434" frameX="-76" frameY="0" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0012" x="1944" y="1262" width="407" height="434" frameX="-76" frameY="0" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0013" x="2355" y="1611" width="399" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0014" x="2355" y="1611" width="399" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0015" x="2355" y="1611" width="399" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0016" x="2355" y="1611" width="399" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0017" x="2355" y="1611" width="399" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0018" x="1805" y="1700" width="397" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0019" x="1805" y="1700" width="397" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0020" x="1805" y="1700" width="397" height="431" frameX="-76" frameY="-3" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0021" x="1367" y="1640" width="434" height="426" frameX="-34" frameY="-8" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0022" x="4" y="755" width="526" height="424" frameX="0" frameY="-13" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0023" x="2287" y="4" width="520" height="424" frameX="0" frameY="-13" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0024" x="370" y="3278" width="421" height="427" frameX="-41" frameY="-10" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0025" x="370" y="3278" width="421" height="427" frameX="-41" frameY="-10" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0026" x="4" y="3325" width="360" height="427" frameX="-68" frameY="-10" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0027" x="4" y="3325" width="360" height="427" frameX="-68" frameY="-10" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0028" x="3310" y="1674" width="347" height="428" frameX="-73" frameY="-9" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0029" x="3310" y="1674" width="347" height="428" frameX="-73" frameY="-9" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0030" x="2758" y="1699" width="345" height="428" frameX="-74" frameY="-9" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0031" x="2758" y="1699" width="345" height="428" frameX="-74" frameY="-9" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf pre dance0032" x="2758" y="1699" width="345" height="428" frameX="-74" frameY="-9" frameWidth="526" frameHeight="437"/>
+	<SubTexture name="export/bf caramelldansen0000" x="2206" y="2046" width="345" height="428" frameX="-123" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0001" x="2206" y="2046" width="345" height="428" frameX="-123" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0002" x="3974" y="854" width="374" height="429" frameX="-111" frameY="0" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0003" x="3974" y="854" width="374" height="429" frameX="-111" frameY="0" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0004" x="4456" y="2479" width="398" height="420" frameX="-118" frameY="-9" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0005" x="1106" y="755" width="516" height="410" frameX="-93" frameY="-19" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0006" x="1106" y="755" width="516" height="410" frameX="-93" frameY="-19" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0007" x="2811" y="4" width="506" height="411" frameX="-95" frameY="-18" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0008" x="2811" y="4" width="506" height="411" frameX="-95" frameY="-18" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0009" x="3321" y="4" width="500" height="411" frameX="-91" frameY="-18" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0010" x="2206" y="2046" width="345" height="428" frameX="-123" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0011" x="2206" y="2046" width="345" height="428" frameX="-123" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0012" x="1779" y="2135" width="375" height="428" frameX="-108" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0013" x="1779" y="2135" width="375" height="428" frameX="-108" frameY="-1" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0014" x="3661" y="1723" width="387" height="426" frameX="-104" frameY="-3" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0015" x="1717" y="387" width="520" height="412" frameX="0" frameY="-18" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0016" x="1717" y="387" width="520" height="412" frameX="0" frameY="-18" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0017" x="4" y="1183" width="513" height="417" frameX="-5" frameY="-13" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0018" x="4" y="1183" width="513" height="417" frameX="-5" frameY="-13" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="export/bf caramelldansen0019" x="534" y="771" width="516" height="427" frameX="-8" frameY="-3" frameWidth="609" frameHeight="430"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0000" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0001" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0002" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0003" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0004" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0005" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0006" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0007" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0008" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0009" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0010" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0011" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0012" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0013" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0014" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0015" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0016" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0017" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0018" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0019" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0020" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0021" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0022" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0023" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0024" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0025" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0026" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0027" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0028" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0029" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0030" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0031" x="1202" y="3762" width="404" height="397" frameX="-45" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0032" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0033" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0034" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0035" x="1177" y="4163" width="400" height="394" frameX="-47" frameY="-26" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0036" x="4171" y="3744" width="402" height="393" frameX="-49" frameY="-27" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0037" x="4171" y="3744" width="402" height="393" frameX="-49" frameY="-27" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0038" x="2518" y="3367" width="406" height="389" frameX="-55" frameY="-32" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0039" x="2518" y="3367" width="406" height="389" frameX="-55" frameY="-32" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0040" x="4171" y="4141" width="402" height="390" frameX="-67" frameY="-31" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0041" x="4171" y="4141" width="402" height="390" frameX="-67" frameY="-31" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0042" x="4171" y="4141" width="402" height="390" frameX="-67" frameY="-31" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0043" x="4" y="4543" width="402" height="394" frameX="-65" frameY="-27" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0044" x="4" y="4543" width="402" height="394" frameX="-65" frameY="-27" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0045" x="2082" y="3377" width="406" height="404" frameX="-43" frameY="-17" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0046" x="2082" y="3377" width="406" height="404" frameX="-43" frameY="-17" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0047" x="1581" y="4163" width="390" height="400" frameX="-40" frameY="-23" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0048" x="410" y="4549" width="380" height="400" frameX="0" frameY="-20" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0049" x="410" y="4549" width="380" height="400" frameX="0" frameY="-20" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0050" x="794" y="4549" width="361" height="397" frameX="-19" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0051" x="794" y="4549" width="361" height="397" frameX="-19" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0052" x="3769" y="4155" width="355" height="397" frameX="-25" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0053" x="3769" y="4155" width="355" height="397" frameX="-25" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0054" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0055" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0056" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0057" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0058" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0059" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0060" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0061" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0062" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0063" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0064" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0065" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0066" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0067" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0068" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0069" x="1159" y="4561" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0070" x="1159" y="4561" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0071" x="794" y="4950" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0072" x="794" y="4950" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0073" x="362" y="4953" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0074" x="362" y="4953" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0075" x="4" y="5342" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0076" x="4" y="5342" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0077" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0078" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0079" x="1159" y="4561" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0080" x="1159" y="4561" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0081" x="794" y="4950" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0082" x="794" y="4950" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0083" x="362" y="4953" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0084" x="362" y="4953" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0085" x="4" y="5342" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0086" x="4" y="5342" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0087" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0088" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0089" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0090" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0091" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0092" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0093" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0094" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0095" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0096" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0097" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0098" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0099" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0100" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0101" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0102" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0103" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0104" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0105" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0106" x="4" y="4941" width="354" height="397" frameX="-26" frameY="-21" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0107" x="2995" y="2947" width="355" height="398" frameX="-25" frameY="-20" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0108" x="2995" y="2947" width="355" height="398" frameX="-25" frameY="-20" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0109" x="3407" y="3772" width="358" height="400" frameX="-24" frameY="-18" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0110" x="3407" y="3772" width="358" height="400" frameX="-24" frameY="-18" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0111" x="3407" y="3357" width="361" height="411" frameX="-24" frameY="-7" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0112" x="3407" y="3357" width="361" height="411" frameX="-24" frameY="-7" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0113" x="4" y="3756" width="354" height="414" frameX="-38" frameY="-4" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0114" x="4" y="3756" width="354" height="414" frameX="-38" frameY="-4" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0115" x="2959" y="2525" width="402" height="418" frameX="-17" frameY="0" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0116" x="2959" y="2525" width="402" height="418" frameX="-17" frameY="0" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0117" x="789" y="3725" width="409" height="413" frameX="-15" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0118" x="789" y="3725" width="409" height="413" frameX="-15" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0119" x="362" y="4126" width="409" height="413" frameX="-17" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0120" x="362" y="4126" width="409" height="413" frameX="-17" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0121" x="2995" y="3357" width="408" height="413" frameX="-18" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf transition0122" x="2995" y="3357" width="408" height="413" frameX="-18" frameY="-5" frameWidth="469" frameHeight="423"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0000" x="2101" y="920" width="437" height="338" frameX="-21" frameY="-10" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0001" x="521" y="1202" width="464" height="350" frameX="0" frameY="-1" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0002" x="3795" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0003" x="4248" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0004" x="2727" y="817" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0005" x="3795" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0006" x="4248" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0007" x="2727" y="817" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0008" x="3795" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0009" x="4248" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0010" x="2727" y="817" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0011" x="3795" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0012" x="4248" y="500" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf dodge alt0013" x="2727" y="817" width="449" height="350" frameX="-5" frameY="0" frameWidth="464" frameHeight="351"/>
+	<SubTexture name="export/boyfriend dodge0000" x="1616" y="3382" width="376" height="406" frameX="-19" frameY="-3" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0001" x="3772" y="3741" width="395" height="410" frameX="-3" frameY="0" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0002" x="775" y="4142" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0003" x="2492" y="3760" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0004" x="1996" y="3785" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0005" x="775" y="4142" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0006" x="2492" y="3760" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0007" x="1996" y="3785" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0008" x="775" y="4142" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0009" x="2492" y="3760" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0010" x="1996" y="3785" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0011" x="775" y="4142" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0012" x="2492" y="3760" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/boyfriend dodge0013" x="1996" y="3785" width="398" height="403" frameX="0" frameY="-5" frameWidth="398" frameHeight="410"/>
+	<SubTexture name="export/bf saw hit alt0000" x="4" y="388" width="553" height="363" frameX="0" frameY="-17" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0001" x="1154" y="4" width="566" height="363" frameX="0" frameY="-17" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0002" x="561" y="388" width="541" height="379" frameX="-25" frameY="-2" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0003" x="1724" y="4" width="559" height="379" frameX="-25" frameY="-2" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0004" x="1154" y="371" width="559" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0005" x="4" y="4" width="571" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0006" x="579" y="4" width="571" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0007" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0008" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0009" x="3310" y="1290" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0010" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0011" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0012" x="3310" y="1290" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0013" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0014" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0015" x="3310" y="1290" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0016" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0017" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0018" x="3310" y="1290" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0019" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0020" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0021" x="3310" y="1290" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0022" x="4352" y="854" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="export/bf saw hit alt0023" x="4352" y="1238" width="429" height="380" frameX="-25" frameY="0" frameWidth="596" frameHeight="381"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0000" x="3537" y="2153" width="420" height="381" frameX="-19" frameY="-13" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0001" x="443" y="2022" width="433" height="381" frameX="-19" frameY="-13" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0002" x="4" y="1604" width="452" height="393" frameX="0" frameY="-1" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0003" x="1626" y="803" width="471" height="393" frameX="0" frameY="-1" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0004" x="1054" y="1169" width="471" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0005" x="2811" y="419" width="488" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0006" x="3303" y="419" width="488" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0007" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0008" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0009" x="1681" y="2567" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0010" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0011" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0012" x="1681" y="2567" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0013" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0014" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0015" x="1681" y="2567" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0016" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0017" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0018" x="1681" y="2567" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0019" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0020" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0021" x="1681" y="2567" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0022" x="3365" y="2538" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="Carpeta de elementos duplicados/bf saw hit0023" x="2158" y="2559" width="418" height="394" frameX="0" frameY="0" frameWidth="488" frameHeight="394"/>
+	<SubTexture name="BF idle dance0000" x="3107" y="2106" width="426" height="415" frameX="0" frameY="-7" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0001" x="3107" y="2106" width="426" height="415" frameX="0" frameY="-7" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0002" x="1249" y="2498" width="428" height="422" frameX="-1" frameY="0" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0003" x="1249" y="2498" width="428" height="422" frameX="-1" frameY="0" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0004" x="1242" y="2924" width="418" height="417" frameX="-8" frameY="-5" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0005" x="1242" y="2924" width="418" height="417" frameX="-8" frameY="-5" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0006" x="3365" y="2936" width="413" height="417" frameX="-12" frameY="-5" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0007" x="3365" y="2936" width="413" height="417" frameX="-12" frameY="-5" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0008" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0009" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0010" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0011" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0012" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF idle dance0013" x="4198" y="3324" width="411" height="416" frameX="-13" frameY="-6" frameWidth="429" frameHeight="422"/>
+	<SubTexture name="BF NOTE LEFT0000" x="2555" y="2131" width="400" height="424" frameX="0" frameY="0" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0001" x="2555" y="2131" width="400" height="424" frameX="0" frameY="0" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0002" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0003" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0004" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0005" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0006" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT0007" x="795" y="3303" width="403" height="418" frameX="0" frameY="-6" frameWidth="403" frameHeight="424"/>
+	<SubTexture name="BF NOTE LEFT MISS0000" x="4052" y="2052" width="400" height="424" frameX="0" frameY="-12" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0001" x="961" y="2007" width="379" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0002" x="961" y="2007" width="379" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0003" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0004" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0005" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0006" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0007" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0008" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0009" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0010" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0011" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0012" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0013" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0014" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0015" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0016" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0017" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0018" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0019" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0020" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0021" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0022" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0023" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0024" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0025" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0026" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0027" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0028" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0029" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0030" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0031" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0032" x="443" y="2407" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE LEFT MISS0033" x="4" y="2455" width="372" height="433" frameX="-16" frameY="0" frameWidth="400" frameHeight="436"/>
+	<SubTexture name="BF NOTE RIGHT0000" x="819" y="2444" width="426" height="430" frameX="0" frameY="0" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0001" x="819" y="2444" width="426" height="430" frameX="0" frameY="0" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0002" x="4456" y="2052" width="420" height="423" frameX="-1" frameY="-7" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0003" x="4456" y="2052" width="420" height="423" frameX="-1" frameY="-7" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0004" x="4456" y="2052" width="420" height="423" frameX="-1" frameY="-7" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0005" x="4456" y="2052" width="420" height="423" frameX="-1" frameY="-7" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT0006" x="4456" y="2052" width="420" height="423" frameX="-1" frameY="-7" frameWidth="426" frameHeight="430"/>
+	<SubTexture name="BF NOTE RIGHT MISS0000" x="380" y="2844" width="426" height="430" frameX="-6" frameY="-9" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0001" x="1529" y="1200" width="411" height="436" frameX="0" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0002" x="1529" y="1200" width="411" height="436" frameX="0" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0003" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0004" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0005" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0006" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0007" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0008" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0009" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0010" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0011" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0012" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0013" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0014" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0015" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0016" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0017" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0018" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0019" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0020" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0021" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0022" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0023" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0024" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0025" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0026" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0027" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0028" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0029" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0030" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0031" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0032" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0033" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0034" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0035" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0036" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0037" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0038" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0039" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0040" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0041" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0042" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0043" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0044" x="961" y="1567" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE RIGHT MISS0045" x="2542" y="1171" width="402" height="436" frameX="-9" frameY="0" frameWidth="432" frameHeight="439"/>
+	<SubTexture name="BF NOTE UP0000" x="3825" y="4" width="480" height="492" frameX="-3" frameY="0" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0001" x="3825" y="4" width="480" height="492" frameX="-3" frameY="0" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0002" x="2241" y="432" width="482" height="484" frameX="0" frameY="-7" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0003" x="2241" y="432" width="482" height="484" frameX="0" frameY="-7" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0004" x="2241" y="432" width="482" height="484" frameX="0" frameY="-7" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0005" x="2241" y="432" width="482" height="484" frameX="0" frameY="-7" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP0006" x="2241" y="432" width="482" height="484" frameX="0" frameY="-7" frameWidth="483" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0000" x="4309" y="4" width="480" height="492" frameX="0" frameY="0" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0001" x="4" y="2892" width="362" height="429" frameX="-30" frameY="-56" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0002" x="4" y="2892" width="362" height="429" frameX="-30" frameY="-56" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0003" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0004" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0005" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0006" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0007" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0008" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0009" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0010" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0011" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0012" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0013" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0014" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0015" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0016" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0017" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0018" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0019" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0020" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0021" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0022" x="2948" y="1263" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE UP MISS0023" x="3612" y="854" width="358" height="432" frameX="-31" frameY="-53" frameWidth="480" frameHeight="492"/>
+	<SubTexture name="BF NOTE DOWN0000" x="2398" y="4167" width="392" height="378" frameX="0" frameY="0" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0001" x="2398" y="4167" width="392" height="378" frameX="0" frameY="0" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0002" x="1517" y="4567" width="391" height="377" frameX="-1" frameY="-1" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0003" x="1517" y="4567" width="391" height="377" frameX="-1" frameY="-1" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0004" x="1517" y="4567" width="391" height="377" frameX="-1" frameY="-1" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0005" x="1517" y="4567" width="391" height="377" frameX="-1" frameY="-1" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN0006" x="1517" y="4567" width="391" height="377" frameX="-1" frameY="-1" frameWidth="392" frameHeight="378"/>
+	<SubTexture name="BF NOTE DOWN MISS0000" x="1975" y="4192" width="392" height="378" frameX="0" frameY="-17" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0001" x="2894" y="3774" width="378" height="395" frameX="-14" frameY="0" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0002" x="2894" y="3774" width="378" height="395" frameX="-14" frameY="0" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0003" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0004" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0005" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0006" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0007" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0008" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0009" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0010" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0011" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0012" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0013" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0014" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0015" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0016" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0017" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0018" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0019" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0020" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0021" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0022" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0023" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0024" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0025" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0026" x="2371" y="4549" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0027" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF NOTE DOWN MISS0028" x="2794" y="4173" width="380" height="391" frameX="-13" frameY="-4" frameWidth="393" frameHeight="395"/>
+	<SubTexture name="BF HEY!!0000" x="3743" y="1290" width="413" height="429" frameX="0" frameY="0" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0001" x="3743" y="1290" width="413" height="429" frameX="0" frameY="0" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0002" x="810" y="2878" width="428" height="421" frameX="-3" frameY="-10" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0003" x="810" y="2878" width="428" height="421" frameX="-3" frameY="-10" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0004" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0005" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0006" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0007" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0008" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0009" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0010" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0011" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0012" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0013" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0014" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0015" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0016" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0017" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0018" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0019" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0020" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0021" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0022" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0023" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0024" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="BF HEY!!0025" x="1344" y="2070" width="431" height="424" frameX="-3" frameY="-7" frameWidth="434" frameHeight="431"/>
+	<SubTexture name="Boyfriend YEAH cheer0000" x="521" y="1556" width="436" height="462" frameX="-1" frameY="0" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0001" x="521" y="1556" width="436" height="462" frameX="-1" frameY="0" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0002" x="3180" y="817" width="428" height="442" frameX="-4" frameY="-21" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0003" x="3180" y="817" width="428" height="442" frameX="-4" frameY="-21" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0004" x="4" y="2001" width="435" height="450" frameX="0" frameY="-14" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0005" x="4" y="2001" width="435" height="450" frameX="0" frameY="-14" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0006" x="4" y="2001" width="435" height="450" frameX="0" frameY="-14" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0007" x="4" y="2001" width="435" height="450" frameX="0" frameY="-14" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="Boyfriend YEAH cheer0008" x="4" y="2001" width="435" height="450" frameX="0" frameY="-14" frameWidth="437" frameHeight="464"/>
+	<SubTexture name="BF idle shaking0000" x="2580" y="2947" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0001" x="2103" y="2957" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0002" x="4208" y="2903" width="411" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0003" x="3782" y="3320" width="412" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0004" x="2580" y="2947" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0005" x="2103" y="2957" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0006" x="4208" y="2903" width="411" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0007" x="3782" y="3320" width="412" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0008" x="2580" y="2947" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0009" x="2103" y="2957" width="411" height="416" frameX="-1" frameY="-1" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0010" x="4208" y="2903" width="411" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+	<SubTexture name="BF idle shaking0011" x="3782" y="3320" width="412" height="417" frameX="0" frameY="0" frameWidth="412" frameHeight="417"/>
+</TextureAtlas>
