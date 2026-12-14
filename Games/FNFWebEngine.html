@@ -1095,6 +1095,17 @@
               EVENT TIMING BARS: ON
             </button>
           </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+            <button id="btn-ed-export-events" type="button"
+              class="btn-fnf py-1.5 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-mono-code font-bold text-xs">
+              EXPORT EVENTS .JSON
+            </button>
+            <label for="input-ed-import-events"
+              class="btn-fnf py-1.5 px-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black font-mono-code font-bold text-xs text-center cursor-pointer">
+              IMPORT EVENTS .JSON
+              <input id="input-ed-import-events" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
         </div>
 
         <!-- Selected Note Sustain Tail Control -->

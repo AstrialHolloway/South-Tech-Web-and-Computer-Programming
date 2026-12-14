@@ -1665,6 +1665,164 @@
       SoundEngine.playEditorSFX('scroll');
     });
 
+    function sanitizeExportedEventList(events) {
+      return (Array.isArray(events) ? events : [])
+        .filter(ev => ev && typeof ev === 'object' && Number.isFinite(Number(ev.time)))
+        .map(ev => {
+          const clone = JSON.parse(JSON.stringify(ev));
+          clone.time = Math.max(0, Math.round(Number(clone.time)));
+          if (typeof clone.videoUrl === 'string' && clone.videoUrl.startsWith('blob:')) {
+            clone.videoUrl = '';
+          }
+          if (typeof clone.soundUrl === 'string' && clone.soundUrl.startsWith('blob:')) {
+            clone.soundUrl = '';
+          }
+          return clone;
+        })
+        .sort((a, b) => a.time - b.time);
+    }
+
+    function parseImportedEventsPayload(parsed, song) {
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Invalid JSON structure.');
+      }
+
+      const rawList = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray(parsed.events)
+          ? parsed.events
+          : Array.isArray(parsed.song?.events)
+            ? parsed.song.events
+            : null;
+
+      if (!rawList) {
+        throw new Error('No "events" array found in JSON.');
+      }
+
+      const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+      const fallbackLineId = lines[0]?.id || 'opponent';
+
+      return rawList
+        .filter(ev => ev && typeof ev === 'object' && Number.isFinite(Number(ev.time)))
+        .map(ev => {
+          // Support Codename Engine native event objects ({ name, time, params })
+          if (typeof ev.name === 'string' && Array.isArray(ev.params)) {
+            const time = Math.max(0, Math.round(Number(ev.time)));
+            const targetLine = lines[Number(ev.params[0])]?.id || fallbackLineId;
+            if (ev.name === 'Play Animation') {
+              return {
+                time,
+                type: 'play-animation',
+                lineId: targetLine,
+                animation: String(ev.params[1] || 'idle'),
+                forced: ev.params[2] !== false,
+                context: String(ev.params[3] || 'NONE')
+              };
+            }
+            if (ev.name === 'Alt Animation Toggle') {
+              return {
+                time,
+                type: 'toggle-alt-idle',
+                enableSing: ev.params[0] !== false,
+                enableIdle: ev.params[1] !== false,
+                lineId: lines[Number(ev.params[2])]?.id || fallbackLineId
+              };
+            }
+            if (ev.name === 'Camera Movement') {
+              return {
+                time,
+                type: 'character-focus',
+                lineId: targetLine
+              };
+            }
+          }
+
+          const clean = JSON.parse(JSON.stringify(ev));
+          clean.time = Math.max(0, Math.round(Number(clean.time)));
+          if (!clean.type || typeof clean.type !== 'string') {
+            clean.type = 'play-animation';
+          }
+          if (clean.lineId && lines.length && !lines.some(l => l.id === clean.lineId)) {
+            clean.lineId = fallbackLineId;
+          }
+          return clean;
+        })
+        .sort((a, b) => a.time - b.time);
+    }
+
+    document.getElementById('btn-ed-export-events')?.addEventListener('click', () => {
+      const song = AppState.activeSong;
+      if (!song) return;
+      const events = sanitizeExportedEventList(song.events);
+      const payload = {
+        format: 'FNF_EVENTS_V1',
+        title: song.title || 'Untitled',
+        bpm: song.bpm || 120,
+        exportedAt: new Date().toISOString(),
+        events
+      };
+
+      const safeName = (song.title || 'chart')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'chart';
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${safeName}-events.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      SoundEngine.playEditorSFX('notePlace');
+      showToast(`Exported ${events.length} event${events.length === 1 ? '' : 's'} to ${safeName}-events.json`, '#26ff6b');
+    });
+
+    document.getElementById('input-ed-import-events')?.addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+
+      const song = AppState.activeSong;
+      if (!song) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const importedEvents = parseImportedEventsPayload(parsed, song);
+
+        const existingCount = Array.isArray(song.events) ? song.events.length : 0;
+        let shouldMerge = false;
+        if (existingCount > 0) {
+          shouldMerge = window.confirm(
+            `This chart already has ${existingCount} event(s).\n\nClick OK to MERGE the ${importedEvents.length} imported event(s) with existing events, or Cancel to REPLACE them.`
+          );
+        }
+
+        recordStudioHistory();
+        closeCodenameEventPopover();
+
+        if (shouldMerge) {
+          song.events = [...(song.events || []), ...importedEvents].sort((a, b) => a.time - b.time);
+        } else {
+          song.events = importedEvents;
+        }
+
+        scheduleStudioDraftSave();
+        SoundEngine.playEditorSFX('notePlace');
+        showToast(
+          `${shouldMerge ? 'Merged' : 'Imported'} ${importedEvents.length} event${importedEvents.length === 1 ? '' : 's'}!`,
+          '#00f0ff'
+        );
+      } catch (err) {
+        console.error('Failed to import events JSON:', err);
+        showToast(`Event import failed: ${err.message || 'Invalid JSON file'}`, '#ff3355');
+      }
+    });
+
     function closeCodenameEventPopover() {
       activeEventEditTime = null;
       const pop = document.getElementById('codename-event-popover');
