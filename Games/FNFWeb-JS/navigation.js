@@ -30,6 +30,7 @@
         updateActiveSongHeader();
         refreshMenuSongList();
         syncOptionsUI();
+        if (typeof renderLoadSongAudioTracksUI === 'function') renderLoadSongAudioTracksUI();
       } else if (screenName === 'editor') {
         if (typeof StageElementTweenController !== 'undefined') StageElementTweenController.reset();
         if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {

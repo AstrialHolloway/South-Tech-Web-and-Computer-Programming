@@ -1,9 +1,191 @@
     // =========================================================================
-    // 4. MEDIA CONTROLLER (HTML5 AUDIO + VOICES, YOUTUBE EMBED & SYNTH CLOCK)
+    // 4. MEDIA CONTROLLER (MULTI-TRACK AUDIO, YOUTUBE EMBED & SYNTH CLOCK)
     // =========================================================================
     const audioEl = document.getElementById('custom-audio-player');
     const voicesEl = document.getElementById('custom-voices-player');
     let volumeOsdTimeout = null;
+
+    function convertGitHubLinkToRaw(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (!trimmed || trimmed.startsWith('blob:') || trimmed.startsWith('data:')) return trimmed;
+      if (typeof normalizeGitHubAudioUrl === 'function') {
+        const normalized = normalizeGitHubAudioUrl(trimmed);
+        if (normalized && normalized !== trimmed) return normalized;
+      }
+      return trimmed
+        .replace(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw|tree)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3')
+        .replace(/^https?:\/\/raw\.github\.com\/([^/]+)\/([^/]+)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
+    }
+
+    function ensureSongAudioTracks(song) {
+      if (!song) return [];
+      if (!Array.isArray(song.audioTracks) || song.audioTracks.length === 0) {
+        const instUrl = convertGitHubLinkToRaw(song.audioUrl || '');
+        const vocalsUrl = convertGitHubLinkToRaw(song.voicesUrl || song.vocalUrl || song.vocalsUrl || '');
+        song.audioTracks = [
+          { id: 'track-inst', name: 'Inst', url: instUrl, fileName: '', strumLineId: '' },
+          { id: 'track-vocals', name: 'Vocals', url: vocalsUrl, fileName: '', strumLineId: 'player' }
+        ];
+      } else {
+        song.audioTracks.forEach((track, idx) => {
+          if (!track.id) track.id = `track-${idx}-${Date.now().toString(36)}`;
+          if (!track.name) track.name = idx === 0 ? 'Inst' : idx === 1 ? 'Vocals' : `Track ${idx + 1}`;
+          if (track.url) track.url = convertGitHubLinkToRaw(track.url);
+          if (track.strumLineId === undefined) track.strumLineId = idx === 1 ? 'player' : '';
+        });
+      }
+      syncLegacySongAudioFields(song);
+      return song.audioTracks;
+    }
+
+    function syncLegacySongAudioFields(song) {
+      if (!song || !Array.isArray(song.audioTracks)) return;
+      const instTrack = song.audioTracks[0];
+      const vocalTrack = song.audioTracks[1];
+      const instUrl = instTrack ? convertGitHubLinkToRaw(instTrack.url || '') : '';
+      const vocalUrl = vocalTrack ? convertGitHubLinkToRaw(vocalTrack.url || '') : '';
+
+      const ytId = extractYouTubeID(instUrl);
+      if (ytId) {
+        song.mediaType = 'youtube';
+        song.youtubeId = ytId;
+        song.audioUrl = '';
+      } else if (instUrl || song.audioTracks.some(t => t.url)) {
+        song.mediaType = 'audio';
+        song.audioUrl = instUrl;
+        delete song.youtubeId;
+      } else {
+        song.mediaType = 'synth';
+        song.audioUrl = '';
+        delete song.youtubeId;
+      }
+      song.voicesUrl = vocalUrl || '';
+    }
+
+    function renderLoadSongAudioTracksUI() {
+      const container = document.getElementById('song-audio-tracks-list');
+      if (!container) return;
+      const song = AppState.activeSong;
+      const tracks = ensureSongAudioTracks(song);
+      container.replaceChildren();
+
+      tracks.forEach((track, index) => {
+        const isDefaultInst = index === 0;
+        const isDefaultVocals = index === 1;
+        const row = document.createElement('div');
+        row.className = 'p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/90 space-y-1.5';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-2';
+
+        const badge = document.createElement('span');
+        badge.className = `px-2 py-0.5 rounded font-mono-code text-[11px] font-bold ${
+          isDefaultInst
+            ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/40'
+            : isDefaultVocals
+              ? 'bg-pink-950 text-pink-300 border border-pink-500/40'
+              : 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+        }`;
+        badge.textContent = isDefaultInst ? 'INST' : isDefaultVocals ? 'VOCALS' : `TRACK ${index + 1}`;
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = track.name || (isDefaultInst ? 'Inst' : isDefaultVocals ? 'Vocals' : `Track ${index + 1}`);
+        nameInput.placeholder = 'Track name';
+        nameInput.className = 'flex-1 min-w-0 px-2 py-1 rounded bg-black/70 border border-slate-700 text-xs font-bold text-white';
+        nameInput.addEventListener('change', () => {
+          track.name = nameInput.value.trim() || `Track ${index + 1}`;
+          if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+        });
+
+        topBar.append(badge, nameInput);
+
+        if (!isDefaultInst && !isDefaultVocals) {
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.title = 'Remove audio track';
+          removeBtn.className = 'px-2 py-1 rounded bg-rose-950/90 hover:bg-rose-800 border border-rose-600/60 text-xs font-bold text-rose-200';
+          removeBtn.textContent = '✕';
+          removeBtn.addEventListener('click', () => {
+            tracks.splice(index, 1);
+            syncLegacySongAudioFields(song);
+            renderLoadSongAudioTracksUI();
+            if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+          });
+          topBar.appendChild(removeBtn);
+        }
+
+        const inputRow = document.createElement('div');
+        inputRow.className = 'flex items-center gap-1.5';
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        if (isDefaultInst) urlInput.id = 'input-audio-url';
+        if (isDefaultVocals) urlInput.id = 'input-voices-url';
+        urlInput.placeholder = isDefaultInst
+          ? 'Inst URL (.ogg/.mp3/.wav, GitHub link, or YouTube)'
+          : isDefaultVocals
+            ? 'Vocals URL (.ogg/.mp3/.wav or GitHub link)'
+            : 'Extra Track URL (.ogg/.mp3/.wav or GitHub link)';
+        urlInput.value = track.url && !track.url.startsWith('blob:') ? track.url : '';
+        urlInput.className = 'flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-black border border-slate-700 text-xs text-white';
+
+        const applyUrl = () => {
+          const converted = convertGitHubLinkToRaw(urlInput.value);
+          urlInput.value = converted;
+          track.url = converted;
+          track.fileName = '';
+          syncLegacySongAudioFields(song);
+          if (isDefaultInst && typeof prepareActiveSongWaveform === 'function') {
+            prepareActiveSongWaveform();
+          }
+        };
+        urlInput.addEventListener('change', applyUrl);
+        urlInput.addEventListener('blur', applyUrl);
+
+        const fileLabel = document.createElement('label');
+        fileLabel.className = 'shrink-0 cursor-pointer px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200';
+        fileLabel.textContent = track.fileName ? `📄 ${track.fileName.slice(0, 12)}` : 'File';
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'audio/*';
+        fileInput.className = 'hidden';
+        fileInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          track.url = URL.createObjectURL(file);
+          track.fileName = file.name;
+          urlInput.value = '';
+          syncLegacySongAudioFields(song);
+          if (isDefaultInst && typeof prepareActiveSongWaveform === 'function') {
+            prepareActiveSongWaveform(file);
+          }
+          renderLoadSongAudioTracksUI();
+        });
+        fileLabel.appendChild(fileInput);
+
+        inputRow.append(urlInput, fileLabel);
+        row.append(topBar, inputRow);
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById('btn-add-audio-track')?.addEventListener('click', () => {
+      const song = AppState.activeSong;
+      const tracks = ensureSongAudioTracks(song);
+      tracks.push({
+        id: `track-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+        name: `Track ${tracks.length + 1}`,
+        url: '',
+        fileName: '',
+        strumLineId: ''
+      });
+      renderLoadSongAudioTracksUI();
+      if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+    });
 
     function updateYouTubeVolume() {
       const frame = document.querySelector('#yt-player-frame iframe');
@@ -19,8 +201,12 @@
       if (SoundEngine.masterGain && SoundEngine.ctx) {
         SoundEngine.masterGain.gain.setTargetAtTime(AppState.options.volume, SoundEngine.ctx.currentTime, 0.015);
       }
-      audioEl.volume = AppState.options.volume;
-      voicesEl.volume = MediaController.voicesMuted ? 0 : AppState.options.volume;
+      if (typeof MediaController._applyTrackVolumes === 'function') {
+        MediaController._applyTrackVolumes();
+      } else {
+        audioEl.volume = AppState.options.volume;
+        voicesEl.volume = MediaController.voicesMuted ? 0 : AppState.options.volume;
+      }
       if (EventVideoController.videoEl && !EventVideoController.videoEl.muted) {
         EventVideoController.videoEl.volume = AppState.options.volume;
       }
@@ -163,19 +349,79 @@
       isPlaying: false,
       hasVoices: false,
       voicesMuted: false,
+      mutedStrumLines: new Set(),
+      extraTrackPlayers: new Map(),
       lastVoicesSyncAt: -Infinity,
+
+      _getTrackLink(track, index, song) {
+        if (!track) return '';
+        if (track.strumLineId) return track.strumLineId;
+        const linkedLine = typeof getSongStrumLines === 'function'
+          ? getSongStrumLines(song).find(l => l.audioTrackId === track.id)
+          : null;
+        if (linkedLine) return linkedLine.id;
+        return index === 1 ? 'player' : '';
+      },
+
+      _applyTrackVolumes() {
+        const song = AppState.activeSong;
+        const tracks = ensureSongAudioTracks(song);
+        const masterVol = AppState.options.volume;
+
+        const instTrack = tracks[0];
+        const instLine = this._getTrackLink(instTrack, 0, song);
+        const instMuted = Boolean(instLine && this.mutedStrumLines.has(instLine));
+        audioEl.volume = instMuted ? 0 : masterVol;
+
+        const vocalTrack = tracks[1];
+        const vocalLine = this._getTrackLink(vocalTrack, 1, song);
+        const vocalMuted = this.voicesMuted || Boolean(vocalLine && this.mutedStrumLines.has(vocalLine));
+        voicesEl.volume = vocalMuted ? 0 : masterVol;
+
+        for (const [trackId, entry] of this.extraTrackPlayers.entries()) {
+          const lineId = this._getTrackLink(entry.track, entry.index, song);
+          const muted = Boolean(lineId && this.mutedStrumLines.has(lineId));
+          entry.audio.volume = muted ? 0 : masterVol;
+        }
+      },
+
+      setStrumLineAudioMuted(lineId, muted) {
+        if (!lineId) return;
+        if (muted) {
+          this.mutedStrumLines.add(lineId);
+        } else {
+          this.mutedStrumLines.delete(lineId);
+        }
+        this._applyTrackVolumes();
+      },
+
+      setVoicesMuted(muted, lineId = null) {
+        if (lineId) {
+          this.setStrumLineAudioMuted(lineId, muted);
+          return;
+        }
+        this.voicesMuted = muted;
+        if (!muted) this.mutedStrumLines.clear();
+        this._applyTrackVolumes();
+      },
 
       play(startSec = 0) {
         this.stopAll(true);
         this.lastVoicesSyncAt = -Infinity;
+        this.mutedStrumLines.clear();
         const song = AppState.activeSong;
+        const tracks = ensureSongAudioTracks(song);
         const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
+
+        const instUrl = convertGitHubLinkToRaw(tracks[0]?.url || song.audioUrl || '');
+        const vocalUrl = convertGitHubLinkToRaw(tracks[1]?.url || song.voicesUrl || '');
+
         try {
-          if (song.mediaType === 'audio') {
+          if (song.mediaType === 'audio' && instUrl) {
             audioEl.defaultPlaybackRate = rate;
             audioEl.playbackRate = rate;
           }
-          if (song.voicesUrl) {
+          if (vocalUrl) {
             voicesEl.defaultPlaybackRate = rate;
             voicesEl.playbackRate = rate;
           }
@@ -184,27 +430,44 @@
           showToast('This browser does not support the selected song speed.', '#ff3355');
           return false;
         }
+
         this.playbackRate = rate;
         this.audioEndTimePerf = null;
         this.startTimePerf = performance.now() - startSec * 1000 / rate;
         this.pausedAtSec = startSec;
         this.isPlaying = true;
-        this.hasVoices = Boolean(song.voicesUrl);
+        this.hasVoices = Boolean(vocalUrl);
         this.voicesMuted = false;
         SoundEngine.ensureContext();
-        audioEl.volume = AppState.options.volume;
 
         if (this.hasVoices) {
-          if (voicesEl.src !== song.voicesUrl) voicesEl.src = song.voicesUrl;
-          voicesEl.volume = AppState.options.volume;
+          if (voicesEl.src !== vocalUrl) voicesEl.src = vocalUrl;
           voicesEl.currentTime = startSec;
           voicesEl.play().catch(() => { this.hasVoices = false; });
         }
 
-        if (song.mediaType === 'audio' && song.audioUrl) {
+        // Start any additional audio tracks (Track 3+)
+        tracks.slice(2).forEach((track, offsetIdx) => {
+          const index = offsetIdx + 2;
+          const resolved = convertGitHubLinkToRaw(track.url || '');
+          if (!resolved) return;
+          const extraAudio = new Audio(resolved);
+          extraAudio.preload = 'auto';
+          try {
+            extraAudio.defaultPlaybackRate = rate;
+            extraAudio.playbackRate = rate;
+          } catch (_) {}
+          extraAudio.currentTime = startSec;
+          this.extraTrackPlayers.set(track.id, { audio: extraAudio, track, index });
+          extraAudio.play().catch(() => {});
+        });
+
+        this._applyTrackVolumes();
+
+        if (song.mediaType === 'audio' && instUrl) {
           this.mode = 'audio';
-          if (audioEl.src !== song.audioUrl) {
-            audioEl.src = song.audioUrl;
+          if (audioEl.src !== instUrl) {
+            audioEl.src = instUrl;
           }
           audioEl.currentTime = startSec;
           audioEl.play().catch(() => {
@@ -232,23 +495,30 @@
         return true;
       },
 
-      setVoicesMuted(muted) {
-        this.voicesMuted = muted;
-        voicesEl.volume = muted ? 0 : AppState.options.volume;
-      },
-
       syncVoicesClock(masterSec) {
-        if (!this.hasVoices || !this.isPlaying || this.mode !== 'audio' ||
-            voicesEl.paused || voicesEl.seeking || voicesEl.readyState < 2 ||
-            audioEl.seeking || audioEl.readyState < 2) return;
-        const drift = Math.abs(voicesEl.currentTime - masterSec);
+        if (!this.isPlaying || this.mode !== 'audio' || audioEl.seeking || audioEl.readyState < 2) return;
         const now = performance.now();
-        if (drift <= 0.08 * this.playbackRate || now - this.lastVoicesSyncAt < 1000) return;
-        try {
-          voicesEl.currentTime = masterSec;
-          this.lastVoicesSyncAt = now;
-        } catch (error) {
-          console.warn('Could not resynchronize song vocals:', error);
+        if (now - this.lastVoicesSyncAt < 1000) return;
+
+        if (this.hasVoices && !voicesEl.paused && !voicesEl.seeking && voicesEl.readyState >= 2) {
+          if (Math.abs(voicesEl.currentTime - masterSec) > 0.08 * this.playbackRate) {
+            try {
+              voicesEl.currentTime = masterSec;
+              this.lastVoicesSyncAt = now;
+            } catch (_) {}
+          }
+        }
+
+        for (const entry of this.extraTrackPlayers.values()) {
+          const aud = entry.audio;
+          if (!aud.paused && !aud.seeking && aud.readyState >= 2) {
+            if (Math.abs(aud.currentTime - masterSec) > 0.08 * this.playbackRate) {
+              try {
+                aud.currentTime = masterSec;
+                this.lastVoicesSyncAt = now;
+              } catch (_) {}
+            }
+          }
         }
       },
 
@@ -262,6 +532,9 @@
           document.getElementById('yt-player-frame').innerHTML = '';
         }
         if (this.hasVoices) voicesEl.pause();
+        for (const entry of this.extraTrackPlayers.values()) {
+          entry.audio.pause();
+        }
         EventVideoController.pause();
         if (typeof EventSoundController !== 'undefined') EventSoundController.pauseAll();
         if (typeof StageVideoController !== 'undefined') StageVideoController.pauseAll();
@@ -288,6 +561,12 @@
         this.hasVoices = false;
         audioEl.pause();
         voicesEl.pause();
+        for (const entry of this.extraTrackPlayers.values()) {
+          entry.audio.pause();
+          entry.audio.src = '';
+        }
+        this.extraTrackPlayers.clear();
+        this.mutedStrumLines.clear();
         if (!keepVideo) {
           EventVideoController.stop();
           if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();

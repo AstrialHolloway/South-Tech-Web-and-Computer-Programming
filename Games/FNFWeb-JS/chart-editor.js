@@ -1331,6 +1331,60 @@
       document.getElementById('ed-line-character-preset').value = linePreset || (line.attachment === 'player' ? 'bf' : 'dad');
       const midScrollEl = document.getElementById('ed-disable-middle-scroll');
       midScrollEl.checked = Boolean(song.disableMiddleScroll);
+
+      // Linked Audio Track selector for the currently selected strumline character
+      let trackLinkWrap = document.getElementById('ed-strumline-audio-wrap');
+      if (!trackLinkWrap && midScrollEl && midScrollEl.parentElement) {
+        trackLinkWrap = document.createElement('label');
+        trackLinkWrap.id = 'ed-strumline-audio-wrap';
+        trackLinkWrap.className = 'flex items-center gap-1.5 text-xs text-slate-200';
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'text-emerald-300 font-bold';
+        labelSpan.textContent = 'Linked Audio:';
+        const trackSel = document.createElement('select');
+        trackSel.id = 'ed-strumline-audio-select';
+        trackSel.className = 'rounded-lg border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white';
+        trackSel.addEventListener('change', e => {
+          const curSong = AppState.activeSong;
+          const activeLine = getSelectedStrumLine();
+          if (!curSong || !activeLine) return;
+          recordStudioHistory();
+          const chosenTrackId = e.target.value;
+          const tracks = ensureSongAudioTracks(curSong);
+          tracks.forEach(t => {
+            if (t.strumLineId === activeLine.id) t.strumLineId = '';
+          });
+          if (chosenTrackId) {
+            const chosen = tracks.find(t => t.id === chosenTrackId);
+            if (chosen) chosen.strumLineId = activeLine.id;
+          }
+          activeLine.audioTrackId = chosenTrackId || '';
+          scheduleStudioDraftSave();
+        });
+        trackLinkWrap.append(labelSpan, trackSel);
+        midScrollEl.parentElement.insertAdjacentElement('beforebegin', trackLinkWrap);
+      }
+
+      const trackSelEl = document.getElementById('ed-strumline-audio-select');
+      if (trackSelEl) {
+        const tracks = ensureSongAudioTracks(song);
+        trackSelEl.replaceChildren();
+        const noneOpt = document.createElement('option');
+        noneOpt.value = '';
+        noneOpt.textContent = 'None (No Mute on Miss)';
+        trackSelEl.appendChild(noneOpt);
+
+        tracks.forEach((track, idx) => {
+          const opt = document.createElement('option');
+          opt.value = track.id;
+          const label = track.name || (idx === 0 ? 'Inst' : idx === 1 ? 'Vocals' : `Track ${idx + 1}`);
+          opt.textContent = `${idx + 1}. ${label}`;
+          trackSelEl.appendChild(opt);
+        });
+
+        const linkedTrack = tracks.find(t => t.strumLineId === line.id || t.id === line.audioTrackId);
+        trackSelEl.value = linkedTrack ? linkedTrack.id : '';
+      }
       let startBlackoutEl = document.getElementById('ed-start-blackout');
       if (!startBlackoutEl && midScrollEl && midScrollEl.parentElement) {
         const lbl = document.createElement('label');

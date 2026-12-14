@@ -483,50 +483,36 @@
               </div>
             </div>
 
-            <!-- Source Type Tabs -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Option 1: Local Audio File -->
-              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 transition-colors space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="font-display text-sm text-emerald-400">1. UPLOAD AUDIO (INST + VOICES)</div>
-                  <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/40">INST REQUIRED</span>
+            <!-- Audio Tracks (Inst, Vocals, + Extra Tracks) -->
+            <div id="song-audio-tracks-section" class="p-4 rounded-2xl bg-slate-900/90 border-2 border-emerald-500/50 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="font-display text-sm text-emerald-400">AUDIO TRACKS (INST &amp; VOCALS)</div>
+                  <p class="text-xs text-slate-400">Upload local audio files or paste YouTube / direct / GitHub links. Click <span class="text-[#26ff6b] font-bold">+</span> to add extra tracks.</p>
                 </div>
-                <p class="text-xs text-slate-400">Upload the main song as <span class="text-emerald-300 font-bold">Inst</span>, plus an optional separate <span class="text-pink-300 font-bold">Voices</span> track.</p>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="btn-fnf text-center py-2 px-2.5 rounded-xl bg-emerald-500 text-black font-bold text-xs cursor-pointer">
-                    INST / SONG *
-                    <input id="input-audio-file" type="file" accept="audio/*" class="hidden" />
-                  </label>
-                  <label class="btn-fnf text-center py-2 px-2.5 rounded-xl bg-pink-500 text-white font-bold text-xs cursor-pointer">
-                    + VOICES (OPT)
-                    <input id="input-voices-file" type="file" accept="audio/*" class="hidden" />
-                  </label>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1 space-y-0.5">
-                    <div id="upload-file-status" class="text-xs font-mono-code text-emerald-300 truncate">Inst: No file selected</div>
-                    <div id="upload-voices-status" class="text-[11px] font-mono-code text-pink-300 truncate">Voices: None (Optional)</div>
-                  </div>
-                  <button id="btn-host-audio-cloud" type="button" title="Optional: Upload to a free cloud host" class="btn-fnf shrink-0 py-2 px-2.5 rounded-xl bg-[#00f0ff] text-black font-bold text-[11px] disabled:opacity-40" disabled>
+                <div class="flex items-center gap-2">
+                  <button id="btn-host-audio-cloud" type="button" title="Optional: Upload to a free cloud host" class="btn-fnf py-1.5 px-2.5 rounded-xl bg-[#00f0ff] text-black font-bold text-xs disabled:opacity-40" disabled>
                     HOST ☁
+                  </button>
+                  <button id="btn-add-audio-track" type="button" title="Add another audio track" class="btn-fnf flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#26ff6b] text-black font-display text-xs font-bold">
+                    <span class="text-base leading-none">+</span>
+                    <span>ADD TRACK</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Option 2: Video / Audio URL -->
-              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/50 space-y-2">
-                <div class="font-display text-sm text-cyan-400 mb-1">2. VIDEO OR AUDIO LINK</div>
-                <p class="text-xs text-slate-400">Paste a YouTube/direct <span class="text-cyan-300 font-bold">Inst</span> URL and optional <span class="text-pink-300 font-bold">Voices</span> URL.</p>
-                <input id="input-media-url" type="url" placeholder="Inst URL (Required): https://youtu.be/... or .../Inst.ogg"
-                  class="w-full px-3 py-1.5 rounded-xl bg-black border-2 border-slate-700 focus:border-cyan-400 outline-none text-xs font-mono-code text-white" />
-                <div class="flex gap-2">
-                  <input id="input-voices-url" type="url" placeholder="Voices URL (Optional): https://.../Voices.ogg"
-                    class="flex-1 px-3 py-1.5 rounded-xl bg-black border-2 border-slate-700 focus:border-pink-400 outline-none text-xs font-mono-code text-white" />
-                  <button id="btn-load-url" class="btn-fnf px-3 py-1.5 rounded-xl bg-cyan-400 text-black font-bold text-xs">
-                    LOAD
-                  </button>
+              <!-- Dynamic Track Rows (Inst & Vocals populated by JS) -->
+              <div id="song-audio-tracks-list" class="space-y-2.5"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-mono-code">
+                <div class="space-y-0.5 min-w-0 flex-1">
+                  <div id="upload-file-status" class="text-emerald-300 truncate">Inst: No file selected</div>
+                  <div id="upload-voices-status" class="text-pink-300 truncate">Voices: None (Optional)</div>
+                  <div id="upload-url-status" class="text-cyan-300 truncate">Ready for URL</div>
                 </div>
-                <div id="upload-url-status" class="mt-2 text-xs font-mono-code text-cyan-300 truncate">Ready for URL</div>
+                <button id="btn-load-url" type="button" class="btn-fnf px-3.5 py-1.5 rounded-xl bg-cyan-400 text-black font-bold text-xs">
+                  APPLY LINKS
+                </button>
               </div>
             </div>
 

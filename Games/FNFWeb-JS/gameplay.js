@@ -702,7 +702,8 @@
           simultaneousTargets, AppState.activeSong, lane,
           Math.max(0.22, (target.sustain || 0) / 1000 / playbackRate + 0.12), GameState.linePoses
         );
-        MediaController.setVoicesMuted(false);
+        const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
+        MediaController.setStrumLineAudioMuted(hitStrumLine ? hitStrumLine.id : 'player', false);
 
         if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
         if (AppState.activeSong.mediaType === 'synth') {
@@ -907,7 +908,8 @@
             // Opponent CPU notes
             if (!n.hit && songTimeMs >= n.time) {
               n.hit = true;
-              MediaController.setVoicesMuted(false);
+              const cpuLine = getNoteStrumLine(n, song);
+              MediaController.setStrumLineAudioMuted(cpuLine ? cpuLine.id : 'opponent', false);
               if (n.type !== 'no-animation') {
                 const line = getNoteStrumLine(n, song);
                 const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
@@ -987,9 +989,10 @@
               GameState.health = Math.max(0, GameState.health - 5.5);
               GameState.score = Math.max(0, GameState.score - 100);
               const missedLine = getNoteStrumLine(n, song);
-              setMissPose(n.lane, missedLine ? missedLine.id : 'player', 0.4, n.type === 'alt-animation');
+              const missedLineId = missedLine ? missedLine.id : 'player';
+              setMissPose(n.lane, missedLineId, 0.4, n.type === 'alt-animation');
               GameState.screenShake = 0.18;
-              MediaController.setVoicesMuted(true);
+              MediaController.setStrumLineAudioMuted(missedLineId, true);
               SoundEngine.playMenuSFX('miss');
             }
           }
