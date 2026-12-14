@@ -224,6 +224,7 @@
         notes: s.notes,
         events: s.events || [],
         strumLines: s.strumLines || null,
+        audioTracks: s.audioTracks || null,
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
         startBlackout: Boolean(s.startBlackout),
         customStage: s.customStage || null,
@@ -436,6 +437,10 @@
       s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
       else delete s.strumLines;
+      if (parsed.audioTracks) {
+        s.audioTracks = parsed.audioTracks;
+        if (typeof syncLegacySongAudioFields === 'function') syncLegacySongAudioFields(s);
+      }
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
       s.startBlackout = Boolean(parsed.startBlackout);
       s.customStage = parsed.customStage;

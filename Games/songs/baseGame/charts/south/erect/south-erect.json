@@ -1,0 +1,6856 @@
+{
+  "v": 1,
+  "title": "South (Erect Mix)",
+  "opponent": "Spooky Kids",
+  "category": "Week 2",
+  "difficultyNum": 8,
+  "difficultyName": "Erect",
+  "bpm": 177,
+  "duration": 119,
+  "mediaType": "audio",
+  "audioUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/south/erect/Inst-erect.ogg",
+  "voicesUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/south/erect/Voices-bf-erect.ogg",
+  "youtubeId": null,
+  "style": "dad",
+  "n": [
+    {
+      "time": 10847,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 10890,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 11186,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 11356,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 11525,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 11695,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 11864,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 12034,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 12203,
+      "lane": 0,
+      "side": 0,
+      "sustain": 169,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 12542,
+      "lane": 3,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 12881,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 12966,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 13051,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 13220,
+      "lane": 2,
+      "side": 0,
+      "sustain": 169,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 13559,
+      "lane": 3,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 13898,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 13983,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14068,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14237,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14407,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14492,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14576,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14746,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 14915,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15085,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15169,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15254,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15424,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15593,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15763,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 15932,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 16102,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 16271,
+      "lane": 1,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 16271,
+      "lane": 1,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 16610,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 16780,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 16949,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17119,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17288,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17627,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17712,
+      "lane": 3,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 17966,
+      "lane": 1,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 18305,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 18390,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 18475,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 18644,
+      "lane": 1,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 18983,
+      "lane": 3,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19322,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19407,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19492,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19661,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19831,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 19915,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20169,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20339,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20424,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20508,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20593,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20678,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20763,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20847,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 20932,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21017,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21102,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21186,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21271,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21356,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21441,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21525,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21610,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21695,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 21695,
+      "lane": 1,
+      "side": 1,
+      "sustain": 636,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 21864,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22034,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22203,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22288,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22373,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22542,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22712,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 22881,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23051,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23220,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23390,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23475,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23559,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23729,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23898,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 23941,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 24068,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 24237,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 24407,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 24746,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 24915,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25085,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25254,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25424,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25593,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25763,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25847,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 25932,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26102,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26271,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26441,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26568,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26610,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26780,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 26949,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 27119,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27288,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27627,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27712,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27797,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 27966,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28136,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28305,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28475,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28644,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28814,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28898,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 28983,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 29153,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 29322,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 29492,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 29661,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 29831,
+      "lane": 3,
+      "side": 1,
+      "sustain": 169,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30169,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30339,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30424,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30508,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30678,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 30847,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31017,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31186,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31271,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31356,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31441,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31525,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31610,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31695,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31780,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31864,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 31949,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32034,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32119,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32203,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32288,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32373,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32542,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 32542,
+      "lane": 1,
+      "side": 1,
+      "sustain": 169,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 32712,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 32881,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 32881,
+      "lane": 1,
+      "side": 1,
+      "sustain": 169,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 33051,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 33220,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 33390,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 33559,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 33729,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 33898,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34068,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34153,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34237,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34407,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34576,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34746,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 34915,
+      "lane": 3,
+      "side": 0,
+      "sustain": 297,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35085,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 35169,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 35254,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35254,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 35424,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35508,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35593,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35593,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 35763,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 35932,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36102,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36271,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36441,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36610,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36780,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36864,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 36949,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37119,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37288,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37458,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37627,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37669,
+      "lane": 3,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 37966,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38051,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38136,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38220,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38305,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38390,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38475,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38559,
+      "lane": 2,
+      "side": 1,
+      "sustain": 169,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38814,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38898,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 38983,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39153,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39237,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39322,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39407,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39492,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39661,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 39831,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40169,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40339,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40508,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40593,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40678,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40847,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 40932,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41017,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41186,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41271,
+      "lane": 1,
+      "side": 1,
+      "sustain": 169,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41525,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41695,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41864,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 41949,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42034,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42140,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42246,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42373,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42479,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42606,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 42712,
+      "lane": 3,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43220,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43263,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43305,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43390,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43559,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43729,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 43898,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44068,
+      "lane": 2,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 44068,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44237,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44407,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44576,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44746,
+      "lane": 3,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 44746,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 44915,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45085,
+      "lane": 0,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 45085,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45254,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45424,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 45424,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45593,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45763,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 45932,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46102,
+      "lane": 3,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 46102,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46186,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46271,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46441,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46610,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46780,
+      "lane": 2,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 46780,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 46949,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47119,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47288,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47458,
+      "lane": 0,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 47458,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47627,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47797,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 47966,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 48136,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 48136,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 48305,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 48475,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 48644,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 48814,
+      "lane": 0,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 48814,
+      "lane": 1,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 49153,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 49322,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 49492,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 49576,
+      "lane": 1,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 50339,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 50508,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 50678,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 50763,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 50847,
+      "lane": 0,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 51186,
+      "lane": 2,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 51525,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 51695,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 51780,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 51864,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52034,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52119,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52203,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52373,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52542,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52712,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 52881,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53051,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53136,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53220,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53390,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53475,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53559,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53602,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53729,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 53898,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 54068,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 54237,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 54407,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 54576,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 54915,
+      "lane": 2,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 54915,
+      "lane": 0,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 55254,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 55424,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 55593,
+      "lane": 3,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 55593,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 55932,
+      "lane": 0,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 55932,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 56102,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 56186,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 56271,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 56271,
+      "lane": 2,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 56610,
+      "lane": 3,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 56949,
+      "lane": 3,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 56949,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 57034,
+      "lane": 0,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 57627,
+      "lane": 2,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 57627,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 57712,
+      "lane": 1,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 58305,
+      "lane": 0,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 58305,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 58390,
+      "lane": 3,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 58983,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 58983,
+      "lane": 0,
+      "side": 1,
+      "sustain": 636,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 59661,
+      "lane": 0,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 59661,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 59746,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 59831,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 59915,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60085,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60169,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60254,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60339,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60424,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60508,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60593,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60678,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60763,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60847,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 60932,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61017,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61102,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61186,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61271,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61356,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61441,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61525,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61610,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61695,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61780,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61864,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 61949,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62034,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62119,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62203,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62288,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62373,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62542,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62627,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62712,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62797,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62881,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 62966,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63051,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63136,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63220,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63305,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63390,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63475,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63559,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63644,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63729,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63814,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63898,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 63983,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64068,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64153,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64237,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64322,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64407,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 64407,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64492,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64576,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 64576,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64661,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64746,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 64746,
+      "lane": 0,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 64915,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 64915,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 65085,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 65127,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 65424,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 65593,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 65763,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 65932,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 66102,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 66271,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 66441,
+      "lane": 0,
+      "side": 0,
+      "sustain": 169,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 66780,
+      "lane": 3,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 67119,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 67203,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 67288,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 67458,
+      "lane": 2,
+      "side": 0,
+      "sustain": 169,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 67797,
+      "lane": 3,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68136,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68220,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68305,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68475,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68644,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68729,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68814,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 68983,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69153,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69322,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69407,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69492,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69661,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69831,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 69831,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 70000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70169,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 70169,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70339,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 70339,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70508,
+      "lane": 1,
+      "side": 0,
+      "sustain": 212,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 70508,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70678,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 70847,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71017,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71186,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71356,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71441,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71525,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71695,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 71864,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72034,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72203,
+      "lane": 1,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72542,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72627,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72712,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 72881,
+      "lane": 1,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 73220,
+      "lane": 3,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 73559,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 73644,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 73729,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 73898,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74068,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74153,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74237,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74407,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74576,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74661,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74746,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74831,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 74915,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75085,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75169,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75254,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75339,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75424,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75593,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75678,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75763,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75932,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 75932,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 75975,
+      "lane": 1,
+      "side": 1,
+      "sustain": 593,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 76102,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76271,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76441,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76525,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76610,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76780,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 76949,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77119,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77288,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77458,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77627,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77712,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77797,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 77966,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78136,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78178,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78305,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78475,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78644,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 78983,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79153,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79237,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79322,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79492,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79661,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 79831,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80085,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80169,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80339,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80508,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80678,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80805,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 80847,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 81017,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 81186,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 81356,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 81356,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 81525,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 81695,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 81864,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 81949,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82034,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82203,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82373,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82542,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82712,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 82881,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83051,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83136,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83220,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83390,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83559,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83602,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83729,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 83898,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84068,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84407,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84576,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84661,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84746,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 84915,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85085,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85254,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85318,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85381,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85424,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85530,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85636,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85763,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85869,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 85996,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86102,
+      "lane": 3,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86610,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86653,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86695,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86780,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 86949,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87119,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87288,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87458,
+      "lane": 2,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 87458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87627,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87797,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 87966,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88136,
+      "lane": 3,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 88136,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88305,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88475,
+      "lane": 0,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 88475,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88644,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88814,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 88814,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 88983,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89153,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89322,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89492,
+      "lane": 3,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 89492,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89576,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89661,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 89831,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90169,
+      "lane": 2,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 90169,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90339,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90508,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90678,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 90847,
+      "lane": 0,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 90847,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91017,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91186,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91356,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91525,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 91525,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91695,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 91864,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92034,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92203,
+      "lane": 0,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 92203,
+      "lane": 1,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92542,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92712,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92881,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 92966,
+      "lane": 1,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 93729,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 93898,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 94068,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 94153,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 94237,
+      "lane": 0,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 94576,
+      "lane": 2,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 94915,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95085,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95169,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95254,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95424,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95508,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95593,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95763,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 95932,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96102,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96271,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96441,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96525,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96610,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96780,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96864,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 96949,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97034,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97119,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97288,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97458,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97627,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97797,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 97966,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 98305,
+      "lane": 2,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 98305,
+      "lane": 0,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 98644,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 98814,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 98983,
+      "lane": 3,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 98983,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 99322,
+      "lane": 0,
+      "side": 0,
+      "sustain": 254,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 99322,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 99492,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 99576,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 99661,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 99661,
+      "lane": 2,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 100000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 212,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 100339,
+      "lane": 3,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 100339,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 100424,
+      "lane": 0,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 101017,
+      "lane": 2,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 101017,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 101102,
+      "lane": 1,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 101695,
+      "lane": 0,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 101695,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 101780,
+      "lane": 3,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 102372,
+      "lane": 0,
+      "side": 1,
+      "sustain": 636,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 102373,
+      "lane": 1,
+      "side": 0,
+      "sustain": 593,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 103050,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103051,
+      "lane": 0,
+      "side": 0,
+      "sustain": 508,
+      "lineId": "opponent",
+      "codenameType": 0
+    },
+    {
+      "time": 103135,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103220,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103304,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103389,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103474,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103558,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103643,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103728,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103813,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103897,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 103982,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104067,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104152,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104236,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104321,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104406,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104491,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104575,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104660,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104745,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104830,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104914,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 104999,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105084,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105169,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105253,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105338,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105423,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105508,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105592,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105677,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105762,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105847,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 105931,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106016,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106101,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106186,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106270,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106355,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106440,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106525,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106609,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106694,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106779,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106864,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 106948,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107033,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107118,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107203,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107287,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107372,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107457,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107542,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107626,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107711,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107796,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107881,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 107965,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 108050,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 108135,
+      "lane": 0,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 108304,
+      "lane": 3,
+      "side": 1,
+      "sustain": 127,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 108475,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 108814,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 109153,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 109492,
+      "lane": 3,
+      "side": 1,
+      "sustain": 254,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 109831,
+      "lane": 0,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 110424,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 110508,
+      "lane": 3,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 111102,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 111186,
+      "lane": 0,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 111780,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 111864,
+      "lane": 1,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 112458,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 112542,
+      "lane": 3,
+      "side": 1,
+      "sustain": 508,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 113136,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player",
+      "codenameType": 0
+    },
+    {
+      "time": 113220,
+      "lane": 0,
+      "side": 1,
+      "sustain": 763,
+      "lineId": "player",
+      "codenameType": 0
+    }
+  ],
+  "strumLines": [
+    {
+      "attachment": "opponent",
+      "x": 0.2,
+      "playable": false,
+      "preset": "spooky",
+      "characterName": "spooky",
+      "codenameData": {
+        "keyCount": 4,
+        "visible": true,
+        "strumSpacing": 1,
+        "strumPos": [
+          0,
+          50
+        ],
+        "position": "dad",
+        "strumScale": 1,
+        "vocalsSuffix": "-spooky-erect",
+        "strumLinePos": 0.2,
+        "type": 0,
+        "characters": [
+          "spooky"
+        ]
+      },
+      "id": "opponent",
+      "audioTrackId": "track-mxmoxrfa-pkm"
+    },
+    {
+      "attachment": "player",
+      "x": 0.7,
+      "playable": true,
+      "preset": "bf",
+      "characterName": "bf",
+      "codenameData": {
+        "keyCount": 4,
+        "visible": true,
+        "strumSpacing": 1,
+        "strumPos": [
+          0,
+          50
+        ],
+        "position": "boyfriend",
+        "strumScale": 1,
+        "vocalsSuffix": "-bf-erect",
+        "strumLinePos": 0.7,
+        "type": 1,
+        "characters": [
+          "bf"
+        ]
+      },
+      "id": "player"
+    }
+  ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/south/erect/Inst-erect.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/south/erect/Voices-bf-erect.ogg",
+      "fileName": "",
+      "strumLineId": "player"
+    },
+    {
+      "id": "track-mxmoxrfa-pkm",
+      "name": "Track 3",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/south/erect/Voices-spooky-erect.ogg",
+      "fileName": "",
+      "strumLineId": "opponent"
+    }
+  ],
+  "codenameData": {
+    "events": [
+      {
+        "params": [
+          0,
+          true,
+          4,
+          "CLASSIC",
+          "In"
+        ],
+        "name": "Camera Movement",
+        "time": 0.634146341499218
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 2711.6341463415
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 5423.6341463415
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 8135.6341463415
+      },
+      {
+        "params": [
+          2,
+          1
+        ],
+        "name": "Camera Modulo Change",
+        "time": 10762.3614457831
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 10847.6341463415
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 16271.6341463415
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 20338.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.2,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 21016.9491525424
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 21694.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 21737.9512195122
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 27118.6341463415
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 31186.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.2,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 31864.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 32542.9512195122
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 32584.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 32881.9512195122
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 37966.6341463415
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 38008.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 39322.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 40677.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 42033.9512195122
+      },
+      {
+        "params": [
+          true,
+          0.9,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 43220.9512195122
+      },
+      {
+        "params": [
+          4,
+          1
+        ],
+        "name": "Camera Modulo Change",
+        "time": 43305.3614457831
+      },
+      {
+        "params": [
+          -50,
+          50,
+          true,
+          32,
+          "expo",
+          "Out",
+          true
+        ],
+        "name": "Camera Position",
+        "time": 44067
+      },
+      {
+        "params": [
+          2,
+          true,
+          32,
+          "expo",
+          "Out"
+        ],
+        "name": "Camera Movement",
+        "time": 44067
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 48813.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 48855.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.05,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 49576.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 50847.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 52881.9512195122
+      },
+      {
+        "params": [
+          2,
+          1
+        ],
+        "name": "Camera Modulo Change",
+        "time": 54152.3614457831
+      },
+      {
+        "params": [
+          true,
+          0.9,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 54237.9512195122
+      },
+      {
+        "params": [
+          -50,
+          50,
+          true,
+          32,
+          "expo",
+          "Out",
+          true
+        ],
+        "name": "Camera Position",
+        "time": 54915
+      },
+      {
+        "params": [
+          2,
+          true,
+          32,
+          "expo",
+          "Out"
+        ],
+        "name": "Camera Movement",
+        "time": 54915
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 59661.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 59703.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 61016.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 62372.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 63728.9512195122
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 65084.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 65127.9512195122
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 70508.6341463415
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 74575.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.2,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 75253.9491525424
+      },
+      {
+        "params": [
+          0
+        ],
+        "name": "Camera Movement",
+        "time": 75931.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 75974.9512195122
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 81355.6341463415
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 81397.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 82711.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 84066.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 85422.9512195122
+      },
+      {
+        "params": [
+          true,
+          0.9,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 86610.9512195122
+      },
+      {
+        "params": [
+          4,
+          1
+        ],
+        "name": "Camera Modulo Change",
+        "time": 86695.3614457831
+      },
+      {
+        "params": [
+          -50,
+          50,
+          true,
+          32,
+          "expo",
+          "Out",
+          true
+        ],
+        "name": "Camera Position",
+        "time": 87457
+      },
+      {
+        "params": [
+          2,
+          true,
+          32,
+          "expo",
+          "Out"
+        ],
+        "name": "Camera Movement",
+        "time": 87457
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 92203.6341463415
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 92245.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.05,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 92966.9512195122
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 94237.9512195122
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 96271.9512195122
+      },
+      {
+        "params": [
+          2,
+          1
+        ],
+        "name": "Camera Modulo Change",
+        "time": 97542.3614457831
+      },
+      {
+        "params": [
+          true,
+          0.9,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 97627.9512195122
+      },
+      {
+        "params": [
+          -50,
+          50,
+          true,
+          32,
+          "expo",
+          "Out",
+          true
+        ],
+        "name": "Camera Position",
+        "time": 98305
+      },
+      {
+        "params": [
+          2,
+          true,
+          32,
+          "expo",
+          "Out"
+        ],
+        "name": "Camera Movement",
+        "time": 98305
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 103051.634146342
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 103093.951219512
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 104406.951219512
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 105762.951219512
+      },
+      {
+        "params": [
+          true,
+          1.1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 107118.951219512
+      },
+      {
+        "params": [
+          1
+        ],
+        "name": "Camera Movement",
+        "time": 108474.634146342
+      },
+      {
+        "params": [
+          true,
+          1,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 108517.951219512
+      },
+      {
+        "params": [
+          true,
+          0.9,
+          "camGame",
+          32,
+          "expo",
+          "Out",
+          "stage",
+          false
+        ],
+        "name": "Camera Zoom",
+        "time": 109830.951219512
+      },
+      {
+        "params": [
+          2,
+          true,
+          64,
+          "expo",
+          "Out"
+        ],
+        "name": "Camera Movement",
+        "time": 109915.254237288
+      }
+    ],
+    "stage": "spooky-erect",
+    "codenameChart": true,
+    "scrollSpeed": 2.5,
+    "chartVersion": "1.6.0",
+    "noteTypes": []
+  }
+}

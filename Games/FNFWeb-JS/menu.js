@@ -797,20 +797,35 @@
 
     // --- Video / Audio URL Loader ---
     document.getElementById('btn-load-url').addEventListener('click', async () => {
-      const rawInputUrl = document.getElementById('input-media-url').value.trim();
+      const mediaInput = document.getElementById('input-media-url');
+      const voicesInput = document.getElementById('input-voices-url');
+      const existingTracks = Array.isArray(AppState.activeSong?.audioTracks)
+        ? AppState.activeSong.audioTracks.map(t => ({ ...t }))
+        : null;
+
+      const rawInputUrl = (mediaInput ? mediaInput.value : (existingTracks?.[0]?.url || '')).trim();
       if (!rawInputUrl) {
         showInvalidAudioError('Please paste a valid YouTube or MP3/OGG URL first.');
         return;
       }
       const url = normalizeGitHubAudioUrl(rawInputUrl);
-      document.getElementById('input-media-url').value = url;
-      const rawVoicesUrl = document.getElementById('input-voices-url').value.trim();
-      const voicesUrl = rawVoicesUrl ? normalizeGitHubAudioUrl(rawVoicesUrl) : null;
-      if (voicesUrl) document.getElementById('input-voices-url').value = voicesUrl;
+      if (mediaInput) mediaInput.value = url;
 
-      const title = document.getElementById('custom-song-title').value.trim() || 'Linked Custom Track';
-      const bpm = parseInt(document.getElementById('custom-song-bpm').value, 10) || 125;
+      const rawVoicesUrl = (voicesInput ? voicesInput.value : (existingTracks?.[1]?.url || AppState.activeSong?.voicesUrl || '')).trim();
+      const voicesUrl = rawVoicesUrl ? normalizeGitHubAudioUrl(rawVoicesUrl) : null;
+      if (voicesUrl && voicesInput) voicesInput.value = voicesUrl;
+
+      const title = document.getElementById('custom-song-title')?.value.trim() || 'Linked Custom Track';
+      const bpm = parseInt(document.getElementById('custom-song-bpm')?.value, 10) || 125;
       const ytId = extractYouTubeID(url);
+
+      if (existingTracks && existingTracks.length > 0) {
+        existingTracks[0].url = url;
+        if (existingTracks[1]) existingTracks[1].url = voicesUrl || '';
+        else if (voicesUrl) {
+          existingTracks.push({ id: 'track-vocals', name: 'Vocals', url: voicesUrl, strumLineId: 'player', volume: 1 });
+        }
+      }
 
       if (ytId) {
         AppState.activeSong = {
@@ -824,16 +839,19 @@
           youtubeId: ytId,
           audioUrl: url,
           voicesUrl,
+          ...(existingTracks ? { audioTracks: existingTracks } : {}),
           notes: []
         };
         prepareActiveSongWaveform();
         const check = await validateActiveMedia();
         if (!check.valid) {
-          document.getElementById('upload-url-status').textContent = 'Invalid YouTube Video / Blocked';
+          const statusEl = document.getElementById('upload-url-status');
+          if (statusEl) statusEl.textContent = 'Invalid YouTube Video / Blocked';
           showInvalidAudioError(check.reason);
           return;
         }
-        document.getElementById('upload-url-status').textContent = `YouTube Video ID: ${ytId}`;
+        const statusEl = document.getElementById('upload-url-status');
+        if (statusEl) statusEl.textContent = `YouTube Video ID: ${ytId}`;
         showToast('YouTube link loaded! Auto-charted to BPM grid.', '#26ff6b');
       } else {
         AppState.activeSong = {
@@ -847,16 +865,19 @@
           audioUrl: url,
           voicesUrl,
           youtubeId: null,
+          ...(existingTracks ? { audioTracks: existingTracks } : {}),
           notes: []
         };
         prepareActiveSongWaveform();
         const check = await validateActiveMedia();
         if (!check.valid) {
-          document.getElementById('upload-url-status').textContent = 'Invalid Audio Link';
+          const statusEl = document.getElementById('upload-url-status');
+          if (statusEl) statusEl.textContent = 'Invalid Audio Link';
           showInvalidAudioError(check.reason);
           return;
         }
-        document.getElementById('upload-url-status').textContent = `Inst URL Ready${voicesUrl ? ' + Voices' : ''}`;
+        const statusEl = document.getElementById('upload-url-status');
+        if (statusEl) statusEl.textContent = `Inst URL Ready${voicesUrl ? ' + Voices' : ''}`;
         showToast(`Audio link loaded${voicesUrl ? ' with Voices track' : ''}!`, '#00f0ff');
       }
 
@@ -967,6 +988,11 @@
       };
       if (Array.isArray(s.events) && s.events.length) payload.events = s.events;
       if (Array.isArray(s.strumLines)) payload.strumLines = s.strumLines;
+      if (Array.isArray(s.audioTracks) && s.audioTracks.length) {
+        payload.audioTracks = s.audioTracks
+          .filter(t => t && (!t.url || !t.url.startsWith('blob:')))
+          .map(t => ({ ...t }));
+      }
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
       if (s.startBlackout) payload.startBlackout = true;
       if (s.codenameData) payload.codenameData = s.codenameData;
@@ -1518,6 +1544,7 @@
         synthArrangement,
         notes,
         strumLines,
+        ...(Array.isArray(data.audioTracks) && data.audioTracks.length ? { audioTracks: data.audioTracks } : {}),
         events: Array.isArray(data.events) ? data.events : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         startBlackout: Boolean(data.startBlackout),

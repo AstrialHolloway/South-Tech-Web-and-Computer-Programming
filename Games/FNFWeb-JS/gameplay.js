@@ -379,10 +379,14 @@
           const audioChecks = [
             checkAudioElementReady(audioEl, song.audioUrl, 'instrumental')
           ];
-          const voicesUrl = song.voicesUrl || song.vocalUrl || song.vocalsUrl || '';
-          if (voicesUrl && typeof voicesEl !== 'undefined' && voicesEl) {
-            audioChecks.push(checkAudioElementReady(voicesEl, voicesUrl, 'vocals'));
-          }
+          const tracks = typeof ensureSongAudioTracks === 'function' ? ensureSongAudioTracks(song) : [];
+          tracks.slice(2).forEach((track, offsetIdx) => {
+            if (track && track.url && typeof getPooledExtraAudio === 'function') {
+              audioChecks.push(
+                checkAudioElementReady(getPooledExtraAudio(offsetIdx), track.url, track.name || `Track ${offsetIdx + 3}`)
+              );
+            }
+          });
           await Promise.all(audioChecks);
 
           if (song.audioUrl && typeof getDecodedSongAudio === 'function') {
@@ -474,11 +478,20 @@
           String(AppState.activeSong.voicesUrl || '').startsWith('blob:')
         );
         const hadStartBlackout = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
+        const preservedAudioTracks = Array.isArray(AppState.activeSong && AppState.activeSong.audioTracks)
+          ? AppState.activeSong.audioTracks.map(t => ({ ...t }))
+          : null;
         if (!isFromEditor && typeof resolvePlayableSong === 'function' && AppState.activeSong) {
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
         if (song && hadStartBlackout) song.startBlackout = true;
+        if (song && preservedAudioTracks && preservedAudioTracks.length > 0) {
+          song.audioTracks = preservedAudioTracks;
+          if (typeof syncLegacySongAudioFields === 'function') {
+            syncLegacySongAudioFields(song);
+          }
+        }
         try {
           await preloadSongAssets(song);
         } catch (audioLoadError) {

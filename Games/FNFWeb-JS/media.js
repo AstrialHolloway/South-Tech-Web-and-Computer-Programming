@@ -3,6 +3,17 @@
     // =========================================================================
     const audioEl = document.getElementById('custom-audio-player');
     const voicesEl = document.getElementById('custom-voices-player');
+    const extraAudioPool = [];
+    function getPooledExtraAudio(poolIndex) {
+      while (extraAudioPool.length <= poolIndex) {
+        const el = document.createElement('audio');
+        el.preload = 'auto';
+        el.style.display = 'none';
+        document.body.appendChild(el);
+        extraAudioPool.push(el);
+      }
+      return extraAudioPool[poolIndex];
+    }
     let volumeOsdTimeout = null;
 
     function convertGitHubLinkToRaw(url) {
@@ -34,7 +45,40 @@
           if (track.url) track.url = convertGitHubLinkToRaw(track.url);
           if (track.strumLineId === undefined) track.strumLineId = idx === 1 ? 'player' : '';
         });
+        if (!song.audioTracks[0]?.url && song.audioUrl) {
+          song.audioTracks[0].url = convertGitHubLinkToRaw(song.audioUrl);
+        }
+        const fallbackVocals = song.voicesUrl || song.vocalUrl || song.vocalsUrl || '';
+        if (song.audioTracks[1] && !song.audioTracks[1].url && fallbackVocals) {
+          song.audioTracks[1].url = convertGitHubLinkToRaw(fallbackVocals);
+        }
       }
+
+      // Absorb any extra vocal URLs stored on the song or strumlines
+      const addIfMissing = (rawUrl, name, strumLineId = '') => {
+        const cleanUrl = convertGitHubLinkToRaw(rawUrl || '');
+        if (!cleanUrl) return;
+        if (song.audioTracks.some(t => convertGitHubLinkToRaw(t.url || '') === cleanUrl)) return;
+        song.audioTracks.push({
+          id: `track-${song.audioTracks.length}-${Date.now().toString(36)}`,
+          name,
+          url: cleanUrl,
+          fileName: '',
+          strumLineId
+        });
+      };
+
+      addIfMissing(song.voicesBfUrl || song.playerVoicesUrl, 'Voices-bf', 'player');
+      addIfMissing(song.voicesDadUrl || song.opponentVoicesUrl, 'Voices-dad', 'opponent');
+      if (Array.isArray(song.extraTracks)) {
+        song.extraTracks.forEach((t, i) => addIfMissing(t?.url || t, t?.name || `Track ${song.audioTracks.length + i + 1}`, t?.strumLineId || ''));
+      }
+      if (Array.isArray(song.strumLines)) {
+        song.strumLines.forEach((l, i) => {
+          if (l && l.voicesUrl) addIfMissing(l.voicesUrl, `Voices-${l.characterName || l.id || i + 1}`, l.id || '');
+        });
+      }
+
       syncLegacySongAudioFields(song);
       return song.audioTracks;
     }
@@ -451,15 +495,17 @@
           const index = offsetIdx + 2;
           const resolved = convertGitHubLinkToRaw(track.url || '');
           if (!resolved) return;
-          const extraAudio = new Audio(resolved);
-          extraAudio.preload = 'auto';
+          const extraAudio = getPooledExtraAudio(offsetIdx);
+          if (extraAudio.src !== resolved) {
+            extraAudio.src = resolved;
+          }
           try {
             extraAudio.defaultPlaybackRate = rate;
             extraAudio.playbackRate = rate;
           } catch (_) {}
           extraAudio.currentTime = startSec;
           this.extraTrackPlayers.set(track.id, { audio: extraAudio, track, index });
-          extraAudio.play().catch(() => {});
+          extraAudio.play().catch(err => console.warn(`Extra track ${index + 1} play failed:`, err));
         });
 
         this._applyTrackVolumes();
