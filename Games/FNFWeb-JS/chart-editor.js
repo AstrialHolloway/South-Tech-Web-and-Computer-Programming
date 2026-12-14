@@ -1361,6 +1361,7 @@
       'play-animation': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Play%20Animation.png',
       'toggle-alt-idle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Alt%20Animation%20Toggle.png',
       'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Video%20Event.png',
+      'play-sound': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Playsound.png',
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
       'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png',
@@ -1421,6 +1422,11 @@
         colorName: 'Cyan',
         label: 'Subtitle Time (Seconds)'
       },
+      'play-sound': {
+        color: '#38bdf8',
+        colorName: 'Sky Blue',
+        label: 'Sound Effect Duration'
+      },
       'camera-flash': {
         color: '#ff5555',
         colorName: 'Red',
@@ -1432,6 +1438,25 @@
         label: 'Stage Opacity / Position / Anim Time (Purple = Position)'
       }
     };
+
+    const eventSoundDurationCache = new Map();
+    function getCachedEventSoundDurationMs(url) {
+      if (!url || typeof url !== 'string') return 0;
+      const entry = eventSoundDurationCache.get(url);
+      if (entry) return entry.durationMs || 0;
+
+      const record = { durationMs: 0 };
+      eventSoundDurationCache.set(url, record);
+      const aud = new Audio();
+      aud.preload = 'metadata';
+      aud.src = url;
+      aud.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(aud.duration) && aud.duration > 0) {
+          record.durationMs = aud.duration * 1000;
+        }
+      }, { once: true });
+      return 0;
+    }
 
     const eventVideoDurationCache = new Map();
     function getCachedEventVideoDurationMs(url) {
@@ -1472,6 +1497,14 @@
         const ms = getCachedEventVideoDurationMs(ev.videoUrl);
         if (ms > 0) {
           segments.push({ ...EVENT_TIMELINE_META['play-video'], durationMs: ms });
+        }
+      } else if (ev.type === 'play-sound') {
+        if (!ev.stopSounds) {
+          const pitch = Number(ev.pitch) > 0 ? Number(ev.pitch) : 1;
+          const ms = getCachedEventSoundDurationMs(ev.soundUrl) / pitch;
+          if (ms > 0) {
+            segments.push({ ...EVENT_TIMELINE_META['play-sound'], durationMs: ms });
+          }
         }
       } else if (ev.type === 'blackout') {
         const fadeSec = Number(ev.fadeTime);
@@ -1735,17 +1768,19 @@
         ? 'Alt Animation Toggle'
         : currentEvent.type === 'play-video'
           ? 'Play Video'
-          : currentEvent.type === 'blackout'
-            ? 'Blackout'
-            : currentEvent.type === 'subtitle'
-              ? 'Subtitle'
-              : currentEvent.type === 'stage-event'
-                ? 'Stage Event'
-                : currentEvent.type === 'camera-flash'
-                  ? 'Camera Flash'
-                  : currentEvent.type === 'character-focus'
-                    ? 'Character Focus'
-                    : 'Play Animation';
+          : currentEvent.type === 'play-sound'
+            ? 'Playsound'
+            : currentEvent.type === 'blackout'
+              ? 'Blackout'
+              : currentEvent.type === 'subtitle'
+                ? 'Subtitle'
+                : currentEvent.type === 'stage-event'
+                  ? 'Stage Event'
+                  : currentEvent.type === 'camera-flash'
+                    ? 'Camera Flash'
+                    : currentEvent.type === 'character-focus'
+                      ? 'Character Focus'
+                      : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -1753,6 +1788,7 @@
         <option value="play-animation">Play Animation</option>
         <option value="toggle-alt-idle">Alt Animation Toggle</option>
         <option value="play-video">Play Video</option>
+        <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
         <option value="camera-flash">Camera Flash</option>
         <option value="character-focus">Character Focus</option>
@@ -1771,6 +1807,11 @@
         delete currentEvent.removeVideo;
         delete currentEvent.videoUrl;
         delete currentEvent.videoName;
+        delete currentEvent.soundUrl;
+        delete currentEvent.soundName;
+        delete currentEvent.volume;
+        delete currentEvent.pitch;
+        delete currentEvent.stopSounds;
         delete currentEvent.loop;
         delete currentEvent.muteAudio;
         delete currentEvent.fit;
@@ -1817,6 +1858,13 @@
           currentEvent.muteAudio = false;
           currentEvent.fit = 'cover';
           currentEvent.fitBetweenBlackBars = true;
+        } else if (currentEvent.type === 'play-sound') {
+          currentEvent.soundUrl = '';
+          currentEvent.soundName = '';
+          currentEvent.volume = 1;
+          currentEvent.pitch = 1;
+          currentEvent.loop = false;
+          currentEvent.stopSounds = false;
         } else if (currentEvent.type === 'blackout') {
           currentEvent.fadeIn = false;
           currentEvent.fadeOut = true;
@@ -2166,6 +2214,147 @@
             fitBlackBarsLabel,
             fitWrap
           );
+        }
+      } else if (currentEvent.type === 'play-sound') {
+        const stopSoundsLabel = document.createElement('label');
+        stopSoundsLabel.className = 'flex items-center gap-2 text-xs font-semibold text-rose-300 cursor-pointer';
+        const stopSoundsChk = document.createElement('input');
+        stopSoundsChk.type = 'checkbox';
+        stopSoundsChk.checked = Boolean(currentEvent.stopSounds);
+        stopSoundsChk.className = 'h-4 w-4 accent-rose-500';
+        stopSoundsChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.stopSounds = stopSoundsChk.checked;
+          renderCodenameEventPopover();
+        });
+        stopSoundsLabel.append(stopSoundsChk, document.createTextNode('Stop Active Event Sounds'));
+        formBody.appendChild(stopSoundsLabel);
+
+        if (currentEvent.stopSounds) {
+          const hint = document.createElement('p');
+          hint.className = 'text-[11px] text-slate-400';
+          hint.textContent = 'Stops all sound effects currently playing from Playsound events.';
+          formBody.appendChild(hint);
+        } else {
+          const fileWrap = document.createElement('div');
+          fileWrap.className = 'space-y-1.5 text-xs text-slate-200';
+          const fileTitle = document.createElement('div');
+          fileTitle.textContent = 'Sound File (.ogg / .mp3 / .wav)';
+
+          const fileBtn = document.createElement('label');
+          fileBtn.className = 'block w-full cursor-pointer rounded-md border border-sky-500/70 bg-sky-950/60 px-2.5 py-1.5 text-center font-bold text-sky-200 hover:bg-sky-900/70 truncate';
+          fileBtn.textContent = currentEvent.soundName || (currentEvent.soundUrl ? 'Loaded Sound File' : 'Choose Local Sound File...');
+
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'audio/ogg,audio/mpeg,audio/wav,audio/mp3,audio/*';
+          fileInput.className = 'hidden';
+          fileInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            recordStudioHistory();
+            currentEvent.soundUrl = URL.createObjectURL(file);
+            currentEvent.soundName = file.name;
+            if (typeof EventSoundController !== 'undefined') EventSoundController.preload(currentEvent.soundUrl);
+            getCachedEventSoundDurationMs(currentEvent.soundUrl);
+            renderCodenameEventPopover();
+          });
+          fileBtn.appendChild(fileInput);
+
+          const toRawGitHubUrl = rawInput => {
+            const trimmed = rawInput.trim();
+            if (!trimmed) return '';
+            if (typeof normalizeGitHubAudioUrl === 'function') {
+              const normalized = normalizeGitHubAudioUrl(trimmed);
+              if (normalized !== trimmed) return normalized;
+            }
+            return trimmed
+              .replace(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3')
+              .replace(/^https?:\/\/raw\.github\.com\/([^/]+)\/([^/]+)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
+          };
+
+          const urlInput = document.createElement('input');
+          urlInput.type = 'text';
+          urlInput.placeholder = 'Or GitHub / direct .ogg / .mp3 / .wav URL';
+          urlInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-[11px] text-white';
+          urlInput.value = currentEvent.soundUrl && !currentEvent.soundUrl.startsWith('blob:') ? currentEvent.soundUrl : '';
+          urlInput.addEventListener('change', () => {
+            const raw = urlInput.value.trim();
+            if (extractYouTubeID(raw)) {
+              showToast('YouTube links are not supported for Playsound events. Use an audio file.', '#ff3355');
+              urlInput.value = '';
+              return;
+            }
+            const converted = toRawGitHubUrl(raw);
+            urlInput.value = converted;
+            recordStudioHistory();
+            currentEvent.soundUrl = converted;
+            currentEvent.soundName = converted ? decodeURIComponent(converted.split('/').pop().split('?')[0]) : '';
+            if (converted) {
+              if (typeof EventSoundController !== 'undefined') EventSoundController.preload(converted);
+              getCachedEventSoundDurationMs(converted);
+            }
+            renderCodenameEventPopover();
+          });
+
+          fileWrap.append(fileTitle, fileBtn, urlInput);
+          formBody.appendChild(fileWrap);
+
+          const volWrap = document.createElement('label');
+          volWrap.className = 'block space-y-1 text-xs text-slate-200';
+          const initialVol = Number.isFinite(parseFloat(currentEvent.volume)) ? Math.max(0, Math.min(2, parseFloat(currentEvent.volume))) : 1;
+          const volHeader = document.createElement('div');
+          volHeader.className = 'flex justify-between';
+          volHeader.innerHTML = `<span>Volume</span><span class="text-sky-300">${Math.round(initialVol * 100)}%</span>`;
+          const volInput = document.createElement('input');
+          volInput.type = 'range';
+          volInput.min = '0';
+          volInput.max = '2';
+          volInput.step = '0.05';
+          volInput.value = initialVol;
+          volInput.className = 'w-full accent-sky-400';
+          volInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          volInput.addEventListener('input', () => {
+            const val = parseFloat(volInput.value);
+            currentEvent.volume = Number.isFinite(val) ? val : 1;
+            volHeader.lastElementChild.textContent = `${Math.round(currentEvent.volume * 100)}%`;
+          });
+          volWrap.append(volHeader, volInput);
+
+          const pitchWrap = document.createElement('label');
+          pitchWrap.className = 'block space-y-1 text-xs text-slate-200';
+          const initialPitch = Number.isFinite(parseFloat(currentEvent.pitch)) ? Math.max(0.25, Math.min(3, parseFloat(currentEvent.pitch))) : 1;
+          pitchWrap.appendChild(document.createTextNode('Pitch / Playback Speed (0.25–3.0)'));
+          const pitchInput = document.createElement('input');
+          pitchInput.type = 'number';
+          pitchInput.min = '0.25';
+          pitchInput.max = '3';
+          pitchInput.step = '0.05';
+          pitchInput.value = initialPitch;
+          pitchInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          pitchInput.addEventListener('change', () => {
+            const parsed = parseFloat(pitchInput.value);
+            const clamped = Number.isFinite(parsed) ? Math.max(0.25, Math.min(3, parsed)) : 1;
+            pitchInput.value = clamped;
+            recordStudioHistory();
+            currentEvent.pitch = clamped;
+          });
+          pitchWrap.appendChild(pitchInput);
+
+          const loopLabel = document.createElement('label');
+          loopLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const loopChk = document.createElement('input');
+          loopChk.type = 'checkbox';
+          loopChk.checked = Boolean(currentEvent.loop);
+          loopChk.className = 'h-4 w-4 accent-sky-400';
+          loopChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.loop = loopChk.checked;
+          });
+          loopLabel.append(loopChk, document.createTextNode('Loop Sound'));
+
+          formBody.append(volWrap, pitchWrap, loopLabel);
         }
       } else if (currentEvent.type === 'camera-flash') {
         const colorWrap = document.createElement('label');

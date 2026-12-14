@@ -430,11 +430,14 @@
           .filter(it => it && it.type === 'video' && typeof it.url === 'string' && it.url);
         const videoEvents = (Array.isArray(song?.events) ? song.events : [])
           .filter(ev => ev && ev.type === 'play-video' && typeof ev.videoUrl === 'string' && ev.videoUrl);
-        if (videoEvents.length || stageVideos.length) {
-          setProgress(98, `Loading videos (${videoEvents.length + stageVideos.length})...`);
+        const soundEvents = (Array.isArray(song?.events) ? song.events : [])
+          .filter(ev => ev && ev.type === 'play-sound' && !ev.stopSounds && typeof ev.soundUrl === 'string' && ev.soundUrl);
+        if (videoEvents.length || stageVideos.length || soundEvents.length) {
+          setProgress(98, `Loading media (${videoEvents.length + stageVideos.length + soundEvents.length})...`);
           await Promise.all([
             ...videoEvents.map(ev => EventVideoController.preload(ev.videoUrl, ev.channel || 'main', ev.startTime)),
-            ...stageVideos.map(it => EventVideoController.preload(it.url, `stage:${it.id || it.url}`, it.startTime))
+            ...stageVideos.map(it => EventVideoController.preload(it.url, `stage:${it.id || it.url}`, it.startTime)),
+            ...soundEvents.map(ev => EventSoundController.preload(ev.soundUrl))
           ]);
         }
 
@@ -515,6 +518,7 @@
         GameState.cameraZoom = getStageCameraZoom(song);
         GameState.screenShake = 0;
         EventVideoController.stop();
+        EventSoundController.stopAll();
         if (song && (!song.customStage || !Array.isArray(song.customStage.items))) {
           song.customStage = createDefaultStageData(song);
         }
@@ -848,7 +852,12 @@
       if (!countdownMode) {
         while (GameState.chartEventIndex < (GameState.chartEvents || []).length &&
             GameState.chartEvents[GameState.chartEventIndex].time <= songTimeMs) {
-          dispatchChartEvent(GameState.chartEvents[GameState.chartEventIndex], song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
+          const chartEv = GameState.chartEvents[GameState.chartEventIndex];
+          if (chartEv.type === 'play-sound') {
+            EventSoundController.play(chartEv, song);
+          } else {
+            dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
+          }
           GameState.chartEventIndex++;
         }
         updateGameplayVisualizer(now);

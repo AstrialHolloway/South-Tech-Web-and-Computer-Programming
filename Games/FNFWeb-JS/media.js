@@ -24,6 +24,9 @@
       if (EventVideoController.videoEl && !EventVideoController.videoEl.muted) {
         EventVideoController.videoEl.volume = AppState.options.volume;
       }
+      if (typeof EventSoundController !== 'undefined') {
+        EventSoundController.updateVolume();
+      }
       if (typeof StageVideoController !== 'undefined') {
         StageVideoController.updateVolume();
       }
@@ -260,6 +263,7 @@
         }
         if (this.hasVoices) voicesEl.pause();
         EventVideoController.pause();
+        if (typeof EventSoundController !== 'undefined') EventSoundController.pauseAll();
         if (typeof StageVideoController !== 'undefined') StageVideoController.pauseAll();
         SoundEngine.stopSynthBacking();
       },
@@ -268,6 +272,7 @@
         if (this.isPlaying) return;
         this.play(this.pausedAtSec);
         EventVideoController.resume();
+        if (typeof EventSoundController !== 'undefined') EventSoundController.resumeAll();
         if (typeof StageVideoController !== 'undefined') StageVideoController.resumeAll();
       },
 
@@ -285,6 +290,7 @@
         voicesEl.pause();
         if (!keepVideo) {
           EventVideoController.stop();
+          if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
           if (typeof StageVideoController !== 'undefined') StageVideoController.stopAll();
         }
         this.voicesMuted = false;
@@ -432,6 +438,112 @@
           ctx.drawImage(v, (viewW - dw) / 2, (viewH - dh) / 2, dw, dh);
         }
         ctx.restore();
+      }
+    };
+
+    const EventSoundController = {
+      activeInstances: new Set(),
+      cache: new Map(),
+
+      resolveUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (trimmed.startsWith('blob:') || trimmed.startsWith('data:')) return trimmed;
+        if (typeof normalizeGitHubAudioUrl === 'function') {
+          const normalized = normalizeGitHubAudioUrl(trimmed);
+          if (normalized !== trimmed) return normalized;
+        }
+        return trimmed
+          .replace(/^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3')
+          .replace(/^https?:\/\/raw\.github\.com\/([^/]+)\/([^/]+)\/(.+)$/i, 'https://raw.githubusercontent.com/$1/$2/$3');
+      },
+
+      preload(url) {
+        const resolved = this.resolveUrl(url);
+        if (!resolved || extractYouTubeID(resolved)) return Promise.resolve(null);
+        if (this.cache.has(resolved)) return Promise.resolve(this.cache.get(resolved));
+        return new Promise(resolve => {
+          const audio = new Audio();
+          audio.preload = 'auto';
+          let settled = false;
+          const finish = ok => {
+            if (settled) return;
+            settled = true;
+            if (ok) this.cache.set(resolved, resolved);
+            resolve(ok ? resolved : null);
+          };
+          const timer = setTimeout(() => finish(false), 12000);
+          audio.addEventListener('canplaythrough', () => { clearTimeout(timer); finish(true); }, { once: true });
+          audio.addEventListener('loadeddata', () => { clearTimeout(timer); finish(true); }, { once: true });
+          audio.addEventListener('error', () => { clearTimeout(timer); finish(false); }, { once: true });
+          audio.src = resolved;
+          audio.load();
+        });
+      },
+
+      play(ev, song) {
+        if (!ev) return;
+        if (ev.stopSounds) {
+          this.stopAll();
+          return;
+        }
+        const resolved = this.resolveUrl(ev.soundUrl);
+        if (!resolved || extractYouTubeID(resolved)) return;
+
+        const audio = new Audio(resolved);
+        const songRate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
+        const evPitch = Number.isFinite(parseFloat(ev.pitch)) ? Math.max(0.25, Math.min(3, parseFloat(ev.pitch))) : 1;
+        const evVol = Number.isFinite(parseFloat(ev.volume)) ? Math.max(0, Math.min(2, parseFloat(ev.volume))) : 1;
+
+        audio.loop = Boolean(ev.loop);
+        audio._eventVolume = evVol;
+        audio.volume = Math.max(0, Math.min(1, AppState.options.volume * evVol));
+        try {
+          audio.defaultPlaybackRate = songRate * evPitch;
+          audio.playbackRate = songRate * evPitch;
+        } catch (_) {}
+
+        this.activeInstances.add(audio);
+        const cleanup = () => {
+          this.activeInstances.delete(audio);
+        };
+        audio.addEventListener('ended', cleanup, { once: true });
+        audio.addEventListener('error', cleanup, { once: true });
+        audio.play().catch(err => {
+          console.warn('Playsound event playback failed:', err);
+          cleanup();
+        });
+      },
+
+      updateVolume() {
+        for (const audio of this.activeInstances) {
+          const mult = Number.isFinite(audio._eventVolume) ? audio._eventVolume : 1;
+          audio.volume = Math.max(0, Math.min(1, AppState.options.volume * mult));
+        }
+      },
+
+      pauseAll() {
+        for (const audio of this.activeInstances) {
+          if (!audio.paused) audio.pause();
+        }
+      },
+
+      resumeAll() {
+        for (const audio of this.activeInstances) {
+          if (audio.paused && !audio.ended) {
+            const mult = Number.isFinite(audio._eventVolume) ? audio._eventVolume : 1;
+            audio.volume = Math.max(0, Math.min(1, AppState.options.volume * mult));
+            audio.play().catch(() => {});
+          }
+        }
+      },
+
+      stopAll() {
+        for (const audio of this.activeInstances) {
+          audio.pause();
+          audio.src = '';
+        }
+        this.activeInstances.clear();
       }
     };
 
