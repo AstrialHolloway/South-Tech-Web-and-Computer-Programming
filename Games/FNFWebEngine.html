@@ -1987,6 +1987,24 @@
     Notification
   </div>
 
+  <!-- Multi-Difficulty Chart Import Picker Modal -->
+  <div id="modal-import-difficulty" class="fixed inset-0 z-[108] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="import-diff-title">
+    <div class="bg-[#140f29] border-4 border-[#00f0ff] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-2xl">
+      <h2 id="import-diff-title" class="font-display text-2xl sm:text-3xl text-[#00f0ff] fnf-stroke">
+        SELECT DIFFICULTY
+      </h2>
+      <p id="import-diff-subtitle" class="text-xs sm:text-sm font-mono-code text-slate-300">
+        This chart contains multiple difficulties. Choose one to load:
+      </p>
+      <div id="import-diff-buttons" class="flex flex-col gap-2.5 pt-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+      <button id="btn-import-diff-cancel" type="button" class="btn-fnf w-full py-2.5 rounded-xl bg-slate-800 text-slate-300 font-display text-xs">
+        CANCEL
+      </button>
+    </div>
+  </div>
+
   <!-- Invalid Audio / Video Error Modal -->
   <div id="modal-invalid-audio" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
     <div class="bg-[#18102b] border-4 border-[#ff3355] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-2xl">

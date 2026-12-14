@@ -518,7 +518,47 @@
               }
             } else {
               const data = JSON.parse(rawText);
-              if (isPsychSectionChartData(data)) {
+              if (isVSliceChartData(data)) {
+                const diffKeys = getVSliceDifficulties(data);
+                diffKeys.forEach(diffKey => {
+                  const vs = parseVSliceChart(data, diffKey);
+                  if (!vs || vs.notes.length === 0) return;
+                  const diffAudio = audioMap.get(`${prefix}${sharedBase}-${diffKey}`) || matchedAudio;
+                  const diffVoices = voicesMap.get(`${prefix}${sharedBase}-${diffKey}`) || matchedVoices;
+                  const variantSong = {
+                    id: `gh-${prefix}${baseName}-${diffKey}`,
+                    githubKey,
+                    isGithub: true,
+                    title: vs.title || baseName.replace(/[-_]+/g, ' '),
+                    artist: vs.artist || 'GitHub Community',
+                    opponent: vs.opponent,
+                    category: 'GitHub Community',
+                    difficultyNum: 20,
+                    difficultyName: diffKey[0].toUpperCase() + diffKey.slice(1),
+                    bpm: vs.bpm,
+                    duration: vs.duration,
+                    mediaType: diffAudio ? 'audio' : 'synth',
+                    audioUrl: diffAudio && diffAudio.url,
+                    voicesUrl: diffVoices && diffVoices.url,
+                    youtubeId: null,
+                    style: 'dad',
+                    notes: vs.notes,
+                    events: vs.events,
+                    customStage: null,
+                    githubVersion: JSON.stringify([
+                      githubKey,
+                      diffAudio ? diffAudio.revision : null,
+                      diffVoices ? diffVoices.revision : null
+                    ])
+                  };
+                  loadedCharts.push({
+                    baseName: `${sharedBase}-${diffKey}`,
+                    directory,
+                    song: variantSong
+                  });
+                });
+                parsedSong = null;
+              } else if (isPsychSectionChartData(data)) {
                 const sfg = parsePsychSectionChart(rawText);
                 if (sfg && sfg.notes.length > 0) {
                   parsedSong = {
@@ -1478,7 +1518,187 @@
       }
     }
 
-    function importChartFromString(rawInput) {
+    const BASE_GAME_DIFF_ORDER = ['easy', 'normal', 'hard', 'erect', 'nightmare'];
+    const BASE_GAME_DIFF_STYLES = {
+      easy:      'bg-emerald-500 text-black',
+      normal:    'bg-amber-400 text-black',
+      hard:      'bg-rose-500 text-white',
+      erect:     'bg-[#fd579d] text-black',
+      nightmare: 'bg-[#6633ff] text-white'
+    };
+
+    function isVSliceChartData(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
+      if (!data.notes || typeof data.notes !== 'object' || Array.isArray(data.notes)) return false;
+      return Object.values(data.notes).some(arr => Array.isArray(arr));
+    }
+
+    function getVSliceDifficulties(data) {
+      if (!isVSliceChartData(data)) return [];
+      return Object.keys(data.notes)
+        .filter(k => Array.isArray(data.notes[k]) && data.notes[k].length > 0)
+        .sort((a, b) => {
+          const ia = BASE_GAME_DIFF_ORDER.indexOf(a.toLowerCase());
+          const ib = BASE_GAME_DIFF_ORDER.indexOf(b.toLowerCase());
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+    }
+
+    function getBundledMultiDifficulties(data) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.song || data.notes || data.strumLines) {
+        return [];
+      }
+      return Object.keys(data)
+        .filter(k => BASE_GAME_DIFF_ORDER.includes(k.toLowerCase()) && data[k] && typeof data[k] === 'object')
+        .sort((a, b) => BASE_GAME_DIFF_ORDER.indexOf(a.toLowerCase()) - BASE_GAME_DIFF_ORDER.indexOf(b.toLowerCase()));
+    }
+
+    function parseVSliceChart(data, difficultyKey) {
+      if (!isVSliceChartData(data)) return null;
+      const diffs = getVSliceDifficulties(data);
+      const chosen = difficultyKey && Array.isArray(data.notes[difficultyKey])
+        ? difficultyKey
+        : (diffs.includes('normal') ? 'normal' : diffs[0]);
+      if (!chosen) return null;
+
+      const rawNotes = data.notes[chosen] || [];
+      const convertedNotes = [];
+      let maxTimeMs = 0;
+
+      rawNotes.forEach(n => {
+        if (!n || typeof n !== 'object') return;
+        const time = Math.round(Number(n.t));
+        const d = Number(n.d);
+        const sustain = Math.max(0, Math.round(Number(n.l) || 0));
+        if (!Number.isFinite(time) || !Number.isFinite(d) || d < 0 || d > 7) return;
+
+        // V-Slice standard: d 0-3 = Player (side 1), d 4-7 = Opponent (side 0)
+        const isPlayer = Math.floor(d) <= 3;
+        const lane = ((Math.floor(d) % 4) + 4) % 4;
+        const side = isPlayer ? 1 : 0;
+
+        if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
+
+        const note = { time, lane, side, sustain };
+        const kind = String(n.k || '');
+        if (kind === 'no-animation' || kind === 'gf') {
+          note.type = 'no-animation';
+        } else if (kind === 'alt' || kind === 'alt-animation') {
+          note.type = 'alt-animation';
+        }
+        convertedNotes.push(note);
+      });
+
+      convertedNotes.sort((a, b) => a.time - b.time);
+
+      const convertedEvents = [];
+      if (Array.isArray(data.events)) {
+        data.events.forEach(ev => {
+          if (!ev || typeof ev !== 'object') return;
+          const time = Math.round(Number(ev.t));
+          if (!Number.isFinite(time)) return;
+          if (ev.e === 'FocusCamera') {
+            const charId = typeof ev.v === 'object' && ev.v !== null ? Number(ev.v.char) : Number(ev.v);
+            if (charId === 0 || charId === 1) {
+              convertedEvents.push({
+                time,
+                type: 'character-focus',
+                lineId: charId === 0 ? 'player' : 'opponent'
+              });
+            }
+          } else if (ev.e) {
+            convertedEvents.push({
+              time,
+              name: String(ev.e),
+              val1: typeof ev.v === 'object' ? JSON.stringify(ev.v) : String(ev.v ?? ''),
+              val2: ''
+            });
+          }
+        });
+      }
+
+      let scrollSpeed = null;
+      if (typeof data.scrollSpeed === 'number') {
+        scrollSpeed = data.scrollSpeed;
+      } else if (data.scrollSpeed && typeof data.scrollSpeed === 'object') {
+        const sp = Number(data.scrollSpeed[chosen] ?? data.scrollSpeed.default);
+        if (Number.isFinite(sp) && sp > 0) scrollSpeed = sp;
+      }
+
+      const rawTitle = data.songName || data.title || null;
+      const diffLabel = chosen[0].toUpperCase() + chosen.slice(1);
+      return {
+        title: rawTitle ? `${rawTitle} (${diffLabel})` : null,
+        artist: data.artist || data.composer || null,
+        opponent: data.opponent || 'Opponent',
+        bpm: Number.isFinite(Number(data.bpm)) && Number(data.bpm) > 0 ? Number(data.bpm) : 120,
+        scrollSpeed,
+        notes: convertedNotes,
+        events: convertedEvents,
+        duration: Math.max(45, Math.ceil(maxTimeMs / 1000) + 3)
+      };
+    }
+
+    function promptImportDifficulty(difficulties, songTitle = 'Base Game Chart') {
+      return new Promise(resolve => {
+        const modal = document.getElementById('modal-import-difficulty');
+        const titleEl = document.getElementById('import-diff-title');
+        const subEl = document.getElementById('import-diff-subtitle');
+        const btnContainer = document.getElementById('import-diff-buttons');
+        const cancelBtn = document.getElementById('btn-import-diff-cancel');
+
+        if (!modal || !btnContainer) {
+          resolve(difficulties[0] || null);
+          return;
+        }
+
+        if (titleEl) titleEl.textContent = 'SELECT DIFFICULTY';
+        if (subEl) {
+          subEl.textContent = `"${songTitle}" has ${difficulties.length} difficulties. Choose which difficulty to play:`;
+        }
+        btnContainer.replaceChildren();
+
+        const cleanup = (chosen) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          cancelBtn?.removeEventListener('click', onCancel);
+          document.removeEventListener('keydown', onKeyDown);
+          resolve(chosen);
+        };
+
+        const onCancel = () => {
+          SoundEngine.playMenuSFX('cancel');
+          cleanup(null);
+        };
+
+        const onKeyDown = (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            onCancel();
+          }
+        };
+
+        difficulties.forEach(diffKey => {
+          const styleClass = BASE_GAME_DIFF_STYLES[diffKey.toLowerCase()] || 'bg-cyan-400 text-black';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `btn-fnf w-full py-3 px-4 rounded-xl font-display text-sm sm:text-base tracking-wide ${styleClass}`;
+          btn.textContent = diffKey.toUpperCase();
+          btn.addEventListener('click', () => {
+            SoundEngine.playMenuSFX('confirm');
+            cleanup(diffKey);
+          });
+          btnContainer.appendChild(btn);
+        });
+
+        cancelBtn?.addEventListener('click', onCancel);
+        document.addEventListener('keydown', onKeyDown);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
+    async function importChartFromString(rawInput, fallbackTitle = '') {
       let clean = rawInput.trim();
       if (!clean) throw new Error('Empty chart input');
       if (clean.startsWith('FNF_CHART_V1:')) {
@@ -1501,7 +1721,7 @@
 
         AppState.activeSong = {
           id: 'codename-' + Date.now(),
-          title: keepExistingAudio ? prevSong.title : `Codename vs ${cn.opponent}`,
+          title: keepExistingAudio ? prevSong.title : (fallbackTitle || `Codename vs ${cn.opponent}`),
           artist: keepExistingAudio ? prevSong.artist : 'Codename Engine Import',
           opponent: cn.opponent,
           category: 'Custom Mods',
@@ -1523,10 +1743,107 @@
         };
         updateActiveSongHeader();
         refreshMenuSongList();
-        return;
+        return true;
       }
 
       const data = JSON.parse(clean);
+
+      // 1. Modern Base Game FNF (V-Slice multi-difficulty: { notes: { easy: [...], normal: [...], hard: [...] } })
+      if (isVSliceChartData(data)) {
+        const diffs = getVSliceDifficulties(data);
+        if (diffs.length === 0) throw new Error('Base game chart contains 0 notes');
+
+        const chartName = data.songName || data.title || fallbackTitle || 'Base Game FNF Chart';
+        let chosenDiff = diffs[0];
+        if (diffs.length > 1) {
+          chosenDiff = await promptImportDifficulty(diffs, chartName);
+          if (!chosenDiff) return false;
+        }
+
+        const vs = parseVSliceChart(data, chosenDiff);
+        if (!vs || vs.notes.length === 0) throw new Error('Selected difficulty contains 0 notes');
+
+        if (vs.scrollSpeed && vs.scrollSpeed >= 0.6 && vs.scrollSpeed <= 3.0) {
+          AppState.options.scrollSpeed = vs.scrollSpeed;
+          saveOptions();
+        }
+
+        const diffLabel = chosenDiff[0].toUpperCase() + chosenDiff.slice(1);
+        AppState.activeSong = {
+          id: 'vslice-' + Date.now(),
+          title: vs.title || (fallbackTitle ? `${fallbackTitle} (${diffLabel})` : `Base Game Chart (${diffLabel})`),
+          artist: vs.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
+          opponent: vs.opponent,
+          category: 'Base Game FNF',
+          difficultyNum: 20,
+          difficultyName: diffLabel,
+          bpm: (prevSong && keepExistingAudio && prevSong.bpm) ? prevSong.bpm : vs.bpm,
+          duration: keepExistingAudio ? prevSong.duration : vs.duration,
+          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
+          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
+          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
+          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          style: 'dad',
+          notes: vs.notes,
+          events: vs.events,
+          customStage: null
+        };
+        updateActiveSongHeader();
+        refreshMenuSongList();
+        return true;
+      }
+
+      // 2. Bundled Multi-Difficulty Legacy Wrapper: { easy: { song: ... }, hard: { song: ... } }
+      const bundledDiffs = getBundledMultiDifficulties(data);
+      if (bundledDiffs.length > 0) {
+        const firstEntry = data[bundledDiffs[0]];
+        const songObj = firstEntry?.song && typeof firstEntry.song === 'object' ? firstEntry.song : firstEntry;
+        const chartName = (typeof songObj?.song === 'string' && songObj.song) || fallbackTitle || 'Base Game FNF Chart';
+
+        let chosenDiff = bundledDiffs[0];
+        if (bundledDiffs.length > 1) {
+          chosenDiff = await promptImportDifficulty(bundledDiffs, chartName);
+          if (!chosenDiff) return false;
+        }
+
+        const selectedPayload = data[chosenDiff];
+        if (isPsychSectionChartData(selectedPayload)) {
+          const sfg = parsePsychSectionChart(JSON.stringify(selectedPayload));
+          if (!sfg || sfg.notes.length === 0) throw new Error('Chart contains 0 notes');
+
+          if (sfg.scrollSpeed && sfg.scrollSpeed >= 0.6 && sfg.scrollSpeed <= 3.0) {
+            AppState.options.scrollSpeed = sfg.scrollSpeed;
+            saveOptions();
+          }
+
+          const diffLabel = chosenDiff[0].toUpperCase() + chosenDiff.slice(1);
+          const baseTitle = sfg.title || fallbackTitle || 'Base Game FNF Chart';
+          AppState.activeSong = {
+            id: 'fnf-bundle-' + Date.now(),
+            title: `${baseTitle} (${diffLabel})`,
+            artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
+            opponent: sfg.opponent,
+            category: 'Base Game FNF',
+            difficultyNum: 20,
+            difficultyName: diffLabel,
+            bpm: sfg.bpm,
+            duration: keepExistingAudio ? prevSong.duration : sfg.duration,
+            mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
+            audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
+            voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
+            youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+            style: 'dad',
+            notes: sfg.notes,
+            events: sfg.events,
+            customStage: null
+          };
+          updateActiveSongHeader();
+          refreshMenuSongList();
+          return true;
+        }
+      }
+
+      // 3. Classic Single-Difficulty Base Game FNF / Psych Section JSON ({ song: { notes: [ { mustHitSection, sectionNotes } ] } })
       if (isPsychSectionChartData(data)) {
         const sfg = parsePsychSectionChart(clean);
         if (!sfg || sfg.notes.length === 0) throw new Error('Chart contains 0 notes');
@@ -1538,10 +1855,10 @@
 
         AppState.activeSong = {
           id: 'sfg-' + Date.now(),
-          title: sfg.title || (keepExistingAudio ? prevSong.title : 'Super Funkin Galaxy Chart'),
-          artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'SFG Charter'),
+          title: sfg.title || fallbackTitle || (keepExistingAudio ? prevSong.title : 'Base Game FNF Chart'),
+          artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
           opponent: sfg.opponent,
-          category: 'Custom Mods',
+          category: 'Base Game FNF',
           difficultyNum: 20,
           difficultyName: 'Normal',
           bpm: sfg.bpm,
@@ -1557,7 +1874,7 @@
         };
         updateActiveSongHeader();
         refreshMenuSongList();
-        return;
+        return true;
       }
 
       const notes = (data.n || data.notes || []).map(parseChartNote);
@@ -1573,7 +1890,7 @@
 
       AppState.activeSong = {
         id: 'imported-' + Date.now(),
-        title: data.title || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
+        title: data.title || fallbackTitle || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
         artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
         category: data.category || 'Custom Mods',
@@ -1626,12 +1943,16 @@
       };
       updateActiveSongHeader();
       refreshMenuSongList();
+      return true;
     }
 
-    document.getElementById('btn-import-load').addEventListener('click', () => {
+    let lastImportedFileTitle = '';
+
+    document.getElementById('btn-import-load').addEventListener('click', async () => {
       try {
         const raw = document.getElementById('share-import-box').value;
-        importChartFromString(raw);
+        const loaded = await importChartFromString(raw, lastImportedFileTitle);
+        if (!loaded) return;
         SoundEngine.playMenuSFX('confirm');
         showToast(`Loaded "${AppState.activeSong.title}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
         startGameplay();
@@ -1644,9 +1965,22 @@
 
     document.getElementById('input-import-json').addEventListener('change', async (e) => {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file) return;
+      lastImportedFileTitle = file.name.replace(/\.json$/i, '').replace(/[-_]+/g, ' ');
       const text = await file.text();
       document.getElementById('share-import-box').value = text;
+      try {
+        const parsed = JSON.parse(text);
+        if (isVSliceChartData(parsed) || getBundledMultiDifficulties(parsed).length > 1) {
+          const loaded = await importChartFromString(text, lastImportedFileTitle);
+          if (!loaded) return;
+          SoundEngine.playMenuSFX('confirm');
+          showToast(`Loaded "${AppState.activeSong.title}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
+          startGameplay();
+          return;
+        }
+      } catch (_) {}
       showToast('JSON file loaded into box — click Load & Play!', '#00f0ff');
     });
 
