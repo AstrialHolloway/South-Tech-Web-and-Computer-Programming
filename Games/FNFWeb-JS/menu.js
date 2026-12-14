@@ -638,7 +638,7 @@
     let selectedLocalAudioFile = null;
     let selectedLocalVoicesFile = null;
 
-    document.getElementById('input-audio-file').addEventListener('change', async (e) => {
+    document.getElementById('input-audio-file')?.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       selectedLocalAudioFile = file;
@@ -688,7 +688,7 @@
       showToast(`Loaded "${file.name}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
     });
 
-    document.getElementById('input-voices-file').addEventListener('change', async (e) => {
+    document.getElementById('input-voices-file')?.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
       selectedLocalVoicesFile = file;
