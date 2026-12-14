@@ -922,6 +922,7 @@
         "poseVisibility": [
           "down",
           "up",
+          "left",
           "right"
         ]
       }
