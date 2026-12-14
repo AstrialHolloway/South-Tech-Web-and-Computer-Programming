@@ -8490,7 +8490,7 @@
       "videoName": "damage-transition.mp4",
       "loop": false,
       "muteAudio": true,
-      "fit": "cover"
+      "fit": "stretch"
     },
     {
       "time": 118154,
@@ -8823,6 +8823,50 @@
       "videoTime": 0
     },
     {
+      "time": 214154,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797114329184-394",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": true,
+      "isOffset": false,
+      "newX": -485,
+      "newY": -2200,
+      "positionEase": "linear",
+      "positionTime": 1.2,
+      "stageAnimation": "",
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 214154,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797114291583-617",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": true,
+      "isOffset": false,
+      "newX": 1865,
+      "newY": -2200,
+      "positionEase": "linear",
+      "positionTime": 1.2,
+      "stageAnimation": "",
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
       "time": 215423,
       "type": "play-video",
       "lineId": "opponent",
@@ -8830,7 +8874,7 @@
       "videoName": "ending.mp4",
       "loop": false,
       "muteAudio": true,
-      "fit": "cover"
+      "fit": "stretch"
     },
     {
       "time": 215423,
@@ -8907,6 +8951,22 @@
       "playable": true,
       "preset": "custom",
       "characterName": "custom"
+    }
+  ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/audio/damage/damage.MP3",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "",
+      "fileName": "",
+      "strumLineId": "player"
     }
   ],
   "startBlackout": true,
@@ -9112,7 +9172,8 @@
         "cornerRadius": 0
       }
     ],
-    "cameraZoom": 0.25
+    "cameraZoom": 0.25,
+    "groups": []
   },
   "customCharacters": {
     "opponent": [
