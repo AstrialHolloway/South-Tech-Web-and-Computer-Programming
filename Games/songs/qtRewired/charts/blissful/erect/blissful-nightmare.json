@@ -818,7 +818,6 @@
     [109046, 3, 1, 0],
     [109145, 0, 1, 0],
     [109243, 2, 1, 0],
-    [109243, 0, 0, 0],
     [109342, 1, 1, 0],
     [109441, 3, 1, 0],
     [109539, 2, 1, 0],
@@ -2321,14 +2320,6 @@
       "context": "NONE"
     },
     {
-      "time": 100526,
-      "type": "play-animation",
-      "lineId": "opponent",
-      "animation": "idle",
-      "forced": true,
-      "context": "NONE"
-    },
-    {
       "time": 101109,
       "type": "play-animation",
       "lineId": "opponent",
@@ -2477,9 +2468,25 @@
       "lineId": "player"
     },
     {
+      "time": 188586,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "qt caramelldansen transition",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
       "time": 188882,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": 189044,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "caramelldansen",
+      "forced": true,
+      "context": "NONE"
     },
     {
       "time": 195789,
@@ -2495,6 +2502,14 @@
       "time": 206842,
       "type": "character-focus",
       "lineId": "player"
+    },
+    {
+      "time": 214342,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "Hey",
+      "forced": true,
+      "context": "NONE"
     },
     {
       "time": 216316,
@@ -2904,7 +2919,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 157.5656
+        "_startedAt": 1188.0634
       },
       {
         "id": "st-image-1797353257120-185",
@@ -4005,13 +4020,34 @@
         "cropDir": "top",
         "poseVis": "all",
         "points": [
-          [-36, -68],
-          [-46, -92],
-          [-18, -94],
-          [-8, -112],
-          [14, -95],
-          [42, -90],
-          [34, -64]
+          [
+            -36,
+            -68
+          ],
+          [
+            -46,
+            -92
+          ],
+          [
+            -18,
+            -94
+          ],
+          [
+            -8,
+            -112
+          ],
+          [
+            14,
+            -95
+          ],
+          [
+            42,
+            -90
+          ],
+          [
+            34,
+            -64
+          ]
         ]
       },
       {
@@ -45942,7 +45978,7 @@
             "offsetX": 0,
             "offsetY": 0,
             "fps": 24,
-            "looped": false
+            "looped": true
           },
           "Dance Transition Jump": {
             "prefix": "dance export/jump/qt hug dance transition jump",
@@ -46078,7 +46114,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "FinalDance",
+        "previewAnimation": "Dance mha Alt Flipped Loop",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
