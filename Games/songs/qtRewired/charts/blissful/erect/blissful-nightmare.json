@@ -2225,7 +2225,7 @@
       "context": "NONE"
     },
     {
-      "time": 88125,
+      "time": 88147,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Dance mha loop",
@@ -2241,7 +2241,7 @@
       "context": "NONE"
     },
     {
-      "time": 90000,
+      "time": 90022,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Dance mha Flipped Loop",
@@ -2257,7 +2257,7 @@
       "context": "NONE"
     },
     {
-      "time": 91480,
+      "time": 91461,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Hug dance",
@@ -2265,7 +2265,7 @@
       "context": "NONE"
     },
     {
-      "time": 94243,
+      "time": 94211,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Hug Dance Transition",
@@ -2273,7 +2273,7 @@
       "context": "NONE"
     },
     {
-      "time": 94441,
+      "time": 94378,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Trans mha Alt",
@@ -2281,7 +2281,7 @@
       "context": "NONE"
     },
     {
-      "time": 94638,
+      "time": 94586,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Dance mha Alt Loop",
@@ -2297,7 +2297,7 @@
       "context": "NONE"
     },
     {
-      "time": 96316,
+      "time": 96338,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Dance mha Alt Flipped Loop",
@@ -2313,7 +2313,7 @@
       "context": "NONE"
     },
     {
-      "time": 97796,
+      "time": 97776,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Hug dance",
@@ -2321,7 +2321,7 @@
       "context": "NONE"
     },
     {
-      "time": 100559,
+      "time": 100526,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "idle",
@@ -2329,7 +2329,7 @@
       "context": "NONE"
     },
     {
-      "time": 101151,
+      "time": 101109,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Dance Transition Jump",
@@ -2337,7 +2337,7 @@
       "context": "NONE"
     },
     {
-      "time": 101349,
+      "time": 101276,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Transition Jump",
@@ -2345,7 +2345,7 @@
       "context": "NONE"
     },
     {
-      "time": 101645,
+      "time": 101609,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Nerudance",
@@ -2353,7 +2353,7 @@
       "context": "NONE"
     },
     {
-      "time": 107020,
+      "time": 106984,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Transition duck",
@@ -2361,7 +2361,7 @@
       "context": "NONE"
     },
     {
-      "time": 107700,
+      "time": 107651,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Duck Dance Normal Loop",
@@ -2369,7 +2369,7 @@
       "context": "NONE"
     },
     {
-      "time": 110850,
+      "time": 110818,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Duck Dance Fast Loop",
@@ -2377,7 +2377,7 @@
       "context": "NONE"
     },
     {
-      "time": 112993,
+      "time": 112929,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Duck Dance Tense",
@@ -2385,7 +2385,7 @@
       "context": "NONE"
     },
     {
-      "time": 113388,
+      "time": 113346,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Transition Final Dance",
@@ -2393,7 +2393,7 @@
       "context": "NONE"
     },
     {
-      "time": 116151,
+      "time": 116138,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "Pre Dance 2",
@@ -2401,7 +2401,7 @@
       "context": "NONE"
     },
     {
-      "time": 116447,
+      "time": 116471,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "FinalDance",
@@ -2904,7 +2904,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 6635.3485
+        "_startedAt": 157.5656
       },
       {
         "id": "st-image-1797353257120-185",
