@@ -404,11 +404,14 @@
         <div id="panel-freeplay" class="flex flex-col flex-1 min-h-0 justify-between">
           <div class="flex flex-col flex-1 min-h-0 mb-[5px]">
             <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-2">
-                <h2 class="font-display text-2xl sm:text-3xl text-[#00f0ff] fnf-stroke">SELECT TRACK</h2>
-                <button id="btn-refresh-github-songs" title="Sync GitHub charts in Games/songs and its subfolders; use -easy, -normal, -hard, -erect or -nightmare suffixes to group difficulties within a folder" class="btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-code font-bold text-cyan-300">
-                  ↻ SYNC GITHUB
-                </button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-display text-2xl sm:text-3xl text-[#00f0ff] fnf-stroke">SELECT TRACK</h2>
+                  <button id="btn-refresh-github-songs" title="Sync GitHub charts in Games/songs and its subfolders; use -easy, -normal, -hard, -erect or -nightmare suffixes to group difficulties within a folder" class="btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono-code font-bold text-cyan-300">
+                    ↻ SYNC GITHUB
+                  </button>
+                </div>
+                <p class="text-[11px] font-mono-code text-slate-400 mt-1">Note: GitHub songs are human-charted and not made by AI.</p>
               </div>
               <!-- Difficulty Selector -->
               <div id="difficulty-selector" class="flex flex-wrap items-center gap-1.5 bg-black/60 p-1.5 rounded-xl border-2 border-slate-700">
@@ -707,6 +710,7 @@
               <label class="flex items-center gap-2"><input id="opt-circlenotes" type="checkbox" class="w-5 h-5 accent-emerald-400" /> Circle Notes</label>
               <label class="flex items-center gap-2"><input id="opt-disablesplashes" type="checkbox" class="w-5 h-5 accent-amber-400" /> Disable Note Splashes</label>
               <label class="flex items-center gap-2"><input id="opt-hide-middle-opponent" type="checkbox" class="w-5 h-5 accent-pink-400" /> Hide Opponent Notes & Receptors in Middle Scroll</label>
+              <label class="flex items-center gap-2"><input id="opt-hide-default-songs" type="checkbox" class="w-5 h-5 accent-cyan-400" /> Hide Default Songs (When GitHub Synced)</label>
             </div>
 
             <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-purple-500/60 space-y-2.5">
@@ -1057,6 +1061,10 @@
             <label class="col-span-2 flex items-center gap-2 text-xs font-bold text-amber-300">
               <input id="ed-disable-middle-scroll" type="checkbox" class="w-4 h-4 accent-amber-400" />
               Disable middle scroll for this song's custom line layout
+            </label>
+            <label class="col-span-2 flex items-center gap-2 text-xs font-bold text-[#fd579d] cursor-pointer">
+              <input id="ed-sprites-only" type="checkbox" class="w-4 h-4 accent-[#fd579d]" />
+              <span>Sprites Only <span class="text-slate-400 font-normal">(Requires Advanced Stages)</span></span>
             </label>
           </div>
 

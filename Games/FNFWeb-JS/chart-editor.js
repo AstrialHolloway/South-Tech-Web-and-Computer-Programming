@@ -231,6 +231,7 @@
         audioTracks: s.audioTracks || null,
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
         startBlackout: Boolean(s.startBlackout),
+        spritesOnly: Boolean(s.spritesOnly),
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null,
         healthIcons: s.healthIcons || null
@@ -571,6 +572,7 @@
       }
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
       s.startBlackout = Boolean(parsed.startBlackout);
+      s.spritesOnly = Boolean(parsed.spritesOnly);
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       s.healthIcons = parsed.healthIcons || null;
@@ -1536,6 +1538,8 @@
         midScrollEl.parentElement.insertAdjacentElement('afterend', lbl);
       }
       if (startBlackoutEl) startBlackoutEl.checked = Boolean(song.startBlackout);
+      const spritesOnlyEl = document.getElementById('ed-sprites-only');
+      if (spritesOnlyEl) spritesOnlyEl.checked = Boolean(song.spritesOnly);
       document.getElementById('ed-add-strumline').disabled = lines.length >= MAX_STRUMLINES;
       document.getElementById('ed-remove-strumline').disabled = lines.length <= 1;
       syncEventControls();
@@ -3613,6 +3617,10 @@
       recordStudioHistory();
       AppState.activeSong.disableMiddleScroll = event.target.checked;
     });
+    document.getElementById('ed-sprites-only')?.addEventListener('change', event => {
+      recordStudioHistory();
+      AppState.activeSong.spritesOnly = event.target.checked;
+    });
     document.getElementById('ed-note-type').addEventListener('change', event => {
       const selected = getSelectedEditorNotes();
       if (!selected.length) return;
@@ -3741,6 +3749,8 @@
       syncStrumLineControls();
       const sbEl = document.getElementById('ed-start-blackout');
       if (sbEl) sbEl.checked = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
+      const soEl = document.getElementById('ed-sprites-only');
+      if (soEl) soEl.checked = Boolean(AppState.activeSong && AppState.activeSong.spritesOnly);
 
       const waveformLoading = prepareActiveSongWaveform();
       if (!waveformLoading && !AppState.waveformPeaks && song.mediaType === 'audio' && song.audioUrl) {

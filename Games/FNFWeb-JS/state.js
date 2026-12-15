@@ -45,6 +45,7 @@
         disableSplashes: false,
         hideMiddleOpponent: false,
         advancedStages: false,
+        hideDefaultSongs: false,
         visualizerPosition: 'off',
         visualizerOpacity: 70,
         visualizerColorStart: '#ff2a85',
@@ -80,6 +81,7 @@
     delete AppState.options.healthIconScale;
     delete AppState.options.healthIconOffsetX;
     delete AppState.options.healthIconOffsetY;
+    AppState.options.hideDefaultSongs = Boolean(AppState.options.hideDefaultSongs);
     if (!Number.isFinite(AppState.options.songSpeed)) AppState.options.songSpeed = 1;
     AppState.options.songSpeed = Math.max(0.5, Math.min(10, Math.round(AppState.options.songSpeed * 4) / 4));
     if (!['base', 'weighted'].includes(AppState.options.accuracySystem)) {
