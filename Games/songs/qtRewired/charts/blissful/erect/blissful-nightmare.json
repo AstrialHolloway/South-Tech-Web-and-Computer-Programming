@@ -2336,6 +2336,7 @@
       "strumLineId": "opponent"
     }
   ],
+  "spritesOnly": true,
   "customStage": {
     "modified": true,
     "theme": "main",
