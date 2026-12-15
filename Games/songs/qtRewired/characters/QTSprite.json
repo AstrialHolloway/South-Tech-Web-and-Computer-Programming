@@ -2,13 +2,13 @@
   "version": 1,
   "parts": [],
   "icon": {
-    "preset": "dad",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/dad-icon.png",
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-QT.png",
     "flip": false,
+    "healthColor": "#ff8cb5",
     "scale": 2,
     "offsetX": -7,
-    "offsetY": 0,
-    "healthColor": "#af66ce"
+    "offsetY": 0
   },
   "spriteSheet": {
     "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt.xml",

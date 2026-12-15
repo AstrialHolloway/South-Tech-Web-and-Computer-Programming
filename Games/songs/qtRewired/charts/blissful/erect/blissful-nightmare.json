@@ -2336,7 +2336,6 @@
       "strumLineId": "opponent"
     }
   ],
-  "startBlackout": true,
   "customStage": {
     "modified": true,
     "theme": "main",
@@ -62124,10 +62123,10 @@
         "preset": "custom",
         "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-QT.png",
         "flip": false,
+        "healthColor": "#ff8cb5",
         "scale": 2,
         "offsetX": -7,
-        "offsetY": 0,
-        "healthColor": "#ff8cb5"
+        "offsetY": 0
       }
     }
   }

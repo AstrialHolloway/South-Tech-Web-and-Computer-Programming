@@ -718,12 +718,19 @@
       getCurrentTimeSec() {
         if (!this.isPlaying) return this.pausedAtSec;
         if (this.mode === 'audio' && !isNaN(audioEl.currentTime)) {
-          if (audioEl.paused || audioEl.seeking || audioEl.readyState < 2) {
-            return this.pausedAtSec;
-          }
           const dur = audioEl.duration;
-          const trulyEnded = audioEl.ended && isFinite(dur) && dur > 0 && audioEl.currentTime >= dur - 0.15;
+          const elapsedSinceStart = (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
+          const hasValidDur = isFinite(dur) && dur > 0;
+          const trulyEnded = Boolean(audioEl.ended) && (
+            !hasValidDur ||
+            audioEl.currentTime >= dur - 0.25 ||
+            (this.audioStartedPlaying && elapsedSinceStart >= dur - 0.5)
+          );
+
           if (!trulyEnded) {
+            if (audioEl.paused || audioEl.seeking || audioEl.readyState < 2) {
+              return this.pausedAtSec;
+            }
             this.audioEndTimePerf = null;
             if (!this.audioStartedPlaying) {
               if (Math.abs(audioEl.currentTime - this.audioInitialTime) > 0.005) {
@@ -733,10 +740,15 @@
                 return this.audioInitialTime;
               }
             }
+            this.pausedAtSec = audioEl.currentTime;
             return audioEl.currentTime;
           }
+
           if (this.audioEndTimePerf === null) this.audioEndTimePerf = performance.now();
-          return audioEl.currentTime + (performance.now() - this.audioEndTimePerf) / 1000 * this.playbackRate;
+          const baseEndSec = hasValidDur
+            ? Math.max(dur, audioEl.currentTime || 0, this.pausedAtSec || 0)
+            : Math.max(audioEl.currentTime || 0, this.pausedAtSec || 0, elapsedSinceStart);
+          return baseEndSec + (performance.now() - this.audioEndTimePerf) / 1000 * this.playbackRate;
         }
         return (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
       },
