@@ -36,17 +36,66 @@
     const savedStudioCharts = new WeakMap();
     const STUDIO_DRAFT_STORAGE_KEY = 'fnf_studio_chart_draft';
 
+    const STUDIO_DRAFT_DB_NAME = 'fnf_studio_drafts_db';
+    const STUDIO_DRAFT_STORE_NAME = 'drafts';
+
+    function openStudioDraftDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(STUDIO_DRAFT_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STUDIO_DRAFT_STORE_NAME)) {
+            db.createObjectStore(STUDIO_DRAFT_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function writeStudioDraftIDB(payload) {
+      const db = await openStudioDraftDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STUDIO_DRAFT_STORE_NAME, 'readwrite');
+        tx.objectStore(STUDIO_DRAFT_STORE_NAME).put(payload, STUDIO_DRAFT_STORAGE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function readStudioDraftIDB() {
+      const db = await openStudioDraftDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STUDIO_DRAFT_STORE_NAME, 'readonly');
+        const req = tx.objectStore(STUDIO_DRAFT_STORE_NAME).get(STUDIO_DRAFT_STORAGE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function clearStudioDraftIDB() {
+      try {
+        const db = await openStudioDraftDB();
+        const tx = db.transaction(STUDIO_DRAFT_STORE_NAME, 'readwrite');
+        tx.objectStore(STUDIO_DRAFT_STORE_NAME).delete(STUDIO_DRAFT_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function validateStudioDraft(draft) {
+      if (!draft || draft.version !== 1 || !draft.song ||
+          typeof draft.song.title !== 'string' || !Number.isFinite(draft.song.bpm) ||
+          !Array.isArray(draft.song.notes) || typeof draft.savedChart !== 'string') {
+        throw new Error('Saved chart draft has an invalid format.');
+      }
+      return draft;
+    }
+
     function readStudioDraft() {
       try {
         const stored = localStorage.getItem(STUDIO_DRAFT_STORAGE_KEY);
         if (!stored) return null;
-        const draft = JSON.parse(stored);
-        if (!draft || draft.version !== 1 || !draft.song ||
-            typeof draft.song.title !== 'string' || !Number.isFinite(draft.song.bpm) ||
-            !Array.isArray(draft.song.notes) || typeof draft.savedChart !== 'string') {
-          throw new Error('Saved chart draft has an invalid format.');
-        }
-        return draft;
+        return validateStudioDraft(JSON.parse(stored));
       } catch (error) {
         console.warn('Could not load saved chart draft:', error);
         try {
@@ -62,6 +111,14 @@
     let studioDraftPrompted = false;
     let studioDraftSaveTimer = null;
 
+    if (!pendingStudioDraft) {
+      readStudioDraftIDB().then(draft => {
+        if (draft && !pendingStudioDraft) {
+          pendingStudioDraft = validateStudioDraft(draft);
+        }
+      }).catch(() => clearStudioDraftIDB());
+    }
+
     function persistStudioDraft(song = AppState.activeSong) {
       if (!song || !savedStudioCharts.has(song)) return false;
       const savedChart = savedStudioCharts.get(song);
@@ -71,29 +128,36 @@
         } catch (error) {
           console.warn('Could not clear saved chart draft:', error);
         }
+        clearStudioDraftIDB();
         return false;
       }
 
+      const songSnapshot = JSON.parse(JSON.stringify(song));
+      if (songSnapshot.audioUrl && songSnapshot.audioUrl.startsWith('blob:')) {
+        songSnapshot.audioUrl = null;
+        songSnapshot.mediaType = 'synth';
+      }
+      if (songSnapshot.voicesUrl && songSnapshot.voicesUrl.startsWith('blob:')) {
+        songSnapshot.voicesUrl = null;
+      }
+      const draftPayload = {
+        version: 1,
+        song: songSnapshot,
+        savedChart,
+        savedAt: Date.now()
+      };
+
       try {
-        const songSnapshot = JSON.parse(JSON.stringify(song));
-        if (songSnapshot.audioUrl && songSnapshot.audioUrl.startsWith('blob:')) {
-          songSnapshot.audioUrl = null;
-          songSnapshot.mediaType = 'synth';
-        }
-        if (songSnapshot.voicesUrl && songSnapshot.voicesUrl.startsWith('blob:')) {
-          songSnapshot.voicesUrl = null;
-        }
-        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, JSON.stringify({
-          version: 1,
-          song: songSnapshot,
-          savedChart,
-          savedAt: Date.now()
-        }));
+        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, JSON.stringify(draftPayload));
+        clearStudioDraftIDB();
         return true;
-      } catch (error) {
-        console.warn('Could not save chart draft:', error);
-        if (AppState.screen === 'editor') showToast('Chart recovery draft could not be saved in this browser.', '#ff3355');
-        return false;
+      } catch (_) {
+        try { localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY); } catch (__) {}
+        writeStudioDraftIDB(draftPayload).catch(err => {
+          console.warn('Could not save chart draft:', err);
+          if (AppState.screen === 'editor') showToast('Chart recovery draft could not be saved in this browser.', '#ff3355');
+        });
+        return true;
       }
     }
 
@@ -190,6 +254,7 @@
 
     document.getElementById('btn-studio-draft-discard').addEventListener('click', () => {
       pendingStudioDraft = null;
+      clearStudioDraftIDB();
       try {
         localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
       } catch (error) {
