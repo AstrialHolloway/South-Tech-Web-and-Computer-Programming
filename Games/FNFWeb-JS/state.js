@@ -52,6 +52,8 @@
         visualizerColorEnd: '#00f0ff',
         menuMusic: 'default',
         volume: 0.8,
+        botplay: false,
+        botplayOffsetMs: 0,
         keybinds: null
       },
       // Active Song & Chart Data
@@ -76,7 +78,10 @@
       const savedOpts = localStorage.getItem('fnf_web_options');
       if (savedOpts) Object.assign(AppState.options, JSON.parse(savedOpts));
     } catch (e) {}
-    delete AppState.options.botplay;
+    AppState.options.botplay = Boolean(AppState.options.botplay);
+    AppState.options.botplayOffsetMs = Number.isFinite(Number(AppState.options.botplayOffsetMs))
+      ? Math.max(-250, Math.min(250, Math.round(Number(AppState.options.botplayOffsetMs))))
+      : 0;
     delete AppState.options.newMenuDesign;
     delete AppState.options.healthIconScale;
     delete AppState.options.healthIconOffsetX;
