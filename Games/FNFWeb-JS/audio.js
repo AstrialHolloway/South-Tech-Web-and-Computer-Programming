@@ -203,6 +203,49 @@
       });
     }
 
+    function getMenuVisualizerBars(count = 32, maxHeight = 140) {
+      const analyser = SoundEngine.menuMusicAnalyser;
+      const vol = Number.isFinite(AppState?.options?.volume) ? Math.max(0, Math.min(1, AppState.options.volume)) : 0.8;
+      if (!analyser || vol <= 0.001) {
+        return new Array(count).fill(4);
+      }
+
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(freqData);
+
+      const gainFactor = SoundEngine.menuMusicBus
+        ? Math.max(0.1, Math.min(1, SoundEngine.menuMusicBus.gain.value / 0.4))
+        : 1;
+      // Scale smoothly from 15% height at very low volume up to 100% at max volume without clipping
+      const volumeScale = (0.15 + vol * 0.85) * gainFactor;
+
+      // Cover bass through upper-mid presence (bins 2..~260 out of 1024 at 48kHz)
+      const minBin = 2;
+      const usableBins = Math.min(freqData.length, 260);
+      return Array.from({ length: count }, (_, i) => {
+        const startRatio = Math.pow(i / count, 1.45);
+        const endRatio = Math.pow((i + 1) / count, 1.45);
+        const start = minBin + Math.floor(startRatio * (usableBins - minBin));
+        const end = Math.max(start + 1, minBin + Math.ceil(endRatio * (usableBins - minBin)));
+
+        let sum = 0;
+        let peak = 0;
+        for (let b = start; b < end; b++) {
+          const val = freqData[b] / 255;
+          sum += val;
+          if (val > peak) peak = val;
+        }
+        const avg = sum / (end - start);
+
+        // Slight high-frequency tilt so treble bars dance alongside bass instead of staying tiny
+        const tilt = 0.85 + (i / Math.max(1, count - 1)) * 0.45;
+        const rawEnergy = Math.min(1, (avg * 0.65 + peak * 0.35) * tilt);
+        // Gamma curve (1.6) keeps normal loudness dynamic and leaves headroom before hitting maxHeight
+        const shaped = Math.pow(rawEnergy, 1.6) * volumeScale;
+        return Math.min(maxHeight, Math.max(4, Math.round(4 + shaped * (maxHeight - 4))));
+      });
+    }
+
     const EDITOR_SFX_FILES = {
       sustainAdd: 'songs/sounds/editor/sustainAdd.ogg',
       sustainDelete: 'songs/sounds/editor/sustainDelete.ogg',
@@ -357,9 +400,10 @@
         const output = ctx.createGain();
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 2048;
+        analyser.smoothingTimeConstant = 0.78;
         output.gain.value = initialGain;
-        output.connect(analyser);
-        analyser.connect(this.masterGain);
+        analyser.connect(output);
+        output.connect(this.masterGain);
         this.menuMusicBus = output;
         this.menuMusicAnalyser = analyser;
 
@@ -370,7 +414,7 @@
           audio.preload = 'auto';
           audio.src = track;
           const sourceNode = ctx.createMediaElementSource(audio);
-          sourceNode.connect(output);
+          sourceNode.connect(analyser);
           this.menuMusicAudio = audio;
           this.menuMusicSourceNode = sourceNode;
           audio.play().then(() => {
@@ -394,7 +438,7 @@
             step += missed;
           }
           while (nextTime < ctx.currentTime + 0.12) {
-            scheduleMenuMusicStep(ctx, output, noise, step++, Math.max(nextTime, ctx.currentTime + 0.001));
+            scheduleMenuMusicStep(ctx, analyser, noise, step++, Math.max(nextTime, ctx.currentTime + 0.001));
             nextTime += stepSec;
           }
           document.getElementById('menu-music-prompt').classList.add('hidden');
