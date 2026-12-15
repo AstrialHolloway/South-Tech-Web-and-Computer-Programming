@@ -1025,14 +1025,7 @@
             }
           }
         }
-        if (typeof voicesEl !== 'undefined' && voicesEl && !voicesEl.paused && !voicesEl.seeking) {
-          const drift = Math.abs((voicesEl.currentTime || 0) - songTimeSec);
-          if (drift > 0.18) {
-            MediaController.syncVoicesClock(songTimeSec);
-          }
-        } else {
-          MediaController.syncVoicesClock(songTimeSec);
-        }
+        MediaController.syncVoicesClock(songTimeSec);
       }
 
       // Fill entire screen with pure black for letterbox / pillarbox bars

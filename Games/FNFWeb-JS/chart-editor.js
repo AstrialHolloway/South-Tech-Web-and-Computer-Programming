@@ -340,9 +340,10 @@
       const offset = baseTime - earliest;
 
       recordStudioHistory();
+      const maxSongMs = getEditorMaxSongMs(song);
       const pasted = EditorState.clipboardEvents.map(source => {
         const clone = JSON.parse(JSON.stringify(source));
-        clone.time = Math.max(0, Math.round((Number(clone.time) || 0) + offset));
+        clone.time = Math.max(0, Math.min(maxSongMs, Math.round((Number(clone.time) || 0) + offset)));
         return clone;
       });
 
@@ -385,7 +386,7 @@
     function moveEventGroupToTime(sourceTimeMs, targetTimeMs) {
       const song = AppState.activeSong;
       if (!song || !Array.isArray(song.events)) return false;
-      const clampedTarget = Math.max(0, Math.round(targetTimeMs));
+      const clampedTarget = Math.max(0, Math.min(getEditorMaxSongMs(song), Math.round(targetTimeMs)));
       const group = song.events.filter(ev => Math.abs(ev.time - sourceTimeMs) <= 2);
       if (!group.length || Math.abs(clampedTarget - sourceTimeMs) < 1) return false;
       group.forEach(ev => {
@@ -406,9 +407,21 @@
       else delete note.lineId;
     }
 
+    function getEditorMaxSongMs(song = AppState.activeSong) {
+      const durSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
+        ? MediaController.getDurationSec()
+        : (song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : 60);
+      return Math.max(0, Math.floor(durSec * 1000));
+    }
+
     function snapEditorNoteTime(timeMs, stepMs, freeMove = false) {
+      const maxMs = getEditorMaxSongMs();
       const target = freeMove ? timeMs : Math.round(timeMs / stepMs) * stepMs;
-      return Math.max(0, Math.round(target));
+      const clamped = Math.max(0, Math.min(maxMs, Math.round(target)));
+      if (!freeMove && clamped > maxMs && stepMs > 0) {
+        return Math.max(0, Math.floor(maxMs / stepMs) * Math.round(stepMs));
+      }
+      return clamped;
     }
 
     function copySelectedNotes() {
@@ -474,10 +487,14 @@
       if (targetLineId && !targetLine) return false;
       const offset = targetLine ? 0 : pasteTime - earliest;
       recordStudioHistory();
+      const maxSongMs = getEditorMaxSongMs(song);
       const pasted = EditorState.clipboardNotes.map(source => {
         const note = JSON.parse(JSON.stringify(source));
         delete note._lastTick;
-        note.time = Math.max(0, Math.round(note.time + offset));
+        note.time = Math.max(0, Math.min(maxSongMs, Math.round(note.time + offset)));
+        if (note.sustain > 0) {
+          note.sustain = Math.max(0, Math.min(note.sustain, maxSongMs - note.time));
+        }
         const line = targetLine || lines[getChartStrumLineIndex(note, song)] || lines[0];
         assignEditorNoteToStrumLine(note, line, song);
         return note;
@@ -3404,9 +3421,11 @@
       const stepMs = beatMs / (snapDiv / 4);
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
+      const maxSongMs = getEditorMaxSongMs(song);
       const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
-      if (rawTimeMs < 0) return false;
+      if (rawTimeMs < 0 || rawTimeMs > maxSongMs) return false;
       const snappedMs = snapEditorNoteTime(rawTimeMs, stepMs);
+      if (snappedMs > maxSongMs) return false;
       openCodenameEventPopover(snappedMs, nativeEvent?.clientX || 480, nativeEvent?.clientY || 240);
       return true;
     }
@@ -3766,6 +3785,8 @@
       EditorState.previewHitsoundTimeMs = null;
     }
 
+    const EDITOR_HITSOUND_LOOKAHEAD_MS = 30;
+
     function updateEditorPreviewHitsoundPosition(timeMs) {
       if (EditorState.previewHitsoundTimeMs !== null &&
           timeMs < EditorState.previewHitsoundTimeMs - 20) {
@@ -3774,10 +3795,13 @@
       EditorState.previewHitsoundTimeMs = timeMs;
     }
 
-    function shouldPlayEditorPreviewHitsound(note, timeMs) {
-      if (Math.abs(note.time - timeMs) >= 18 || EditorState.previewHitsoundNotes.has(note)) return false;
+    function getEditorPreviewHitsoundDelaySec(note, timeMs) {
+      const deltaMs = note.time - timeMs;
+      if (deltaMs > EDITOR_HITSOUND_LOOKAHEAD_MS || deltaMs < -18 || EditorState.previewHitsoundNotes.has(note)) {
+        return null;
+      }
       EditorState.previewHitsoundNotes.add(note);
-      return true;
+      return Math.max(0, deltaMs / 1000);
     }
 
     function updateEditorNoteCount() {
@@ -3859,9 +3883,23 @@
       canvas.style.width = `${gridWidth}px`;
       canvas.style.height = `${gridHeight}px`;
 
-      const curSec = MediaController.getCurrentTimeSec();
-      const curMs = curSec * 1000;
       const durationSec = MediaController.getDurationSec();
+      const durationMs = Math.max(0, Math.floor(durationSec * 1000));
+      let curSec = MediaController.getCurrentTimeSec();
+
+      if (curSec >= durationSec) {
+        curSec = durationSec;
+        if (MediaController.isPlaying) {
+          MediaController.pause();
+          MediaController.pausedAtSec = durationSec;
+          const playBtn = document.getElementById('btn-ed-play');
+          if (playBtn) playBtn.textContent = '▶ PLAY';
+        }
+      } else if (MediaController.isPlaying) {
+        MediaController.syncVoicesClock(curSec);
+      }
+
+      const curMs = curSec * 1000;
       updateEditorPreviewHitsoundPosition(curMs);
 
       // Update live-recorded hold notes while holding keys [1-8] during playback
@@ -3869,13 +3907,15 @@
         Object.keys(EditorState.liveHoldNotes).forEach(colStr => {
           const noteObj = EditorState.liveHoldNotes[colStr];
           if (noteObj) {
-            const heldDuration = Math.max(0, Math.round(curMs - noteObj.time));
+            const maxSustain = Math.max(0, durationMs - noteObj.time);
+            const heldDuration = Math.max(0, Math.min(maxSustain, Math.round(curMs - noteObj.time)));
             const beatMs = 60000 / song.bpm;
             const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
             const snapStepMs = beatMs / (snapDiv / 4);
-            noteObj.sustain = heldDuration >= snapStepMs * 0.75
+            const snappedSustain = heldDuration >= snapStepMs * 0.75
               ? Math.round(heldDuration / snapStepMs) * Math.round(snapStepMs)
               : 0;
+            noteObj.sustain = Math.min(maxSustain, snappedSustain);
             if (EditorState.selectedNote === noteObj) {
               document.getElementById('ed-sustain-val').textContent = `${noteObj.sustain} ms`;
             }
@@ -3884,7 +3924,9 @@
       }
 
       // Update scrubber & time label
-      document.getElementById('ed-timeline-scrubber').value = curSec;
+      const scrubber = document.getElementById('ed-timeline-scrubber');
+      scrubber.max = durationSec;
+      scrubber.value = curSec;
       document.getElementById('ed-time-display').textContent = `${formatTime(curSec)} / ${formatTime(durationSec)}`;
 
       // Metronome tick during playback
@@ -4066,13 +4108,12 @@
         );
         drawEditorNoteTypeLabel(ctx, n, x, y, arrowSize);
 
-        // Hitsound trigger when crossing playhead during playback
-        if (
-          MediaController.isPlaying &&
-          document.getElementById('ed-hitsounds').checked &&
-          shouldPlayEditorPreviewHitsound(n, curMs)
-        ) {
-          SoundEngine.playEditorSFX('hitsound');
+        // Hitsound trigger scheduled ahead of the playhead for zero-latency sync
+        if (MediaController.isPlaying && document.getElementById('ed-hitsounds').checked) {
+          const delaySec = getEditorPreviewHitsoundDelaySec(n, curMs);
+          if (delaySec !== null) {
+            SoundEngine.playEditorSFX('hitsound', delaySec);
+          }
         }
       }
 
@@ -4169,6 +4210,28 @@
         });
         ctx.restore();
       });
+
+      // Shade & mark Song End boundary so you clearly see where editing stops
+      const songEndY = playheadY + (durationMs - curMs) * pxPerMs;
+      if (songEndY < canvas.height) {
+        if (songEndY > 0) {
+          ctx.fillStyle = 'rgba(255, 42, 133, 0.14)';
+          ctx.fillRect(0, songEndY, canvas.width, canvas.height - songEndY);
+        }
+        ctx.save();
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, songEndY);
+        ctx.lineTo(canvas.width, songEndY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ff2a85';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText('END OF SONG', 8, Math.max(14, songEndY - 6));
+        ctx.restore();
+      }
 
       // Playhead Receptor Line
       ctx.strokeStyle = '#ffe600';

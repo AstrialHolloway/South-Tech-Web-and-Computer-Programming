@@ -475,8 +475,13 @@
           return false;
         }
 
+        const maxDurSec = song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : Infinity;
+        startSec = Math.max(0, Math.min(startSec, maxDurSec));
+
         this.playbackRate = rate;
         this.audioEndTimePerf = null;
+        this.audioStartedPlaying = false;
+        this.audioInitialTime = startSec;
         this.startTimePerf = performance.now() - startSec * 1000 / rate;
         this.pausedAtSec = startSec;
         this.isPlaying = true;
@@ -486,41 +491,87 @@
 
         const syncTrackToMaster = (trackEl) => {
           if (!trackEl || trackEl.paused || trackEl.seeking) return;
-          const targetTime = (song.mediaType === 'audio' && instUrl && !audioEl.paused && audioEl.readyState >= 2)
-            ? audioEl.currentTime
-            : startSec;
-          if (Math.abs((trackEl.currentTime || 0) - targetTime) > 0.025) {
-            try { trackEl.currentTime = targetTime; } catch (_) {}
+          const masterTime = this.getCurrentTimeSec();
+          if (Math.abs((trackEl.currentTime || 0) - masterTime) > 0.015) {
+            try { trackEl.currentTime = masterTime; } catch (_) {}
           }
         };
 
-        if (this.hasVoices) {
-          if (voicesEl.src !== vocalUrl) voicesEl.src = vocalUrl;
-          voicesEl.currentTime = startSec;
-          voicesEl.play()
-            .then(() => syncTrackToMaster(voicesEl))
-            .catch(() => { this.hasVoices = false; });
-        }
+        const seekAndReady = (el, targetSec) => new Promise((resolve) => {
+          if (!el) return resolve();
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            el.removeEventListener('seeked', finish);
+            el.removeEventListener('canplay', onCanPlay);
+            el.removeEventListener('error', finish);
+            resolve();
+          };
+          const onCanPlay = () => {
+            if (targetSec <= 0.01) {
+              finish();
+            } else {
+              try { el.currentTime = targetSec; } catch (_) { finish(); }
+            }
+          };
 
-        // Start any additional audio tracks (Track 3+)
-        tracks.slice(2).forEach((track, offsetIdx) => {
-          const index = offsetIdx + 2;
-          const resolved = convertGitHubLinkToRaw(track.url || '');
-          if (!resolved) return;
-          const extraAudio = getPooledExtraAudio(offsetIdx);
-          if (extraAudio.src !== resolved) {
-            extraAudio.src = resolved;
+          el.addEventListener('seeked', finish, { once: true });
+          el.addEventListener('error', finish, { once: true });
+
+          if (el.readyState >= 1) {
+            if (targetSec <= 0.01 && Math.abs((el.currentTime || 0) - targetSec) <= 0.01) {
+              return finish();
+            }
+            try { el.currentTime = targetSec; } catch (_) { return finish(); }
+          } else {
+            el.addEventListener('canplay', onCanPlay, { once: true });
           }
-          try {
-            extraAudio.defaultPlaybackRate = rate;
-            extraAudio.playbackRate = rate;
-          } catch (_) {}
-          extraAudio.currentTime = startSec;
-          this.extraTrackPlayers.set(track.id, { audio: extraAudio, track, index });
-          extraAudio.play()
-            .then(() => syncTrackToMaster(extraAudio))
-            .catch(err => console.warn(`Extra track ${index + 1} play failed:`, err));
+
+          // Fallback so a stalled network stream never hangs playback
+          setTimeout(finish, 400);
         });
+
+        const prepareSecondaryTracks = (targetSec) => {
+          const seekPromises = [];
+          const playableList = [];
+
+          if (this.hasVoices) {
+            if (voicesEl.src !== vocalUrl) voicesEl.src = vocalUrl;
+            try {
+              voicesEl.defaultPlaybackRate = rate;
+              voicesEl.playbackRate = rate;
+            } catch (_) {}
+            seekPromises.push(seekAndReady(voicesEl, targetSec));
+            playableList.push({
+              el: voicesEl,
+              onFail: () => { this.hasVoices = false; }
+            });
+          }
+
+          tracks.slice(2).forEach((track, offsetIdx) => {
+            const index = offsetIdx + 2;
+            const resolved = convertGitHubLinkToRaw(track.url || '');
+            if (!resolved) return;
+            const extraAudio = getPooledExtraAudio(offsetIdx);
+            if (extraAudio.src !== resolved) {
+              extraAudio.src = resolved;
+            }
+            try {
+              extraAudio.defaultPlaybackRate = rate;
+              extraAudio.playbackRate = rate;
+            } catch (_) {}
+            this.extraTrackPlayers.set(track.id, { audio: extraAudio, track, index });
+            seekPromises.push(seekAndReady(extraAudio, targetSec));
+            playableList.push({
+              el: extraAudio,
+              onFail: err => console.warn(`Extra track ${index + 1} play failed:`, err)
+            });
+          });
+
+          this._applyTrackVolumes();
+          return { seekPromises, playableList };
+        };
 
         this._applyTrackVolumes();
 
@@ -529,18 +580,31 @@
           if (audioEl.src !== instUrl) {
             audioEl.src = instUrl;
           }
-          audioEl.currentTime = startSec;
-          audioEl.play().then(() => {
+
+          const { seekPromises, playableList } = prepareSecondaryTracks(startSec);
+
+          Promise.all([seekAndReady(audioEl, startSec), ...seekPromises]).then(() => {
+            if (!this.isPlaying) return;
+            const settledStart = startSec > 0 ? audioEl.currentTime : 0;
+            this.pausedAtSec = settledStart;
+            this.audioInitialTime = settledStart;
             this.audioEndTimePerf = null;
-            this.startTimePerf = performance.now() - audioEl.currentTime * 1000 / rate;
-            if (this.hasVoices) syncTrackToMaster(voicesEl);
-            for (const entry of this.extraTrackPlayers.values()) {
-              syncTrackToMaster(entry.audio);
+            this.startTimePerf = performance.now() - settledStart * 1000 / rate;
+            this.lastVoicesSyncAt = performance.now();
+
+            // Start all tracks in the exact same tick once every seek has settled
+            for (const item of playableList) {
+              item.el.play().catch(item.onFail);
             }
+            return audioEl.play();
           }).catch(() => {
+            if (!this.isPlaying) return;
             this.mode = 'synth';
             this.startTimePerf = performance.now() - startSec * 1000 / this.playbackRate;
             SoundEngine.startSynthBacking(song.bpm, startSec);
+            for (const item of playableList) {
+              item.el.play().catch(item.onFail);
+            }
           });
         } else if (song.mediaType === 'youtube' && song.youtubeId) {
           this.mode = 'youtube';
@@ -563,10 +627,11 @@
       },
 
       syncVoicesClock(masterSec) {
-        if (!this.isPlaying || this.mode !== 'audio' || audioEl.paused || audioEl.seeking || audioEl.readyState < 2) return;
+        if (!this.isPlaying) return;
+        if (this.mode === 'audio' && (audioEl.paused || audioEl.seeking || audioEl.readyState < 2)) return;
         const now = performance.now();
-        if (now - this.lastVoicesSyncAt < 250) return;
-        const driftThreshold = 0.035 * this.playbackRate;
+        if (now - this.lastVoicesSyncAt < 600) return;
+        const driftThreshold = 0.08 * this.playbackRate;
 
         if (this.hasVoices && !voicesEl.paused && !voicesEl.seeking && voicesEl.readyState >= 2) {
           if (Math.abs(voicesEl.currentTime - masterSec) > driftThreshold) {
@@ -618,7 +683,8 @@
       },
 
       seek(sec) {
-        this.pausedAtSec = Math.max(0, sec);
+        const maxDur = this.getDurationSec();
+        this.pausedAtSec = Math.max(0, Math.min(sec, maxDur));
         if (this.isPlaying) {
           this.play(this.pausedAtSec);
         }
@@ -652,10 +718,21 @@
       getCurrentTimeSec() {
         if (!this.isPlaying) return this.pausedAtSec;
         if (this.mode === 'audio' && !isNaN(audioEl.currentTime)) {
+          if (audioEl.paused || audioEl.seeking || audioEl.readyState < 2) {
+            return this.pausedAtSec;
+          }
           const dur = audioEl.duration;
           const trulyEnded = audioEl.ended && isFinite(dur) && dur > 0 && audioEl.currentTime >= dur - 0.15;
           if (!trulyEnded) {
             this.audioEndTimePerf = null;
+            if (!this.audioStartedPlaying) {
+              if (Math.abs(audioEl.currentTime - this.audioInitialTime) > 0.005) {
+                this.audioStartedPlaying = true;
+                this.startTimePerf = performance.now() - audioEl.currentTime * 1000 / this.playbackRate;
+              } else {
+                return this.audioInitialTime;
+              }
+            }
             return audioEl.currentTime;
           }
           if (this.audioEndTimePerf === null) this.audioEndTimePerf = performance.now();

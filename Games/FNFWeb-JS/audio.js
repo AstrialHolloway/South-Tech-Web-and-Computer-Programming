@@ -219,6 +219,8 @@
     const SoundEngine = {
       ctx: null,
       masterGain: null,
+      editorSFXBuffers: {},
+      editorSFXLoading: {},
       loopTimer: null,
       synthBus: null,
       synthNoise: null,
@@ -230,11 +232,48 @@
       menuMusicCurrentTrack: 'default',
       menuMusicFadeRaf: null,
       menuMusicFadeGen: 0,
-      playEditorSFX(type) {
+      preloadEditorSFX(type) {
+        const source = EDITOR_SFX_FILES[type];
+        if (!source || this.editorSFXBuffers[type] || this.editorSFXLoading[type]) return;
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        this.editorSFXLoading[type] = fetch(source)
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.arrayBuffer();
+          })
+          .then(buf => ctx.decodeAudioData(buf))
+          .then(decoded => {
+            this.editorSFXBuffers[type] = decoded;
+          })
+          .catch(err => {
+            console.warn(`Could not preload editor sound "${type}":`, err);
+          })
+          .finally(() => {
+            delete this.editorSFXLoading[type];
+          });
+      },
+      preloadAllEditorSFX() {
+        Object.keys(EDITOR_SFX_FILES).forEach(type => this.preloadEditorSFX(type));
+      },
+      playEditorSFX(type, delaySec = 0) {
         const source = EDITOR_SFX_FILES[type];
         if (!source) {
           console.warn('Unknown editor sound effect:', type);
           return;
+        }
+        const ctx = this.ensureContext();
+        const buffer = this.editorSFXBuffers[type];
+        if (ctx && buffer) {
+          const node = ctx.createBufferSource();
+          node.buffer = buffer;
+          node.connect(this.masterGain);
+          const safeDelay = Number.isFinite(delaySec) ? Math.max(0, delaySec) : 0;
+          node.start(ctx.currentTime + safeDelay);
+          return;
+        }
+        if (ctx && !this.editorSFXLoading[type]) {
+          this.preloadEditorSFX(type);
         }
         const audio = new Audio(source);
         audio.volume = AppState.options.volume;
