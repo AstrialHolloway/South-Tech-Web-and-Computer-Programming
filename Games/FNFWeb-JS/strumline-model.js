@@ -173,6 +173,7 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
     if (note.type === 'no-animation') return;
     const line = getNoteStrumLine(note, song);
     if (!line) return;
+    if (linePoses[line.id]?.animation) return;
     linePoses[line.id] = {
       pose,
       timer,

@@ -717,6 +717,7 @@
     }
 
     function setMissPose(lane, lineId, duration, forceAlt = false) {
+      if (GameState.linePoses[lineId]?.animation) return;
       GameState.bfPose = 4;
       GameState.bfPoseTimer = duration;
       const isAlt = Boolean(forceAlt || (GameState.lineAltIdle && GameState.lineAltIdle[lineId]));
@@ -753,6 +754,7 @@
         if (note.type === 'no-animation') return;
         const hitLine = getNoteStrumLine(note, AppState.activeSong);
         const targetId = hitLine ? hitLine.id : 'player';
+        if (GameState.linePoses[targetId]?.animation) return;
         const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
         GameState.linePoses[targetId] = {
           ...(GameState.linePoses[targetId] || {}),
@@ -764,16 +766,18 @@
       });
       if (simultaneousTargets.some(note => note.type !== 'no-animation' &&
           isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player'))) {
-        GameState.bfPose = lane;
-        GameState.bfPoseTimer = 0.35;
-        GameState.linePoses.player = {
-          ...(GameState.linePoses.player || {}),
-          pose: lane,
-          timer: Math.max(0.35, (target.sustain || 0) / 1000 / playbackRate + 0.14),
-          startedAt: hitNowSec
-        };
+        if (!GameState.linePoses.player?.animation) {
+          GameState.bfPose = lane;
+          GameState.bfPoseTimer = 0.35;
+          GameState.linePoses.player = {
+            ...(GameState.linePoses.player || {}),
+            pose: lane,
+            timer: Math.max(0.35, (target.sustain || 0) / 1000 / playbackRate + 0.14),
+            startedAt: hitNowSec
+          };
+        }
       }
-      if (animatedLines.has('opponent')) {
+      if (animatedLines.has('opponent') && !GameState.linePoses.opponent?.animation) {
         GameState.cpuPose = lane;
         GameState.cpuPoseTimer = 0.35;
         GameState.linePoses.opponent = {
@@ -999,7 +1003,7 @@
                 const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
                 const cpuHitNowSec = performance.now() / 1000;
                 const animatedLines = dispatchNoteAnimations([n], song, n.lane, poseDuration, GameState.linePoses);
-                if (line && line.id) {
+                if (line && line.id && !GameState.linePoses[line.id]?.animation) {
                   GameState.linePoses[line.id] = {
                     ...(GameState.linePoses[line.id] || {}),
                     pose: n.lane,
@@ -1008,7 +1012,7 @@
                     startedAt: cpuHitNowSec
                   };
                 }
-                if (isMainStrumLine(line, 'opponent')) {
+                if (isMainStrumLine(line, 'opponent') && !GameState.linePoses.opponent?.animation) {
                   GameState.cpuPose = n.lane;
                   GameState.cpuPoseTimer = poseDuration;
                   GameState.linePoses.opponent = {
@@ -1019,7 +1023,7 @@
                     startedAt: cpuHitNowSec
                   };
                 }
-                if (animatedLines.has('player')) {
+                if (animatedLines.has('player') && !GameState.linePoses.player?.animation) {
                   GameState.bfPose = n.lane;
                   GameState.bfPoseTimer = poseDuration;
                   GameState.linePoses.player = {
@@ -1061,20 +1065,23 @@
               if (isHeld) {
                 if (n.type !== 'no-animation') {
                   const line = getNoteStrumLine(n, song);
-                  if (isMainStrumLine(line, 'player')) {
-                    GameState.bfPose = n.lane;
-                    GameState.bfPoseTimer = 0.22;
-                  }
-                  if (line) {
-                    const alt = n.type === 'alt-animation';
-                    const currentPose = GameState.linePoses[line.id];
-                    GameState.linePoses[line.id] = {
-                      pose: n.lane,
-                      timer: 0.22,
-                      alt,
-                      startedAt: currentPose && currentPose.pose === n.lane && currentPose.alt === alt
-                        ? currentPose.startedAt : now / 1000
-                    };
+                  const targetId = line ? line.id : 'player';
+                  if (!GameState.linePoses[targetId]?.animation) {
+                    if (isMainStrumLine(line, 'player')) {
+                      GameState.bfPose = n.lane;
+                      GameState.bfPoseTimer = 0.22;
+                    }
+                    if (line) {
+                      const alt = n.type === 'alt-animation';
+                      const currentPose = GameState.linePoses[line.id];
+                      GameState.linePoses[line.id] = {
+                        pose: n.lane,
+                        timer: 0.22,
+                        alt,
+                        startedAt: currentPose && currentPose.pose === n.lane && currentPose.alt === alt
+                          ? currentPose.startedAt : now / 1000
+                      };
+                    }
                   }
                 }
                 GameState.score += Math.round(250 * dt);

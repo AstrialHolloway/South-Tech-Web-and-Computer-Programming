@@ -177,8 +177,8 @@
       "type": "character",
       "role": "opponent",
       "name": "Opponent Character",
-      "x": 99,
-      "y": 492,
+      "x": 107,
+      "y": 586,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 1
