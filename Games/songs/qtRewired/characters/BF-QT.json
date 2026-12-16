@@ -1,0 +1,1682 @@
+{
+  "version": 1,
+  "parts": [],
+  "icon": {
+    "preset": "bf",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/bf-icon.png",
+    "flip": true,
+    "scale": 2,
+    "offsetX": 13,
+    "offsetY": 0,
+    "healthColor": "#31b0d1",
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    }
+  },
+  "spriteSheet": {
+    "format": "atlas",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/bf-qt/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/bf-qt/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/bf-qt/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/bf-qt/spritemap1.json",
+    "isTextureAtlas": true,
+    "animations": {
+      "pre dance": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        }
+      ],
+      "dance": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        }
+      ],
+      "obliterated intro": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        },
+        {
+          "frameIndex": 33
+        },
+        {
+          "frameIndex": 34
+        },
+        {
+          "frameIndex": 35
+        },
+        {
+          "frameIndex": 36
+        },
+        {
+          "frameIndex": 37
+        },
+        {
+          "frameIndex": 38
+        },
+        {
+          "frameIndex": 39
+        },
+        {
+          "frameIndex": 40
+        },
+        {
+          "frameIndex": 41
+        },
+        {
+          "frameIndex": 42
+        },
+        {
+          "frameIndex": 43
+        },
+        {
+          "frameIndex": 44
+        },
+        {
+          "frameIndex": 45
+        },
+        {
+          "frameIndex": 46
+        },
+        {
+          "frameIndex": 47
+        },
+        {
+          "frameIndex": 48
+        },
+        {
+          "frameIndex": 49
+        },
+        {
+          "frameIndex": 50
+        },
+        {
+          "frameIndex": 51
+        },
+        {
+          "frameIndex": 52
+        },
+        {
+          "frameIndex": 53
+        },
+        {
+          "frameIndex": 54
+        },
+        {
+          "frameIndex": 55
+        },
+        {
+          "frameIndex": 56
+        },
+        {
+          "frameIndex": 57
+        },
+        {
+          "frameIndex": 58
+        },
+        {
+          "frameIndex": 59
+        },
+        {
+          "frameIndex": 60
+        },
+        {
+          "frameIndex": 61
+        },
+        {
+          "frameIndex": 62
+        },
+        {
+          "frameIndex": 63
+        },
+        {
+          "frameIndex": 64
+        },
+        {
+          "frameIndex": 65
+        },
+        {
+          "frameIndex": 66
+        },
+        {
+          "frameIndex": 67
+        },
+        {
+          "frameIndex": 68
+        },
+        {
+          "frameIndex": 69
+        },
+        {
+          "frameIndex": 70
+        },
+        {
+          "frameIndex": 71
+        },
+        {
+          "frameIndex": 72
+        },
+        {
+          "frameIndex": 73
+        },
+        {
+          "frameIndex": 74
+        },
+        {
+          "frameIndex": 75
+        },
+        {
+          "frameIndex": 76
+        },
+        {
+          "frameIndex": 77
+        },
+        {
+          "frameIndex": 78
+        },
+        {
+          "frameIndex": 79
+        },
+        {
+          "frameIndex": 80
+        },
+        {
+          "frameIndex": 81
+        },
+        {
+          "frameIndex": 82
+        },
+        {
+          "frameIndex": 83
+        },
+        {
+          "frameIndex": 84
+        },
+        {
+          "frameIndex": 85
+        },
+        {
+          "frameIndex": 86
+        },
+        {
+          "frameIndex": 87
+        },
+        {
+          "frameIndex": 88
+        },
+        {
+          "frameIndex": 89
+        },
+        {
+          "frameIndex": 90
+        },
+        {
+          "frameIndex": 91
+        },
+        {
+          "frameIndex": 92
+        },
+        {
+          "frameIndex": 93
+        },
+        {
+          "frameIndex": 94
+        },
+        {
+          "frameIndex": 95
+        },
+        {
+          "frameIndex": 96
+        },
+        {
+          "frameIndex": 97
+        },
+        {
+          "frameIndex": 98
+        },
+        {
+          "frameIndex": 99
+        },
+        {
+          "frameIndex": 100
+        },
+        {
+          "frameIndex": 101
+        },
+        {
+          "frameIndex": 102
+        },
+        {
+          "frameIndex": 103
+        },
+        {
+          "frameIndex": 104
+        },
+        {
+          "frameIndex": 105
+        },
+        {
+          "frameIndex": 106
+        },
+        {
+          "frameIndex": 107
+        },
+        {
+          "frameIndex": 108
+        },
+        {
+          "frameIndex": 109
+        },
+        {
+          "frameIndex": 110
+        },
+        {
+          "frameIndex": 111
+        },
+        {
+          "frameIndex": 112
+        },
+        {
+          "frameIndex": 113
+        },
+        {
+          "frameIndex": 114
+        },
+        {
+          "frameIndex": 115
+        },
+        {
+          "frameIndex": 116
+        },
+        {
+          "frameIndex": 117
+        },
+        {
+          "frameIndex": 118
+        },
+        {
+          "frameIndex": 119
+        },
+        {
+          "frameIndex": 120
+        },
+        {
+          "frameIndex": 121
+        },
+        {
+          "frameIndex": 122
+        }
+      ],
+      "dodge back": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "dodge": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "hurt back": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        }
+      ],
+      "hurt": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        }
+      ]
+    },
+    "animationPrefixes": {},
+    "atlasFrames": [],
+    "animationSettings": {
+      "pre dance": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "pre dance",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "dance": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "dance",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "obliterated intro": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "obliterated intro",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "dodge back": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "dodge back",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "dodge": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "dodge",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "hurt back": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "hurt back",
+        "offsetX": -200,
+        "offsetY": -200
+      },
+      "hurt": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "hurt",
+        "offsetX": -200,
+        "offsetY": -200
+      }
+    },
+    "previewAnimation": "pre dance",
+    "offsetX": 0,
+    "offsetY": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "flipX": false,
+    "frameRate": 24,
+    "animationOrder": [
+      "idle",
+      "singLEFT",
+      "singDOWN",
+      "singUP",
+      "singRIGHT",
+      "singLEFT-miss",
+      "singDOWN-miss",
+      "singUP-miss",
+      "singRIGHT-miss",
+      "Hey",
+      "Cheer",
+      "Scared",
+      "pre dance",
+      "dance",
+      "obliterated intro",
+      "dodge back",
+      "dodge",
+      "hurt back",
+      "hurt"
+    ],
+    "linkedSheets": [
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.png",
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singLEFT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singRIGHT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singUP-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            }
+          ],
+          "Hey": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            }
+          ],
+          "Scared": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "singLEFT": "Left",
+          "singLEFT-miss": "Left Miss",
+          "singRIGHT": "Right",
+          "singRIGHT-miss": "Right Miss",
+          "singUP": "Up",
+          "singUP-miss": "Up Miss",
+          "singDOWN": "Down",
+          "singDOWN-miss": "Down Miss",
+          "idle": "Idle"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Hey": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hey",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Scared": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Scared",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "frameRate": 24
+      }
+    ]
+  }
+}

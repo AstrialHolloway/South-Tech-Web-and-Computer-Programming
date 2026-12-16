@@ -1,0 +1,1090 @@
+{
+  "version": 1,
+  "parts": [],
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-QT.png",
+    "flip": false,
+    "healthColor": "#ff8cb5",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0
+  },
+  "spriteSheet": {
+    "format": "atlas",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt/spritemap1.json",
+    "isTextureAtlas": true,
+    "animations": {
+      "hi cutie": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        },
+        {
+          "frameIndex": 33
+        },
+        {
+          "frameIndex": 34
+        },
+        {
+          "frameIndex": 35
+        },
+        {
+          "frameIndex": 36
+        },
+        {
+          "frameIndex": 37
+        },
+        {
+          "frameIndex": 38
+        },
+        {
+          "frameIndex": 39
+        },
+        {
+          "frameIndex": 40
+        },
+        {
+          "frameIndex": 41
+        },
+        {
+          "frameIndex": 42
+        },
+        {
+          "frameIndex": 43
+        },
+        {
+          "frameIndex": 44
+        },
+        {
+          "frameIndex": 45
+        },
+        {
+          "frameIndex": 46
+        },
+        {
+          "frameIndex": 47
+        },
+        {
+          "frameIndex": 48
+        },
+        {
+          "frameIndex": 49
+        },
+        {
+          "frameIndex": 50
+        },
+        {
+          "frameIndex": 51
+        },
+        {
+          "frameIndex": 52
+        },
+        {
+          "frameIndex": 53
+        },
+        {
+          "frameIndex": 54
+        },
+        {
+          "frameIndex": 55
+        },
+        {
+          "frameIndex": 56
+        },
+        {
+          "frameIndex": 57
+        },
+        {
+          "frameIndex": 58
+        },
+        {
+          "frameIndex": 59
+        },
+        {
+          "frameIndex": 60
+        },
+        {
+          "frameIndex": 61
+        },
+        {
+          "frameIndex": 62
+        },
+        {
+          "frameIndex": 63
+        },
+        {
+          "frameIndex": 64
+        },
+        {
+          "frameIndex": 65
+        },
+        {
+          "frameIndex": 66
+        },
+        {
+          "frameIndex": 67
+        },
+        {
+          "frameIndex": 68
+        },
+        {
+          "frameIndex": 69
+        },
+        {
+          "frameIndex": 70
+        },
+        {
+          "frameIndex": 71
+        },
+        {
+          "frameIndex": 72
+        },
+        {
+          "frameIndex": 73
+        },
+        {
+          "frameIndex": 74
+        }
+      ],
+      "idle": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "singUP": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "singLEFT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "singDOWN": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "singRIGHT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "pre dance": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        },
+        {
+          "frameIndex": 33
+        },
+        {
+          "frameIndex": 34
+        },
+        {
+          "frameIndex": 35
+        },
+        {
+          "frameIndex": 36
+        },
+        {
+          "frameIndex": 37
+        },
+        {
+          "frameIndex": 38
+        }
+      ],
+      "dance": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        }
+      ],
+      "hey": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "ew": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        },
+        {
+          "frameIndex": 33
+        },
+        {
+          "frameIndex": 34
+        },
+        {
+          "frameIndex": 35
+        },
+        {
+          "frameIndex": 36
+        },
+        {
+          "frameIndex": 37
+        },
+        {
+          "frameIndex": 38
+        },
+        {
+          "frameIndex": 39
+        },
+        {
+          "frameIndex": 40
+        },
+        {
+          "frameIndex": 41
+        },
+        {
+          "frameIndex": 42
+        },
+        {
+          "frameIndex": 43
+        },
+        {
+          "frameIndex": 44
+        },
+        {
+          "frameIndex": 45
+        },
+        {
+          "frameIndex": 46
+        },
+        {
+          "frameIndex": 47
+        },
+        {
+          "frameIndex": 48
+        },
+        {
+          "frameIndex": 49
+        },
+        {
+          "frameIndex": 50
+        },
+        {
+          "frameIndex": 51
+        },
+        {
+          "frameIndex": 52
+        },
+        {
+          "frameIndex": 53
+        },
+        {
+          "frameIndex": 54
+        },
+        {
+          "frameIndex": 55
+        },
+        {
+          "frameIndex": 56
+        },
+        {
+          "frameIndex": 57
+        },
+        {
+          "frameIndex": 58
+        },
+        {
+          "frameIndex": 59
+        },
+        {
+          "frameIndex": 60
+        },
+        {
+          "frameIndex": 61
+        },
+        {
+          "frameIndex": 62
+        },
+        {
+          "frameIndex": 63
+        },
+        {
+          "frameIndex": 64
+        },
+        {
+          "frameIndex": 65
+        },
+        {
+          "frameIndex": 66
+        },
+        {
+          "frameIndex": 67
+        },
+        {
+          "frameIndex": 68
+        },
+        {
+          "frameIndex": 69
+        }
+      ],
+      "left angry": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        }
+      ]
+    },
+    "animationPrefixes": {
+      "singUP": "up",
+      "singLEFT": "left",
+      "singDOWN": "down",
+      "singRIGHT": "right"
+    },
+    "atlasFrames": [],
+    "animationSettings": {
+      "hi cutie": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "hi cutie",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "idle": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "idle",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "pre dance": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "pre dance",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "dance": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "dance",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "hey": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "hey",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "ew": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "ew",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "left angry": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "left angry",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "down",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "right",
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "previewAnimation": "idle",
+    "offsetX": 0,
+    "offsetY": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "flipX": false,
+    "frameRate": 24,
+    "animationOrder": [
+      "idle",
+      "singLEFT",
+      "singDOWN",
+      "singUP",
+      "singRIGHT",
+      "hi cutie",
+      "pre dance",
+      "dance",
+      "hey",
+      "ew",
+      "left angry"
+    ]
+  }
+}

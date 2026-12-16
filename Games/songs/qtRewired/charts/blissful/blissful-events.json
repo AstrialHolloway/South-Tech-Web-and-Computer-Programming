@@ -1,0 +1,151 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Blissful",
+  "bpm": 138,
+  "exportedAt": "2026-12-16T19:26:30.490Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 6957,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 13913,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 20870,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 27826,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 34783,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 41740,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 53913,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 55652,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 62609,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 69565,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 75870,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 97391,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 104348,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 125217,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 125869.565,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "pre dance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 127494.565,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "dance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 131957,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 138260.87,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "hey",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 139130,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 140000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "pre dance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 141375,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "dance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 146087,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 153043.478,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 154783,
+      "type": "character-focus",
+      "lineId": "opponent"
+    }
+  ]
+}
