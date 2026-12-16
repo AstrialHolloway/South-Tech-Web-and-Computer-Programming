@@ -114,6 +114,56 @@
       lastUpdate: 0
     };
 
+    function resolveIconHealthColor(song, side, fallbackHex) {
+      const icon = typeof getHealthIcon === 'function' && song ? getHealthIcon(song, side) : null;
+      const color = icon && typeof icon.healthColor === 'string' ? icon.healthColor.trim() : '';
+      return /^#[0-9a-f]{6}$/i.test(color) ? color : fallbackHex;
+    }
+
+    function getVisualizerPalette(song) {
+      const opts = (typeof AppState !== 'undefined' && AppState.options) ? AppState.options : {};
+      const colorMode = opts.visualizerColorMode || 'custom';
+      const playerColor = resolveIconHealthColor(song, 'player', '#26ff6b');
+      const opponentColor = resolveIconHealthColor(song, 'opponent', '#a855f7');
+
+      if (colorMode === 'icons') {
+        return { start: opponentColor, end: playerColor };
+      }
+      if (colorMode === 'player') {
+        return { start: playerColor, end: playerColor };
+      }
+      if (colorMode === 'opponent') {
+        return { start: opponentColor, end: opponentColor };
+      }
+      if (colorMode === 'swapped-icons') {
+        return { start: playerColor, end: opponentColor };
+      }
+      return {
+        start: opts.visualizerColorStart || opponentColor,
+        end: opts.visualizerColorEnd || playerColor
+      };
+    }
+
+    function applyVisualizerLayerMode(container, edge) {
+      if (!container) return;
+      const opts = (typeof AppState !== 'undefined' && AppState.options) ? AppState.options : {};
+      // 'below' = behind strumlines/HUD, 'above' = in front of strumlines/HUD
+      const layerMode = opts.visualizerLayer === 'above' ? 'above' : 'below';
+      container.dataset.visualizerLayer = layerMode;
+      container.style.pointerEvents = 'none';
+      container.style.zIndex = layerMode === 'above' ? '45' : '5';
+
+      // Move inside/above strumline or HUD wrapper if present so layering works even without custom CSS z-index
+      const hudAnchor = document.getElementById('game-hud') || document.getElementById('game-strumlines');
+      if (hudAnchor && hudAnchor.parentElement) {
+        if (layerMode === 'above' && container.parentElement !== hudAnchor) {
+          hudAnchor.appendChild(container);
+        } else if (layerMode === 'below' && container.parentElement === hudAnchor) {
+          hudAnchor.parentElement.insertBefore(container, hudAnchor);
+        }
+      }
+    }
+
     function stopGameplayVisualizer() {
       gameplayVisualizer.generation++;
       if (gameplayVisualizer.analyser) SoundEngine.masterGain.disconnect(gameplayVisualizer.analyser);
@@ -156,13 +206,19 @@
       gameplayVisualizer.analyser = analyser;
       gameplayVisualizer.samples = new Float32Array(analyser.fftSize);
       gameplayVisualizer.lastUpdate = -Infinity;
+      const palette = getVisualizerPalette(song);
+      const opacity = Number.isFinite(Number(AppState?.options?.visualizerOpacity))
+        ? Number(AppState.options.visualizerOpacity) / 100
+        : 0.85;
       ['top', 'bottom'].forEach(edge => {
-        if (position !== edge && position !== 'both') return;
         const container = document.getElementById(`game-visualizer-${edge}`);
-        container.style.opacity = String(AppState.options.visualizerOpacity / 100);
+        if (!container) return;
+        applyVisualizerLayerMode(container, edge);
+        if (position !== edge && position !== 'both') return;
+        container.style.opacity = String(opacity);
         for (let i = 0; i < 48; i++) {
           const bar = document.createElement('div');
-          bar.style.cssText = `flex: 1; min-width: 0; height: 4px; border-radius: 4px; transition: height 75ms linear; background: linear-gradient(to ${edge === 'top' ? 'bottom' : 'top'}, ${AppState.options.visualizerColorStart}, ${AppState.options.visualizerColorEnd})`;
+          bar.style.cssText = `flex: 1; min-width: 0; height: 4px; border-radius: 4px; transition: height 75ms linear; background: linear-gradient(to ${edge === 'top' ? 'bottom' : 'top'}, ${palette.start}, ${palette.end})`;
           container.appendChild(bar);
         }
       });
@@ -717,7 +773,6 @@
     }
 
     function setMissPose(lane, lineId, duration, forceAlt = false) {
-      if (GameState.linePoses[lineId]?.animation) return;
       GameState.bfPose = 4;
       GameState.bfPoseTimer = duration;
       const isAlt = Boolean(forceAlt || (GameState.lineAltIdle && GameState.lineAltIdle[lineId]));
@@ -738,9 +793,11 @@
         note.hit = true;
         if (note.sustain > 0) note.holding = true;
       });
+      const animatingTargets = simultaneousTargets.filter(note => note.type !== 'no-animation');
+      const maxAnimatingSustain = animatingTargets.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
       const animatedLines = dispatchNoteAnimations(
-        simultaneousTargets, AppState.activeSong, lane,
-        Math.max(0.22, (target.sustain || 0) / 1000 / playbackRate + 0.12), GameState.linePoses
+        animatingTargets, AppState.activeSong, lane,
+        Math.max(0.22, maxAnimatingSustain / 1000 / playbackRate + 0.12), GameState.linePoses
       );
       const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
       MediaController.setStrumLineAudioMuted(hitStrumLine ? hitStrumLine.id : 'player', false);
@@ -750,40 +807,39 @@
         SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
       }
       const hitNowSec = performance.now() / 1000;
-      simultaneousTargets.forEach(note => {
-        if (note.type === 'no-animation') return;
+      animatingTargets.forEach(note => {
         const hitLine = getNoteStrumLine(note, AppState.activeSong);
         const targetId = hitLine ? hitLine.id : 'player';
-        if (GameState.linePoses[targetId]?.animation) return;
         const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
         GameState.linePoses[targetId] = {
-          ...(GameState.linePoses[targetId] || {}),
           pose: lane,
           alt: note.type === 'alt-animation',
           timer: poseDuration,
           startedAt: hitNowSec
         };
       });
-      if (simultaneousTargets.some(note => note.type !== 'no-animation' &&
-          isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player'))) {
-        if (!GameState.linePoses.player?.animation) {
-          GameState.bfPose = lane;
-          GameState.bfPoseTimer = 0.35;
-          GameState.linePoses.player = {
-            ...(GameState.linePoses.player || {}),
-            pose: lane,
-            timer: Math.max(0.35, (target.sustain || 0) / 1000 / playbackRate + 0.14),
-            startedAt: hitNowSec
-          };
-        }
-      }
-      if (animatedLines.has('opponent') && !GameState.linePoses.opponent?.animation) {
-        GameState.cpuPose = lane;
-        GameState.cpuPoseTimer = 0.35;
-        GameState.linePoses.opponent = {
-          ...(GameState.linePoses.opponent || {}),
+      const mainPlayerAnimNote = animatingTargets.find(note =>
+        isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player')
+      );
+      if (mainPlayerAnimNote) {
+        const playerPoseDuration = Math.max(0.35, maxAnimatingSustain / 1000 / playbackRate + 0.14);
+        GameState.bfPose = lane;
+        GameState.bfPoseTimer = playerPoseDuration;
+        GameState.linePoses.player = {
           pose: lane,
-          timer: 0.35,
+          alt: mainPlayerAnimNote.type === 'alt-animation',
+          timer: playerPoseDuration,
+          startedAt: hitNowSec
+        };
+      }
+      if (animatedLines.has('opponent')) {
+        const oppPoseDuration = Math.max(0.35, maxAnimatingSustain / 1000 / playbackRate + 0.14);
+        GameState.cpuPose = lane;
+        GameState.cpuPoseTimer = oppPoseDuration;
+        GameState.linePoses.opponent = {
+          pose: lane,
+          alt: Boolean(GameState.linePoses.opponent && GameState.linePoses.opponent.alt),
+          timer: oppPoseDuration,
           startedAt: hitNowSec
         };
       }
@@ -995,50 +1051,56 @@
           if (!isPlayerNote(n, song)) {
             // Opponent CPU notes
             if (!n.hit && songTimeMs >= n.time) {
-              n.hit = true;
               const cpuLine = getNoteStrumLine(n, song);
-              MediaController.setStrumLineAudioMuted(cpuLine ? cpuLine.id : 'opponent', false);
-              if (n.type !== 'no-animation') {
-                const line = getNoteStrumLine(n, song);
-                const poseDuration = Math.max(0.28, (n.sustain || 120) / 1000 / playbackRate + 0.12);
+              const cpuLineId = cpuLine ? cpuLine.id : 'opponent';
+              const simultaneousCpuNotes = GameState.notes.filter(note =>
+                !isPlayerNote(note, song) && !note.hit &&
+                note.lane === n.lane && Math.abs(note.time - n.time) < 1 &&
+                ((getNoteStrumLine(note, song)?.id || 'opponent') === cpuLineId)
+              );
+              simultaneousCpuNotes.forEach(note => { note.hit = true; });
+              MediaController.setStrumLineAudioMuted(cpuLineId, false);
+
+              const animatingCpuNotes = simultaneousCpuNotes.filter(note => note.type !== 'no-animation');
+              if (animatingCpuNotes.length > 0) {
+                const maxCpuSustain = animatingCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
+                const poseDuration = Math.max(0.28, (maxCpuSustain || 120) / 1000 / playbackRate + 0.12);
                 const cpuHitNowSec = performance.now() / 1000;
-                const animatedLines = dispatchNoteAnimations([n], song, n.lane, poseDuration, GameState.linePoses);
-                if (line && line.id && !GameState.linePoses[line.id]?.animation) {
-                  GameState.linePoses[line.id] = {
-                    ...(GameState.linePoses[line.id] || {}),
+                const useAlt = animatingCpuNotes.some(note => note.type === 'alt-animation');
+                const animatedLines = dispatchNoteAnimations(animatingCpuNotes, song, n.lane, poseDuration, GameState.linePoses);
+                if (cpuLine && cpuLine.id) {
+                  GameState.linePoses[cpuLine.id] = {
                     pose: n.lane,
-                    alt: n.type === 'alt-animation',
+                    alt: useAlt,
                     timer: poseDuration,
                     startedAt: cpuHitNowSec
                   };
                 }
-                if (isMainStrumLine(line, 'opponent') && !GameState.linePoses.opponent?.animation) {
+                if (isMainStrumLine(cpuLine, 'opponent')) {
                   GameState.cpuPose = n.lane;
                   GameState.cpuPoseTimer = poseDuration;
                   GameState.linePoses.opponent = {
-                    ...(GameState.linePoses.opponent || {}),
                     pose: n.lane,
-                    alt: n.type === 'alt-animation',
+                    alt: useAlt,
                     timer: poseDuration,
                     startedAt: cpuHitNowSec
                   };
                 }
-                if (animatedLines.has('player') && !GameState.linePoses.player?.animation) {
+                if (animatedLines.has('player')) {
                   GameState.bfPose = n.lane;
                   GameState.bfPoseTimer = poseDuration;
                   GameState.linePoses.player = {
-                    ...(GameState.linePoses.player || {}),
                     pose: n.lane,
-                    alt: n.type === 'alt-animation',
+                    alt: useAlt,
                     timer: poseDuration,
                     startedAt: cpuHitNowSec
                   };
                 }
               }
-              const line = getNoteStrumLine(n, song);
-              if (isMainStrumLine(line, 'opponent')) {
-                const holdFlashSec = n.sustain > 0
-                  ? Math.max(0.16, (n.sustain / 1000) / playbackRate)
+              if (isMainStrumLine(cpuLine, 'opponent')) {
+                const maxHoldSustain = simultaneousCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
+                const holdFlashSec = maxHoldSustain > 0
+                  ? Math.max(0.16, (maxHoldSustain / 1000) / playbackRate)
                   : 0.16;
                 GameState.cpuReceptorsFlash[n.lane] = Math.max(GameState.cpuReceptorsFlash[n.lane] || 0, holdFlashSec);
               }
@@ -1066,22 +1128,22 @@
                 if (n.type !== 'no-animation') {
                   const line = getNoteStrumLine(n, song);
                   const targetId = line ? line.id : 'player';
-                  if (!GameState.linePoses[targetId]?.animation) {
+                  const currentPose = GameState.linePoses[targetId];
+                  // Only keep the sustain hold pose if another note hasn't already started a newer pose
+                  const canSustainPose = !currentPose || currentPose.pose === n.lane;
+                  if (canSustainPose) {
                     if (isMainStrumLine(line, 'player')) {
                       GameState.bfPose = n.lane;
                       GameState.bfPoseTimer = 0.22;
                     }
-                    if (line) {
-                      const alt = n.type === 'alt-animation';
-                      const currentPose = GameState.linePoses[line.id];
-                      GameState.linePoses[line.id] = {
-                        pose: n.lane,
-                        timer: 0.22,
-                        alt,
-                        startedAt: currentPose && currentPose.pose === n.lane && currentPose.alt === alt
-                          ? currentPose.startedAt : now / 1000
-                      };
-                    }
+                    const alt = n.type === 'alt-animation';
+                    GameState.linePoses[targetId] = {
+                      pose: n.lane,
+                      timer: 0.22,
+                      alt,
+                      startedAt: currentPose && !currentPose.animation && currentPose.pose === n.lane && currentPose.alt === alt
+                        ? currentPose.startedAt : now / 1000
+                    };
                   }
                 }
                 GameState.score += Math.round(250 * dt);

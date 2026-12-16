@@ -399,8 +399,9 @@
       const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
       const stepMs = beatMs / (snapDiv / 4);
       const earliest = Math.min(...EditorState.clipboardEvents.map(ev => Number(ev.time) || 0));
+      const roundChartMs = ms => Math.round(ms * 1000) / 1000;
       const baseTime = targetTimeMs !== null
-        ? Math.max(0, Math.round(targetTimeMs))
+        ? Math.max(0, roundChartMs(targetTimeMs))
         : snapEditorNoteTime(MediaController.getCurrentTimeSec() * 1000, stepMs);
       const offset = baseTime - earliest;
 
@@ -408,7 +409,7 @@
       const maxSongMs = getEditorMaxSongMs(song);
       const pasted = EditorState.clipboardEvents.map(source => {
         const clone = JSON.parse(JSON.stringify(source));
-        clone.time = Math.max(0, Math.min(maxSongMs, Math.round((Number(clone.time) || 0) + offset)));
+        clone.time = Math.max(0, Math.min(maxSongMs, roundChartMs((Number(clone.time) || 0) + offset)));
         return clone;
       });
 
@@ -451,9 +452,9 @@
     function moveEventGroupToTime(sourceTimeMs, targetTimeMs) {
       const song = AppState.activeSong;
       if (!song || !Array.isArray(song.events)) return false;
-      const clampedTarget = Math.max(0, Math.min(getEditorMaxSongMs(song), Math.round(targetTimeMs)));
+      const clampedTarget = Math.max(0, Math.min(getEditorMaxSongMs(song), Math.round(targetTimeMs * 1000) / 1000));
       const group = song.events.filter(ev => Math.abs(ev.time - sourceTimeMs) <= 2);
-      if (!group.length || Math.abs(clampedTarget - sourceTimeMs) < 1) return false;
+      if (!group.length || Math.abs(clampedTarget - sourceTimeMs) < 0.001) return false;
       group.forEach(ev => {
         ev.time = clampedTarget;
       });
@@ -476,15 +477,16 @@
       const durSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : 60);
-      return Math.max(0, Math.floor(durSec * 1000));
+      return Math.max(0, Math.round(durSec * 1000 * 1000) / 1000);
     }
 
     function snapEditorNoteTime(timeMs, stepMs, freeMove = false) {
+      const roundChartMs = ms => Math.round(ms * 1000) / 1000;
       const maxMs = getEditorMaxSongMs();
       const target = freeMove ? timeMs : Math.round(timeMs / stepMs) * stepMs;
-      const clamped = Math.max(0, Math.min(maxMs, Math.round(target)));
+      const clamped = Math.max(0, Math.min(maxMs, roundChartMs(target)));
       if (!freeMove && clamped > maxMs && stepMs > 0) {
-        return Math.max(0, Math.floor(maxMs / stepMs) * Math.round(stepMs));
+        return Math.max(0, roundChartMs(Math.floor(maxMs / stepMs) * stepMs));
       }
       return clamped;
     }
@@ -553,12 +555,13 @@
       const offset = targetLine ? 0 : pasteTime - earliest;
       recordStudioHistory();
       const maxSongMs = getEditorMaxSongMs(song);
+      const roundChartMs = ms => Math.round(ms * 1000) / 1000;
       const pasted = EditorState.clipboardNotes.map(source => {
         const note = JSON.parse(JSON.stringify(source));
         delete note._lastTick;
-        note.time = Math.max(0, Math.min(maxSongMs, Math.round(note.time + offset)));
+        note.time = Math.max(0, Math.min(maxSongMs, roundChartMs(note.time + offset)));
         if (note.sustain > 0) {
-          note.sustain = Math.max(0, Math.min(note.sustain, maxSongMs - note.time));
+          note.sustain = Math.max(0, Math.min(roundChartMs(note.sustain), roundChartMs(maxSongMs - note.time)));
         }
         const line = targetLine || lines[getChartStrumLineIndex(note, song)] || lines[0];
         assignEditorNoteToStrumLine(note, line, song);
@@ -2164,7 +2167,7 @@
           const durMs = segs.reduce((max, seg) => Math.max(max, Number(seg.durationMs) || 0), 0);
           return {
             event: ev,
-            endMs: Math.round(Number(ev.time) + durMs),
+            endMs: Math.round((Number(ev.time) + durMs) * 1000) / 1000,
             hasDuration: durMs > 0
           };
         })
@@ -2208,7 +2211,7 @@
         .filter(ev => ev && typeof ev === 'object' && Number.isFinite(Number(ev.time)))
         .map(ev => {
           const clone = JSON.parse(JSON.stringify(ev));
-          clone.time = Math.max(0, Math.round(Number(clone.time)));
+          clone.time = Math.max(0, Math.round(Number(clone.time) * 1000) / 1000);
           if (typeof clone.videoUrl === 'string' && clone.videoUrl.startsWith('blob:')) {
             clone.videoUrl = '';
           }
@@ -2245,7 +2248,7 @@
         .map(ev => {
           // Support Codename Engine native event objects ({ name, time, params })
           if (typeof ev.name === 'string' && Array.isArray(ev.params)) {
-            const time = Math.max(0, Math.round(Number(ev.time)));
+            const time = Math.max(0, Math.round(Number(ev.time) * 1000) / 1000);
             const targetLine = lines[Number(ev.params[0])]?.id || fallbackLineId;
             if (ev.name === 'Play Animation') {
               return {
@@ -2276,7 +2279,7 @@
           }
 
           const clean = JSON.parse(JSON.stringify(ev));
-          clean.time = Math.max(0, Math.round(Number(clean.time)));
+          clean.time = Math.max(0, Math.round(Number(clean.time) * 1000) / 1000);
           if (!clean.type || typeof clean.type !== 'string') {
             clean.type = 'play-animation';
           }
@@ -2697,13 +2700,13 @@
       const timeMoverInput = document.createElement('input');
       timeMoverInput.type = 'number';
       timeMoverInput.min = '0';
-      timeMoverInput.step = '10';
-      timeMoverInput.value = Math.round(activeEventEditTime);
+      timeMoverInput.step = 'any';
+      timeMoverInput.value = Math.round(activeEventEditTime * 1000) / 1000;
       timeMoverInput.className = 'w-28 rounded border border-slate-600 bg-slate-950 px-1.5 py-0.5 text-right text-xs text-amber-300';
       timeMoverInput.addEventListener('change', () => {
-        const nextMs = parseInt(timeMoverInput.value, 10);
+        const nextMs = parseFloat(timeMoverInput.value);
         if (!Number.isFinite(nextMs) || nextMs < 0) {
-          timeMoverInput.value = Math.round(activeEventEditTime);
+          timeMoverInput.value = Math.round(activeEventEditTime * 1000) / 1000;
           return;
         }
         recordStudioHistory();
@@ -4327,12 +4330,13 @@
           const noteObj = EditorState.liveHoldNotes[colStr];
           if (noteObj) {
             const maxSustain = Math.max(0, durationMs - noteObj.time);
-            const heldDuration = Math.max(0, Math.min(maxSustain, Math.round(curMs - noteObj.time)));
+            const roundChartMs = ms => Math.round(ms * 1000) / 1000;
+            const heldDuration = Math.max(0, Math.min(maxSustain, roundChartMs(curMs - noteObj.time)));
             const beatMs = 60000 / song.bpm;
             const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
             const snapStepMs = beatMs / (snapDiv / 4);
             const snappedSustain = heldDuration >= snapStepMs * 0.75
-              ? Math.round(heldDuration / snapStepMs) * Math.round(snapStepMs)
+              ? roundChartMs(Math.round(heldDuration / snapStepMs) * snapStepMs)
               : 0;
             noteObj.sustain = Math.min(maxSustain, snappedSustain);
             if (EditorState.selectedNote === noteObj) {

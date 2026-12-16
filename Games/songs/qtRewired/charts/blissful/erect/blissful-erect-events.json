@@ -1,0 +1,282 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Blissful (Erect Mix) (WIP)",
+  "bpm": 152,
+  "exportedAt": "2026-12-16T17:18:36.375Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 6316,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 12632,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 17859,
+      "name": "ZoomCamera",
+      "val1": "{\"duration\":40,\"widescreenScaleX\":0,\"widescreenScaleY\":0,\"ease\":\"expo\",\"mode\":\"stage\",\"easeDir\":\"Out\",\"zoom\":1.14}",
+      "val2": ""
+    },
+    {
+      "time": 17862,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 18947,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 28422,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 31578,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 37895,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 37895,
+      "name": "ZoomCamera",
+      "val1": "{\"duration\":32,\"widescreenScaleX\":0,\"widescreenScaleY\":0,\"ease\":\"expo\",\"mode\":\"stage\",\"easeDir\":\"Out\",\"zoom\":1}",
+      "val2": ""
+    },
+    {
+      "time": 39474,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 42632,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 44211,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 45789,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 49095,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 50526,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 52105,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 53684,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 55263,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 56842,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 58421,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 60000,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 69474,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 72632,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 81513,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 85263,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 87434.211,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "longAssDance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 87632,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 131225,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 136554,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 146842,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 149260,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 154736,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 157895,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 167368,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 170526,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 175263,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 183158,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 186316,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 187870,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 188882,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 189080,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "transition caramelldansen",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 189473,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "caramelldansen",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 195789,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 200526,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 206842,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 213157,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "hey",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 216316,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 219646,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 221053,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 224211,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 225000,
+      "type": "character-focus",
+      "lineId": "player"
+    }
+  ]
+}

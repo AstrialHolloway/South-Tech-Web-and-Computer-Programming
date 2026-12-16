@@ -2112,8 +2112,20 @@
       document.getElementById('opt-visualizer-controls').disabled = AppState.options.visualizerPosition === 'off';
       document.getElementById('opt-visualizer-opacity').value = AppState.options.visualizerOpacity;
       document.getElementById('opt-visualizer-opacity-val').textContent = `${AppState.options.visualizerOpacity}%`;
+      const colorMode = AppState.options.visualizerColorMode || 'custom';
+      const colorModeEl = document.getElementById('opt-visualizer-color-mode');
+      if (colorModeEl) colorModeEl.value = colorMode;
+      const customColorsWrap = document.getElementById('opt-visualizer-custom-colors');
+      if (customColorsWrap) customColorsWrap.classList.toggle('hidden', colorMode !== 'custom');
+
       document.getElementById('opt-visualizer-start').value = AppState.options.visualizerColorStart;
       document.getElementById('opt-visualizer-end').value = AppState.options.visualizerColorEnd;
+      document.getElementById('opt-visualizer-start').disabled = colorMode !== 'custom';
+      document.getElementById('opt-visualizer-end').disabled = colorMode !== 'custom';
+
+      const layerMode = AppState.options.visualizerLayer === 'above' ? 'above' : 'below';
+      const layerEl = document.getElementById('opt-visualizer-layer');
+      if (layerEl) layerEl.value = layerMode;
       document.getElementById('opt-volume').value = AppState.options.volume;
       document.getElementById('lbl-volume').textContent = `${Math.round(AppState.options.volume * 100)}%`;
       document.querySelectorAll('.bind-lane-btn').forEach(btn => {
@@ -2212,10 +2224,34 @@
       saveOptions();
       syncOptionsUI();
     });
+    document.getElementById('opt-visualizer-color-mode')?.addEventListener('change', e => {
+      AppState.options.visualizerColorMode = e.target.value;
+      saveOptions();
+      syncOptionsUI();
+      if (typeof GameState !== 'undefined' && GameState.running && typeof startGameplayVisualizer === 'function') {
+        startGameplayVisualizer(AppState.activeSong);
+      }
+    });
+
+    document.getElementById('opt-visualizer-layer')?.addEventListener('change', e => {
+      AppState.options.visualizerLayer = e.target.value === 'above' ? 'above' : 'below';
+      saveOptions();
+      syncOptionsUI();
+      ['top', 'bottom'].forEach(edge => {
+        const container = document.getElementById(`game-visualizer-${edge}`);
+        if (container && typeof applyVisualizerLayerMode === 'function') {
+          applyVisualizerLayerMode(container, edge);
+        }
+      });
+    });
+
     [['opt-visualizer-start', 'visualizerColorStart'], ['opt-visualizer-end', 'visualizerColorEnd']].forEach(([id, option]) => {
       document.getElementById(id).addEventListener('input', e => {
         AppState.options[option] = e.target.value;
         saveOptions();
+        if (typeof GameState !== 'undefined' && GameState.running && typeof startGameplayVisualizer === 'function') {
+          startGameplayVisualizer(AppState.activeSong);
+        }
       });
     });
 

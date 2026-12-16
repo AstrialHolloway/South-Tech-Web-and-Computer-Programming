@@ -740,11 +740,30 @@
                 <option value="both">Both</option>
               </select>
               <fieldset id="opt-visualizer-controls" class="space-y-3 disabled:opacity-40">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="opt-visualizer-color-mode" class="block text-xs font-mono-code text-slate-300 mb-1">COLOR SOURCE</label>
+                    <select id="opt-visualizer-color-mode" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 text-xs font-mono-code text-white">
+                      <option value="custom">Custom Gradient</option>
+                      <option value="icons">Health Icons (Opponent → Player)</option>
+                      <option value="swapped-icons">Swapped Icons (Player → Opponent)</option>
+                      <option value="player">Player Icon Color</option>
+                      <option value="opponent">Opponent Icon Color</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="opt-visualizer-layer" class="block text-xs font-mono-code text-slate-300 mb-1">LAYER ORDER</label>
+                    <select id="opt-visualizer-layer" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 text-xs font-mono-code text-white">
+                      <option value="below">Behind Strumlines &amp; HUD</option>
+                      <option value="above">Above Strumlines &amp; HUD</option>
+                    </select>
+                  </div>
+                </div>
                 <div>
                   <div class="flex justify-between text-xs font-mono-code"><label for="opt-visualizer-opacity">OPACITY</label><span id="opt-visualizer-opacity-val">70%</span></div>
                   <input id="opt-visualizer-opacity" type="range" min="0" max="100" step="5" value="70" class="w-full accent-cyan-400" />
                 </div>
-                <div class="flex flex-wrap gap-4 text-xs font-mono-code">
+                <div id="opt-visualizer-custom-colors" class="flex flex-wrap gap-4 text-xs font-mono-code">
                   <label class="flex items-center gap-2" for="opt-visualizer-start">GRADIENT START <input id="opt-visualizer-start" type="color" value="#ff2a85" class="w-10 h-8 cursor-pointer" /></label>
                   <label class="flex items-center gap-2" for="opt-visualizer-end">GRADIENT END <input id="opt-visualizer-end" type="color" value="#00f0ff" class="w-10 h-8 cursor-pointer" /></label>
                 </div>

@@ -2209,7 +2209,7 @@
       "lineId": "player"
     },
     {
-      "time": 87434,
+      "time": 87434.211,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "longAssDance",
@@ -2733,7 +2733,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 1833.9903000000008
+        "_startedAt": 261.2642999999998
       },
       {
         "id": "st-image-1797353257120-185",

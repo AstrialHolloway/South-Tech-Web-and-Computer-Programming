@@ -429,6 +429,17 @@
         }
       },
 
+      _syncSingleAudioElementToMaster(el, masterSec, maxDriftSec = 0.025) {
+        if (!el || !this.isPlaying || el.paused || el.seeking || el.readyState < 2) return;
+        if (Number.isFinite(el.duration) && masterSec >= el.duration - 0.02) return;
+        if (Math.abs((el.currentTime || 0) - masterSec) > maxDriftSec) {
+          try {
+            el.currentTime = Math.max(0, masterSec);
+            this.lastVoicesSyncAt = performance.now();
+          } catch (_) {}
+        }
+      },
+
       setStrumLineAudioMuted(lineId, muted) {
         if (!lineId) return;
         if (muted) {
@@ -437,6 +448,13 @@
           this.mutedStrumLines.delete(lineId);
         }
         this._applyTrackVolumes();
+        if (!muted && this.isPlaying) {
+          const masterSec = this.getCurrentTimeSec();
+          if (this.hasVoices) this._syncSingleAudioElementToMaster(voicesEl, masterSec, 0.015);
+          for (const entry of this.extraTrackPlayers.values()) {
+            this._syncSingleAudioElementToMaster(entry.audio, masterSec, 0.015);
+          }
+        }
       },
 
       setVoicesMuted(muted, lineId = null) {
@@ -447,6 +465,13 @@
         this.voicesMuted = muted;
         if (!muted) this.mutedStrumLines.clear();
         this._applyTrackVolumes();
+        if (!muted && this.isPlaying) {
+          const masterSec = this.getCurrentTimeSec();
+          if (this.hasVoices) this._syncSingleAudioElementToMaster(voicesEl, masterSec, 0.015);
+          for (const entry of this.extraTrackPlayers.values()) {
+            this._syncSingleAudioElementToMaster(entry.audio, masterSec, 0.015);
+          }
+        }
       },
 
       play(startSec = 0) {
@@ -630,28 +655,15 @@
         if (!this.isPlaying) return;
         if (this.mode === 'audio' && (audioEl.paused || audioEl.seeking || audioEl.readyState < 2)) return;
         const now = performance.now();
-        if (now - this.lastVoicesSyncAt < 600) return;
-        const driftThreshold = 0.08 * this.playbackRate;
+        if (now - this.lastVoicesSyncAt < 250) return;
+        const driftThreshold = Math.max(0.025, 0.035 * this.playbackRate);
 
-        if (this.hasVoices && !voicesEl.paused && !voicesEl.seeking && voicesEl.readyState >= 2) {
-          if (Math.abs(voicesEl.currentTime - masterSec) > driftThreshold) {
-            try {
-              voicesEl.currentTime = masterSec;
-              this.lastVoicesSyncAt = now;
-            } catch (_) {}
-          }
+        if (this.hasVoices) {
+          this._syncSingleAudioElementToMaster(voicesEl, masterSec, driftThreshold);
         }
 
         for (const entry of this.extraTrackPlayers.values()) {
-          const aud = entry.audio;
-          if (!aud.paused && !aud.seeking && aud.readyState >= 2) {
-            if (Math.abs(aud.currentTime - masterSec) > driftThreshold) {
-              try {
-                aud.currentTime = masterSec;
-                this.lastVoicesSyncAt = now;
-              } catch (_) {}
-            }
-          }
+          this._syncSingleAudioElementToMaster(entry.audio, masterSec, driftThreshold);
         }
       },
 

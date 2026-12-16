@@ -173,11 +173,11 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
     if (note.type === 'no-animation') return;
     const line = getNoteStrumLine(note, song);
     if (!line) return;
-    if (linePoses[line.id]?.animation) return;
+    const prevAlt = Boolean(linePoses[line.id] && !linePoses[line.id].animation && linePoses[line.id].alt);
     linePoses[line.id] = {
       pose,
       timer,
-      alt: note.type === 'alt-animation',
+      alt: note.type === 'alt-animation' || (targets.has(line.id) && prevAlt),
       startedAt: typeof performance === 'undefined' ? 0 : performance.now() / 1000
     };
     targets.add(line.id);
