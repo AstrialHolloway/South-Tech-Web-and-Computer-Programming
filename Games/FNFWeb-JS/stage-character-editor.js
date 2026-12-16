@@ -3853,7 +3853,10 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       e.preventDefault();
       const current = MediaController.getCurrentTimeSec();
       const deltaSec = (e.deltaY > 0 ? 0.35 : -0.35);
-      const next = Math.max(0, Math.min(MediaController.getDurationSec(), current + deltaSec));
+      const introDuration = (typeof getSongIntroDurationSec === 'function')
+        ? getSongIntroDurationSec(AppState.activeSong)
+        : 0;
+      const next = Math.max(-introDuration, Math.min(MediaController.getDurationSec(), current + deltaSec));
       if (next < current) resetEditorPreviewHitsounds();
       MediaController.seek(next);
     }, { passive: false });

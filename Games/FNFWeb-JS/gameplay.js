@@ -75,11 +75,74 @@
         audio.load();
       })));
 
+      const introOffsetMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
+      const countdownLabels = ['3', '2', '1', 'GO!'];
+      const hudTargets = [
+        document.getElementById('hud'),
+        document.getElementById('strumline-container'),
+        document.getElementById('player-strumline'),
+        document.getElementById('opponent-strumline')
+      ].filter(Boolean);
+
+      const setHudFade = (opacity, durationMs = 400) => {
+        hudTargets.forEach(el => {
+          el.style.transition = `opacity ${durationMs}ms ease`;
+          el.style.opacity = String(opacity);
+        });
+      };
+
+      if (introOffsetMs > 0) {
+        setHudFade(0, 200);
+        GameState.introRemainingSec = introOffsetMs / 1000;
+        const introStart = performance.now();
+        await new Promise(resolve => {
+          const tickIntro = (now) => {
+            const elapsedSec = (now - introStart) / 1000;
+            const introSongTimeMs = -introOffsetMs + elapsedSec * 1000;
+            GameState.introRemainingSec = Math.max(0, introOffsetMs / 1000 - elapsedSec);
+            while (
+              Array.isArray(GameState.chartEvents) &&
+              GameState.chartEventIndex < GameState.chartEvents.length &&
+              GameState.chartEvents[GameState.chartEventIndex].time <= introSongTimeMs
+            ) {
+              const chartEv = GameState.chartEvents[GameState.chartEventIndex];
+              if (chartEv.type === 'play-sound') {
+                EventSoundController.play(chartEv, song);
+              } else {
+                dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
+                if (chartEv.type === 'play-animation') {
+                  const targetId = chartEv.lineId || 'opponent';
+                  const endSec = Number(chartEv.endTime);
+                  if (GameState.linePoses[targetId] && Number.isFinite(endSec) && endSec > 0) {
+                    GameState.linePoses[targetId].endTimeSec = endSec;
+                    GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+                  }
+                }
+              }
+              GameState.chartEventIndex++;
+            }
+            if (elapsedSec * 1000 >= introOffsetMs || !GameState.starting || AppState.screen !== 'game') {
+              GameState.introRemainingSec = 0;
+              resolve();
+              return;
+            }
+            requestAnimationFrame(tickIntro);
+          };
+          requestAnimationFrame(tickIntro);
+        });
+      }
+
+      GameState.introRemainingSec = 0;
+      setHudFade(1, 350);
       overlay.classList.remove('hidden');
       try {
         const playPromises = [];
         for (let i = 0; i < clips.length; i++) {
           if (i > 0) await new Promise(resolve => setTimeout(resolve, beatDurationMs));
+          const labelEl = document.getElementById('game-countdown-text');
+          if (labelEl) {
+            labelEl.textContent = countdownLabels[i] ?? '';
+          }
           const { cue, audio } = clips[i];
           label.textContent = cue.text;
           try {
@@ -613,6 +676,10 @@
 
         GameState.running = false;
         GameState.paused = false;
+        GameState.introRemainingSec = 0;
+        GameState.endingFadeStarted = false;
+        GameState.endingElapsedSec = 0;
+        GameState.hudAlpha = 1;
         GameState.score = 0;
         GameState.health = 50;
         GameState.combo = 0;
@@ -732,6 +799,17 @@
 
     function finishGameplay(isGameOver = false) {
       GameState.running = false;
+      GameState.endingFadeStarted = false;
+      GameState.endingElapsedSec = 0;
+      [
+        document.getElementById('hud'),
+        document.getElementById('strumline-container'),
+        document.getElementById('player-strumline'),
+        document.getElementById('opponent-strumline')
+      ].filter(Boolean).forEach(el => {
+        el.style.transition = '';
+        el.style.opacity = '1';
+      });
       stopGameplayVisualizer();
       MediaController.stopAll();
       EventVideoController.stop();
@@ -981,10 +1059,17 @@
       }
 
       const song = AppState.activeSong;
-      const songTimeSec = countdownMode ? 0 : MediaController.getCurrentTimeSec();
       const playbackRate = MediaController.playbackRate;
-      const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
       const durationSec = MediaController.getDurationSec();
+      const rawSongTimeSec = countdownMode ? 0 : MediaController.getCurrentTimeSec();
+      const endingDurationSec = Math.max(0, Number(song?.endingDuration) || 0);
+      if (!countdownMode && durationSec > 0 && rawSongTimeSec >= durationSec - 0.02 && endingDurationSec > 0) {
+        GameState.endingElapsedSec = (GameState.endingElapsedSec || 0) + dt * playbackRate;
+      } else {
+        GameState.endingElapsedSec = 0;
+      }
+      const songTimeSec = rawSongTimeSec + (GameState.endingElapsedSec || 0);
+      const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
 
       if (!countdownMode) {
         while (GameState.chartEventIndex < (GameState.chartEvents || []).length &&
@@ -1012,7 +1097,22 @@
           finishGameplay(true);
           return;
         }
-        if (songTimeSec >= durationSec + 0.6 * playbackRate) {
+        if (endingDurationSec > 0 && songTimeSec >= durationSec) {
+          if (!GameState.endingFadeStarted) {
+            GameState.endingFadeStarted = true;
+            [
+              document.getElementById('hud'),
+              document.getElementById('strumline-container'),
+              document.getElementById('player-strumline'),
+              document.getElementById('opponent-strumline')
+            ].filter(Boolean).forEach(el => {
+              el.style.transition = 'opacity 400ms ease';
+              el.style.opacity = '0';
+            });
+          }
+          GameState.hudAlpha = Math.max(0, (GameState.hudAlpha ?? 1) - dt / 0.4);
+        }
+        if (songTimeSec >= durationSec + endingDurationSec + 0.6 * playbackRate) {
           finishGameplay(false);
           return;
         }
@@ -1219,6 +1319,8 @@
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
       // Strumline & Note Geometry inside the 16:9 viewport
+      ctx.save();
+      ctx.globalAlpha *= (GameState.hudAlpha ?? 1);
       const isMobile = canvas.width < 640;
       const downscroll = AppState.options.downscroll;
 
@@ -1439,6 +1541,9 @@
       ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
       ctx.restore();
 
+      // End HUD alpha fade wrapper
+      ctx.restore();
+
       // End 16:9 letterboxed gameplay clip
       ctx.restore();
 
@@ -1446,10 +1551,12 @@
     }
 
     function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
+      const num = Number(sec) || 0;
+      const neg = num < 0;
+      const s = Math.floor(Math.abs(num));
       const m = Math.floor(s / 60);
       const rem = s % 60;
-      return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+      return `${neg ? '-' : ''}${m}:${rem < 10 ? '0' : ''}${rem}`;
     }
 
     // Classic Friday Night Funkin' Multi-Stage Note Splash Renderer

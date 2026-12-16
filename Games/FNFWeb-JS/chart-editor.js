@@ -290,6 +290,8 @@
         category: s.category,
         difficultyNum: s.difficultyNum,
         difficultyName: s.difficultyName,
+        introDuration: Number(s.introDuration) || 0,
+        endingDuration: Number(s.endingDuration) || 0,
         notes: s.notes,
         events: s.events || [],
         strumLines: s.strumLines || null,
@@ -399,17 +401,19 @@
       const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
       const stepMs = beatMs / (snapDiv / 4);
       const earliest = Math.min(...EditorState.clipboardEvents.map(ev => Number(ev.time) || 0));
+      const introMs = Math.max(0, (Number(song.introDuration) || 0) * 1000);
+      const minEventMs = -introMs;
       const roundChartMs = ms => Math.round(ms * 1000) / 1000;
       const baseTime = targetTimeMs !== null
-        ? Math.max(0, roundChartMs(targetTimeMs))
-        : snapEditorNoteTime(MediaController.getCurrentTimeSec() * 1000, stepMs);
+        ? Math.max(minEventMs, roundChartMs(targetTimeMs))
+        : snapEditorEventTime(MediaController.getCurrentTimeSec() * 1000, stepMs, song);
       const offset = baseTime - earliest;
 
       recordStudioHistory();
       const maxSongMs = getEditorMaxSongMs(song);
       const pasted = EditorState.clipboardEvents.map(source => {
         const clone = JSON.parse(JSON.stringify(source));
-        clone.time = Math.max(0, Math.min(maxSongMs, roundChartMs((Number(clone.time) || 0) + offset)));
+        clone.time = Math.max(minEventMs, Math.min(maxSongMs, roundChartMs((Number(clone.time) || 0) + offset)));
         return clone;
       });
 
@@ -452,7 +456,8 @@
     function moveEventGroupToTime(sourceTimeMs, targetTimeMs) {
       const song = AppState.activeSong;
       if (!song || !Array.isArray(song.events)) return false;
-      const clampedTarget = Math.max(0, Math.min(getEditorMaxSongMs(song), Math.round(targetTimeMs * 1000) / 1000));
+      const minEventMs = -Math.max(0, (Number(song.introDuration) || 0) * 1000);
+      const clampedTarget = Math.max(minEventMs, Math.min(getEditorMaxSongMs(song), Math.round(targetTimeMs * 1000) / 1000));
       const group = song.events.filter(ev => Math.abs(ev.time - sourceTimeMs) <= 2);
       if (!group.length || Math.abs(clampedTarget - sourceTimeMs) < 0.001) return false;
       group.forEach(ev => {
@@ -477,7 +482,31 @@
       const durSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : 60);
-      return Math.max(0, Math.round(durSec * 1000 * 1000) / 1000);
+      const endingSec = Math.max(0, Number(song?.endingDuration) || 0);
+      return Math.max(0, Math.round((durSec + endingSec) * 1000 * 1000) / 1000);
+    }
+
+    function getEditorEventMaxSongMs(song = AppState.activeSong) {
+      return getEditorMaxSongMs(song);
+    }
+
+    function isTimeInIntroOrEndingZone(timeMs, song = AppState.activeSong) {
+      if (!song) return false;
+      const endingMs = Math.max(0, Number(song.endingDuration) || 0) * 1000;
+      const songDurMs = (typeof MediaController !== 'undefined' && MediaController.getDurationSec
+        ? MediaController.getDurationSec()
+        : (Number.isFinite(song.duration) && song.duration > 0 ? song.duration : 60)) * 1000;
+      if (timeMs < 0) return true;
+      if (endingMs > 0 && timeMs >= songDurMs) return true;
+      return false;
+    }
+
+    function snapEditorEventTime(timeMs, stepMs, song = AppState.activeSong, freeMove = false) {
+      const roundChartMs = ms => Math.round(ms * 1000) / 1000;
+      const minMs = -Math.max(0, (Number(song?.introDuration) || 0) * 1000);
+      const maxMs = getEditorMaxSongMs(song);
+      const target = freeMove ? timeMs : Math.round(timeMs / stepMs) * stepMs;
+      return Math.max(minMs, Math.min(maxMs, roundChartMs(target)));
     }
 
     function snapEditorNoteTime(timeMs, stepMs, freeMove = false) {
@@ -647,6 +676,8 @@
       s.category = parsed.category || s.category;
       s.difficultyNum = parsed.difficultyNum || s.difficultyNum;
       s.difficultyName = parsed.difficultyName || s.difficultyName;
+      s.introDuration = Math.max(0, Number(parsed.introDuration) || 0);
+      s.endingDuration = Math.max(0, Number(parsed.endingDuration) || 0);
       s.notes = parsed.notes || [];
       s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
@@ -675,6 +706,10 @@
       if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;
+      const edIntroInput = document.getElementById('ed-intro-duration');
+      const edEndingInput = document.getElementById('ed-ending-duration');
+      if (edIntroInput) edIntroInput.value = s.introDuration || 0;
+      if (edEndingInput) edEndingInput.value = s.endingDuration || 0;
       updateActiveSongHeader();
       EditorState.selectedNote = null;
       EditorState.selectedNotes = new Set();
@@ -2211,7 +2246,7 @@
         .filter(ev => ev && typeof ev === 'object' && Number.isFinite(Number(ev.time)))
         .map(ev => {
           const clone = JSON.parse(JSON.stringify(ev));
-          clone.time = Math.max(0, Math.round(Number(clone.time) * 1000) / 1000);
+          clone.time = Math.round(Number(clone.time) * 1000) / 1000;
           if (typeof clone.videoUrl === 'string' && clone.videoUrl.startsWith('blob:')) {
             clone.videoUrl = '';
           }
@@ -2278,8 +2313,9 @@
             }
           }
 
+          const minEvMs = -Math.max(0, (Number(song?.introDuration) || 0) * 1000);
           const clean = JSON.parse(JSON.stringify(ev));
-          clean.time = Math.max(0, Math.round(Number(clean.time) * 1000) / 1000);
+          clean.time = Math.max(minEvMs, Math.round(Number(clean.time) * 1000) / 1000);
           if (!clean.type || typeof clean.type !== 'string') {
             clean.type = 'play-animation';
           }
@@ -2697,15 +2733,16 @@
       timeMoveRow.className = 'flex items-center justify-between gap-2 rounded-md border border-slate-700 bg-black/75 px-2 py-1 text-[11px] text-slate-300';
       const timeLabel = document.createElement('span');
       timeLabel.textContent = 'Event Time (ms):';
+      const minEventMs = -Math.max(0, (Number(song.introDuration) || 0) * 1000);
       const timeMoverInput = document.createElement('input');
       timeMoverInput.type = 'number';
-      timeMoverInput.min = '0';
+      timeMoverInput.min = String(minEventMs);
       timeMoverInput.step = 'any';
       timeMoverInput.value = Math.round(activeEventEditTime * 1000) / 1000;
       timeMoverInput.className = 'w-28 rounded border border-slate-600 bg-slate-950 px-1.5 py-0.5 text-right text-xs text-amber-300';
       timeMoverInput.addEventListener('change', () => {
         const nextMs = parseFloat(timeMoverInput.value);
-        if (!Number.isFinite(nextMs) || nextMs < 0) {
+        if (!Number.isFinite(nextMs) || nextMs < minEventMs) {
           timeMoverInput.value = Math.round(activeEventEditTime * 1000) / 1000;
           return;
         }
@@ -3843,11 +3880,12 @@
       const stepMs = beatMs / (snapDiv / 4);
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
+      const minEventMs = -Math.max(0, (Number(song.introDuration) || 0) * 1000);
       const maxSongMs = getEditorMaxSongMs(song);
       const rawTimeMs = curMs + (point.y - playheadY) / 0.24;
-      if (rawTimeMs < 0 || rawTimeMs > maxSongMs) return false;
-      const snappedMs = snapEditorNoteTime(rawTimeMs, stepMs);
-      if (snappedMs > maxSongMs) return false;
+      if (rawTimeMs < minEventMs || rawTimeMs > maxSongMs) return false;
+      const snappedMs = snapEditorEventTime(rawTimeMs, stepMs, song);
+      if (snappedMs < minEventMs || snappedMs > maxSongMs) return false;
       openCodenameEventPopover(snappedMs, nativeEvent?.clientX || 480, nativeEvent?.clientY || 240);
       return true;
     }
@@ -4058,6 +4096,37 @@
       recordStudioHistory();
       AppState.activeSong.disableMiddleScroll = event.target.checked;
     });
+    document.getElementById('ed-intro-duration')?.addEventListener('change', event => {
+      const song = AppState.activeSong;
+      if (!song) return;
+      recordStudioHistory();
+      const val = Math.max(0, Number(event.target.value) || 0);
+      song.introDuration = val;
+      event.target.value = val;
+      scheduleStudioDraftSave();
+    });
+    document.getElementById('ed-ending-duration')?.addEventListener('change', event => {
+      const song = AppState.activeSong;
+      if (!song) return;
+      recordStudioHistory();
+      const val = Math.max(0, Number(event.target.value) || 0);
+      song.endingDuration = val;
+      event.target.value = val;
+      const scrubber = document.getElementById('ed-timeline-scrubber');
+      const durationSec = MediaController.getDurationSec() || song.duration || 60;
+      const introSec = Math.max(0, Number(song.introDuration) || 0);
+      const minEditorSec = -introSec;
+      const totalEditorSec = durationSec + val;
+      const curSec = Math.max(minEditorSec, Math.min(totalEditorSec, MediaController.getCurrentTimeSec()));
+      if (scrubber) {
+        scrubber.min = minEditorSec;
+        scrubber.max = totalEditorSec;
+        scrubber.value = curSec;
+      }
+      const timeDisplay = document.getElementById('ed-time-display');
+      if (timeDisplay) timeDisplay.textContent = `${formatTime(curSec)} / ${formatTime(totalEditorSec)}`;
+      scheduleStudioDraftSave();
+    });
     document.getElementById('ed-sprites-only')?.addEventListener('change', event => {
       recordStudioHistory();
       AppState.activeSong.spritesOnly = event.target.checked;
@@ -4169,7 +4238,16 @@
       if (!savedStudioCharts.has(song)) markStudioChartSaved(song);
       document.getElementById('ed-song-title').value = song.title;
       document.getElementById('ed-bpm').value = song.bpm;
-      document.getElementById('ed-timeline-scrubber').max = song.duration || 60;
+      const introSec = Math.max(0, Number(song.introDuration) || 0);
+      const endingSec = Math.max(0, Number(song.endingDuration) || 0);
+      const edIntroInput = document.getElementById('ed-intro-duration');
+      const edEndingInput = document.getElementById('ed-ending-duration');
+      if (edIntroInput) edIntroInput.value = introSec;
+      if (edEndingInput) edEndingInput.value = endingSec;
+      const baseDurSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
+        ? MediaController.getDurationSec()
+        : (song.duration || 60);
+      document.getElementById('ed-timeline-scrubber').max = baseDurSec + endingSec;
       document.getElementById('ed-timeline-scrubber').value = 0;
       EditorState.selectedNote = null;
       EditorState.lastMetronomeBeat = -1;
@@ -4307,17 +4385,21 @@
 
       const durationSec = MediaController.getDurationSec();
       const durationMs = Math.max(0, Math.floor(durationSec * 1000));
-      let curSec = MediaController.getCurrentTimeSec();
+      const introSec = Math.max(0, Number(song.introDuration) || 0);
+      const endingSec = Math.max(0, Number(song.endingDuration) || 0);
+      const minEditorSec = -introSec;
+      const totalEditorSec = durationSec + endingSec;
+      let curSec = Math.max(minEditorSec, MediaController.getCurrentTimeSec());
 
-      if (curSec >= durationSec) {
-        curSec = durationSec;
+      if (curSec >= totalEditorSec) {
+        curSec = totalEditorSec;
         if (MediaController.isPlaying) {
           MediaController.pause();
-          MediaController.pausedAtSec = durationSec;
+          MediaController.pausedAtSec = totalEditorSec;
           const playBtn = document.getElementById('btn-ed-play');
           if (playBtn) playBtn.textContent = '▶ PLAY';
         }
-      } else if (MediaController.isPlaying) {
+      } else if (MediaController.isPlaying && curSec >= 0) {
         MediaController.syncVoicesClock(curSec);
       }
 
@@ -4346,11 +4428,12 @@
         });
       }
 
-      // Update scrubber & time label
+      // Update scrubber & time label (allows scrolling back into intro time: -introDuration .. 0 .. duration + endingDuration)
       const scrubber = document.getElementById('ed-timeline-scrubber');
-      scrubber.max = durationSec;
-      scrubber.value = curSec;
-      document.getElementById('ed-time-display').textContent = `${formatTime(curSec)} / ${formatTime(durationSec)}`;
+      scrubber.min = minEditorSec;
+      scrubber.max = totalEditorSec;
+      scrubber.value = Math.max(minEditorSec, Math.min(totalEditorSec, curSec));
+      document.getElementById('ed-time-display').textContent = `${formatTime(curSec)} / ${formatTime(totalEditorSec)}`;
 
       // Metronome tick during playback
       if (MediaController.isPlaying && document.getElementById('ed-metronome').checked) {
@@ -4469,7 +4552,8 @@
       const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
       const stepMs = beatMs / (snapDiv / 4);
 
-      const startMs = Math.max(0, curMs - playheadY / pxPerMs);
+      const minGridMs = -Math.max(0, (Number(song.introDuration) || 0) * 1000);
+      const startMs = Math.max(minGridMs, curMs - playheadY / pxPerMs);
       const endMs = curMs + (canvas.height - playheadY) / pxPerMs;
       const firstStep = Math.floor(startMs / stepMs);
       const lastStep = Math.ceil(endMs / stepMs);
@@ -4634,8 +4718,36 @@
         ctx.restore();
       });
 
-      // Shade & mark Song End boundary so you clearly see where editing stops
-      const songEndY = playheadY + (durationMs - curMs) * pxPerMs;
+      // Draw custom Intro & Ending timeline zones (events allowed, notes blocked)
+      const introMs = Math.max(0, (Number(song.introDuration) || 0) * 1000);
+      const endingMs = Math.max(0, (Number(song.endingDuration) || 0) * 1000);
+      const introStartY = playheadY + (-introMs - curMs) * pxPerMs;
+      const introEndY = playheadY + (0 - curMs) * pxPerMs;
+      const endingStartY = playheadY + (durationMs - curMs) * pxPerMs;
+      const endingEndY = playheadY + (durationMs + endingMs - curMs) * pxPerMs;
+
+      if (introMs > 0 && introEndY > 0 && introStartY < canvas.height) {
+        const topY = Math.max(0, introStartY);
+        const botY = Math.min(canvas.height, introEndY);
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.12)';
+        ctx.fillRect(0, topY, canvas.width, botY - topY);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, introEndY);
+        ctx.lineTo(canvas.width, introEndY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText('INTRO ZONE (NO NOTES)', 8, Math.max(14, introEndY - 6));
+        ctx.restore();
+      }
+
+      // Shade & mark Song End / Ending zone boundary
+      const songEndY = endingStartY;
       if (songEndY < canvas.height) {
         if (songEndY > 0) {
           ctx.fillStyle = 'rgba(255, 42, 133, 0.14)';
@@ -4653,6 +4765,26 @@
         ctx.fillStyle = '#ff2a85';
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
         ctx.fillText('END OF SONG', 8, Math.max(14, songEndY - 6));
+        ctx.restore();
+      }
+
+      if (endingMs > 0 && endingEndY > 0 && endingStartY < canvas.height) {
+        const topY = Math.max(0, endingStartY);
+        const botY = Math.min(canvas.height, endingEndY);
+        ctx.save();
+        ctx.fillStyle = 'rgba(194, 75, 255, 0.14)';
+        ctx.fillRect(0, topY, canvas.width, botY - topY);
+        ctx.strokeStyle = '#c24bff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, endingEndY);
+        ctx.lineTo(canvas.width, endingEndY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#c24bff';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.fillText('ENDING ZONE (NO NOTES)', 8, Math.max(14, endingEndY - 6));
         ctx.restore();
       }
 

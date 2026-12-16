@@ -601,7 +601,8 @@
         const stepSec = 30 / bpm;
         const lookaheadSec = 0.14;
         let nextStep = Math.max(0, Math.floor(startSec / stepSec));
-        const maxDuration = song?.duration || 60;
+        const endingSec = Math.max(0, Number(song?.endingDuration) || 0);
+        const maxDuration = (song?.duration || 60) + endingSec;
         const tick = () => {
           if (!this.synthBus || this.synthBus !== output) return;
           if (ctx.state === 'suspended') {

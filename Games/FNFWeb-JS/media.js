@@ -474,10 +474,24 @@
         }
       },
 
+      getMinTimeSec() {
+        const song = AppState.activeSong;
+        return -Math.max(0, Number(song?.introDuration) || 0);
+      },
+
+      getMaxTimeSec() {
+        const song = AppState.activeSong;
+        return this.getDurationSec() + Math.max(0, Number(song?.endingDuration) || 0);
+      },
+
       play(startSec = 0) {
         this.stopAll(true);
         this.lastVoicesSyncAt = -Infinity;
         this.mutedStrumLines.clear();
+        if (this._introTriggerTimer) {
+          clearTimeout(this._introTriggerTimer);
+          this._introTriggerTimer = null;
+        }
         const song = AppState.activeSong;
         const tracks = ensureSongAudioTracks(song);
         const rate = AppState.screen === 'game' ? getSongPlaybackRate(song) : 1;
@@ -500,13 +514,19 @@
           return false;
         }
 
-        const maxDurSec = song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : Infinity;
-        startSec = Math.max(0, Math.min(startSec, maxDurSec));
+        const minStartSec = this.getMinTimeSec();
+        const endingSec = Math.max(0, Number(song?.endingDuration) || 0);
+        const baseDurSec = song && Number.isFinite(song.duration) && song.duration > 0 ? song.duration : Infinity;
+        const maxDurSec = Number.isFinite(baseDurSec) ? baseDurSec + endingSec : Infinity;
+        startSec = Math.max(minStartSec, Math.min(startSec, maxDurSec));
+
+        const clampedAudioStartSec = Math.max(0, startSec);
+        const introDelayMs = startSec < 0 ? (-startSec * 1000 / rate) : 0;
 
         this.playbackRate = rate;
         this.audioEndTimePerf = null;
         this.audioStartedPlaying = false;
-        this.audioInitialTime = startSec;
+        this.audioInitialTime = clampedAudioStartSec;
         this.startTimePerf = performance.now() - startSec * 1000 / rate;
         this.pausedAtSec = startSec;
         this.isPlaying = true;
@@ -600,59 +620,90 @@
 
         this._applyTrackVolumes();
 
+        const scheduleAfterIntro = (fn) => {
+          if (introDelayMs <= 0) {
+            fn();
+          } else {
+            this._introTriggerTimer = setTimeout(() => {
+              this._introTriggerTimer = null;
+              if (this.isPlaying) fn();
+            }, introDelayMs);
+          }
+        };
+
         if (song.mediaType === 'audio' && instUrl) {
           this.mode = 'audio';
           if (audioEl.src !== instUrl) {
             audioEl.src = instUrl;
           }
 
-          const { seekPromises, playableList } = prepareSecondaryTracks(startSec);
+          const { seekPromises, playableList } = prepareSecondaryTracks(clampedAudioStartSec);
 
-          Promise.all([seekAndReady(audioEl, startSec), ...seekPromises]).then(() => {
+          Promise.all([seekAndReady(audioEl, clampedAudioStartSec), ...seekPromises]).then(() => {
             if (!this.isPlaying) return;
-            const settledStart = startSec > 0 ? audioEl.currentTime : 0;
-            this.pausedAtSec = settledStart;
+            const settledStart = clampedAudioStartSec > 0 ? audioEl.currentTime : 0;
             this.audioInitialTime = settledStart;
             this.audioEndTimePerf = null;
-            this.startTimePerf = performance.now() - settledStart * 1000 / rate;
             this.lastVoicesSyncAt = performance.now();
 
-            // Start all tracks in the exact same tick once every seek has settled
-            for (const item of playableList) {
-              item.el.play().catch(item.onFail);
+            if (startSec >= 0) {
+              this.pausedAtSec = settledStart;
+              this.startTimePerf = performance.now() - settledStart * 1000 / rate;
             }
-            return audioEl.play();
+
+            const remainingDelayMs = Math.max(0, (0 - ((performance.now() - this.startTimePerf) / 1000 * rate)) * 1000 / rate);
+            const triggerAudio = () => {
+              if (!this.isPlaying) return;
+              for (const item of playableList) {
+                item.el.play().catch(item.onFail);
+              }
+              audioEl.play().catch(() => {});
+            };
+
+            if (remainingDelayMs <= 1) {
+              triggerAudio();
+            } else {
+              this._introTriggerTimer = setTimeout(() => {
+                this._introTriggerTimer = null;
+                triggerAudio();
+              }, remainingDelayMs);
+            }
           }).catch(() => {
             if (!this.isPlaying) return;
             this.mode = 'synth';
-            this.startTimePerf = performance.now() - startSec * 1000 / this.playbackRate;
-            SoundEngine.startSynthBacking(song.bpm, startSec);
-            for (const item of playableList) {
-              item.el.play().catch(item.onFail);
-            }
+            scheduleAfterIntro(() => {
+              SoundEngine.startSynthBacking(song.bpm, Math.max(0, this.getCurrentTimeSec()));
+              for (const item of playableList) {
+                item.el.play().catch(item.onFail);
+              }
+            });
           });
         } else if (song.mediaType === 'youtube' && song.youtubeId) {
           this.mode = 'youtube';
-          const wrap = document.getElementById('yt-player-wrapper');
-          const frame = document.getElementById('yt-player-frame');
-          wrap.classList.remove('hidden');
-          frame.innerHTML = `<iframe width="240" height="135" src="https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&start=${Math.floor(startSec)}&controls=0&rel=0&enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
-          frame.querySelector('iframe').addEventListener('load', () => {
-            const player = frame.querySelector('iframe');
-            if (player && player.contentWindow) {
-              player.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube.com');
-              updateYouTubeVolume();
-            }
+          scheduleAfterIntro(() => {
+            const wrap = document.getElementById('yt-player-wrapper');
+            const frame = document.getElementById('yt-player-frame');
+            wrap.classList.remove('hidden');
+            frame.innerHTML = `<iframe width="240" height="135" src="https://www.youtube.com/embed/${song.youtubeId}?autoplay=1&start=${Math.floor(Math.max(0, startSec))}&controls=0&rel=0&enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>`;
+            frame.querySelector('iframe').addEventListener('load', () => {
+              const player = frame.querySelector('iframe');
+              if (player && player.contentWindow) {
+                player.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), 'https://www.youtube.com');
+                updateYouTubeVolume();
+              }
+            });
           });
         } else {
           this.mode = 'synth';
-          SoundEngine.startSynthBacking(song.bpm, startSec);
+          scheduleAfterIntro(() => {
+            SoundEngine.startSynthBacking(song.bpm, Math.max(0, this.getCurrentTimeSec()));
+          });
         }
         return true;
       },
 
       syncVoicesClock(masterSec) {
-        if (!this.isPlaying) return;
+        if (!this.isPlaying || masterSec < 0) return;
         if (this.mode === 'audio' && (audioEl.paused || audioEl.seeking || audioEl.readyState < 2)) return;
         const now = performance.now();
         if (now - this.lastVoicesSyncAt < 250) return;
@@ -671,6 +722,10 @@
         if (!this.isPlaying) return;
         this.pausedAtSec = this.getCurrentTimeSec();
         this.isPlaying = false;
+        if (this._introTriggerTimer) {
+          clearTimeout(this._introTriggerTimer);
+          this._introTriggerTimer = null;
+        }
         if (this.mode === 'audio') {
           audioEl.pause();
         } else if (this.mode === 'youtube') {
@@ -695,8 +750,9 @@
       },
 
       seek(sec) {
-        const maxDur = this.getDurationSec();
-        this.pausedAtSec = Math.max(0, Math.min(sec, maxDur));
+        const minSec = this.getMinTimeSec();
+        const maxSec = this.getMaxTimeSec();
+        this.pausedAtSec = Math.max(minSec, Math.min(sec, maxSec));
         if (this.isPlaying) {
           this.play(this.pausedAtSec);
         }
@@ -705,6 +761,10 @@
       stopAll(keepVideo = false) {
         this.isPlaying = false;
         this.hasVoices = false;
+        if (this._introTriggerTimer) {
+          clearTimeout(this._introTriggerTimer);
+          this._introTriggerTimer = null;
+        }
         audioEl.pause();
         voicesEl.pause();
         for (const entry of this.extraTrackPlayers.values()) {
@@ -729,15 +789,23 @@
 
       getCurrentTimeSec() {
         if (!this.isPlaying) return this.pausedAtSec;
+        const elapsedSinceStart = (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
+        if (elapsedSinceStart < 0) {
+          this.pausedAtSec = elapsedSinceStart;
+          return elapsedSinceStart;
+        }
         if (this.mode === 'audio' && !isNaN(audioEl.currentTime)) {
           const dur = audioEl.duration;
-          const elapsedSinceStart = (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
           const hasValidDur = isFinite(dur) && dur > 0;
-          const trulyEnded = Boolean(audioEl.ended) && (
+          const reachedEnd = hasValidDur && (
+            audioEl.currentTime >= dur - 0.03 ||
+            (this.audioStartedPlaying && elapsedSinceStart >= dur - 0.03)
+          );
+          const trulyEnded = (Boolean(audioEl.ended) && (
             !hasValidDur ||
             audioEl.currentTime >= dur - 0.25 ||
             (this.audioStartedPlaying && elapsedSinceStart >= dur - 0.5)
-          );
+          )) || reachedEnd;
 
           if (!trulyEnded) {
             if (audioEl.paused || audioEl.seeking || audioEl.readyState < 2) {
@@ -762,7 +830,7 @@
             : Math.max(audioEl.currentTime || 0, this.pausedAtSec || 0, elapsedSinceStart);
           return baseEndSec + (performance.now() - this.audioEndTimePerf) / 1000 * this.playbackRate;
         }
-        return (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
+        return elapsedSinceStart;
       },
 
       getDurationSec() {
@@ -1766,6 +1834,8 @@
             if (probe.duration && isFinite(probe.duration) && probe.duration > 0) {
               song.duration = Math.ceil(probe.duration);
             }
+            song.introDuration = Math.max(0, Number(song.introDuration) || 0);
+            song.endingDuration = Math.max(0, Number(song.endingDuration) || 0);
             finish({ valid: true });
           };
           probe.onerror = () => {
