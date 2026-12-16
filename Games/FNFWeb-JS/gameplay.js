@@ -14,6 +14,7 @@
       maxCombo: 0,
       hits: { sick: 0, good: 0, bad: 0, miss: 0 },
       receptorsPressed: [false, false, false, false],
+      botReceptorsFlash: [0, 0, 0, 0],
       cpuReceptorsFlash: [0, 0, 0, 0],
       bfPose: -1,
       bfPoseTimer: 0,
@@ -563,6 +564,7 @@
         GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
         heldLaneKeys.clear();
         GameState.receptorsPressed = [false, false, false, false];
+        GameState.botReceptorsFlash = [0, 0, 0, 0];
         GameState.cpuReceptorsFlash = [0, 0, 0, 0];
         GameState.bfPose = -1;
         GameState.bfPoseTimer = 0;
@@ -687,7 +689,7 @@
       };
       const accuracy = getRunAccuracy(hits);
       const rank = isGameOver ? 'loss' : getRunRank(hits);
-      if (!isGameOver && AppState.activeSong) saveHighScore(AppState.activeSong, GameState.score, rank);
+      if (!isGameOver && AppState.activeSong && !AppState.options.botplay) saveHighScore(AppState.activeSong, GameState.score, rank);
       if (!isGameOver && AppState.activeSong && AppState.activeSong.isGithub) {
         markGithubSongCompleted(AppState.activeSong);
       }
@@ -727,8 +729,115 @@
       };
     }
 
+    function triggerPlayerNoteHit(target, lane, timingDiffMs, playbackRate, isBot = false) {
+      const simultaneousTargets = GameState.notes.filter(note =>
+        isPlayerNote(note, AppState.activeSong) && !note.hit && !note.missed &&
+        note.lane === lane && Math.abs(note.time - target.time) < 1);
+      simultaneousTargets.forEach(note => {
+        note.hit = true;
+        if (note.sustain > 0) note.holding = true;
+      });
+      const animatedLines = dispatchNoteAnimations(
+        simultaneousTargets, AppState.activeSong, lane,
+        Math.max(0.22, (target.sustain || 0) / 1000 / playbackRate + 0.12), GameState.linePoses
+      );
+      const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
+      MediaController.setStrumLineAudioMuted(hitStrumLine ? hitStrumLine.id : 'player', false);
+
+      if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
+      if (AppState.activeSong.mediaType === 'synth') {
+        SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
+      }
+      const hitNowSec = performance.now() / 1000;
+      simultaneousTargets.forEach(note => {
+        if (note.type === 'no-animation') return;
+        const hitLine = getNoteStrumLine(note, AppState.activeSong);
+        const targetId = hitLine ? hitLine.id : 'player';
+        const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
+        GameState.linePoses[targetId] = {
+          ...(GameState.linePoses[targetId] || {}),
+          pose: lane,
+          alt: note.type === 'alt-animation',
+          timer: poseDuration,
+          startedAt: hitNowSec
+        };
+      });
+      if (simultaneousTargets.some(note => note.type !== 'no-animation' &&
+          isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player'))) {
+        GameState.bfPose = lane;
+        GameState.bfPoseTimer = 0.35;
+        GameState.linePoses.player = {
+          ...(GameState.linePoses.player || {}),
+          pose: lane,
+          timer: Math.max(0.35, (target.sustain || 0) / 1000 / playbackRate + 0.14),
+          startedAt: hitNowSec
+        };
+      }
+      if (animatedLines.has('opponent')) {
+        GameState.cpuPose = lane;
+        GameState.cpuPoseTimer = 0.35;
+        GameState.linePoses.opponent = {
+          ...(GameState.linePoses.opponent || {}),
+          pose: lane,
+          timer: 0.35,
+          startedAt: hitNowSec
+        };
+      }
+
+      if (isBot) {
+        const holdFlashSec = target.sustain > 0
+          ? Math.max(0.14, (target.sustain / 1000) / playbackRate)
+          : 0.14;
+        GameState.botReceptorsFlash = GameState.botReceptorsFlash || [0, 0, 0, 0];
+        GameState.botReceptorsFlash[lane] = Math.max(GameState.botReceptorsFlash[lane] || 0, holdFlashSec);
+      }
+
+      GameState.combo++;
+      if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
+
+      let label = 'SICK!';
+      let color = '#00f0ff';
+      let pts = 350;
+      let hpGain = 2.8;
+
+      if (timingDiffMs <= 55) {
+        GameState.hits.sick++;
+        if (!AppState.options.disableSplashes) {
+          GameState.splashes.push({
+            lane,
+            timer: 0.28,
+            duration: 0.28,
+            variant: Math.random() < 0.5 ? 0 : 1,
+            rotation: (Math.random() - 0.5) * 0.45
+          });
+        }
+      } else if (timingDiffMs <= 105) {
+        label = 'GOOD!';
+        color = '#26ff6b';
+        pts = 200;
+        hpGain = 1.6;
+        GameState.hits.good++;
+      } else {
+        label = 'BAD';
+        color = '#ffe600';
+        pts = 100;
+        hpGain = 0.4;
+        GameState.hits.bad++;
+      }
+
+      GameState.score += pts;
+      GameState.health = Math.min(100, GameState.health + hpGain);
+      GameState.judgementPopup = {
+        text: label,
+        color,
+        timer: 0.55,
+        combo: GameState.combo
+      };
+    }
+
     // Player Input Handling for 4 Lanes
     function handleLanePress(lane) {
+      if (AppState.options.botplay) return;
       if (AppState.screen !== 'game' || !GameState.running || GameState.paused) return;
       GameState.receptorsPressed[lane] = true;
 
@@ -751,100 +860,7 @@
       }
 
       if (target) {
-        const simultaneousTargets = GameState.notes.filter(note =>
-          isPlayerNote(note, AppState.activeSong) && !note.hit && !note.missed &&
-          note.lane === lane && Math.abs(note.time - target.time) < 1);
-        simultaneousTargets.forEach(note => {
-          note.hit = true;
-          if (note.sustain > 0) note.holding = true;
-        });
-        const animatedLines = dispatchNoteAnimations(
-          simultaneousTargets, AppState.activeSong, lane,
-          Math.max(0.22, (target.sustain || 0) / 1000 / playbackRate + 0.12), GameState.linePoses
-        );
-        const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
-        MediaController.setStrumLineAudioMuted(hitStrumLine ? hitStrumLine.id : 'player', false);
-
-        if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
-        if (AppState.activeSong.mediaType === 'synth') {
-          SoundEngine.playVocalNote(lane, true, (target.sustain || 120) / 1000 / playbackRate);
-        }
-        const hitNowSec = performance.now() / 1000;
-        simultaneousTargets.forEach(note => {
-          if (note.type === 'no-animation') return;
-          const hitLine = getNoteStrumLine(note, AppState.activeSong);
-          const targetId = hitLine ? hitLine.id : 'player';
-          const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
-          GameState.linePoses[targetId] = {
-            ...(GameState.linePoses[targetId] || {}),
-            pose: lane,
-            alt: note.type === 'alt-animation',
-            timer: poseDuration,
-            startedAt: hitNowSec
-          };
-        });
-        if (simultaneousTargets.some(note => note.type !== 'no-animation' &&
-            isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player'))) {
-          GameState.bfPose = lane;
-          GameState.bfPoseTimer = 0.35;
-          GameState.linePoses.player = {
-            ...(GameState.linePoses.player || {}),
-            pose: lane,
-            timer: Math.max(0.35, (target.sustain || 0) / 1000 / playbackRate + 0.14),
-            startedAt: hitNowSec
-          };
-        }
-        if (animatedLines.has('opponent')) {
-          GameState.cpuPose = lane;
-          GameState.cpuPoseTimer = 0.35;
-          GameState.linePoses.opponent = {
-            ...(GameState.linePoses.opponent || {}),
-            pose: lane,
-            timer: 0.35,
-            startedAt: hitNowSec
-          };
-        }
-        GameState.combo++;
-        if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
-
-        let label = 'SICK!';
-        let color = '#00f0ff';
-        let pts = 350;
-        let hpGain = 2.8;
-
-        if (minDiff <= 55) {
-          GameState.hits.sick++;
-          if (!AppState.options.disableSplashes) {
-            GameState.splashes.push({
-              lane,
-              timer: 0.28,
-              duration: 0.28,
-              variant: Math.random() < 0.5 ? 0 : 1,
-              rotation: (Math.random() - 0.5) * 0.45
-            });
-          }
-        } else if (minDiff <= 105) {
-          label = 'GOOD!';
-          color = '#26ff6b';
-          pts = 200;
-          hpGain = 1.6;
-          GameState.hits.good++;
-        } else {
-          label = 'BAD';
-          color = '#ffe600';
-          pts = 100;
-          hpGain = 0.4;
-          GameState.hits.bad++;
-        }
-
-        GameState.score += pts;
-        GameState.health = Math.min(100, GameState.health + hpGain);
-        GameState.judgementPopup = {
-          text: label,
-          color,
-          timer: 0.55,
-          combo: GameState.combo
-        };
+        triggerPlayerNoteHit(target, lane, minDiff, playbackRate, false);
       } else if (!AppState.options.ghostTap) {
         // Ghost tap penalty if disabled
         GameState.combo = 0;
@@ -1027,9 +1043,22 @@
               }
             }
           } else {
-            // Player notes
+            // Player notes (or Botplay auto-hit with configurable offset)
+            const botActive = Boolean(AppState.options.botplay);
+            const botOffsetMs = botActive ? (Number(AppState.options.botplayOffsetMs) || 0) : 0;
+
+            if (botActive && !n.hit && !n.missed) {
+              const targetHitTime = n.time + botOffsetMs;
+              const diffFromExact = Math.abs(botOffsetMs) / playbackRate;
+              if (songTimeMs >= targetHitTime && diffFromExact <= 165) {
+                triggerPlayerNoteHit(n, n.lane, diffFromExact, playbackRate, true);
+              }
+            }
+
             if (n.holding) {
-              if (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain) {
+              const holdEndMs = n.time + n.sustain + botOffsetMs;
+              const isHeld = botActive ? (songTimeMs <= holdEndMs) : (GameState.receptorsPressed[n.lane] && songTimeMs <= n.time + n.sustain);
+              if (isHeld) {
                 if (n.type !== 'no-animation') {
                   const line = getNoteStrumLine(n, song);
                   if (isMainStrumLine(line, 'player')) {
@@ -1183,6 +1212,7 @@
         const key = `${x}|${player}`;
         if (!lineReceivers.has(key)) lineReceivers.set(key, { x, player });
       });
+      GameState.botReceptorsFlash = (GameState.botReceptorsFlash || [0, 0, 0, 0]).map(timer => Math.max(0, timer - dt));
       if (Array.from(lineReceivers.values()).some(receiver => !receiver.player)) {
         GameState.cpuReceptorsFlash = GameState.cpuReceptorsFlash.map(timer => Math.max(0, timer - dt));
       }
@@ -1191,7 +1221,7 @@
         for (let lane = 0; lane < 4; lane++) {
           const cx = viewW * receiver.x + (lane - 1.5) * laneGap;
           if (receiver.player) {
-            const pressed = GameState.receptorsPressed[lane];
+            const pressed = GameState.receptorsPressed[lane] || (AppState.options.botplay && GameState.botReceptorsFlash[lane] > 0);
             drawGameplayNote(ctx, cx, receptorY, pressed ? arrowSize * 1.12 : arrowSize, lane,
               pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
               pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95, true);
@@ -1331,7 +1361,10 @@
       ctx.textAlign = 'center';
       ctx.lineWidth = Math.max(2.5, 4 * hudScale);
       ctx.strokeStyle = '#0b0814';
-      const hudText = `SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
+      const botTag = AppState.options.botplay
+        ? `BOTPLAY (${AppState.options.botplayOffsetMs >= 0 ? '+' : ''}${AppState.options.botplayOffsetMs}ms)  |  `
+        : '';
+      const hudText = `${botTag}SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
       ctx.strokeText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
       ctx.fillStyle = '#ffffff';
       ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
@@ -1523,4 +1556,136 @@
       btn.addEventListener('mousedown', () => handleLanePress(lane));
       btn.addEventListener('mouseup', () => handleLaneRelease(lane));
     });
+    // =========================================================================
+    // BOTPLAY OPTIONS & PAUSE SIDE MENU
+    // =========================================================================
+    (function initBotplayUI() {
+      function clampBotOffset(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return 0;
+        return Math.max(-250, Math.min(250, Math.round(num)));
+      }
+
+      function syncAllBotplayControls() {
+        const enabled = Boolean(AppState.options.botplay);
+        const offset = clampBotOffset(AppState.options.botplayOffsetMs);
+        AppState.options.botplayOffsetMs = offset;
+
+        const optToggle = document.getElementById('opt-botplay');
+        if (optToggle) optToggle.checked = enabled;
+
+        const sidePanel = document.getElementById('pause-botplay-side-panel');
+        if (sidePanel) {
+          sidePanel.classList.toggle('hidden', !enabled);
+        }
+
+        const slider = document.getElementById('pause-botplay-offset-slider');
+        const numInput = document.getElementById('pause-botplay-offset-input');
+        const timingBadge = document.getElementById('pause-botplay-timing-badge');
+        if (slider) slider.value = String(offset);
+        if (numInput) numInput.value = String(offset);
+        if (timingBadge) {
+          if (offset === 0) {
+            timingBadge.textContent = '0 ms (Exact)';
+            timingBadge.className = 'text-xs font-mono-code font-bold text-cyan-300';
+          } else if (offset < 0) {
+            timingBadge.textContent = `${offset} ms (Early)`;
+            timingBadge.className = 'text-xs font-mono-code font-bold text-amber-300';
+          } else {
+            timingBadge.textContent = `+${offset} ms (Late)`;
+            timingBadge.className = 'text-xs font-mono-code font-bold text-pink-300';
+          }
+        }
+      }
+
+      function setBotOffset(nextVal) {
+        AppState.options.botplayOffsetMs = clampBotOffset(nextVal);
+        saveOptions();
+        syncAllBotplayControls();
+      }
+
+      // 1. Inject Botplay toggle into the Options panel
+      const optionsPanel = document.getElementById('panel-options');
+      if (optionsPanel && !document.getElementById('opt-botplay')) {
+        const targetList = optionsPanel.querySelector('.space-y-4, .space-y-3, .grid') || optionsPanel;
+        const row = document.createElement('label');
+        row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700 cursor-pointer hover:border-cyan-400/60 transition';
+        row.innerHTML = `
+          <div>
+            <div class="text-sm font-bold text-white">Botplay Mode</div>
+            <div class="text-xs text-slate-400">Auto-plays notes &amp; unlocks hit offset testing in the pause menu</div>
+          </div>
+          <input id="opt-botplay" type="checkbox" class="w-5 h-5 accent-cyan-400 cursor-pointer">
+        `;
+        targetList.appendChild(row);
+        row.querySelector('#opt-botplay').addEventListener('change', (e) => {
+          AppState.options.botplay = Boolean(e.target.checked);
+          saveOptions();
+          syncAllBotplayControls();
+        });
+      }
+
+      // 2. Build the Pause Menu Side Panel for Botplay Hit Offset Testing
+      const pauseModal = document.getElementById('modal-pause');
+      if (pauseModal && !document.getElementById('pause-botplay-side-panel')) {
+        pauseModal.classList.add('gap-4', 'flex-wrap', 'sm:flex-nowrap');
+        const sidePanel = document.createElement('div');
+        sidePanel.id = 'pause-botplay-side-panel';
+        sidePanel.className = 'hidden w-full max-w-xs p-5 rounded-2xl bg-slate-950/95 border-2 border-cyan-400/70 shadow-2xl text-left space-y-4';
+        sidePanel.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+              <div class="text-[11px] font-mono-code uppercase tracking-wider text-cyan-400">Testing Tools</div>
+              <h3 class="text-base font-extrabold text-white">Botplay Hit Offset</h3>
+            </div>
+            <span id="pause-botplay-timing-badge" class="text-xs font-mono-code font-bold text-cyan-300">0 ms (Exact)</span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Shift when the bot strikes notes relative to the chart timestamp. Negative hits <span class="text-amber-300 font-semibold">early</span>, positive hits <span class="text-pink-300 font-semibold">late</span>.
+          </p>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="pause-botplay-offset-input" class="text-xs font-bold text-slate-300">Offset (ms)</label>
+              <input id="pause-botplay-offset-input" type="number" min="-250" max="250" step="1" value="0"
+                class="w-24 px-2.5 py-1 rounded-lg bg-black border border-slate-700 text-right font-mono-code text-sm text-white">
+            </div>
+            <input id="pause-botplay-offset-slider" type="range" min="-250" max="250" step="1" value="0"
+              class="w-full accent-cyan-400 cursor-pointer">
+            <div class="flex justify-between text-[10px] font-mono-code text-slate-500">
+              <span>-250ms (Early)</span>
+              <span>0ms</span>
+              <span>+250ms (Late)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5 pt-1">
+            <button type="button" data-bot-offset="-60" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-code font-bold text-amber-300">-60</button>
+            <button type="button" data-bot-offset="-20" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-code font-bold text-amber-200">-20</button>
+            <button type="button" data-bot-offset="0" class="py-1.5 rounded-lg bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/60 text-[11px] font-mono-code font-bold text-cyan-200">0</button>
+            <button type="button" data-bot-offset="20" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-code font-bold text-pink-200">+20</button>
+            <button type="button" data-bot-offset="60" class="py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-code font-bold text-pink-300">+60</button>
+          </div>
+        `;
+        pauseModal.appendChild(sidePanel);
+
+        sidePanel.querySelector('#pause-botplay-offset-slider').addEventListener('input', (e) => {
+          setBotOffset(e.target.value);
+        });
+        sidePanel.querySelector('#pause-botplay-offset-input').addEventListener('change', (e) => {
+          setBotOffset(e.target.value);
+        });
+        sidePanel.querySelectorAll('[data-bot-offset]').forEach(btn => {
+          btn.addEventListener('click', () => setBotOffset(btn.dataset.botOffset));
+        });
+      }
+
+      // Sync whenever pause or options open
+      document.getElementById('btn-game-pause')?.addEventListener('click', syncAllBotplayControls);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Enter') setTimeout(syncAllBotplayControls, 0);
+      });
+      syncAllBotplayControls();
+    })();
 

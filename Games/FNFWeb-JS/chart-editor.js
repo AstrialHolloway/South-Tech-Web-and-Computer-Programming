@@ -2151,6 +2151,37 @@
       return segments;
     }
 
+    function getPreviousPlayAnimationEndMs(song, beforeTimeMs, preferredLineId = null) {
+      if (!song || !Array.isArray(song.events)) return null;
+      const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+        ? song.customStage.items
+        : (typeof createDefaultStageData === 'function' ? createDefaultStageData(song).items : []);
+
+      const playAnimCandidates = song.events
+        .filter(ev => ev && ev.type === 'play-animation' && Number(ev.time) < beforeTimeMs - 0.5)
+        .map(ev => {
+          const segs = getTimedEventSegments(ev, song, stageItems);
+          const durMs = segs.reduce((max, seg) => Math.max(max, Number(seg.durationMs) || 0), 0);
+          return {
+            event: ev,
+            endMs: Math.round(Number(ev.time) + durMs),
+            hasDuration: durMs > 0
+          };
+        })
+        .filter(item => item.hasDuration);
+
+      if (!playAnimCandidates.length) return null;
+
+      // Prefer the most recent play-animation on the same character/strumline if available
+      const sameLine = preferredLineId
+        ? playAnimCandidates.filter(item => item.event.lineId === preferredLineId)
+        : [];
+      const pool = sameLine.length ? sameLine : playAnimCandidates;
+
+      pool.sort((a, b) => (b.event.time - a.event.time) || (b.endMs - a.endMs));
+      return pool[0].endMs;
+    }
+
     function formatStrumLineLabel(line, index) {
       const charName = line.characterName || line.preset ||
         (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'bf' : line.id);
@@ -2683,6 +2714,47 @@
       });
       timeMoveRow.append(timeLabel, timeMoverInput);
       formBody.appendChild(timeMoveRow);
+
+      const prevAnimEndMs = getPreviousPlayAnimationEndMs(
+        song,
+        activeEventEditTime,
+        currentEvent.lineId || null
+      );
+      const snapPrevAnimBtn = document.createElement('button');
+      snapPrevAnimBtn.type = 'button';
+      snapPrevAnimBtn.className = prevAnimEndMs !== null
+        ? 'w-full rounded-md border border-emerald-500/70 bg-emerald-950/75 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-300 hover:bg-emerald-800/70 hover:text-white transition flex items-center justify-between'
+        : 'w-full rounded-md border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-slate-500 cursor-not-allowed flex items-center justify-between';
+      snapPrevAnimBtn.disabled = prevAnimEndMs === null;
+      snapPrevAnimBtn.title = prevAnimEndMs !== null
+        ? 'Move this event to the exact end timestamp of the previous Play Animation event (0 ms gap)'
+        : 'No earlier Play Animation event with a known duration found';
+      snapPrevAnimBtn.innerHTML = prevAnimEndMs !== null
+        ? `<span>⏭ Snap to Prev Anim End</span><span class="font-mono text-emerald-200">${prevAnimEndMs} ms</span>`
+        : `<span>⏭ Snap to Prev Anim End</span><span>None</span>`;
+
+      snapPrevAnimBtn.addEventListener('click', () => {
+        const targetEndMs = getPreviousPlayAnimationEndMs(
+          song,
+          activeEventEditTime,
+          currentEvent.lineId || null
+        );
+        if (targetEndMs === null) {
+          showToast('No previous Play Animation with a known duration found.', '#ff3355');
+          return;
+        }
+        if (Math.abs(targetEndMs - activeEventEditTime) < 1) {
+          showToast(`Already aligned seamlessly at ${targetEndMs} ms!`, '#00f0ff');
+          return;
+        }
+        recordStudioHistory();
+        if (moveEventGroupToTime(activeEventEditTime, targetEndMs)) {
+          scheduleStudioDraftSave();
+          SoundEngine.playEditorSFX('notePlace');
+          showToast(`Snapped seamlessly to previous animation end (${targetEndMs} ms)!`, '#26ff6b');
+        }
+      });
+      formBody.appendChild(snapPrevAnimBtn);
 
       const timelineMeta = EVENT_TIMELINE_META[currentEvent.type];
       if (timelineMeta) {
