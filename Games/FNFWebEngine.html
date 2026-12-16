@@ -1463,24 +1463,69 @@
             <option value="spooky">Skid &amp; Pump</option>
           </select>
         </div>
-        <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1.5">
-          <div class="text-[10px] font-mono-code text-cyan-300 font-bold">CUSTOM SPRITE SHEET (XML + PNG URL)</div>
-          <input id="char-sprite-xml-url" type="url" placeholder="Sparrow XML URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
-          <input id="char-sprite-png-url" type="url" placeholder="Sprite PNG URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+        <div id="char-sprite-sheet-panel" class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-mono-code text-cyan-300 font-bold">CUSTOM SPRITE / ATLAS</span>
+            <select id="char-sprite-format" class="rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] font-bold text-cyan-300">
+              <option value="sparrow">Sparrow XML + PNG</option>
+              <option value="atlas">Texture Atlas (3-File)</option>
+            </select>
+          </div>
+
+          <div id="char-sparrow-inputs" class="space-y-1.5">
+            <input id="char-sprite-xml-url" type="url" placeholder="Sparrow XML URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+            <input id="char-sprite-png-url" type="url" placeholder="Sprite PNG URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+          </div>
+
+          <div id="char-atlas-inputs" class="hidden space-y-1.5">
+            <input id="char-atlas-anim-url" type="url" placeholder="Animation.json URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+            <input id="char-atlas-map-url" type="url" placeholder="spritemap1.json URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+            <input id="char-atlas-png-url" type="url" placeholder="spritemap1.png URL" class="w-full px-2 py-1.5 rounded-lg bg-black border border-slate-600 text-xs text-white" />
+          </div>
+
           <label class="flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
             <input id="char-sprite-flip-x" type="checkbox" class="w-4 h-4 accent-cyan-400" />
             <span>Flip X (Mirror Horizontally)</span>
           </label>
-          <button id="btn-char-load-sprite" type="button" class="btn-fnf w-full py-1.5 rounded-lg bg-purple-700 text-white text-[10px] font-bold">LOAD SPRITE SHEET</button>
-          <div id="char-sprite-properties" class="hidden grid grid-cols-2 gap-1.5 pt-1">
-            <label class="text-[10px] text-slate-400">Animation Scale X
-              <input id="char-sprite-scale-x" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
-            </label>
-            <label class="text-[10px] text-slate-400">Animation Scale Y
-              <input id="char-sprite-scale-y" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
-            </label>
+          <button id="btn-char-load-sprite" type="button" class="btn-fnf w-full py-1.5 rounded-lg bg-purple-700 text-white text-[10px] font-bold">LOAD SPRITE / ATLAS</button>
+
+          <div id="char-sprite-properties" class="hidden space-y-2 pt-1">
+            <div class="grid grid-cols-2 gap-1.5">
+              <label class="text-[10px] text-slate-400">Animation Scale X
+                <input id="char-sprite-scale-x" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+              </label>
+              <label class="text-[10px] text-slate-400">Animation Scale Y
+                <input id="char-sprite-scale-y" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+              </label>
+            </div>
+
+            <!-- Linked Additional Sprite Sheets / Texture Atlases -->
+            <div class="space-y-1.5 border-t border-slate-700 pt-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code text-[10px] font-bold text-purple-300">LINKED EXTRA SHEETS / ATLASES</span>
+                <span id="char-linked-count" class="font-mono-code text-[10px] text-slate-400">0 linked</span>
+              </div>
+              <div id="char-linked-sheets-list" class="space-y-1"></div>
+              <div class="rounded-lg border border-slate-700 bg-slate-950/80 p-2 space-y-1.5">
+                <select id="char-link-format" class="w-full rounded border border-slate-600 bg-black px-1.5 py-1 text-[10px] font-bold text-purple-300">
+                  <option value="sparrow">Link Sparrow XML + PNG</option>
+                  <option value="atlas">Link Texture Atlas (3-File)</option>
+                </select>
+                <div id="char-link-sparrow-fields" class="space-y-1">
+                  <input id="char-link-xml-url" type="url" placeholder="Extra XML URL" class="w-full rounded border border-slate-700 bg-black px-2 py-1 text-[11px] text-white" />
+                  <input id="char-link-png-url" type="url" placeholder="Extra PNG URL" class="w-full rounded border border-slate-700 bg-black px-2 py-1 text-[11px] text-white" />
+                </div>
+                <div id="char-link-atlas-fields" class="hidden space-y-1">
+                  <input id="char-link-anim-url" type="url" placeholder="Extra Animation.json URL" class="w-full rounded border border-slate-700 bg-black px-2 py-1 text-[11px] text-white" />
+                  <input id="char-link-map-url" type="url" placeholder="Extra spritemap1.json URL" class="w-full rounded border border-slate-700 bg-black px-2 py-1 text-[11px] text-white" />
+                  <input id="char-link-atlas-png-url" type="url" placeholder="Extra spritemap1.png URL" class="w-full rounded border border-slate-700 bg-black px-2 py-1 text-[11px] text-white" />
+                </div>
+                <button id="btn-char-link-sheet" type="button" class="btn-fnf w-full rounded bg-purple-600 hover:bg-purple-500 py-1 text-[10px] font-bold text-white">+ LINK EXTRA SHEET / ATLAS</button>
+              </div>
+            </div>
           </div>
-          <p id="char-sprite-status" class="text-[10px] text-slate-400">Paste public XML and PNG links. XML hosts must allow browser access (CORS).</p>
+
+          <p id="char-sprite-status" class="text-[10px] text-slate-400">Paste public XML+PNG or Adobe Animate Texture Atlas URLs.</p>
         </div>
 
         <div class="bg-black/60 p-2 rounded-xl border border-slate-700 space-y-1.5">

@@ -49,6 +49,7 @@
           const fromIdx = EditorState.draggedLayerIdx;
           const toIdx = idx;
           if (fromIdx === null || fromIdx === toIdx) return;
+          recordStudioHistory();
           const moved = items.splice(fromIdx, 1)[0];
           items.splice(toIdx, 0, moved);
           AppState.activeSong.customStage.modified = true;
@@ -216,6 +217,7 @@
           cropped: false,
           cropDir: 'top'
         };
+        recordStudioHistory();
         AppState.activeSong.customStage.items.push(newItem);
         AppState.activeSong.customStage.modified = true;
         EditorState.selectedStageId = newItem.id;
@@ -560,12 +562,17 @@
     });
 
     // Stage Property Input Listeners
+    let stagePropertyEditInProgress = false;
     ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir', 'st-prop-url'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
         const item = getSelectedStageItem();
         if (!item) return;
+        if (!stagePropertyEditInProgress) {
+          recordStudioHistory();
+          stagePropertyEditInProgress = true;
+        }
         item.name = document.getElementById('st-prop-name').value || item.name;
         item.x = parseFloat(document.getElementById('st-prop-x').value) || 0;
         item.y = parseFloat(document.getElementById('st-prop-y').value) || 0;
@@ -605,13 +612,16 @@
         updateStudioCustomBadge();
         renderStageLayerList();
       });
+      el.addEventListener('change', () => { stagePropertyEditInProgress = false; });
+      el.addEventListener('blur', () => { stagePropertyEditInProgress = false; });
     });
 
     document.getElementById('btn-st-duplicate').addEventListener('click', () => {
       const item = getSelectedStageItem();
       if (!item || !['shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
+      recordStudioHistory();
       const copy = JSON.parse(JSON.stringify(item));
-      copy.id = 'st-shape-' + Date.now();
+      copy.id = 'st-layer-' + Date.now();
       copy.name = item.name + ' Copy';
       copy.x += 25;
       copy.y += 25;
@@ -627,6 +637,7 @@
     document.getElementById('btn-st-delete').addEventListener('click', () => {
       const item = getSelectedStageItem();
       if (!item || !['shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
+      recordStudioHistory();
       const items = AppState.activeSong.customStage.items;
       const idx = items.indexOf(item);
       if (idx !== -1) items.splice(idx, 1);
@@ -1637,9 +1648,11 @@
       container.replaceChildren();
       if (!sheet) return;
 
+      const mergedAnims = getMergedSheetAnimations(sheet);
       let draggedAnimIdx = null;
-      Object.keys(sheet.animations || {}).forEach((name, idx) => {
-        const settings = getSpriteAnimationSettings(sheet, name);
+      Object.keys(mergedAnims).forEach((name, idx) => {
+        const sourceSheet = resolveAnimationSourceSheet(sheet, name);
+        const settings = getSpriteAnimationSettings(sourceSheet, name);
         const card = document.createElement('article');
         card.draggable = true;
         card.dataset.idx = idx;
@@ -1890,8 +1903,10 @@
       const canvasPanel = document.getElementById('char-canvas-panel');
       canvasPanel.classList.add('lg:col-span-6');
       canvasPanel.classList.remove('lg:col-span-9');
+      const secondAtlasUrl = document.getElementById('char-sprite-second-xml-url');
       xmlUrl.value = sheet ? sheet.xmlUrl : '';
       pngUrl.value = sheet ? sheet.pngUrl : '';
+      if (secondAtlasUrl) secondAtlasUrl.value = sheet ? (sheet.secondaryXmlUrl || '') : '';
       if (!sheet) {
         if (flipXInput) flipXInput.checked = false;
         status.textContent = 'Paste public XML and PNG links. XML hosts must allow browser access (CORS).';
@@ -1980,13 +1995,36 @@
       try {
         const xmlUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-xml-url').value.trim(), 'XML URL');
         const pngUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-png-url').value.trim(), 'PNG URL');
+        const rawSecondUrl = document.getElementById('char-sprite-second-xml-url')?.value.trim() || '';
+        const secondaryXmlUrl = rawSecondUrl ? normalizeEditorAssetUrl(rawSecondUrl, 'Secondary Atlas URL') : '';
         document.getElementById('char-sprite-xml-url').value = xmlUrl;
         document.getElementById('char-sprite-png-url').value = pngUrl;
+        if (document.getElementById('char-sprite-second-xml-url')) {
+          document.getElementById('char-sprite-second-xml-url').value = secondaryXmlUrl;
+        }
         status.textContent = 'Loading atlas XML and PNG…';
-        const response = await fetch(xmlUrl);
+        const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
+        const response = await fetch(fetchXmlUrl);
         if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
-        const parsedAtlas = parseSparrowAtlas(await response.text());
-        const animations = parsedAtlas.animations;
+        const parsedPrimary = parseSparrowAtlas(await response.text());
+        const animations = { ...parsedPrimary.animations };
+        const animationPrefixes = { ...parsedPrimary.animationPrefixes };
+        const atlasFrames = [...parsedPrimary.frames];
+
+        if (secondaryXmlUrl) {
+          const fetchSecondUrl = typeof normalizeGitHubAudioUrl === 'function'
+            ? normalizeGitHubAudioUrl(secondaryXmlUrl)
+            : secondaryXmlUrl;
+          const secondRes = await fetch(fetchSecondUrl);
+          if (!secondRes.ok) throw new Error(`Could not load secondary atlas (${secondRes.status}).`);
+          const secondText = await secondRes.text();
+          const parsedSecond = secondText.trim().startsWith('{') && typeof parseJsonAtlas === 'function'
+            ? parseJsonAtlas(secondText)
+            : parseSparrowAtlas(secondText);
+          Object.assign(animations, parsedSecond.animations);
+          Object.assign(animationPrefixes, parsedSecond.animationPrefixes);
+          atlasFrames.push(...parsedSecond.frames);
+        }
         const imageAsset = getImageAsset(pngUrl);
         if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
         if (!imageAsset.loaded) {
@@ -2010,9 +2048,10 @@
         song.customCharacters.spriteSheets[target] = {
           xmlUrl,
           pngUrl,
+          ...(secondaryXmlUrl ? { secondaryXmlUrl } : {}),
           animations,
-          animationPrefixes: parsedAtlas.animationPrefixes,
-          atlasFrames: parsedAtlas.frames,
+          animationPrefixes,
+          atlasFrames,
           animationSettings,
           previewAnimation: Object.keys(animations)[0],
           offsetX: old.offsetX || 0,
@@ -2524,6 +2563,10 @@
             typeof sheet.pngUrl !== 'string' || !/^https?:\/\//i.test(sheet.pngUrl) ||
             !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
           throw new Error('Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
+        }
+        if (sheet.secondaryXmlUrl !== undefined && sheet.secondaryXmlUrl !== '' &&
+            (typeof sheet.secondaryXmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.secondaryXmlUrl))) {
+          throw new Error('Secondary atlas URL must use HTTP or HTTPS.');
         }
         if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
           throw new Error('Sprite sheet flipX must be true or false.');
@@ -3302,4 +3345,52 @@
       MediaController.stopAll();
       switchScreen('menu');
     });
+(function initCharacterSpriteFormatToggles() {
+  function setupFormatToggles() {
+    const formatSelect = document.getElementById('char-sprite-format');
+    const sparrowBox = document.getElementById('char-sparrow-inputs');
+    const atlasBox = document.getElementById('char-atlas-inputs');
 
+    if (formatSelect && sparrowBox && atlasBox) {
+      const syncCharacterSpriteFormatInputs = () => {
+        const isAtlas = formatSelect.value === 'atlas';
+        sparrowBox.classList.toggle('hidden', isAtlas);
+        atlasBox.classList.toggle('hidden', !isAtlas);
+      };
+
+      formatSelect.addEventListener('change', syncCharacterSpriteFormatInputs);
+      syncCharacterSpriteFormatInputs();
+    }
+
+    // Toggle for "LINKED EXTRA SHEETS / ATLASES" format dropdown
+    const extraSelect = Array.from(document.querySelectorAll('select')).find((el) =>
+      Array.from(el.options).some((opt) => /link sparrow xml/i.test(opt.textContent))
+    );
+
+    if (extraSelect) {
+      const extraContainer = extraSelect.parentElement;
+      const extraGroups = Array.from(extraContainer.children).filter(
+        (el) => el.tagName === 'DIV' && el.querySelector('input[type="url"]')
+      );
+
+      const syncExtraSheetFormatInputs = () => {
+        const isAtlas =
+          extraSelect.value === 'atlas' ||
+          /atlas|3-file/i.test(extraSelect.options[extraSelect.selectedIndex]?.textContent || '');
+        if (extraGroups.length >= 2) {
+          extraGroups[0].classList.toggle('hidden', isAtlas);
+          extraGroups[1].classList.toggle('hidden', !isAtlas);
+        }
+      };
+
+      extraSelect.addEventListener('change', syncExtraSheetFormatInputs);
+      syncExtraSheetFormatInputs();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFormatToggles);
+  } else {
+    setupFormatToggles();
+  }
+})();

@@ -261,13 +261,36 @@
         // Yield a frame so the loading overlay renders immediately
         await new Promise(resolve => requestAnimationFrame(resolve));
 
-        // 1. Collect all image URLs (sprite sheets, health icons, custom stage items)
+        // 1. Collect all image URLs & sprite sheets (custom characters, strumline presets, icons, stage items)
         const imageUrls = new Set();
+        const resolvedSheets = [];
+        const seenSheetKeys = new Set();
+        const registerSheet = (sheet) => {
+          if (!sheet || typeof sheet !== 'object') return;
+          const sources = typeof getAllCharacterSheetSources === 'function'
+            ? getAllCharacterSheetSources(sheet)
+            : [sheet, ...(Array.isArray(sheet.linkedSheets) ? sheet.linkedSheets : [])];
+          sources.forEach(src => {
+            if (!src || typeof src.pngUrl !== 'string' || !src.pngUrl) return;
+            imageUrls.add(src.pngUrl);
+            const key = `${src.pngUrl}|${Object.keys(src.animations || {}).length}`;
+            if (!seenSheetKeys.has(key)) {
+              seenSheetKeys.add(key);
+              resolvedSheets.push(src);
+            }
+          });
+        };
+
         const sheets = song?.customCharacters?.spriteSheets;
         if (sheets && typeof sheets === 'object') {
-          Object.values(sheets).forEach(sheet => {
-            if (sheet && typeof sheet.pngUrl === 'string' && sheet.pngUrl) imageUrls.add(sheet.pngUrl);
+          Object.values(sheets).forEach(registerSheet);
+        }
+        if (typeof getSongStrumLines === 'function' && typeof getCharacterSpriteSheet === 'function') {
+          getSongStrumLines(song).forEach(line => {
+            if (line && line.id) registerSheet(getCharacterSpriteSheet(song, line.id));
           });
+          registerSheet(getCharacterSpriteSheet(song, 'opponent'));
+          registerSheet(getCharacterSpriteSheet(song, 'player'));
         }
         const charIcons = song?.customCharacters?.characterIcons;
         if (charIcons && typeof charIcons === 'object') {
@@ -290,32 +313,38 @@
           });
         }
 
-        // 2. Wait for all images to finish downloading & decoding
+        // 2. Wait for all images to finish downloading & explicitly decode off-thread
         const urlList = Array.from(imageUrls);
         let loadedImages = 0;
-        setProgress(15, urlList.length ? `Loading sprites (${loadedImages}/${urlList.length})...` : 'Preparing audio...');
+        setProgress(15, urlList.length ? `Loading & decoding sprites (${loadedImages}/${urlList.length})...` : 'Preparing audio...');
 
         await Promise.all(urlList.map(url => new Promise(resolve => {
           const asset = typeof getImageAsset === 'function' ? getImageAsset(url) : null;
           const img = asset && asset.image ? asset.image : new Image();
           let settled = false;
           let timer = null;
-          const done = () => {
+          const finish = async () => {
             if (settled) return;
             settled = true;
             if (timer !== null) clearTimeout(timer);
+            try {
+              if (typeof img.decode === 'function' && img.naturalWidth > 0) {
+                await img.decode();
+              }
+            } catch (_) {}
             loadedImages++;
-            setProgress(15 + (loadedImages / urlList.length) * 45, `Loading sprites (${loadedImages}/${urlList.length})...`);
+            setProgress(15 + (loadedImages / urlList.length) * 45, `Decoding sprites (${loadedImages}/${urlList.length})...`);
             resolve();
           };
           if ((asset && asset.loaded) || (img.src && img.complete)) {
-            done();
+            finish();
             return;
           }
-          timer = setTimeout(done, 10000);
+          timer = setTimeout(finish, 10000);
           img.crossOrigin = 'anonymous';
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
+          img.decoding = 'async';
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', finish, { once: true });
           if (!img.src) img.src = url;
         })));
 
@@ -396,21 +425,21 @@
           }
         }
 
-        // 4. Pre-crop all sprite sheet frames onto offscreen canvases (chunked so the UI never freezes)
-        setProgress(80, 'Baking animation frames...');
+        // 4. Pre-crop all sprite sheet frames & upload textures to GPU VRAM (chunked so UI never freezes)
+        setProgress(80, 'Preloading animations into GPU...');
         if (typeof getImageAsset === 'function' && typeof getCachedSpriteFrame === 'function') {
           const framesToBake = [];
           const stageSheets = Array.isArray(song?.customStage?.items)
             ? song.customStage.items.filter(item => item && item.type === 'spritesheet')
             : [];
           const allSheets = [
-            ...(sheets && typeof sheets === 'object' ? Object.values(sheets) : []),
+            ...resolvedSheets,
             ...stageSheets
           ];
           allSheets.forEach(sheet => {
             if (!sheet || !sheet.pngUrl || !sheet.animations) return;
             const asset = getImageAsset(sheet.pngUrl);
-            if (!asset || !asset.loaded) return;
+            if (!asset || !asset.image || (!asset.loaded && !asset.image.complete)) return;
             Object.values(sheet.animations).forEach(frames => {
               if (Array.isArray(frames)) {
                 frames.forEach(frame => {
@@ -420,13 +449,29 @@
             });
           });
 
+          // Draw every baked frame onto the real #game-canvas so the browser uploads each texture to GPU VRAM now
+          const mainCanvas = document.getElementById('game-canvas');
+          const mainCtx = mainCanvas ? mainCanvas.getContext('2d') : null;
+          if (mainCtx) {
+            mainCtx.save();
+            mainCtx.globalAlpha = 0.01;
+          }
+
           for (let i = 0; i < framesToBake.length; i++) {
-            getCachedSpriteFrame(framesToBake[i].asset, framesToBake[i].frame);
-            // Yield every 25 frames so the progress bar animates smoothly without stalling the browser
-            if (i % 25 === 24) {
-              setProgress(80 + ((i + 1) / framesToBake.length) * 18, `Baking frames (${i + 1}/${framesToBake.length})...`);
+            const baked = getCachedSpriteFrame(framesToBake[i].asset, framesToBake[i].frame);
+            if (baked && mainCtx) {
+              mainCtx.drawImage(baked, 0, 0, 2, 2);
+            }
+            // Yield every 20 frames so the progress bar animates smoothly without stalling the browser
+            if (i % 20 === 19) {
+              setProgress(80 + ((i + 1) / framesToBake.length) * 18, `Preloading animations (${i + 1}/${framesToBake.length})...`);
               await new Promise(resolve => setTimeout(resolve, 0));
             }
+          }
+
+          if (mainCtx) {
+            mainCtx.restore();
+            mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
           }
         }
 

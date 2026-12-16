@@ -1447,7 +1447,278 @@
       }
       syncCharOutlineUI();
       if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+      if (typeof syncLinkedSpriteSheetsUI === 'function') syncLinkedSpriteSheetsUI();
       updateStudioCustomBadge();
+    }
+
+    function parseAtlasXmlOrJsonToAnimations(rawText) {
+      const trimmed = rawText.trim();
+      const animations = {};
+      if (trimmed.startsWith('<')) {
+        const doc = new DOMParser().parseFromString(trimmed, 'application/xml');
+        doc.querySelectorAll('SubTexture').forEach(node => {
+          const fullName = node.getAttribute('name') || '';
+          const prefix = fullName.replace(/\d+$/, '').trim() || fullName;
+          if (!prefix) return;
+          if (!animations[prefix]) animations[prefix] = [];
+          animations[prefix].push({
+            name: fullName,
+            x: parseInt(node.getAttribute('x'), 10) || 0,
+            y: parseInt(node.getAttribute('y'), 10) || 0,
+            width: parseInt(node.getAttribute('width'), 10) || 0,
+            height: parseInt(node.getAttribute('height'), 10) || 0,
+            frameX: parseInt(node.getAttribute('frameX'), 10) || 0,
+            frameY: parseInt(node.getAttribute('frameY'), 10) || 0,
+            frameWidth: parseInt(node.getAttribute('frameWidth'), 10) || parseInt(node.getAttribute('width'), 10) || 0,
+            frameHeight: parseInt(node.getAttribute('frameHeight'), 10) || parseInt(node.getAttribute('height'), 10) || 0
+          });
+        });
+      } else {
+        const parsed = JSON.parse(trimmed);
+        // Support Sparrow JSON / TexturePacker JSON / Adobe Animate spritemap1.json
+        const sprites = parsed.ATLAS?.SPRITES || parsed.frames || parsed.SubTexture || [];
+        if (Array.isArray(sprites)) {
+          sprites.forEach(entry => {
+            const s = entry.SPRITE || entry;
+            const fullName = s.name || s.filename || '';
+            const prefix = fullName.replace(/\d+$/, '').trim() || fullName;
+            if (!prefix) return;
+            if (!animations[prefix]) animations[prefix] = [];
+            animations[prefix].push({
+              name: fullName,
+              x: Number(s.x ?? s.frame?.x) || 0,
+              y: Number(s.y ?? s.frame?.y) || 0,
+              width: Number(s.w ?? s.width ?? s.frame?.w) || 0,
+              height: Number(s.h ?? s.height ?? s.frame?.h) || 0,
+              frameX: Number(s.frameX ?? s.spriteSourceSize?.x) || 0,
+              frameY: Number(s.frameY ?? s.spriteSourceSize?.y) || 0,
+              frameWidth: Number(s.frameWidth ?? s.sourceSize?.w ?? s.w ?? s.width) || 0,
+              frameHeight: Number(s.frameHeight ?? s.sourceSize?.h ?? s.h ?? s.height) || 0
+            });
+          });
+        } else if (sprites && typeof sprites === 'object') {
+          Object.entries(sprites).forEach(([fullName, data]) => {
+            const prefix = fullName.replace(/\d+$/, '').trim() || fullName;
+            if (!animations[prefix]) animations[prefix] = [];
+            const f = data.frame || data;
+            animations[prefix].push({
+              name: fullName,
+              x: Number(f.x) || 0,
+              y: Number(f.y) || 0,
+              width: Number(f.w ?? f.width) || 0,
+              height: Number(f.h ?? f.height) || 0,
+              frameX: Number(data.spriteSourceSize?.x ?? f.frameX) || 0,
+              frameY: Number(data.spriteSourceSize?.y ?? f.frameY) || 0,
+              frameWidth: Number(data.sourceSize?.w ?? f.frameWidth ?? f.w) || 0,
+              frameHeight: Number(data.sourceSize?.h ?? f.frameHeight ?? f.h) || 0
+            });
+          });
+        }
+      }
+      return animations;
+    }
+
+    function syncLinkedSpriteSheetsUI() {
+      const song = AppState.activeSong;
+      const target = EditorState.selectedCharTarget;
+      const anchor = document.getElementById('ch-outer-outline-enabled')?.closest('div');
+      if (!song || !anchor) return;
+
+      let panel = document.getElementById('ch-linked-sheets-panel');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'ch-linked-sheets-panel';
+        panel.className = 'mt-3 space-y-2 rounded-xl border border-cyan-500/40 bg-slate-900/90 p-2.5 text-xs';
+        anchor.insertAdjacentElement('afterend', panel);
+      }
+
+      const primarySheet = getCharacterSpriteSheet(song, target);
+      panel.replaceChildren();
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between';
+      header.innerHTML = `<span class="font-bold text-cyan-300">Linked Sprite Sheets (Alt / Erect)</span>`;
+      panel.appendChild(header);
+
+      if (!primarySheet) {
+        const hint = document.createElement('p');
+        hint.className = 'text-[11px] text-slate-400';
+        hint.textContent = 'Load a primary character sprite sheet first to link extra sheets (e.g., Erect/Alt dances).';
+        panel.appendChild(hint);
+        return;
+      }
+
+      if (!Array.isArray(primarySheet.linkedSheets)) primarySheet.linkedSheets = [];
+
+      // List currently linked sheets
+      primarySheet.linkedSheets.forEach((linked, idx) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-2 rounded-lg border border-slate-700 bg-black/70 px-2 py-1.5';
+        const animCount = Object.keys(linked.animations || {}).length;
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1 truncate text-[11px] text-slate-200';
+        info.textContent = `${linked.name || `Linked Sheet #${idx + 1}`} (${animCount} anims)`;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'rounded bg-rose-800 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-rose-700';
+        removeBtn.textContent = 'Unlink';
+        removeBtn.addEventListener('click', () => {
+          recordStudioHistory();
+          primarySheet.linkedSheets.splice(idx, 1);
+          syncLinkedSpriteSheetsUI();
+          if (typeof syncSpriteSheetControls === 'function') syncSpriteSheetControls();
+          showToast('Unlinked sprite sheet.', '#ff3355');
+        });
+        item.append(info, removeBtn);
+        panel.appendChild(item);
+      });
+
+      // Form to link a new sheet (PNG + XML/JSON)
+      const form = document.createElement('div');
+      form.className = 'space-y-1.5 pt-1 border-t border-slate-800';
+
+      const pngInput = document.createElement('input');
+      pngInput.type = 'file';
+      pngInput.accept = 'image/png,image/webp';
+      pngInput.className = 'block w-full text-[11px] text-slate-300';
+
+      const formatSelect = document.createElement('select');
+      formatSelect.className = 'w-full rounded border border-slate-600 bg-black px-2 py-1 text-[11px] text-cyan-200';
+      formatSelect.innerHTML = `
+        <option value="sparrow">Sparrow / 2-File Atlas (1 PNG + 1 XML/JSON)</option>
+        <option value="animate3">3-File Texture Atlas (1 PNG + 2 JSONs)</option>
+      `;
+
+      const dataLabel = document.createElement('div');
+      dataLabel.className = 'text-[11px] text-slate-300';
+      dataLabel.textContent = '2. Atlas XML / JSON:';
+
+      const dataInput = document.createElement('input');
+      dataInput.type = 'file';
+      dataInput.accept = '.xml,.json,text/xml,application/json';
+      dataInput.multiple = false;
+      dataInput.className = 'block w-full text-[11px] text-slate-300';
+
+      const secondJsonLabel = document.createElement('div');
+      secondJsonLabel.className = 'hidden text-[11px] text-slate-300';
+      secondJsonLabel.textContent = '3. Spritemap JSON (spritemap1.json):';
+
+      const secondJsonInput = document.createElement('input');
+      secondJsonInput.type = 'file';
+      secondJsonInput.accept = '.json,application/json';
+      secondJsonInput.className = 'hidden block w-full text-[11px] text-slate-300';
+
+      formatSelect.addEventListener('change', () => {
+        const isAnimate3 = formatSelect.value === 'animate3';
+        dataInput.value = '';
+        secondJsonInput.value = '';
+        dataLabel.textContent = isAnimate3
+          ? '2. Animation JSON (Animation.json):'
+          : '2. Atlas XML / JSON:';
+        dataInput.accept = isAnimate3 ? '.json,application/json' : '.xml,.json,text/xml,application/json';
+        secondJsonLabel.classList.toggle('hidden', !isAnimate3);
+        secondJsonInput.classList.toggle('hidden', !isAnimate3);
+      });
+
+      const altPrefixWrap = document.createElement('label');
+      altPrefixWrap.className = 'flex items-center gap-1.5 text-[11px] text-amber-200 cursor-pointer';
+      const altPrefixChk = document.createElement('input');
+      altPrefixChk.type = 'checkbox';
+      altPrefixChk.checked = true;
+      altPrefixChk.className = 'accent-amber-400';
+      altPrefixWrap.append(altPrefixChk, document.createTextNode('Auto-append "-alt" to poses (for Erect / Alt toggle)'));
+
+      const linkBtn = document.createElement('button');
+      linkBtn.type = 'button';
+      linkBtn.className = 'w-full rounded-lg bg-cyan-600 px-2.5 py-1.5 font-bold text-black hover:bg-cyan-500';
+      linkBtn.textContent = '+ Link Extra Sheet';
+      linkBtn.addEventListener('click', async () => {
+        const pngFile = pngInput.files?.[0];
+        const firstDataFile = dataInput.files?.[0];
+        const secondDataFile = secondJsonInput.files?.[0];
+        const isAnimate3 = formatSelect.value === 'animate3';
+
+        if (!pngFile || !firstDataFile || (isAnimate3 && !secondDataFile)) {
+          showToast(
+            isAnimate3
+              ? '3-File Texture Atlas requires 1 PNG and 2 JSON files (Animation.json + spritemap1.json).'
+              : 'Select 1 PNG image and 1 XML/JSON atlas file.',
+            '#ff3355'
+          );
+          return;
+        }
+        try {
+          let parsedAnims = {};
+          if (isAnimate3) {
+            const parsedA = JSON.parse(await firstDataFile.text());
+            const parsedB = JSON.parse(await secondDataFile.text());
+            const animJson = (parsedA.ANIMATION || parsedA.SYMBOL_DICTIONARY) ? parsedA : parsedB;
+            const mapJson = parsedA.ATLAS ? parsedA : parsedB;
+            if (!animJson.ANIMATION && !animJson.SYMBOL_DICTIONARY) {
+              throw new Error('Missing Animation.json (expected ANIMATION or SYMBOL_DICTIONARY).');
+            }
+            if (!mapJson.ATLAS) {
+              throw new Error('Missing spritemap1.json (expected ATLAS).');
+            }
+            parsedAnims = typeof parseAdobeAnimate3FileAtlas === 'function'
+              ? parseAdobeAnimate3FileAtlas(animJson, mapJson)
+              : parseAtlasXmlOrJsonToAnimations(JSON.stringify(mapJson));
+          } else {
+            const text = await firstDataFile.text();
+            parsedAnims = parseAtlasXmlOrJsonToAnimations(text);
+          }
+
+          const animKeys = Object.keys(parsedAnims);
+          if (!animKeys.length) {
+            showToast('No animation frames found in that XML/JSON file.', '#ff3355');
+            return;
+          }
+
+          const finalAnims = {};
+          animKeys.forEach(key => {
+            const targetKey = altPrefixChk.checked && !key.toLowerCase().includes('alt')
+              ? `${key}-alt`
+              : key;
+            finalAnims[targetKey] = parsedAnims[key];
+          });
+
+          const pngUrl = URL.createObjectURL(pngFile);
+          recordStudioHistory();
+          primarySheet.linkedSheets.push({
+            name: pngFile.name.replace(/\.[^.]+$/, ''),
+            pngUrl,
+            animations: finalAnims,
+            animationSettings: {},
+            frameRate: primarySheet.frameRate || 24,
+            offsetX: primarySheet.offsetX || 0,
+            offsetY: primarySheet.offsetY || 0,
+            scaleX: primarySheet.scaleX || 1,
+            scaleY: primarySheet.scaleY || 1,
+            flipX: Boolean(primarySheet.flipX)
+          });
+
+          pngInput.value = '';
+          dataInput.value = '';
+          secondJsonInput.value = '';
+          syncLinkedSpriteSheetsUI();
+          if (typeof syncSpriteSheetControls === 'function') syncSpriteSheetControls();
+          updateStudioCustomBadge();
+          showToast(`Linked ${Object.keys(finalAnims).length} animations from ${pngFile.name}!`, '#26ff6b');
+        } catch (err) {
+          console.error('Failed to link sprite sheet:', err);
+          showToast(`Link failed: ${err.message}`, '#ff3355');
+        }
+      });
+
+      form.append(
+        formatSelect,
+        document.createTextNode('1. Extra Sheet PNG:'), pngInput,
+        dataLabel, dataInput,
+        secondJsonLabel, secondJsonInput,
+        altPrefixWrap, linkBtn
+      );
+      panel.appendChild(form);
     }
 
     function syncStrumLineControls() {
@@ -1771,11 +2042,17 @@
             durationMs: endSec * 1000
           });
         } else {
-          const frames = sheet && sheet.animations ? sheet.animations[animName] : null;
+          const mergedAnims = typeof getMergedSheetAnimations === 'function'
+            ? getMergedSheetAnimations(sheet)
+            : (sheet && sheet.animations ? sheet.animations : null);
+          const frames = mergedAnims ? mergedAnims[animName] : null;
           if (Array.isArray(frames) && frames.length > 0) {
+            const sourceSheet = typeof resolveAnimationSourceSheet === 'function'
+              ? resolveAnimationSourceSheet(sheet, animName)
+              : sheet;
             const fps = Number(animSettings && animSettings.fps) > 0
               ? Number(animSettings.fps)
-              : (Number(sheet.fps || sheet.frameRate) > 0 ? Number(sheet.fps || sheet.frameRate) : 24);
+              : (Number(sourceSheet.fps || sourceSheet.frameRate) > 0 ? Number(sourceSheet.fps || sourceSheet.frameRate) : 24);
             const ms = (frames.length / fps) * 1000;
             if (ms > 0) {
               segments.push({ ...EVENT_TIMELINE_META['play-animation'], durationMs: ms });
@@ -2447,20 +2724,25 @@
       if (currentEvent.type === 'play-animation') {
         formBody.appendChild(makeStrumlineSelect('Character'));
 
-        // Gather all animations from the character's loaded sprite sheet + standard/preset animations
+        // Gather all animations from the character's primary & linked sprite sheets
         const animSet = new Set();
         const sheet = getCharacterSpriteSheet(song, currentEvent.lineId);
-        if (sheet && sheet.animations) {
-          Object.keys(sheet.animations).forEach(name => {
-            if (name) animSet.add(name);
-          });
-        }
-        if (sheet && Array.isArray(sheet.frames)) {
-          sheet.frames.forEach(f => {
-            const raw = (f.name || '').replace(/\d+$/, '').trim();
-            if (raw) animSet.add(raw);
-          });
-        }
+        const allSheets = typeof getAllCharacterSheetSources === 'function'
+          ? getAllCharacterSheetSources(sheet)
+          : (sheet ? [sheet] : []);
+        allSheets.forEach(src => {
+          if (src && src.animations) {
+            Object.keys(src.animations).forEach(name => {
+              if (name) animSet.add(name);
+            });
+          }
+          if (src && Array.isArray(src.frames)) {
+            src.frames.forEach(f => {
+              const raw = (f.name || '').replace(/\d+$/, '').trim();
+              if (raw) animSet.add(raw);
+            });
+          }
+        });
         // Fallback standard character poses if no custom sprite sheet is loaded (or in addition to it)
         if (animSet.size === 0) {
           ['idle', 'singLEFT', 'singDOWN', 'singUP', 'singRIGHT', 'singLEFTmiss', 'singDOWNmiss', 'singUPmiss', 'singRIGHTmiss', 'hey', 'cheer'].forEach(a => animSet.add(a));

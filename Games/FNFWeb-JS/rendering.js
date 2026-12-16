@@ -278,9 +278,42 @@
       return sheets && sheets[target] && typeof sheets[target] === 'object' ? sheets[target] : null;
     }
 
+    function getAllCharacterSheetSources(sheet) {
+      if (!sheet || typeof sheet !== 'object') return [];
+      const linked = Array.isArray(sheet.linkedSheets)
+        ? sheet.linkedSheets.filter(s => s && typeof s === 'object' && s.animations)
+        : [];
+      return [sheet, ...linked];
+    }
+
+    function getMergedSheetAnimations(sheet) {
+      const merged = {};
+      const sources = getAllCharacterSheetSources(sheet);
+      for (let i = sources.length - 1; i >= 0; i--) {
+        const src = sources[i];
+        if (!src.animations || typeof src.animations !== 'object') continue;
+        Object.entries(src.animations).forEach(([animName, frames]) => {
+          if (Array.isArray(frames) && frames.length) {
+            merged[animName] = frames;
+          }
+        });
+      }
+      return merged;
+    }
+
+    function resolveAnimationSourceSheet(sheet, animationName) {
+      const sources = getAllCharacterSheetSources(sheet);
+      for (const src of sources) {
+        if (src.animations && Array.isArray(src.animations[animationName]) && src.animations[animationName].length) {
+          return src;
+        }
+      }
+      return sheet;
+    }
+
     function getSpriteAnimationName(sheet, pose, alt = false, missLane = null) {
-      const animations = sheet && sheet.animations;
-      if (!animations || typeof animations !== 'object') return '';
+      const animations = getMergedSheetAnimations(sheet);
+      if (!animations || !Object.keys(animations).length) return '';
       if (pose === 4) {
         const laneIdx = missLane ?? 0;
         const missDir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][laneIdx];
@@ -335,9 +368,234 @@
       return validKeys[0] || '';
     }
 
+    function parseAnimateTextureAtlas(animJsonRaw, spritemapJsonRaw, pngUrl) {
+      const animData = typeof animJsonRaw === 'string' ? JSON.parse(animJsonRaw.replace(/^\uFEFF/, '')) : animJsonRaw;
+      const mapData = typeof spritemapJsonRaw === 'string' ? JSON.parse(spritemapJsonRaw.replace(/^\uFEFF/, '')) : spritemapJsonRaw;
+
+      const sprites = {};
+      const spritelist = mapData && mapData.ATLAS && Array.isArray(mapData.ATLAS.SPRITES)
+        ? mapData.ATLAS.SPRITES
+        : [];
+      spritelist.forEach(entry => {
+        const sp = entry && entry.SPRITE;
+        if (!sp || !sp.name) return;
+        sprites[sp.name] = {
+          name: sp.name,
+          x: Number(sp.x) || 0,
+          y: Number(sp.y) || 0,
+          w: Number(sp.w) || 0,
+          h: Number(sp.h) || 0,
+          rotated: Boolean(sp.rotated)
+        };
+      });
+      if (!Object.keys(sprites).length) {
+        throw new Error('spritemap1.json contains no ATLAS.SPRITES entries.');
+      }
+
+      const symbols = {};
+      const symbolList = animData && animData.SD && Array.isArray(animData.SD.S)
+        ? animData.SD.S
+        : [];
+      symbolList.forEach(sym => {
+        if (!sym || !sym.SN) return;
+        symbols[sym.SN] = sym;
+      });
+
+      const mainAnim = animData && animData.AN;
+      if (!mainAnim || !mainAnim.TL || !Array.isArray(mainAnim.TL.L)) {
+        throw new Error('Animation.json is missing AN.TL.L timeline layers.');
+      }
+
+      const fps = Number(animData.MD && animData.MD.FRT) > 0 ? Number(animData.MD.FRT) : 24;
+      const mainSymbolName = mainAnim.SN || '';
+
+      // Calculate total frame count across all layers of the main timeline
+      let totalFrames = 0;
+      mainAnim.TL.L.forEach(layer => {
+        if (!layer || !Array.isArray(layer.FR)) return;
+        layer.FR.forEach(kf => {
+          const end = (Number(kf.I) || 0) + (Number(kf.DU) || 1);
+          if (end > totalFrames) totalFrames = end;
+        });
+      });
+      if (totalFrames <= 0) totalFrames = 1;
+
+      // Extract named animations from frame labels (N) on any timeline layer, or fall back to main symbol
+      const animations = {};
+      const animationSettings = {};
+      const labelRanges = [];
+
+      mainAnim.TL.L.forEach(layer => {
+        if (!layer || !Array.isArray(layer.FR)) return;
+        layer.FR.forEach(kf => {
+          if (typeof kf.N === 'string' && kf.N.trim()) {
+            const start = Math.max(0, Number(kf.I) || 0);
+            const dur = Math.max(1, Number(kf.DU) || 1);
+            labelRanges.push({ name: kf.N.trim(), start, end: start + dur });
+          }
+        });
+      });
+
+      if (labelRanges.length > 0) {
+        // Sort labels by start frame; if a label has duration 1 followed by unlabeled frames, extend until next label
+        labelRanges.sort((a, b) => a.start - b.start);
+        for (let i = 0; i < labelRanges.length; i++) {
+          const cur = labelRanges[i];
+          const nextStart = i + 1 < labelRanges.length ? labelRanges[i + 1].start : totalFrames;
+          const effectiveEnd = cur.end - cur.start <= 1 && nextStart > cur.start ? nextStart : cur.end;
+          const frameIndices = [];
+          for (let f = cur.start; f < effectiveEnd; f++) frameIndices.push(f);
+          if (frameIndices.length) {
+            animations[cur.name] = frameIndices;
+            animationSettings[cur.name] = {
+              prefix: cur.name,
+              offsetX: 0,
+              offsetY: 0,
+              fps,
+              looped: cur.name.toLowerCase().includes('idle') || cur.name.toLowerCase().includes('dance')
+            };
+          }
+        }
+      }
+
+      if (!Object.keys(animations).length) {
+        const fallbackName = mainSymbolName || 'idle';
+        const frameIndices = [];
+        for (let f = 0; f < totalFrames; f++) frameIndices.push(f);
+        animations[fallbackName] = frameIndices;
+        animationSettings[fallbackName] = {
+          prefix: fallbackName,
+          offsetX: 0,
+          offsetY: 0,
+          fps,
+          looped: true
+        };
+      }
+
+      return {
+        isTextureAtlas: true,
+        pngUrl,
+        frameRate: fps,
+        animations,
+        animationSettings,
+        atlasData: {
+          mainTimeline: mainAnim.TL,
+          symbols,
+          sprites,
+          totalFrames
+        }
+      };
+    }
+
+    function extractAnimateMatrix2D(element) {
+      // Adobe Animate exports either 2D M ([a, b, c, d, tx, ty]) or 4x4 row-major M3D (16 floats)
+      if (Array.isArray(element.M) && element.M.length >= 6) {
+        const m = element.M;
+        return new DOMMatrix([Number(m[0]) || 1, Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 1, Number(m[4]) || 0, Number(m[5]) || 0]);
+      }
+      if (Array.isArray(element.M3D) && element.M3D.length >= 16) {
+        const m = element.M3D;
+        return new DOMMatrix([
+          Number(m[0]) || 1,
+          Number(m[1]) || 0,
+          Number(m[4]) || 0,
+          Number(m[5]) || 1,
+          Number(m[12]) || 0,
+          Number(m[13]) || 0
+        ]);
+      }
+      return new DOMMatrix();
+    }
+
+    function getAnimateTimelineMaxFrames(timeline) {
+      if (!timeline || !Array.isArray(timeline.L)) return 1;
+      let maxF = 1;
+      for (const layer of timeline.L) {
+        if (!layer || !Array.isArray(layer.FR)) continue;
+        for (const kf of layer.FR) {
+          const end = (Number(kf.I) || 0) + (Number(kf.DU) || 1);
+          if (end > maxF) maxF = end;
+        }
+      }
+      return maxF;
+    }
+
+    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0) {
+      if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
+      // Adobe Animate stores top-most layers first in L[], so iterate in reverse for painter's order
+      for (let li = timeline.L.length - 1; li >= 0; li--) {
+        const layer = timeline.L[li];
+        if (!layer || !Array.isArray(layer.FR)) continue;
+        let activeKf = null;
+        for (let ki = 0; ki < layer.FR.length; ki++) {
+          const kf = layer.FR[ki];
+          const start = Number(kf.I) || 0;
+          const dur = Math.max(1, Number(kf.DU) || 1);
+          if (frameIndex >= start && frameIndex < start + dur) {
+            activeKf = kf;
+            break;
+          }
+        }
+        if (!activeKf || !Array.isArray(activeKf.E)) continue;
+
+        const kfStart = Number(activeKf.I) || 0;
+        const localOffset = Math.max(0, frameIndex - kfStart);
+
+        for (let ei = 0; ei < activeKf.E.length; ei++) {
+          const entry = activeKf.E[ei];
+          if (!entry) continue;
+
+          if (entry.ASI) {
+            const asi = entry.ASI;
+            const sprite = atlasData.sprites[asi.N];
+            if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
+            const m = extractAnimateMatrix2D(asi);
+            ctx.save();
+            ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+            if (sprite.rotated) {
+              ctx.rotate(-Math.PI / 2);
+              ctx.drawImage(
+                imageAsset.bitmap || imageAsset.image,
+                sprite.x, sprite.y, sprite.w, sprite.h,
+                -sprite.w, 0, sprite.w, sprite.h
+              );
+            } else {
+              ctx.drawImage(
+                imageAsset.bitmap || imageAsset.image,
+                sprite.x, sprite.y, sprite.w, sprite.h,
+                0, 0, sprite.w, sprite.h
+              );
+            }
+            ctx.restore();
+          } else if (entry.SI) {
+            const si = entry.SI;
+            const sym = atlasData.symbols[si.SN];
+            if (!sym || !sym.TL) continue;
+            const m = extractAnimateMatrix2D(si);
+            const firstFrame = Number(si.FF) || 0;
+            const loopMode = si.LP || 'LP';
+            const symTotal = getAnimateTimelineMaxFrames(sym.TL);
+            let subFrame = firstFrame;
+            if (loopMode === 'SF') {
+              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame));
+            } else if (loopMode === 'PO') {
+              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame + localOffset));
+            } else {
+              subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
+            }
+            ctx.save();
+            ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+            if (si.C && si.C.M === 'Alpha' && Number.isFinite(Number(si.C.AM))) {
+              ctx.globalAlpha *= Math.max(0, Math.min(1, Number(si.C.AM)));
+            }
+            renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1);
+            ctx.restore();
+          }
+        }
+      }
+    }
+
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false) {
-      const imageAsset = getImageAsset(sheet.pngUrl);
-      if (!imageAsset || !imageAsset.loaded) return;
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
@@ -345,13 +603,19 @@
       let animationName = activeLinePose && activeLinePose.animation
         ? activeLinePose.animation
         : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane);
-      let frames = sheet.animations && sheet.animations[animationName];
+
+      let activeSheet = resolveAnimationSourceSheet(sheet, animationName);
+      let imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
+      if (!imageAsset || !imageAsset.loaded) return;
+
+      let frames = activeSheet.animations && activeSheet.animations[animationName];
       if (!Array.isArray(frames) || !frames.length) return;
 
-      let animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+      let animationSettings = (sheet.animationSettings && sheet.animationSettings[animationName]) ||
+        (activeSheet.animationSettings && activeSheet.animationSettings[animationName]);
       let frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
         ? animationSettings.fps
-        : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
+        : Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24;
       let hasStartTime = Boolean(activeLinePose && Number.isFinite(activeLinePose.startedAt) && activeLinePose.startedAt > 0);
       let elapsed = hasStartTime
         ? Math.max(0, (performance.now() / 1000) - activeLinePose.startedAt)
@@ -380,12 +644,16 @@
         activeLinePose.timer = 0;
         activeLinePose = null;
         animationName = getSpriteAnimationName(sheet, -1, Boolean(altIdleActive));
-        frames = sheet.animations && sheet.animations[animationName];
+        activeSheet = resolveAnimationSourceSheet(sheet, animationName);
+        imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
+        if (!imageAsset || !imageAsset.loaded) return;
+        frames = activeSheet.animations && activeSheet.animations[animationName];
         if (!Array.isArray(frames) || !frames.length) return;
-        animationSettings = sheet.animationSettings && sheet.animationSettings[animationName];
+        animationSettings = (sheet.animationSettings && sheet.animationSettings[animationName]) ||
+          (activeSheet.animationSettings && activeSheet.animationSettings[animationName]);
         frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
           ? animationSettings.fps
-          : Number.isFinite(sheet.frameRate) ? Math.max(1, sheet.frameRate) : 24;
+          : Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24;
         hasStartTime = false;
         requestedFrameIndex = Math.floor(safeNowSec * frameRate);
       }
@@ -399,22 +667,38 @@
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
         : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
       const frame = frames[frameIndex];
+
+      ctx.save();
+      ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
+      const baseOffsetX = Number.isFinite(activeSheet.offsetX) ? activeSheet.offsetX : (sheet.offsetX || 0);
+      const baseOffsetY = Number.isFinite(activeSheet.offsetY) ? activeSheet.offsetY : (sheet.offsetY || 0);
+      const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+        ? animationSettings.offsetX : baseOffsetX;
+      const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+        ? animationSettings.offsetY : baseOffsetY;
+      ctx.translate(x + offsetX, y + offsetY);
+      const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
+      const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
+      const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
+      ctx.scale((scaleX || 1) * sheetScaleX * flipScaleX, (scaleY || 1) * sheetScaleY);
+
+      if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
+        const timelineFrame = Number.isFinite(frame) ? frame : 0;
+        renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0);
+        ctx.restore();
+        return;
+      }
+
       if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) ||
-          frame.width <= 0 || frame.height <= 0) return;
+          frame.width <= 0 || frame.height <= 0) {
+        ctx.restore();
+        return;
+      }
       const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
       const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
       const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
-      ctx.save();
-      ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
-      const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
-        ? animationSettings.offsetX : (sheet.offsetX || 0);
-      const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
-        ? animationSettings.offsetY : (sheet.offsetY || 0);
-      ctx.translate(x + offsetX, y + offsetY);
-      const flipScaleX = sheet.flipX ? -1 : 1;
-      ctx.scale((scaleX || 1) * (sheet.scaleX || 1) * flipScaleX, (scaleY || 1) * (sheet.scaleY || 1));
       const frameSource = getCachedSpriteFrame(imageAsset, frame);
       ctx.drawImage(
         frameSource,
