@@ -204,8 +204,33 @@
       }, 120);
     }
 
+    function syncEditorIntroEndingDurations(commitHistory = false) {
+      const song = AppState.activeSong;
+      const introEl = document.getElementById('ed-intro-duration');
+      const endingEl = document.getElementById('ed-ending-duration');
+      if (!song) return;
+
+      const nextIntro = Math.max(0, Math.min(120, Number(introEl?.value) || 0));
+      const nextEnding = Math.max(0, Math.min(120, Number(endingEl?.value) || 0));
+      const prevIntro = Math.max(0, Number(song.introDuration) || 0);
+      const prevEnding = Math.max(0, Number(song.endingDuration) || 0);
+
+      if (nextIntro !== prevIntro || nextEnding !== prevEnding) {
+        if (commitHistory) recordStudioHistory();
+        song.introDuration = nextIntro;
+        song.endingDuration = nextEnding;
+        scheduleStudioDraftSave();
+      }
+    }
+
+    document.getElementById('ed-intro-duration')?.addEventListener('input', () => syncEditorIntroEndingDurations(false));
+    document.getElementById('ed-intro-duration')?.addEventListener('change', () => syncEditorIntroEndingDurations(true));
+    document.getElementById('ed-ending-duration')?.addEventListener('input', () => syncEditorIntroEndingDurations(false));
+    document.getElementById('ed-ending-duration')?.addEventListener('change', () => syncEditorIntroEndingDurations(true));
+
     // Flush any pending save immediately if Playtest is clicked before the 120ms debounce finishes
     document.getElementById('btn-ed-playtest')?.addEventListener('pointerdown', () => {
+      syncEditorIntroEndingDurations(false);
       clearTimeout(studioDraftSaveTimer);
       if (AppState.activeSong && Array.isArray(AppState.activeSong.notes)) {
         AppState.activeSong.notes.sort((a, b) => a.time - b.time);
@@ -708,8 +733,8 @@
       document.getElementById('ed-bpm').value = s.bpm;
       const edIntroInput = document.getElementById('ed-intro-duration');
       const edEndingInput = document.getElementById('ed-ending-duration');
-      if (edIntroInput) edIntroInput.value = s.introDuration || 0;
-      if (edEndingInput) edEndingInput.value = s.endingDuration || 0;
+      if (edIntroInput) edIntroInput.value = Math.max(0, Number(s.introDuration) || 0);
+      if (edEndingInput) edEndingInput.value = Math.max(0, Number(s.endingDuration) || 0);
       updateActiveSongHeader();
       EditorState.selectedNote = null;
       EditorState.selectedNotes = new Set();
@@ -4247,8 +4272,11 @@
       const baseDurSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (song.duration || 60);
-      document.getElementById('ed-timeline-scrubber').max = baseDurSec + endingSec;
-      document.getElementById('ed-timeline-scrubber').value = 0;
+      const scrubber = document.getElementById('ed-timeline-scrubber');
+      scrubber.min = -introSec;
+      scrubber.max = baseDurSec + endingSec;
+      scrubber.value = -introSec;
+      MediaController.seek(-introSec);
       EditorState.selectedNote = null;
       EditorState.lastMetronomeBeat = -1;
       resetEditorPreviewHitsounds();

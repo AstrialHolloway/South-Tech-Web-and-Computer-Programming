@@ -553,6 +553,8 @@
                   youtubeId: null,
                   style: 'dad',
                   notes: cn.notes,
+                  introDuration: Math.max(0, Number(cn.introDuration) || 0),
+                  endingDuration: Math.max(0, Number(cn.endingDuration) || 0),
                   strumLines: cn.strumLines,
                   codenameData: cn.codenameData,
                   disableMiddleScroll: cn.disableMiddleScroll,
@@ -656,6 +658,8 @@
                   synthArrangement: normalizeSynthArrangement(data.synthArrangement),
                   notes,
                   strumLines,
+                  introDuration: Math.max(0, Number(data.introDuration) || 0),
+                  endingDuration: Math.max(0, Number(data.endingDuration) || 0),
                   events: Array.isArray(data.events) ? data.events : [],
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   startBlackout: Boolean(data.startBlackout),
@@ -1146,6 +1150,10 @@
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
       if (s.startBlackout) payload.startBlackout = true;
       if (s.spritesOnly) payload.spritesOnly = true;
+      const introDuration = Math.max(0, Number(s.introDuration) || 0);
+      const endingDuration = Math.max(0, Number(s.endingDuration) || 0);
+      if (introDuration > 0) payload.introDuration = introDuration;
+      if (endingDuration > 0) payload.endingDuration = endingDuration;
       if (s.codenameData) payload.codenameData = s.codenameData;
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
@@ -1276,6 +1284,10 @@
         strumLines: codenameLines,
         scrollSpeed: AppState.options.scrollSpeed || 1.0,
       };
+      const introDuration = Math.max(0, Number(s.introDuration) || 0);
+      const endingDuration = Math.max(0, Number(s.endingDuration) || 0);
+      if (introDuration > 0) codenameChart.fnfWebIntroDuration = introDuration;
+      if (endingDuration > 0) codenameChart.fnfWebEndingDuration = endingDuration;
       if (s.customCharacters) codenameChart.fnfWebCustomCharacters = s.customCharacters;
       if (s.disableMiddleScroll) codenameChart.fnfWebDisableMiddleScroll = true;
       if (s.startBlackout) codenameChart.fnfWebStartBlackout = true;
@@ -1382,6 +1394,12 @@
       delete codenameData.strumLines;
       let customCharacters = codenameData.fnfWebCustomCharacters || null;
       delete codenameData.fnfWebCustomCharacters;
+      const introDuration = Math.max(0, Number(codenameData.fnfWebIntroDuration ?? codenameData.introDuration) || 0);
+      delete codenameData.fnfWebIntroDuration;
+      delete codenameData.introDuration;
+      const endingDuration = Math.max(0, Number(codenameData.fnfWebEndingDuration ?? codenameData.endingDuration) || 0);
+      delete codenameData.fnfWebEndingDuration;
+      delete codenameData.endingDuration;
       const disableMiddleScroll = normalizeDisableMiddleScroll(codenameData.fnfWebDisableMiddleScroll);
       delete codenameData.fnfWebDisableMiddleScroll;
       const startBlackout = Boolean(codenameData.fnfWebStartBlackout);
@@ -1474,6 +1492,8 @@
         strumLines: validateStrumLines(canonicalLines),
         codenameData,
         customCharacters,
+        introDuration,
+        endingDuration,
         disableMiddleScroll,
         startBlackout,
         opponent: detectedOpponent || 'Rival',
@@ -1759,7 +1779,7 @@
       let clean = rawInput.trim();
       if (!clean) throw new Error('Empty chart input');
       if (clean.startsWith('FNF_CHART_V1:')) {
-        const b64 = clean.slice('FNF_CHART_V1:'.length);
+        const b64 = clean.slice('FNF_CHART_V1:'.length).replace(/\s+/g, '');
         clean = decodeURIComponent(escape(atob(b64)));
       }
 
@@ -1791,10 +1811,13 @@
           voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
           youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
           style: 'dad',
+          introDuration: cn.introDuration,
+          endingDuration: cn.endingDuration,
           notes: cn.notes,
           strumLines: cn.strumLines,
           codenameData: cn.codenameData,
           disableMiddleScroll: cn.disableMiddleScroll,
+          startBlackout: cn.startBlackout,
           customCharacters: cn.customCharacters,
           customStage: null
         };
@@ -1941,12 +1964,30 @@
       const synthArrangement = normalizeSynthArrangement(data.synthArrangement);
       const keepImportedAudio = keepExistingAudio &&
         !(data.mediaType === 'synth' && (data.style === 'overdrive' || synthArrangement));
-      const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl);
+      const resolvedAudioTracks = Array.isArray(data.audioTracks) && data.audioTracks.length
+        ? data.audioTracks.map(t => (t && t.url ? { ...t, url: normalizeGitHubAudioUrl(t.url) } : { ...t }))
+        : null;
+      const hasTrackMedia = Boolean(resolvedAudioTracks && resolvedAudioTracks.some(t => t && t.url));
+      const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl || hasTrackMedia);
       const normalizedImportedAudio = normalizeGitHubAudioUrl(data.audioUrl);
       const normalizedImportedVoices = normalizeGitHubAudioUrl(data.voicesUrl);
 
+      const importedIntro = Number(data.introDuration ?? data.fnfWebIntroDuration);
+      const importedEnding = Number(data.endingDuration ?? data.fnfWebEndingDuration);
+      if (hasEmbeddedMedia || !keepImportedAudio) {
+        AppState.audioBuffer = null;
+        AppState.voicesBuffer = null;
+        AppState.waveformPeaks = null;
+      }
       AppState.activeSong = {
         id: 'imported-' + Date.now(),
+        isImported: true,
+        introDuration: Number.isFinite(importedIntro) && importedIntro > 0
+          ? importedIntro
+          : (keepImportedAudio ? Math.max(0, Number(prevSong?.introDuration) || 0) : 0),
+        endingDuration: Number.isFinite(importedEnding) && importedEnding > 0
+          ? importedEnding
+          : (keepImportedAudio ? Math.max(0, Number(prevSong?.endingDuration) || 0) : 0),
         title: data.title || fallbackTitle || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
         artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
@@ -1972,7 +2013,7 @@
         synthArrangement,
         notes,
         strumLines,
-        ...(Array.isArray(data.audioTracks) && data.audioTracks.length ? { audioTracks: data.audioTracks } : {}),
+        ...(resolvedAudioTracks ? { audioTracks: resolvedAudioTracks } : {}),
         events: Array.isArray(data.events) ? data.events : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         startBlackout: Boolean(data.startBlackout),
@@ -1999,6 +2040,9 @@
             }
           : null
       };
+      if (resolvedAudioTracks && typeof syncLegacySongAudioFields === 'function') {
+        syncLegacySongAudioFields(AppState.activeSong);
+      }
       updateActiveSongHeader();
       refreshMenuSongList();
       return true;
@@ -2007,17 +2051,24 @@
     let lastImportedFileTitle = '';
 
     document.getElementById('btn-import-load').addEventListener('click', async () => {
+      const loadBtn = document.getElementById('btn-import-load');
+      const statusEl = document.getElementById('share-status-msg');
+      if (loadBtn) loadBtn.disabled = true;
       try {
         const raw = document.getElementById('share-import-box').value;
         const loaded = await importChartFromString(raw, lastImportedFileTitle);
         if (!loaded) return;
+        if (statusEl) statusEl.textContent = '';
         SoundEngine.playMenuSFX('confirm');
         showToast(`Loaded "${AppState.activeSong.title}" (${AppState.activeSong.notes.length} notes)!`, '#26ff6b');
-        startGameplay();
+        await startGameplay();
       } catch (err) {
+        console.warn('Could not load imported chart:', err);
         SoundEngine.playMenuSFX('cancel');
-        document.getElementById('share-status-msg').textContent = 'Invalid chart code or JSON format.';
-        showToast('Invalid chart code!', '#ff2a85');
+        if (statusEl) statusEl.textContent = err?.message || 'Invalid chart code or JSON format.';
+        showToast(err?.message || 'Invalid chart code!', '#ff2a85');
+      } finally {
+        if (loadBtn) loadBtn.disabled = false;
       }
     });
 

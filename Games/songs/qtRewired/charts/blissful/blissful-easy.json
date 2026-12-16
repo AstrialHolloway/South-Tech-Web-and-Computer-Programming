@@ -835,10 +835,17 @@
     },
     {
       "id": "track-vocals",
-      "name": "Vocals",
+      "name": "BF",
       "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/Voices-bf-qt.ogg",
       "fileName": "",
       "strumLineId": "player"
+    },
+    {
+      "id": "track-mxqo9jb4-lhg",
+      "name": "QT",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/Voices-qt.ogg",
+      "fileName": "",
+      "strumLineId": "opponent"
     }
   ],
   "spritesOnly": true,

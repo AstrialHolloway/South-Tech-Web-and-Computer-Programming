@@ -3853,10 +3853,13 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       e.preventDefault();
       const current = MediaController.getCurrentTimeSec();
       const deltaSec = (e.deltaY > 0 ? 0.35 : -0.35);
-      const introDuration = (typeof getSongIntroDurationSec === 'function')
-        ? getSongIntroDurationSec(AppState.activeSong)
-        : 0;
-      const next = Math.max(-introDuration, Math.min(MediaController.getDurationSec(), current + deltaSec));
+      const minSec = typeof MediaController.getMinTimeSec === 'function'
+        ? MediaController.getMinTimeSec()
+        : -Math.max(0, Number(AppState.activeSong?.introDuration) || 0);
+      const maxSec = typeof MediaController.getMaxTimeSec === 'function'
+        ? MediaController.getMaxTimeSec()
+        : (MediaController.getDurationSec() + Math.max(0, Number(AppState.activeSong?.endingDuration) || 0));
+      const next = Math.max(minSec, Math.min(maxSec, current + deltaSec));
       if (next < current) resetEditorPreviewHitsounds();
       MediaController.seek(next);
     }, { passive: false });
@@ -3872,7 +3875,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     document.getElementById('btn-ed-stop').addEventListener('click', () => {
       MediaController.stopAll();
-      MediaController.seek(0);
+      const minSec = typeof MediaController.getMinTimeSec === 'function' ? MediaController.getMinTimeSec() : 0;
+      MediaController.seek(minSec);
       resetEditorPreviewHitsounds();
     });
 

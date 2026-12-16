@@ -637,12 +637,16 @@
 
         const isFromEditor = AppState.activeSong && (
           AppState.activeSong.isCustomDraft ||
+          AppState.activeSong.isImported ||
+          /^(imported|codename|vslice|fnf-bundle|sfg)-/.test(String(AppState.activeSong.id || '')) ||
           savedStudioCharts.has(AppState.activeSong) ||
           (Array.isArray(AppState.activeSong.strumLines) && AppState.activeSong.strumLines.length > 2) ||
           String(AppState.activeSong.audioUrl || '').startsWith('blob:') ||
           String(AppState.activeSong.voicesUrl || '').startsWith('blob:')
         );
         const hadStartBlackout = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
+        const preservedIntroDuration = Math.max(0, Number(AppState.activeSong && AppState.activeSong.introDuration) || 0);
+        const preservedEndingDuration = Math.max(0, Number(AppState.activeSong && AppState.activeSong.endingDuration) || 0);
         const preservedAudioTracks = Array.isArray(AppState.activeSong && AppState.activeSong.audioTracks)
           ? AppState.activeSong.audioTracks.map(t => ({ ...t }))
           : null;
@@ -651,6 +655,12 @@
         }
         const song = AppState.activeSong;
         if (song && hadStartBlackout) song.startBlackout = true;
+        if (song && preservedIntroDuration > 0 && !(Number(song.introDuration) > 0)) {
+          song.introDuration = preservedIntroDuration;
+        }
+        if (song && preservedEndingDuration > 0 && !(Number(song.endingDuration) > 0)) {
+          song.endingDuration = preservedEndingDuration;
+        }
         if (song && preservedAudioTracks && preservedAudioTracks.length > 0) {
           song.audioTracks = preservedAudioTracks;
           if (typeof syncLegacySongAudioFields === 'function') {
@@ -695,6 +705,22 @@
         GameState.cpuPoseTimer = 0;
         GameState.linePoses = {};
         GameState.lineAltIdle = {};
+        const introOffsetMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
+        if (introOffsetMs > 0) {
+          const firstSecondCutoffMs = -introOffsetMs + 1000;
+          for (const ev of GameState.chartEvents) {
+            if (ev.time > firstSecondCutoffMs) break;
+            if (ev.type === 'play-animation' && typeof ev.lineId === 'string' &&
+                typeof ev.animation === 'string' && ev.animation && !GameState.linePoses[ev.lineId]) {
+              GameState.linePoses[ev.lineId] = {
+                pose: -1,
+                timer: Infinity,
+                animation: ev.animation,
+                frameIndex: 0
+              };
+            }
+          }
+        }
         GameState.judgementPopup = null;
         GameState.splashes = [];
         GameState.lastBeat = -1;

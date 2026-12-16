@@ -326,10 +326,14 @@ test('shared chart serialization preserves extended layout and remains compact f
       { id: 'extra', attachment: 'custom', x: 0.35, playable: true, preset: 'spooky' }
     ],
     disableMiddleScroll: true,
+    introDuration: 3.5,
+    endingDuration: 4.2,
     customCharacters: { lines: { extra: [{ id: 'part' }] }, linesModified: true }
   };
   const payload = payloadContext.getShareChartPayload(song);
   assert.equal(payload.disableMiddleScroll, true);
+  assert.equal(payload.introDuration, 3.5);
+  assert.equal(payload.endingDuration, 4.2);
   assert.equal(payload.strumLines[2].x, 0.35);
   assert.equal(payload.n[0].lineId, 'extra');
   assert.equal(payload.n[0].customData, 9);
