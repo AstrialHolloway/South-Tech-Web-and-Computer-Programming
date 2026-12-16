@@ -473,47 +473,134 @@
     document.getElementById('btn-st-load-sprite').addEventListener('click', async () => {
       const item = getSelectedStageItem();
       if (!item || item.type !== 'spritesheet') return;
+
       const btn = document.getElementById('btn-st-load-sprite');
       const statusEl = document.getElementById('st-prop-sprite-status');
       btn.disabled = true;
+
       try {
-        const xmlUrl = normalizeEditorAssetUrl(document.getElementById('st-prop-sprite-xml').value.trim(), 'XML URL');
-        const pngUrl = normalizeEditorAssetUrl(document.getElementById('st-prop-sprite-png').value.trim(), 'PNG URL');
+        const xmlUrl = normalizeEditorAssetUrl(
+          document.getElementById('st-prop-sprite-xml').value.trim(),
+          'XML / Animation.json URL'
+        );
+
+        const pngUrl = normalizeEditorAssetUrl(
+          document.getElementById('st-prop-sprite-png').value.trim(),
+          'PNG URL'
+        );
+
         document.getElementById('st-prop-sprite-xml').value = xmlUrl;
         document.getElementById('st-prop-sprite-png').value = pngUrl;
-        statusEl.textContent = 'Loading Sparrow XML and PNG...';
 
-        const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
-        const response = await fetch(fetchXmlUrl);
-        if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
-        const parsedAtlas = parseSparrowAtlas(await response.text());
-        const animNames = Object.keys(parsedAtlas.animations || {}).filter(
-          k => Array.isArray(parsedAtlas.animations[k]) && parsedAtlas.animations[k].length > 0
-        );
-        if (!animNames.length) throw new Error('No <SubTexture> animations found in XML.');
+        const isAtlas = /Animation\.json(?:[?#]|$)/i.test(xmlUrl);
+
+        let animations;
+        let animationPrefixes = {};
+        let atlasFrames = [];
+        let atlasData = null;
+        let frameRate = 24;
+        let animNames;
+
+        if (isAtlas) {
+          statusEl.textContent = 'Loading FlxAnimate Texture Atlas...';
+
+          const mapUrl = pngUrl.replace(/\.png([?#].*)?$/i, '.json$1');
+
+          if (mapUrl === pngUrl) {
+            throw new Error('Could not determine spritemap1.json URL.');
+          }
+
+          const fetchAnimUrl = normalizeGitHubAudioUrl(xmlUrl);
+          const fetchMapUrl = normalizeGitHubAudioUrl(mapUrl);
+
+          const [animRes, mapRes] = await Promise.all([
+            fetch(fetchAnimUrl),
+            fetch(fetchMapUrl)
+          ]);
+
+          if (!animRes.ok) throw new Error(`Animation.json failed (${animRes.status}).`);
+          if (!mapRes.ok) throw new Error(`spritemap1.json failed (${mapRes.status}).`);
+
+          const animJson = await animRes.json();
+          const mapJson = await mapRes.json();
+
+          const parsed = parseAnimateTextureAtlas(animJson, mapJson, pngUrl);
+
+          animations = parsed.animations;
+          atlasData = parsed.atlasData;
+          frameRate = parsed.frameRate || 24;
+
+          animNames = Object.keys(animations).filter(
+            name => Array.isArray(animations[name]) && animations[name].length
+          );
+        } else {
+          statusEl.textContent = 'Loading Sparrow XML and PNG...';
+
+          const fetchXmlUrl = normalizeGitHubAudioUrl(xmlUrl);
+          const response = await fetch(fetchXmlUrl);
+
+          if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
+
+          const parsed = parseSparrowAtlas(await response.text());
+
+          animations = parsed.animations;
+          animationPrefixes = parsed.animationPrefixes;
+          atlasFrames = parsed.frames;
+
+          animNames = Object.keys(animations).filter(
+            name => Array.isArray(animations[name]) && animations[name].length
+          );
+        }
+
+        if (!animNames.length) {
+          throw new Error('No animations were found.');
+        }
 
         const imageAsset = getImageAsset(pngUrl);
+
         if (!imageAsset) throw new Error('Invalid sprite PNG URL.');
         if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
+
         if (!imageAsset.loaded) {
           await new Promise((resolve, reject) => {
             imageAsset.image.addEventListener('load', resolve, { once: true });
-            imageAsset.image.addEventListener('error', () => reject(new Error('Could not load the sprite PNG.')), { once: true });
+            imageAsset.image.addEventListener(
+              'error',
+              () => reject(new Error('Could not load the sprite PNG.')),
+              { once: true }
+            );
           });
         }
 
         recordStudioHistory();
+
         item.xmlUrl = xmlUrl;
         item.pngUrl = pngUrl;
-        item.animations = parsedAtlas.animations;
-        item.defaultAnimation = animNames.includes(item.defaultAnimation) ? item.defaultAnimation : animNames[0];
+        item.animations = animations;
+        item.animationPrefixes = animationPrefixes;
+        item.atlasFrames = atlasFrames;
+        item.isTextureAtlas = isAtlas;
+        item.atlasData = atlasData;
+        item.frameRate = frameRate;
+
+        item.defaultAnimation = animNames.includes(item.defaultAnimation)
+          ? item.defaultAnimation
+          : animNames[0];
+
         item._startedAt = performance.now() / 1000;
+
         AppState.activeSong.customStage.modified = true;
+
         updateStudioCustomBadge();
         renderStageLayerList();
         syncStagePropPanel();
+
         SoundEngine.playMenuSFX('confirm');
-        showToast(`Loaded ${animNames.length} animations from XML!`, '#26ff6b');
+
+        showToast(
+          `Loaded ${animNames.length} ${isAtlas ? 'FlxAnimate' : 'Sparrow'} animations!`,
+          '#26ff6b'
+        );
       } catch (error) {
         statusEl.textContent = error.message;
         showToast(`Could not load sprite sheet: ${error.message}`, '#ff3355');
@@ -1556,7 +1643,23 @@
     let spritePropertyEditInProgress = false;
 
     function getSpriteSheetAtlasFrames(sheet) {
-      if (Array.isArray(sheet.atlasFrames)) return sheet.atlasFrames;
+      if (Array.isArray(sheet.atlasFrames) && sheet.atlasFrames.length) return sheet.atlasFrames;
+      if (sheet.format === 'atlas' && sheet.atlasData && sheet.atlasData.sprites) {
+        const spriteEntries = sheet.atlasData.sprites instanceof Map
+          ? Array.from(sheet.atlasData.sprites.values())
+          : Object.values(sheet.atlasData.sprites);
+        return spriteEntries.map(sp => ({
+          name: sp.name,
+          x: sp.x,
+          y: sp.y,
+          width: sp.w,
+          height: sp.h,
+          frameX: 0,
+          frameY: 0,
+          frameWidth: sp.rotated ? sp.h : sp.w,
+          frameHeight: sp.rotated ? sp.w : sp.h
+        }));
+      }
       const frames = new Map();
       Object.values(sheet.animations || {}).forEach(animationFrames => {
         if (!Array.isArray(animationFrames)) return;
@@ -1590,21 +1693,40 @@
       return settings;
     }
 
+    
     function syncSpriteAnimationPrefixOptions(sheet) {
       const datalist = document.getElementById('char-sprite-prefix-options');
+      if (!datalist || !sheet) return;
+
       datalist.replaceChildren();
-      const prefixes = new Set(Object.values(sheet.animationPrefixes || {}));
-      getSpriteSheetAtlasFrames(sheet).forEach(frame => {
-        if (typeof frame.name === 'string') prefixes.add(frame.name.replace(/\d+$/, ''));
+
+      const sources = [
+        sheet,
+        ...(Array.isArray(sheet.linkedSheets) ? sheet.linkedSheets : [])
+      ];
+
+      const prefixes = new Set();
+
+      sources.forEach(source => {
+        Object.values(source.animationPrefixes || {}).forEach(prefix => {
+          prefixes.add(prefix);
+        });
+
+        getSpriteSheetAtlasFrames(source).forEach(frame => {
+          if (typeof frame.name === 'string') {
+            prefixes.add(frame.name.replace(/\d+$/, ''));
+          }
+        });
       });
+
       prefixes.forEach(prefix => {
         if (!prefix) return;
+
         const option = document.createElement('option');
         option.value = prefix;
         datalist.appendChild(option);
       });
     }
-
     function updateSpriteAnimationPrefix(sheet, name, prefix) {
       const settings = getSpriteAnimationSettings(sheet, name);
       settings.prefix = prefix;
@@ -1614,30 +1736,42 @@
         typeof frame.name === 'string' && frame.name.startsWith(prefix));
     }
 
+    function getOrderedSpriteAnimationNames(sheet) {
+      if (!sheet) return [];
+      const rawKeys = Object.keys(getMergedSheetAnimations(sheet));
+      if (!Array.isArray(sheet.animationOrder) || !sheet.animationOrder.length) {
+        return rawKeys;
+      }
+
+      const rawSet = new Set(rawKeys);
+      const ordered = [];
+      const seen = new Set();
+
+      sheet.animationOrder.forEach(key => {
+        if (rawSet.has(key) && !seen.has(key)) {
+          ordered.push(key);
+          seen.add(key);
+        }
+      });
+
+      rawKeys.forEach(key => {
+        if (!seen.has(key)) {
+          ordered.push(key);
+          seen.add(key);
+        }
+      });
+
+      return ordered;
+    }
+
     function reorderSpriteAnimations(sheet, fromIdx, toIdx) {
-      if (!sheet || !sheet.animations || fromIdx === toIdx) return false;
-      const keys = Object.keys(sheet.animations);
+      if (!sheet || fromIdx === toIdx) return false;
+      const keys = getOrderedSpriteAnimationNames(sheet);
       if (fromIdx < 0 || fromIdx >= keys.length || toIdx < 0 || toIdx >= keys.length) return false;
 
       const [movedKey] = keys.splice(fromIdx, 1);
       keys.splice(toIdx, 0, movedKey);
-
-      const reorderedAnimations = {};
-      const reorderedSettings = {};
-      const reorderedPrefixes = {};
-      keys.forEach(key => {
-        reorderedAnimations[key] = sheet.animations[key];
-        if (sheet.animationSettings && Object.prototype.hasOwnProperty.call(sheet.animationSettings, key)) {
-          reorderedSettings[key] = sheet.animationSettings[key];
-        }
-        if (sheet.animationPrefixes && Object.prototype.hasOwnProperty.call(sheet.animationPrefixes, key)) {
-          reorderedPrefixes[key] = sheet.animationPrefixes[key];
-        }
-      });
-
-      sheet.animations = reorderedAnimations;
-      if (sheet.animationSettings) sheet.animationSettings = reorderedSettings;
-      if (sheet.animationPrefixes) sheet.animationPrefixes = reorderedPrefixes;
+      sheet.animationOrder = keys;
       return true;
     }
 
@@ -1648,9 +1782,38 @@
       container.replaceChildren();
       if (!sheet) return;
 
-      const mergedAnims = getMergedSheetAnimations(sheet);
-      let draggedAnimIdx = null;
-      Object.keys(mergedAnims).forEach((name, idx) => {
+      const animKeys = getOrderedSpriteAnimationNames(sheet);
+
+      const moveAnimationByName = (movedName, targetName) => {
+        if (!movedName || !targetName || movedName === targetName) return;
+        const currentKeys = getOrderedSpriteAnimationNames(sheet);
+        const fromIdx = currentKeys.indexOf(movedName);
+        const toIdx = currentKeys.indexOf(targetName);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+        recordStudioHistory();
+        if (reorderSpriteAnimations(sheet, fromIdx, toIdx)) {
+          markActiveCharacterModified();
+          syncEventControls();
+          renderSpriteAnimationList();
+          SoundEngine.playEditorSFX('scroll');
+        }
+      };
+
+      const stepAnimationByName = (animName, delta) => {
+        const currentKeys = getOrderedSpriteAnimationNames(sheet);
+        const fromIdx = currentKeys.indexOf(animName);
+        const toIdx = fromIdx + delta;
+        if (fromIdx === -1 || toIdx < 0 || toIdx >= currentKeys.length) return;
+        recordStudioHistory();
+        if (reorderSpriteAnimations(sheet, fromIdx, toIdx)) {
+          markActiveCharacterModified();
+          syncEventControls();
+          renderSpriteAnimationList();
+          SoundEngine.playEditorSFX('scroll');
+        }
+      };
+
+      animKeys.forEach((name, idx) => {
         const sourceSheet = resolveAnimationSourceSheet(sheet, name);
         const settings = getSpriteAnimationSettings(sourceSheet, name);
         const card = document.createElement('article');
@@ -1664,41 +1827,42 @@
             event.preventDefault();
             return;
           }
-          draggedAnimIdx = idx;
+          EditorState.draggedAnimName = name;
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', name);
+          }
           card.classList.add('opacity-50');
         });
         card.addEventListener('dragend', () => {
-          draggedAnimIdx = null;
+          EditorState.draggedAnimName = null;
           card.classList.remove('opacity-50');
           card.classList.remove('border-[#00f0ff]');
         });
         card.addEventListener('dragover', event => {
           event.preventDefault();
-          if (draggedAnimIdx !== null && draggedAnimIdx !== idx) {
+          if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+          if (EditorState.draggedAnimName && EditorState.draggedAnimName !== name) {
             card.classList.add('border-[#00f0ff]');
           }
         });
-        card.addEventListener('dragleave', () => {
-          card.classList.remove('border-[#00f0ff]');
+        card.addEventListener('dragleave', event => {
+          if (!card.contains(event.relatedTarget)) {
+            card.classList.remove('border-[#00f0ff]');
+          }
         });
         card.addEventListener('drop', event => {
           event.preventDefault();
+          event.stopPropagation();
           card.classList.remove('border-[#00f0ff]');
-          const fromIdx = draggedAnimIdx;
-          const toIdx = idx;
-          draggedAnimIdx = null;
-          if (fromIdx === null || fromIdx === toIdx) return;
-          recordStudioHistory();
-          if (reorderSpriteAnimations(sheet, fromIdx, toIdx)) {
-            markActiveCharacterModified();
-            syncEventControls();
-            renderSpriteAnimationList();
-            SoundEngine.playEditorSFX('scroll');
-          }
+          const rawTransfer = event.dataTransfer ? event.dataTransfer.getData('text/plain') : '';
+          const fromName = EditorState.draggedAnimName || rawTransfer;
+          EditorState.draggedAnimName = null;
+          moveAnimationByName(fromName, name);
         });
 
         const header = document.createElement('div');
-        header.className = 'flex items-center gap-2 min-h-8 cursor-pointer';
+        header.className = 'flex items-center gap-1.5 min-h-8 cursor-pointer';
         const dragHandle = document.createElement('span');
         dragHandle.className = 'cursor-grab text-slate-500 select-none';
         dragHandle.textContent = '☰';
@@ -1717,18 +1881,25 @@
           button.type = 'button';
           button.title = titleText;
           button.setAttribute('aria-label', titleText);
-          button.className = `h-7 min-w-7 rounded border ${buttonClass}`;
+          button.className = `h-7 min-w-6 px-1 rounded border ${buttonClass}`;
           button.textContent = label;
           button.addEventListener('click', event => event.stopPropagation());
           return button;
         };
+        const upButton = makeButton('▲', 'Move animation up', 'border-slate-600 text-slate-300 hover:border-cyan-400 disabled:opacity-30');
+        const downButton = makeButton('▼', 'Move animation down', 'border-slate-600 text-slate-300 hover:border-cyan-400 disabled:opacity-30');
+        upButton.disabled = idx === 0;
+        downButton.disabled = idx === animKeys.length - 1;
+        upButton.addEventListener('click', () => moveAnimation(idx, idx - 1));
+        downButton.addEventListener('click', () => moveAnimation(idx, idx + 1));
+
         const ghostButton = makeButton('👻', 'Toggle first-frame ghost', 'border-slate-600 text-slate-300 hover:border-cyan-400');
         const editButton = makeButton('✎', 'Edit animation', 'border-yellow-600 text-yellow-300 hover:bg-yellow-950');
         const deleteButton = makeButton('🗑', 'Delete animation', 'border-red-700 text-red-400 hover:bg-red-950');
         ghostButton.classList.toggle('bg-cyan-950', ghostSpriteAnimation === name);
         editButton.setAttribute('aria-expanded', String(expandedSpriteAnimations.has(name)));
 
-        header.append(dragHandle, playIcon, title, offsetReadout, ghostButton, editButton, deleteButton);
+        header.append(dragHandle, playIcon, title, offsetReadout, upButton, downButton, ghostButton, editButton, deleteButton);
         card.appendChild(header);
 
         const settingsDrawer = document.createElement('div');
@@ -1793,9 +1964,9 @@
         });
         deleteButton.addEventListener('click', () => {
           recordStudioHistory();
-          delete sheet.animations[name];
-          if (sheet.animationSettings) delete sheet.animationSettings[name];
-          if (sheet.animationPrefixes) delete sheet.animationPrefixes[name];
+          delete sourceSheet.animations[name];
+          if (sourceSheet.animationSettings) delete sourceSheet.animationSettings[name];
+          if (sourceSheet.animationPrefixes) delete sourceSheet.animationPrefixes[name];
           expandedSpriteAnimations.delete(name);
           if (activeSpriteAnimation === name) activeSpriteAnimation = '';
           if (ghostSpriteAnimation === name) ghostSpriteAnimation = '';
@@ -1822,15 +1993,15 @@
           if (newName === name) return;
           recordStudioHistory();
           const animations = {};
-          Object.entries(sheet.animations).forEach(([key, frames]) => {
+          Object.entries(sourceSheet.animations).forEach(([key, frames]) => {
             animations[key === name ? newName : key] = frames;
           });
-          sheet.animations = animations;
-          sheet.animationSettings[newName] = settings;
-          delete sheet.animationSettings[name];
-          if (sheet.animationPrefixes) {
-            sheet.animationPrefixes[newName] = sheet.animationPrefixes[name] || settings.prefix;
-            delete sheet.animationPrefixes[name];
+          sourceSheet.animations = animations;
+          sourceSheet.animationSettings[newName] = settings;
+          delete sourceSheet.animationSettings[name];
+          if (sourceSheet.animationPrefixes) {
+            sourceSheet.animationPrefixes[newName] = sourceSheet.animationPrefixes[name] || settings.prefix;
+            delete sourceSheet.animationPrefixes[name];
           }
           if (sheet.previewAnimation === name) sheet.previewAnimation = newName;
           if (activeSpriteAnimation === name) activeSpriteAnimation = newName;
@@ -1846,7 +2017,7 @@
             prefixField.input.value = settings.prefix;
             return;
           }
-          const matchingFrames = getSpriteSheetAtlasFrames(sheet).filter(frame =>
+          const matchingFrames = getSpriteSheetAtlasFrames(sourceSheet).filter(frame =>
             typeof frame.name === 'string' && frame.name.startsWith(prefix));
           if (!matchingFrames.length) {
             prefixField.input.value = settings.prefix;
@@ -1854,7 +2025,7 @@
             return;
           }
           recordStudioHistory();
-          updateSpriteAnimationPrefix(sheet, name, prefix);
+          updateSpriteAnimationPrefix(sourceSheet, name, prefix);
           markActiveCharacterModified();
           renderSpriteAnimationList();
           renderCharEditorCanvas();
@@ -1903,13 +2074,37 @@
       const canvasPanel = document.getElementById('char-canvas-panel');
       canvasPanel.classList.add('lg:col-span-6');
       canvasPanel.classList.remove('lg:col-span-9');
+      const formatSelect = document.getElementById('char-sprite-format');
+      const atlasAnimInput = document.getElementById('char-atlas-anim-url');
+      const atlasMapInput = document.getElementById('char-atlas-map-url');
+      const atlasPngInput = document.getElementById('char-atlas-png-url');
       const secondAtlasUrl = document.getElementById('char-sprite-second-xml-url');
-      xmlUrl.value = sheet ? sheet.xmlUrl : '';
-      pngUrl.value = sheet ? sheet.pngUrl : '';
+
+      if (sheet && sheet.format === 'atlas') {
+        if (formatSelect) {
+          formatSelect.value = 'atlas';
+          formatSelect.dispatchEvent(new Event('change'));
+        }
+        if (atlasAnimInput) atlasAnimInput.value = sheet.atlasAnimUrl || '';
+        if (atlasMapInput) atlasMapInput.value = sheet.atlasMapUrl || '';
+        if (atlasPngInput) atlasPngInput.value = sheet.pngUrl || '';
+        xmlUrl.value = '';
+        pngUrl.value = '';
+      } else {
+        if (formatSelect && sheet) {
+          formatSelect.value = 'sparrow';
+          formatSelect.dispatchEvent(new Event('change'));
+        }
+        xmlUrl.value = sheet ? sheet.xmlUrl : '';
+        pngUrl.value = sheet ? sheet.pngUrl : '';
+        if (atlasAnimInput) atlasAnimInput.value = '';
+        if (atlasMapInput) atlasMapInput.value = '';
+        if (atlasPngInput) atlasPngInput.value = '';
+      }
       if (secondAtlasUrl) secondAtlasUrl.value = sheet ? (sheet.secondaryXmlUrl || '') : '';
       if (!sheet) {
         if (flipXInput) flipXInput.checked = false;
-        status.textContent = 'Paste public XML and PNG links. XML hosts must allow browser access (CORS).';
+        status.textContent = 'Paste public XML/Atlas and PNG links. Hosts must allow browser access (CORS).';
         document.getElementById('char-sprite-animation-list').replaceChildren();
         document.getElementById('char-sprite-prefix-options').replaceChildren();
         activeSpriteAnimation = '';
@@ -1986,45 +2181,263 @@
       return { animations, animationPrefixes, frames };
     }
 
+    function parseThreeFileTextureAtlas(animJson, spritemapJson) {
+      if (typeof parseTextureAtlas === 'function') {
+        return parseTextureAtlas(animJson, spritemapJson);
+      }
+      const sprites = (spritemapJson && spritemapJson.ATLAS && Array.isArray(spritemapJson.ATLAS.SPRITES))
+        ? spritemapJson.ATLAS.SPRITES
+        : [];
+      const spriteByName = new Map();
+      sprites.forEach(entry => {
+        const sp = entry && entry.SPRITE;
+        if (!sp || !sp.name) return;
+        const w = Number(sp.w) || 0;
+        const h = Number(sp.h) || 0;
+        spriteByName.set(String(sp.name), {
+          name: String(sp.name),
+          x: Number(sp.x) || 0,
+          y: Number(sp.y) || 0,
+          width: w,
+          height: h,
+          frameX: 0,
+          frameY: 0,
+          frameWidth: sp.rotated ? h : w,
+          frameHeight: sp.rotated ? w : h,
+          rotated: Boolean(sp.rotated)
+        });
+      });
+
+      const allFrames = Array.from(spriteByName.values()).filter(f => f.width > 0 && f.height > 0);
+      if (!allFrames.length) {
+        throw new Error('spritemap1.json contains no valid SPRITE entries.');
+      }
+
+      const animations = {};
+      const animationPrefixes = {};
+
+      const timeline = animJson && animJson.ANIMATION && animJson.ANIMATION.TIMELINE;
+      const layers = timeline && Array.isArray(timeline.LAYERS) ? timeline.LAYERS : [];
+      const symbolDict = (animJson && animJson.SYMBOL_DICTIONARY && Array.isArray(animJson.SYMBOL_DICTIONARY.Symbols))
+        ? new Map(animJson.SYMBOL_DICTIONARY.Symbols.map(s => [s.SYMBOL_name, s]))
+        : new Map();
+
+      function getKeyframeAt(layerFrames, frameIdx) {
+        if (!Array.isArray(layerFrames)) return null;
+        for (const kf of layerFrames) {
+          const start = Number(kf.index) || 0;
+          const dur = Math.max(1, Number(kf.duration) || 1);
+          if (frameIdx >= start && frameIdx < start + dur) return kf;
+        }
+        return null;
+      }
+
+      function getTimelineLength(targetLayers) {
+        let maxLen = 0;
+        targetLayers.forEach(l => {
+          const frames = Array.isArray(l.Frames) ? l.Frames : [];
+          frames.forEach(kf => {
+            const end = (Number(kf.index) || 0) + Math.max(1, Number(kf.duration) || 1);
+            if (end > maxLen) maxLen = end;
+          });
+        });
+        return maxLen;
+      }
+
+      function resolveFrameFromElements(elements, localFrameIdx, visited = new Set()) {
+        if (!Array.isArray(elements)) return null;
+        for (const el of elements) {
+          if (el && el.ATLAS_SPRITE_instance && el.ATLAS_SPRITE_instance.name !== undefined) {
+            const found = spriteByName.get(String(el.ATLAS_SPRITE_instance.name));
+            if (found) {
+              const m = el.ATLAS_SPRITE_instance.Matrix || el.ATLAS_SPRITE_instance.matrix;
+              const tx = Array.isArray(m) && m.length >= 6 ? Number(m[4]) || 0 : 0;
+              const ty = Array.isArray(m) && m.length >= 6 ? Number(m[5]) || 0 : 0;
+              return {
+                ...found,
+                frameX: found.frameX - tx,
+                frameY: found.frameY - ty
+              };
+            }
+          }
+          if (el && el.SYMBOL_Instance && el.SYMBOL_Instance.SYMBOL_name) {
+            const symName = el.SYMBOL_Instance.SYMBOL_name;
+            if (!visited.has(symName) && symbolDict.has(symName)) {
+              const nextVisited = new Set(visited);
+              nextVisited.add(symName);
+              const sym = symbolDict.get(symName);
+              const symLayers = sym && sym.TIMELINE && Array.isArray(sym.TIMELINE.LAYERS) ? sym.TIMELINE.LAYERS : [];
+              const symLen = Math.max(1, getTimelineLength(symLayers));
+              const loopMode = el.SYMBOL_Instance.loop || 'LP';
+              const firstFrame = Number(el.SYMBOL_Instance.firstFrame) || 0;
+              const symFrameIdx = loopMode === 'SF'
+                ? firstFrame
+                : loopMode === 'PO'
+                  ? Math.min(symLen - 1, firstFrame + localFrameIdx)
+                  : (firstFrame + localFrameIdx) % symLen;
+
+              for (let i = symLayers.length - 1; i >= 0; i--) {
+                const kf = getKeyframeAt(symLayers[i].Frames, symFrameIdx);
+                if (!kf) continue;
+                const resolved = resolveFrameFromElements(kf.elements, symFrameIdx - (Number(kf.index) || 0), nextVisited);
+                if (resolved) {
+                  const sm = el.SYMBOL_Instance.Matrix || el.SYMBOL_Instance.matrix;
+                  const stx = Array.isArray(sm) && sm.length >= 6 ? Number(sm[4]) || 0 : 0;
+                  const sty = Array.isArray(sm) && sm.length >= 6 ? Number(sm[5]) || 0 : 0;
+                  return {
+                    ...resolved,
+                    frameX: resolved.frameX - stx,
+                    frameY: resolved.frameY - sty
+                  };
+                }
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      // 1. Extract labeled frame ranges on root timeline layers
+      layers.forEach(layer => {
+        const frames = Array.isArray(layer.Frames) ? layer.Frames : [];
+        frames.forEach(kf => {
+          const label = typeof kf.name === 'string' ? kf.name.trim() : '';
+          if (!label) return;
+          const start = Number(kf.index) || 0;
+          const dur = Math.max(1, Number(kf.duration) || 1);
+          const collected = [];
+          for (let offset = 0; offset < dur; offset++) {
+            const absIdx = start + offset;
+            let frameSprite = resolveFrameFromElements(kf.elements, offset);
+            if (!frameSprite) {
+              for (let li = layers.length - 1; li >= 0; li--) {
+                const otherKf = getKeyframeAt(layers[li].Frames, absIdx);
+                if (!otherKf) continue;
+                frameSprite = resolveFrameFromElements(otherKf.elements, absIdx - (Number(otherKf.index) || 0));
+                if (frameSprite) break;
+              }
+            }
+            if (frameSprite) collected.push(frameSprite);
+          }
+          if (collected.length) {
+            animations[label] = collected;
+            animationPrefixes[label] = label;
+          }
+        });
+      });
+
+      // 2. If no frame labels exist, step through root timeline or symbol dictionary
+      if (!Object.keys(animations).length && layers.length) {
+        const totalLen = getTimelineLength(layers);
+        const timelineFrames = [];
+        for (let f = 0; f < totalLen; f++) {
+          for (let li = layers.length - 1; li >= 0; li--) {
+            const kf = getKeyframeAt(layers[li].Frames, f);
+            if (!kf) continue;
+            const resolved = resolveFrameFromElements(kf.elements, f - (Number(kf.index) || 0));
+            if (resolved) {
+              timelineFrames.push(resolved);
+              break;
+            }
+          }
+        }
+        if (timelineFrames.length) {
+          const defaultAnimName = (animJson && animJson.ANIMATION && animJson.ANIMATION.name) || 'idle';
+          animations[defaultAnimName] = timelineFrames;
+          animationPrefixes[defaultAnimName] = defaultAnimName;
+        }
+      }
+
+      // 3. Final fallback: group spritemap entries by prefix
+      if (!Object.keys(animations).length) {
+        allFrames.forEach(frame => {
+          const prefix = frame.name.replace(/\d+$/, '') || 'default';
+          if (!animations[prefix]) animations[prefix] = [];
+          animations[prefix].push(frame);
+          animationPrefixes[prefix] = prefix;
+        });
+      }
+
+      return { animations, animationPrefixes, frames: allFrames };
+    }
+
     document.getElementById('btn-char-load-sprite').addEventListener('click', async () => {
       const target = EditorState.selectedCharTarget;
       const song = AppState.activeSong;
       const button = document.getElementById('btn-char-load-sprite');
       const status = document.getElementById('char-sprite-status');
+      const format = document.getElementById('char-sprite-format')?.value || 'sparrow';
       button.disabled = true;
       try {
-        const xmlUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-xml-url').value.trim(), 'XML URL');
-        const pngUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-png-url').value.trim(), 'PNG URL');
-        const rawSecondUrl = document.getElementById('char-sprite-second-xml-url')?.value.trim() || '';
-        const secondaryXmlUrl = rawSecondUrl ? normalizeEditorAssetUrl(rawSecondUrl, 'Secondary Atlas URL') : '';
-        document.getElementById('char-sprite-xml-url').value = xmlUrl;
-        document.getElementById('char-sprite-png-url').value = pngUrl;
-        if (document.getElementById('char-sprite-second-xml-url')) {
-          document.getElementById('char-sprite-second-xml-url').value = secondaryXmlUrl;
-        }
-        status.textContent = 'Loading atlas XML and PNG…';
-        const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
-        const response = await fetch(fetchXmlUrl);
-        if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
-        const parsedPrimary = parseSparrowAtlas(await response.text());
-        const animations = { ...parsedPrimary.animations };
-        const animationPrefixes = { ...parsedPrimary.animationPrefixes };
-        const atlasFrames = [...parsedPrimary.frames];
+        let animations = {};
+        let animationPrefixes = {};
+        let atlasFrames = [];
+        let xmlUrl = '';
+        let pngUrl = '';
+        let atlasAnimUrl = '';
+        let atlasMapUrl = '';
+        let secondaryXmlUrl = '';
 
-        if (secondaryXmlUrl) {
-          const fetchSecondUrl = typeof normalizeGitHubAudioUrl === 'function'
-            ? normalizeGitHubAudioUrl(secondaryXmlUrl)
-            : secondaryXmlUrl;
-          const secondRes = await fetch(fetchSecondUrl);
-          if (!secondRes.ok) throw new Error(`Could not load secondary atlas (${secondRes.status}).`);
-          const secondText = await secondRes.text();
-          const parsedSecond = secondText.trim().startsWith('{') && typeof parseJsonAtlas === 'function'
-            ? parseJsonAtlas(secondText)
-            : parseSparrowAtlas(secondText);
-          Object.assign(animations, parsedSecond.animations);
-          Object.assign(animationPrefixes, parsedSecond.animationPrefixes);
-          atlasFrames.push(...parsedSecond.frames);
+        if (format === 'atlas') {
+          atlasAnimUrl = normalizeEditorAssetUrl(document.getElementById('char-atlas-anim-url').value.trim(), 'Animation.json URL');
+          atlasMapUrl = normalizeEditorAssetUrl(document.getElementById('char-atlas-map-url').value.trim(), 'spritemap1.json URL');
+          pngUrl = normalizeEditorAssetUrl(document.getElementById('char-atlas-png-url').value.trim(), 'spritemap1.png URL');
+          document.getElementById('char-atlas-anim-url').value = atlasAnimUrl;
+          document.getElementById('char-atlas-map-url').value = atlasMapUrl;
+          document.getElementById('char-atlas-png-url').value = pngUrl;
+          xmlUrl = atlasAnimUrl;
+
+          status.textContent = 'Loading Texture Atlas JSONs and PNG…';
+          const fetchAnimUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(atlasAnimUrl) : atlasAnimUrl;
+          const fetchMapUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(atlasMapUrl) : atlasMapUrl;
+          const [animRes, mapRes] = await Promise.all([fetch(fetchAnimUrl), fetch(fetchMapUrl)]);
+          if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
+          if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
+
+          const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
+          const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
+          const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, pngUrl);
+          animations = parsedAtlas.animations;
+          animationPrefixes = {};
+          atlasFrames = [];
+          var loadedAtlasData = parsedAtlas.atlasData;
+          var loadedAtlasSettings = parsedAtlas.animationSettings;
+          var loadedAtlasFPS = parsedAtlas.frameRate;
+        } else {
+          xmlUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-xml-url').value.trim(), 'XML URL');
+          pngUrl = normalizeEditorAssetUrl(document.getElementById('char-sprite-png-url').value.trim(), 'PNG URL');
+          const rawSecondUrl = document.getElementById('char-sprite-second-xml-url')?.value.trim() || '';
+          secondaryXmlUrl = rawSecondUrl ? normalizeEditorAssetUrl(rawSecondUrl, 'Secondary Atlas URL') : '';
+          document.getElementById('char-sprite-xml-url').value = xmlUrl;
+          document.getElementById('char-sprite-png-url').value = pngUrl;
+          if (document.getElementById('char-sprite-second-xml-url')) {
+            document.getElementById('char-sprite-second-xml-url').value = secondaryXmlUrl;
+          }
+          status.textContent = 'Loading atlas XML and PNG…';
+          const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
+          const response = await fetch(fetchXmlUrl);
+          if (!response.ok) throw new Error(`Could not load XML (${response.status}).`);
+          const parsedPrimary = parseSparrowAtlas(await response.text());
+          animations = { ...parsedPrimary.animations };
+          animationPrefixes = { ...parsedPrimary.animationPrefixes };
+          atlasFrames = [...parsedPrimary.frames];
+
+          if (secondaryXmlUrl) {
+            const fetchSecondUrl = typeof normalizeGitHubAudioUrl === 'function'
+              ? normalizeGitHubAudioUrl(secondaryXmlUrl)
+              : secondaryXmlUrl;
+            const secondRes = await fetch(fetchSecondUrl);
+            if (!secondRes.ok) throw new Error(`Could not load secondary atlas (${secondRes.status}).`);
+            const secondText = await secondRes.text();
+            const parsedSecond = secondText.trim().startsWith('{') && typeof parseJsonAtlas === 'function'
+              ? parseJsonAtlas(secondText)
+              : parseSparrowAtlas(secondText);
+            Object.assign(animations, parsedSecond.animations);
+            Object.assign(animationPrefixes, parsedSecond.animationPrefixes);
+            atlasFrames.push(...parsedSecond.frames);
+          }
         }
+
         const imageAsset = getImageAsset(pngUrl);
         if (imageAsset.failed) throw new Error('Could not load the sprite PNG.');
         if (!imageAsset.loaded) {
@@ -2046,26 +2459,36 @@
           }
         });
         song.customCharacters.spriteSheets[target] = {
+          format,
           xmlUrl,
           pngUrl,
+          ...(format === 'atlas' ? {
+            atlasAnimUrl,
+            atlasMapUrl,
+            isTextureAtlas: true,
+            atlasData: loadedAtlasData
+          } : {}),
           ...(secondaryXmlUrl ? { secondaryXmlUrl } : {}),
           animations,
           animationPrefixes,
           atlasFrames,
-          animationSettings,
+          animationSettings: {
+            ...animationSettings,
+            ...(loadedAtlasSettings || {})
+          },
           previewAnimation: Object.keys(animations)[0],
           offsetX: old.offsetX || 0,
           offsetY: old.offsetY || 0,
           scaleX: old.scaleX || 1,
           scaleY: old.scaleY || 1,
           flipX: Boolean(document.getElementById('char-sprite-flip-x')?.checked),
-          frameRate: 24
+          frameRate: loadedAtlasFPS || 24
         };
         markActiveCharacterModified();
         syncSpriteSheetControls();
         fitEditorViewToStageCamera('char');
         status.textContent = `${Object.keys(animations).length} animations loaded.`;
-        showToast('Custom sprite sheet loaded.', '#26ff6b');
+        showToast(format === 'atlas' ? 'Texture Atlas loaded.' : 'Custom sprite sheet loaded.', '#26ff6b');
       } catch (error) {
         status.textContent = error.message;
         showToast(`Could not load sprite sheet: ${error.message}`, '#ff3355');
@@ -2073,6 +2496,170 @@
         button.disabled = false;
       }
     });
+
+    
+document.getElementById('btn-char-link-sheet').addEventListener('click', async () => {
+  const button = document.getElementById('btn-char-link-sheet');
+  const status = document.getElementById('char-sprite-status');
+  const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+  const format = document.getElementById('char-link-format')?.value || 'sparrow';
+
+  if (!sheet) {
+    showToast('Load the main sprite sheet first.', '#ff3355');
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    let linkedSheet;
+    let animations = {};
+    let animationPrefixes = {};
+    let atlasFrames = [];
+    let atlasAnimUrl = '';
+    let atlasMapUrl = '';
+    let pngUrl = '';
+
+    if (format === 'atlas') {
+      atlasAnimUrl = normalizeEditorAssetUrl(
+        document.getElementById('char-link-anim-url').value.trim(),
+        'Extra Animation.json URL'
+      );
+      atlasMapUrl = normalizeEditorAssetUrl(
+        document.getElementById('char-link-map-url').value.trim(),
+        'Extra spritemap1.json URL'
+      );
+      pngUrl = normalizeEditorAssetUrl(
+        document.getElementById('char-link-atlas-png-url').value.trim(),
+        'Extra spritemap1.png URL'
+      );
+
+      const fetchAnimUrl = typeof normalizeGitHubAudioUrl === 'function'
+        ? normalizeGitHubAudioUrl(atlasAnimUrl) : atlasAnimUrl;
+      const fetchMapUrl = typeof normalizeGitHubAudioUrl === 'function'
+        ? normalizeGitHubAudioUrl(atlasMapUrl) : atlasMapUrl;
+
+      status.textContent = 'Loading extra Texture Atlas…';
+
+      const [animRes, mapRes] = await Promise.all([
+        fetch(fetchAnimUrl),
+        fetch(fetchMapUrl)
+      ]);
+
+      if (!animRes.ok) throw new Error(`Could not load extra Animation.json (${animRes.status}).`);
+      if (!mapRes.ok) throw new Error(`Could not load extra spritemap1.json (${mapRes.status}).`);
+
+      const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
+      const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
+      const parsed = parseAnimateTextureAtlas(animJson, mapJson, pngUrl);
+
+      animations = parsed.animations;
+      atlasFrames = parsed.frames || [];
+
+      linkedSheet = {
+        format: 'atlas',
+        isTextureAtlas: true,
+        atlasAnimUrl,
+        atlasMapUrl,
+        atlasData: parsed.atlasData,
+        pngUrl,
+        animations,
+        animationPrefixes: {},
+        atlasFrames,
+        animationSettings: parsed.animationSettings || {},
+        frameRate: parsed.frameRate || 24
+      };
+    } else {
+      const xmlUrl = normalizeEditorAssetUrl(
+        document.getElementById('char-link-xml-url').value.trim(),
+        'Extra XML URL'
+      );
+      pngUrl = normalizeEditorAssetUrl(
+        document.getElementById('char-link-png-url').value.trim(),
+        'Extra PNG URL'
+      );
+
+      status.textContent = 'Loading extra Sparrow sheet…';
+
+      const fetchXmlUrl = typeof normalizeGitHubAudioUrl === 'function'
+        ? normalizeGitHubAudioUrl(xmlUrl) : xmlUrl;
+      const response = await fetch(fetchXmlUrl);
+
+      if (!response.ok) throw new Error(`Could not load extra XML (${response.status}).`);
+
+      const parsed = parseSparrowAtlas(await response.text());
+
+      animations = parsed.animations;
+      animationPrefixes = parsed.animationPrefixes;
+      atlasFrames = parsed.frames;
+
+      linkedSheet = {
+        format: 'sparrow',
+        xmlUrl,
+        pngUrl,
+        animations,
+        animationPrefixes,
+        atlasFrames,
+        animationSettings: {},
+        frameRate: 24
+      };
+    }
+
+    const names = Object.keys(animations);
+
+    if (!names.length) {
+      throw new Error('No animations were found in the extra sheet.');
+    }
+
+    const existingNames = new Set(
+      Object.keys(getMergedSheetAnimations(sheet))
+    );
+    const duplicates = names.filter(name => existingNames.has(name));
+
+    if (duplicates.length) {
+      throw new Error(`These animation names already exist: ${duplicates.join(', ')}`);
+    }
+
+    const imageAsset = getImageAsset(pngUrl);
+
+    if (!imageAsset || imageAsset.failed) {
+      throw new Error('Could not load the extra PNG.');
+    }
+
+    if (!imageAsset.loaded) {
+      await new Promise((resolve, reject) => {
+        imageAsset.image.addEventListener('load', resolve, { once: true });
+        imageAsset.image.addEventListener(
+          'error',
+          () => reject(new Error('Could not load the extra PNG.')),
+          { once: true }
+        );
+      });
+    }
+
+    if (!Array.isArray(sheet.linkedSheets)) {
+      sheet.linkedSheets = [];
+    }
+
+    recordStudioHistory();
+    sheet.linkedSheets.push(linkedSheet);
+
+    markActiveCharacterModified();
+    syncSpriteAnimationPrefixOptions(sheet);
+    renderSpriteAnimationList();
+    syncEventControls();
+
+    status.textContent = `${names.length} extra animations linked.`;
+    showToast(`${names.length} extra animations added.`, '#26ff6b');
+  } catch (error) {
+    console.error('Link Extra Sheet error:', error);
+    status.textContent = error.message;
+    showToast(`Could not link extra sheet: ${error.message}`, '#ff3355');
+  } finally {
+    button.disabled = false;
+  }
+});
+
 
     ['char-sprite-scale-x', 'char-sprite-scale-y'].forEach(id => {
       const element = document.getElementById(id);
@@ -2109,22 +2696,36 @@
     document.getElementById('btn-char-add-animation').addEventListener('click', () => {
       const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       if (!sheet) return;
+
+      if (!sheet.animations) sheet.animations = {};
+      if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
+      if (!sheet.animationSettings) sheet.animationSettings = {};
+
       recordStudioHistory();
+
       const baseName = 'new_animation';
       let name = baseName;
       let suffix = 2;
+
       while (Object.prototype.hasOwnProperty.call(sheet.animations, name)) {
         name = `${baseName}_${suffix++}`;
       }
+
       sheet.animations[name] = [];
-      if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
       sheet.animationPrefixes[name] = '';
-      if (!sheet.animationSettings) sheet.animationSettings = {};
-      sheet.animationSettings[name] = { prefix: '', offsetX: 0, offsetY: 0, fps: 24, looped: false };
+      sheet.animationSettings[name] = {
+        prefix: '',
+        offsetX: 0,
+        offsetY: 0,
+        fps: 24,
+        looped: false
+      };
+
       sheet.previewAnimation = name;
       activeSpriteAnimation = name;
       activeSpriteAnimationTarget = EditorState.selectedCharTarget;
       activeSpriteAnimationStartedAt = performance.now() / 1000;
+
       expandedSpriteAnimations.add(name);
       markActiveCharacterModified();
       syncEventControls();
@@ -2558,11 +3159,18 @@
       });
       if (data.spriteSheet !== undefined) {
         const sheet = data.spriteSheet;
+        const isAtlas = sheet && sheet.format === 'atlas';
+        const hasValidPrimaryUrl = isAtlas
+          ? (typeof sheet.atlasAnimUrl === 'string' && /^https?:\/\//i.test(sheet.atlasAnimUrl) &&
+             typeof sheet.atlasMapUrl === 'string' && /^https?:\/\//i.test(sheet.atlasMapUrl))
+          : (typeof sheet.xmlUrl === 'string' && /^https?:\/\//i.test(sheet.xmlUrl));
         if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet) ||
-            typeof sheet.xmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.xmlUrl) ||
+            !hasValidPrimaryUrl ||
             typeof sheet.pngUrl !== 'string' || !/^https?:\/\//i.test(sheet.pngUrl) ||
             !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
-          throw new Error('Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
+          throw new Error(isAtlas
+            ? 'FlxAnimate Texture Atlas settings need HTTP(S) Animation.json, spritemap1.json, and PNG URLs.'
+            : 'Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
         }
         if (sheet.secondaryXmlUrl !== undefined && sheet.secondaryXmlUrl !== '' &&
             (typeof sheet.secondaryXmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.secondaryXmlUrl))) {
@@ -2572,9 +3180,24 @@
           throw new Error('Sprite sheet flipX must be true or false.');
         }
         Object.entries(sheet.animations).forEach(([name, frames]) => {
-          if (!name || !Array.isArray(frames) ||
-              !frames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
-                frame.width > 0 && frame.height > 0)) {
+          if (!name || !Array.isArray(frames) || !frames.length) {
+            throw new Error(`Sprite animation "${name}" has invalid frames.`);
+          }
+          const validFrames = frames.every(frame => {
+            if (!frame || typeof frame !== 'object') return false;
+            const hasSparrowRect = ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
+              frame.width > 0 && frame.height > 0;
+            const hasAtlasFrame = isAtlas && (
+              Array.isArray(frame.pieces) ||
+              Array.isArray(frame.layers) ||
+              Array.isArray(frame.elements) ||
+              Number.isFinite(frame.frameIndex) ||
+              Number.isFinite(frame.index) ||
+              typeof frame.symbolName === 'string'
+            );
+            return hasSparrowRect || hasAtlasFrame;
+          });
+          if (!validFrames) {
             throw new Error(`Sprite animation "${name}" has invalid frames.`);
           }
         });
@@ -2672,6 +3295,24 @@
         setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
         if (data.spriteSheet) {
+          if (data.spriteSheet.format === 'atlas' && data.spriteSheet.atlasAnimUrl && data.spriteSheet.atlasMapUrl) {
+            const [animRes, mapRes] = await Promise.all([
+              fetch(normalizeGitHubAudioUrl(data.spriteSheet.atlasAnimUrl)),
+              fetch(normalizeGitHubAudioUrl(data.spriteSheet.atlasMapUrl))
+            ]);
+            if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
+            if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
+            const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
+            const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
+            const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, data.spriteSheet.pngUrl);
+            data.spriteSheet.isTextureAtlas = true;
+            data.spriteSheet.atlasData = parsedAtlas.atlasData;
+            Object.entries(parsedAtlas.animations).forEach(([animName, animFrames]) => {
+              if (data.spriteSheet.animations[animName]) {
+                data.spriteSheet.animations[animName] = animFrames;
+              }
+            });
+          }
           song.customCharacters.spriteSheets[target] = data.spriteSheet;
           // Preload the PNG texture immediately so the character appears right away
           if (data.spriteSheet.pngUrl) {
@@ -2735,7 +3376,8 @@
       const linePoses = {};
       const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       if (spriteSheet) {
-        const animation = spriteSheet.animations[activeSpriteAnimation]
+        const mergedAnimations = getMergedSheetAnimations(spriteSheet);
+        const animation = mergedAnimations[activeSpriteAnimation]
           ? activeSpriteAnimation : spriteSheet.previewAnimation;
         linePoses[EditorState.selectedCharTarget] = {
           pose: EditorState.charTestPose,
@@ -2747,7 +3389,7 @@
       }
       renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
 
-      const ghostFrames = spriteSheet && spriteSheet.animations[ghostSpriteAnimation];
+      const ghostFrames = spriteSheet && getMergedSheetAnimations(spriteSheet)[ghostSpriteAnimation];
       const character = getCharacterStageTransform(EditorState.selectedCharTarget);
       if (ghostFrames && ghostFrames.length && character) {
         drawSpriteSheetCharacter(
@@ -3352,10 +3994,20 @@
     const atlasBox = document.getElementById('char-atlas-inputs');
 
     if (formatSelect && sparrowBox && atlasBox) {
+      // Ensure an "atlas" (FlxAnimate) option exists in the dropdown
+      if (!Array.from(formatSelect.options).some(opt => opt.value === 'atlas')) {
+        const opt = document.createElement('option');
+        opt.value = 'atlas';
+        opt.textContent = 'FlxAnimate Texture Atlas (Animation.json + spritemap1)';
+        formatSelect.appendChild(opt);
+      }
+
       const syncCharacterSpriteFormatInputs = () => {
         const isAtlas = formatSelect.value === 'atlas';
         sparrowBox.classList.toggle('hidden', isAtlas);
         atlasBox.classList.toggle('hidden', !isAtlas);
+        sparrowBox.style.display = isAtlas ? 'none' : '';
+        atlasBox.style.display = isAtlas ? '' : 'none';
       };
 
       formatSelect.addEventListener('change', syncCharacterSpriteFormatInputs);
@@ -3370,7 +4022,7 @@
     if (extraSelect) {
       const extraContainer = extraSelect.parentElement;
       const extraGroups = Array.from(extraContainer.children).filter(
-        (el) => el.tagName === 'DIV' && el.querySelector('input[type="url"]')
+        (el) => el.tagName === 'DIV' && el.querySelector('input[type="url"], input[type="text"]')
       );
 
       const syncExtraSheetFormatInputs = () => {
@@ -3380,6 +4032,8 @@
         if (extraGroups.length >= 2) {
           extraGroups[0].classList.toggle('hidden', isAtlas);
           extraGroups[1].classList.toggle('hidden', !isAtlas);
+          extraGroups[0].style.display = isAtlas ? 'none' : '';
+          extraGroups[1].style.display = isAtlas ? '' : 'none';
         }
       };
 

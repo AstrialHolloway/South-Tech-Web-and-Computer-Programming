@@ -289,25 +289,34 @@
     function getMergedSheetAnimations(sheet) {
       const merged = {};
       const sources = getAllCharacterSheetSources(sheet);
+
       for (let i = sources.length - 1; i >= 0; i--) {
         const src = sources[i];
         if (!src.animations || typeof src.animations !== 'object') continue;
+
         Object.entries(src.animations).forEach(([animName, frames]) => {
-          if (Array.isArray(frames) && frames.length) {
+          if (Array.isArray(frames)) {
             merged[animName] = frames;
           }
         });
       }
+
       return merged;
     }
 
     function resolveAnimationSourceSheet(sheet, animationName) {
       const sources = getAllCharacterSheetSources(sheet);
+
       for (const src of sources) {
-        if (src.animations && Array.isArray(src.animations[animationName]) && src.animations[animationName].length) {
+        if (
+          src.animations &&
+          Object.prototype.hasOwnProperty.call(src.animations, animationName) &&
+          Array.isArray(src.animations[animationName])
+        ) {
           return src;
         }
       }
+
       return sheet;
     }
 
@@ -392,26 +401,71 @@
         throw new Error('spritemap1.json contains no ATLAS.SPRITES entries.');
       }
 
+      const normalizeTimeline = tl => {
+        const rawLayers = (tl && (tl.L || tl.LAYERS)) || [];
+        return {
+          L: rawLayers.map(layer => ({
+            FR: ((layer && (layer.FR || layer.Frames)) || []).map(kf => ({
+              I: Number(kf.I ?? kf.index) || 0,
+              DU: Math.max(1, Number(kf.DU ?? kf.duration) || 1),
+              N: kf.N ?? kf.name ?? '',
+              E: ((kf && (kf.E || kf.elements)) || []).map(el => {
+                if (el.ASI || el.ATLAS_SPRITE_instance) {
+                  const a = el.ASI || el.ATLAS_SPRITE_instance;
+                  return {
+                    ASI: {
+                      N: String(a.N ?? a.name ?? ''),
+                      M: a.M || a.MX || a.Matrix || a.matrix,
+                      M3D: a.M3D || a.Matrix3D
+                    }
+                  };
+                }
+                if (el.SI || el.SYMBOL_Instance) {
+                  const s = el.SI || el.SYMBOL_Instance;
+                  return {
+                    SI: {
+                      SN: s.SN ?? s.SYMBOL_name ?? '',
+                      FF: Number(s.FF ?? s.firstFrame) || 0,
+                      LP: s.LP ?? s.loop ?? 'LP',
+                      M: s.M || s.MX || s.Matrix || s.matrix,
+                      M3D: s.M3D || s.Matrix3D,
+                      C: s.C || s.color
+                    }
+                  };
+                }
+                return el;
+              })
+            }))
+          }))
+        };
+      };
+
       const symbols = {};
-      const symbolList = animData && animData.SD && Array.isArray(animData.SD.S)
-        ? animData.SD.S
+      const rawSymbolDict = animData && (animData.SD || animData.SYMBOL_DICTIONARY);
+      const symbolList = rawSymbolDict && Array.isArray(rawSymbolDict.S || rawSymbolDict.Symbols)
+        ? (rawSymbolDict.S || rawSymbolDict.Symbols)
         : [];
       symbolList.forEach(sym => {
-        if (!sym || !sym.SN) return;
-        symbols[sym.SN] = sym;
+        const symName = sym && (sym.SN || sym.SYMBOL_name);
+        const symTl = sym && (sym.TL || sym.TIMELINE);
+        if (!symName || !symTl) return;
+        symbols[symName] = { SN: symName, TL: normalizeTimeline(symTl) };
       });
 
-      const mainAnim = animData && animData.AN;
-      if (!mainAnim || !mainAnim.TL || !Array.isArray(mainAnim.TL.L)) {
-        throw new Error('Animation.json is missing AN.TL.L timeline layers.');
+      const rawMainAnim = animData && (animData.AN || animData.ANIMATION);
+      const rawMainTl = rawMainAnim && (rawMainAnim.TL || rawMainAnim.TIMELINE);
+      if (!rawMainAnim || !rawMainTl || !Array.isArray(rawMainTl.L || rawMainTl.LAYERS)) {
+        throw new Error('Animation.json is missing timeline layers (AN.TL.L or ANIMATION.TIMELINE.LAYERS).');
       }
+      const mainTl = normalizeTimeline(rawMainTl);
 
-      const fps = Number(animData.MD && animData.MD.FRT) > 0 ? Number(animData.MD.FRT) : 24;
-      const mainSymbolName = mainAnim.SN || '';
+      const meta = animData.MD || animData.metadata || {};
+      const fps = Number(meta.FRT ?? meta.framerate) > 0 ? Number(meta.FRT ?? meta.framerate) : 24;
+      const mainSymbolName = rawMainAnim.SN || rawMainAnim.SYMBOL_name || rawMainAnim.name || '';
 
       // Calculate total frame count across all layers of the main timeline
       let totalFrames = 0;
-      mainAnim.TL.L.forEach(layer => {
+      mainTl.L.forEach(layer => {
         if (!layer || !Array.isArray(layer.FR)) return;
         layer.FR.forEach(kf => {
           const end = (Number(kf.I) || 0) + (Number(kf.DU) || 1);
@@ -420,53 +474,95 @@
       });
       if (totalFrames <= 0) totalFrames = 1;
 
-      // Extract named animations from frame labels (N) on any timeline layer, or fall back to main symbol
-      const animations = {};
-      const animationSettings = {};
-      const labelRanges = [];
+    
+      function sliceAnimateAtlasByLabels(animData, fallbackFps = 24) {
+        const rawMainAnim = animData?.AN || animData?.ANIMATION || {};
+        const rawMainTl = rawMainAnim?.TL || rawMainAnim?.TIMELINE || {};
+        const layers = Array.isArray(rawMainTl.L || rawMainTl.LAYERS)
+          ? (rawMainTl.L || rawMainTl.LAYERS)
+          : [];
+        const meta = animData?.MD || animData?.metadata || {};
+        const fps = Number(meta.FRT ?? meta.framerate) > 0
+          ? Number(meta.FRT ?? meta.framerate)
+          : fallbackFps;
 
-      mainAnim.TL.L.forEach(layer => {
-        if (!layer || !Array.isArray(layer.FR)) return;
-        layer.FR.forEach(kf => {
-          if (typeof kf.N === 'string' && kf.N.trim()) {
-            const start = Math.max(0, Number(kf.I) || 0);
-            const dur = Math.max(1, Number(kf.DU) || 1);
-            labelRanges.push({ name: kf.N.trim(), start, end: start + dur });
-          }
-        });
-      });
+        let totalFrames = 1;
+        const rawLabels = [];
 
-      if (labelRanges.length > 0) {
-        // Sort labels by start frame; if a label has duration 1 followed by unlabeled frames, extend until next label
-        labelRanges.sort((a, b) => a.start - b.start);
-        for (let i = 0; i < labelRanges.length; i++) {
-          const cur = labelRanges[i];
-          const nextStart = i + 1 < labelRanges.length ? labelRanges[i + 1].start : totalFrames;
-          const effectiveEnd = cur.end - cur.start <= 1 && nextStart > cur.start ? nextStart : cur.end;
-          const frameIndices = [];
-          for (let f = cur.start; f < effectiveEnd; f++) frameIndices.push(f);
-          if (frameIndices.length) {
-            animations[cur.name] = frameIndices;
-            animationSettings[cur.name] = {
-              prefix: cur.name,
-              offsetX: 0,
-              offsetY: 0,
-              fps,
-              looped: cur.name.toLowerCase().includes('idle') || cur.name.toLowerCase().includes('dance')
-            };
+        for (const layer of layers) {
+          const frames = Array.isArray(layer?.FR || layer?.Frames)
+            ? (layer.FR || layer.Frames)
+            : [];
+
+          for (const kf of frames) {
+            const start = Math.max(0, Number(kf.I ?? kf.index) || 0);
+            const du = Math.max(1, Number(kf.DU ?? kf.duration) || 1);
+            const end = start + du;
+
+            if (end > totalFrames) totalFrames = end;
+
+            const labelName = typeof (kf.N ?? kf.name) === 'string'
+              ? (kf.N ?? kf.name).trim()
+              : '';
+
+            if (labelName) {
+              rawLabels.push({ name: labelName, start, duration: du, end });
+            }
           }
         }
-      }
+
+  rawLabels.sort((a, b) => a.start - b.start || a.end - b.end);
+
+  const slices = {};
+
+  for (let i = 0; i < rawLabels.length; i++) {
+    const cur = rawLabels[i];
+    const next = rawLabels[i + 1];
+
+    const sliceEnd = next && next.start > cur.start
+      ? (cur.duration > 1 ? Math.min(cur.end, next.start) : next.start)
+      : cur.end;
+
+    const frameIndices = [];
+
+    for (let f = cur.start; f < Math.max(cur.start + 1, sliceEnd); f++) {
+      frameIndices.push(f);
+    }
+
+    slices[cur.name] = {
+      name: cur.name,
+      startFrame: cur.start,
+      endFrame: frameIndices[frameIndices.length - 1] + 1,
+      frameCount: frameIndices.length,
+      frames: frameIndices,
+      fps,
+      looped: /idle|dance|loop/i.test(cur.name)
+    };
+  }
+
+  return { fps, totalFrames, slices };
+}
+
+
+      const labelData = sliceAnimateAtlasByLabels(animData, fps);
+      const animations = {};
+      const animationSettings = {};
+
+      Object.entries(labelData.slices).forEach(([name, slice]) => {
+        animations[name] = slice.frames;
+        animationSettings[name] = {
+          fps: slice.fps,
+          looped: slice.looped
+        };
+      });
 
       if (!Object.keys(animations).length) {
         const fallbackName = mainSymbolName || 'idle';
-        const frameIndices = [];
-        for (let f = 0; f < totalFrames; f++) frameIndices.push(f);
-        animations[fallbackName] = frameIndices;
+        animations[fallbackName] = Array.from(
+          { length: totalFrames },
+          (_, index) => index
+        );
         animationSettings[fallbackName] = {
-          prefix: fallbackName,
-          offsetX: 0,
-          offsetY: 0,
           fps,
           looped: true
         };
@@ -474,12 +570,13 @@
 
       return {
         isTextureAtlas: true,
+        format: 'atlas',
         pngUrl,
         frameRate: fps,
         animations,
         animationSettings,
         atlasData: {
-          mainTimeline: mainAnim.TL,
+          mainTimeline: mainTl,
           symbols,
           sprites,
           totalFrames
@@ -488,9 +585,10 @@
     }
 
     function extractAnimateMatrix2D(element) {
-      // Adobe Animate exports either 2D M ([a, b, c, d, tx, ty]) or 4x4 row-major M3D (16 floats)
-      if (Array.isArray(element.M) && element.M.length >= 6) {
-        const m = element.M;
+      // Adobe Animate exports either 2D M / MX ([a, b, c, d, tx, ty]) or 4x4 row-major M3D (16 floats)
+      const mat2D = Array.isArray(element.M) ? element.M : (Array.isArray(element.MX) ? element.MX : null);
+      if (mat2D && mat2D.length >= 6) {
+        const m = mat2D;
         return new DOMMatrix([Number(m[0]) || 1, Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 1, Number(m[4]) || 0, Number(m[5]) || 0]);
       }
       if (Array.isArray(element.M3D) && element.M3D.length >= 16) {
@@ -682,12 +780,14 @@
       const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
       ctx.scale((scaleX || 1) * sheetScaleX * flipScaleX, (scaleY || 1) * sheetScaleY);
 
+
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
         const timelineFrame = Number.isFinite(frame) ? frame : 0;
         renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0);
         ctx.restore();
         return;
       }
+
 
       if (!frame || ![frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) ||
           frame.width <= 0 || frame.height <= 0) {
@@ -1578,7 +1678,16 @@
                   ? ((rawIndex % frames.length) + frames.length) % frames.length
                   : Math.min(frames.length - 1, Math.max(0, rawIndex));
                 const frame = frames[frameIndex];
-                if (frame && [frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) &&
+                if (item.isTextureAtlas && item.atlasData) {
+                  const timelineFrame = Number.isFinite(frame) ? frame : 0;
+                  ctx.save();
+                  ctx.globalAlpha *= item.opacity !== undefined ? item.opacity : 1;
+                  ctx.translate(item.x, item.y);
+                  if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
+                  ctx.scale((item.scaleX || 1) * (item.flipX ? -1 : 1), item.scaleY || 1);
+                  renderAnimateTimelineFrame(ctx, asset, item.atlasData, item.atlasData.mainTimeline, timelineFrame, 0);
+                  ctx.restore();
+                } else if (frame && [frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) &&
                     frame.width > 0 && frame.height > 0) {
                   const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
                   const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
