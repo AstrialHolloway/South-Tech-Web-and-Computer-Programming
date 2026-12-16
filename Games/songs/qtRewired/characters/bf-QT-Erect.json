@@ -4260,7 +4260,7 @@
       "totalFrames": 223
     },
     "animations": {
-      "Left": [
+      "singLEFT": [
         14,
         15,
         16,
@@ -4270,7 +4270,7 @@
         20,
         21
       ],
-      "Left Miss": [
+      "singLEFT-miss": [
         22,
         23,
         24,
@@ -4306,7 +4306,7 @@
         54,
         55
       ],
-      "Right": [
+      "singRIGHT": [
         56,
         57,
         58,
@@ -4315,7 +4315,7 @@
         61,
         62
       ],
-      "Up": [
+      "singUP": [
         109,
         110,
         111,
@@ -4324,7 +4324,7 @@
         114,
         115
       ],
-      "Right Miss": [
+      "singRIGHT-miss": [
         63,
         64,
         65,
@@ -4372,7 +4372,7 @@
         107,
         108
       ],
-      "Up Miss": [
+      "singUP-miss": [
         116,
         117,
         118,
@@ -4398,7 +4398,7 @@
         138,
         139
       ],
-      "Down Miss": [
+      "singDOWN-miss": [
         147,
         148,
         149,
@@ -4473,7 +4473,7 @@
         200,
         201
       ],
-      "Down": [
+      "singDOWN": [
         140,
         141,
         142,
@@ -4508,58 +4508,18 @@
         210
       ]
     },
-    "animationPrefixes": {},
+    "animationPrefixes": {
+      "singUP": "Up",
+      "singLEFT": "Left",
+      "singRIGHT": "Right",
+      "singDOWN": "Down",
+      "singUP-miss": "Up Miss",
+      "singDOWN-miss": "Down Miss",
+      "singLEFT-miss": "Left Miss",
+      "singRIGHT-miss": "Right Miss"
+    },
     "atlasFrames": [],
     "animationSettings": {
-      "Left": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Left",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Left Miss": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Left Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Right": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Right",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Up": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Up",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Right Miss": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Right Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Up Miss": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Up Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Down Miss": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Down Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
       "Idle": {
         "fps": 24,
         "looped": true,
@@ -4571,13 +4531,6 @@
         "fps": 24,
         "looped": false,
         "prefix": "Hey",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "Down": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Down",
         "offsetX": 0,
         "offsetY": 0
       },
@@ -4594,9 +4547,65 @@
         "prefix": "Cheer",
         "offsetX": 0,
         "offsetY": 0
+      },
+      "singUP": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Right",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Down",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP-miss": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Up Miss",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN-miss": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Down Miss",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT-miss": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Left Miss",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT-miss": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Right Miss",
+        "offsetX": 0,
+        "offsetY": 0
       }
     },
-    "previewAnimation": "caramelldansen up",
+    "previewAnimation": "Idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -73739,7 +73748,7 @@
             411,
             412
           ],
-          "caramelldansen up": [
+          "singUP-alt": [
             427,
             428,
             429,
@@ -73756,7 +73765,7 @@
             440,
             441
           ],
-          "caramelldansen left": [
+          "singLEFT-alt": [
             442,
             443,
             444,
@@ -73772,7 +73781,7 @@
             454,
             455
           ],
-          "caramelldansen down": [
+          "singDOWN-alt": [
             413,
             414,
             415,
@@ -73788,7 +73797,7 @@
             425,
             426
           ],
-          "caramelldansen right": [
+          "singRIGHT-alt": [
             456,
             457,
             458,
@@ -73804,7 +73813,7 @@
             468,
             469
           ],
-          "caramelldansen down miss": [
+          "singDOWN-alt-miss": [
             470,
             471,
             472,
@@ -73820,7 +73829,7 @@
             482,
             483
           ],
-          "caramelldansen up miss": [
+          "singUP-alt-miss": [
             484,
             485,
             486,
@@ -73837,7 +73846,7 @@
             497,
             498
           ],
-          "caramelldansen left miss": [
+          "singLEFT-alt-miss": [
             499,
             500,
             501,
@@ -73853,7 +73862,7 @@
             511,
             512
           ],
-          "caramelldansen right miss": [
+          "singRIGHT-alt-miss": [
             513,
             514,
             515,
@@ -74007,69 +74016,22 @@
             80
           ]
         },
-        "animationPrefixes": {},
+        "animationPrefixes": {
+          "singUP-alt": "caramelldansen up",
+          "singDOWN-alt": "caramelldansen down",
+          "singLEFT-alt": "caramelldansen left",
+          "singRIGHT-alt": "caramelldansen right",
+          "singUP-alt-miss": "caramelldansen up miss",
+          "singDOWN-alt-miss": "caramelldansen down miss",
+          "singLEFT-alt-miss": "caramelldansen left miss",
+          "singRIGHT-alt-miss": "caramelldansen right miss"
+        },
         "atlasFrames": [],
         "animationSettings": {
           "exhale": {
             "fps": 24,
             "looped": false,
             "prefix": "exhale",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen up": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen up",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen left": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen left",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen down": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen down",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen right": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen right",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen down miss": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen down miss",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen up miss": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen up miss",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen left miss": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen left miss",
-            "offsetX": 0,
-            "offsetY": 0
-          },
-          "caramelldansen right miss": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen right miss",
             "offsetX": 0,
             "offsetY": 0
           },
@@ -74086,6 +74048,62 @@
             "prefix": "super hey",
             "offsetX": 0,
             "offsetY": 0
+          },
+          "singUP-alt": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-alt": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-alt": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-alt": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-alt-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen up miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-alt-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen down miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-alt-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen left miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-alt-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen right miss",
+            "offsetX": 0,
+            "offsetY": 0
           }
         },
         "frameRate": 24
@@ -74093,23 +74111,23 @@
     ],
     "animationOrder": [
       "Idle",
-      "Up",
-      "Down",
-      "Left",
-      "Right",
-      "Up Miss",
-      "Down Miss",
-      "Left Miss",
-      "Right Miss",
-      "caramelldansen up",
-      "caramelldansen down",
-      "caramelldansen left",
-      "caramelldansen right",
-      "caramelldansen up miss",
-      "caramelldansen down miss",
-      "caramelldansen left miss",
+      "singLEFT",
+      "singUP",
+      "singDOWN",
+      "singRIGHT",
+      "singLEFT-miss",
+      "singUP-miss",
+      "singDOWN-miss",
+      "singRIGHT-miss",
+      "singUP-alt",
+      "singDOWN-alt",
+      "singLEFT-alt",
+      "singRIGHT-alt",
+      "singUP-alt-miss",
+      "singDOWN-alt-miss",
+      "singLEFT-alt-miss",
+      "singRIGHT-alt-miss",
       "exhale",
-      "caramelldansen right miss",
       "shoulder swish",
       "super hey",
       "Hey",

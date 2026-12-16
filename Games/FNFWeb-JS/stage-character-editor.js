@@ -3158,81 +3158,176 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         }
       });
       if (data.spriteSheet !== undefined) {
-        const sheet = data.spriteSheet;
-        const isAtlas = sheet && sheet.format === 'atlas';
-        const hasValidPrimaryUrl = isAtlas
-          ? (typeof sheet.atlasAnimUrl === 'string' && /^https?:\/\//i.test(sheet.atlasAnimUrl) &&
-             typeof sheet.atlasMapUrl === 'string' && /^https?:\/\//i.test(sheet.atlasMapUrl))
-          : (typeof sheet.xmlUrl === 'string' && /^https?:\/\//i.test(sheet.xmlUrl));
-        if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet) ||
-            !hasValidPrimaryUrl ||
-            typeof sheet.pngUrl !== 'string' || !/^https?:\/\//i.test(sheet.pngUrl) ||
-            !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
-          throw new Error(isAtlas
-            ? 'FlxAnimate Texture Atlas settings need HTTP(S) Animation.json, spritemap1.json, and PNG URLs.'
-            : 'Sprite sheet settings need HTTP(S) XML and PNG URLs and animation frames.');
-        }
-        if (sheet.secondaryXmlUrl !== undefined && sheet.secondaryXmlUrl !== '' &&
-            (typeof sheet.secondaryXmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.secondaryXmlUrl))) {
-          throw new Error('Secondary atlas URL must use HTTP or HTTPS.');
-        }
-        if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
-          throw new Error('Sprite sheet flipX must be true or false.');
-        }
-        Object.entries(sheet.animations).forEach(([name, frames]) => {
-          if (!name || !Array.isArray(frames) || !frames.length) {
-            throw new Error(`Sprite animation "${name}" has invalid frames.`);
+        const validateSheetEntry = (sheet, labelPrefix = 'Sprite sheet') => {
+          const isAtlas = Boolean(
+            sheet && (
+              sheet.format === 'atlas' ||
+              sheet.isTextureAtlas ||
+              (sheet.atlasAnimUrl && sheet.atlasMapUrl)
+            )
+          );
+          if (isAtlas && sheet) {
+            sheet.format = 'atlas';
+            sheet.isTextureAtlas = true;
+            if (!sheet.atlasAnimUrl && sheet.xmlUrl) sheet.atlasAnimUrl = sheet.xmlUrl;
+            if (!sheet.atlasMapUrl && sheet.pngUrl) {
+              sheet.atlasMapUrl = sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1');
+            }
           }
-          const validFrames = frames.every(frame => {
-            if (!frame || typeof frame !== 'object') return false;
-            const hasSparrowRect = ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
-              frame.width > 0 && frame.height > 0;
-            const hasAtlasFrame = isAtlas && (
-              Array.isArray(frame.pieces) ||
-              Array.isArray(frame.layers) ||
-              Array.isArray(frame.elements) ||
-              Number.isFinite(frame.frameIndex) ||
-              Number.isFinite(frame.index) ||
-              typeof frame.symbolName === 'string'
-            );
-            return hasSparrowRect || hasAtlasFrame;
-          });
-          if (!validFrames) {
-            throw new Error(`Sprite animation "${name}" has invalid frames.`);
+          const hasValidPrimaryUrl = isAtlas
+            ? (typeof sheet.atlasAnimUrl === 'string' && /^https?:\/\//i.test(sheet.atlasAnimUrl) &&
+               typeof sheet.atlasMapUrl === 'string' && /^https?:\/\//i.test(sheet.atlasMapUrl))
+            : (typeof sheet.xmlUrl === 'string' && /^https?:\/\//i.test(sheet.xmlUrl));
+          if (!sheet || typeof sheet !== 'object' || Array.isArray(sheet) ||
+              !hasValidPrimaryUrl ||
+              typeof sheet.pngUrl !== 'string' || !/^https?:\/\//i.test(sheet.pngUrl) ||
+              !sheet.animations || typeof sheet.animations !== 'object' || Array.isArray(sheet.animations)) {
+            throw new Error(isAtlas
+              ? `${labelPrefix}: FlxAnimate Texture Atlas settings need HTTP(S) Animation.json, spritemap1.json, and PNG URLs.`
+              : `${labelPrefix}: settings need HTTP(S) XML and PNG URLs and animation frames.`);
           }
-        });
-        if (sheet.atlasFrames !== undefined &&
-            (!Array.isArray(sheet.atlasFrames) ||
-             !sheet.atlasFrames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
-               frame.width > 0 && frame.height > 0 &&
-               (frame.name === undefined || typeof frame.name === 'string')))) {
-          throw new Error('Sprite sheet atlas frames are invalid.');
-        }
-        if (sheet.animationPrefixes !== undefined) {
-          if (!sheet.animationPrefixes || typeof sheet.animationPrefixes !== 'object' || Array.isArray(sheet.animationPrefixes)) {
-            throw new Error('Sprite animation prefixes are invalid.');
+          if (sheet.secondaryXmlUrl !== undefined && sheet.secondaryXmlUrl !== '' &&
+              (typeof sheet.secondaryXmlUrl !== 'string' || !/^https?:\/\//i.test(sheet.secondaryXmlUrl))) {
+            throw new Error(`${labelPrefix}: Secondary atlas URL must use HTTP or HTTPS.`);
           }
-          Object.entries(sheet.animationPrefixes).forEach(([name, prefix]) => {
-            if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || typeof prefix !== 'string') {
-              throw new Error(`Sprite animation "${name}" has an invalid prefix.`);
+          if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
+            throw new Error(`${labelPrefix}: flipX must be true or false.`);
+          }
+          Object.entries(sheet.animations).forEach(([name, frames]) => {
+            if (!name || !Array.isArray(frames) || !frames.length) {
+              throw new Error(`Sprite animation "${name}" has invalid frames.`);
+            }
+            const validFrames = frames.every(frame => {
+              if (!frame || typeof frame !== 'object') return false;
+              if (isAtlas) return true;
+              return ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
+                frame.width > 0 && frame.height > 0;
+            });
+            if (!validFrames) {
+              throw new Error(`Sprite animation "${name}" has invalid frames.`);
             }
           });
-        }
-        if (sheet.animationSettings !== undefined) {
-          if (!sheet.animationSettings || typeof sheet.animationSettings !== 'object' || Array.isArray(sheet.animationSettings)) {
-            throw new Error('Sprite animation settings are invalid.');
+          if (sheet.atlasFrames !== undefined &&
+              (!Array.isArray(sheet.atlasFrames) ||
+               !sheet.atlasFrames.every(frame => frame && ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
+                 frame.width > 0 && frame.height > 0 &&
+                 (frame.name === undefined || typeof frame.name === 'string')))) {
+            throw new Error(`${labelPrefix}: atlas frames are invalid.`);
           }
-          Object.entries(sheet.animationSettings).forEach(([name, settings]) => {
-            if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || !settings ||
-                typeof settings !== 'object' || Array.isArray(settings) ||
-                (settings.prefix !== undefined && typeof settings.prefix !== 'string') ||
-                (settings.offsetX !== undefined && !Number.isFinite(settings.offsetX)) ||
-                (settings.offsetY !== undefined && !Number.isFinite(settings.offsetY)) ||
-                (settings.fps !== undefined && (!Number.isFinite(settings.fps) || settings.fps < 1)) ||
-                (settings.looped !== undefined && typeof settings.looped !== 'boolean')) {
-              throw new Error(`Sprite animation "${name}" has invalid settings.`);
+          if (sheet.animationPrefixes !== undefined) {
+            if (!sheet.animationPrefixes || typeof sheet.animationPrefixes !== 'object' || Array.isArray(sheet.animationPrefixes)) {
+              throw new Error(`${labelPrefix}: animation prefixes are invalid.`);
+            }
+            Object.entries(sheet.animationPrefixes).forEach(([name, prefix]) => {
+              if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || typeof prefix !== 'string') {
+                throw new Error(`Sprite animation "${name}" has an invalid prefix.`);
+              }
+            });
+          }
+          if (sheet.animationSettings !== undefined) {
+            if (!sheet.animationSettings || typeof sheet.animationSettings !== 'object' || Array.isArray(sheet.animationSettings)) {
+              throw new Error(`${labelPrefix}: animation settings are invalid.`);
+            }
+            Object.entries(sheet.animationSettings).forEach(([name, settings]) => {
+              if (!Object.prototype.hasOwnProperty.call(sheet.animations, name) || !settings ||
+                  typeof settings !== 'object' || Array.isArray(settings) ||
+                  (settings.prefix !== undefined && typeof settings.prefix !== 'string') ||
+                  (settings.offsetX !== undefined && !Number.isFinite(settings.offsetX)) ||
+                  (settings.offsetY !== undefined && !Number.isFinite(settings.offsetY)) ||
+                  (settings.fps !== undefined && (!Number.isFinite(settings.fps) || settings.fps < 1)) ||
+                  (settings.looped !== undefined && typeof settings.looped !== 'boolean')) {
+                throw new Error(`Sprite animation "${name}" has invalid settings.`);
+              }
+            });
+          }
+        };
+
+        validateSheetEntry(data.spriteSheet);
+        if (Array.isArray(data.spriteSheet.linkedSheets)) {
+          data.spriteSheet.linkedSheets.forEach((linked, idx) => {
+            validateSheetEntry(linked, `Linked sheet ${idx + 1}`);
+          });
+        }
+      }
+    }
+
+    function sanitizeSpriteSheetForExport(sheet) {
+      if (!sheet || typeof sheet !== 'object') return null;
+      const { _cachedAsset, _cachedAssetUrl, atlasData, linkedSheets, ...rest } = sheet;
+      const isAtlas = Boolean(
+        rest.format === 'atlas' ||
+        rest.isTextureAtlas ||
+        (rest.atlasAnimUrl && rest.atlasMapUrl)
+      );
+      const cleaned = {
+        ...rest,
+        ...(isAtlas ? {
+          format: 'atlas',
+          isTextureAtlas: true,
+          atlasAnimUrl: rest.atlasAnimUrl || rest.xmlUrl || '',
+          atlasMapUrl: rest.atlasMapUrl || (rest.pngUrl ? rest.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : ''),
+          // Store lightweight frame placeholders for JSON portability; full atlasData rebuilds on import
+          animations: Object.fromEntries(
+            Object.entries(rest.animations || {}).map(([animName, frames]) => [
+              animName,
+              Array.isArray(frames) ? frames.map((_, idx) => ({ frameIndex: idx })) : []
+            ])
+          )
+        } : {})
+      };
+      if (Array.isArray(linkedSheets) && linkedSheets.length) {
+        cleaned.linkedSheets = linkedSheets.map(ls => sanitizeSpriteSheetForExport(ls)).filter(Boolean);
+      }
+      return cleaned;
+    }
+
+    async function hydrateImportedSpriteSheet(sheet) {
+      if (!sheet || typeof sheet !== 'object') return;
+      const isAtlas = Boolean(
+        sheet.format === 'atlas' ||
+        sheet.isTextureAtlas ||
+        (sheet.atlasAnimUrl && sheet.atlasMapUrl)
+      );
+      if (isAtlas) {
+        sheet.format = 'atlas';
+        sheet.isTextureAtlas = true;
+        const animUrl = sheet.atlasAnimUrl || sheet.xmlUrl;
+        const mapUrl = sheet.atlasMapUrl || (sheet.pngUrl ? sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : '');
+        const [animRes, mapRes] = await Promise.all([
+          fetch(normalizeGitHubAudioUrl(animUrl)),
+          fetch(normalizeGitHubAudioUrl(mapUrl))
+        ]);
+        if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
+        if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
+        const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
+        const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
+        const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, sheet.pngUrl);
+        sheet.atlasAnimUrl = animUrl;
+        sheet.atlasMapUrl = mapUrl;
+        sheet.atlasData = parsedAtlas.atlasData;
+
+        const savedAnimKeys = Object.keys(sheet.animations || {});
+        if (savedAnimKeys.length) {
+          savedAnimKeys.forEach(animName => {
+            const prefix = (sheet.animationSettings && sheet.animationSettings[animName]?.prefix) ||
+              (sheet.animationPrefixes && sheet.animationPrefixes[animName]) ||
+              animName;
+            if (parsedAtlas.animations[animName]) {
+              sheet.animations[animName] = parsedAtlas.animations[animName];
+            } else if (parsedAtlas.animations[prefix]) {
+              sheet.animations[animName] = parsedAtlas.animations[prefix];
             }
           });
+        } else {
+          sheet.animations = parsedAtlas.animations;
+        }
+      }
+      if (sheet.pngUrl) {
+        getImageAsset(sheet.pngUrl, sheet);
+      }
+      if (Array.isArray(sheet.linkedSheets)) {
+        for (const linked of sheet.linkedSheets) {
+          await hydrateImportedSpriteSheet(linked);
         }
       }
     }
@@ -3241,12 +3336,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       const target = EditorState.selectedCharTarget;
       try {
         const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
-        // Strip transient runtime cache references before serializing
-        let cleanSpriteSheet = null;
-        if (spriteSheet) {
-          const { _cachedAsset, _cachedAssetUrl, ...serializableSheet } = spriteSheet;
-          cleanSpriteSheet = serializableSheet;
-        }
+        const cleanSpriteSheet = sanitizeSpriteSheetForExport(spriteSheet);
         const characterJson = {
           version: 1,
           parts: cleanSpriteSheet ? [] : getActiveCharacterShapes(),
@@ -3263,7 +3353,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         a.click();
         URL.revokeObjectURL(url);
         showToast(
-          cleanSpriteSheet ? 'Downloaded XML+PNG character JSON!' : 'Downloaded character JSON!',
+          cleanSpriteSheet
+            ? (cleanSpriteSheet.format === 'atlas' ? 'Downloaded Texture Atlas character JSON!' : 'Downloaded XML+PNG character JSON!')
+            : 'Downloaded character JSON!',
           '#00f0ff'
         );
       } catch (e) {
@@ -3280,7 +3372,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       const song = AppState.activeSong;
       const target = EditorState.selectedCharTarget;
       try {
-        const data = JSON.parse(await file.text());
+        const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
         validateCharacterImport(data);
         const importedIcon = data.icon === undefined
           ? null : normalizeCharacterIcons({ [target]: data.icon })[target];
@@ -3295,29 +3387,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
         if (data.spriteSheet) {
-          if (data.spriteSheet.format === 'atlas' && data.spriteSheet.atlasAnimUrl && data.spriteSheet.atlasMapUrl) {
-            const [animRes, mapRes] = await Promise.all([
-              fetch(normalizeGitHubAudioUrl(data.spriteSheet.atlasAnimUrl)),
-              fetch(normalizeGitHubAudioUrl(data.spriteSheet.atlasMapUrl))
-            ]);
-            if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
-            if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
-            const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
-            const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
-            const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, data.spriteSheet.pngUrl);
-            data.spriteSheet.isTextureAtlas = true;
-            data.spriteSheet.atlasData = parsedAtlas.atlasData;
-            Object.entries(parsedAtlas.animations).forEach(([animName, animFrames]) => {
-              if (data.spriteSheet.animations[animName]) {
-                data.spriteSheet.animations[animName] = animFrames;
-              }
-            });
-          }
+          await hydrateImportedSpriteSheet(data.spriteSheet);
           song.customCharacters.spriteSheets[target] = data.spriteSheet;
-          // Preload the PNG texture immediately so the character appears right away
-          if (data.spriteSheet.pngUrl) {
-            getImageAsset(data.spriteSheet.pngUrl, data.spriteSheet);
-          }
         } else {
           delete song.customCharacters.spriteSheets[target];
         }
@@ -3332,7 +3403,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         SoundEngine.playMenuSFX('confirm');
         showToast(
           data.spriteSheet
-            ? 'XML+PNG character imported! Export the chart to save it with this song.'
+            ? (data.spriteSheet.format === 'atlas'
+                ? 'Texture Atlas character imported! Export the chart to save it with this song.'
+                : 'XML+PNG character imported! Export the chart to save it with this song.')
             : 'Character imported! Export the chart to save it with this song.',
           '#26ff6b'
         );
