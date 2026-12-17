@@ -1,13 +1,89 @@
 {
   "format": "FNF_EVENTS_V1",
-  "title": "Blissful (Erect Mix) (WIP)",
+  "title": "Blissful (Erect Mix)",
   "bpm": 152,
-  "exportedAt": "2026-12-16T17:18:36.375Z",
+  "exportedAt": "2026-12-17T04:27:23.187Z",
   "events": [
     {
-      "time": 0,
+      "time": -9800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": -8900,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_1.ogg",
+      "soundName": "qt_erect_intro_1.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
+      "time": -8900,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "qt erect intro 1",
+      "forced": true,
+      "context": "LOCK",
+      "revertToIdle": false
+    },
+    {
+      "time": -5459,
+      "type": "play-animation",
+      "lineId": "player",
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s",
+      "animation": "super hey",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": -5459,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/bf_erect_yeah.ogg",
+      "soundName": "bf_erect_yeah.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
+      "time": -5459,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": -3453.947,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "qt erect intro 2",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": -3453.947,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": -2700,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_2.ogg",
+      "soundName": "qt_erect_intro_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s"
     },
     {
       "time": 6316,
@@ -23,7 +99,8 @@
       "time": 17859,
       "name": "ZoomCamera",
       "val1": "{\"duration\":40,\"widescreenScaleX\":0,\"widescreenScaleY\":0,\"ease\":\"expo\",\"mode\":\"stage\",\"easeDir\":\"Out\",\"zoom\":1.14}",
-      "val2": ""
+      "val2": "",
+      "type": "play-animation"
     },
     {
       "time": 17862,
@@ -54,7 +131,8 @@
       "time": 37895,
       "name": "ZoomCamera",
       "val1": "{\"duration\":32,\"widescreenScaleX\":0,\"widescreenScaleY\":0,\"ease\":\"expo\",\"mode\":\"stage\",\"easeDir\":\"Out\",\"zoom\":1}",
-      "val2": ""
+      "val2": "",
+      "type": "play-animation"
     },
     {
       "time": 39474,
@@ -142,7 +220,8 @@
       "lineId": "opponent",
       "animation": "longAssDance",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": false
     },
     {
       "time": 87632,
@@ -277,6 +356,62 @@
       "time": 225000,
       "type": "character-focus",
       "lineId": "player"
+    },
+    {
+      "time": 232894.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_ending.ogg",
+      "soundName": "qt_erect_ending.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 232894.739,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 233352.739,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "animation": "qt erect ending",
+      "forced": true,
+      "context": "NONE",
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 240836.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/bf_erect_shoulder_swish.ogg",
+      "soundName": "bf_erect_shoulder_swish.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 240836.739,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 240852.739,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "shoulder swish",
+      "forced": true,
+      "context": "NONE",
+      "sectionHint": "ending",
+      "sectionTimeUnit": "s"
     }
   ]
 }
