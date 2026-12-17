@@ -1,0 +1,13 @@
+[
+  {
+    "version": "v2.7",
+    "date": "2026-12-17",
+    "title": "Update Log & Stage Camera Fix",
+    "changes": [
+      "Added Update Log menu button and panel",
+      "Logs are now loaded dynamically from updateLog.json",
+      "Fixed the stage camera zoom being called twice so the stage camera was 2x the set value",
+      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates"
+    ]
+  }
+]

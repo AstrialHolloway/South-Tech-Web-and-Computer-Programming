@@ -3,7 +3,7 @@
     // =========================================================================
     function showMenuPanel(panelId) {
       if (panelId !== 'panel-options') listeningBind = null;
-      ['panel-freeplay', 'panel-upload', 'panel-share', 'panel-options'].forEach(id => {
+      ['panel-freeplay', 'panel-upload', 'panel-share', 'panel-options', 'panel-update-log'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         if (id === panelId) {
@@ -38,6 +38,71 @@
       SoundEngine.playMenuSFX('scroll');
       syncOptionsUI();
       showMenuPanel('panel-options');
+    });
+    async function loadUpdateLog() {
+      const container = document.getElementById('update-log-list');
+      if (!container) return;
+
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40 text-xs font-mono-code text-slate-400">
+          Loading update log...
+        </div>`;
+
+      try {
+        const res = await fetch('songs/updateLog.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const updates = Array.isArray(data) ? data : (Array.isArray(data.updates) ? data.updates : []);
+
+        if (!updates.length) {
+          container.innerHTML = `
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40 text-xs font-mono-code text-slate-400">
+              No updates listed yet.
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = updates.map(entry => {
+          const version = entry.version ?? 'Update';
+          const date = entry.date ?? '';
+          const title = entry.title ? `<div class="text-xs font-mono-code font-bold text-cyan-300">${escapeHtml(entry.title)}</div>` : '';
+          const changes = Array.isArray(entry.changes)
+            ? entry.changes.map(c => `<li>${escapeHtml(String(c))}</li>`).join('')
+            : '';
+
+          return `
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-sm text-[#ffe600]">${escapeHtml(String(version))}</span>
+                <span class="text-xs font-mono-code text-slate-400">${escapeHtml(String(date))}</span>
+              </div>
+              ${title}
+              <ul class="text-xs sm:text-sm text-slate-200 font-mono-code list-disc list-inside space-y-1">
+                ${changes}
+              </ul>
+            </div>`;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-rose-500/50 text-xs font-mono-code text-rose-300">
+            Failed to load updateLog.json (${escapeHtml(err.message)})
+          </div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('menu-btn-update-log').addEventListener('click', () => {
+      SoundEngine.playMenuSFX('scroll');
+      showMenuPanel('panel-update-log');
+      loadUpdateLog();
     });
 
     // Difficulty buttons

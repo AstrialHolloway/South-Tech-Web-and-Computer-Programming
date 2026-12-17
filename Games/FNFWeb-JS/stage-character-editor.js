@@ -1316,32 +1316,29 @@
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
 
+      ctx.save();
+      ctx.translate(640, 360);
+      ctx.scale(cameraZoom, cameraZoom);
+      ctx.translate(-640, -360);
+
       const nowSec = performance.now() / 1000;
       stagePreviewRig = getCharacterRigTransform(-1, nowSec, AppState.activeSong.bpm || 120);
       renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
 
-      if (showCamFrame) {
-        const boxW = 1280 / cameraZoom;
-        const boxH = 720 / cameraZoom;
-        const boxX = 640 - boxW / 2;
-        const boxY = 360 - boxH / 2;
-        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, boxX, boxY, boxW, boxH);
-      }
-
       // Selection Bounding Box for Selected Stage Layer
       const sel = getSelectedStageItem();
       if (sel) {
-        const viewZoom = getEditorViewportState('stage').zoom;
-        ctx.save();
-        ctx.translate(640, 360);
-        ctx.scale(cameraZoom, cameraZoom);
-        ctx.translate(-640, -360);
         ctx.strokeStyle = '#00f0ff';
         ctx.lineWidth = 3 / (cameraZoom * viewZoom);
         ctx.setLineDash([8 / (cameraZoom * viewZoom), 6 / (cameraZoom * viewZoom)]);
         const b = getStageItemBounds(sel);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
-        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (showCamFrame) {
+        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom);
       }
 
       ctx.restore();

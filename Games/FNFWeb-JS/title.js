@@ -96,3 +96,19 @@
 
     // Fetch GitHub songs once all engine scripts are ready.
     fetchGithubSongs(false);
+
+    // Sync title screen version badge with the most recent entry in updateLog.json
+    (async function syncTitleVersion() {
+      const badge = document.getElementById('title-version-badge');
+      if (!badge) return;
+      try {
+        const res = await fetch('songs/updateLog.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const updates = Array.isArray(data) ? data : (Array.isArray(data.updates) ? data.updates : []);
+        const latestVersion = updates[0]?.version;
+        if (latestVersion) {
+          badge.textContent = `WEB RHYTHM ENGINE ${latestVersion} // CUSTOM CHARTER EDITION`;
+        }
+      } catch (_) {}
+    })();

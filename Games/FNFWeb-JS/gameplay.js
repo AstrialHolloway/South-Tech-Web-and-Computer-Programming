@@ -1337,17 +1337,18 @@
       const shakeY = GameState.screenShake > 0 ? (Math.random() - 0.5) * 14 : 0;
       if (GameState.screenShake > 0) GameState.screenShake = Math.max(0, GameState.screenShake - dt);
 
+      const stageScale = viewW / 1280;
       ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
-      ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
-      ctx.translate(-viewW / 2, -viewH / 2);
+      ctx.scale(stageScale * GameState.cameraZoom, stageScale * GameState.cameraZoom);
+      ctx.translate(-640, -360);
 
       StageElementTweenController.update(Boolean(GameState.paused || countdownMode));
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
-      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
-        EventVideoController.draw(ctx, viewW, viewH, 'stage');
+        EventVideoController.draw(ctx, 1280, 720, 'stage');
       }
       ctx.restore();
 
@@ -1357,9 +1358,9 @@
       // Stage elements marked "Appear Above Video Events" render on top of the video event
       ctx.save();
       ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
-      ctx.scale(GameState.cameraZoom, GameState.cameraZoom);
-      ctx.translate(-viewW / 2, -viewH / 2);
-      renderSongStage(ctx, viewW, viewH, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
+      ctx.scale(stageScale * GameState.cameraZoom, stageScale * GameState.cameraZoom);
+      ctx.translate(-640, -360);
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
       ctx.restore();
 
       // Blackout & Camera Flash layers (cover stage, video events & above-video stage elements, beneath subtitles & HUD)

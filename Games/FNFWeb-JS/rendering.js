@@ -1713,7 +1713,7 @@
       const panY = isStageOrCharEditor ? 0 : ChartEventController.camera.panY;
       const effectiveZoom = isStageOrCharEditor
         ? 1
-        : clampStageCameraZoom(getStageCameraZoom(song) + zoomOffset);
+        : clampStageCameraZoom(1 + zoomOffset);
       if (effectiveZoom !== 1 || panX !== 0 || panY !== 0) {
         ctx.translate(640 + panX, 360 + panY);
         ctx.scale(effectiveZoom, effectiveZoom);

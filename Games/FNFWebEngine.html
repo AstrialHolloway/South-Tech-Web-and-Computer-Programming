@@ -293,7 +293,7 @@
     <!-- Top Badge -->
     <div class="relative z-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/50 border-2 border-cyan-400/60 backdrop-blur-md">
       <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping"></span>
-      <span class="font-mono-code text-xs sm:text-sm font-bold text-cyan-300 tracking-wider">WEB RHYTHM ENGINE v2.6 // CUSTOM CHARTER EDITION</span>
+      <span id="title-version-badge" class="font-mono-code text-xs sm:text-sm font-bold text-cyan-300 tracking-wider">WEB RHYTHM ENGINE (Version Number) // CUSTOM CHARTER EDITION</span>
     </div>
 
     <!-- Bouncing FNF Logo -->
@@ -389,6 +389,14 @@
             <div class="menu-item-description text-xs sm:text-sm font-bold">DFJK / WASD, Downscroll, Scroll Speed & Audio Offset</div>
           </div>
           <span class="menu-item-icon menu-unskew font-display text-2xl group-hover:translate-x-1 transition-transform">⚙</span>
+        </button>
+
+        <button data-menu-idx="5" id="menu-btn-update-log" class="menu-item-btn menu-tone-cyan menu-skew btn-fnf w-full py-3.5 sm:py-4 px-6 rounded-2xl text-left flex items-center justify-between group">
+          <div class="menu-unskew">
+            <div class="font-display text-xl sm:text-3xl text-white fnf-stroke">UPDATE LOG</div>
+            <div class="menu-item-description text-xs sm:text-sm font-bold">Latest changes, features & patch notes</div>
+          </div>
+          <span class="menu-item-icon menu-unskew font-display text-2xl group-hover:translate-x-1 transition-transform">≡</span>
         </button>
 
         <a id="btn-return-homepage" href="../index.html"
@@ -731,6 +739,21 @@
                 </p>
               </div>
             </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-pink-500/60 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="opt-funkin-styled-ui" class="font-display text-sm text-white cursor-pointer flex items-center gap-2">
+                  <input id="opt-funkin-styled-ui" type="checkbox" class="w-5 h-5 accent-pink-500 cursor-pointer" />
+                  <span>Funkin' Styled Menus &amp; UI</span>
+                </label>
+                <span class="px-2 py-0.5 rounded bg-pink-600/30 border border-pink-400/60 font-mono-code text-[10px] text-pink-200 uppercase font-bold">
+                  (VERY EXPERIMENTAL AND WILL BE GETTING UPDATES RANDOMLY)
+                </span>
+              </div>
+              <p class="text-xs font-mono-code text-slate-300 leading-relaxed">
+                Restyles the menus to look more like the base game Friday Night Funkin' menus (with some custom editing), updates the gameplay GUI to feel more like FNF, and enables custom arrows &amp; notesplashes on songs that include them.
+              </p>
+            </div>
             <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-slate-700 space-y-3">
               <label for="opt-visualizer-position" class="block text-xs font-mono-code text-cyan-300 font-bold">GAMEPLAY AUDIO VISUALIZER</label>
               <select id="opt-visualizer-position" class="w-full px-3 py-2 rounded-xl bg-black border-2 border-slate-700 text-sm text-white">
@@ -797,6 +820,21 @@
 
           <div class="text-xs font-mono-code text-slate-400">
             TIP: Press <span class="text-yellow-300 font-bold">[7]</span> during any song to jump straight into the Chart Editor!
+          </div>
+        </div>
+
+        <!-- PANEL E: UPDATE LOG -->
+        <div id="panel-update-log" class="hidden flex-col h-full justify-between gap-4 overflow-y-auto">
+          <div class="space-y-4">
+            <h2 class="font-display text-2xl sm:text-3xl text-[#00f0ff] fnf-stroke">UPDATE LOG</h2>
+            <p class="text-sm text-slate-300">
+              Latest changes and additions to the Web Rhythm Engine.
+            </p>
+            <div id="update-log-list" class="space-y-3">
+              <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40 text-xs font-mono-code text-slate-400">
+                Loading update log...
+              </div>
+            </div>
           </div>
         </div>
 
