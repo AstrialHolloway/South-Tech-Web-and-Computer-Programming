@@ -253,7 +253,15 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     return true;
   }
   if (event.type !== 'play-animation' || typeof event.animation !== 'string' || !event.animation) return false;
-  linePoses[line.id] = { pose: -1, timer: Infinity, animation: event.animation, startedAt: nowSec };
+  const endTime = Number.isFinite(Number(event.endTime)) && Number(event.endTime) > 0 ? Number(event.endTime) : null;
+  linePoses[line.id] = {
+    pose: -1,
+    timer: endTime ?? Infinity,
+    endTime,
+    revertToIdle: event.revertToIdle !== false,
+    animation: event.animation,
+    startedAt: nowSec
+  };
   return true;
 }
 

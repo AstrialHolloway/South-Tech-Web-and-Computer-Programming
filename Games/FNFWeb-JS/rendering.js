@@ -1,6 +1,164 @@
     // =========================================================================
     // 7. CUSTOM STAGE & CHARACTER RENDERERS + FNF ARROW RENDERING HELPERS
     // =========================================================================
+    const ChartEventController = {
+      activeEvents: new Map(),
+      camera: {
+        zoomOffset: 0,
+        panX: 0,
+        panY: 0,
+        targetZoomOffset: 0,
+        targetPanX: 0,
+        targetPanY: 0
+      },
+
+      reset(song = AppState.activeSong) {
+        this.activeEvents.clear();
+        this.camera.zoomOffset = 0;
+        this.camera.panX = 0;
+        this.camera.panY = 0;
+        this.camera.targetZoomOffset = 0;
+        this.camera.targetPanX = 0;
+        this.camera.targetPanY = 0;
+
+        if (song && song.customStage && Array.isArray(song.customStage.items)) {
+          for (const item of song.customStage.items) {
+            if (item._eventOverride) {
+              if (item._prevOpacity !== undefined) item.opacity = item._prevOpacity;
+              if (item._prevDefaultAnimation !== undefined) item.defaultAnimation = item._prevDefaultAnimation;
+              if (item._prevStartedAt !== undefined) item._startedAt = item._prevStartedAt;
+              delete item._eventOverride;
+              delete item._prevOpacity;
+              delete item._prevDefaultAnimation;
+              delete item._prevStartedAt;
+              delete item._resetAnimOnEnd;
+              delete item._prevAnimation;
+            }
+          }
+        }
+      },
+
+      trigger(eventObj, nowSec = performance.now() / 1000, linePoses = {}) {
+        if (!eventObj || !eventObj.type) return;
+        const durationSec = Math.max(0, Number(eventObj.durationSec ?? eventObj.duration ?? 0) || 0);
+        const endSec = durationSec > 0 ? nowSec + durationSec : null;
+        const data = eventObj.data || eventObj;
+
+        switch (eventObj.type) {
+          case 'cameraZoom': {
+            const delta = Number(data.zoomOffset ?? data.zoomDelta ?? data.value ?? 0) || 0;
+            this.camera.targetZoomOffset = delta;
+            if (durationSec === 0) this.camera.zoomOffset = delta;
+            this.activeEvents.set('cameraZoom', { type: 'cameraZoom', startSec: nowSec, endSec });
+            break;
+          }
+
+          case 'cameraPan': {
+            this.camera.targetPanX = Number(data.x ?? data.panX ?? 0) || 0;
+            this.camera.targetPanY = Number(data.y ?? data.panY ?? 0) || 0;
+            if (durationSec === 0) {
+              this.camera.panX = this.camera.targetPanX;
+              this.camera.panY = this.camera.targetPanY;
+            }
+            this.activeEvents.set('cameraPan', { type: 'cameraPan', startSec: nowSec, endSec });
+            break;
+          }
+
+          case 'characterAnim': {
+            const target = data.target || data.lineId || 'opponent';
+            const animName = data.animation || data.anim;
+            if (!animName) break;
+            const isEditingCharacter = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
+              typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
+            if (isEditingCharacter) break;
+
+            const poseEntry = linePoses[target] || (linePoses[target] = { pose: -1 });
+            poseEntry.animation = animName;
+            poseEntry.startedAt = nowSec;
+            poseEntry.endTimeSec = durationSec > 0 ? durationSec : undefined;
+            poseEntry.endSec = endSec || undefined;
+            poseEntry.isEvent = true;
+            poseEntry.forced = Boolean(data.forced);
+            poseEntry.alt = Boolean(data.alt);
+            delete poseEntry.finished;
+            delete poseEntry.frameIndex;
+            break;
+          }
+
+          case 'stageItemAnim': {
+            const song = AppState.activeSong;
+            const items = song && song.customStage && Array.isArray(song.customStage.items)
+              ? song.customStage.items
+              : [];
+            const match = items.find(it => it.id === data.itemId || it.name === data.itemName);
+            if (!match) break;
+
+            if (!match._eventOverride) {
+              match._prevDefaultAnimation = match.defaultAnimation;
+              match._prevStartedAt = match._startedAt;
+              match._eventOverride = true;
+            }
+            if (data.animation) {
+              match._prevAnimation = match._prevDefaultAnimation ?? match.defaultAnimation;
+              match.defaultAnimation = data.animation;
+              match._startedAt = nowSec;
+              match._resetAnimOnEnd = data.revertOnEnd !== false;
+            }
+            if (typeof data.opacity === 'number') {
+              if (match._prevOpacity === undefined) match._prevOpacity = match.opacity;
+              match.opacity = Math.max(0, Math.min(1, data.opacity));
+            }
+            this.activeEvents.set(`stageItem:${match.id}`, {
+              type: 'stageItemAnim',
+              startSec: nowSec,
+              endSec,
+              item: match
+            });
+            break;
+          }
+
+          case 'stageTheme': {
+            if (AppState.activeSong && AppState.activeSong.customStage && data.theme) {
+              AppState.activeSong.customStage.theme = data.theme;
+            }
+            break;
+          }
+
+          case 'videoEvent': {
+            if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.trigger === 'function') {
+              EventVideoController.trigger(data, nowSec);
+            }
+            break;
+          }
+
+          default:
+            break;
+        }
+      },
+
+      update(nowSec = performance.now() / 1000, dt = 1 / 60) {
+        for (const [key, ev] of this.activeEvents.entries()) {
+          if (ev.endSec !== null && nowSec >= ev.endSec) {
+            if (ev.type === 'cameraZoom') this.camera.targetZoomOffset = 0;
+            if (ev.type === 'cameraPan') {
+              this.camera.targetPanX = 0;
+              this.camera.targetPanY = 0;
+            }
+            if (ev.type === 'stageItemAnim' && ev.item && ev.item._eventOverride) {
+              if (ev.item._prevOpacity !== undefined) ev.item.opacity = ev.item._prevOpacity;
+              delete ev.item._eventOverride;
+              delete ev.item._prevOpacity;
+            }
+            this.activeEvents.delete(key);
+          }
+        }
+
+        const lerpRate = Math.min(1, Math.max(0, dt * 8));
+        this.camera.zoomOffset += (this.camera.targetZoomOffset - this.camera.zoomOffset) * lerpRate;
+        this.camera.panX += (this.camera.targetPanX - this.camera.panX) * lerpRate;
+        this.camera.panY += (this.camera.targetPanY - this.camera.panY) * lerpRate;
+      }
+    };
     function createSkidAndPumpParts() {
       return [
         // Pump (Bottom / Base character in dark suit with pumpkin head)
@@ -727,11 +885,16 @@
         typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
       const isEventAnim = Boolean(activeLinePose && activeLinePose.animation && !isEditingCharacter);
       const isLooped = Boolean(animationSettings && animationSettings.looped === true);
+      const endSec = Number(activeLinePose && activeLinePose.endSec);
       const loopEndSec = Number(activeLinePose && activeLinePose.endTimeSec);
-      const loopTimedOut = isEventAnim && isLooped && hasStartTime &&
-        Number.isFinite(loopEndSec) && loopEndSec > 0 && elapsed >= loopEndSec;
+      const hasExplicitDuration = (Number.isFinite(endSec) && endSec > 0) || (Number.isFinite(loopEndSec) && loopEndSec > 0);
+      const hasTimedEnd = Number.isFinite(endSec) && endSec > 0
+        ? (performance.now() / 1000) >= endSec
+        : (Number.isFinite(loopEndSec) && loopEndSec > 0 && elapsed >= loopEndSec);
+      const loopTimedOut = isEventAnim && hasStartTime && hasTimedEnd;
 
-      if (isEventAnim && hasStartTime && ((!isLooped && requestedFrameIndex >= frames.length) || loopTimedOut)) {
+      const shouldRevertToIdle = !(activeLinePose && activeLinePose.revertToIdle === false);
+      if (isEventAnim && hasStartTime && shouldRevertToIdle && (loopTimedOut || (!hasExplicitDuration && !isLooped && requestedFrameIndex >= frames.length))) {
         if (activeLinePose.isEvent) activeLinePose.finished = true;
         delete activeLinePose.animation;
         delete activeLinePose.endTimeSec;
@@ -760,7 +923,8 @@
       const explicitLoop = animationSettings && typeof animationSettings.looped === 'boolean'
         ? animationSettings.looped
         : !isSingOrMiss;
-      const shouldClamp = hasStartTime && !explicitLoop;
+      const holdLastFrame = isEventAnim && !shouldRevertToIdle && (loopTimedOut || requestedFrameIndex >= frames.length);
+      const shouldClamp = holdLastFrame || (hasStartTime && !explicitLoop);
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
         : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
@@ -1526,8 +1690,28 @@
       const scaleXRatio = width / 1280;
       const scaleYRatio = height / 720;
 
+      const isStageOrCharEditor = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
+        typeof EditorState !== 'undefined' && (EditorState.activeTab === 'stage' || EditorState.activeTab === 'char');
+      if (!isStageOrCharEditor) {
+        ChartEventController.update(nowSec);
+      }
+
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
+
+      // Apply optional camera zoom & pan around the 1280x720 stage center
+      // (Stage and Character editor canvases already apply cameraZoom before calling renderSongStage)
+      const zoomOffset = isStageOrCharEditor ? 0 : ChartEventController.camera.zoomOffset;
+      const panX = isStageOrCharEditor ? 0 : ChartEventController.camera.panX;
+      const panY = isStageOrCharEditor ? 0 : ChartEventController.camera.panY;
+      const effectiveZoom = isStageOrCharEditor
+        ? 1
+        : clampStageCameraZoom(getStageCameraZoom(song) + zoomOffset);
+      if (effectiveZoom !== 1 || panX !== 0 || panY !== 0) {
+        ctx.translate(640 + panX, 360 + panY);
+        ctx.scale(effectiveZoom, effectiveZoom);
+        ctx.translate(-640, -360);
+      }
 
       for (const item of visibleStageItems) {
         if (item.type === 'builtInBg') {

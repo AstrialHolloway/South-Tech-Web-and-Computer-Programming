@@ -2482,6 +2482,7 @@
           scaleX: old.scaleX || 1,
           scaleY: old.scaleY || 1,
           flipX: Boolean(document.getElementById('char-sprite-flip-x')?.checked),
+          singTime: Number.isFinite(Number(old.singTime)) ? Number(old.singTime) : 4,
           frameRate: loadedAtlasFPS || 24
         };
         markActiveCharacterModified();
@@ -3192,6 +3193,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           }
           if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
             throw new Error(`${labelPrefix}: flipX must be true or false.`);
+          }
+          if (sheet.singTime !== undefined && (!Number.isFinite(sheet.singTime) || sheet.singTime < 0)) {
+            throw new Error(`${labelPrefix}: singTime must be a non-negative number.`);
           }
           Object.entries(sheet.animations).forEach(([name, frames]) => {
             if (!name || !Array.isArray(frames) || !frames.length) {

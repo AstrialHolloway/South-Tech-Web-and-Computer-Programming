@@ -37,6 +37,7 @@
     ];
 
     async function playGameplayCountdown(song) {
+      if (AppState.screen !== 'game') return;
       const overlay = document.getElementById('game-countdown-overlay');
       const label = document.getElementById('game-countdown-text');
       const effectiveBpm = song.bpm * getSongPlaybackRate(song);
@@ -112,10 +113,17 @@
                 dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
                 if (chartEv.type === 'play-animation') {
                   const targetId = chartEv.lineId || 'opponent';
+                  const revertToIdle = chartEv.revertToIdle !== false;
                   const endSec = Number(chartEv.endTime);
-                  if (GameState.linePoses[targetId] && Number.isFinite(endSec) && endSec > 0) {
-                    GameState.linePoses[targetId].endTimeSec = endSec;
-                    GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+                  if (GameState.linePoses[targetId]) {
+                    GameState.linePoses[targetId].revertToIdle = revertToIdle;
+                    if (!revertToIdle) {
+                      delete GameState.linePoses[targetId].endTimeSec;
+                      GameState.linePoses[targetId].timer = Infinity;
+                    } else if (Number.isFinite(endSec) && endSec > 0) {
+                      GameState.linePoses[targetId].endTimeSec = endSec;
+                      GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+                    }
                   }
                 }
               }
@@ -132,6 +140,10 @@
         });
       }
 
+      if (AppState.screen !== 'game' || !GameState.starting) {
+        overlay.classList.add('hidden');
+        return;
+      }
       GameState.introRemainingSec = 0;
       setHudFade(1, 350);
       overlay.classList.remove('hidden');
@@ -139,6 +151,7 @@
         const playPromises = [];
         for (let i = 0; i < clips.length; i++) {
           if (i > 0) await new Promise(resolve => setTimeout(resolve, beatDurationMs));
+          if (AppState.screen !== 'game' || !GameState.starting) break;
           const labelEl = document.getElementById('game-countdown-text');
           if (labelEl) {
             labelEl.textContent = countdownLabels[i] ?? '';
@@ -715,6 +728,7 @@
               GameState.linePoses[ev.lineId] = {
                 pose: -1,
                 timer: Infinity,
+                revertToIdle: ev.revertToIdle !== false,
                 animation: ev.animation,
                 frameIndex: 0
               };
@@ -1107,10 +1121,17 @@
             dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
             if (chartEv.type === 'play-animation') {
               const targetId = chartEv.lineId || 'opponent';
+              const revertToIdle = chartEv.revertToIdle !== false;
               const endSec = Number(chartEv.endTime);
-              if (GameState.linePoses[targetId] && Number.isFinite(endSec) && endSec > 0) {
-                GameState.linePoses[targetId].endTimeSec = endSec;
-                GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+              if (GameState.linePoses[targetId]) {
+                GameState.linePoses[targetId].revertToIdle = revertToIdle;
+                if (!revertToIdle) {
+                  delete GameState.linePoses[targetId].endTimeSec;
+                  GameState.linePoses[targetId].timer = Infinity;
+                } else if (Number.isFinite(endSec) && endSec > 0) {
+                  GameState.linePoses[targetId].endTimeSec = endSec;
+                  GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+                }
               }
             }
           }
@@ -1167,6 +1188,7 @@
         }
         Object.keys(GameState.linePoses).forEach(id => {
           const pose = GameState.linePoses[id];
+          if (pose.revertToIdle === false) return;
           pose.timer -= dt;
           if (pose.timer <= 0) delete GameState.linePoses[id];
         });
@@ -1693,7 +1715,9 @@
     // Gameplay Pause / Results Buttons
     document.getElementById('btn-game-pause').addEventListener('click', pauseGameplay);
     document.getElementById('btn-game-editor').addEventListener('click', () => {
+      GameState.starting = false;
       GameState.running = false;
+      document.getElementById('game-countdown-overlay')?.classList.add('hidden');
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
@@ -1712,7 +1736,9 @@
       startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
+      GameState.starting = false;
       GameState.running = false;
+      document.getElementById('game-countdown-overlay')?.classList.add('hidden');
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();

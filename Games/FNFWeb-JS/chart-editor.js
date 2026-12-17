@@ -16,6 +16,7 @@
       selectedStrumLineId: 'opponent',
       lastMetronomeBeat: -1,
       previewHitsoundNotes: new WeakSet(),
+      previewSoundEvents: new WeakSet(),
       previewHitsoundTimeMs: null,
       animId: null, 
       liveHoldNotes: {},
@@ -25,6 +26,7 @@
       charTestPose: -1,
       stageView: { zoom: 1, panX: 0, panY: 0 },
       charView: { zoom: 1, panX: 0, panY: 0 },
+      charPreviewWindows: {},
       draggingItem: null,
       dragOffsetX: 0,
       dragOffsetY: 0,
@@ -776,8 +778,12 @@
     }
 
     function switchStudioTab(tab) {
-      if (tab !== 'chart') closeCodenameEventPopover();
+      if (tab !== 'chart') {
+        closeCodenameEventPopover();
+        if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
+      }
       EditorState.activeTab = tab;
+      if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
       ['chart', 'stage', 'char', 'icon'].forEach(t => {
         const view = document.getElementById(`studio-view-${t}`);
         const btn = document.getElementById(`tab-studio-${t}`);
@@ -1822,7 +1828,7 @@
         const color = line.attachment === 'player' ? 'text-cyan-300' : line.attachment === 'custom' ? 'text-amber-300' : 'text-purple-300';
         header.className = `flex-[4] min-w-0 text-center border-r border-slate-700 ${color} ${isSelected ? 'bg-white/10' : ''}`;
         const iconWrap = document.createElement('div');
-        iconWrap.className = 'flex h-9 items-center justify-center pt-1.5';
+        iconWrap.className = 'flex h-9 items-center justify-center gap-1.5 pt-1.5';
         const iconImage = document.createElement('img');
         const iconFallback = document.createElement('span');
         const iconConfig = getHealthIcon(song, line.id);
@@ -1842,7 +1848,22 @@
           iconImage.classList.add('hidden');
           iconFallback.classList.remove('hidden');
         }
-        iconWrap.append(iconImage, iconFallback);
+        const previewBtn = document.createElement('button');
+        previewBtn.type = 'button';
+        const isPreviewOpen = Boolean(EditorState.charPreviewWindows && EditorState.charPreviewWindows[line.id]?.open);
+        previewBtn.title = `Toggle ${characterName} animation window`;
+        previewBtn.setAttribute('aria-pressed', String(isPreviewOpen));
+        previewBtn.className = `h-7 px-1.5 rounded-md border text-[10px] font-mono-code font-bold transition-colors ${
+          isPreviewOpen
+            ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
+            : 'bg-slate-900/90 border-slate-600 text-slate-300 hover:border-slate-400 hover:text-white'
+        }`;
+        previewBtn.textContent = 'ANIM';
+        previewBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleChartCharPreviewWindow(line.id, index);
+        });
+        iconWrap.append(iconImage, iconFallback, previewBtn);
         const title = document.createElement('div');
         title.className = 'px-2 pt-1.5 font-bold truncate';
         const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : getStrumLineDisplayName(line, index).toUpperCase();
@@ -2480,6 +2501,7 @@
           lineId: defaultLine,
           animation: 'animation',
           forced: true,
+          revertToIdle: true,
           context: 'NONE'
         };
         song.events.push(created);
@@ -2504,6 +2526,7 @@
           lineId: defaultLine,
           animation: 'animation',
           forced: true,
+          revertToIdle: true,
           context: 'NONE'
         };
         song.events.push(created);
@@ -2635,6 +2658,7 @@
         delete currentEvent.animation;
         delete currentEvent.forced;
         delete currentEvent.context;
+          delete currentEvent.revertToIdle;
         delete currentEvent.endTime;
         delete currentEvent.enableSing;
         delete currentEvent.enableIdle;
@@ -2747,6 +2771,7 @@
         } else {
           currentEvent.animation = 'animation';
           currentEvent.forced = true;
+          currentEvent.revertToIdle = true;
           currentEvent.context = 'NONE';
         }
         renderCodenameEventPopover();
@@ -2779,6 +2804,194 @@
       });
       timeMoveRow.append(timeLabel, timeMoverInput);
       formBody.appendChild(timeMoveRow);
+
+      // Section Position Helper (Calculates chart ms from section-relative ms or s)
+      const sectionBox = document.createElement('div');
+      sectionBox.className = 'space-y-1.5 rounded-md border border-cyan-500/40 bg-slate-900/80 px-2 py-1.5 text-[11px] text-slate-300';
+
+      const sectionTopRow = document.createElement('div');
+      sectionTopRow.className = 'flex items-center justify-between gap-1';
+      const sectionTitle = document.createElement('span');
+      sectionTitle.className = 'font-bold text-cyan-300';
+      sectionTitle.textContent = 'What Section:';
+
+      const btnGroup = document.createElement('div');
+      btnGroup.className = 'flex items-center gap-1';
+
+      const sectionReadout = document.createElement('div');
+      sectionReadout.className = 'flex items-center justify-between rounded bg-black/70 px-2 py-1 text-[10px] text-slate-300';
+
+      const sectionJumpRow = document.createElement('div');
+      sectionJumpRow.className = 'flex items-center justify-between gap-1.5 rounded bg-black/70 px-2 py-1 text-[10px] text-slate-300';
+      const sectionJumpLabel = document.createElement('span');
+      sectionJumpLabel.className = 'text-cyan-200';
+      sectionJumpLabel.textContent = 'Set Section Time:';
+
+      const sectionJumpControls = document.createElement('div');
+      sectionJumpControls.className = 'flex items-center gap-1';
+
+      const sectionJumpInput = document.createElement('input');
+      sectionJumpInput.type = 'number';
+      sectionJumpInput.step = 'any';
+      sectionJumpInput.placeholder = '0';
+      sectionJumpInput.className = 'w-20 rounded border border-cyan-500/60 bg-slate-950 px-1.5 py-0.5 text-right text-xs text-cyan-200 focus:border-cyan-300 focus:outline-none';
+
+      const sectionUnitSelect = document.createElement('select');
+      sectionUnitSelect.className = 'rounded border border-cyan-500/60 bg-slate-950 px-1 py-0.5 text-[10px] font-bold text-cyan-300 focus:border-cyan-300 focus:outline-none';
+      sectionUnitSelect.innerHTML = `
+        <option value="ms">ms</option>
+        <option value="s">s</option>
+      `;
+      sectionUnitSelect.value = currentEvent.sectionTimeUnit === 's' ? 's' : 'ms';
+
+      const getSectionMetrics = () => {
+        const introMs = Math.max(0, (Number(song.introDuration) || 0) * 1000);
+        const songDurSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
+          ? MediaController.getDurationSec()
+          : (Number.isFinite(song.duration) && song.duration > 0 ? song.duration : 60);
+        const songDurMs = Math.max(0, songDurSec * 1000);
+        const maxMs = typeof getEditorMaxSongMs === 'function'
+          ? getEditorMaxSongMs(song)
+          : Math.max(0, songDurMs + Math.max(0, (Number(song.endingDuration) || 0) * 1000));
+        return { introMs, songDurMs, minMs: -introMs, maxMs };
+      };
+
+      const roundChartMs = v => Math.round(v * 1000) / 1000;
+      const roundDisplaySec = v => Math.round(v * 1000) / 1000;
+
+      const sectionToChartMs = (sectionId, sectionTimeMs) => {
+        const { introMs, songDurMs } = getSectionMetrics();
+        if (sectionId === 'intro') return sectionTimeMs - introMs;
+        if (sectionId === 'ending') return songDurMs + sectionTimeMs;
+        return sectionTimeMs;
+      };
+
+      const chartToSectionMs = (sectionId, chartTimeMs) => {
+        const { introMs, songDurMs } = getSectionMetrics();
+        if (sectionId === 'intro') return roundChartMs(chartTimeMs + introMs);
+        if (sectionId === 'ending') return roundChartMs(chartTimeMs - songDurMs);
+        return roundChartMs(chartTimeMs);
+      };
+
+      const formatSectionValue = (sectionMs, unit) => {
+        return unit === 's' ? `${roundDisplaySec(sectionMs / 1000)} s` : `${roundChartMs(sectionMs)} ms`;
+      };
+
+      const formatSectionInputValue = (sectionMs, unit) => {
+        return String(unit === 's' ? roundDisplaySec(sectionMs / 1000) : roundChartMs(sectionMs));
+      };
+
+      const unitToSectionMs = (rawValue, unit) => {
+        return unit === 's' ? rawValue * 1000 : rawValue;
+      };
+
+      const updateSectionReadout = () => {
+        const selectedSection = currentEvent.sectionHint || '';
+        const unit = sectionUnitSelect.value === 's' ? 's' : 'ms';
+        Array.from(btnGroup.children).forEach(btn => {
+          const isActive = btn.dataset.section === selectedSection;
+          btn.className = isActive
+            ? 'rounded border border-cyan-400 bg-cyan-600 px-1.5 py-0.5 text-[10px] font-bold text-black'
+            : 'rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300 hover:border-slate-400 hover:text-white';
+        });
+
+        if (!selectedSection) {
+          sectionReadout.classList.add('hidden');
+          sectionJumpRow.classList.add('hidden');
+          return;
+        }
+
+        const displayMs = chartToSectionMs(selectedSection, activeEventEditTime);
+        const labelText = selectedSection === 'intro'
+          ? 'Intro Section Time:'
+          : selectedSection === 'ending'
+            ? 'Ending Section Time:'
+            : 'Song Section Time:';
+
+        sectionReadout.classList.remove('hidden');
+        sectionReadout.innerHTML = `<span>${labelText}</span><span class="font-bold text-cyan-200">${formatSectionValue(displayMs, unit)}</span>`;
+
+        sectionJumpRow.classList.remove('hidden');
+        sectionJumpLabel.textContent = selectedSection === 'intro'
+          ? 'Intro Offset:'
+          : selectedSection === 'ending'
+            ? 'Ending Offset:'
+            : 'Song Time:';
+        if (document.activeElement !== sectionJumpInput) {
+          sectionJumpInput.value = formatSectionInputValue(displayMs, unit);
+        }
+      };
+
+      const applySectionJumpValue = () => {
+        const selectedSection = currentEvent.sectionHint || '';
+        if (!selectedSection) return;
+        const unit = sectionUnitSelect.value === 's' ? 's' : 'ms';
+        const parsed = parseFloat(sectionJumpInput.value);
+        const { minMs, maxMs } = getSectionMetrics();
+        const currentSectionMs = chartToSectionMs(selectedSection, activeEventEditTime);
+        if (!Number.isFinite(parsed)) {
+          sectionJumpInput.value = formatSectionInputValue(currentSectionMs, unit);
+          return;
+        }
+        const sectionMs = unitToSectionMs(parsed, unit);
+        const rawChartMs = sectionToChartMs(selectedSection, sectionMs);
+        const clampedChartMs = Math.max(minMs, Math.min(maxMs, roundChartMs(rawChartMs)));
+        const clampedSectionMs = chartToSectionMs(selectedSection, clampedChartMs);
+        sectionJumpInput.value = formatSectionInputValue(clampedSectionMs, unit);
+        if (Math.abs(clampedChartMs - activeEventEditTime) < 0.001) return;
+
+        recordStudioHistory();
+        if (moveEventGroupToTime(activeEventEditTime, clampedChartMs)) {
+          timeMoverInput.value = String(roundChartMs(activeEventEditTime));
+          updateSectionReadout();
+          scheduleStudioDraftSave();
+          SoundEngine.playEditorSFX('notePlace');
+        }
+      };
+
+      sectionUnitSelect.addEventListener('change', () => {
+        recordStudioHistory();
+        currentEvent.sectionTimeUnit = sectionUnitSelect.value === 's' ? 's' : 'ms';
+        const selectedSection = currentEvent.sectionHint || '';
+        if (selectedSection) {
+          const currentSectionMs = chartToSectionMs(selectedSection, activeEventEditTime);
+          sectionJumpInput.value = formatSectionInputValue(currentSectionMs, sectionUnitSelect.value);
+        }
+        updateSectionReadout();
+        scheduleStudioDraftSave();
+        SoundEngine.playEditorSFX('scroll');
+      });
+
+      sectionJumpInput.addEventListener('input', applySectionJumpValue);
+      sectionJumpInput.addEventListener('change', applySectionJumpValue);
+
+      [
+        { id: '', label: 'None' },
+        { id: 'intro', label: 'Intro' },
+        { id: 'song', label: 'Song' },
+        { id: 'ending', label: 'Ending' }
+      ].forEach(sec => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.section = sec.id;
+        btn.textContent = sec.label;
+        btn.addEventListener('click', () => {
+          recordStudioHistory();
+          if (!sec.id) delete currentEvent.sectionHint;
+          else currentEvent.sectionHint = sec.id;
+          updateSectionReadout();
+          scheduleStudioDraftSave();
+          SoundEngine.playEditorSFX('scroll');
+        });
+        btnGroup.appendChild(btn);
+      });
+
+      sectionJumpControls.append(sectionJumpInput, sectionUnitSelect);
+      sectionJumpRow.append(sectionJumpLabel, sectionJumpControls);
+      sectionTopRow.append(sectionTitle, btnGroup);
+      sectionBox.append(sectionTopRow, sectionReadout, sectionJumpRow);
+      formBody.appendChild(sectionBox);
+      updateSectionReadout();
 
       const prevAnimEndMs = getPreviousPlayAnimationEndMs(
         song,
@@ -3041,6 +3254,20 @@
         });
         ctxWrap.appendChild(ctxSelect);
         formBody.appendChild(ctxWrap);
+
+        const revertIdleLabel = document.createElement('label');
+        revertIdleLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+        const revertIdleCheck = document.createElement('input');
+        revertIdleCheck.type = 'checkbox';
+        revertIdleCheck.checked = currentEvent.revertToIdle === false;
+        revertIdleCheck.className = 'h-4 w-4 accent-emerald-400';
+        revertIdleCheck.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.revertToIdle = !revertIdleCheck.checked;
+          scheduleStudioDraftSave();
+        });
+        revertIdleLabel.append(revertIdleCheck, document.createTextNode('Dont Revert To Idle'));
+        formBody.appendChild(revertIdleLabel);
       } else if (currentEvent.type === 'toggle-alt-idle') {
         const makeCheck = (labelText, key) => {
           const lbl = document.createElement('label');
@@ -4304,13 +4531,24 @@
         loadWaveformFromUrl(song.audioUrl);
       }
 
+      if (typeof EventSoundController !== 'undefined' && Array.isArray(song?.events)) {
+        song.events.forEach(ev => {
+          if (ev && ev.type === 'play-sound' && !ev.stopSounds && typeof ev.soundUrl === 'string' && ev.soundUrl) {
+            EventSoundController.preload(ev.soundUrl);
+          }
+        });
+      }
+
       if (EditorState.animId) cancelAnimationFrame(EditorState.animId);
+      if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
       editorLoop();
     }
 
     function resetEditorPreviewHitsounds() {
       EditorState.previewHitsoundNotes = new WeakSet();
+      EditorState.previewSoundEvents = new WeakSet();
       EditorState.previewHitsoundTimeMs = null;
+      if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
     }
 
     const EDITOR_HITSOUND_LOOKAHEAD_MS = 30;
@@ -4319,6 +4557,8 @@
       if (EditorState.previewHitsoundTimeMs !== null &&
           timeMs < EditorState.previewHitsoundTimeMs - 20) {
         EditorState.previewHitsoundNotes = new WeakSet();
+        EditorState.previewSoundEvents = new WeakSet();
+        if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
       }
       EditorState.previewHitsoundTimeMs = timeMs;
     }
@@ -4374,6 +4614,7 @@
     function editorLoop() {
       if (AppState.screen !== 'editor') {
         closeCodenameEventPopover();
+        if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
         return;
       }
 
@@ -4652,6 +4893,21 @@
         }
       }
 
+      if (MediaController.isPlaying && typeof EventSoundController !== 'undefined') {
+        (song.events || []).forEach(chartEvent => {
+          if (!chartEvent || chartEvent.type !== 'play-sound') return;
+          if (EditorState.previewSoundEvents.has(chartEvent)) return;
+          if (chartEvent.time <= curMs && curMs - chartEvent.time <= 120) {
+            EditorState.previewSoundEvents.add(chartEvent);
+            EventSoundController.play(chartEvent, song);
+          }
+        });
+      }
+
+      if (typeof renderOpenChartCharPreviewWindows === 'function') {
+        renderOpenChartCharPreviewWindows(song, lines, curMs);
+      }
+
       const stageItemsForEvents = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
         ? song.customStage.items
         : createDefaultStageData(song).items;
@@ -4856,5 +5112,308 @@
       }
 
       EditorState.animId = requestAnimationFrame(editorLoop);
+    }
+
+    function syncChartCharPreviewVisibility() {
+      const shouldShow = AppState.screen === 'editor' && EditorState.activeTab === 'chart';
+      const activeIds = shouldShow && AppState.activeSong
+        ? new Set(getSongStrumLines(AppState.activeSong).map(l => l.id))
+        : new Set();
+      Object.entries(EditorState.charPreviewWindows || {}).forEach(([lineId, win]) => {
+        if (!win || !win.el) return;
+        const visible = shouldShow && win.open && activeIds.has(lineId);
+        win.el.classList.toggle('hidden', !visible);
+        win.el.classList.toggle('flex', visible);
+      });
+    }
+
+    function toggleChartCharPreviewWindow(lineId, lineIndex = 0) {
+      if (!EditorState.charPreviewWindows) EditorState.charPreviewWindows = {};
+      let win = EditorState.charPreviewWindows[lineId];
+      if (!win) {
+        win = createChartCharPreviewWindow(lineId, lineIndex);
+        EditorState.charPreviewWindows[lineId] = win;
+      }
+      win.open = !win.open;
+      syncChartCharPreviewVisibility();
+      syncStrumLineControls();
+    }
+
+    function createChartCharPreviewWindow(lineId, lineIndex = 0) {
+      const host = document.getElementById('screen-editor') || document.body;
+      const el = document.createElement('div');
+      el.className = 'hidden fixed z-[95] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-cyan-400/70 shadow-2xl overflow-hidden backdrop-blur-sm';
+      const initX = Math.max(12, Math.min(window.innerWidth - 260, 24 + lineIndex * 34));
+      const initY = Math.max(60, Math.min(window.innerHeight - 280, 110 + lineIndex * 30));
+      el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 240px; height: 260px; min-width: 180px; min-height: 200px; resize: both;`;
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1b1536] border-b border-slate-700 cursor-grab select-none';
+      const titleEl = document.createElement('span');
+      titleEl.className = 'text-[11px] font-display text-cyan-300 truncate';
+      titleEl.textContent = `STRUM ${lineIndex + 1}`;
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-white text-[10px] font-bold';
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const state = EditorState.charPreviewWindows[lineId];
+        if (state) state.open = false;
+        syncChartCharPreviewVisibility();
+        syncStrumLineControls();
+      });
+      header.append(titleEl, closeBtn);
+
+      const canvasWrap = document.createElement('div');
+      canvasWrap.className = 'relative flex-1 min-h-0 bg-[#090712]';
+      const canvas = document.createElement('canvas');
+      canvas.className = 'w-full h-full block';
+      canvasWrap.appendChild(canvas);
+
+      const footer = document.createElement('div');
+      footer.className = 'px-2.5 py-1 bg-[#141026] border-t border-slate-800 text-[10px] font-mono-code text-amber-300 truncate text-center';
+      footer.textContent = 'IDLE';
+
+      el.append(header, canvasWrap, footer);
+      host.appendChild(el);
+
+      const winState = { open: false, el, titleEl, canvas, footer, x: initX, y: initY };
+      let dragState = null;
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        header.style.cursor = 'grabbing';
+        const rect = el.getBoundingClientRect();
+        dragState = { offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragState) return;
+        const nextX = Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dragState.offsetX));
+        const nextY = Math.max(0, Math.min(window.innerHeight - 50, e.clientY - dragState.offsetY));
+        winState.x = nextX;
+        winState.y = nextY;
+        el.style.left = `${nextX}px`;
+        el.style.top = `${nextY}px`;
+      });
+      window.addEventListener('mouseup', () => {
+        if (dragState) {
+          dragState = null;
+          header.style.cursor = 'grab';
+        }
+      });
+
+      return winState;
+    }
+
+    function getStrumLinePreviewStateAtTime(song, line, curMs, spriteSheet) {
+      const events = Array.isArray(song?.events) ? song.events : [];
+      let altIdleCount = 0;
+      let latestPlayAnim = null;
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        if (!ev || ev.time > curMs || ev.lineId !== line.id) continue;
+        if (ev.type === 'toggle-alt-idle') altIdleCount++;
+        else if (ev.type === 'play-animation' && ev.animation) {
+          if (!latestPlayAnim || ev.time >= latestPlayAnim.time) latestPlayAnim = ev;
+        }
+      }
+      const altIdle = altIdleCount % 2 === 1;
+
+      let latestNote = null;
+      const notes = Array.isArray(song?.notes) ? song.notes : [];
+      for (let i = 0; i < notes.length; i++) {
+        const n = notes[i];
+        if (!n || n.time > curMs || n.type === 'no-animation') continue;
+        const noteLine = getNoteStrumLine(n, song);
+        const matchesLine = (noteLine && noteLine.id === line.id) ||
+          (!noteLine && ((n.side === 0 && line.id === 'opponent') || (n.side === 1 && line.id === 'player')));
+        if (matchesLine) {
+          if (!latestNote || n.time >= latestNote.time) latestNote = n;
+        }
+      }
+
+      const resolveAnimFrameIndex = (animName, elapsedSec, isSingOrMiss) => {
+        if (!spriteSheet) return null;
+        const activeSheet = typeof resolveAnimationSourceSheet === 'function'
+          ? resolveAnimationSourceSheet(spriteSheet, animName)
+          : spriteSheet;
+        const frames = activeSheet?.animations?.[animName];
+        if (!Array.isArray(frames) || !frames.length) return { frames: null, frameIndex: 0, finished: false };
+        const settings = (spriteSheet.animationSettings && spriteSheet.animationSettings[animName]) ||
+          (activeSheet.animationSettings && activeSheet.animationSettings[animName]);
+        const fps = Number.isFinite(settings?.fps) && settings.fps > 0
+          ? settings.fps
+          : (Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24);
+        const looped = settings && typeof settings.looped === 'boolean' ? settings.looped : !isSingOrMiss;
+        const rawIdx = Math.max(0, Math.floor(elapsedSec * fps));
+        const finished = !looped && rawIdx >= frames.length;
+        const frameIndex = looped ? (rawIdx % frames.length) : Math.min(frames.length - 1, rawIdx);
+        return { frames, frameIndex, looped, finished };
+      };
+
+      if (latestPlayAnim && (!latestNote || latestPlayAnim.time >= latestNote.time)) {
+        const elapsedSec = Math.max(0, (curMs - latestPlayAnim.time) / 1000);
+        const info = resolveAnimFrameIndex(latestPlayAnim.animation, elapsedSec, false);
+        const endSec = Number(latestPlayAnim.endTime);
+        const timedOut = info?.looped && Number.isFinite(endSec) && endSec > 0 && elapsedSec >= endSec;
+        const shouldRevertToIdle = latestPlayAnim.revertToIdle !== false;
+        if (!info?.finished && !timedOut || !shouldRevertToIdle) {
+          const holdLastFrame = (info?.finished || timedOut) && !shouldRevertToIdle;
+          const frameIndex = holdLastFrame && Array.isArray(info?.frames) && info.frames.length
+            ? info.frames.length - 1
+            : (info ? info.frameIndex : 0);
+          return {
+            pose: -1,
+            linePose: { pose: -1, animation: latestPlayAnim.animation, frameIndex },
+            altIdle,
+            label: holdLastFrame ? `HOLD: ${latestPlayAnim.animation}` : `PLAY: ${latestPlayAnim.animation}`
+          };
+        }
+      }
+
+      if (latestNote) {
+        const isAlt = latestNote.type === 'alt-animation';
+        const elapsedSec = Math.max(0, (curMs - latestNote.time) / 1000);
+        const animName = spriteSheet ? getSpriteAnimationName(spriteSheet, latestNote.lane, isAlt) : '';
+        const info = animName ? resolveAnimFrameIndex(animName, elapsedSec, true) : null;
+        const animDurMs = (info && info.durationSec) ? info.durationSec * 1000 : 0;
+        const stepMs = (60 / (song.bpm || 120)) * 250; // 1 step = 1/4 beat
+        const singSteps = (spriteSheet && Number(spriteSheet.singTime)) || 8;
+        const singTimeMs = stepMs * singSteps;
+        const poseDurMs = Math.max(singTimeMs, animDurMs, (latestNote.sustain || 120) + 120);
+        if (curMs <= latestNote.time + poseDurMs) {
+          return {
+            pose: latestNote.lane,
+            linePose: {
+              pose: latestNote.lane,
+              alt: isAlt,
+              ...(animName ? { animation: animName } : {}),
+              ...(info ? { frameIndex: info.frameIndex } : {})
+            },
+            altIdle,
+            label: `SING ${LANE_NAMES[latestNote.lane] || ''}${isAlt ? ' (ALT)' : ''}`
+          };
+        }
+      }
+
+      if (!latestPlayAnim && !latestNote && Array.isArray(song?.events)) {
+        const lineId = typeof line === 'object' ? line?.id : line;
+        const firstPlayAnim = song.events
+          .filter(ev => ev && ev.type === 'play-animation' && ev.lineId === lineId && typeof ev.animation === 'string' && ev.animation)
+          .sort((a, b) => a.time - b.time)[0];
+        if (firstPlayAnim) {
+          return {
+            pose: -1,
+            linePose: { pose: -1, animation: firstPlayAnim.animation, frameIndex: 0 },
+            altIdle,
+            label: `HOLD START: ${firstPlayAnim.animation}`
+          };
+        }
+      }
+
+      // console.log({
+      //   lineId: line.id,
+      //   curMs,
+      //   sampleNote: notes[0],
+      //   sampleNoteLine: notes[0] ? getNoteStrumLine(notes[0], song) : null,
+      //   latestPlayAnim
+      // });
+      return {
+        pose: -1,
+        linePose: null,
+        altIdle,
+        label: altIdle ? 'ALT IDLE' : 'IDLE'
+      };
+    }
+
+    function renderOpenChartCharPreviewWindows(song, lines, curMs) {
+      if (!EditorState.charPreviewWindows) return;
+      lines.forEach((line, index) => {
+        const win = EditorState.charPreviewWindows[line.id];
+        if (!win || !win.open || !win.canvas) return;
+        const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : getStrumLineDisplayName(line, index).toUpperCase();
+        win.titleEl.textContent = `STRUM ${index + 1} · ${role}`;
+
+        const canvas = win.canvas;
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        const spriteSheet = getCharacterSpriteSheet(song, line.id);
+        const state = getStrumLinePreviewStateAtTime(song, line, curMs, spriteSheet);
+        win.footer.textContent = state.label;
+
+        const stageTransform = typeof getCharacterStageTransform === 'function'
+          ? getCharacterStageTransform(line.id)
+          : null;
+        const itemScaleX = stageTransform?.scaleX || 1;
+        const itemScaleY = stageTransform?.scaleY || 1;
+
+        if (spriteSheet) {
+          const animName = state.linePose?.animation || getSpriteAnimationName(spriteSheet, state.pose, state.linePose?.alt ?? state.altIdle);
+          const activeSheet = typeof resolveAnimationSourceSheet === 'function'
+            ? resolveAnimationSourceSheet(spriteSheet, animName)
+            : spriteSheet;
+          const frames = activeSheet?.animations?.[animName];
+          const sampleFrame = Array.isArray(frames) && frames[0] ? frames[0] : null;
+          const fw = Number.isFinite(sampleFrame?.frameWidth) && sampleFrame.frameWidth > 0 ? sampleFrame.frameWidth : (sampleFrame?.width || 300);
+          const fh = Number.isFinite(sampleFrame?.frameHeight) && sampleFrame.frameHeight > 0 ? sampleFrame.frameHeight : (sampleFrame?.height || 400);
+          const sx = Math.abs(itemScaleX * (Number.isFinite(activeSheet?.scaleX) ? activeSheet.scaleX : (spriteSheet.scaleX || 1)));
+          const sy = Math.abs(itemScaleY * (Number.isFinite(activeSheet?.scaleY) ? activeSheet.scaleY : (spriteSheet.scaleY || 1)));
+          const fitScale = Math.min(2, Math.min((w * 0.84) / Math.max(80, fw * sx), (h * 0.82) / Math.max(80, fh * sy)));
+          ctx.save();
+          ctx.translate(w / 2, h * 0.54);
+          ctx.scale(fitScale, fitScale);
+          drawSpriteSheetCharacter(
+            ctx,
+            spriteSheet,
+            0,
+            0,
+            state.pose,
+            itemScaleX,
+            itemScaleY,
+            1,
+            Math.max(0, curMs / 1000),
+            state.linePose,
+            state.altIdle
+          );
+          ctx.restore();
+        } else {
+          const isPlayer = isPlayerStrumLine(line);
+          const customList = song?.customCharacters
+            ? ((song.customCharacters.lines && song.customCharacters.lines[line.id]) ||
+              (line.id === 'player' ? song.customCharacters.player : line.id === 'opponent' ? song.customCharacters.opponent : null))
+            : null;
+          const parts = (customList && customList.length > 0)
+            ? customList
+            : createDefaultCharacterParts(line.preset || (isPlayer ? 'player' : 'opponent'), song);
+          const outline = song?.customCharacters
+            ? ((song.customCharacters.linesOutline && song.customCharacters.linesOutline[line.id]) ||
+              (line.id === 'player' ? song.customCharacters.playerOutline : line.id === 'opponent' ? song.customCharacters.opponentOutline : null))
+            : null;
+          const fitScale = Math.min(w / 200, h / 220);
+          ctx.save();
+          ctx.translate(w / 2, h * 0.65);
+          ctx.scale(fitScale, fitScale);
+          drawCustomCharacterShapes(
+            ctx,
+            parts,
+            0,
+            0,
+            state.pose,
+            itemScaleX,
+            itemScaleY,
+            1,
+            curMs / 1000,
+            outline
+          );
+          ctx.restore();
+        }
+      });
     }
 

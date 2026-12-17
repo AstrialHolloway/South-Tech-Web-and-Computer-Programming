@@ -649,7 +649,13 @@
     [87237, 3, 1, 0],
     [87336, 0, 1, 0],
     [87434, 2, 1, 0],
-    [87434, 2, 0, 0],
+    {
+      "time": 87434,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "type": "no-animation"
+    },
     [88421, 0, 1, 0],
     [88618, 1, 1, 0],
     [88816, 1, 1, 0],
@@ -1366,16 +1372,76 @@
     [189276, 3, 1, 0],
     [189375, 0, 1, 0],
     [189474, 2, 1, 296],
-    [189868, 0, 1, 0],
-    [190066, 1, 1, 0],
-    [190263, 3, 1, 493],
-    [190855, 2, 1, 0],
-    [191250, 1, 1, 0],
-    [191447, 3, 1, 0],
-    [191645, 1, 1, 0],
-    [191842, 0, 1, 296],
-    [192237, 1, 1, 296],
-    [192632, 3, 1, 296],
+    {
+      "time": 189868,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 190066,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 190263,
+      "lane": 3,
+      "side": 1,
+      "sustain": 493,
+      "type": "alt-animation"
+    },
+    {
+      "time": 190855,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 191250,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 191447,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 191645,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 191842,
+      "lane": 0,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 192237,
+      "lane": 1,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 192632,
+      "lane": 3,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
     [193026, 2, 1, 0],
     [193125, 0, 1, 0],
     [193224, 3, 1, 0],
@@ -1383,56 +1449,332 @@
     [193421, 2, 1, 0],
     [193520, 0, 1, 0],
     [193618, 1, 1, 0],
-    [193816, 3, 1, 0],
-    [194013, 2, 1, 296],
-    [194408, 1, 1, 0],
-    [194507, 3, 1, 0],
-    [194605, 0, 1, 0],
-    [194803, 2, 1, 0],
-    [195000, 1, 1, 296],
+    {
+      "time": 193816,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 194013,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 194408,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 194507,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 194605,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 194803,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 195000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
     [195395, 3, 1, 0],
     [195493, 2, 1, 0],
     [195592, 0, 1, 0],
     [195691, 1, 1, 0],
-    [195789, 3, 1, 296],
-    [196184, 2, 1, 0],
-    [196382, 0, 1, 0],
-    [196579, 1, 1, 0],
-    [196776, 3, 1, 0],
-    [196875, 0, 1, 0],
-    [196974, 2, 1, 0],
-    [197171, 1, 1, 296],
-    [197566, 2, 1, 0],
-    [197763, 0, 1, 0],
-    [197961, 2, 1, 0],
-    [198158, 3, 1, 296],
-    [198553, 2, 1, 296],
-    [198947, 0, 1, 296],
-    [199342, 3, 1, 0],
-    [199539, 1, 1, 0],
-    [199737, 2, 1, 296],
-    [200132, 0, 1, 0],
-    [200329, 1, 1, 296],
-    [200724, 2, 1, 0],
-    [200921, 0, 1, 296],
-    [201316, 3, 1, 296],
-    [201711, 1, 1, 296],
-    [202105, 0, 1, 0],
-    [202500, 0, 1, 296],
-    [202895, 1, 1, 0],
-    [203092, 3, 1, 0],
-    [203289, 0, 1, 0],
-    [203487, 2, 1, 296],
-    [203882, 1, 1, 0],
-    [204276, 1, 1, 0],
-    [204671, 3, 1, 0],
-    [204868, 2, 1, 296],
-    [205263, 0, 1, 0],
-    [205658, 0, 1, 296],
-    [206053, 1, 1, 0],
-    [206250, 3, 1, 0],
-    [206447, 2, 1, 0],
-    [206645, 0, 1, 0],
+    {
+      "time": 195789,
+      "lane": 3,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196184,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196382,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196579,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196776,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196875,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 196974,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 197171,
+      "lane": 1,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 197566,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 197763,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 197961,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 198158,
+      "lane": 3,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 198553,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 198947,
+      "lane": 0,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 199342,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 199539,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 199737,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 200132,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 200329,
+      "lane": 1,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 200724,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 200921,
+      "lane": 0,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 201316,
+      "lane": 3,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 201711,
+      "lane": 1,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 202105,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 202500,
+      "lane": 0,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 202895,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 203092,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 203289,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 203487,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 203882,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 204276,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 204671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 204868,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 205263,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 205658,
+      "lane": 0,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 206053,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 206250,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 206447,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 206645,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
     [206842, 1, 1, 0],
     [206941, 3, 1, 0],
     [207039, 0, 1, 0],
@@ -1453,24 +1795,126 @@
     [208717, 3, 1, 0],
     [208816, 2, 1, 0],
     [209013, 0, 1, 0],
-    [209112, 1, 1, 0],
+    {
+      "time": 209112,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
     [209211, 3, 1, 0],
-    [209408, 2, 1, 0],
-    [209605, 0, 1, 0],
-    [209803, 3, 1, 296],
-    [210197, 1, 1, 0],
-    [210592, 1, 1, 0],
-    [210987, 2, 1, 0],
-    [211184, 0, 1, 0],
-    [211382, 3, 1, 0],
-    [211579, 1, 1, 0],
-    [211974, 2, 1, 296],
-    [212368, 0, 1, 0],
-    [212566, 1, 1, 0],
-    [212763, 3, 1, 0],
-    [212961, 2, 1, 296],
-    [213355, 1, 1, 0],
-    [213553, 0, 1, 691],
+    {
+      "time": 209408,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 209605,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 209803,
+      "lane": 3,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 210197,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 210592,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 210987,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 211184,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 211382,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 211579,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 211974,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 212368,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 212566,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 212763,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 212961,
+      "lane": 2,
+      "side": 1,
+      "sustain": 296,
+      "type": "alt-animation"
+    },
+    {
+      "time": 213355,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "type": "alt-animation"
+    },
+    {
+      "time": 213553,
+      "lane": 0,
+      "side": 1,
+      "sustain": 691,
+      "type": "alt-animation"
+    },
     [214934, 2, 1, 296],
     [215329, 1, 1, 0],
     [215526, 3, 1, 0],
@@ -1553,6 +1997,70 @@
     [226382, 1, 1, 0]
   ],
   "events": [
+    {
+      "time": -8900,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_1.ogg",
+      "soundName": "qt_erect_intro_1.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
+      "time": -8900,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "qt erect intro 1",
+      "forced": true,
+      "context": "LOCK",
+      "revertToIdle": false
+    },
+    {
+      "time": -5459,
+      "type": "play-animation",
+      "lineId": "player",
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s",
+      "animation": "super hey",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": -5459,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/bf_erect_yeah.ogg",
+      "soundName": "bf_erect_yeah.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
+      "time": -3453.947,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "qt erect intro 2",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": -2700,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_2.ogg",
+      "soundName": "qt_erect_intro_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionHint": "intro",
+      "sectionTimeUnit": "s"
+    },
     {
       "time": 0,
       "type": "character-focus",
@@ -1693,7 +2201,8 @@
       "lineId": "opponent",
       "animation": "longAssDance",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": false
     },
     {
       "time": 87632,
@@ -1828,6 +2337,52 @@
       "time": 225000,
       "type": "character-focus",
       "lineId": "player"
+    },
+    {
+      "time": 232894.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_ending.ogg",
+      "soundName": "qt_erect_ending.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 233352.739,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "animation": "qt erect ending",
+      "forced": true,
+      "context": "NONE",
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 240836.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "sectionHint": "ending",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/bf_erect_shoulder_swish.ogg",
+      "soundName": "bf_erect_shoulder_swish.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false,
+      "sectionTimeUnit": "s"
+    },
+    {
+      "time": 240852.739,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "shoulder swish",
+      "forced": true,
+      "context": "NONE",
+      "sectionHint": "ending",
+      "sectionTimeUnit": "s"
     }
   ],
   "audioTracks": [
@@ -1854,10 +2409,12 @@
     }
   ],
   "spritesOnly": true,
+  "introDuration": 9.8,
+  "endingDuration": 11,
   "customStage": {
     "modified": true,
     "theme": "main",
-    "cameraZoom": 0.59,
+    "cameraZoom": 0.8,
     "items": [
       {
         "id": "bg-sky",
@@ -2212,7 +2769,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 576.0461
+        "_startedAt": 6.93820000000298
       },
       {
         "id": "st-image-1797353257120-185",
@@ -3355,7 +3912,7 @@
             "offsetX": 0,
             "offsetY": 0,
             "fps": 24,
-            "looped": true
+            "looped": false
           },
           "pre dance": {
             "prefix": "pre dance",
@@ -3421,7 +3978,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "hi cutie",
+        "previewAnimation": "idle",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -3860,15 +4417,15 @@
             "animationSettings": {
               "qt erect intro 1": {
                 "prefix": "qt erect intro 1",
-                "offsetX": 0,
-                "offsetY": 0,
+                "offsetX": -2,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },
               "qt erect intro 2": {
                 "prefix": "qt erect intro 2",
-                "offsetX": 0,
-                "offsetY": 0,
+                "offsetX": -2,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },

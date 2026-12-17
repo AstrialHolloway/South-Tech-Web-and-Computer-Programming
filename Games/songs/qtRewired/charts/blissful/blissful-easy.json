@@ -682,6 +682,25 @@
   ],
   "events": [
     {
+      "time": -4000,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "hi cutie",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": -3090,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/hi_cutie.ogg",
+      "soundName": "hi_cutie.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": 0,
       "type": "character-focus",
       "lineId": "opponent"
@@ -849,6 +868,7 @@
     }
   ],
   "spritesOnly": true,
+  "introDuration": 4,
   "customStage": {
     "modified": true,
     "theme": "main",
