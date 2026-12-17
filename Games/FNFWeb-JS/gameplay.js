@@ -82,18 +82,22 @@
         document.getElementById('hud'),
         document.getElementById('strumline-container'),
         document.getElementById('player-strumline'),
-        document.getElementById('opponent-strumline')
+        document.getElementById('opponent-strumline'),
+        document.getElementById('btn-game-pause'),
+        document.getElementById('btn-game-editor')
       ].filter(Boolean);
 
       const setHudFade = (opacity, durationMs = 400) => {
         hudTargets.forEach(el => {
           el.style.transition = `opacity ${durationMs}ms ease`;
           el.style.opacity = String(opacity);
+          el.style.pointerEvents = opacity > 0 ? '' : 'none';
         });
       };
 
       if (introOffsetMs > 0) {
-        setHudFade(0, 200);
+        GameState.hudAlpha = 0;
+        setHudFade(0, 0);
         GameState.introRemainingSec = introOffsetMs / 1000;
         const introStart = performance.now();
         await new Promise(resolve => {
@@ -145,8 +149,10 @@
         return;
       }
       GameState.introRemainingSec = 0;
-      setHudFade(1, 350);
+      setHudFade(1, 450);
       overlay.classList.remove('hidden');
+      GameState.countdownStartMs = performance.now();
+      GameState.countdownTotalMs = beatDurationMs * clips.length;
       try {
         const playPromises = [];
         for (let i = 0; i < clips.length; i++) {
@@ -177,6 +183,8 @@
           throw new Error(`Could not play countdown audio: ${failedCue.cue.src}`);
         }
       } finally {
+        GameState.countdownTotalMs = 0;
+        GameState.countdownStartMs = 0;
         overlay.classList.add('hidden');
       }
     }
@@ -702,7 +710,18 @@
         GameState.introRemainingSec = 0;
         GameState.endingFadeStarted = false;
         GameState.endingElapsedSec = 0;
-        GameState.hudAlpha = 1;
+        GameState.countdownTotalMs = 0;
+        GameState.countdownStartMs = 0;
+        const hasIntroOffset = Math.max(0, (Number(song?.introDuration) || 0) * 1000) > 0;
+        GameState.hudAlpha = hasIntroOffset ? 0 : 1;
+        [
+          document.getElementById('btn-game-pause'),
+          document.getElementById('btn-game-editor')
+        ].filter(Boolean).forEach(el => {
+          el.style.transition = 'none';
+          el.style.opacity = String(GameState.hudAlpha);
+          el.style.pointerEvents = hasIntroOffset ? 'none' : '';
+        });
         GameState.score = 0;
         GameState.health = 50;
         GameState.combo = 0;
@@ -789,6 +808,7 @@
     function pauseGameplay() {
       if (!GameState.running || GameState.paused) return;
       GameState.paused = true;
+      GameState.pausedAtSec = performance.now() / 1000;
       MediaController.pause();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.pauseAll === 'function') {
         EventVideoController.pauseAll();
@@ -802,6 +822,17 @@
 
     function resumeGameplay() {
       if (!GameState.paused) return;
+      const pauseDurationSec = GameState.pausedAtSec > 0
+        ? Math.max(0, performance.now() / 1000 - GameState.pausedAtSec)
+        : 0;
+      GameState.pausedAtSec = 0;
+      if (pauseDurationSec > 0 && GameState.linePoses) {
+        Object.values(GameState.linePoses).forEach(pose => {
+          if (pose && Number.isFinite(pose.startedAt)) {
+            pose.startedAt += pauseDurationSec;
+          }
+        });
+      }
       GameState.paused = false;
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('modal-pause').classList.remove('flex');
@@ -845,10 +876,13 @@
         document.getElementById('hud'),
         document.getElementById('strumline-container'),
         document.getElementById('player-strumline'),
-        document.getElementById('opponent-strumline')
+        document.getElementById('opponent-strumline'),
+        document.getElementById('btn-game-pause'),
+        document.getElementById('btn-game-editor')
       ].filter(Boolean).forEach(el => {
         el.style.transition = '';
         el.style.opacity = '1';
+        el.style.pointerEvents = '';
       });
       stopGameplayVisualizer();
       MediaController.stopAll();
@@ -1101,14 +1135,21 @@
       const song = AppState.activeSong;
       const playbackRate = MediaController.playbackRate;
       const durationSec = MediaController.getDurationSec();
-      const rawSongTimeSec = countdownMode ? 0 : MediaController.getCurrentTimeSec();
+      const rawSongTimeSec = countdownMode
+        ? (GameState.countdownTotalMs > 0
+            ? Math.min(0, ((now - GameState.countdownStartMs) - GameState.countdownTotalMs) / 1000)
+            : -999)
+        : MediaController.getCurrentTimeSec();
       const endingDurationSec = Math.max(0, Number(song?.endingDuration) || 0);
-      if (!countdownMode && durationSec > 0 && rawSongTimeSec >= durationSec - 0.02 && endingDurationSec > 0) {
+      const audioEnded = !countdownMode && durationSec > 0 && rawSongTimeSec >= durationSec;
+      if (audioEnded && endingDurationSec > 0) {
         GameState.endingElapsedSec = (GameState.endingElapsedSec || 0) + dt * playbackRate;
       } else {
         GameState.endingElapsedSec = 0;
       }
-      const songTimeSec = rawSongTimeSec + (GameState.endingElapsedSec || 0);
+      const songTimeSec = audioEnded
+        ? durationSec + (GameState.endingElapsedSec || 0)
+        : rawSongTimeSec;
       const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
 
       if (!countdownMode) {
@@ -1144,6 +1185,9 @@
           finishGameplay(true);
           return;
         }
+        if (GameState.introRemainingSec <= 0 && !GameState.endingFadeStarted && (GameState.hudAlpha ?? 1) < 1) {
+          GameState.hudAlpha = Math.min(1, (GameState.hudAlpha ?? 0) + (countdownMode ? 1 / 60 : dt) / 0.45);
+        }
         if (endingDurationSec > 0 && songTimeSec >= durationSec) {
           if (!GameState.endingFadeStarted) {
             GameState.endingFadeStarted = true;
@@ -1151,10 +1195,13 @@
               document.getElementById('hud'),
               document.getElementById('strumline-container'),
               document.getElementById('player-strumline'),
-              document.getElementById('opponent-strumline')
+              document.getElementById('opponent-strumline'),
+              document.getElementById('btn-game-pause'),
+              document.getElementById('btn-game-editor')
             ].filter(Boolean).forEach(el => {
               el.style.transition = 'opacity 400ms ease';
               el.style.opacity = '0';
+              el.style.pointerEvents = 'none';
             });
           }
           GameState.hudAlpha = Math.max(0, (GameState.hudAlpha ?? 1) - dt / 0.4);
@@ -1166,8 +1213,9 @@
 
         // Beat Pulse & Camera Zoom
         const baseCameraZoom = getStageCameraZoom(song);
+        const inEnding = endingDurationSec > 0 && songTimeSec >= durationSec;
         const beat = Math.floor(songTimeSec / (60 / song.bpm));
-        if (beat !== GameState.lastBeat && beat >= 0) {
+        if (!inEnding && !audioEnded && beat !== GameState.lastBeat && beat >= 0) {
           GameState.lastBeat = beat;
           if (beat % 4 === 0) {
             GameState.cameraZoom = baseCameraZoom * 1.035;
@@ -1177,20 +1225,47 @@
         }
         GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * 10 * dt;
 
+        // Helper: check if another note for this strumline is coming up soon
+        const HOLD_TO_NEXT_NOTE_MS = 250;
+        const hasUpcomingNote = (lineId) => {
+          for (const n of GameState.notes) {
+            if (n.hit || n.missed || n.type === 'no-animation') continue;
+            const timeUntil = n.time - songTimeMs;
+            if (timeUntil < -150) continue;
+            if (timeUntil > HOLD_TO_NEXT_NOTE_MS) break; // notes are sorted by time
+            const nLine = getNoteStrumLine(n, song);
+            const nLineId = nLine ? nLine.id : (isPlayerNote(n, song) ? 'player' : 'opponent');
+            if (nLineId === lineId) return true;
+          }
+          return false;
+        };
+
         // Pose Timers
         if (GameState.bfPoseTimer > 0) {
           GameState.bfPoseTimer -= dt;
-          if (GameState.bfPoseTimer <= 0) GameState.bfPose = -1;
+          if (GameState.bfPoseTimer <= 0 && !hasUpcomingNote('player')) {
+            GameState.bfPose = -1;
+          }
         }
         if (GameState.cpuPoseTimer > 0) {
           GameState.cpuPoseTimer -= dt;
-          if (GameState.cpuPoseTimer <= 0) GameState.cpuPose = -1;
+          if (GameState.cpuPoseTimer <= 0 && !hasUpcomingNote('opponent')) {
+            GameState.cpuPose = -1;
+          }
         }
         Object.keys(GameState.linePoses).forEach(id => {
           const pose = GameState.linePoses[id];
           if (pose.revertToIdle === false) return;
           pose.timer -= dt;
-          if (pose.timer <= 0) delete GameState.linePoses[id];
+          if (pose.timer <= 0) {
+            // Only keep holding sing poses (not miss or event play-animation poses)
+            const isSingPose = pose.pose >= 0 && pose.pose <= 3;
+            if (isSingPose && hasUpcomingNote(id)) {
+              pose.timer = 0.05;
+            } else {
+              delete GameState.linePoses[id];
+            }
+          }
         });
 
         // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
@@ -1346,7 +1421,8 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
-      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
+      const stageNowSec = GameState.paused && GameState.pausedAtSec > 0 ? GameState.pausedAtSec : performance.now() / 1000;
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
         EventVideoController.draw(ctx, 1280, 720, 'stage');
       }
@@ -1360,7 +1436,7 @@
       ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
       ctx.scale(stageScale * GameState.cameraZoom, stageScale * GameState.cameraZoom);
       ctx.translate(-640, -360);
-      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, performance.now() / 1000, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
       ctx.restore();
 
       // Blackout & Camera Flash layers (cover stage, video events & above-video stage elements, beneath subtitles & HUD)
@@ -1368,13 +1444,24 @@
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
       // Strumline & Note Geometry inside the 16:9 viewport
-      ctx.save();
-      ctx.globalAlpha *= (GameState.hudAlpha ?? 1);
-      const isMobile = canvas.width < 640;
+      const isMobile = canvas.width < 1024 || window.matchMedia('(pointer: coarse)').matches;
       const downscroll = AppState.options.downscroll;
 
       // Subtitles render above stage, video events & blackout, while remaining underneath strumlines & HUD
       StageSubtitleController.draw(ctx, viewW, viewH, downscroll, Boolean(GameState.paused || countdownMode));
+
+      const hudAlpha = Math.max(0, Math.min(1, GameState.hudAlpha ?? 1));
+      const pauseBtn = document.getElementById('btn-game-pause');
+      const editorBtn = document.getElementById('btn-game-editor');
+      [pauseBtn, editorBtn].forEach(el => {
+        if (!el) return;
+        el.style.transition = 'none';
+        el.style.opacity = String(hudAlpha);
+        el.style.pointerEvents = hudAlpha > 0.05 ? '' : 'none';
+      });
+      ctx.save();
+      ctx.globalAlpha = hudAlpha;
+      if (hudAlpha > 0.001) {
       const receptorY = downscroll
         ? viewH - (isMobile ? 95 : 120)
         : (isMobile ? 85 : 110);
@@ -1444,12 +1531,12 @@
             const pressed = GameState.receptorsPressed[lane] || (AppState.options.botplay && GameState.botReceptorsFlash[lane] > 0);
             drawGameplayNote(ctx, cx, receptorY, pressed ? arrowSize * 1.12 : arrowSize, lane,
               pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
-              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95, true);
+              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95 * hudAlpha, true);
           } else {
             const flashing = GameState.cpuReceptorsFlash[lane] > 0;
             drawGameplayNote(ctx, cx, receptorY, flashing ? arrowSize * 1.12 : arrowSize, lane,
               flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
-              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', middleScroll ? 0.22 : (flashing ? 0.95 : 0.85), true);
+              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha, true);
           }
         }
       }
@@ -1482,7 +1569,7 @@
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
               ctx.save();
-              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1);
+              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha;
               ctx.strokeStyle = color;
               ctx.lineWidth = arrowSize * 0.36;
               ctx.lineCap = 'round';
@@ -1515,7 +1602,7 @@
         const groupX = middleScroll ? 0.5 : group.x;
         const x = viewW * groupX + (group.lane - 1.5) * laneGap;
         drawGameplayNote(ctx, x, yPos, arrowSize, group.lane, LANE_COLORS[group.lane], '#0b0814',
-          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1));
+          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1) * hudAlpha);
       }
 
       // Note Hit Splashes (Classic FNF Radial Burst with Neon Outline & White Core)
@@ -1589,6 +1676,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
       ctx.restore();
+      }
 
       // End HUD alpha fade wrapper
       ctx.restore();

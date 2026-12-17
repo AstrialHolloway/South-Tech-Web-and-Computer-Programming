@@ -1,5 +1,17 @@
 [
   {
+  "version": "v2.8",
+    "date": "2026-12-17",
+    "title": "Intro & Outro fixs Aswell As Mobile Fixes For Tablet",
+    "changes": [
+      "Made it so gui and strumlines are not visible in the intro our outro parts of a song",
+      "Added support for tablets such as IPad",
+      "Fixed some small issues with the way intros and outros worked",
+      "Made it so if there another note within a 250 miliseconds of another it holds the players animation for less anim studder",
+      "Fixed animations in intro and outro of Blissful (Erect Mix)"
+    ]
+  },
+  {
     "version": "v2.7",
     "date": "2026-12-17",
     "title": "Update Log & Stage Camera Fix",

@@ -2084,6 +2084,15 @@
       "sectionTimeUnit": "s"
     },
     {
+      "time": -9800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE"
+    },
+    {
       "time": -8900,
       "type": "play-sound",
       "lineId": "opponent",
@@ -2113,7 +2122,8 @@
       "sectionTimeUnit": "s",
       "animation": "super hey",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": false
     },
     {
       "time": -5459,
@@ -2137,7 +2147,8 @@
       "lineId": "opponent",
       "animation": "qt erect intro 2",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": true
     },
     {
       "time": -3453.947,
@@ -2145,7 +2156,7 @@
       "lineId": "opponent"
     },
     {
-      "time": -2700,
+      "time": -2500,
       "type": "play-sound",
       "lineId": "opponent",
       "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_2.ogg",
@@ -2156,6 +2167,15 @@
       "stopSounds": false,
       "sectionHint": "intro",
       "sectionTimeUnit": "s"
+    },
+    {
+      "time": 0,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
     },
     {
       "time": 6316,
@@ -2455,7 +2475,8 @@
       "animation": "qt erect ending",
       "forced": true,
       "context": "NONE",
-      "sectionTimeUnit": "s"
+      "sectionTimeUnit": "s",
+      "revertToIdle": false
     },
     {
       "time": 240836.739,
@@ -2483,7 +2504,8 @@
       "forced": true,
       "context": "NONE",
       "sectionHint": "ending",
-      "sectionTimeUnit": "s"
+      "sectionTimeUnit": "s",
+      "revertToIdle": false
     }
   ],
   "audioTracks": [
@@ -2511,7 +2533,7 @@
   ],
   "spritesOnly": true,
   "introDuration": 9.8,
-  "endingDuration": 14,
+  "endingDuration": 11,
   "customStage": {
     "modified": true,
     "theme": "main",

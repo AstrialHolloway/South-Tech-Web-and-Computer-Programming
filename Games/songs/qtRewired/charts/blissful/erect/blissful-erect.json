@@ -2005,6 +2005,15 @@
       "sectionTimeUnit": "s"
     },
     {
+      "time": -9800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Idle",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE"
+    },
+    {
       "time": -8900,
       "type": "play-sound",
       "lineId": "opponent",
@@ -2376,7 +2385,8 @@
       "animation": "qt erect ending",
       "forced": true,
       "context": "NONE",
-      "sectionTimeUnit": "s"
+      "sectionTimeUnit": "s",
+      "revertToIdle": false
     },
     {
       "time": 240836.739,
@@ -2404,7 +2414,8 @@
       "forced": true,
       "context": "NONE",
       "sectionHint": "ending",
-      "sectionTimeUnit": "s"
+      "sectionTimeUnit": "s",
+      "revertToIdle": false
     }
   ],
   "audioTracks": [
@@ -378037,7 +378048,7 @@
             174,
             175
           ],
-          "Idle": [
+          "idle": [
             0,
             1,
             2,
@@ -378124,17 +378135,11 @@
           "singUP-miss": "Up Miss",
           "singDOWN-miss": "Down Miss",
           "singLEFT-miss": "Left Miss",
-          "singRIGHT-miss": "Right Miss"
+          "singRIGHT-miss": "Right Miss",
+          "idle": "Idle"
         },
         "atlasFrames": [],
         "animationSettings": {
-          "Idle": {
-            "fps": 24,
-            "looped": true,
-            "prefix": "Idle",
-            "offsetX": 0,
-            "offsetY": 0
-          },
           "Hey": {
             "fps": 24,
             "looped": false,
@@ -378211,9 +378216,16 @@
             "prefix": "Right Miss",
             "offsetX": 0,
             "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
           }
         },
-        "previewAnimation": "Idle",
+        "previewAnimation": "idle",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -378221,7 +378233,7 @@
         "flipX": false,
         "frameRate": 24,
         "animationOrder": [
-          "Idle",
+          "idle",
           "singLEFT",
           "singUP",
           "singDOWN",
