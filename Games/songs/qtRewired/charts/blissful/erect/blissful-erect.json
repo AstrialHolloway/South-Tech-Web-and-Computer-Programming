@@ -2436,7 +2436,7 @@
   "customStage": {
     "modified": true,
     "theme": "main",
-    "cameraZoom": 0.8,
+    "cameraZoom": 0.6,
     "items": [
       {
         "id": "bg-sky",
@@ -2791,7 +2791,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 2295.3906000000015
+        "_startedAt": 62.53060000000009
       },
       {
         "id": "st-image-1797353257120-185",

@@ -2511,11 +2511,11 @@
   ],
   "spritesOnly": true,
   "introDuration": 9.8,
-  "endingDuration": 11,
+  "endingDuration": 14,
   "customStage": {
     "modified": true,
     "theme": "main",
-    "cameraZoom": 0.59,
+    "cameraZoom": 0.6,
     "items": [
       {
         "id": "bg-sky",
