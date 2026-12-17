@@ -266,11 +266,18 @@
     }
 
     function getStageCameraZoom(song = AppState.activeSong) {
-      const zoom = song && song.customStage ? Number(song.customStage.cameraZoom) : NaN;
-      if (!Number.isFinite(zoom) || zoom < MIN_STAGE_CAMERA_ZOOM || zoom > MAX_STAGE_CAMERA_ZOOM) {
-        return DEFAULT_STAGE_CAMERA_ZOOM;
+      const candidates = [
+        song && song.customStage && song.customStage.cameraZoom,
+        song && song.cameraZoom,
+        song && song.defaultCamZoom
+      ];
+      for (const raw of candidates) {
+        const zoom = Number(raw);
+        if (Number.isFinite(zoom) && zoom >= MIN_STAGE_CAMERA_ZOOM && zoom <= MAX_STAGE_CAMERA_ZOOM) {
+          return zoom;
+        }
       }
-      return zoom;
+      return DEFAULT_STAGE_CAMERA_ZOOM;
     }
 
     function createDefaultStageData(song = AppState.activeSong) {
@@ -328,7 +335,7 @@
       return {
         modified: false,
         theme,
-        cameraZoom: DEFAULT_STAGE_CAMERA_ZOOM,
+        cameraZoom: getStageCameraZoom(song),
         items
       };
     }

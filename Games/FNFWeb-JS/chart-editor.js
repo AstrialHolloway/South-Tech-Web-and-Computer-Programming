@@ -1456,7 +1456,10 @@
         if (item) song.customStage.items.push(item);
       });
       if (!song.customStage.theme) song.customStage.theme = 'auto';
-      song.customStage.cameraZoom = getStageCameraZoom(song);
+      const rawZoom = Number(song.customStage.cameraZoom);
+      song.customStage.cameraZoom = Number.isFinite(rawZoom) && rawZoom > 0
+        ? rawZoom
+        : getStageCameraZoom(song);
       document.getElementById('select-stage-preset').value = song.customStage.theme;
       if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
@@ -4512,6 +4515,10 @@
       EditorState.selectedCharShapeId = null;
       EditorState.stageView = { zoom: 1, panX: 0, panY: 0 };
       EditorState.charView = { zoom: 1, panX: 0, panY: 0 };
+      if (song && song.customStage && typeof getStageCameraZoom === 'function') {
+        song.customStage.cameraZoom = getStageCameraZoom(song);
+        if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
+      }
       if (typeof syncEditorViewControls === 'function') syncEditorViewControls();
       EditorState.undoStack = [];
       EditorState.redoStack = [];

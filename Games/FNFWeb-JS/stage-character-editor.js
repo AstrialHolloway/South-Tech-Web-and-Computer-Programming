@@ -1890,8 +1890,8 @@
         const downButton = makeButton('▼', 'Move animation down', 'border-slate-600 text-slate-300 hover:border-cyan-400 disabled:opacity-30');
         upButton.disabled = idx === 0;
         downButton.disabled = idx === animKeys.length - 1;
-        upButton.addEventListener('click', () => moveAnimation(idx, idx - 1));
-        downButton.addEventListener('click', () => moveAnimation(idx, idx + 1));
+        upButton.addEventListener('click', () => stepAnimationByName(name, -1));
+        downButton.addEventListener('click', () => stepAnimationByName(name, 1));
 
         const ghostButton = makeButton('👻', 'Toggle first-frame ghost', 'border-slate-600 text-slate-300 hover:border-cyan-400');
         const editButton = makeButton('✎', 'Edit animation', 'border-yellow-600 text-yellow-300 hover:bg-yellow-950');
@@ -2002,6 +2002,9 @@
           if (sourceSheet.animationPrefixes) {
             sourceSheet.animationPrefixes[newName] = sourceSheet.animationPrefixes[name] || settings.prefix;
             delete sourceSheet.animationPrefixes[name];
+          }
+          if (Array.isArray(sheet.animationOrder)) {
+            sheet.animationOrder = sheet.animationOrder.map(k => k === name ? newName : k);
           }
           if (sheet.previewAnimation === name) sheet.previewAnimation = newName;
           if (activeSpriteAnimation === name) activeSpriteAnimation = newName;
