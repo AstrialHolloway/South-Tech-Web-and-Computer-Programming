@@ -963,6 +963,22 @@
     [130421, 1, 1, 0],
     [130737, 1, 1, 0]
   ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/dadbattle/dadbattleErectInst.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/dadbattle/dadbattleErectVocals.MP3",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
   "customStage": {
     "modified": true,
     "theme": "main",
@@ -975,7 +991,10 @@
         "y": 257,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-sprite-1796930957540-754",
@@ -1086,7 +1105,10 @@
         "rotation": 0,
         "opacity": 1,
         "cornerRadius": 0,
-        "_startedAt": 24.717800000000747
+        "_startedAt": 24.717800000000747,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796928090953-425",
@@ -1099,7 +1121,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796928142220-80",
@@ -1112,7 +1137,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -1123,7 +1151,10 @@
         "y": 654,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796928222679-622",
@@ -1136,7 +1167,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -1147,10 +1181,27 @@
         "y": 492,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
-    "cameraZoom": 0.6
+    "cameraZoom": 0.8,
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [

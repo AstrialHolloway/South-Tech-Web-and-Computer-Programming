@@ -294,10 +294,76 @@
       menuMusicBus: null,
       menuMusicAnalyser: null,
       menuMusicAudio: null,
+      menuMusicPlayPromise: null,
       menuMusicSourceNode: null,
       menuMusicCurrentTrack: 'default',
       menuMusicFadeRaf: null,
       menuMusicFadeGen: 0,
+      menuMusicLocked: false,
+      menuMusicPendingArgs: null,
+      setMenuMusicLocked(locked, { fadeInMs = 450 } = {}) {
+        this.menuMusicLocked = Boolean(locked);
+        if (this.menuMusicLocked) {
+          this._cancelMenuMusicFade();
+          if (this.menuMusicTimer) {
+            clearInterval(this.menuMusicTimer);
+            this.menuMusicTimer = null;
+          }
+          if (this.menuMusicAudio) {
+            const audio = this.menuMusicAudio;
+            const pendingPlay = this.menuMusicPlayPromise;
+            if (pendingPlay && typeof pendingPlay.then === 'function') {
+              pendingPlay.then(() => {
+                if (this.menuMusicLocked && this.menuMusicAudio === audio) {
+                  audio.pause();
+                }
+              }).catch(() => {});
+            } else {
+              audio.pause();
+            }
+          }
+          if (this.menuMusicBus) {
+            this.menuMusicBus.gain.value = 0;
+          }
+          return;
+        }
+
+        const pending = this.menuMusicPendingArgs;
+        this.menuMusicPendingArgs = null;
+        if (pending) {
+          this.startMenuMusic(pending.trackOverride, 0);
+        } else if (this.menuMusicBus) {
+          if (this.menuMusicAudio && this.ctx && this.ctx.state === 'running') {
+            this.menuMusicAudio.play().catch(() => {});
+          }
+          if (this.menuMusicCurrentTrack === 'default' && !this.menuMusicTimer && this.menuMusicAnalyser) {
+            const ctx = this.ensureContext();
+            if (ctx) {
+              const noise = this.getSynthNoise(ctx);
+              const stepSec = 30 / MENU_MUSIC_SONG.bpm;
+              let nextTime = ctx.currentTime + 0.02;
+              let step = 0;
+              const tick = () => {
+                if (!this.menuMusicBus || this.menuMusicLocked || ctx.state !== 'running') return;
+                if (nextTime < ctx.currentTime - stepSec) {
+                  const missed = Math.floor((ctx.currentTime - nextTime) / stepSec);
+                  nextTime += missed * stepSec;
+                  step += missed;
+                }
+                while (nextTime < ctx.currentTime + 0.12) {
+                  scheduleMenuMusicStep(ctx, this.menuMusicAnalyser, noise, step++, Math.max(nextTime, ctx.currentTime + 0.001));
+                  nextTime += stepSec;
+                }
+              };
+              tick();
+              this.menuMusicTimer = setInterval(tick, 25);
+            }
+          }
+        }
+        if (this.menuMusicBus) {
+          this._fadeMenuMusicBus(0.4, fadeInMs);
+        }
+      },
       preloadEditorSFX(type) {
         const source = EDITOR_SFX_FILES[type];
         if (!source || this.editorSFXBuffers[type] || this.editorSFXLoading[type]) return;
@@ -404,6 +470,10 @@
         });
       },
       startMenuMusic(trackOverride = null, initialGain = 0.4) {
+        if (this.menuMusicLocked) {
+          this.menuMusicPendingArgs = { trackOverride, initialGain };
+          return;
+        }
         const ctx = this.ensureContext();
         if (!ctx) {
           console.warn('Menu music requires Web Audio');
@@ -440,12 +510,27 @@
           sourceNode.connect(analyser);
           this.menuMusicAudio = audio;
           this.menuMusicSourceNode = sourceNode;
-          audio.play().then(() => {
-            const prompt = document.getElementById('menu-music-prompt');
-            if (prompt) prompt.classList.add('hidden');
-          }).catch(err => {
-            console.warn('Menu music file playback blocked or failed:', err);
-          });
+          const playPromise = audio.play();
+          this.menuMusicPlayPromise = playPromise;
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              if (this.menuMusicPlayPromise === playPromise) {
+                this.menuMusicPlayPromise = null;
+              }
+              if (this.menuMusicLocked || this.menuMusicAudio !== audio) {
+                audio.pause();
+                return;
+              }
+              const prompt = document.getElementById('menu-music-prompt');
+              if (prompt) prompt.classList.add('hidden');
+            }).catch(err => {
+              if (this.menuMusicPlayPromise === playPromise) {
+                this.menuMusicPlayPromise = null;
+              }
+              if (err && err.name === 'AbortError') return;
+              console.warn('Menu music file playback blocked or failed:', err);
+            });
+          }
           return;
         }
 
@@ -454,7 +539,7 @@
         let nextTime = ctx.currentTime + 0.02;
         let step = 0;
         const tick = () => {
-          if (ctx.state !== 'running') return;
+          if (this.menuMusicLocked || ctx.state !== 'running') return;
           if (nextTime < ctx.currentTime - stepSec) {
             const missed = Math.floor((ctx.currentTime - nextTime) / stepSec);
             nextTime += missed * stepSec;
@@ -485,9 +570,21 @@
           this.menuMusicTimer = null;
         }
         if (this.menuMusicAudio) {
-          this.menuMusicAudio.pause();
-          this.menuMusicAudio.src = '';
+          const audio = this.menuMusicAudio;
+          const pendingPlay = this.menuMusicPlayPromise;
           this.menuMusicAudio = null;
+          this.menuMusicPlayPromise = null;
+          if (pendingPlay && typeof pendingPlay.then === 'function') {
+            pendingPlay.then(() => {
+              audio.pause();
+              audio.src = '';
+            }).catch(() => {
+              audio.src = '';
+            });
+          } else {
+            audio.pause();
+            audio.src = '';
+          }
         }
         if (this.menuMusicSourceNode) {
           try { this.menuMusicSourceNode.disconnect(); } catch (_) {}

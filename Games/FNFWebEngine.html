@@ -247,6 +247,55 @@
       display: block;
     }
 
+    @keyframes betaPopupZoomOut {
+      0% {
+        opacity: 0;
+        transform: scale(0.2);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .beta-popup-zoom {
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      transform: translateZ(0);
+      animation: betaPopupZoomOut 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes betaPopupZoomIn {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.2);
+      }
+    }
+
+    .beta-popup-close {
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      animation: betaPopupZoomIn 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+
+    #modal-beta-warning {
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+
+    #modal-beta-warning.beta-backdrop-fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
   </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden select-none"  oncontextmenu="return false;">
@@ -261,7 +310,24 @@
   <!-- =========================================================
        1. STARTUP SPLASH / INTRO SCREEN
        ========================================================= -->
-  <section id="screen-splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090712] cursor-pointer">
+  <!-- =========================================================
+0. BETA WARNING POPUP
+       ========================================================= -->
+  <div id="modal-beta-warning" class="fixed inset-0 z-[120] hidden items-center justify-center bg-black p-4" role="dialog" aria-modal="true" aria-labelledby="beta-warning-title">
+    <div id="beta-warning-box" class="bg-[#262200] border-4 border-[#ffe600] rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center space-y-5 shadow-[0_0_35px_rgba(255,230,0,0.3)] isolate">
+      <h2 id="beta-warning-title" class="font-display text-3xl sm:text-4xl text-[#ffe600] fnf-stroke">
+        WARNING:
+      </h2>
+      <p class="text-sm sm:text-base font-bold text-yellow-100 leading-relaxed">
+        Current version of the game is a beta and has many bugs, please be patient while the bugs are fixed! If you choose to continue you acknowledge that there's many bugs.
+      </p>
+      <button id="btn-beta-continue" type="button" class="btn-fnf w-full py-3.5 rounded-2xl bg-[#ffe600] text-[#0b0814] font-display text-lg tracking-wider">
+        CONTINUE
+      </button>
+    </div>
+  </div>
+
+<section id="screen-splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090712] cursor-pointer">
     <div id="splash-visualizer" class="flex items-end gap-2 h-20 mb-8">
       <!-- Beat bars populated by JS -->
     </div>
@@ -883,8 +949,8 @@
     <div id="game-visualizer-bottom" aria-hidden="true" class="hidden absolute bottom-0 inset-x-0 z-10 h-16 items-end gap-px pointer-events-none"></div>
     <div id="game-visualizer-status" role="status" class="hidden absolute top-16 left-3 z-20 rounded-lg bg-black/75 px-2 py-1 text-xs text-white pointer-events-none">Loading waveform...</div>
 
-    <!-- Mobile / Touch Screen 4-Lane Hit Buttons (Shown on touch/narrow devices) -->
-    <div id="mobile-touch-controls" class="sm:hidden fixed bottom-2 inset-x-2 z-20 grid grid-cols-4 gap-2 h-20">
+    <!-- Mobile / Touch Screen 4-Lane Hit Buttons (Shown on touch/mobile devices including iPad Pro 5th gen) -->
+    <div id="mobile-touch-controls" class="hidden fixed bottom-2 inset-x-2 z-20 grid grid-cols-4 gap-2 h-20">
       <button data-lane="0" class="touch-lane-btn rounded-2xl bg-[#c24bff]/30 border-2 border-[#c24bff] active:bg-[#c24bff]/70 flex items-center justify-center font-display text-2xl text-white">←</button>
       <button data-lane="1" class="touch-lane-btn rounded-2xl bg-[#00f0ff]/30 border-2 border-[#00f0ff] active:bg-[#00f0ff]/70 flex items-center justify-center font-display text-2xl text-white">↓</button>
       <button data-lane="2" class="touch-lane-btn rounded-2xl bg-[#26ff6b]/30 border-2 border-[#26ff6b] active:bg-[#26ff6b]/70 flex items-center justify-center font-display text-2xl text-white">↑</button>

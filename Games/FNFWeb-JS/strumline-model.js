@@ -1,4 +1,78 @@
 const MAX_STRUMLINES = 5;
+let lastHardwareKeyboardAt = 0;
+let hardwareKeyboardActive = false;
+
+function isHardwareKeyboardWorking() {
+  if (typeof window !== 'undefined' && typeof window.isHardwareKeyboardWorking === 'boolean') {
+    return window.isHardwareKeyboardWorking;
+  }
+  return Boolean(hardwareKeyboardActive);
+}
+
+function detectMobileDevice() {
+  const ua = navigator.userAgent || '';
+  const maxTouch = navigator.maxTouchPoints || 0;
+  const isIPadPro5thGenOrIPad =
+    /iPad/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && maxTouch > 1);
+  const isPhoneOrAndroidUA =
+    /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const uaDataMobile = Boolean(navigator.userAgentData && navigator.userAgentData.mobile);
+
+  // Desktop PCs with touchscreens or pens still report fine pointer + hover support.
+  const hasFinePointer =
+    typeof window.matchMedia === 'function' &&
+    (window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(hover: hover)').matches);
+  const primaryCoarsePointer =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  const hasTouch = maxTouch > 0 || 'ontouchstart' in window;
+
+  if (isIPadPro5thGenOrIPad || isPhoneOrAndroidUA || uaDataMobile) {
+    return true;
+  }
+
+  // Only treat touch-only devices as mobile; keep PCs with mouse/trackpad hidden.
+  return Boolean(hasTouch && primaryCoarsePointer && !hasFinePointer);
+}
+
+function syncMobileTouchControls(inGame) {
+  const isMobile = detectMobileDevice();
+  document.documentElement.dataset.mobileDevice = isMobile ? 'true' : 'false';
+  const touchPad = document.getElementById('mobile-touch-controls');
+  if (!touchPad) return;
+  const activeGame =
+    typeof inGame === 'boolean'
+      ? inGame
+      : document.getElementById('screen-game')?.classList.contains('hidden') === false;
+  const hideForHardwareKeyboard = typeof isHardwareKeyboardWorking === 'function'
+    ? Boolean(isHardwareKeyboardWorking())
+    : Boolean(hardwareKeyboardActive);
+  touchPad.classList.toggle('hidden', !(isMobile && activeGame && !hideForHardwareKeyboard));
+}
+
+if (typeof window !== 'undefined') {
+  window.detectMobileDevice = detectMobileDevice;
+  window.syncMobileTouchControls = syncMobileTouchControls;
+  window.addEventListener('DOMContentLoaded', () => syncMobileTouchControls());
+  window.addEventListener('resize', () => syncMobileTouchControls());
+  window.addEventListener('orientationchange', () => syncMobileTouchControls());
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || e.key === 'Unidentified') return;
+    lastHardwareKeyboardAt = Date.now();
+    hardwareKeyboardActive = true;
+    syncMobileTouchControls();
+  });
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    const touchPad = document.getElementById('mobile-touch-controls');
+    if (touchPad && touchPad.contains(e.target)) {
+      hardwareKeyboardActive = false;
+      syncMobileTouchControls();
+    }
+  });
+}
 
 function normalizeDisableMiddleScroll(value) {
   if (value === undefined) return false;

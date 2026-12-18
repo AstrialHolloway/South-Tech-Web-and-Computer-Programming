@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Dutch2.png">
+	<!-- Created with Adobe Animate version 22.0.0.93 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="down20000" x="2" y="2" width="811" height="917"/>
+	<SubTexture name="down20001" x="2" y="2" width="811" height="917"/>
+	<SubTexture name="down20002" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20003" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20004" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20005" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20006" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20007" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20008" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="down20009" x="815" y="2" width="811" height="917"/>
+	<SubTexture name="idle20000" x="1628" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20001" x="1628" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20002" x="2378" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20003" x="2378" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20004" x="3128" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20005" x="3128" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20006" x="3878" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20007" x="4628" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20008" x="5378" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20009" x="5378" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20010" x="6128" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20011" x="6128" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20012" x="6878" y="2" width="748" height="1036"/>
+	<SubTexture name="idle20013" x="6878" y="2" width="748" height="1036"/>
+	<SubTexture name="left20000" x="2" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20001" x="2" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20002" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20003" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20004" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20005" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20006" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20007" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20008" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="left20009" x="806" y="1040" width="802" height="1007"/>
+	<SubTexture name="right20000" x="1610" y="1040" width="907" height="995"/>
+	<SubTexture name="right20001" x="1610" y="1040" width="907" height="995"/>
+	<SubTexture name="right20002" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20003" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20004" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20005" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20006" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20007" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20008" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="right20009" x="2519" y="1040" width="907" height="995"/>
+	<SubTexture name="up20000" x="3428" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20001" x="3428" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20002" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20003" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20004" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20005" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20006" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20007" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20008" x="4209" y="1040" width="779" height="1075"/>
+	<SubTexture name="up20009" x="4209" y="1040" width="779" height="1075"/>
+</TextureAtlas>

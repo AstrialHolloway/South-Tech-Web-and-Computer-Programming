@@ -62,25 +62,82 @@
           return;
         }
 
-        container.innerHTML = updates.map(entry => {
+        const isMajorUpdate = (entry) => {
+          if (!entry || typeof entry !== 'object') return false;
+          if (!Object.prototype.hasOwnProperty.call(entry, 'major')) return false;
+          const val = entry.major;
+          if (typeof val === 'boolean') return val;
+          if (typeof val === 'string') return val.trim().toLowerCase() === 'true';
+          return false;
+        };
+
+        container.innerHTML = updates.map((entry, index) => {
+          const isCurrent = index === 0;
+          const isMajor = isMajorUpdate(entry);
           const version = entry.version ?? 'Update';
           const date = entry.date ?? '';
-          const title = entry.title ? `<div class="text-xs font-mono-code font-bold text-cyan-300">${escapeHtml(entry.title)}</div>` : '';
+          const titleText = entry.title ? escapeHtml(String(entry.title)) : '';
           const changes = Array.isArray(entry.changes)
             ? entry.changes.map(c => `<li>${escapeHtml(String(c))}</li>`).join('')
             : '';
 
-          return `
-            <div class="p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display text-sm text-[#ffe600]">${escapeHtml(String(version))}</span>
-                <span class="text-xs font-mono-code text-slate-400">${escapeHtml(String(date))}</span>
-              </div>
-              ${title}
-              <ul class="text-xs sm:text-sm text-slate-200 font-mono-code list-disc list-inside space-y-1">
+          const cardClasses = isMajor
+            ? 'p-4 rounded-2xl bg-gradient-to-br from-amber-950/90 via-rose-950/80 to-slate-900/95 border-2 border-[#ffe600] shadow-lg shadow-amber-500/20'
+            : isCurrent
+              ? 'p-4 rounded-2xl bg-gradient-to-br from-emerald-950/90 via-cyan-950/80 to-slate-900/95 border-2 border-emerald-400 shadow-lg shadow-emerald-500/15'
+              : 'p-4 rounded-2xl bg-slate-900/90 border-2 border-cyan-500/40';
+
+          const versionClass = isMajor
+            ? 'font-display text-base text-[#ffe600]'
+            : isCurrent
+              ? 'font-display text-base text-emerald-300'
+              : 'font-display text-sm text-cyan-200';
+          const titleHtml = titleText
+            ? `<div class="text-xs font-mono-code font-bold ${isMajor ? 'text-amber-200' : isCurrent ? 'text-emerald-200' : 'text-cyan-300'}">${titleText}</div>`
+            : '';
+          const majorBadge = isMajor
+            ? `<span class="px-2 py-0.5 rounded bg-[#ffe600] text-[#0b0814] font-display text-[10px] tracking-wider border border-black">MAJOR</span>`
+            : '';
+          const currentBadge = isCurrent
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-400 text-[#0b0814] font-display text-[10px] tracking-wider border border-black">CURRENT</span>`
+            : '';
+
+          const bodyHtml = `
+            <div class="mt-2 space-y-1.5">
+              ${titleHtml}
+              <ul class="text-xs sm:text-sm ${isMajor ? 'text-amber-50' : 'text-slate-200'} font-mono-code list-disc list-inside space-y-1">
                 ${changes}
               </ul>
             </div>`;
+
+          if (isCurrent) {
+            return `
+              <div class="${cardClasses}">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="${versionClass}">${escapeHtml(String(version))}</span>
+                    ${currentBadge}
+                    ${majorBadge}
+                  </div>
+                  <span class="text-xs font-mono-code text-slate-400">${escapeHtml(String(date))}</span>
+                </div>
+                ${bodyHtml}
+              </div>`;
+          }
+
+          return `
+            <details class="${cardClasses} group">
+              <summary class="flex items-center justify-between gap-2 flex-wrap cursor-pointer list-none select-none">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xs font-mono-code text-slate-400 transition-transform group-open:rotate-90">▸</span>
+                  <span class="${versionClass}">${escapeHtml(String(version))}</span>
+                  ${majorBadge}
+                  ${titleText ? `<span class="text-xs font-mono-code text-slate-300 truncate">${titleText}</span>` : ''}
+                </div>
+                <span class="text-xs font-mono-code text-slate-400">${escapeHtml(String(date))}</span>
+              </summary>
+              ${bodyHtml}
+            </details>`;
         }).join('');
       } catch (err) {
         container.innerHTML = `

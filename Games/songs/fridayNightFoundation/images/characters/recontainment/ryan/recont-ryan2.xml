@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="Ryan2.png">
+	<!-- Created with Adobe Animate version 22.0.0.93 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="Visor_down0000" x="2" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0001" x="2" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0002" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0003" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0004" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0005" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0006" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0007" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0008" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_down0009" x="803" y="2" width="799" height="965"/>
+	<SubTexture name="Visor_idle0000" x="1604" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0001" x="2483" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0002" x="3362" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0003" x="4241" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0004" x="5120" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0005" x="5999" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0006" x="6878" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0007" x="6878" y="2" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0008" x="2" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0009" x="2" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0010" x="881" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0011" x="881" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0012" x="1760" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_idle0013" x="1760" y="1059" width="877" height="1055"/>
+	<SubTexture name="Visor_left0000" x="2639" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0001" x="2639" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0002" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0003" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0004" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0005" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0006" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0007" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0008" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_left0009" x="3384" y="1059" width="743" height="1044"/>
+	<SubTexture name="Visor_right0000" x="4129" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0001" x="4129" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0002" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0003" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0004" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0005" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0006" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0007" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0008" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_right0009" x="5114" y="1059" width="983" height="1067"/>
+	<SubTexture name="Visor_up0000" x="6099" y="1059" width="822" height="1252"/>
+	<SubTexture name="Visor_up0001" x="6923" y="1059" width="822" height="1252"/>
+	<SubTexture name="Visor_up0002" x="2" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0003" x="826" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0004" x="1650" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0005" x="1650" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0006" x="1650" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0007" x="1650" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0008" x="1650" y="2313" width="822" height="1252"/>
+	<SubTexture name="Visor_up0009" x="1650" y="2313" width="822" height="1252"/>
+</TextureAtlas>

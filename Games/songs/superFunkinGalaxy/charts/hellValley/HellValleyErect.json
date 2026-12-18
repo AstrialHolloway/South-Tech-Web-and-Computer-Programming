@@ -15163,6 +15163,22 @@
       "id": "codename-3"
     }
   ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/audio/hellValley/HellValleyErect.mp3",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
   "customStage": {
     "modified": true,
     "items": [
@@ -15174,7 +15190,10 @@
         "y": 154,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1796404049313-739",
@@ -15193,7 +15212,10 @@
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -15204,7 +15226,10 @@
         "y": 179,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-codename-3",
@@ -15216,7 +15241,10 @@
         "y": 197,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1796404137543-942",
@@ -15235,7 +15263,10 @@
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1796404010166-535",
@@ -15254,7 +15285,10 @@
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -15265,10 +15299,28 @@
         "y": 521,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
-    "theme": "auto"
+    "theme": "auto",
+    "cameraZoom": 1.1,
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [

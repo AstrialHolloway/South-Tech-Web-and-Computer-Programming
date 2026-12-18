@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="RyanVisors.png">
+	<!-- Created with Adobe Animate version 22.0.0.93 -->
+	<!-- http://www.adobe.com/products/animate.html -->
+	<SubTexture name="Visor_equip0000" x="2" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0001" x="2" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0002" x="941" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0003" x="941" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0004" x="1880" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0005" x="2819" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0006" x="3758" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0007" x="4697" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0008" x="5636" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0009" x="6575" y="2" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0010" x="2" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0011" x="941" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0012" x="941" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0013" x="1880" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0014" x="1880" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0015" x="2819" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0016" x="2819" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0017" x="3758" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0018" x="3758" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0019" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0020" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0021" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0022" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0023" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_equip0024" x="4697" y="1111" width="937" height="1107"/>
+	<SubTexture name="Visor_unequip0000" x="5636" y="1111" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0001" x="5636" y="1111" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0002" x="6429" y="1111" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0003" x="6429" y="1111" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0004" x="7222" y="1111" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0005" x="2" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0006" x="795" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0007" x="1588" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0008" x="1588" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0009" x="2381" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0010" x="2381" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0011" x="3174" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0012" x="3174" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0013" x="3967" y="2613" width="791" height="1500"/>
+	<SubTexture name="Visor_unequip0014" x="3967" y="2613" width="791" height="1500"/>
+</TextureAtlas>

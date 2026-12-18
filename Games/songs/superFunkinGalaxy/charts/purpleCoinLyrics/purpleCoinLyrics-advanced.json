@@ -1032,6 +1032,22 @@
       "preset": "bf"
     }
   ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/audio/purpleCoinLyrics/purpleCoinInst.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/audio/purpleCoinLyrics/purpleCoinVoices.ogg",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
   "customStage": {
     "modified": true,
     "items": [
@@ -1046,7 +1062,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -1059,7 +1078,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797034886407-629",
@@ -1072,7 +1094,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -1085,11 +1110,28 @@
         "scaleY": 0.15,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
     "theme": "auto",
-    "cameraZoom": 0.7
+    "cameraZoom": 0.85,
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [
@@ -5252,39 +5294,40 @@
           "singUP": {
             "prefix": "BF NOTE UP",
             "offsetX": 0,
-            "offsetY": -15,
+            "offsetY": 15,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "BF NOTE DOWN",
             "offsetX": 20,
-            "offsetY": 25,
+            "offsetY": -25,
             "fps": 24,
             "looped": false
           },
           "singLEFT": {
             "prefix": "BF NOTE RIGHT",
             "offsetX": -20,
-            "offsetY": 5,
+            "offsetY": -5,
             "fps": 24,
             "looped": false
           },
           "singRIGHT": {
             "prefix": "BF NOTE LEFT",
             "offsetX": 25,
-            "offsetY": 5,
+            "offsetY": -5,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "idle",
+        "previewAnimation": "singDOWN",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
         "scaleY": 1,
         "flipX": true,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "opponent": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/characters/GIRLFRIEND.xml",
@@ -8885,7 +8928,8 @@
         "scaleX": 1,
         "scaleY": 1,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       }
     }
   }

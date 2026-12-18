@@ -94,6 +94,213 @@
       requestAnimationFrame(frame);
     })();
 
+    // =========================================================================
+    // 12. BETA WARNING POPUP (Toggle isBeta to false for non-beta releases)
+    // =========================================================================
+    var isBeta = true;
+
+    (function initBetaWarning() {
+      if (!isBeta) return;
+
+      const modal = document.getElementById('modal-beta-warning');
+      const box = document.getElementById('beta-warning-box');
+      const btnContinue = document.getElementById('btn-beta-continue');
+      if (!modal || !box || !btnContinue) return;
+
+      // Local audio file (relative to the HTML file) so it never depends on GitHub
+      const warningSound = new Audio('songs/sounds/editor/warningMenu.ogg');
+      warningSound.preload = 'auto';
+
+      const playWarningSound = () => {
+        try {
+          warningSound.currentTime = 0;
+          const p = warningSound.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+      };
+
+      // Pause/mute any menu music already playing until the warning finishes closing
+      const customAudio = document.getElementById('custom-audio-player');
+      const prevVolume = customAudio ? customAudio.volume : 1;
+      const wasMuted = customAudio ? customAudio.muted : false;
+      const wasPaused = customAudio ? customAudio.paused : true;
+      let musicFadeRaf = null;
+
+      const silenceMenuMusic = () => {
+        if (!customAudio) return;
+        if (musicFadeRaf) {
+          cancelAnimationFrame(musicFadeRaf);
+          musicFadeRaf = null;
+        }
+        customAudio.pause();
+        customAudio.muted = true;
+        customAudio.volume = 0;
+      };
+
+      silenceMenuMusic();
+      if (typeof SoundEngine !== 'undefined' && typeof SoundEngine.setMenuMusicLocked === 'function') {
+        SoundEngine.setMenuMusicLocked(true);
+      }
+
+      const fadeMenuMusicIn = (durationMs = 450) => {
+        if (!customAudio) return;
+        if (musicFadeRaf) cancelAnimationFrame(musicFadeRaf);
+
+        const targetVolume = wasMuted ? 0 : Math.max(0.05, prevVolume);
+        customAudio.muted = wasMuted;
+        customAudio.volume = 0;
+
+        if (!wasPaused && !wasMuted) {
+          const p = customAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / durationMs);
+          customAudio.volume = targetVolume * t;
+          if (t < 1) {
+            musicFadeRaf = requestAnimationFrame(step);
+          } else {
+            musicFadeRaf = null;
+          }
+        };
+        musicFadeRaf = requestAnimationFrame(step);
+      };
+
+      silenceMenuMusic();
+
+      // Show modal on top of everything with zoom-out animation
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      box.classList.remove('beta-popup-zoom');
+      void box.offsetWidth; // trigger reflow so animation always runs
+      box.classList.add('beta-popup-zoom');
+
+      let hasPlayedEnterSound = false;
+      let isClosingWarning = false;
+let warningClosedAt = 0;
+
+      // Try playing immediately on entry; if autoplay is blocked, retry once on first non-close interaction
+      playWarningSound();
+      warningSound.addEventListener('playing', () => {
+        hasPlayedEnterSound = true;
+      }, { once: true });
+
+      const unlockSound = (e) => {
+        if (isClosingWarning || hasPlayedEnterSound) return;
+        if (e && e.target && e.target.closest && e.target.closest('#btn-beta-continue')) return;
+        hasPlayedEnterSound = true;
+        playWarningSound();
+        modal.removeEventListener('pointerdown', unlockSound, true);
+        window.removeEventListener('keydown', unlockSound, true);
+      };
+      modal.addEventListener('pointerdown', unlockSound, true);
+      window.addEventListener('keydown', unlockSound, true);
+
+      let warningDismissedAt = 0;
+
+      // Block Enter/Space and stray clicks from skipping the splash intro while warning is visible
+      const blockIntroKeys = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.stopPropagation();
+        }
+      };
+      const blockIntroPointer = (e) => {
+        const stillClosing = warningDismissedAt > 0 && (performance.now() - warningDismissedAt) < 400;
+        if (!modal.classList.contains('hidden') || stillClosing) {
+          if (!btnContinue.contains(e.target)) {
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+          }
+        }
+      };
+      window.addEventListener('keydown', blockIntroKeys, true);
+      window.addEventListener('pointerdown', blockIntroPointer, true);
+      window.addEventListener('click', blockIntroPointer, true);
+
+      btnContinue.addEventListener('pointerdown', () => {
+        hasPlayedEnterSound = true;
+      }, true);
+
+      btnContinue.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isClosingWarning) return;
+        isClosingWarning = true;
+        btnContinue.disabled = true;
+
+        warningDismissedAt = performance.now();
+        modal.removeEventListener('pointerdown', unlockSound, true);
+        window.removeEventListener('keydown', unlockSound, true);
+        window.removeEventListener('keydown', blockIntroKeys, true);
+        setTimeout(() => {
+          window.removeEventListener('pointerdown', blockIntroPointer, true);
+          window.removeEventListener('click', blockIntroPointer, true);
+        }, 450);
+
+        silenceMenuMusic();
+
+        let finishedBackdropFade = false;
+        let startedBackdropFade = false;
+
+        const finishClose = () => {
+          if (finishedBackdropFade) return;
+          finishedBackdropFade = true;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex', 'beta-backdrop-fade-out');
+          modal.style.opacity = '';
+          modal.style.pointerEvents = '';
+          box.classList.remove('beta-popup-close');
+
+          const splash = document.getElementById('screen-splash');
+          if (splash) {
+            splash.classList.remove('hidden');
+            splash.style.pointerEvents = 'auto';
+            if (typeof startTitleIntro === 'function') {
+              startTitleIntro();
+            } else if (typeof enterTitleIntro === 'function') {
+              enterTitleIntro();
+            } else if (typeof showSplashScreen === 'function') {
+              showSplashScreen();
+            }
+          }
+        };
+
+        const startBackdropFade = () => {
+          if (startedBackdropFade) return;
+          startedBackdropFade = true;
+
+          modal.classList.add('beta-backdrop-fade-out');
+          if (typeof SoundEngine !== 'undefined' && typeof SoundEngine.setMenuMusicLocked === 'function') {
+            SoundEngine.setMenuMusicLocked(false, { fadeInMs: 450 });
+          } else {
+            fadeMenuMusicIn(450);
+          }
+
+          const onBackdropEnd = (ev) => {
+            if (ev.target !== modal || ev.propertyName !== 'opacity') return;
+            modal.removeEventListener('transitionend', onBackdropEnd);
+            finishClose();
+          };
+          modal.addEventListener('transitionend', onBackdropEnd);
+          setTimeout(finishClose, 520);
+        };
+
+        box.classList.remove('beta-popup-zoom');
+        void box.offsetWidth;
+        box.classList.add('beta-popup-close');
+
+        box.addEventListener('animationend', (ev) => {
+          if (ev.target !== box) return;
+          startBackdropFade();
+        }, { once: true });
+
+        // Fallback if beta-popup-close is missing or never fires animationend
+        setTimeout(startBackdropFade, 300);
+      });
+    })();
+
     // Fetch GitHub songs once all engine scripts are ready.
     fetchGithubSongs(false);
 

@@ -12136,7 +12136,7 @@
       "fit": "cover"
     },
     {
-      "time": 0,
+      "time": 115.385,
       "type": "blackout",
       "lineId": "opponent",
       "fadeIn": false,
@@ -12521,6 +12521,22 @@
       "characterName": "custom"
     }
   ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/audio/recontainment/recontainment.MP3",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
   "startBlackout": true,
   "healthIcons": {
     "opponent": {
@@ -12556,7 +12572,10 @@
         "scaleY": 1,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796826142690-772",
@@ -12567,7 +12586,10 @@
         "y": 360,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -12580,7 +12602,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-custom-1796738609517-1p6btu",
@@ -12594,7 +12619,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -12605,7 +12633,10 @@
         "y": 336,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-custom-1796738604571-edr9k2",
@@ -12619,7 +12650,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796826513521-248",
@@ -12630,11 +12664,28 @@
         "y": 360,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
     "theme": "auto",
-    "cameraZoom": 0.37
+    "cameraZoom": 0.62,
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [
@@ -23092,116 +23143,117 @@
           "singUP": {
             "prefix": "up",
             "offsetX": 45,
-            "offsetY": -60,
+            "offsetY": 60,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "down",
             "offsetX": 0,
-            "offsetY": 35,
+            "offsetY": -35,
             "fps": 24,
             "looped": false
           },
           "singLEFT": {
             "prefix": "left",
             "offsetX": 50,
-            "offsetY": -15,
+            "offsetY": 15,
             "fps": 24,
             "looped": false
           },
           "singRIGHT": {
             "prefix": "right",
             "offsetX": 55,
-            "offsetY": 10,
+            "offsetY": -10,
             "fps": 24,
             "looped": false
           },
           "idle-alt": {
             "prefix": "Visor_idle",
             "offsetX": 40,
-            "offsetY": 15,
+            "offsetY": -15,
             "fps": 24,
             "looped": false
           },
           "singUP-alt": {
             "prefix": "Visor_up",
             "offsetX": 65,
-            "offsetY": -80,
+            "offsetY": 80,
             "fps": 24,
             "looped": false
           },
           "singDOWN-alt": {
             "prefix": "Visor_down",
             "offsetX": -30,
-            "offsetY": 55,
+            "offsetY": -55,
             "fps": 24,
             "looped": false
           },
           "singLEFT-alt": {
             "prefix": "Visor_left",
             "offsetX": 40,
-            "offsetY": 20,
+            "offsetY": -20,
             "fps": 24,
             "looped": false
           },
           "singRIGHT-alt": {
             "prefix": "Visor_right",
             "offsetX": -10,
-            "offsetY": 10,
+            "offsetY": -10,
             "fps": 24,
             "looped": false
           },
           "bampot": {
             "prefix": "bampot",
             "offsetX": 155,
-            "offsetY": -90,
+            "offsetY": 90,
             "fps": 24,
             "looped": false
           },
           "ur going": {
             "prefix": "ur going",
             "offsetX": 100,
-            "offsetY": 10,
+            "offsetY": -10,
             "fps": 24,
             "looped": false
           },
           "donthavetime": {
             "prefix": "donthavetime",
             "offsetX": -30,
-            "offsetY": -10,
+            "offsetY": 10,
             "fps": 24,
             "looped": false
           },
           "rook": {
             "prefix": "rook",
             "offsetX": 0,
-            "offsetY": -115,
+            "offsetY": 115,
             "fps": 24,
             "looped": false
           },
           "Visor_equip": {
             "prefix": "Visor_equip",
             "offsetX": 60,
-            "offsetY": -15,
+            "offsetY": 15,
             "fps": 24,
             "looped": false
           },
           "Visor_unequip": {
             "prefix": "Visor_unequip",
             "offsetX": 21,
-            "offsetY": -197,
+            "offsetY": 197,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "idle",
+        "previewAnimation": "Visor_unequip",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1.95,
         "scaleY": 1.95,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "player": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/dbf.xml",
@@ -28168,14 +28220,14 @@
           "singUP": {
             "prefix": "up",
             "offsetX": -28,
-            "offsetY": -10,
+            "offsetY": 10,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "down",
             "offsetX": -23,
-            "offsetY": 18,
+            "offsetY": -18,
             "fps": 24,
             "looped": false
           },
@@ -28189,21 +28241,21 @@
           "singRIGHT": {
             "prefix": "right",
             "offsetX": 12,
-            "offsetY": 6,
+            "offsetY": -6,
             "fps": 24,
             "looped": false
           },
           "singUPmiss": {
             "prefix": "MISSup",
             "offsetX": -35,
-            "offsetY": 213,
+            "offsetY": -213,
             "fps": 24,
             "looped": false
           },
           "singDOWNmiss": {
             "prefix": "MISSdown",
             "offsetX": -19,
-            "offsetY": 17,
+            "offsetY": -17,
             "fps": 24,
             "looped": false
           },
@@ -28217,7 +28269,7 @@
           "singRIGHTmiss": {
             "prefix": "MISSright",
             "offsetX": 17,
-            "offsetY": 5,
+            "offsetY": -5,
             "fps": 24,
             "looped": false
           }
@@ -28240,7 +28292,8 @@
           "isLarge": true,
           "prewarmed": true
         },
-        "_cachedAssetUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/dbf.png"
+        "_cachedAssetUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/dbf.png",
+        "linkedSheets": []
       },
       "custom-1796738604571-edr9k2": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.xml",
@@ -32578,42 +32631,42 @@
           "singUP": {
             "prefix": "up",
             "offsetX": -5,
-            "offsetY": -5,
+            "offsetY": 5,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "down",
             "offsetX": 75,
-            "offsetY": 19,
+            "offsetY": -19,
             "fps": 24,
             "looped": false
           },
           "singLEFT": {
             "prefix": "left",
             "offsetX": -32,
-            "offsetY": 10,
+            "offsetY": -10,
             "fps": 24,
             "looped": false
           },
           "singRIGHT": {
             "prefix": "right",
             "offsetX": 71,
-            "offsetY": 17,
+            "offsetY": -17,
             "fps": 24,
             "looped": false
           },
           "idle-alt": {
             "prefix": "idle_alt",
             "offsetX": 49,
-            "offsetY": -21,
+            "offsetY": 21,
             "fps": 24,
             "looped": false
           },
           "singUP-alt": {
             "prefix": "up_alt",
             "offsetX": 187,
-            "offsetY": -15,
+            "offsetY": 15,
             "fps": 24,
             "looped": false
           },
@@ -32627,33 +32680,33 @@
           "singLEFT-alt": {
             "prefix": "left_alt",
             "offsetX": 112,
-            "offsetY": 5,
+            "offsetY": -5,
             "fps": 24,
             "looped": false
           },
           "singRIGHT-alt": {
             "prefix": "right_alt",
             "offsetX": 115,
-            "offsetY": -25,
+            "offsetY": 25,
             "fps": 24,
             "looped": false
           },
           "cheer": {
             "prefix": "cheer",
             "offsetX": 5,
-            "offsetY": -160,
+            "offsetY": 160,
             "fps": 24,
             "looped": false
           },
           "Lock_in": {
             "prefix": "Lock_in",
             "offsetX": -5,
-            "offsetY": -55,
+            "offsetY": 55,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "Lock_in",
+        "previewAnimation": "idle",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -32671,7 +32724,8 @@
           "isLarge": true,
           "prewarmed": true
         },
-        "_cachedAssetUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png"
+        "_cachedAssetUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/rookie.png",
+        "linkedSheets": []
       },
       "custom-1796738609517-1p6btu": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/characters/dutch.xml",
@@ -38119,88 +38173,89 @@
           "idle-alt": {
             "prefix": "idle_alt",
             "offsetX": -80,
-            "offsetY": 60,
+            "offsetY": -60,
             "fps": 24,
             "looped": false
           },
           "singUP-alt": {
             "prefix": "up_alt",
             "offsetX": -100,
-            "offsetY": 35,
+            "offsetY": -35,
             "fps": 24,
             "looped": false
           },
           "singDOWN-alt": {
             "prefix": "down_alt",
             "offsetX": -85,
-            "offsetY": 120,
+            "offsetY": -120,
             "fps": 24,
             "looped": false
           },
           "singLEFT-alt": {
             "prefix": "left_alt",
             "offsetX": -150,
-            "offsetY": 75,
+            "offsetY": -75,
             "fps": 24,
             "looped": false
           },
           "singRIGHT-alt": {
             "prefix": "right_alt",
             "offsetX": 35,
-            "offsetY": 100,
+            "offsetY": -100,
             "fps": 24,
             "looped": false
           },
           "sleep": {
             "prefix": "sleep",
             "offsetX": 10,
-            "offsetY": 75,
+            "offsetY": -75,
             "fps": 24,
             "looped": true
           },
           "wakeup": {
             "prefix": "wakeup",
             "offsetX": 80,
-            "offsetY": 60,
+            "offsetY": -60,
             "fps": 24,
             "looped": false
           },
           "singRIGHT": {
             "prefix": "right",
             "offsetX": 30,
-            "offsetY": 170,
+            "offsetY": -170,
             "fps": 24,
             "looped": false
           },
           "singLEFT": {
             "prefix": "left",
             "offsetX": -15,
-            "offsetY": 160,
+            "offsetY": -160,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "down",
             "offsetX": 10,
-            "offsetY": 155,
+            "offsetY": -155,
             "fps": 24,
             "looped": false
           },
           "singUP": {
             "prefix": "up",
             "offsetX": 10,
-            "offsetY": 140,
+            "offsetY": -140,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "singUP",
+        "previewAnimation": "wakeup",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
         "scaleY": 1,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       }
     },
     "characterIcons": {

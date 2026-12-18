@@ -761,11 +761,15 @@
         GameState.lastBeat = -1;
         GameState._loggedStartZoom = false;
         const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
+        const legacyZoom = (typeof getStageCameraZoom === 'function') ? Number(getStageCameraZoom(song)) : 1;
         const rawStartZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
           ? stageZoom
-          : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
+          : (Number.isFinite(legacyZoom) && legacyZoom > 0 ? legacyZoom : 1);
         const finiteStartZoom = Number.isFinite(rawStartZoom) && rawStartZoom > 0 ? rawStartZoom : 1;
-        GameState.cameraZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteStartZoom) : finiteStartZoom;
+        const clampedStartZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteStartZoom) : finiteStartZoom;
+        GameState.cameraZoom = (song && song.customStage && Number(song.customStage.cameraZoom) > 0)
+          ? clampedStartZoom
+          : finiteStartZoom;
         const startCam = song?.customStage?.cameraPositions?.center
           || song?.customStage?.cameraPositions?.opponent
           || song?.customStage?.cameraPositions?.player;
@@ -1156,7 +1160,7 @@
         : MediaController.getCurrentTimeSec();
       const endingDurationSec = Math.max(0, Number(song?.endingDuration) || 0);
       const audioEnded = !countdownMode && durationSec > 0 && rawSongTimeSec >= durationSec;
-      if (audioEnded && endingDurationSec > 0) {
+      if (audioEnded) {
         GameState.endingElapsedSec = (GameState.endingElapsedSec || 0) + dt * playbackRate;
       } else {
         GameState.endingElapsedSec = 0;
@@ -1227,11 +1231,15 @@
 
         // Beat Pulse & Camera Zoom
         const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
+        const legacyZoom = (typeof getStageCameraZoom === 'function') ? Number(getStageCameraZoom(song)) : 1;
         const rawBaseZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
           ? stageZoom
-          : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
+          : (Number.isFinite(legacyZoom) && legacyZoom > 0 ? legacyZoom : 1);
         const finiteBaseZoom = Number.isFinite(rawBaseZoom) && rawBaseZoom > 0 ? rawBaseZoom : 1;
-        const baseCameraZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteBaseZoom) : finiteBaseZoom;
+        const clampedBaseZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteBaseZoom) : finiteBaseZoom;
+        const baseCameraZoom = (song && song.customStage && Number(song.customStage.cameraZoom) > 0)
+          ? clampedBaseZoom
+          : finiteBaseZoom;
         const inEnding = endingDurationSec > 0 && songTimeSec >= durationSec;
         const beat = Math.floor(songTimeSec / (60 / song.bpm));
         if (!inEnding && !audioEnded && beat !== GameState.lastBeat && beat >= 0) {
@@ -1340,13 +1348,19 @@
                   };
                 }
               }
+              const maxHoldSustain = simultaneousCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
+              const holdFlashSec = maxHoldSustain > 0
+                ? Math.max(0.16, (maxHoldSustain / 1000) / playbackRate)
+                : 0.16;
               if (isMainStrumLine(cpuLine, 'opponent')) {
-                const maxHoldSustain = simultaneousCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
-                const holdFlashSec = maxHoldSustain > 0
-                  ? Math.max(0.16, (maxHoldSustain / 1000) / playbackRate)
-                  : 0.16;
                 GameState.cpuReceptorsFlash[n.lane] = Math.max(GameState.cpuReceptorsFlash[n.lane] || 0, holdFlashSec);
               }
+              const cpuLineX = getStrumLineX(cpuLine, AppState.options.middleScroll && !song.disableMiddleScroll, 0.24);
+              const receiverKey = `${cpuLineX}|false`;
+              GameState.lineReceptorsFlash = GameState.lineReceptorsFlash || {};
+              const laneTimers = GameState.lineReceptorsFlash[receiverKey] || [0, 0, 0, 0];
+              laneTimers[n.lane] = Math.max(laneTimers[n.lane] || 0, holdFlashSec);
+              GameState.lineReceptorsFlash[receiverKey] = laneTimers;
               if (song.mediaType === 'synth') {
                 SoundEngine.playVocalNote(n.lane, false, (n.sustain || 120) / 1000 / playbackRate);
               }
@@ -1498,7 +1512,11 @@
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
       // Strumline & Note Geometry inside the 16:9 viewport
-      const isMobile = canvas.width < 1024 || window.matchMedia('(pointer: coarse)').matches;
+      const isMobile = typeof window.detectMobileDevice === 'function'
+        ? window.detectMobileDevice()
+        : (navigator.maxTouchPoints > 0 && window.matchMedia('(any-pointer: coarse)').matches);
+      const touchPad = document.getElementById('mobile-touch-controls');
+      if (touchPad) touchPad.classList.toggle('hidden', !isMobile);
       const downscroll = AppState.options.downscroll;
 
       // Subtitles render above stage, video events & blackout, while remaining underneath strumlines & HUD
@@ -1570,15 +1588,21 @@
       getSongStrumLines(song).forEach(line => {
         const x = getStrumLineX(line, middleScroll, line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5);
         const player = isPlayerStrumLine(line);
+        const isMainOpponent = isMainStrumLine(line, 'opponent');
         const key = `${x}|${player}`;
-        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, player });
+        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, player, key, isMainOpponent });
       });
       GameState.botReceptorsFlash = (GameState.botReceptorsFlash || [0, 0, 0, 0]).map(timer => Math.max(0, timer - dt));
+      GameState.lineReceptorsFlash = GameState.lineReceptorsFlash || {};
+      Object.keys(GameState.lineReceptorsFlash).forEach(key => {
+        GameState.lineReceptorsFlash[key] = GameState.lineReceptorsFlash[key].map(timer => Math.max(0, timer - dt));
+      });
       if (Array.from(lineReceivers.values()).some(receiver => !receiver.player)) {
         GameState.cpuReceptorsFlash = GameState.cpuReceptorsFlash.map(timer => Math.max(0, timer - dt));
       }
       for (const receiver of lineReceivers.values()) {
         if (hideOpponent && !receiver.player) continue;
+        const lineFlashTimers = GameState.lineReceptorsFlash[receiver.key];
         for (let lane = 0; lane < 4; lane++) {
           const cx = viewW * receiver.x + (lane - 1.5) * laneGap;
           if (receiver.player) {
@@ -1587,7 +1611,8 @@
               pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
               pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95 * hudAlpha, true);
           } else {
-            const flashing = GameState.cpuReceptorsFlash[lane] > 0;
+            const lineFlashing = lineFlashTimers ? lineFlashTimers[lane] > 0 : false;
+            const flashing = lineFlashing || (receiver.isMainOpponent && GameState.cpuReceptorsFlash[lane] > 0);
             drawGameplayNote(ctx, cx, receptorY, flashing ? arrowSize * 1.12 : arrowSize, lane,
               flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
               flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha, true);
@@ -1913,19 +1938,23 @@
       switchScreen('menu');
     });
 
-    // Mobile Touch Lane Buttons
+    // Mobile Touch Lane Buttons (Pointer Events cover iPadOS Safari + Pencil/Touch + Mouse)
     document.querySelectorAll('.touch-lane-btn').forEach(btn => {
       const lane = parseInt(btn.dataset.lane, 10);
-      btn.addEventListener('touchstart', (e) => {
+      btn.style.touchAction = 'none';
+      btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        if (btn.setPointerCapture) {
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        }
         handleLanePress(lane);
-      }, { passive: false });
-      btn.addEventListener('touchend', (e) => {
+      });
+      const releaseLane = (e) => {
         e.preventDefault();
         handleLaneRelease(lane);
-      }, { passive: false });
-      btn.addEventListener('mousedown', () => handleLanePress(lane));
-      btn.addEventListener('mouseup', () => handleLaneRelease(lane));
+      };
+      btn.addEventListener('pointerup', releaseLane);
+      btn.addEventListener('pointercancel', releaseLane);
     });
     // =========================================================================
     // BOTPLAY OPTIONS & PAUSE SIDE MENU
