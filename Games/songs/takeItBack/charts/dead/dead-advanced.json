@@ -8945,6 +8945,22 @@
       "characterName": "custom"
     }
   ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/audio/dead/dead.MP3",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
   "startBlackout": true,
   "healthIcons": {
     "player": {
@@ -8986,7 +9002,10 @@
         "scaleY": 1,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796967257782-238",
@@ -8999,7 +9018,10 @@
         "scaleY": 2,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796967310954-448",
@@ -9012,7 +9034,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796967123643-636",
@@ -9025,7 +9050,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796967084521-782",
@@ -9038,7 +9066,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1796967057157-775",
@@ -9051,7 +9082,10 @@
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -9064,7 +9098,10 @@
         "scaleY": 4.9,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -9077,7 +9114,10 @@
         "scaleY": 4.45,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1797145242027",
@@ -9100,7 +9140,10 @@
         "gradientAngle": 0,
         "antialias": true,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797178185304-144",
@@ -9113,7 +9156,10 @@
         "scaleY": 1.75,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-strumline-4",
@@ -9127,7 +9173,10 @@
         "scaleY": 1.5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-strumline-3",
@@ -9141,7 +9190,10 @@
         "scaleY": 1.5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797144911162-907",
@@ -9154,7 +9206,10 @@
         "scaleY": 1.7,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1797145052845-979",
@@ -9177,7 +9232,10 @@
         "gradientAngle": 0,
         "antialias": true,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-sprite-1797144696937-32",
@@ -9718,11 +9776,14 @@
         "opacity": 0,
         "_startedAt": 873.0375999999997,
         "cornerRadius": 0,
-        "aboveVideoEvents": true
+        "aboveVideoEvents": true,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
     "theme": "auto",
-    "cameraZoom": 0.8,
+    "cameraZoom": 0.9,
     "groups": [
       {
         "id": "grp-mxm1oilg-fl0x",
@@ -9750,7 +9811,21 @@
           "st-shape-1797145052845-979"
         ]
       }
-    ]
+    ],
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [
@@ -13280,7 +13355,7 @@
           "singDOWN": {
             "prefix": "down",
             "offsetX": -30,
-            "offsetY": -45,
+            "offsetY": 45,
             "fps": 24,
             "looped": false
           },
@@ -13294,7 +13369,7 @@
           "singLEFT": {
             "prefix": "left",
             "offsetX": -5,
-            "offsetY": -5,
+            "offsetY": 5,
             "fps": 24,
             "looped": false
           },
@@ -13312,7 +13387,8 @@
         "scaleX": 0.3,
         "scaleY": 0.3,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "opponent": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/characters/bobo_arson.xml",
@@ -14261,7 +14337,8 @@
         "scaleX": 0.3,
         "scaleY": 0.3,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "strumline-3": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/characters/docadbobo_arson.xml",

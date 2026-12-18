@@ -9016,7 +9016,10 @@
         "scaleY": 1,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-shape-1796965886646-792",
@@ -9039,7 +9042,10 @@
         "gradientAngle": 136,
         "antialias": true,
         "cropped": false,
-        "cropDir": "top"
+        "cropDir": "top",
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-video-1797111176493-95",
@@ -9058,7 +9064,10 @@
         "scaleY": 4,
         "rotation": 0,
         "opacity": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-video-1797112348776-917",
@@ -9077,7 +9086,10 @@
         "scaleY": 4,
         "rotation": 0,
         "opacity": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-opponent",
@@ -9090,7 +9102,10 @@
         "scaleY": 3,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-player",
@@ -9103,7 +9118,10 @@
         "scaleY": 3,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "char-strumline-3",
@@ -9117,7 +9135,10 @@
         "scaleY": 3.5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797114134945-257",
@@ -9130,7 +9151,10 @@
         "scaleY": 5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797114228968-987",
@@ -9143,7 +9167,10 @@
         "scaleY": 5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797114329184-394",
@@ -9156,7 +9183,10 @@
         "scaleY": 5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       },
       {
         "id": "st-image-1797114291583-617",
@@ -9169,11 +9199,28 @@
         "scaleY": 5,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
       }
     ],
-    "cameraZoom": 0.25,
-    "groups": []
+    "cameraZoom": 0.5,
+    "groups": [],
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 360
+      },
+      "center": {
+        "x": 640,
+        "y": 360
+      },
+      "player": {
+        "x": 820,
+        "y": 360
+      }
+    }
   },
   "customCharacters": {
     "opponent": [
@@ -11466,7 +11513,7 @@
           "singLEFT": {
             "prefix": "left",
             "offsetX": -275,
-            "offsetY": 135,
+            "offsetY": -135,
             "fps": 24,
             "looped": false
           },
@@ -11484,7 +11531,8 @@
         "scaleX": 1,
         "scaleY": 1,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "player": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/characters/scene_bfNew.xml",
@@ -14857,14 +14905,14 @@
           "singUP": {
             "prefix": "up",
             "offsetX": 110,
-            "offsetY": -130,
+            "offsetY": 130,
             "fps": 24,
             "looped": false
           },
           "singDOWN": {
             "prefix": "down",
             "offsetX": 158,
-            "offsetY": 299,
+            "offsetY": -299,
             "fps": 24,
             "looped": false
           },
@@ -14878,25 +14926,26 @@
           "miss": {
             "prefix": "miss",
             "offsetX": -30,
-            "offsetY": 50,
+            "offsetY": -50,
             "fps": 24,
             "looped": false
           },
           "singRIGHT": {
             "prefix": "right",
             "offsetX": 5,
-            "offsetY": 60,
+            "offsetY": -60,
             "fps": 24,
             "looped": false
           }
         },
-        "previewAnimation": "miss",
+        "previewAnimation": "singDOWN",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
         "scaleY": 1,
         "flipX": false,
-        "frameRate": 24
+        "frameRate": 24,
+        "linkedSheets": []
       },
       "strumline-3": {
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/characters/scene_bfAfterCutscene.xml",
