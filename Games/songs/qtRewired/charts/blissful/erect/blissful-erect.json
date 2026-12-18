@@ -2008,7 +2008,7 @@
       "time": -9800,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "Idle",
+      "animation": "idle",
       "forced": true,
       "revertToIdle": false,
       "context": "NONE"
@@ -2447,7 +2447,7 @@
   "customStage": {
     "modified": true,
     "theme": "main",
-    "cameraZoom": 0.59,
+    "cameraZoom": 0.75,
     "items": [
       {
         "id": "bg-sky",
@@ -2459,25 +2459,33 @@
         "scaleY": 1,
         "opacity": 0,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-image-1797353135156-864",
         "type": "image",
         "name": "Sky",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/sky.png",
-        "x": 640,
-        "y": 360,
+        "x": -973,
+        "y": -1076,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-sprite-1797353514055-558",
         "type": "spritesheet",
-        "name": "XML Spritesheet",
+        "name": "Stars",
         "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/stars.xml",
         "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/stars.png",
         "animations": {
@@ -2796,91 +2804,1627 @@
         "looping": true,
         "frameRate": 24,
         "flipX": false,
-        "x": 636,
-        "y": -193,
+        "x": -685,
+        "y": -600,
         "scaleX": 1,
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 62.53060000000009
+        "scrollX": 0.7,
+        "scrollY": 0.7,
+        "cornerRadius": 0,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true,
+        "_startedAt": 895.1843999999999
       },
       {
-        "id": "st-image-1797353257120-185",
+        "id": "st-image-1797558524996-404",
         "type": "image",
-        "name": "Lamp",
-        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/lampAndBuilding.png",
-        "x": 1145,
-        "y": 260,
+        "name": "bgBuildings2",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/bgBuildings2.png",
+        "x": -1075,
+        "y": -835,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
+        "scrollX": 0.75,
+        "scrollY": 0.75,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797558607859-956",
+        "type": "image",
+        "name": "bgBuilding",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/bgBuilding.png",
+        "x": -1075,
+        "y": -835,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 0.75,
+        "scrollY": 0.75,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797558704003-37",
+        "type": "image",
+        "name": "sign",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/signBetterCallSahur.png",
+        "x": 30,
+        "y": -425,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 0.85,
+        "scrollY": 0.85,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-image-1797353404196-577",
         "type": "image",
         "name": "Store BG",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/storeBg.png",
-        "x": -842,
-        "y": 367,
+        "x": -989,
+        "y": 446,
+        "scaleX": 1.0057,
+        "scaleY": 1.0057,
+        "opacity": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797558809324-169",
+        "type": "image",
+        "name": "storeInterior",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/storeInterior.png",
+        "x": -985,
+        "y": 437,
+        "scaleX": 0.6663,
+        "scaleY": 0.6663,
+        "opacity": 1,
+        "scrollX": 0.95,
+        "scrollY": 0.95,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797353257120-185",
+        "type": "image",
+        "name": "Lamp",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/lampAndBuilding.png",
+        "x": 875,
+        "y": 125,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 0.8,
+        "scrollY": 0.8,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-image-1797353185693-295",
         "type": "image",
         "name": "Main BG",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/mainGround.png",
-        "x": 640,
-        "y": 360,
+        "x": -992,
+        "y": -305,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-sprite-1797562200828-664",
+        "type": "spritesheet",
+        "name": "flower",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/flower.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/flower.png",
+        "animations": {
+          "flower wind instancia ": [
+            {
+              "x": 10,
+              "y": 10,
+              "width": 87,
+              "height": 131,
+              "frameX": -8,
+              "frameY": -2,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10000"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 87,
+              "height": 131,
+              "frameX": -8,
+              "frameY": -2,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10001"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 87,
+              "height": 131,
+              "frameX": -8,
+              "frameY": -2,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10002"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 87,
+              "height": 131,
+              "frameX": -8,
+              "frameY": -2,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10003"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 87,
+              "height": 131,
+              "frameX": -8,
+              "frameY": -2,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10004"
+            },
+            {
+              "x": 107,
+              "y": 10,
+              "width": 85,
+              "height": 130,
+              "frameX": -4,
+              "frameY": -4,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10005"
+            },
+            {
+              "x": 107,
+              "y": 10,
+              "width": 85,
+              "height": 130,
+              "frameX": -4,
+              "frameY": -4,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10006"
+            },
+            {
+              "x": 107,
+              "y": 10,
+              "width": 85,
+              "height": 130,
+              "frameX": -4,
+              "frameY": -4,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10007"
+            },
+            {
+              "x": 107,
+              "y": 10,
+              "width": 85,
+              "height": 130,
+              "frameX": -4,
+              "frameY": -4,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10008"
+            },
+            {
+              "x": 107,
+              "y": 10,
+              "width": 85,
+              "height": 130,
+              "frameX": -4,
+              "frameY": -4,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10009"
+            },
+            {
+              "x": 202,
+              "y": 10,
+              "width": 87,
+              "height": 134,
+              "frameX": 0,
+              "frameY": -1,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10010"
+            },
+            {
+              "x": 202,
+              "y": 10,
+              "width": 87,
+              "height": 134,
+              "frameX": 0,
+              "frameY": -1,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10011"
+            },
+            {
+              "x": 202,
+              "y": 10,
+              "width": 87,
+              "height": 134,
+              "frameX": 0,
+              "frameY": -1,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10012"
+            },
+            {
+              "x": 202,
+              "y": 10,
+              "width": 87,
+              "height": 134,
+              "frameX": 0,
+              "frameY": -1,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10013"
+            },
+            {
+              "x": 202,
+              "y": 10,
+              "width": 87,
+              "height": 134,
+              "frameX": 0,
+              "frameY": -1,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10014"
+            },
+            {
+              "x": 299,
+              "y": 10,
+              "width": 83,
+              "height": 134,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10015"
+            },
+            {
+              "x": 299,
+              "y": 10,
+              "width": 83,
+              "height": 134,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10016"
+            },
+            {
+              "x": 299,
+              "y": 10,
+              "width": 83,
+              "height": 134,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10017"
+            },
+            {
+              "x": 299,
+              "y": 10,
+              "width": 83,
+              "height": 134,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10018"
+            },
+            {
+              "x": 299,
+              "y": 10,
+              "width": 83,
+              "height": 134,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 95,
+              "frameHeight": 135,
+              "name": "flower wind instancia 10019"
+            }
+          ]
+        },
+        "defaultAnimation": "flower wind instancia ",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": -56,
+        "y": 1080,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "animationPrefixes": {
+          "flower wind instancia ": "flower wind instancia "
+        },
+        "atlasFrames": [
+          {
+            "x": 10,
+            "y": 10,
+            "width": 87,
+            "height": 131,
+            "frameX": -8,
+            "frameY": -2,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10000"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 87,
+            "height": 131,
+            "frameX": -8,
+            "frameY": -2,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10001"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 87,
+            "height": 131,
+            "frameX": -8,
+            "frameY": -2,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10002"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 87,
+            "height": 131,
+            "frameX": -8,
+            "frameY": -2,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10003"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 87,
+            "height": 131,
+            "frameX": -8,
+            "frameY": -2,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10004"
+          },
+          {
+            "x": 107,
+            "y": 10,
+            "width": 85,
+            "height": 130,
+            "frameX": -4,
+            "frameY": -4,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10005"
+          },
+          {
+            "x": 107,
+            "y": 10,
+            "width": 85,
+            "height": 130,
+            "frameX": -4,
+            "frameY": -4,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10006"
+          },
+          {
+            "x": 107,
+            "y": 10,
+            "width": 85,
+            "height": 130,
+            "frameX": -4,
+            "frameY": -4,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10007"
+          },
+          {
+            "x": 107,
+            "y": 10,
+            "width": 85,
+            "height": 130,
+            "frameX": -4,
+            "frameY": -4,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10008"
+          },
+          {
+            "x": 107,
+            "y": 10,
+            "width": 85,
+            "height": 130,
+            "frameX": -4,
+            "frameY": -4,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10009"
+          },
+          {
+            "x": 202,
+            "y": 10,
+            "width": 87,
+            "height": 134,
+            "frameX": 0,
+            "frameY": -1,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10010"
+          },
+          {
+            "x": 202,
+            "y": 10,
+            "width": 87,
+            "height": 134,
+            "frameX": 0,
+            "frameY": -1,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10011"
+          },
+          {
+            "x": 202,
+            "y": 10,
+            "width": 87,
+            "height": 134,
+            "frameX": 0,
+            "frameY": -1,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10012"
+          },
+          {
+            "x": 202,
+            "y": 10,
+            "width": 87,
+            "height": 134,
+            "frameX": 0,
+            "frameY": -1,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10013"
+          },
+          {
+            "x": 202,
+            "y": 10,
+            "width": 87,
+            "height": 134,
+            "frameX": 0,
+            "frameY": -1,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10014"
+          },
+          {
+            "x": 299,
+            "y": 10,
+            "width": 83,
+            "height": 134,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10015"
+          },
+          {
+            "x": 299,
+            "y": 10,
+            "width": 83,
+            "height": 134,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10016"
+          },
+          {
+            "x": 299,
+            "y": 10,
+            "width": 83,
+            "height": 134,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10017"
+          },
+          {
+            "x": 299,
+            "y": 10,
+            "width": 83,
+            "height": 134,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10018"
+          },
+          {
+            "x": 299,
+            "y": 10,
+            "width": 83,
+            "height": 134,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 95,
+            "frameHeight": 135,
+            "name": "flower wind instancia 10019"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "originTopLeft": true,
+        "cornerRadius": 0,
+        "_startedAt": 895.1843999999999
+      },
+      {
+        "id": "st-sprite-1797562019893-852",
+        "type": "spritesheet",
+        "name": "grass",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/grass.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/grass.png",
+        "animations": {
+          "grass wind instancia ": [
+            {
+              "x": 10,
+              "y": 10,
+              "width": 79,
+              "height": 86,
+              "frameX": -1,
+              "frameY": -4,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10000"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 79,
+              "height": 86,
+              "frameX": -1,
+              "frameY": -4,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10001"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 79,
+              "height": 86,
+              "frameX": -1,
+              "frameY": -4,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10002"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 79,
+              "height": 86,
+              "frameX": -1,
+              "frameY": -4,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10003"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 79,
+              "height": 86,
+              "frameX": -1,
+              "frameY": -4,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10004"
+            },
+            {
+              "x": 99,
+              "y": 10,
+              "width": 77,
+              "height": 88,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10005"
+            },
+            {
+              "x": 99,
+              "y": 10,
+              "width": 77,
+              "height": 88,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10006"
+            },
+            {
+              "x": 99,
+              "y": 10,
+              "width": 77,
+              "height": 88,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10007"
+            },
+            {
+              "x": 99,
+              "y": 10,
+              "width": 77,
+              "height": 88,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10008"
+            },
+            {
+              "x": 99,
+              "y": 10,
+              "width": 77,
+              "height": 88,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10009"
+            },
+            {
+              "x": 186,
+              "y": 10,
+              "width": 69,
+              "height": 89,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10010"
+            },
+            {
+              "x": 186,
+              "y": 10,
+              "width": 69,
+              "height": 89,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10011"
+            },
+            {
+              "x": 186,
+              "y": 10,
+              "width": 69,
+              "height": 89,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10012"
+            },
+            {
+              "x": 186,
+              "y": 10,
+              "width": 69,
+              "height": 89,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10013"
+            },
+            {
+              "x": 186,
+              "y": 10,
+              "width": 69,
+              "height": 89,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10014"
+            },
+            {
+              "x": 265,
+              "y": 10,
+              "width": 72,
+              "height": 89,
+              "frameX": -3,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10015"
+            },
+            {
+              "x": 265,
+              "y": 10,
+              "width": 72,
+              "height": 89,
+              "frameX": -3,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10016"
+            },
+            {
+              "x": 265,
+              "y": 10,
+              "width": 72,
+              "height": 89,
+              "frameX": -3,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10017"
+            },
+            {
+              "x": 265,
+              "y": 10,
+              "width": 72,
+              "height": 89,
+              "frameX": -3,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10018"
+            },
+            {
+              "x": 265,
+              "y": 10,
+              "width": 72,
+              "height": 89,
+              "frameX": -3,
+              "frameY": 0,
+              "frameWidth": 80,
+              "frameHeight": 90,
+              "name": "grass wind instancia 10019"
+            }
+          ]
+        },
+        "defaultAnimation": "grass wind instancia ",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": 1598,
+        "y": 1115,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "animationPrefixes": {
+          "grass wind instancia ": "grass wind instancia "
+        },
+        "atlasFrames": [
+          {
+            "x": 10,
+            "y": 10,
+            "width": 79,
+            "height": 86,
+            "frameX": -1,
+            "frameY": -4,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10000"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 79,
+            "height": 86,
+            "frameX": -1,
+            "frameY": -4,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10001"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 79,
+            "height": 86,
+            "frameX": -1,
+            "frameY": -4,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10002"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 79,
+            "height": 86,
+            "frameX": -1,
+            "frameY": -4,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10003"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 79,
+            "height": 86,
+            "frameX": -1,
+            "frameY": -4,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10004"
+          },
+          {
+            "x": 99,
+            "y": 10,
+            "width": 77,
+            "height": 88,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10005"
+          },
+          {
+            "x": 99,
+            "y": 10,
+            "width": 77,
+            "height": 88,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10006"
+          },
+          {
+            "x": 99,
+            "y": 10,
+            "width": 77,
+            "height": 88,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10007"
+          },
+          {
+            "x": 99,
+            "y": 10,
+            "width": 77,
+            "height": 88,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10008"
+          },
+          {
+            "x": 99,
+            "y": 10,
+            "width": 77,
+            "height": 88,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10009"
+          },
+          {
+            "x": 186,
+            "y": 10,
+            "width": 69,
+            "height": 89,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10010"
+          },
+          {
+            "x": 186,
+            "y": 10,
+            "width": 69,
+            "height": 89,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10011"
+          },
+          {
+            "x": 186,
+            "y": 10,
+            "width": 69,
+            "height": 89,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10012"
+          },
+          {
+            "x": 186,
+            "y": 10,
+            "width": 69,
+            "height": 89,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10013"
+          },
+          {
+            "x": 186,
+            "y": 10,
+            "width": 69,
+            "height": 89,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10014"
+          },
+          {
+            "x": 265,
+            "y": 10,
+            "width": 72,
+            "height": 89,
+            "frameX": -3,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10015"
+          },
+          {
+            "x": 265,
+            "y": 10,
+            "width": 72,
+            "height": 89,
+            "frameX": -3,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10016"
+          },
+          {
+            "x": 265,
+            "y": 10,
+            "width": 72,
+            "height": 89,
+            "frameX": -3,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10017"
+          },
+          {
+            "x": 265,
+            "y": 10,
+            "width": 72,
+            "height": 89,
+            "frameX": -3,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10018"
+          },
+          {
+            "x": 265,
+            "y": 10,
+            "width": 72,
+            "height": 89,
+            "frameX": -3,
+            "frameY": 0,
+            "frameWidth": 80,
+            "frameHeight": 90,
+            "name": "grass wind instancia 10019"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "cornerRadius": 0,
+        "originTopLeft": true,
+        "_startedAt": 895.1843999999999
+      },
+      {
+        "id": "st-sprite-1797562512036-101",
+        "type": "spritesheet",
+        "name": "poster",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/poster.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/poster.png",
+        "animations": {
+          "poster instancia ": [
+            {
+              "x": 10,
+              "y": 10,
+              "width": 177,
+              "height": 171,
+              "frameX": -12,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10000"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 177,
+              "height": 171,
+              "frameX": -12,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10001"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 177,
+              "height": 171,
+              "frameX": -12,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10002"
+            },
+            {
+              "x": 10,
+              "y": 10,
+              "width": 177,
+              "height": 171,
+              "frameX": -12,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10003"
+            },
+            {
+              "x": 197,
+              "y": 10,
+              "width": 188,
+              "height": 166,
+              "frameX": -2,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10004"
+            },
+            {
+              "x": 197,
+              "y": 10,
+              "width": 188,
+              "height": 166,
+              "frameX": -2,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10005"
+            },
+            {
+              "x": 197,
+              "y": 10,
+              "width": 188,
+              "height": 166,
+              "frameX": -2,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10006"
+            },
+            {
+              "x": 197,
+              "y": 10,
+              "width": 188,
+              "height": 166,
+              "frameX": -2,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10007"
+            },
+            {
+              "x": 395,
+              "y": 10,
+              "width": 189,
+              "height": 161,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10008"
+            },
+            {
+              "x": 395,
+              "y": 10,
+              "width": 189,
+              "height": 161,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10009"
+            },
+            {
+              "x": 395,
+              "y": 10,
+              "width": 189,
+              "height": 161,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10010"
+            },
+            {
+              "x": 395,
+              "y": 10,
+              "width": 189,
+              "height": 161,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10011"
+            },
+            {
+              "x": 594,
+              "y": 10,
+              "width": 188,
+              "height": 165,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10012"
+            },
+            {
+              "x": 594,
+              "y": 10,
+              "width": 188,
+              "height": 165,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10013"
+            },
+            {
+              "x": 594,
+              "y": 10,
+              "width": 188,
+              "height": 165,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10014"
+            },
+            {
+              "x": 594,
+              "y": 10,
+              "width": 188,
+              "height": 165,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10015"
+            },
+            {
+              "x": 792,
+              "y": 10,
+              "width": 176,
+              "height": 168,
+              "frameX": -16,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10016"
+            },
+            {
+              "x": 792,
+              "y": 10,
+              "width": 176,
+              "height": 168,
+              "frameX": -16,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10017"
+            },
+            {
+              "x": 792,
+              "y": 10,
+              "width": 176,
+              "height": 168,
+              "frameX": -16,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10018"
+            },
+            {
+              "x": 792,
+              "y": 10,
+              "width": 176,
+              "height": 168,
+              "frameX": -16,
+              "frameY": 0,
+              "frameWidth": 191,
+              "frameHeight": 171,
+              "name": "poster instancia 10019"
+            }
+          ]
+        },
+        "defaultAnimation": "poster instancia ",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": 1665,
+        "y": 846,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "cornerRadius": 0,
+        "animationPrefixes": {
+          "poster instancia ": "poster instancia "
+        },
+        "atlasFrames": [
+          {
+            "x": 10,
+            "y": 10,
+            "width": 177,
+            "height": 171,
+            "frameX": -12,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10000"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 177,
+            "height": 171,
+            "frameX": -12,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10001"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 177,
+            "height": 171,
+            "frameX": -12,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10002"
+          },
+          {
+            "x": 10,
+            "y": 10,
+            "width": 177,
+            "height": 171,
+            "frameX": -12,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10003"
+          },
+          {
+            "x": 197,
+            "y": 10,
+            "width": 188,
+            "height": 166,
+            "frameX": -2,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10004"
+          },
+          {
+            "x": 197,
+            "y": 10,
+            "width": 188,
+            "height": 166,
+            "frameX": -2,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10005"
+          },
+          {
+            "x": 197,
+            "y": 10,
+            "width": 188,
+            "height": 166,
+            "frameX": -2,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10006"
+          },
+          {
+            "x": 197,
+            "y": 10,
+            "width": 188,
+            "height": 166,
+            "frameX": -2,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10007"
+          },
+          {
+            "x": 395,
+            "y": 10,
+            "width": 189,
+            "height": 161,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10008"
+          },
+          {
+            "x": 395,
+            "y": 10,
+            "width": 189,
+            "height": 161,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10009"
+          },
+          {
+            "x": 395,
+            "y": 10,
+            "width": 189,
+            "height": 161,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10010"
+          },
+          {
+            "x": 395,
+            "y": 10,
+            "width": 189,
+            "height": 161,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10011"
+          },
+          {
+            "x": 594,
+            "y": 10,
+            "width": 188,
+            "height": 165,
+            "frameX": -4,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10012"
+          },
+          {
+            "x": 594,
+            "y": 10,
+            "width": 188,
+            "height": 165,
+            "frameX": -4,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10013"
+          },
+          {
+            "x": 594,
+            "y": 10,
+            "width": 188,
+            "height": 165,
+            "frameX": -4,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10014"
+          },
+          {
+            "x": 594,
+            "y": 10,
+            "width": 188,
+            "height": 165,
+            "frameX": -4,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10015"
+          },
+          {
+            "x": 792,
+            "y": 10,
+            "width": 176,
+            "height": 168,
+            "frameX": -16,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10016"
+          },
+          {
+            "x": 792,
+            "y": 10,
+            "width": 176,
+            "height": 168,
+            "frameX": -16,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10017"
+          },
+          {
+            "x": 792,
+            "y": 10,
+            "width": 176,
+            "height": 168,
+            "frameX": -16,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10018"
+          },
+          {
+            "x": 792,
+            "y": 10,
+            "width": 176,
+            "height": 168,
+            "frameX": -16,
+            "frameY": 0,
+            "frameWidth": 191,
+            "frameHeight": 171,
+            "name": "poster instancia 10019"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "originTopLeft": true,
+        "_startedAt": 895.1843999999999
       },
       {
         "id": "char-opponent",
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 369,
-        "y": 617,
+        "x": 305,
+        "y": 1045,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "char-player",
         "type": "character",
         "role": "player",
         "name": "Player Character (BF)",
-        "x": 1086,
-        "y": 584,
+        "x": 1330,
+        "y": 1040,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true,
+        "rotation": 0,
+        "cornerRadius": 0
       },
       {
         "id": "st-image-1797353450662-27",
         "type": "image",
         "name": "car",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/car.png",
-        "x": -633,
-        "y": 800,
+        "x": -1048,
+        "y": 810,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1.03,
+        "scrollY": 1.03,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       }
-    ]
+    ],
+    "cameraPositions": {
+      "opponent": {
+        "x": 460,
+        "y": 640
+      },
+      "center": {
+        "x": 640,
+        "y": 640
+      },
+      "player": {
+        "x": 820,
+        "y": 640
+      }
+    },
+    "cameraSpeed": 1
   },
   "customCharacters": {
     "opponent": [
@@ -4011,7 +5555,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "idle",
+        "previewAnimation": "hi cutie",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -4451,35 +5995,35 @@
               "qt erect intro 1": {
                 "prefix": "qt erect intro 1",
                 "offsetX": -2,
-                "offsetY": -4,
+                "offsetY": 4,
                 "fps": 24,
                 "looped": false
               },
               "qt erect intro 2": {
                 "prefix": "qt erect intro 2",
                 "offsetX": -2,
-                "offsetY": -4,
+                "offsetY": 4,
                 "fps": 24,
                 "looped": false
               },
               "qt erect ending": {
                 "prefix": "qt erect ending",
-                "offsetX": 0,
-                "offsetY": 0,
+                "offsetX": -2,
+                "offsetY": 4,
                 "fps": 24,
                 "looped": false
               },
               "transition caramelldansen": {
                 "prefix": "transition caramelldansen",
-                "offsetX": 0,
-                "offsetY": 0,
+                "offsetX": -2,
+                "offsetY": 4,
                 "fps": 24,
                 "looped": false
               },
               "caramelldansen": {
                 "prefix": "caramelldansen",
-                "offsetX": 0,
-                "offsetY": 0,
+                "offsetX": -2,
+                "offsetY": 4,
                 "fps": 24,
                 "looped": true
               }
@@ -151546,7 +153090,15 @@
             },
             "animationPrefixes": {},
             "atlasFrames": [],
-            "animationSettings": {},
+            "animationSettings": {
+              "exportsprite": {
+                "prefix": "exportsprite",
+                "offsetX": 0,
+                "offsetY": 0,
+                "fps": 24,
+                "looped": false
+              }
+            },
             "frameRate": 24,
             "atlasData": {
               "mainTimeline": {
@@ -270789,7 +272341,7 @@
                 "looped": false,
                 "prefix": "exportsprite",
                 "offsetX": -200,
-                "offsetY": -120
+                "offsetY": 120
               }
             },
             "frameRate": 24,
@@ -315740,31 +317292,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -315793,31 +317320,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -315854,31 +317356,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -315907,31 +317384,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -315968,31 +317420,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316021,31 +317448,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316082,31 +317484,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316135,31 +317512,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316196,31 +317548,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316249,31 +317576,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316310,31 +317612,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316363,31 +317640,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316424,31 +317676,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316477,31 +317704,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316538,31 +317740,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316591,31 +317768,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316652,31 +317804,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316705,31 +317832,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316766,31 +317868,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316819,31 +317896,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316880,31 +317932,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -316933,31 +317960,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -316994,31 +317996,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317047,31 +318024,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317108,31 +318060,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317161,31 +318088,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317222,31 +318124,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317275,31 +318152,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317336,31 +318188,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317389,31 +318216,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317450,31 +318252,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317503,31 +318280,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317564,31 +318316,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317617,31 +318344,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317678,31 +318380,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317731,31 +318408,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -317792,31 +318444,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317849,31 +318476,6 @@
                             1
                           ]
                         }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
-                            0,
-                            1
-                          ]
-                        }
                       }
                     ]
                   },
@@ -317902,31 +318504,6 @@
                             0,
                             -0.05,
                             0,
-                            0,
-                            1
-                          ]
-                        }
-                      },
-                      {
-                        "SI": {
-                          "SN": "assets/body front",
-                          "FF": 8,
-                          "LP": "SF",
-                          "M3D": [
-                            0.988739013671875,
-                            0.0037384033203125,
-                            0,
-                            0,
-                            -0.0257568359375,
-                            0.99676513671875,
-                            0,
-                            0,
-                            0,
-                            0,
-                            1,
-                            0,
-                            -262.05,
-                            -72.1,
                             0,
                             1
                           ]
@@ -378225,7 +378802,7 @@
             "offsetY": 0
           }
         },
-        "previewAnimation": "idle",
+        "previewAnimation": "singLEFT",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -378831,22 +379408,22 @@
                 "fps": 24,
                 "looped": false,
                 "prefix": "exhale",
-                "offsetX": 0,
-                "offsetY": 0
+                "offsetX": 5,
+                "offsetY": -2.5
               },
               "shoulder swish": {
                 "fps": 24,
                 "looped": false,
                 "prefix": "shoulder swish",
-                "offsetX": 0,
-                "offsetY": 0
+                "offsetX": 5,
+                "offsetY": -2.5
               },
               "super hey": {
                 "fps": 24,
                 "looped": false,
                 "prefix": "super hey",
                 "offsetX": 5,
-                "offsetY": 2.5
+                "offsetY": -2.5
               },
               "singUP-alt": {
                 "fps": 24,

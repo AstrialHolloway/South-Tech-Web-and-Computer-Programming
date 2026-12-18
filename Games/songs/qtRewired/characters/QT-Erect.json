@@ -2285,35 +2285,35 @@
           "qt erect intro 1": {
             "prefix": "qt erect intro 1",
             "offsetX": -2,
-            "offsetY": -4,
+            "offsetY": 4,
             "fps": 24,
             "looped": false
           },
           "qt erect intro 2": {
             "prefix": "qt erect intro 2",
             "offsetX": -2,
-            "offsetY": -4,
+            "offsetY": 4,
             "fps": 24,
             "looped": false
           },
           "qt erect ending": {
             "prefix": "qt erect ending",
             "offsetX": -2,
-            "offsetY": -4,
+            "offsetY": 4,
             "fps": 24,
             "looped": false
           },
           "transition caramelldansen": {
             "prefix": "transition caramelldansen",
             "offsetX": -2,
-            "offsetY": -4,
+            "offsetY": 4,
             "fps": 24,
             "looped": false
           },
           "caramelldansen": {
             "prefix": "caramelldansen",
             "offsetX": -2,
-            "offsetY": -4,
+            "offsetY": 4,
             "fps": 24,
             "looped": true
           }
@@ -2326,10 +2326,3783 @@
         "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt-dance/Animation.json",
         "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt-dance/spritemap1.json",
         "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qt-dance/spritemap1.png",
-        "animations": {},
+        "animations": {
+          "exportsprite": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            },
+            {
+              "frameIndex": 46
+            },
+            {
+              "frameIndex": 47
+            },
+            {
+              "frameIndex": 48
+            },
+            {
+              "frameIndex": 49
+            },
+            {
+              "frameIndex": 50
+            },
+            {
+              "frameIndex": 51
+            },
+            {
+              "frameIndex": 52
+            },
+            {
+              "frameIndex": 53
+            },
+            {
+              "frameIndex": 54
+            },
+            {
+              "frameIndex": 55
+            },
+            {
+              "frameIndex": 56
+            },
+            {
+              "frameIndex": 57
+            },
+            {
+              "frameIndex": 58
+            },
+            {
+              "frameIndex": 59
+            },
+            {
+              "frameIndex": 60
+            },
+            {
+              "frameIndex": 61
+            },
+            {
+              "frameIndex": 62
+            },
+            {
+              "frameIndex": 63
+            },
+            {
+              "frameIndex": 64
+            },
+            {
+              "frameIndex": 65
+            },
+            {
+              "frameIndex": 66
+            },
+            {
+              "frameIndex": 67
+            },
+            {
+              "frameIndex": 68
+            },
+            {
+              "frameIndex": 69
+            },
+            {
+              "frameIndex": 70
+            },
+            {
+              "frameIndex": 71
+            },
+            {
+              "frameIndex": 72
+            },
+            {
+              "frameIndex": 73
+            },
+            {
+              "frameIndex": 74
+            },
+            {
+              "frameIndex": 75
+            },
+            {
+              "frameIndex": 76
+            },
+            {
+              "frameIndex": 77
+            },
+            {
+              "frameIndex": 78
+            },
+            {
+              "frameIndex": 79
+            },
+            {
+              "frameIndex": 80
+            },
+            {
+              "frameIndex": 81
+            },
+            {
+              "frameIndex": 82
+            },
+            {
+              "frameIndex": 83
+            },
+            {
+              "frameIndex": 84
+            },
+            {
+              "frameIndex": 85
+            },
+            {
+              "frameIndex": 86
+            },
+            {
+              "frameIndex": 87
+            },
+            {
+              "frameIndex": 88
+            },
+            {
+              "frameIndex": 89
+            },
+            {
+              "frameIndex": 90
+            },
+            {
+              "frameIndex": 91
+            },
+            {
+              "frameIndex": 92
+            },
+            {
+              "frameIndex": 93
+            },
+            {
+              "frameIndex": 94
+            },
+            {
+              "frameIndex": 95
+            },
+            {
+              "frameIndex": 96
+            },
+            {
+              "frameIndex": 97
+            },
+            {
+              "frameIndex": 98
+            },
+            {
+              "frameIndex": 99
+            },
+            {
+              "frameIndex": 100
+            },
+            {
+              "frameIndex": 101
+            },
+            {
+              "frameIndex": 102
+            },
+            {
+              "frameIndex": 103
+            },
+            {
+              "frameIndex": 104
+            },
+            {
+              "frameIndex": 105
+            },
+            {
+              "frameIndex": 106
+            },
+            {
+              "frameIndex": 107
+            },
+            {
+              "frameIndex": 108
+            },
+            {
+              "frameIndex": 109
+            },
+            {
+              "frameIndex": 110
+            },
+            {
+              "frameIndex": 111
+            },
+            {
+              "frameIndex": 112
+            },
+            {
+              "frameIndex": 113
+            },
+            {
+              "frameIndex": 114
+            },
+            {
+              "frameIndex": 115
+            },
+            {
+              "frameIndex": 116
+            },
+            {
+              "frameIndex": 117
+            },
+            {
+              "frameIndex": 118
+            },
+            {
+              "frameIndex": 119
+            },
+            {
+              "frameIndex": 120
+            },
+            {
+              "frameIndex": 121
+            },
+            {
+              "frameIndex": 122
+            },
+            {
+              "frameIndex": 123
+            },
+            {
+              "frameIndex": 124
+            },
+            {
+              "frameIndex": 125
+            },
+            {
+              "frameIndex": 126
+            },
+            {
+              "frameIndex": 127
+            },
+            {
+              "frameIndex": 128
+            },
+            {
+              "frameIndex": 129
+            },
+            {
+              "frameIndex": 130
+            },
+            {
+              "frameIndex": 131
+            },
+            {
+              "frameIndex": 132
+            },
+            {
+              "frameIndex": 133
+            },
+            {
+              "frameIndex": 134
+            },
+            {
+              "frameIndex": 135
+            },
+            {
+              "frameIndex": 136
+            },
+            {
+              "frameIndex": 137
+            },
+            {
+              "frameIndex": 138
+            },
+            {
+              "frameIndex": 139
+            },
+            {
+              "frameIndex": 140
+            },
+            {
+              "frameIndex": 141
+            },
+            {
+              "frameIndex": 142
+            },
+            {
+              "frameIndex": 143
+            },
+            {
+              "frameIndex": 144
+            },
+            {
+              "frameIndex": 145
+            },
+            {
+              "frameIndex": 146
+            },
+            {
+              "frameIndex": 147
+            },
+            {
+              "frameIndex": 148
+            },
+            {
+              "frameIndex": 149
+            },
+            {
+              "frameIndex": 150
+            },
+            {
+              "frameIndex": 151
+            },
+            {
+              "frameIndex": 152
+            },
+            {
+              "frameIndex": 153
+            },
+            {
+              "frameIndex": 154
+            },
+            {
+              "frameIndex": 155
+            },
+            {
+              "frameIndex": 156
+            },
+            {
+              "frameIndex": 157
+            },
+            {
+              "frameIndex": 158
+            },
+            {
+              "frameIndex": 159
+            },
+            {
+              "frameIndex": 160
+            },
+            {
+              "frameIndex": 161
+            },
+            {
+              "frameIndex": 162
+            },
+            {
+              "frameIndex": 163
+            },
+            {
+              "frameIndex": 164
+            },
+            {
+              "frameIndex": 165
+            },
+            {
+              "frameIndex": 166
+            },
+            {
+              "frameIndex": 167
+            },
+            {
+              "frameIndex": 168
+            },
+            {
+              "frameIndex": 169
+            },
+            {
+              "frameIndex": 170
+            },
+            {
+              "frameIndex": 171
+            },
+            {
+              "frameIndex": 172
+            },
+            {
+              "frameIndex": 173
+            },
+            {
+              "frameIndex": 174
+            },
+            {
+              "frameIndex": 175
+            },
+            {
+              "frameIndex": 176
+            },
+            {
+              "frameIndex": 177
+            },
+            {
+              "frameIndex": 178
+            },
+            {
+              "frameIndex": 179
+            },
+            {
+              "frameIndex": 180
+            },
+            {
+              "frameIndex": 181
+            },
+            {
+              "frameIndex": 182
+            },
+            {
+              "frameIndex": 183
+            },
+            {
+              "frameIndex": 184
+            },
+            {
+              "frameIndex": 185
+            },
+            {
+              "frameIndex": 186
+            },
+            {
+              "frameIndex": 187
+            },
+            {
+              "frameIndex": 188
+            },
+            {
+              "frameIndex": 189
+            },
+            {
+              "frameIndex": 190
+            },
+            {
+              "frameIndex": 191
+            },
+            {
+              "frameIndex": 192
+            },
+            {
+              "frameIndex": 193
+            },
+            {
+              "frameIndex": 194
+            },
+            {
+              "frameIndex": 195
+            },
+            {
+              "frameIndex": 196
+            },
+            {
+              "frameIndex": 197
+            },
+            {
+              "frameIndex": 198
+            },
+            {
+              "frameIndex": 199
+            },
+            {
+              "frameIndex": 200
+            },
+            {
+              "frameIndex": 201
+            },
+            {
+              "frameIndex": 202
+            },
+            {
+              "frameIndex": 203
+            },
+            {
+              "frameIndex": 204
+            },
+            {
+              "frameIndex": 205
+            },
+            {
+              "frameIndex": 206
+            },
+            {
+              "frameIndex": 207
+            },
+            {
+              "frameIndex": 208
+            },
+            {
+              "frameIndex": 209
+            },
+            {
+              "frameIndex": 210
+            },
+            {
+              "frameIndex": 211
+            },
+            {
+              "frameIndex": 212
+            },
+            {
+              "frameIndex": 213
+            },
+            {
+              "frameIndex": 214
+            },
+            {
+              "frameIndex": 215
+            },
+            {
+              "frameIndex": 216
+            },
+            {
+              "frameIndex": 217
+            },
+            {
+              "frameIndex": 218
+            },
+            {
+              "frameIndex": 219
+            },
+            {
+              "frameIndex": 220
+            },
+            {
+              "frameIndex": 221
+            },
+            {
+              "frameIndex": 222
+            },
+            {
+              "frameIndex": 223
+            },
+            {
+              "frameIndex": 224
+            },
+            {
+              "frameIndex": 225
+            },
+            {
+              "frameIndex": 226
+            },
+            {
+              "frameIndex": 227
+            },
+            {
+              "frameIndex": 228
+            },
+            {
+              "frameIndex": 229
+            },
+            {
+              "frameIndex": 230
+            },
+            {
+              "frameIndex": 231
+            },
+            {
+              "frameIndex": 232
+            },
+            {
+              "frameIndex": 233
+            },
+            {
+              "frameIndex": 234
+            },
+            {
+              "frameIndex": 235
+            },
+            {
+              "frameIndex": 236
+            },
+            {
+              "frameIndex": 237
+            },
+            {
+              "frameIndex": 238
+            },
+            {
+              "frameIndex": 239
+            },
+            {
+              "frameIndex": 240
+            },
+            {
+              "frameIndex": 241
+            },
+            {
+              "frameIndex": 242
+            },
+            {
+              "frameIndex": 243
+            },
+            {
+              "frameIndex": 244
+            },
+            {
+              "frameIndex": 245
+            },
+            {
+              "frameIndex": 246
+            },
+            {
+              "frameIndex": 247
+            },
+            {
+              "frameIndex": 248
+            },
+            {
+              "frameIndex": 249
+            },
+            {
+              "frameIndex": 250
+            },
+            {
+              "frameIndex": 251
+            },
+            {
+              "frameIndex": 252
+            },
+            {
+              "frameIndex": 253
+            },
+            {
+              "frameIndex": 254
+            },
+            {
+              "frameIndex": 255
+            },
+            {
+              "frameIndex": 256
+            },
+            {
+              "frameIndex": 257
+            },
+            {
+              "frameIndex": 258
+            },
+            {
+              "frameIndex": 259
+            },
+            {
+              "frameIndex": 260
+            },
+            {
+              "frameIndex": 261
+            },
+            {
+              "frameIndex": 262
+            },
+            {
+              "frameIndex": 263
+            },
+            {
+              "frameIndex": 264
+            },
+            {
+              "frameIndex": 265
+            },
+            {
+              "frameIndex": 266
+            },
+            {
+              "frameIndex": 267
+            },
+            {
+              "frameIndex": 268
+            },
+            {
+              "frameIndex": 269
+            },
+            {
+              "frameIndex": 270
+            },
+            {
+              "frameIndex": 271
+            },
+            {
+              "frameIndex": 272
+            },
+            {
+              "frameIndex": 273
+            },
+            {
+              "frameIndex": 274
+            },
+            {
+              "frameIndex": 275
+            },
+            {
+              "frameIndex": 276
+            },
+            {
+              "frameIndex": 277
+            },
+            {
+              "frameIndex": 278
+            },
+            {
+              "frameIndex": 279
+            },
+            {
+              "frameIndex": 280
+            },
+            {
+              "frameIndex": 281
+            },
+            {
+              "frameIndex": 282
+            },
+            {
+              "frameIndex": 283
+            },
+            {
+              "frameIndex": 284
+            },
+            {
+              "frameIndex": 285
+            },
+            {
+              "frameIndex": 286
+            },
+            {
+              "frameIndex": 287
+            },
+            {
+              "frameIndex": 288
+            },
+            {
+              "frameIndex": 289
+            },
+            {
+              "frameIndex": 290
+            },
+            {
+              "frameIndex": 291
+            },
+            {
+              "frameIndex": 292
+            },
+            {
+              "frameIndex": 293
+            },
+            {
+              "frameIndex": 294
+            },
+            {
+              "frameIndex": 295
+            },
+            {
+              "frameIndex": 296
+            },
+            {
+              "frameIndex": 297
+            },
+            {
+              "frameIndex": 298
+            },
+            {
+              "frameIndex": 299
+            },
+            {
+              "frameIndex": 300
+            },
+            {
+              "frameIndex": 301
+            },
+            {
+              "frameIndex": 302
+            },
+            {
+              "frameIndex": 303
+            },
+            {
+              "frameIndex": 304
+            },
+            {
+              "frameIndex": 305
+            },
+            {
+              "frameIndex": 306
+            },
+            {
+              "frameIndex": 307
+            },
+            {
+              "frameIndex": 308
+            },
+            {
+              "frameIndex": 309
+            },
+            {
+              "frameIndex": 310
+            },
+            {
+              "frameIndex": 311
+            },
+            {
+              "frameIndex": 312
+            },
+            {
+              "frameIndex": 313
+            },
+            {
+              "frameIndex": 314
+            },
+            {
+              "frameIndex": 315
+            },
+            {
+              "frameIndex": 316
+            },
+            {
+              "frameIndex": 317
+            },
+            {
+              "frameIndex": 318
+            },
+            {
+              "frameIndex": 319
+            },
+            {
+              "frameIndex": 320
+            },
+            {
+              "frameIndex": 321
+            },
+            {
+              "frameIndex": 322
+            },
+            {
+              "frameIndex": 323
+            },
+            {
+              "frameIndex": 324
+            },
+            {
+              "frameIndex": 325
+            },
+            {
+              "frameIndex": 326
+            },
+            {
+              "frameIndex": 327
+            },
+            {
+              "frameIndex": 328
+            },
+            {
+              "frameIndex": 329
+            },
+            {
+              "frameIndex": 330
+            },
+            {
+              "frameIndex": 331
+            },
+            {
+              "frameIndex": 332
+            },
+            {
+              "frameIndex": 333
+            },
+            {
+              "frameIndex": 334
+            },
+            {
+              "frameIndex": 335
+            },
+            {
+              "frameIndex": 336
+            },
+            {
+              "frameIndex": 337
+            },
+            {
+              "frameIndex": 338
+            },
+            {
+              "frameIndex": 339
+            },
+            {
+              "frameIndex": 340
+            },
+            {
+              "frameIndex": 341
+            },
+            {
+              "frameIndex": 342
+            },
+            {
+              "frameIndex": 343
+            },
+            {
+              "frameIndex": 344
+            },
+            {
+              "frameIndex": 345
+            },
+            {
+              "frameIndex": 346
+            },
+            {
+              "frameIndex": 347
+            },
+            {
+              "frameIndex": 348
+            },
+            {
+              "frameIndex": 349
+            },
+            {
+              "frameIndex": 350
+            },
+            {
+              "frameIndex": 351
+            },
+            {
+              "frameIndex": 352
+            },
+            {
+              "frameIndex": 353
+            },
+            {
+              "frameIndex": 354
+            },
+            {
+              "frameIndex": 355
+            },
+            {
+              "frameIndex": 356
+            },
+            {
+              "frameIndex": 357
+            },
+            {
+              "frameIndex": 358
+            },
+            {
+              "frameIndex": 359
+            },
+            {
+              "frameIndex": 360
+            },
+            {
+              "frameIndex": 361
+            },
+            {
+              "frameIndex": 362
+            },
+            {
+              "frameIndex": 363
+            },
+            {
+              "frameIndex": 364
+            },
+            {
+              "frameIndex": 365
+            },
+            {
+              "frameIndex": 366
+            },
+            {
+              "frameIndex": 367
+            },
+            {
+              "frameIndex": 368
+            },
+            {
+              "frameIndex": 369
+            },
+            {
+              "frameIndex": 370
+            },
+            {
+              "frameIndex": 371
+            },
+            {
+              "frameIndex": 372
+            },
+            {
+              "frameIndex": 373
+            },
+            {
+              "frameIndex": 374
+            },
+            {
+              "frameIndex": 375
+            },
+            {
+              "frameIndex": 376
+            },
+            {
+              "frameIndex": 377
+            },
+            {
+              "frameIndex": 378
+            },
+            {
+              "frameIndex": 379
+            },
+            {
+              "frameIndex": 380
+            },
+            {
+              "frameIndex": 381
+            },
+            {
+              "frameIndex": 382
+            },
+            {
+              "frameIndex": 383
+            },
+            {
+              "frameIndex": 384
+            },
+            {
+              "frameIndex": 385
+            },
+            {
+              "frameIndex": 386
+            },
+            {
+              "frameIndex": 387
+            },
+            {
+              "frameIndex": 388
+            },
+            {
+              "frameIndex": 389
+            },
+            {
+              "frameIndex": 390
+            },
+            {
+              "frameIndex": 391
+            },
+            {
+              "frameIndex": 392
+            },
+            {
+              "frameIndex": 393
+            },
+            {
+              "frameIndex": 394
+            },
+            {
+              "frameIndex": 395
+            },
+            {
+              "frameIndex": 396
+            },
+            {
+              "frameIndex": 397
+            },
+            {
+              "frameIndex": 398
+            },
+            {
+              "frameIndex": 399
+            },
+            {
+              "frameIndex": 400
+            },
+            {
+              "frameIndex": 401
+            },
+            {
+              "frameIndex": 402
+            },
+            {
+              "frameIndex": 403
+            },
+            {
+              "frameIndex": 404
+            },
+            {
+              "frameIndex": 405
+            },
+            {
+              "frameIndex": 406
+            },
+            {
+              "frameIndex": 407
+            },
+            {
+              "frameIndex": 408
+            },
+            {
+              "frameIndex": 409
+            },
+            {
+              "frameIndex": 410
+            },
+            {
+              "frameIndex": 411
+            },
+            {
+              "frameIndex": 412
+            },
+            {
+              "frameIndex": 413
+            },
+            {
+              "frameIndex": 414
+            },
+            {
+              "frameIndex": 415
+            },
+            {
+              "frameIndex": 416
+            },
+            {
+              "frameIndex": 417
+            },
+            {
+              "frameIndex": 418
+            },
+            {
+              "frameIndex": 419
+            },
+            {
+              "frameIndex": 420
+            },
+            {
+              "frameIndex": 421
+            },
+            {
+              "frameIndex": 422
+            },
+            {
+              "frameIndex": 423
+            },
+            {
+              "frameIndex": 424
+            },
+            {
+              "frameIndex": 425
+            },
+            {
+              "frameIndex": 426
+            },
+            {
+              "frameIndex": 427
+            },
+            {
+              "frameIndex": 428
+            },
+            {
+              "frameIndex": 429
+            },
+            {
+              "frameIndex": 430
+            },
+            {
+              "frameIndex": 431
+            },
+            {
+              "frameIndex": 432
+            },
+            {
+              "frameIndex": 433
+            },
+            {
+              "frameIndex": 434
+            },
+            {
+              "frameIndex": 435
+            },
+            {
+              "frameIndex": 436
+            },
+            {
+              "frameIndex": 437
+            },
+            {
+              "frameIndex": 438
+            },
+            {
+              "frameIndex": 439
+            },
+            {
+              "frameIndex": 440
+            },
+            {
+              "frameIndex": 441
+            },
+            {
+              "frameIndex": 442
+            },
+            {
+              "frameIndex": 443
+            },
+            {
+              "frameIndex": 444
+            },
+            {
+              "frameIndex": 445
+            },
+            {
+              "frameIndex": 446
+            },
+            {
+              "frameIndex": 447
+            },
+            {
+              "frameIndex": 448
+            },
+            {
+              "frameIndex": 449
+            },
+            {
+              "frameIndex": 450
+            },
+            {
+              "frameIndex": 451
+            },
+            {
+              "frameIndex": 452
+            },
+            {
+              "frameIndex": 453
+            },
+            {
+              "frameIndex": 454
+            },
+            {
+              "frameIndex": 455
+            },
+            {
+              "frameIndex": 456
+            },
+            {
+              "frameIndex": 457
+            },
+            {
+              "frameIndex": 458
+            },
+            {
+              "frameIndex": 459
+            },
+            {
+              "frameIndex": 460
+            },
+            {
+              "frameIndex": 461
+            },
+            {
+              "frameIndex": 462
+            },
+            {
+              "frameIndex": 463
+            },
+            {
+              "frameIndex": 464
+            },
+            {
+              "frameIndex": 465
+            },
+            {
+              "frameIndex": 466
+            },
+            {
+              "frameIndex": 467
+            },
+            {
+              "frameIndex": 468
+            },
+            {
+              "frameIndex": 469
+            },
+            {
+              "frameIndex": 470
+            },
+            {
+              "frameIndex": 471
+            },
+            {
+              "frameIndex": 472
+            },
+            {
+              "frameIndex": 473
+            },
+            {
+              "frameIndex": 474
+            },
+            {
+              "frameIndex": 475
+            },
+            {
+              "frameIndex": 476
+            },
+            {
+              "frameIndex": 477
+            },
+            {
+              "frameIndex": 478
+            },
+            {
+              "frameIndex": 479
+            },
+            {
+              "frameIndex": 480
+            },
+            {
+              "frameIndex": 481
+            },
+            {
+              "frameIndex": 482
+            },
+            {
+              "frameIndex": 483
+            },
+            {
+              "frameIndex": 484
+            },
+            {
+              "frameIndex": 485
+            },
+            {
+              "frameIndex": 486
+            },
+            {
+              "frameIndex": 487
+            },
+            {
+              "frameIndex": 488
+            },
+            {
+              "frameIndex": 489
+            },
+            {
+              "frameIndex": 490
+            },
+            {
+              "frameIndex": 491
+            },
+            {
+              "frameIndex": 492
+            },
+            {
+              "frameIndex": 493
+            },
+            {
+              "frameIndex": 494
+            },
+            {
+              "frameIndex": 495
+            },
+            {
+              "frameIndex": 496
+            },
+            {
+              "frameIndex": 497
+            },
+            {
+              "frameIndex": 498
+            },
+            {
+              "frameIndex": 499
+            },
+            {
+              "frameIndex": 500
+            },
+            {
+              "frameIndex": 501
+            },
+            {
+              "frameIndex": 502
+            },
+            {
+              "frameIndex": 503
+            },
+            {
+              "frameIndex": 504
+            },
+            {
+              "frameIndex": 505
+            },
+            {
+              "frameIndex": 506
+            },
+            {
+              "frameIndex": 507
+            },
+            {
+              "frameIndex": 508
+            },
+            {
+              "frameIndex": 509
+            },
+            {
+              "frameIndex": 510
+            },
+            {
+              "frameIndex": 511
+            },
+            {
+              "frameIndex": 512
+            },
+            {
+              "frameIndex": 513
+            },
+            {
+              "frameIndex": 514
+            },
+            {
+              "frameIndex": 515
+            },
+            {
+              "frameIndex": 516
+            },
+            {
+              "frameIndex": 517
+            },
+            {
+              "frameIndex": 518
+            },
+            {
+              "frameIndex": 519
+            },
+            {
+              "frameIndex": 520
+            },
+            {
+              "frameIndex": 521
+            },
+            {
+              "frameIndex": 522
+            },
+            {
+              "frameIndex": 523
+            },
+            {
+              "frameIndex": 524
+            },
+            {
+              "frameIndex": 525
+            },
+            {
+              "frameIndex": 526
+            },
+            {
+              "frameIndex": 527
+            },
+            {
+              "frameIndex": 528
+            },
+            {
+              "frameIndex": 529
+            },
+            {
+              "frameIndex": 530
+            },
+            {
+              "frameIndex": 531
+            },
+            {
+              "frameIndex": 532
+            },
+            {
+              "frameIndex": 533
+            },
+            {
+              "frameIndex": 534
+            },
+            {
+              "frameIndex": 535
+            },
+            {
+              "frameIndex": 536
+            },
+            {
+              "frameIndex": 537
+            },
+            {
+              "frameIndex": 538
+            },
+            {
+              "frameIndex": 539
+            },
+            {
+              "frameIndex": 540
+            },
+            {
+              "frameIndex": 541
+            },
+            {
+              "frameIndex": 542
+            },
+            {
+              "frameIndex": 543
+            },
+            {
+              "frameIndex": 544
+            },
+            {
+              "frameIndex": 545
+            },
+            {
+              "frameIndex": 546
+            },
+            {
+              "frameIndex": 547
+            },
+            {
+              "frameIndex": 548
+            },
+            {
+              "frameIndex": 549
+            },
+            {
+              "frameIndex": 550
+            },
+            {
+              "frameIndex": 551
+            },
+            {
+              "frameIndex": 552
+            },
+            {
+              "frameIndex": 553
+            },
+            {
+              "frameIndex": 554
+            },
+            {
+              "frameIndex": 555
+            },
+            {
+              "frameIndex": 556
+            },
+            {
+              "frameIndex": 557
+            },
+            {
+              "frameIndex": 558
+            },
+            {
+              "frameIndex": 559
+            },
+            {
+              "frameIndex": 560
+            },
+            {
+              "frameIndex": 561
+            },
+            {
+              "frameIndex": 562
+            },
+            {
+              "frameIndex": 563
+            },
+            {
+              "frameIndex": 564
+            },
+            {
+              "frameIndex": 565
+            },
+            {
+              "frameIndex": 566
+            },
+            {
+              "frameIndex": 567
+            },
+            {
+              "frameIndex": 568
+            },
+            {
+              "frameIndex": 569
+            },
+            {
+              "frameIndex": 570
+            },
+            {
+              "frameIndex": 571
+            },
+            {
+              "frameIndex": 572
+            },
+            {
+              "frameIndex": 573
+            },
+            {
+              "frameIndex": 574
+            },
+            {
+              "frameIndex": 575
+            },
+            {
+              "frameIndex": 576
+            },
+            {
+              "frameIndex": 577
+            },
+            {
+              "frameIndex": 578
+            },
+            {
+              "frameIndex": 579
+            },
+            {
+              "frameIndex": 580
+            },
+            {
+              "frameIndex": 581
+            },
+            {
+              "frameIndex": 582
+            },
+            {
+              "frameIndex": 583
+            },
+            {
+              "frameIndex": 584
+            },
+            {
+              "frameIndex": 585
+            },
+            {
+              "frameIndex": 586
+            },
+            {
+              "frameIndex": 587
+            },
+            {
+              "frameIndex": 588
+            },
+            {
+              "frameIndex": 589
+            },
+            {
+              "frameIndex": 590
+            },
+            {
+              "frameIndex": 591
+            },
+            {
+              "frameIndex": 592
+            },
+            {
+              "frameIndex": 593
+            },
+            {
+              "frameIndex": 594
+            },
+            {
+              "frameIndex": 595
+            },
+            {
+              "frameIndex": 596
+            },
+            {
+              "frameIndex": 597
+            },
+            {
+              "frameIndex": 598
+            },
+            {
+              "frameIndex": 599
+            },
+            {
+              "frameIndex": 600
+            },
+            {
+              "frameIndex": 601
+            },
+            {
+              "frameIndex": 602
+            },
+            {
+              "frameIndex": 603
+            },
+            {
+              "frameIndex": 604
+            },
+            {
+              "frameIndex": 605
+            },
+            {
+              "frameIndex": 606
+            },
+            {
+              "frameIndex": 607
+            },
+            {
+              "frameIndex": 608
+            },
+            {
+              "frameIndex": 609
+            },
+            {
+              "frameIndex": 610
+            },
+            {
+              "frameIndex": 611
+            },
+            {
+              "frameIndex": 612
+            },
+            {
+              "frameIndex": 613
+            },
+            {
+              "frameIndex": 614
+            },
+            {
+              "frameIndex": 615
+            },
+            {
+              "frameIndex": 616
+            },
+            {
+              "frameIndex": 617
+            },
+            {
+              "frameIndex": 618
+            },
+            {
+              "frameIndex": 619
+            },
+            {
+              "frameIndex": 620
+            },
+            {
+              "frameIndex": 621
+            },
+            {
+              "frameIndex": 622
+            },
+            {
+              "frameIndex": 623
+            },
+            {
+              "frameIndex": 624
+            },
+            {
+              "frameIndex": 625
+            },
+            {
+              "frameIndex": 626
+            },
+            {
+              "frameIndex": 627
+            },
+            {
+              "frameIndex": 628
+            },
+            {
+              "frameIndex": 629
+            },
+            {
+              "frameIndex": 630
+            },
+            {
+              "frameIndex": 631
+            },
+            {
+              "frameIndex": 632
+            },
+            {
+              "frameIndex": 633
+            },
+            {
+              "frameIndex": 634
+            },
+            {
+              "frameIndex": 635
+            },
+            {
+              "frameIndex": 636
+            },
+            {
+              "frameIndex": 637
+            },
+            {
+              "frameIndex": 638
+            },
+            {
+              "frameIndex": 639
+            },
+            {
+              "frameIndex": 640
+            },
+            {
+              "frameIndex": 641
+            },
+            {
+              "frameIndex": 642
+            },
+            {
+              "frameIndex": 643
+            },
+            {
+              "frameIndex": 644
+            },
+            {
+              "frameIndex": 645
+            },
+            {
+              "frameIndex": 646
+            },
+            {
+              "frameIndex": 647
+            },
+            {
+              "frameIndex": 648
+            },
+            {
+              "frameIndex": 649
+            },
+            {
+              "frameIndex": 650
+            },
+            {
+              "frameIndex": 651
+            },
+            {
+              "frameIndex": 652
+            },
+            {
+              "frameIndex": 653
+            },
+            {
+              "frameIndex": 654
+            },
+            {
+              "frameIndex": 655
+            },
+            {
+              "frameIndex": 656
+            },
+            {
+              "frameIndex": 657
+            },
+            {
+              "frameIndex": 658
+            },
+            {
+              "frameIndex": 659
+            },
+            {
+              "frameIndex": 660
+            },
+            {
+              "frameIndex": 661
+            },
+            {
+              "frameIndex": 662
+            },
+            {
+              "frameIndex": 663
+            },
+            {
+              "frameIndex": 664
+            },
+            {
+              "frameIndex": 665
+            },
+            {
+              "frameIndex": 666
+            },
+            {
+              "frameIndex": 667
+            },
+            {
+              "frameIndex": 668
+            },
+            {
+              "frameIndex": 669
+            },
+            {
+              "frameIndex": 670
+            },
+            {
+              "frameIndex": 671
+            },
+            {
+              "frameIndex": 672
+            },
+            {
+              "frameIndex": 673
+            },
+            {
+              "frameIndex": 674
+            },
+            {
+              "frameIndex": 675
+            },
+            {
+              "frameIndex": 676
+            },
+            {
+              "frameIndex": 677
+            },
+            {
+              "frameIndex": 678
+            },
+            {
+              "frameIndex": 679
+            },
+            {
+              "frameIndex": 680
+            },
+            {
+              "frameIndex": 681
+            },
+            {
+              "frameIndex": 682
+            },
+            {
+              "frameIndex": 683
+            },
+            {
+              "frameIndex": 684
+            },
+            {
+              "frameIndex": 685
+            },
+            {
+              "frameIndex": 686
+            },
+            {
+              "frameIndex": 687
+            },
+            {
+              "frameIndex": 688
+            },
+            {
+              "frameIndex": 689
+            },
+            {
+              "frameIndex": 690
+            },
+            {
+              "frameIndex": 691
+            },
+            {
+              "frameIndex": 692
+            },
+            {
+              "frameIndex": 693
+            },
+            {
+              "frameIndex": 694
+            },
+            {
+              "frameIndex": 695
+            },
+            {
+              "frameIndex": 696
+            },
+            {
+              "frameIndex": 697
+            },
+            {
+              "frameIndex": 698
+            },
+            {
+              "frameIndex": 699
+            },
+            {
+              "frameIndex": 700
+            },
+            {
+              "frameIndex": 701
+            },
+            {
+              "frameIndex": 702
+            },
+            {
+              "frameIndex": 703
+            },
+            {
+              "frameIndex": 704
+            },
+            {
+              "frameIndex": 705
+            },
+            {
+              "frameIndex": 706
+            },
+            {
+              "frameIndex": 707
+            },
+            {
+              "frameIndex": 708
+            },
+            {
+              "frameIndex": 709
+            },
+            {
+              "frameIndex": 710
+            },
+            {
+              "frameIndex": 711
+            },
+            {
+              "frameIndex": 712
+            },
+            {
+              "frameIndex": 713
+            },
+            {
+              "frameIndex": 714
+            },
+            {
+              "frameIndex": 715
+            },
+            {
+              "frameIndex": 716
+            },
+            {
+              "frameIndex": 717
+            },
+            {
+              "frameIndex": 718
+            },
+            {
+              "frameIndex": 719
+            },
+            {
+              "frameIndex": 720
+            },
+            {
+              "frameIndex": 721
+            },
+            {
+              "frameIndex": 722
+            },
+            {
+              "frameIndex": 723
+            },
+            {
+              "frameIndex": 724
+            },
+            {
+              "frameIndex": 725
+            },
+            {
+              "frameIndex": 726
+            },
+            {
+              "frameIndex": 727
+            },
+            {
+              "frameIndex": 728
+            },
+            {
+              "frameIndex": 729
+            },
+            {
+              "frameIndex": 730
+            },
+            {
+              "frameIndex": 731
+            },
+            {
+              "frameIndex": 732
+            },
+            {
+              "frameIndex": 733
+            },
+            {
+              "frameIndex": 734
+            },
+            {
+              "frameIndex": 735
+            },
+            {
+              "frameIndex": 736
+            },
+            {
+              "frameIndex": 737
+            },
+            {
+              "frameIndex": 738
+            },
+            {
+              "frameIndex": 739
+            },
+            {
+              "frameIndex": 740
+            },
+            {
+              "frameIndex": 741
+            },
+            {
+              "frameIndex": 742
+            },
+            {
+              "frameIndex": 743
+            },
+            {
+              "frameIndex": 744
+            },
+            {
+              "frameIndex": 745
+            },
+            {
+              "frameIndex": 746
+            },
+            {
+              "frameIndex": 747
+            },
+            {
+              "frameIndex": 748
+            },
+            {
+              "frameIndex": 749
+            },
+            {
+              "frameIndex": 750
+            },
+            {
+              "frameIndex": 751
+            },
+            {
+              "frameIndex": 752
+            },
+            {
+              "frameIndex": 753
+            },
+            {
+              "frameIndex": 754
+            },
+            {
+              "frameIndex": 755
+            },
+            {
+              "frameIndex": 756
+            },
+            {
+              "frameIndex": 757
+            },
+            {
+              "frameIndex": 758
+            },
+            {
+              "frameIndex": 759
+            },
+            {
+              "frameIndex": 760
+            },
+            {
+              "frameIndex": 761
+            },
+            {
+              "frameIndex": 762
+            },
+            {
+              "frameIndex": 763
+            },
+            {
+              "frameIndex": 764
+            },
+            {
+              "frameIndex": 765
+            },
+            {
+              "frameIndex": 766
+            },
+            {
+              "frameIndex": 767
+            },
+            {
+              "frameIndex": 768
+            },
+            {
+              "frameIndex": 769
+            },
+            {
+              "frameIndex": 770
+            },
+            {
+              "frameIndex": 771
+            },
+            {
+              "frameIndex": 772
+            },
+            {
+              "frameIndex": 773
+            },
+            {
+              "frameIndex": 774
+            },
+            {
+              "frameIndex": 775
+            },
+            {
+              "frameIndex": 776
+            },
+            {
+              "frameIndex": 777
+            },
+            {
+              "frameIndex": 778
+            },
+            {
+              "frameIndex": 779
+            },
+            {
+              "frameIndex": 780
+            },
+            {
+              "frameIndex": 781
+            },
+            {
+              "frameIndex": 782
+            },
+            {
+              "frameIndex": 783
+            },
+            {
+              "frameIndex": 784
+            },
+            {
+              "frameIndex": 785
+            },
+            {
+              "frameIndex": 786
+            },
+            {
+              "frameIndex": 787
+            },
+            {
+              "frameIndex": 788
+            },
+            {
+              "frameIndex": 789
+            },
+            {
+              "frameIndex": 790
+            },
+            {
+              "frameIndex": 791
+            },
+            {
+              "frameIndex": 792
+            },
+            {
+              "frameIndex": 793
+            },
+            {
+              "frameIndex": 794
+            },
+            {
+              "frameIndex": 795
+            },
+            {
+              "frameIndex": 796
+            },
+            {
+              "frameIndex": 797
+            },
+            {
+              "frameIndex": 798
+            },
+            {
+              "frameIndex": 799
+            },
+            {
+              "frameIndex": 800
+            },
+            {
+              "frameIndex": 801
+            },
+            {
+              "frameIndex": 802
+            },
+            {
+              "frameIndex": 803
+            },
+            {
+              "frameIndex": 804
+            },
+            {
+              "frameIndex": 805
+            },
+            {
+              "frameIndex": 806
+            },
+            {
+              "frameIndex": 807
+            },
+            {
+              "frameIndex": 808
+            },
+            {
+              "frameIndex": 809
+            },
+            {
+              "frameIndex": 810
+            },
+            {
+              "frameIndex": 811
+            },
+            {
+              "frameIndex": 812
+            },
+            {
+              "frameIndex": 813
+            },
+            {
+              "frameIndex": 814
+            },
+            {
+              "frameIndex": 815
+            },
+            {
+              "frameIndex": 816
+            },
+            {
+              "frameIndex": 817
+            },
+            {
+              "frameIndex": 818
+            },
+            {
+              "frameIndex": 819
+            },
+            {
+              "frameIndex": 820
+            },
+            {
+              "frameIndex": 821
+            },
+            {
+              "frameIndex": 822
+            },
+            {
+              "frameIndex": 823
+            },
+            {
+              "frameIndex": 824
+            },
+            {
+              "frameIndex": 825
+            },
+            {
+              "frameIndex": 826
+            },
+            {
+              "frameIndex": 827
+            },
+            {
+              "frameIndex": 828
+            },
+            {
+              "frameIndex": 829
+            },
+            {
+              "frameIndex": 830
+            },
+            {
+              "frameIndex": 831
+            },
+            {
+              "frameIndex": 832
+            },
+            {
+              "frameIndex": 833
+            },
+            {
+              "frameIndex": 834
+            },
+            {
+              "frameIndex": 835
+            },
+            {
+              "frameIndex": 836
+            },
+            {
+              "frameIndex": 837
+            },
+            {
+              "frameIndex": 838
+            },
+            {
+              "frameIndex": 839
+            },
+            {
+              "frameIndex": 840
+            },
+            {
+              "frameIndex": 841
+            },
+            {
+              "frameIndex": 842
+            },
+            {
+              "frameIndex": 843
+            },
+            {
+              "frameIndex": 844
+            },
+            {
+              "frameIndex": 845
+            },
+            {
+              "frameIndex": 846
+            },
+            {
+              "frameIndex": 847
+            },
+            {
+              "frameIndex": 848
+            },
+            {
+              "frameIndex": 849
+            },
+            {
+              "frameIndex": 850
+            },
+            {
+              "frameIndex": 851
+            },
+            {
+              "frameIndex": 852
+            },
+            {
+              "frameIndex": 853
+            },
+            {
+              "frameIndex": 854
+            },
+            {
+              "frameIndex": 855
+            },
+            {
+              "frameIndex": 856
+            },
+            {
+              "frameIndex": 857
+            },
+            {
+              "frameIndex": 858
+            },
+            {
+              "frameIndex": 859
+            },
+            {
+              "frameIndex": 860
+            },
+            {
+              "frameIndex": 861
+            },
+            {
+              "frameIndex": 862
+            },
+            {
+              "frameIndex": 863
+            },
+            {
+              "frameIndex": 864
+            },
+            {
+              "frameIndex": 865
+            },
+            {
+              "frameIndex": 866
+            },
+            {
+              "frameIndex": 867
+            },
+            {
+              "frameIndex": 868
+            },
+            {
+              "frameIndex": 869
+            },
+            {
+              "frameIndex": 870
+            },
+            {
+              "frameIndex": 871
+            },
+            {
+              "frameIndex": 872
+            },
+            {
+              "frameIndex": 873
+            },
+            {
+              "frameIndex": 874
+            },
+            {
+              "frameIndex": 875
+            },
+            {
+              "frameIndex": 876
+            },
+            {
+              "frameIndex": 877
+            },
+            {
+              "frameIndex": 878
+            },
+            {
+              "frameIndex": 879
+            },
+            {
+              "frameIndex": 880
+            },
+            {
+              "frameIndex": 881
+            },
+            {
+              "frameIndex": 882
+            },
+            {
+              "frameIndex": 883
+            },
+            {
+              "frameIndex": 884
+            },
+            {
+              "frameIndex": 885
+            },
+            {
+              "frameIndex": 886
+            },
+            {
+              "frameIndex": 887
+            },
+            {
+              "frameIndex": 888
+            },
+            {
+              "frameIndex": 889
+            },
+            {
+              "frameIndex": 890
+            },
+            {
+              "frameIndex": 891
+            },
+            {
+              "frameIndex": 892
+            },
+            {
+              "frameIndex": 893
+            },
+            {
+              "frameIndex": 894
+            },
+            {
+              "frameIndex": 895
+            },
+            {
+              "frameIndex": 896
+            },
+            {
+              "frameIndex": 897
+            },
+            {
+              "frameIndex": 898
+            },
+            {
+              "frameIndex": 899
+            },
+            {
+              "frameIndex": 900
+            },
+            {
+              "frameIndex": 901
+            },
+            {
+              "frameIndex": 902
+            },
+            {
+              "frameIndex": 903
+            },
+            {
+              "frameIndex": 904
+            },
+            {
+              "frameIndex": 905
+            },
+            {
+              "frameIndex": 906
+            },
+            {
+              "frameIndex": 907
+            },
+            {
+              "frameIndex": 908
+            },
+            {
+              "frameIndex": 909
+            },
+            {
+              "frameIndex": 910
+            },
+            {
+              "frameIndex": 911
+            },
+            {
+              "frameIndex": 912
+            },
+            {
+              "frameIndex": 913
+            },
+            {
+              "frameIndex": 914
+            },
+            {
+              "frameIndex": 915
+            },
+            {
+              "frameIndex": 916
+            },
+            {
+              "frameIndex": 917
+            },
+            {
+              "frameIndex": 918
+            },
+            {
+              "frameIndex": 919
+            },
+            {
+              "frameIndex": 920
+            },
+            {
+              "frameIndex": 921
+            },
+            {
+              "frameIndex": 922
+            },
+            {
+              "frameIndex": 923
+            },
+            {
+              "frameIndex": 924
+            },
+            {
+              "frameIndex": 925
+            },
+            {
+              "frameIndex": 926
+            },
+            {
+              "frameIndex": 927
+            },
+            {
+              "frameIndex": 928
+            },
+            {
+              "frameIndex": 929
+            },
+            {
+              "frameIndex": 930
+            },
+            {
+              "frameIndex": 931
+            },
+            {
+              "frameIndex": 932
+            },
+            {
+              "frameIndex": 933
+            },
+            {
+              "frameIndex": 934
+            },
+            {
+              "frameIndex": 935
+            },
+            {
+              "frameIndex": 936
+            },
+            {
+              "frameIndex": 937
+            },
+            {
+              "frameIndex": 938
+            },
+            {
+              "frameIndex": 939
+            },
+            {
+              "frameIndex": 940
+            },
+            {
+              "frameIndex": 941
+            },
+            {
+              "frameIndex": 942
+            },
+            {
+              "frameIndex": 943
+            },
+            {
+              "frameIndex": 944
+            },
+            {
+              "frameIndex": 945
+            },
+            {
+              "frameIndex": 946
+            },
+            {
+              "frameIndex": 947
+            },
+            {
+              "frameIndex": 948
+            },
+            {
+              "frameIndex": 949
+            },
+            {
+              "frameIndex": 950
+            },
+            {
+              "frameIndex": 951
+            },
+            {
+              "frameIndex": 952
+            },
+            {
+              "frameIndex": 953
+            },
+            {
+              "frameIndex": 954
+            },
+            {
+              "frameIndex": 955
+            },
+            {
+              "frameIndex": 956
+            },
+            {
+              "frameIndex": 957
+            },
+            {
+              "frameIndex": 958
+            },
+            {
+              "frameIndex": 959
+            },
+            {
+              "frameIndex": 960
+            },
+            {
+              "frameIndex": 961
+            },
+            {
+              "frameIndex": 962
+            },
+            {
+              "frameIndex": 963
+            },
+            {
+              "frameIndex": 964
+            },
+            {
+              "frameIndex": 965
+            },
+            {
+              "frameIndex": 966
+            },
+            {
+              "frameIndex": 967
+            },
+            {
+              "frameIndex": 968
+            },
+            {
+              "frameIndex": 969
+            },
+            {
+              "frameIndex": 970
+            },
+            {
+              "frameIndex": 971
+            },
+            {
+              "frameIndex": 972
+            },
+            {
+              "frameIndex": 973
+            },
+            {
+              "frameIndex": 974
+            },
+            {
+              "frameIndex": 975
+            },
+            {
+              "frameIndex": 976
+            },
+            {
+              "frameIndex": 977
+            },
+            {
+              "frameIndex": 978
+            },
+            {
+              "frameIndex": 979
+            },
+            {
+              "frameIndex": 980
+            },
+            {
+              "frameIndex": 981
+            },
+            {
+              "frameIndex": 982
+            },
+            {
+              "frameIndex": 983
+            },
+            {
+              "frameIndex": 984
+            },
+            {
+              "frameIndex": 985
+            },
+            {
+              "frameIndex": 986
+            },
+            {
+              "frameIndex": 987
+            },
+            {
+              "frameIndex": 988
+            },
+            {
+              "frameIndex": 989
+            },
+            {
+              "frameIndex": 990
+            },
+            {
+              "frameIndex": 991
+            },
+            {
+              "frameIndex": 992
+            },
+            {
+              "frameIndex": 993
+            },
+            {
+              "frameIndex": 994
+            },
+            {
+              "frameIndex": 995
+            },
+            {
+              "frameIndex": 996
+            },
+            {
+              "frameIndex": 997
+            },
+            {
+              "frameIndex": 998
+            },
+            {
+              "frameIndex": 999
+            },
+            {
+              "frameIndex": 1000
+            },
+            {
+              "frameIndex": 1001
+            },
+            {
+              "frameIndex": 1002
+            },
+            {
+              "frameIndex": 1003
+            },
+            {
+              "frameIndex": 1004
+            },
+            {
+              "frameIndex": 1005
+            },
+            {
+              "frameIndex": 1006
+            },
+            {
+              "frameIndex": 1007
+            },
+            {
+              "frameIndex": 1008
+            },
+            {
+              "frameIndex": 1009
+            },
+            {
+              "frameIndex": 1010
+            },
+            {
+              "frameIndex": 1011
+            },
+            {
+              "frameIndex": 1012
+            },
+            {
+              "frameIndex": 1013
+            },
+            {
+              "frameIndex": 1014
+            },
+            {
+              "frameIndex": 1015
+            },
+            {
+              "frameIndex": 1016
+            },
+            {
+              "frameIndex": 1017
+            },
+            {
+              "frameIndex": 1018
+            },
+            {
+              "frameIndex": 1019
+            },
+            {
+              "frameIndex": 1020
+            },
+            {
+              "frameIndex": 1021
+            },
+            {
+              "frameIndex": 1022
+            },
+            {
+              "frameIndex": 1023
+            },
+            {
+              "frameIndex": 1024
+            },
+            {
+              "frameIndex": 1025
+            },
+            {
+              "frameIndex": 1026
+            },
+            {
+              "frameIndex": 1027
+            },
+            {
+              "frameIndex": 1028
+            },
+            {
+              "frameIndex": 1029
+            },
+            {
+              "frameIndex": 1030
+            },
+            {
+              "frameIndex": 1031
+            },
+            {
+              "frameIndex": 1032
+            },
+            {
+              "frameIndex": 1033
+            },
+            {
+              "frameIndex": 1034
+            },
+            {
+              "frameIndex": 1035
+            },
+            {
+              "frameIndex": 1036
+            },
+            {
+              "frameIndex": 1037
+            },
+            {
+              "frameIndex": 1038
+            },
+            {
+              "frameIndex": 1039
+            },
+            {
+              "frameIndex": 1040
+            },
+            {
+              "frameIndex": 1041
+            },
+            {
+              "frameIndex": 1042
+            },
+            {
+              "frameIndex": 1043
+            },
+            {
+              "frameIndex": 1044
+            },
+            {
+              "frameIndex": 1045
+            },
+            {
+              "frameIndex": 1046
+            },
+            {
+              "frameIndex": 1047
+            },
+            {
+              "frameIndex": 1048
+            },
+            {
+              "frameIndex": 1049
+            },
+            {
+              "frameIndex": 1050
+            },
+            {
+              "frameIndex": 1051
+            },
+            {
+              "frameIndex": 1052
+            },
+            {
+              "frameIndex": 1053
+            },
+            {
+              "frameIndex": 1054
+            },
+            {
+              "frameIndex": 1055
+            },
+            {
+              "frameIndex": 1056
+            },
+            {
+              "frameIndex": 1057
+            },
+            {
+              "frameIndex": 1058
+            },
+            {
+              "frameIndex": 1059
+            },
+            {
+              "frameIndex": 1060
+            },
+            {
+              "frameIndex": 1061
+            },
+            {
+              "frameIndex": 1062
+            },
+            {
+              "frameIndex": 1063
+            },
+            {
+              "frameIndex": 1064
+            },
+            {
+              "frameIndex": 1065
+            },
+            {
+              "frameIndex": 1066
+            },
+            {
+              "frameIndex": 1067
+            },
+            {
+              "frameIndex": 1068
+            },
+            {
+              "frameIndex": 1069
+            },
+            {
+              "frameIndex": 1070
+            },
+            {
+              "frameIndex": 1071
+            },
+            {
+              "frameIndex": 1072
+            },
+            {
+              "frameIndex": 1073
+            },
+            {
+              "frameIndex": 1074
+            },
+            {
+              "frameIndex": 1075
+            },
+            {
+              "frameIndex": 1076
+            },
+            {
+              "frameIndex": 1077
+            },
+            {
+              "frameIndex": 1078
+            },
+            {
+              "frameIndex": 1079
+            },
+            {
+              "frameIndex": 1080
+            },
+            {
+              "frameIndex": 1081
+            },
+            {
+              "frameIndex": 1082
+            },
+            {
+              "frameIndex": 1083
+            },
+            {
+              "frameIndex": 1084
+            },
+            {
+              "frameIndex": 1085
+            },
+            {
+              "frameIndex": 1086
+            },
+            {
+              "frameIndex": 1087
+            },
+            {
+              "frameIndex": 1088
+            },
+            {
+              "frameIndex": 1089
+            },
+            {
+              "frameIndex": 1090
+            },
+            {
+              "frameIndex": 1091
+            },
+            {
+              "frameIndex": 1092
+            },
+            {
+              "frameIndex": 1093
+            },
+            {
+              "frameIndex": 1094
+            },
+            {
+              "frameIndex": 1095
+            },
+            {
+              "frameIndex": 1096
+            },
+            {
+              "frameIndex": 1097
+            },
+            {
+              "frameIndex": 1098
+            },
+            {
+              "frameIndex": 1099
+            },
+            {
+              "frameIndex": 1100
+            },
+            {
+              "frameIndex": 1101
+            },
+            {
+              "frameIndex": 1102
+            },
+            {
+              "frameIndex": 1103
+            },
+            {
+              "frameIndex": 1104
+            },
+            {
+              "frameIndex": 1105
+            },
+            {
+              "frameIndex": 1106
+            },
+            {
+              "frameIndex": 1107
+            },
+            {
+              "frameIndex": 1108
+            },
+            {
+              "frameIndex": 1109
+            },
+            {
+              "frameIndex": 1110
+            },
+            {
+              "frameIndex": 1111
+            },
+            {
+              "frameIndex": 1112
+            },
+            {
+              "frameIndex": 1113
+            },
+            {
+              "frameIndex": 1114
+            },
+            {
+              "frameIndex": 1115
+            },
+            {
+              "frameIndex": 1116
+            },
+            {
+              "frameIndex": 1117
+            },
+            {
+              "frameIndex": 1118
+            },
+            {
+              "frameIndex": 1119
+            },
+            {
+              "frameIndex": 1120
+            },
+            {
+              "frameIndex": 1121
+            },
+            {
+              "frameIndex": 1122
+            },
+            {
+              "frameIndex": 1123
+            },
+            {
+              "frameIndex": 1124
+            },
+            {
+              "frameIndex": 1125
+            },
+            {
+              "frameIndex": 1126
+            },
+            {
+              "frameIndex": 1127
+            },
+            {
+              "frameIndex": 1128
+            },
+            {
+              "frameIndex": 1129
+            },
+            {
+              "frameIndex": 1130
+            },
+            {
+              "frameIndex": 1131
+            },
+            {
+              "frameIndex": 1132
+            },
+            {
+              "frameIndex": 1133
+            },
+            {
+              "frameIndex": 1134
+            },
+            {
+              "frameIndex": 1135
+            },
+            {
+              "frameIndex": 1136
+            },
+            {
+              "frameIndex": 1137
+            },
+            {
+              "frameIndex": 1138
+            },
+            {
+              "frameIndex": 1139
+            },
+            {
+              "frameIndex": 1140
+            },
+            {
+              "frameIndex": 1141
+            },
+            {
+              "frameIndex": 1142
+            },
+            {
+              "frameIndex": 1143
+            },
+            {
+              "frameIndex": 1144
+            },
+            {
+              "frameIndex": 1145
+            },
+            {
+              "frameIndex": 1146
+            },
+            {
+              "frameIndex": 1147
+            },
+            {
+              "frameIndex": 1148
+            },
+            {
+              "frameIndex": 1149
+            },
+            {
+              "frameIndex": 1150
+            },
+            {
+              "frameIndex": 1151
+            },
+            {
+              "frameIndex": 1152
+            },
+            {
+              "frameIndex": 1153
+            },
+            {
+              "frameIndex": 1154
+            },
+            {
+              "frameIndex": 1155
+            },
+            {
+              "frameIndex": 1156
+            },
+            {
+              "frameIndex": 1157
+            },
+            {
+              "frameIndex": 1158
+            },
+            {
+              "frameIndex": 1159
+            },
+            {
+              "frameIndex": 1160
+            },
+            {
+              "frameIndex": 1161
+            },
+            {
+              "frameIndex": 1162
+            },
+            {
+              "frameIndex": 1163
+            },
+            {
+              "frameIndex": 1164
+            },
+            {
+              "frameIndex": 1165
+            },
+            {
+              "frameIndex": 1166
+            },
+            {
+              "frameIndex": 1167
+            },
+            {
+              "frameIndex": 1168
+            },
+            {
+              "frameIndex": 1169
+            },
+            {
+              "frameIndex": 1170
+            },
+            {
+              "frameIndex": 1171
+            },
+            {
+              "frameIndex": 1172
+            },
+            {
+              "frameIndex": 1173
+            },
+            {
+              "frameIndex": 1174
+            },
+            {
+              "frameIndex": 1175
+            },
+            {
+              "frameIndex": 1176
+            },
+            {
+              "frameIndex": 1177
+            },
+            {
+              "frameIndex": 1178
+            },
+            {
+              "frameIndex": 1179
+            },
+            {
+              "frameIndex": 1180
+            },
+            {
+              "frameIndex": 1181
+            },
+            {
+              "frameIndex": 1182
+            },
+            {
+              "frameIndex": 1183
+            },
+            {
+              "frameIndex": 1184
+            },
+            {
+              "frameIndex": 1185
+            },
+            {
+              "frameIndex": 1186
+            },
+            {
+              "frameIndex": 1187
+            },
+            {
+              "frameIndex": 1188
+            },
+            {
+              "frameIndex": 1189
+            },
+            {
+              "frameIndex": 1190
+            },
+            {
+              "frameIndex": 1191
+            },
+            {
+              "frameIndex": 1192
+            },
+            {
+              "frameIndex": 1193
+            },
+            {
+              "frameIndex": 1194
+            },
+            {
+              "frameIndex": 1195
+            },
+            {
+              "frameIndex": 1196
+            },
+            {
+              "frameIndex": 1197
+            },
+            {
+              "frameIndex": 1198
+            },
+            {
+              "frameIndex": 1199
+            },
+            {
+              "frameIndex": 1200
+            },
+            {
+              "frameIndex": 1201
+            },
+            {
+              "frameIndex": 1202
+            },
+            {
+              "frameIndex": 1203
+            },
+            {
+              "frameIndex": 1204
+            },
+            {
+              "frameIndex": 1205
+            },
+            {
+              "frameIndex": 1206
+            },
+            {
+              "frameIndex": 1207
+            },
+            {
+              "frameIndex": 1208
+            },
+            {
+              "frameIndex": 1209
+            },
+            {
+              "frameIndex": 1210
+            },
+            {
+              "frameIndex": 1211
+            },
+            {
+              "frameIndex": 1212
+            },
+            {
+              "frameIndex": 1213
+            },
+            {
+              "frameIndex": 1214
+            },
+            {
+              "frameIndex": 1215
+            },
+            {
+              "frameIndex": 1216
+            },
+            {
+              "frameIndex": 1217
+            },
+            {
+              "frameIndex": 1218
+            },
+            {
+              "frameIndex": 1219
+            },
+            {
+              "frameIndex": 1220
+            },
+            {
+              "frameIndex": 1221
+            },
+            {
+              "frameIndex": 1222
+            },
+            {
+              "frameIndex": 1223
+            },
+            {
+              "frameIndex": 1224
+            },
+            {
+              "frameIndex": 1225
+            },
+            {
+              "frameIndex": 1226
+            },
+            {
+              "frameIndex": 1227
+            },
+            {
+              "frameIndex": 1228
+            },
+            {
+              "frameIndex": 1229
+            },
+            {
+              "frameIndex": 1230
+            },
+            {
+              "frameIndex": 1231
+            },
+            {
+              "frameIndex": 1232
+            },
+            {
+              "frameIndex": 1233
+            },
+            {
+              "frameIndex": 1234
+            },
+            {
+              "frameIndex": 1235
+            },
+            {
+              "frameIndex": 1236
+            },
+            {
+              "frameIndex": 1237
+            },
+            {
+              "frameIndex": 1238
+            },
+            {
+              "frameIndex": 1239
+            },
+            {
+              "frameIndex": 1240
+            },
+            {
+              "frameIndex": 1241
+            },
+            {
+              "frameIndex": 1242
+            },
+            {
+              "frameIndex": 1243
+            },
+            {
+              "frameIndex": 1244
+            },
+            {
+              "frameIndex": 1245
+            },
+            {
+              "frameIndex": 1246
+            },
+            {
+              "frameIndex": 1247
+            },
+            {
+              "frameIndex": 1248
+            },
+            {
+              "frameIndex": 1249
+            },
+            {
+              "frameIndex": 1250
+            },
+            {
+              "frameIndex": 1251
+            },
+            {
+              "frameIndex": 1252
+            },
+            {
+              "frameIndex": 1253
+            }
+          ]
+        },
         "animationPrefixes": {},
         "atlasFrames": [],
-        "animationSettings": {},
+        "animationSettings": {
+          "exportsprite": {
+            "prefix": "exportsprite",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          }
+        },
         "frameRate": 24
       },
       {
@@ -17453,7 +21226,7 @@
             "looped": false,
             "prefix": "exportsprite",
             "offsetX": -200,
-            "offsetY": -120
+            "offsetY": 120
           }
         },
         "frameRate": 24

@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blissful (Erect Mix)",
   "bpm": 152,
-  "exportedAt": "2026-12-17T21:29:07.204Z",
+  "exportedAt": "2026-12-18T14:36:22.906Z",
   "events": [
     {
       "time": -9800,
@@ -10,6 +10,15 @@
       "lineId": "opponent",
       "sectionHint": "intro",
       "sectionTimeUnit": "s"
+    },
+    {
+      "time": -9800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE"
     },
     {
       "time": -8900,

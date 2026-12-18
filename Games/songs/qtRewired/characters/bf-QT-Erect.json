@@ -815,7 +815,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "idle",
+    "previewAnimation": "singLEFT",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -2476,21 +2476,21 @@
             "looped": false,
             "prefix": "exhale",
             "offsetX": 5,
-            "offsetY": 2.5
+            "offsetY": -2.5
           },
           "shoulder swish": {
             "fps": 24,
             "looped": false,
             "prefix": "shoulder swish",
             "offsetX": 5,
-            "offsetY": 2.5
+            "offsetY": -2.5
           },
           "super hey": {
             "fps": 24,
             "looped": false,
             "prefix": "super hey",
             "offsetX": 5,
-            "offsetY": 2.5
+            "offsetY": -2.5
           },
           "singUP-alt": {
             "fps": 24,
