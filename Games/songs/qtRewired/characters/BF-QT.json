@@ -802,52 +802,52 @@
         "looped": false,
         "prefix": "pre dance",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "dance": {
         "fps": 24,
         "looped": true,
         "prefix": "dance",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "obliterated intro": {
         "fps": 24,
         "looped": false,
         "prefix": "obliterated intro",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "dodge back": {
         "fps": 24,
         "looped": false,
         "prefix": "dodge back",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "dodge": {
         "fps": 24,
         "looped": false,
         "prefix": "dodge",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "hurt back": {
         "fps": 24,
         "looped": false,
         "prefix": "hurt back",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       },
       "hurt": {
         "fps": 24,
         "looped": false,
         "prefix": "hurt",
         "offsetX": -200,
-        "offsetY": -200
+        "offsetY": 200
       }
     },
-    "previewAnimation": "pre dance",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
