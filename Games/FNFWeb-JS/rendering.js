@@ -955,7 +955,7 @@
         ? animationSettings.offsetX : baseOffsetX;
       const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : baseOffsetY;
-      ctx.translate(x + offsetX, y - offsetY);
+      ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
       const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
       const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
