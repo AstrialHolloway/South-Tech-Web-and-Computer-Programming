@@ -26,6 +26,8 @@
       splashes: [], // { lane, timer }
       lastBeat: -1,
       cameraZoom: 1.0,
+      camX: 640,
+      camY: 360,
       screenShake: 0
     };
 
@@ -757,7 +759,18 @@
         GameState.judgementPopup = null;
         GameState.splashes = [];
         GameState.lastBeat = -1;
-        GameState.cameraZoom = getStageCameraZoom(song);
+        GameState._loggedStartZoom = false;
+        const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
+        const rawStartZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
+          ? stageZoom
+          : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
+        const finiteStartZoom = Number.isFinite(rawStartZoom) && rawStartZoom > 0 ? rawStartZoom : 1;
+        GameState.cameraZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteStartZoom) : finiteStartZoom;
+        const startCam = song?.customStage?.cameraPositions?.center
+          || song?.customStage?.cameraPositions?.opponent
+          || song?.customStage?.cameraPositions?.player;
+        GameState.camX = Number.isFinite(Number(startCam?.x)) ? Number(startCam.x) : 640;
+        GameState.camY = Number.isFinite(Number(startCam?.y)) ? Number(startCam.y) : 360;
         GameState.screenShake = 0;
         EventVideoController.stop();
         EventSoundController.stopAll();
@@ -766,6 +779,7 @@
         }
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
         CameraFlashController.reset();
+        if (typeof CameraController !== 'undefined') CameraController.reset(song);
         StageSubtitleController.reset();
         StageElementTweenController.reset();
         if (typeof StageElementTweenController.captureInitialStates === 'function') {
@@ -1212,7 +1226,12 @@
         }
 
         // Beat Pulse & Camera Zoom
-        const baseCameraZoom = getStageCameraZoom(song);
+        const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
+        const rawBaseZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
+          ? stageZoom
+          : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
+        const finiteBaseZoom = Number.isFinite(rawBaseZoom) && rawBaseZoom > 0 ? rawBaseZoom : 1;
+        const baseCameraZoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteBaseZoom) : finiteBaseZoom;
         const inEnding = endingDurationSec > 0 && songTimeSec >= durationSec;
         const beat = Math.floor(songTimeSec / (60 / song.bpm));
         if (!inEnding && !audioEnded && beat !== GameState.lastBeat && beat >= 0) {
@@ -1223,7 +1242,8 @@
             GameState.cameraZoom = baseCameraZoom * 1.012;
           }
         }
-        GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * 10 * dt;
+        const zoomLerpAlpha = 1 - Math.exp(-10 * dt);
+        GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * zoomLerpAlpha;
 
         // Helper: check if another note for this strumline is coming up soon
         const HOLD_TO_NEXT_NOTE_MS = 250;
@@ -1413,15 +1433,49 @@
       if (GameState.screenShake > 0) GameState.screenShake = Math.max(0, GameState.screenShake - dt);
 
       const stageScale = viewW / 1280;
-      ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
-      ctx.scale(stageScale * GameState.cameraZoom, stageScale * GameState.cameraZoom);
-      ctx.translate(-640, -360);
+      const stageNowSec = GameState.paused && GameState.pausedAtSec > 0 ? GameState.pausedAtSec : performance.now() / 1000;
+      if (typeof ChartEventController !== 'undefined' && typeof ChartEventController.update === 'function') {
+        ChartEventController.update(stageNowSec, dt);
+      }
+      if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
+        CameraController.update(dt);
+      }
+
+      const camX = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.x))
+        ? CameraController.x
+        : (Number.isFinite(GameState.camX) ? GameState.camX : 640);
+      const camY = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.y))
+        ? CameraController.y
+        : (Number.isFinite(GameState.camY) ? GameState.camY : 360);
+      const panX = (typeof ChartEventController !== 'undefined' && ChartEventController.camera) ? (ChartEventController.camera.panX || 0) : 0;
+      const panY = (typeof ChartEventController !== 'undefined' && ChartEventController.camera) ? (ChartEventController.camera.panY || 0) : 0;
+      const zoomOffset = (typeof ChartEventController !== 'undefined' && ChartEventController.camera)
+        ? (Number(ChartEventController.camera.zoomOffset) || 0)
+        : 0;
+      const rawEffectiveZoom = GameState.cameraZoom + zoomOffset;
+      const effectiveZoom = typeof clampStageCameraZoom === 'function'
+        ? clampStageCameraZoom(rawEffectiveZoom)
+        : Math.max(0.2, Math.min(3, rawEffectiveZoom));
+      if (GameState.lastBeat <= 0 && !GameState._loggedStartZoom) {
+        GameState._loggedStartZoom = true;
+        console.log('[ZoomCheck]', {
+          baseZoom: typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : undefined,
+          gameCameraZoom: GameState.cameraZoom,
+          camCtrlZoom: typeof CameraController !== 'undefined' ? CameraController.zoom : undefined,
+          zoomOffset,
+          effectiveZoom,
+          stageScale
+        });
+      }
+
+      ctx.translate(viewW / 2 + shakeX + panX * stageScale, viewH / 2 + shakeY + panY * stageScale);
+      ctx.scale(stageScale * effectiveZoom, stageScale * effectiveZoom);
+      ctx.translate(-camX, -camY);
 
       StageElementTweenController.update(Boolean(GameState.paused || countdownMode));
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
-      const stageNowSec = GameState.paused && GameState.pausedAtSec > 0 ? GameState.pausedAtSec : performance.now() / 1000;
       renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
         EventVideoController.draw(ctx, 1280, 720, 'stage');
@@ -1433,9 +1487,9 @@
 
       // Stage elements marked "Appear Above Video Events" render on top of the video event
       ctx.save();
-      ctx.translate(viewW / 2 + shakeX, viewH / 2 + shakeY);
-      ctx.scale(stageScale * GameState.cameraZoom, stageScale * GameState.cameraZoom);
-      ctx.translate(-640, -360);
+      ctx.translate(viewW / 2 + shakeX + panX * stageScale, viewH / 2 + shakeY + panY * stageScale);
+      ctx.scale(stageScale * effectiveZoom, stageScale * effectiveZoom);
+      ctx.translate(-camX, -camY);
       renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
       ctx.restore();
 

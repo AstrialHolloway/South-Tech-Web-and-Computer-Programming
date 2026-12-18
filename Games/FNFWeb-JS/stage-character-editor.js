@@ -30,8 +30,14 @@
 
         row.addEventListener('click', () => {
           EditorState.selectedStageId = item.id;
+          if (item.type === 'character' && (item.role === 'opponent' || item.role === 'player')) {
+            editorCamPreview.stageTarget = item.role;
+          } else {
+            editorCamPreview.stageTarget = 'center';
+          }
           renderStageLayerList();
           syncStagePropPanel();
+          renderStageEditorCanvas();
         });
 
         row.addEventListener('dragstart', () => {
@@ -84,6 +90,10 @@
       document.getElementById('st-prop-y').value = Math.round(item.y);
       document.getElementById('st-prop-sx').value = Number((item.scaleX || 1).toFixed(2));
       document.getElementById('st-prop-sy').value = Number((item.scaleY || 1).toFixed(2));
+      const scrollXEl = document.getElementById('st-prop-scrollx');
+      const scrollYEl = document.getElementById('st-prop-scrolly');
+      if (scrollXEl) scrollXEl.value = Number(((item.scrollX !== undefined ? item.scrollX : 1)).toFixed(2));
+      if (scrollYEl) scrollYEl.value = Number(((item.scrollY !== undefined ? item.scrollY : 1)).toFixed(2));
       document.getElementById('st-prop-rot').value = Math.round(item.rotation || 0);
       document.getElementById('st-prop-radius').value = Math.round(item.cornerRadius || 0);
       document.getElementById('st-radius-wrap').classList.toggle('hidden', item.shape !== 'square');
@@ -125,6 +135,30 @@
       }
       const aboveVidChk = document.getElementById('st-prop-above-video');
       if (aboveVidChk) aboveVidChk.checked = Boolean(item.aboveVideoEvents);
+
+      let originTopLeftWrap = document.getElementById('st-origin-topleft-wrap');
+      if (!originTopLeftWrap && formEl) {
+        originTopLeftWrap = document.createElement('label');
+        originTopLeftWrap.id = 'st-origin-topleft-wrap';
+        originTopLeftWrap.className = 'flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-950/25 px-2.5 py-1.5 text-xs text-slate-200 cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'st-prop-origin-topleft';
+        chk.className = 'h-4 w-4 accent-[#00f0ff]';
+        chk.addEventListener('change', e => {
+          const cur = getSelectedStageItem();
+          if (!cur) return;
+          recordStudioHistory();
+          cur.originTopLeft = e.target.checked;
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+        });
+        originTopLeftWrap.append(chk, document.createTextNode('Origin: Top-Left (V-Slice)'));
+        if (aboveVidWrap) aboveVidWrap.insertAdjacentElement('afterend', originTopLeftWrap);
+        else formEl.prepend(originTopLeftWrap);
+      }
+      const originTopLeftChk = document.getElementById('st-prop-origin-topleft');
+      if (originTopLeftChk) originTopLeftChk.checked = Boolean(item.originTopLeft);
 
       document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
       document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
@@ -203,6 +237,8 @@
           y: 360,
           scaleX: shape === 'line' ? 3.5 : 1.8,
           scaleY: shape === 'line' ? 1.0 : 1.8,
+          scrollX: 1,
+          scrollY: 1,
           rotation: 0,
           cornerRadius: 0,
           opacity: 1,
@@ -650,7 +686,7 @@
 
     // Stage Property Input Listeners
     let stagePropertyEditInProgress = false;
-    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir', 'st-prop-url'].forEach(id => {
+    ['st-prop-name', 'st-prop-x', 'st-prop-y', 'st-prop-sx', 'st-prop-sy', 'st-prop-scrollx', 'st-prop-scrolly', 'st-prop-rot', 'st-prop-radius', 'st-prop-opacity', 'st-prop-fill', 'st-prop-stroke', 'st-prop-has-outline', 'st-prop-stroke-w', 'st-prop-gradient-enabled', 'st-prop-gradient-color', 'st-prop-gradient-angle', 'st-prop-antialias', 'st-prop-cropped', 'st-prop-crop-dir', 'st-prop-url'].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
@@ -665,6 +701,10 @@
         item.y = parseFloat(document.getElementById('st-prop-y').value) || 0;
         item.scaleX = parseFloat(document.getElementById('st-prop-sx').value) || 1;
         item.scaleY = parseFloat(document.getElementById('st-prop-sy').value) || 1;
+        const scrollXVal = parseFloat(document.getElementById('st-prop-scrollx')?.value);
+        const scrollYVal = parseFloat(document.getElementById('st-prop-scrolly')?.value);
+        if (Number.isFinite(scrollXVal)) item.scrollX = scrollXVal;
+        if (Number.isFinite(scrollYVal)) item.scrollY = scrollYVal;
         item.rotation = parseFloat(document.getElementById('st-prop-rot').value) || 0;
         item.cornerRadius = Math.max(0, parseFloat(document.getElementById('st-prop-radius').value) || 0);
         item.opacity = parseFloat(document.getElementById('st-prop-opacity').value);
@@ -740,6 +780,9 @@
       AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
       EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
       document.getElementById('select-stage-preset').value = AppState.activeSong.customStage.theme;
+      editorCamPreview.stageX = 640;
+      editorCamPreview.stageY = 360;
+      editorCamPreview.stageLastTs = 0;
       syncStageCameraZoomControls(true);
       fitEditorViewToStageCamera('stage');
       fitEditorViewToStageCamera('char');
@@ -749,6 +792,13 @@
       showToast('Stage reset to default!', '#00f0ff');
     });
 
+    const DEFAULT_STAGE_CAM_SPEED = 4;
+
+    function getStageCamSpeed(song) {
+      const val = Number(song?.customStage?.cameraSpeed);
+      return Number.isFinite(val) && val > 0 ? val : DEFAULT_STAGE_CAM_SPEED;
+    }
+
     function syncStageCameraZoomControls(forceInput = false) {
       const range = document.getElementById('stage-camera-zoom-range');
       const input = document.getElementById('stage-camera-zoom');
@@ -757,6 +807,151 @@
       if (input && (forceInput || document.activeElement !== input)) {
         input.value = Number(zoom.toFixed(2));
       }
+      const speed = getStageCamSpeed(AppState.activeSong);
+      const speedRange = document.getElementById('stage-camera-speed-range');
+      const speedInput = document.getElementById('stage-camera-speed');
+      if (speedRange) speedRange.value = speed;
+      if (speedInput && (forceInput || document.activeElement !== speedInput)) {
+        speedInput.value = Number(speed.toFixed(2));
+      }
+    }
+
+    const stageCamSpeedRange = document.getElementById('stage-camera-speed-range');
+    const stageCamSpeedInput = document.getElementById('stage-camera-speed');
+    const stageCamSpeedReset = document.getElementById('btn-stage-camera-speed-reset');
+    console.log('[CamSpeed init]', { stageCamSpeedRange, stageCamSpeedInput });
+    let stageCamSpeedEditInProgress = false;
+    const applyStageCamSpeed = (rawValue, forceSync = false) => {
+      ensureSongStageInitialized();
+      const raw = Number(rawValue);
+      if (!Number.isFinite(raw) || raw <= 0) {
+        if (forceSync) syncStageCameraZoomControls(true);
+        return;
+      }
+      if (!stageCamSpeedEditInProgress) {
+        recordStudioHistory();
+        stageCamSpeedEditInProgress = true;
+      }
+      const clamped = Math.max(0.1, Math.min(50, raw));
+      AppState.activeSong.customStage.cameraSpeed = clamped;
+      AppState.activeSong.customStage.modified = true;
+      updateStudioCustomBadge();
+      if (stageCamSpeedRange) stageCamSpeedRange.value = clamped;
+      if (stageCamSpeedInput && (forceSync || document.activeElement !== stageCamSpeedInput)) {
+        stageCamSpeedInput.value = Number(clamped.toFixed(2));
+      }
+      syncStageCameraZoomControls(forceSync);
+    };
+    if (stageCamSpeedRange) {
+      stageCamSpeedRange.addEventListener('input', e => applyStageCamSpeed(e.target.value, true));
+      stageCamSpeedRange.addEventListener('change', () => { stageCamSpeedEditInProgress = false; });
+      stageCamSpeedRange.addEventListener('blur', () => { stageCamSpeedEditInProgress = false; });
+    }
+    if (stageCamSpeedInput) {
+      stageCamSpeedInput.addEventListener('input', e => {
+        if (e.target.value.trim() === '') return;
+        applyStageCamSpeed(e.target.value, false);
+      });
+      stageCamSpeedInput.addEventListener('change', e => {
+        stageCamSpeedEditInProgress = false;
+        applyStageCamSpeed(e.target.value, true);
+      });
+      stageCamSpeedInput.addEventListener('blur', e => {
+        stageCamSpeedEditInProgress = false;
+        applyStageCamSpeed(e.target.value, true);
+      });
+    }
+    if (stageCamSpeedReset) {
+      stageCamSpeedReset.addEventListener('click', () => {
+        ensureSongStageInitialized();
+        recordStudioHistory();
+        AppState.activeSong.customStage.cameraSpeed = DEFAULT_STAGE_CAM_SPEED;
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageCameraZoomControls(true);
+      });
+    }
+
+    const DEFAULT_STAGE_CAM_POSITIONS = {
+      opponent: { x: 460, y: 360 },
+      center: { x: 640, y: 360 },
+      player: { x: 820, y: 360 }
+    };
+
+    function ensureStageCameraPositions(song) {
+      if (!song.customStage) ensureSongStageInitialized();
+      if (!song.customStage.cameraPositions || typeof song.customStage.cameraPositions !== 'object') {
+        song.customStage.cameraPositions = {
+          opponent: { ...DEFAULT_STAGE_CAM_POSITIONS.opponent },
+          center: { ...DEFAULT_STAGE_CAM_POSITIONS.center },
+          player: { ...DEFAULT_STAGE_CAM_POSITIONS.player }
+        };
+      }
+      return song.customStage.cameraPositions;
+    }
+
+    function syncStageCamPosControls() {
+      const target = editorCamPreview.stageTarget || 'center';
+      const cams = ensureStageCameraPositions(AppState.activeSong);
+      const pos = cams[target] || DEFAULT_STAGE_CAM_POSITIONS[target] || { x: 640, y: 360 };
+
+      document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
+        const isActive = btn.dataset.camTarget === target;
+        btn.className = isActive
+          ? 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-[#c24bff] text-white font-display text-[10px]'
+          : 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+      });
+
+      const xInput = document.getElementById('stage-cam-pos-x');
+      const yInput = document.getElementById('stage-cam-pos-y');
+      if (xInput && document.activeElement !== xInput) xInput.value = Math.round(pos.x);
+      if (yInput && document.activeElement !== yInput) yInput.value = Math.round(pos.y);
+    }
+
+    document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.camTarget;
+        if (!['opponent', 'center', 'player'].includes(target)) return;
+        ensureStageCameraPositions(AppState.activeSong);
+        editorCamPreview.stageTarget = target;
+        editorCamPreview.stageLastTs = performance.now();
+        syncStageCamPosControls();
+        renderStageEditorCanvas();
+      });
+    });
+
+    ['stage-cam-pos-x', 'stage-cam-pos-y'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        const target = editorCamPreview.stageTarget || 'center';
+        const cams = ensureStageCameraPositions(AppState.activeSong);
+        if (!cams[target]) cams[target] = { ...DEFAULT_STAGE_CAM_POSITIONS[target] };
+        const val = Number(el.value);
+        if (el.value.trim() === '' || !Number.isFinite(val)) return;
+        if (id === 'stage-cam-pos-x') cams[target].x = val;
+        else cams[target].y = val;
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        renderStageEditorCanvas();
+      });
+    });
+
+    const stageCamPosResetBtn = document.getElementById('btn-stage-cam-pos-reset');
+    if (stageCamPosResetBtn) {
+      stageCamPosResetBtn.addEventListener('click', () => {
+        ensureSongStageInitialized();
+        recordStudioHistory();
+        AppState.activeSong.customStage.cameraPositions = {
+          opponent: { ...DEFAULT_STAGE_CAM_POSITIONS.opponent },
+          center: { ...DEFAULT_STAGE_CAM_POSITIONS.center },
+          player: { ...DEFAULT_STAGE_CAM_POSITIONS.player }
+        };
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageCamPosControls();
+        renderStageEditorCanvas();
+      });
     }
 
     let stageZoomEditInProgress = false;
@@ -833,6 +1028,21 @@
           (!Number.isFinite(stage.cameraZoom) || stage.cameraZoom < MIN_STAGE_CAMERA_ZOOM || stage.cameraZoom > MAX_STAGE_CAMERA_ZOOM)) {
         throw new Error(`cameraZoom must be between ${MIN_STAGE_CAMERA_ZOOM} and ${MAX_STAGE_CAMERA_ZOOM}.`);
       }
+      if (stage.cameraSpeed !== undefined &&
+          (!Number.isFinite(stage.cameraSpeed) || stage.cameraSpeed < 0.1 || stage.cameraSpeed > 50)) {
+        throw new Error('cameraSpeed must be between 0.1 and 50.');
+      }
+      if (stage.cameraPositions !== undefined) {
+        if (!stage.cameraPositions || typeof stage.cameraPositions !== 'object' || Array.isArray(stage.cameraPositions)) {
+          throw new Error('cameraPositions must be an object.');
+        }
+        ['opponent', 'center', 'player'].forEach(key => {
+          const pos = stage.cameraPositions[key];
+          if (pos !== undefined && (!pos || typeof pos !== 'object' || !Number.isFinite(pos.x) || !Number.isFinite(pos.y))) {
+            throw new Error(`cameraPositions.${key} must have finite x and y numbers.`);
+          }
+        });
+      }
       const ids = new Set();
       stage.items.forEach((item, index) => {
         const invalid = message => { throw new Error(`Layer ${index + 1}: ${message}`); };
@@ -880,7 +1090,7 @@
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
           if (!Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
         });
-        ['rotation', 'cornerRadius', 'opacity', 'strokeWidth'].forEach(key => {
+        ['rotation', 'cornerRadius', 'opacity', 'strokeWidth', 'scrollX', 'scrollY', 'zIndex'].forEach(key => {
           if (item[key] !== undefined && !Number.isFinite(item[key])) invalid(`${key} must be a finite number.`);
         });
         if (item.cornerRadius < 0 || item.strokeWidth < 0 || item.opacity < 0 || item.opacity > 1) invalid('invalid style value.');
@@ -891,7 +1101,7 @@
         if (item.gradientColor !== undefined && (typeof item.gradientColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.gradientColor))) invalid('gradientColor must be a hex color.');
         if (item.gradientAngle !== undefined && (!Number.isFinite(item.gradientAngle) || item.gradientAngle < 0 || item.gradientAngle > 359)) invalid('gradientAngle must be between 0 and 359 degrees.');
         if (item.antialias !== undefined && typeof item.antialias !== 'boolean') invalid('antialias must be true or false.');
-        ['hasOutline', 'cropped'].forEach(key => {
+        ['hasOutline', 'cropped', 'originTopLeft', 'aboveVideoEvents'].forEach(key => {
           if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
         if (item.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(item.cropDir)) invalid('unknown crop direction.');
@@ -1112,6 +1322,77 @@
       };
     }
 
+    const editorCamPreview = {
+      stageTarget: 'center', // 'center' | 'player' | 'opponent'
+      stageX: 640,
+      stageY: 360,
+      stageLastTs: 0,
+      charX: 640,
+      charY: 360,
+      charLastTs: 0
+    };
+
+    function getStageCameraSpeed(song) {
+      return typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4;
+    }
+
+    function getStageTargetCameraCenter(song, target = 'center') {
+      const cams = song?.customStage?.cameraPositions || {};
+      const key = (target === 'opponent' || target === 'player' || target === 'center') ? target : 'center';
+      const pos = cams[key] || cams.center;
+      const cx = (pos && Number.isFinite(Number(pos.x))) ? Number(pos.x) : 640;
+      const cy = (pos && Number.isFinite(Number(pos.y))) ? Number(pos.y) : 360;
+      return { x: cx, y: cy };
+    }
+
+    function stepEditorCameraBox(mode, targetX, targetY, song) {
+      const now = performance.now();
+      const lastKey = mode === 'char' ? 'charLastTs' : 'stageLastTs';
+      const xKey = mode === 'char' ? 'charX' : 'stageX';
+      const yKey = mode === 'char' ? 'charY' : 'stageY';
+
+      const prevTs = editorCamPreview[lastKey] || now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTs) / 1000));
+      editorCamPreview[lastKey] = now;
+
+      const speed = getStageCameraSpeed(song);
+      // Matches FNF-style smooth follow: exponential ease scaled by cameraSpeed
+      const alpha = 1 - Math.exp(-speed * 3.5 * dt);
+
+      const dx = targetX - editorCamPreview[xKey];
+      const dy = targetY - editorCamPreview[yKey];
+      const moving = Math.hypot(dx, dy) > 0.5;
+
+      if (moving) {
+        editorCamPreview[xKey] += dx * alpha;
+        editorCamPreview[yKey] += dy * alpha;
+      } else {
+        editorCamPreview[xKey] = targetX;
+        editorCamPreview[yKey] = targetY;
+      }
+
+      return {
+        boxX: editorCamPreview[xKey] - 640,
+        boxY: editorCamPreview[yKey] - 360,
+        boxW: 1280,
+        boxH: 720,
+        cx: editorCamPreview[xKey],
+        cy: editorCamPreview[yKey],
+        moving
+      };
+    }
+
+    function getStageCenterCameraBox(song) {
+      const target = getStageTargetCameraCenter(song, editorCamPreview.stageTarget);
+      return stepEditorCameraBox('stage', target.x, target.y, song);
+    }
+
+    function getSelectedCharCameraTarget(song) {
+      const selected = EditorState.selectedCharTarget || 'opponent';
+      const norm = (selected === 'opponent' || selected === 'player') ? selected : 'center';
+      return getStageTargetCameraCenter(song, norm);
+    }
+
     function drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, boxX = 0, boxY = 0, boxW = 1280, boxH = 720) {
       const uiScale = 1 / Math.max(0.25, viewZoom || 1);
       const cornerLen = Math.min(36, boxW * 0.1, boxH * 0.1);
@@ -1240,28 +1521,56 @@
       return getShapeBounds(part, getCharacterPartMatrix(part, character, rig));
     }
 
-    function getStageItemBounds(item) {
+    function getEditorCameraOffset(tab, canvas) {
+      const tf = tab === 'char' ? getCharCanvasTransform(canvas) : getStageCanvasTransform(canvas);
+      const cameraZoom = getStageCameraZoom(AppState.activeSong);
+      const view = getEditorViewportState(tab);
+      const denom = (tf.scale || 1) * (cameraZoom || 1);
+      return {
+        x: -(view.panX || 0) / denom,
+        y: -(view.panY || 0) / denom
+      };
+    }
+
+    function getItemScrollOffset(item, camOffsetX = 0, camOffsetY = 0) {
+      const sx = Number.isFinite(item?.scrollX) ? item.scrollX : 1;
+      const sy = Number.isFinite(item?.scrollY) ? item.scrollY : 1;
+      return {
+        dx: camOffsetX * (1 - sx),
+        dy: camOffsetY * (1 - sy)
+      };
+    }
+
+    function getStageItemBounds(item, camOffsetX = 0, camOffsetY = 0) {
+      const { dx, dy } = getItemScrollOffset(item, camOffsetX, camOffsetY);
+      const shift = (b) => ({ cx: b.cx + dx, cy: b.cy + dy, halfW: b.halfW, halfH: b.halfH });
       if (item.type === 'builtInBg') {
-        return { cx: item.x, cy: item.y, halfW: 640 * Math.abs(item.scaleX || 1), halfH: 360 * Math.abs(item.scaleY || 1) };
+        return shift({ cx: item.x, cy: item.y, halfW: 640 * Math.abs(item.scaleX || 1), halfH: 360 * Math.abs(item.scaleY || 1) });
       }
       if (item.type === 'image') {
         const asset = getImageAsset(item.url);
         const width = asset && asset.loaded ? asset.image.naturalWidth : 100;
         const height = asset && asset.loaded ? asset.image.naturalHeight : 100;
-        return {
-          cx: item.x, cy: item.y,
-          halfW: width * Math.abs(item.scaleX || 1) / 2,
-          halfH: height * Math.abs(item.scaleY || 1) / 2
-        };
+        const halfW = width * Math.abs(item.scaleX || 1) / 2;
+        const halfH = height * Math.abs(item.scaleY || 1) / 2;
+        return shift({
+          cx: item.originTopLeft ? item.x + halfW : item.x,
+          cy: item.originTopLeft ? item.y + halfH : item.y,
+          halfW,
+          halfH
+        });
       }
       if (item.type === 'video') {
         const width = Number.isFinite(Number(item.width)) && Number(item.width) > 0 ? Number(item.width) : 1280;
         const height = Number.isFinite(Number(item.height)) && Number(item.height) > 0 ? Number(item.height) : 720;
-        return {
-          cx: item.x, cy: item.y,
-          halfW: width * Math.abs(item.scaleX || 1) / 2,
-          halfH: height * Math.abs(item.scaleY || 1) / 2
-        };
+        const halfW = width * Math.abs(item.scaleX || 1) / 2;
+        const halfH = height * Math.abs(item.scaleY || 1) / 2;
+        return shift({
+          cx: item.originTopLeft ? item.x + halfW : item.x,
+          cy: item.originTopLeft ? item.y + halfH : item.y,
+          halfW,
+          halfH
+        });
       }
       if (item.type === 'spritesheet') {
         const animKeys = item.animations ? Object.keys(item.animations) : [];
@@ -1271,11 +1580,14 @@
         const firstFrame = animName && item.animations[animName] && item.animations[animName][0];
         const w = firstFrame ? (firstFrame.frameWidth || firstFrame.width) : 140;
         const h = firstFrame ? (firstFrame.frameHeight || firstFrame.height) : 140;
-        return {
-          cx: item.x, cy: item.y,
-          halfW: (w * Math.abs(item.scaleX || 1)) / 2,
-          halfH: (h * Math.abs(item.scaleY || 1)) / 2
-        };
+        const halfW = (w * Math.abs(item.scaleX || 1)) / 2;
+        const halfH = (h * Math.abs(item.scaleY || 1)) / 2;
+        return shift({
+          cx: item.originTopLeft ? item.x + halfW : item.x,
+          cy: item.originTopLeft ? item.y + halfH : item.y,
+          halfW,
+          halfH
+        });
       }
       if (item.type === 'character') {
         const song = AppState.activeSong;
@@ -1293,10 +1605,10 @@
           const right = Math.max(...bounds.map(b => b.cx + b.halfW));
           const top = Math.min(...bounds.map(b => b.cy - b.halfH));
           const bottom = Math.max(...bounds.map(b => b.cy + b.halfH));
-          return { cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 };
+          return shift({ cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 });
         }
       }
-      return getShapeBounds(item);
+      return shift(getShapeBounds(item));
     }
 
     function renderStageEditorCanvas() {
@@ -1322,8 +1634,11 @@
       ctx.translate(-640, -360);
 
       const nowSec = performance.now() / 1000;
+      const camOffset = getEditorCameraOffset('stage', canvas);
+      window._editorCamOffset = camOffset;
       stagePreviewRig = getCharacterRigTransform(-1, nowSec, AppState.activeSong.bpm || 120);
       renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
+      window._editorCamOffset = null;
 
       // Selection Bounding Box for Selected Stage Layer
       const sel = getSelectedStageItem();
@@ -1331,14 +1646,18 @@
         ctx.strokeStyle = '#00f0ff';
         ctx.lineWidth = 3 / (cameraZoom * viewZoom);
         ctx.setLineDash([8 / (cameraZoom * viewZoom), 6 / (cameraZoom * viewZoom)]);
-        const b = getStageItemBounds(sel);
+        const b = getStageItemBounds(sel, camOffset.x, camOffset.y);
         ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
       }
 
       ctx.restore();
 
       if (showCamFrame) {
-        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom);
+        const camBox = getStageCenterCameraBox(AppState.activeSong);
+        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
+        if (camBox.moving && typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => renderStageEditorCanvas());
+        }
       }
 
       ctx.restore();
@@ -1418,17 +1737,19 @@
       const items = AppState.activeSong.customStage.items;
       let hitItem = false;
       // Pick topmost item near cursor
+      const camOffset = getEditorCameraOffset('stage', stageCanvasEl);
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
-        const b = getStageItemBounds(it);
+        const b = getStageItemBounds(it, camOffset.x, camOffset.y);
+        const { dx, dy } = getItemScrollOffset(it, camOffset.x, camOffset.y);
         const pad = it.type === 'builtInBg' ? 0 : 8 / (cameraZoom * viewZoom);
         if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
           hitItem = true;
           stageDragSnapshot = createStudioSnapshot();
           EditorState.selectedStageId = it.id;
           EditorState.draggingItem = it;
-          EditorState.dragOffsetX = lx - it.x;
-          EditorState.dragOffsetY = ly - it.y;
+          EditorState.dragOffsetX = (lx - dx) - it.x;
+          EditorState.dragOffsetY = (ly - dy) - it.y;
           renderStageLayerList();
           syncStagePropPanel();
           break;
@@ -1454,8 +1775,10 @@
       if (!EditorState.draggingItem) return;
       if (EditorState.activeTab === 'stage') {
         const { lx, ly } = getStageCanvasLogicalCoords(e);
-        const x = Math.round(lx - EditorState.dragOffsetX);
-        const y = Math.round(ly - EditorState.dragOffsetY);
+        const camOffset = getEditorCameraOffset('stage', stageCanvasEl);
+        const { dx, dy } = getItemScrollOffset(EditorState.draggingItem, camOffset.x, camOffset.y);
+        const x = Math.round((lx - dx) - EditorState.dragOffsetX);
+        const y = Math.round((ly - dy) - EditorState.dragOffsetY);
         if (x === EditorState.draggingItem.x && y === EditorState.draggingItem.y) return;
         if (stageDragSnapshot) {
           recordStudioHistory(stageDragSnapshot);
@@ -1470,7 +1793,9 @@
         const { lx, ly } = getCharCanvasLogicalCoords(e);
         const character = getCharacterStageTransform(EditorState.selectedCharTarget);
         if (!character || !charPreviewRig) return;
-        const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(EditorState.draggingItem, character, charPreviewRig).inverse());
+        const camOffset = getEditorCameraOffset('char', charCanvasEl);
+        const charScroll = getItemScrollOffset(character, camOffset.x, camOffset.y);
+        const point = new DOMPoint(lx - charScroll.dx, ly - charScroll.dy).matrixTransform(getCharacterPartMatrix(EditorState.draggingItem, character, charPreviewRig).inverse());
         const x = Math.round(point.x - EditorState.dragOffsetX);
         const y = Math.round(point.y - EditorState.dragOffsetY);
         if (x === EditorState.draggingItem.x && y === EditorState.draggingItem.y) return;
@@ -2756,6 +3081,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
       renderCharLayerList();
       syncCharPropPanel();
+      renderCharEditorCanvas();
     }
 
     document.getElementById('btn-char-target-opponent').addEventListener('click', () => setCharEditorTarget('opponent'));
@@ -3462,15 +3788,21 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       } else if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player') {
         linePoses[EditorState.selectedCharTarget] = { pose: EditorState.charTestPose };
       }
+      const camOffset = getEditorCameraOffset('char', canvas);
+      window._editorCamOffset = camOffset;
       renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
+      window._editorCamOffset = null;
 
       const ghostFrames = spriteSheet && getMergedSheetAnimations(spriteSheet)[ghostSpriteAnimation];
       const character = getCharacterStageTransform(EditorState.selectedCharTarget);
+      const charScroll = character ? getItemScrollOffset(character, camOffset.x, camOffset.y) : { dx: 0, dy: 0 };
       if (ghostFrames && ghostFrames.length && character) {
         drawSpriteSheetCharacter(
-          ctx, spriteSheet, character.x, character.y, -1,
+          ctx, spriteSheet, character.x + charScroll.dx, character.y + charScroll.dy, -1,
           character.scaleX || 1, character.scaleY || 1, 0.28, nowSec,
-          { animation: ghostSpriteAnimation, startedAt: nowSec, frameIndex: 0 }
+          { animation: ghostSpriteAnimation, startedAt: nowSec, frameIndex: 0 },
+          false,
+          Boolean(character.originTopLeft)
         );
       }
 
@@ -3482,14 +3814,19 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         ctx.strokeStyle = '#ffe600';
         ctx.lineWidth = 2.5 / (cameraZoom * viewZoom);
         ctx.setLineDash([6 / (cameraZoom * viewZoom), 4 / (cameraZoom * viewZoom)]);
-        ctx.strokeRect(b.cx - b.halfW, b.cy - b.halfH, b.halfW * 2, b.halfH * 2);
+        ctx.strokeRect(b.cx + charScroll.dx - b.halfW, b.cy + charScroll.dy - b.halfH, b.halfW * 2, b.halfH * 2);
         ctx.restore();
       }
 
       ctx.restore();
 
       if (showCamFrame) {
-        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom);
+        const target = getSelectedCharCameraTarget(AppState.activeSong);
+        const camBox = stepEditorCameraBox('char', target.x, target.y, AppState.activeSong);
+        drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
+        if (camBox.moving && typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => renderCharEditorCanvas());
+        }
       }
 
       ctx.restore();
@@ -3525,15 +3862,17 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       let hitShape = false;
       if (character && charPreviewRig && !spriteSheet) {
         const viewZoom = getEditorViewportState('char').zoom;
+        const camOffset = getEditorCameraOffset('char', charCanvasEl);
+        const charScroll = getItemScrollOffset(character, camOffset.x, camOffset.y);
         const shapes = getActiveCharacterShapes();
         for (let i = shapes.length - 1; i >= 0; i--) {
           const s = shapes[i];
           if (!isCharacterPartVisible(s, EditorState.charTestPose)) continue;
           const b = getCharPartBoundsInStage(s, character, charPreviewRig);
           const pad = 8 / (cameraZoom * viewZoom);
-          if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
+          if (Math.abs(lx - (b.cx + charScroll.dx)) <= b.halfW + pad && Math.abs(ly - (b.cy + charScroll.dy)) <= b.halfH + pad) {
             hitShape = true;
-            const point = new DOMPoint(lx, ly).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());
+            const point = new DOMPoint(lx - charScroll.dx, ly - charScroll.dy).matrixTransform(getCharacterPartMatrix(s, character, charPreviewRig).inverse());
             charDragSnapshot = createStudioSnapshot();
             EditorState.selectedCharShapeId = s.id;
             EditorState.draggingItem = s;

@@ -21,6 +21,7 @@
       animId: null, 
       liveHoldNotes: {},
       selectedStageId: null,
+      selectedCamTarget: 'opponent', // 'opponent' | 'center' | 'player'
       selectedCharTarget: 'opponent', // 'opponent' | 'player'
       selectedCharShapeId: null,
       charTestPose: -1,
@@ -1460,8 +1461,42 @@
       song.customStage.cameraZoom = Number.isFinite(rawZoom) && rawZoom > 0
         ? rawZoom
         : getStageCameraZoom(song);
+
+      // Ensure V-Slice compatible stage metadata (scroll factors & camera/scale defaults) exist on every item
+      if (Array.isArray(song.customStage.items)) {
+        song.customStage.items.forEach(item => {
+          if (!item || typeof item !== 'object') return;
+          if (!Number.isFinite(Number(item.scrollX))) item.scrollX = 1;
+          if (!Number.isFinite(Number(item.scrollY))) item.scrollY = 1;
+          if (!Number.isFinite(Number(item.scaleX))) item.scaleX = 1;
+          if (!Number.isFinite(Number(item.scaleY))) item.scaleY = 1;
+          if (!Number.isFinite(Number(item.x))) item.x = 0;
+          if (!Number.isFinite(Number(item.y))) item.y = 0;
+          if (!item.coordinateSpace) item.coordinateSpace = 'vslice';
+        });
+      }
+      if (!song.customStage.cameraPositions || typeof song.customStage.cameraPositions !== 'object') {
+        song.customStage.cameraPositions = {
+          opponent: { x: 460, y: 360 },
+          center: { x: 640, y: 360 },
+          player: { x: 820, y: 360 }
+        };
+      } else {
+        const defaults = { opponent: { x: 460, y: 360 }, center: { x: 640, y: 360 }, player: { x: 820, y: 360 } };
+        ['opponent', 'center', 'player'].forEach(k => {
+          const entry = song.customStage.cameraPositions[k];
+          if (!entry || !Number.isFinite(Number(entry.x)) || !Number.isFinite(Number(entry.y))) {
+            song.customStage.cameraPositions[k] = { ...defaults[k] };
+          } else {
+            entry.x = Number(entry.x);
+            entry.y = Number(entry.y);
+          }
+        });
+      }
+
       document.getElementById('select-stage-preset').value = song.customStage.theme;
       if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
+      if (typeof syncStageCameraPositionControls === 'function') syncStageCameraPositionControls();
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
         EditorState.selectedStageId = song.customStage.items[0].id;
       }
@@ -1522,6 +1557,66 @@
       if (typeof syncLinkedSpriteSheetsUI === 'function') syncLinkedSpriteSheetsUI();
       updateStudioCustomBadge();
     }
+    function syncStageCameraPositionControls() {
+      const stage = AppState.activeSong?.customStage;
+      if (!stage || !stage.cameraPositions) return;
+      const target = EditorState.selectedCamTarget || 'opponent';
+      const pos = stage.cameraPositions[target] || { x: 640, y: 360 };
+      const xInput = document.getElementById('stage-cam-pos-x');
+      const yInput = document.getElementById('stage-cam-pos-y');
+      if (xInput && document.activeElement !== xInput) xInput.value = Math.round(pos.x);
+      if (yInput && document.activeElement !== yInput) yInput.value = Math.round(pos.y);
+
+      document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
+        const active = btn.dataset.camTarget === target;
+        btn.className = active
+          ? 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-[#c24bff] text-white font-display text-[10px]'
+          : 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+      });
+    }
+
+    document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        EditorState.selectedCamTarget = btn.dataset.camTarget || 'opponent';
+        syncStageCameraPositionControls();
+      });
+    });
+
+    ['stage-cam-pos-x', 'stage-cam-pos-y'].forEach(id => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      input.addEventListener('input', () => {
+        const stage = AppState.activeSong?.customStage;
+        if (!stage) return;
+        ensureSongStageInitialized();
+        const target = EditorState.selectedCamTarget || 'opponent';
+        const val = parseFloat(input.value);
+        if (!Number.isFinite(val)) return;
+        if (id === 'stage-cam-pos-x') stage.cameraPositions[target].x = val;
+        else stage.cameraPositions[target].y = val;
+        stage.modified = true;
+        scheduleStudioDraftSave();
+      });
+      input.addEventListener('change', () => {
+        recordStudioHistory();
+        syncStageCameraPositionControls();
+      });
+    });
+
+    document.getElementById('btn-stage-cam-pos-reset')?.addEventListener('click', () => {
+      const stage = AppState.activeSong?.customStage;
+      if (!stage) return;
+      recordStudioHistory();
+      stage.cameraPositions = {
+        opponent: { x: 460, y: 360 },
+        center: { x: 640, y: 360 },
+        player: { x: 820, y: 360 }
+      };
+      stage.modified = true;
+      syncStageCameraPositionControls();
+      scheduleStudioDraftSave();
+    });
+
 
     function parseAtlasXmlOrJsonToAnimations(rawText) {
       const trimmed = rawText.trim();
@@ -1998,7 +2093,10 @@
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
       'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png',
-      'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png'
+      'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png',
+      'camera-movement': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Movement.png',
+      'camera-position': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Position.png',
+      'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png'
     };
 
     const loadedEventIconCache = {};
@@ -2069,6 +2167,21 @@
         color: '#ffffff',
         colorName: 'White',
         label: 'Stage Opacity / Position / Anim Time (Purple = Position)'
+      },
+      'camera-movement': {
+        color: '#38bdf8',
+        colorName: 'Cyan',
+        label: 'Camera Pan Duration'
+      },
+      'camera-position': {
+        color: '#22d3ee',
+        colorName: 'Cyan',
+        label: 'Camera Position Tween Duration'
+      },
+      'camera-zoom': {
+        color: '#34d399',
+        colorName: 'Emerald',
+        label: 'Camera Zoom Tween Duration'
       }
     };
 
@@ -2639,7 +2752,13 @@
                     ? 'Camera Flash'
                     : currentEvent.type === 'character-focus'
                       ? 'Character Focus'
-                      : 'Play Animation';
+                      : currentEvent.type === 'camera-movement'
+                        ? 'Camera Movement'
+                        : currentEvent.type === 'camera-position'
+                          ? 'Camera Position'
+                          : currentEvent.type === 'camera-zoom'
+                            ? 'Camera Zoom'
+                            : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -2650,6 +2769,9 @@
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
         <option value="camera-flash">Camera Flash</option>
+        <option value="camera-movement">Camera Movement</option>
+        <option value="camera-position">Camera Position</option>
+        <option value="camera-zoom">Camera Zoom</option>
         <option value="character-focus">Character Focus</option>
         <option value="subtitle">Subtitle</option>
         <option value="stage-event">Stage Event</option>
@@ -2710,6 +2832,10 @@
         delete currentEvent.videoRestart;
         delete currentEvent.videoSetTime;
         delete currentEvent.videoTime;
+        delete currentEvent.x;
+        delete currentEvent.y;
+        delete currentEvent.zoom;
+        delete currentEvent.ease;
         if (currentEvent.type === 'toggle-alt-idle') {
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -2737,6 +2863,19 @@
           currentEvent.reversed = false;
         } else if (currentEvent.type === 'character-focus') {
           currentEvent.lineId = getSongStrumLines(song)[0]?.id || 'opponent';
+        } else if (currentEvent.type === 'camera-movement') {
+          currentEvent.lineId = getSongStrumLines(song)[0]?.id || 'opponent';
+          currentEvent.duration = 0.5;
+          currentEvent.ease = 'quadInOut';
+        } else if (currentEvent.type === 'camera-position') {
+          currentEvent.x = 640;
+          currentEvent.y = 360;
+          currentEvent.duration = 0.5;
+          currentEvent.ease = 'quadInOut';
+        } else if (currentEvent.type === 'camera-zoom') {
+          currentEvent.zoom = 1.0;
+          currentEvent.duration = 0.5;
+          currentEvent.ease = 'quadInOut';
         } else if (currentEvent.type === 'subtitle') {
           currentEvent.text = '';
           currentEvent.duration = 2.0;
@@ -3612,6 +3751,73 @@
         formBody.append(colorWrap, durWrap, revLabel);
       } else if (currentEvent.type === 'character-focus') {
         formBody.appendChild(makeStrumlineSelect('Character'));
+      } else if (
+        currentEvent.type === 'camera-movement' ||
+        currentEvent.type === 'camera-position' ||
+        currentEvent.type === 'camera-zoom'
+      ) {
+        const makeCamNum = (labelText, key, defaultVal, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-xs text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.value = Number.isFinite(Number(currentEvent[key])) ? currentEvent[key] : defaultVal;
+          input.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          input.addEventListener('input', () => {
+            const parsed = parseFloat(input.value);
+            if (Number.isFinite(parsed)) currentEvent[key] = parsed;
+          });
+          input.addEventListener('change', () => {
+            const parsed = parseFloat(input.value);
+            currentEvent[key] = Number.isFinite(parsed) ? parsed : defaultVal;
+            input.value = currentEvent[key];
+            scheduleStudioDraftSave();
+          });
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const easeWrap = document.createElement('label');
+        easeWrap.className = 'block space-y-1 text-xs text-slate-200';
+        easeWrap.appendChild(document.createTextNode('Ease'));
+        const easeSel = document.createElement('select');
+        easeSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        easeSel.innerHTML = `
+          <option value="linear">Linear</option>
+          <option value="quadInOut">Quad In/Out</option>
+          <option value="cubeInOut">Cube In/Out</option>
+          <option value="expoOut">Expo Out</option>
+          <option value="elasticOut">Elastic Out</option>
+          <option value="classic">Classic (Instant/Lerp)</option>
+        `;
+        easeSel.value = currentEvent.ease || 'quadInOut';
+        easeSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.ease = easeSel.value;
+          scheduleStudioDraftSave();
+        });
+        easeWrap.appendChild(easeSel);
+
+        if (currentEvent.type === 'camera-movement') {
+          formBody.appendChild(makeStrumlineSelect('Target Character'));
+        } else if (currentEvent.type === 'camera-position') {
+          formBody.append(
+            makeCamNum('Camera X', 'x', 640, { step: '10' }),
+            makeCamNum('Camera Y', 'y', 360, { step: '10' })
+          );
+        } else if (currentEvent.type === 'camera-zoom') {
+          formBody.appendChild(
+            makeCamNum('Zoom Level (0.2–5.0)', 'zoom', 1.0, { min: '0.2', max: '5', step: '0.05' })
+          );
+        }
+
+        formBody.append(
+          makeCamNum('Duration (seconds, 0 = instant)', 'duration', 0.5, { min: '0', max: '30', step: '0.05' }),
+          easeWrap
+        );
       } else if (currentEvent.type === 'blackout') {
         const makeBlackoutCheck = (labelText, key) => {
           const lbl = document.createElement('label');
@@ -4240,9 +4446,19 @@
       if (!AppState.activeSong.customStage) AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
       if (!AppState.activeSong.customStage.items.some(item => item.lineId === line.id)) {
         AppState.activeSong.customStage.items.push({
-          id: `char-${line.id}`, type: 'character', role: 'custom', lineId: line.id,
+          id: `char-${line.id}`,
+          type: 'character',
+          role: 'custom',
+          lineId: line.id,
           name: `Strumline ${getSongStrumLines(AppState.activeSong).length} Character`,
-          x: line.x * 1280, y: 518, scaleX: 1, scaleY: 1, opacity: 1
+          x: line.x * 1280,
+          y: 518,
+          scaleX: 1,
+          scaleY: 1,
+          scrollX: 1,
+          scrollY: 1,
+          opacity: 1,
+          coordinateSpace: 'vslice'
         });
       }
       AppState.activeSong.customStage.modified = true;
@@ -4515,8 +4731,12 @@
       EditorState.selectedCharShapeId = null;
       EditorState.stageView = { zoom: 1, panX: 0, panY: 0 };
       EditorState.charView = { zoom: 1, panX: 0, panY: 0 };
+      // [CTRL-F: INIT_EDITOR_STAGE_ZOOM_PRESERVE]
       if (song && song.customStage && typeof getStageCameraZoom === 'function') {
-        song.customStage.cameraZoom = getStageCameraZoom(song);
+        const currentZoom = Number(song.customStage.cameraZoom);
+        if (!Number.isFinite(currentZoom) || currentZoom <= 0) {
+          song.customStage.cameraZoom = getStageCameraZoom(song);
+        }
         if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
       }
       if (typeof syncEditorViewControls === 'function') syncEditorViewControls();

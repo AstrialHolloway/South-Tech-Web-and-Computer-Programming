@@ -46,7 +46,8 @@
 
         switch (eventObj.type) {
           case 'cameraZoom': {
-            const delta = Number(data.zoomOffset ?? data.zoomDelta ?? data.value ?? 0) || 0;
+            const rawDelta = Number(data.zoomOffset ?? data.zoomDelta ?? data.value ?? 0) || 0;
+            const delta = Math.max(-(MAX_STAGE_CAMERA_ZOOM - MIN_STAGE_CAMERA_ZOOM), Math.min(MAX_STAGE_CAMERA_ZOOM - MIN_STAGE_CAMERA_ZOOM, rawDelta));
             this.camera.targetZoomOffset = delta;
             if (durationSec === 0) this.camera.zoomOffset = delta;
             this.activeEvents.set('cameraZoom', { type: 'cameraZoom', startSec: nowSec, endSec });
@@ -153,8 +154,12 @@
           }
         }
 
-        const lerpRate = Math.min(1, Math.max(0, dt * 8));
+        const camSpeed = typeof getStageCamSpeed === 'function' ? getStageCamSpeed(AppState.activeSong) : 8;
+        const lerpRate = Math.min(1, Math.max(0, 1 - Math.exp(-camSpeed * dt)));
+        const maxZoomDelta = MAX_STAGE_CAMERA_ZOOM - MIN_STAGE_CAMERA_ZOOM;
+        this.camera.targetZoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.targetZoomOffset));
         this.camera.zoomOffset += (this.camera.targetZoomOffset - this.camera.zoomOffset) * lerpRate;
+        this.camera.zoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.zoomOffset));
         this.camera.panX += (this.camera.targetPanX - this.camera.panX) * lerpRate;
         this.camera.panY += (this.camera.targetPanY - this.camera.panY) * lerpRate;
       }
@@ -262,7 +267,7 @@
     function clampStageCameraZoom(value) {
       const numeric = Number(value);
       if (!Number.isFinite(numeric)) return DEFAULT_STAGE_CAMERA_ZOOM;
-      return Math.round(Math.min(MAX_STAGE_CAMERA_ZOOM, Math.max(MIN_STAGE_CAMERA_ZOOM, numeric)) * 100) / 100;
+      return Math.round(Math.min(MAX_STAGE_CAMERA_ZOOM, Math.max(MIN_STAGE_CAMERA_ZOOM, numeric)) * 1000) / 1000;
     }
 
     function getStageCameraZoom(song = AppState.activeSong) {
@@ -273,8 +278,8 @@
       ];
       for (const raw of candidates) {
         const zoom = Number(raw);
-        if (Number.isFinite(zoom) && zoom >= MIN_STAGE_CAMERA_ZOOM && zoom <= MAX_STAGE_CAMERA_ZOOM) {
-          return zoom;
+        if (Number.isFinite(zoom) && zoom > 0) {
+          return clampStageCameraZoom(zoom);
         }
       }
       return DEFAULT_STAGE_CAMERA_ZOOM;
@@ -336,6 +341,11 @@
         modified: false,
         theme,
         cameraZoom: getStageCameraZoom(song),
+        cameraPositions: {
+          opponent: { x: 460, y: 360 },
+          center: { x: 640, y: 360 },
+          player: { x: 820, y: 360 }
+        },
         items
       };
     }
@@ -858,7 +868,7 @@
       }
     }
 
-    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false) {
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false) {
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
@@ -945,7 +955,7 @@
         ? animationSettings.offsetX : baseOffsetX;
       const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : baseOffsetY;
-      ctx.translate(x + offsetX, y + offsetY);
+      ctx.translate(x + offsetX, y - offsetY);
       const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
       const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
       const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
@@ -971,9 +981,11 @@
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
       const frameSource = getCachedSpriteFrame(imageAsset, frame);
+      const anchorX = originTopLeft ? 0 : -frameWidth / 2;
+      const anchorY = originTopLeft ? 0 : -frameHeight / 2;
       ctx.drawImage(
         frameSource,
-        -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height
+        anchorX - frameX, anchorY - frameY, frame.width, frame.height
       );
       ctx.restore();
     }
@@ -1699,28 +1711,64 @@
 
       const isStageOrCharEditor = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
         typeof EditorState !== 'undefined' && (EditorState.activeTab === 'stage' || EditorState.activeTab === 'char');
-      if (!isStageOrCharEditor) {
-        ChartEventController.update(nowSec);
-      }
+      
 
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
-
-      // Apply optional camera zoom & pan around the 1280x720 stage center
-      // (Stage and Character editor canvases already apply cameraZoom before calling renderSongStage)
-      const zoomOffset = isStageOrCharEditor ? 0 : ChartEventController.camera.zoomOffset;
-      const panX = isStageOrCharEditor ? 0 : ChartEventController.camera.panX;
-      const panY = isStageOrCharEditor ? 0 : ChartEventController.camera.panY;
-      const effectiveZoom = isStageOrCharEditor
-        ? 1
-        : clampStageCameraZoom(1 + zoomOffset);
-      if (effectiveZoom !== 1 || panX !== 0 || panY !== 0) {
-        ctx.translate(640 + panX, 360 + panY);
+      const stageBaseZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : DEFAULT_STAGE_CAMERA_ZOOM;
+      const baseZoom = !isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
+        ? GameState.cameraZoom
+        : (!isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
+            ? CameraController.zoom
+            : stageBaseZoom);
+      const zoomOffset = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
+        ? (Number(ChartEventController.camera && ChartEventController.camera.zoomOffset) || 0)
+        : 0;
+      const rawEffectiveZoom = baseZoom + zoomOffset;
+      const effectiveZoom = typeof clampStageCameraZoom === 'function'
+        ? clampStageCameraZoom(rawEffectiveZoom)
+        : Math.max(MIN_STAGE_CAMERA_ZOOM, Math.min(MAX_STAGE_CAMERA_ZOOM, rawEffectiveZoom));
+      if (effectiveZoom !== 1) {
+        ctx.translate(640, 360);
         ctx.scale(effectiveZoom, effectiveZoom);
         ctx.translate(-640, -360);
       }
 
-      for (const item of visibleStageItems) {
+      const baseCamX = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.x)
+        ? CameraController.x
+        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camX)
+            ? GameState.camX
+            : 640);
+      const baseCamY = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.y)
+        ? CameraController.y
+        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camY)
+            ? GameState.camY
+            : 360);
+      const camX = baseCamX + (!isStageOrCharEditor && typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.panX) || 0) : 0);
+      const camY = baseCamY + (!isStageOrCharEditor && typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.panY) || 0) : 0);
+
+      // Sort by zIndex (matches V-Slice/Flixel layer ordering) if any item defines zIndex
+      const sortedStageItems = visibleStageItems.slice().sort((a, b) => {
+        const za = Number.isFinite(Number(a.zIndex)) ? Number(a.zIndex) : 0;
+        const zb = Number.isFinite(Number(b.zIndex)) ? Number(b.zIndex) : 0;
+        return za - zb;
+      });
+
+      for (const item of sortedStageItems) {
+        const scrollX = Number.isFinite(Number(item.scrollX)) ? Number(item.scrollX) : 1;
+        const scrollY = Number.isFinite(Number(item.scrollY)) ? Number(item.scrollY) : 1;
+        const drawX = isStageOrCharEditor
+          ? item.x + (window._editorCamOffset ? window._editorCamOffset.x * (1 - scrollX) : 0)
+          : (item.x - camX) * scrollX + 640;
+        const drawY = isStageOrCharEditor
+          ? item.y + (window._editorCamOffset ? window._editorCamOffset.y * (1 - scrollY) : 0)
+          : (item.y - camY) * scrollY + 360;
+        const parallaxX = drawX - item.x;
+        const parallaxY = drawY - item.y;
+        ctx.save();
+        if (parallaxX !== 0 || parallaxY !== 0) {
+          ctx.translate(parallaxX, parallaxY);
+        }
         if (item.type === 'builtInBg') {
           ctx.save();
           ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
@@ -1765,8 +1813,10 @@
               ctx, spriteSheet, item.x, item.y, pose,
               item.scaleX || 1, item.scaleY || 1,
               item.opacity !== undefined ? item.opacity : 1,
-              nowSec, effectiveLinePose, isAltIdle
+              nowSec, effectiveLinePose, isAltIdle,
+              Boolean(item.originTopLeft)
             );
+            ctx.restore();
             continue;
           }
           const parts = (customList && customList.length > 0)
@@ -1795,7 +1845,9 @@
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
             ctx.translate(item.x, item.y);
             ctx.scale(item.scaleX || 1, item.scaleY || 1);
-            ctx.drawImage(asset.image, -asset.image.naturalWidth / 2, -asset.image.naturalHeight / 2);
+            const imgAnchorX = item.originTopLeft ? 0 : -asset.image.naturalWidth / 2;
+            const imgAnchorY = item.originTopLeft ? 0 : -asset.image.naturalHeight / 2;
+            ctx.drawImage(asset.image, imgAnchorX, imgAnchorY);
             ctx.restore();
           }
         } else if (item.type === 'video') {
@@ -1813,19 +1865,21 @@
           ctx.translate(item.x, item.y);
           if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
           ctx.scale(item.scaleX || 1, item.scaleY || 1);
+          const vidAnchorX = item.originTopLeft ? 0 : -drawW / 2;
+          const vidAnchorY = item.originTopLeft ? 0 : -drawH / 2;
           if (videoEl && videoEl.readyState >= 2) {
-            ctx.drawImage(videoEl, -drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.drawImage(videoEl, vidAnchorX, vidAnchorY, drawW, drawH);
           } else {
             ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 3;
-            ctx.fillRect(-drawW / 2, -drawH / 2, drawW, drawH);
-            ctx.strokeRect(-drawW / 2, -drawH / 2, drawW, drawH);
+            ctx.fillRect(vidAnchorX, vidAnchorY, drawW, drawH);
+            ctx.strokeRect(vidAnchorX, vidAnchorY, drawW, drawH);
             ctx.fillStyle = '#7dd3fc';
             ctx.font = 'bold 18px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(item.url ? 'LOADING VIDEO...' : 'VIDEO ELEMENT (NO SOURCE)', 0, 0);
+            ctx.fillText(item.url ? 'LOADING VIDEO...' : 'VIDEO ELEMENT (NO SOURCE)', vidAnchorX + drawW / 2, vidAnchorY + drawH / 2);
           }
           ctx.restore();
         } else if (item.type === 'spritesheet') {
@@ -1890,7 +1944,9 @@
                   if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
                   ctx.scale((item.scaleX || 1) * (item.flipX ? -1 : 1), item.scaleY || 1);
                   const frameSource = getCachedSpriteFrame(asset, frame);
-                  ctx.drawImage(frameSource, -frameX - frameWidth / 2, -frameY - frameHeight / 2, frame.width, frame.height);
+                  const ssAnchorX = item.originTopLeft ? 0 : -frameWidth / 2;
+                  const ssAnchorY = item.originTopLeft ? 0 : -frameHeight / 2;
+                  ctx.drawImage(frameSource, ssAnchorX - frameX, ssAnchorY - frameY, frame.width, frame.height);
                   ctx.restore();
                 }
               }
@@ -1899,6 +1955,7 @@
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);
         }
+        ctx.restore();
       }
 
       if (layerMode !== 'aboveVideo') {

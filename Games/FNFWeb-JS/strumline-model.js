@@ -184,7 +184,108 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
   });
   return targets;
 }
+const CameraController = {
+  x: 640,
+  y: 360,
+  zoom: 1,
+  locked: false,
+  tweens: [], // { prop: 'x'|'y'|'zoom', start, target, startSec, duration, ease }
 
+  eases: {
+    linear: t => t,
+    quadOut: t => t * (2 - t),
+    quadInOut: t => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
+    cubicOut: t => 1 - Math.pow(1 - t, 3),
+    cubicInOut: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    expoOut: t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
+  },
+
+  reset(song) {
+    const stage = song && song.customStage ? song.customStage : null;
+    const centerPos = stage && stage.cameraPositions && stage.cameraPositions.center;
+    this.x = stage && Number.isFinite(Number(stage.cameraX))
+      ? Number(stage.cameraX)
+      : (centerPos && Number.isFinite(Number(centerPos.x)) ? Number(centerPos.x) : 640);
+    this.y = stage && Number.isFinite(Number(stage.cameraY))
+      ? Number(stage.cameraY)
+      : (centerPos && Number.isFinite(Number(centerPos.y)) ? Number(centerPos.y) : 360);
+    const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
+    const rawZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
+      ? stageZoom
+      : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
+    const finiteZoom = Number.isFinite(rawZoom) && rawZoom > 0 ? rawZoom : 1;
+    this.zoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteZoom) : finiteZoom;
+    this.locked = false;
+    this.tweens = [];
+  },
+
+  tweenTo(prop, targetVal, durationSec = 0, easeName = 'quadOut', nowSec = performance.now() / 1000) {
+    if (!Number.isFinite(targetVal)) return;
+    // Remove any existing tween on the same property
+    this.tweens = this.tweens.filter(tw => tw.prop !== prop);
+    if (!Number.isFinite(durationSec) || durationSec <= 0) {
+      this[prop] = targetVal;
+      return;
+    }
+    this.tweens.push({
+      prop,
+      start: this[prop],
+      target: targetVal,
+      startSec: nowSec,
+      duration: durationSec,
+      ease: this.eases[easeName] || this.eases.quadOut
+    });
+  },
+
+  update(nowSec = performance.now() / 1000, paused = false) {
+    if (paused) return;
+    for (let i = this.tweens.length - 1; i >= 0; i--) {
+      const tw = this.tweens[i];
+      const rawT = Math.min(1, Math.max(0, (nowSec - tw.startSec) / tw.duration));
+      const easedT = tw.ease(rawT);
+      this[tw.prop] = tw.start + (tw.target - tw.start) * easedT;
+      if (rawT >= 1) this.tweens.splice(i, 1);
+    }
+  },
+
+  getCharacterTarget(song, targetId) {
+    const stageItems = (song && song.customStage && Array.isArray(song.customStage.items))
+      ? song.customStage.items
+      : [];
+    const match = stageItems.find(it =>
+      it && it.type === 'character' && (
+        it.lineId === targetId ||
+        (targetId === 'player' && it.role === 'player') ||
+        (targetId === 'opponent' && it.role === 'opponent')
+      )
+    );
+    if (!match) {
+      const camPos = song && song.customStage && song.customStage.cameraPositions
+        ? song.customStage.cameraPositions[targetId]
+        : null;
+      if (camPos && Number.isFinite(Number(camPos.x)) && Number.isFinite(Number(camPos.y))) {
+        return { x: Number(camPos.x), y: Number(camPos.y) };
+      }
+      return { x: 640, y: 360 };
+    }
+    const baseX = Number.isFinite(Number(match.x)) ? Number(match.x) : 640;
+    const baseY = Number.isFinite(Number(match.y)) ? Number(match.y) : 360;
+
+    // Support V-Slice cameraOffsets: [x, y] or explicit camOffsetX / camOffsetY
+    const camOffX = Array.isArray(match.cameraOffsets) && Number.isFinite(Number(match.cameraOffsets[0]))
+      ? Number(match.cameraOffsets[0])
+      : (Number.isFinite(Number(match.camOffsetX)) ? Number(match.camOffsetX) : 0);
+
+    const camOffY = Array.isArray(match.cameraOffsets) && Number.isFinite(Number(match.cameraOffsets[1]))
+      ? Number(match.cameraOffsets[1])
+      : (Number.isFinite(Number(match.camOffsetY)) ? Number(match.camOffsetY) : -100);
+
+    return {
+      x: baseX + camOffX,
+      y: baseY + camOffY
+    };
+  }
+};
 function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000, lineAltIdle = null) {
   if (!event) return false;
   if (event.type === 'play-video') {
@@ -237,6 +338,52 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
   if (event.type === 'camera-flash') {
     if (typeof CameraFlashController !== 'undefined') {
       return CameraFlashController.trigger(event);
+    }
+    return false;
+  }
+  if (event.type === 'camera-movement') {
+    if (typeof CameraController !== 'undefined') {
+      const targetPos = CameraController.getCharacterTarget(song, event.target || event.lineId || 'opponent');
+      const camSpeed = typeof getStageCamSpeed === 'function' ? Math.max(0.1, Number(getStageCamSpeed(song)) || 1) : 1;
+      const dur = Number.isFinite(Number(event.duration)) ? Number(event.duration) : (0.4 / camSpeed);
+      const ease = event.ease || 'quadOut';
+      const offX = Number.isFinite(Number(event.offsetX)) ? Number(event.offsetX) : 0;
+      const offY = Number.isFinite(Number(event.offsetY)) ? Number(event.offsetY) : 0;
+      CameraController.locked = false;
+      CameraController.tweenTo('x', targetPos.x + offX, dur, ease, nowSec);
+      CameraController.tweenTo('y', targetPos.y + offY, dur, ease, nowSec);
+      return true;
+    }
+    return false;
+  }
+  if (event.type === 'camera-position') {
+    if (typeof CameraController !== 'undefined') {
+      const camSpeed = typeof getStageCamSpeed === 'function' ? Math.max(0.1, Number(getStageCamSpeed(song)) || 1) : 1;
+      const dur = Number.isFinite(Number(event.duration)) ? Number(event.duration) : (0.4 / camSpeed);
+      const ease = event.ease || 'quadOut';
+      if (event.lock !== undefined) CameraController.locked = Boolean(event.lock);
+      if (Number.isFinite(Number(event.x))) CameraController.tweenTo('x', Number(event.x), dur, ease, nowSec);
+      if (Number.isFinite(Number(event.y))) CameraController.tweenTo('y', Number(event.y), dur, ease, nowSec);
+      return true;
+    }
+    return false;
+  }
+  if (event.type === 'camera-zoom') {
+    if (typeof CameraController !== 'undefined') {
+      const camSpeed = typeof getStageCamSpeed === 'function' ? Math.max(0.1, Number(getStageCamSpeed(song)) || 1) : 1;
+      const dur = Number.isFinite(Number(event.duration)) ? Number(event.duration) : (0.35 / camSpeed);
+      const ease = event.ease || 'quadOut';
+      const rawZoom = Number(event.zoom);
+      if (!Number.isFinite(rawZoom)) return false;
+      const baseCtrlZoom = Number.isFinite(Number(CameraController.zoom)) ? Number(CameraController.zoom) : 1;
+      const targetZoom = event.relative ? baseCtrlZoom + rawZoom : rawZoom;
+      const minZoom = typeof MIN_STAGE_CAMERA_ZOOM === 'number' ? MIN_STAGE_CAMERA_ZOOM : 0.2;
+      const maxZoom = typeof MAX_STAGE_CAMERA_ZOOM === 'number' ? MAX_STAGE_CAMERA_ZOOM : 3;
+      const clampedZoom = typeof clampStageCameraZoom === 'function'
+        ? clampStageCameraZoom(targetZoom)
+        : Math.max(minZoom, Math.min(maxZoom, targetZoom));
+      CameraController.tweenTo('zoom', clampedZoom, dur, ease, nowSec);
+      return true;
     }
     return false;
   }
