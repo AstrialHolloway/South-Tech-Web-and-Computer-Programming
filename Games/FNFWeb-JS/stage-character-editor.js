@@ -153,6 +153,8 @@
           cur.originTopLeft = e.target.checked;
           AppState.activeSong.customStage.modified = true;
           updateStudioCustomBadge();
+          renderStageEditorCanvas();
+          if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
         });
         originTopLeftWrap.append(chk, document.createTextNode('Origin: Top-Left (V-Slice)'));
         if (aboveVidWrap) aboveVidWrap.insertAdjacentElement('afterend', originTopLeftWrap);
@@ -1628,7 +1630,14 @@
           const right = Math.max(...bounds.map(b => b.cx + b.halfW));
           const top = Math.min(...bounds.map(b => b.cy - b.halfH));
           const bottom = Math.max(...bounds.map(b => b.cy + b.halfH));
-          return shift({ cx: (left + right) / 2, cy: (top + bottom) / 2, halfW: (right - left) / 2, halfH: (bottom - top) / 2 });
+          const halfW = (right - left) / 2;
+          const halfH = (bottom - top) / 2;
+          return shift({
+            cx: item.originTopLeft ? item.x + halfW : (left + right) / 2,
+            cy: item.originTopLeft ? item.y + halfH : (top + bottom) / 2,
+            halfW,
+            halfH
+          });
         }
       }
       return shift(getShapeBounds(item));
