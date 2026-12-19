@@ -17,7 +17,7 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "originTopLeft": true
+      "originTopLeft": false
     },
     {
       "id": "st-image-1797353135156-864",
@@ -1923,7 +1923,7 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "originTopLeft": true
+      "originTopLeft": false
     },
     {
       "id": "char-player",
@@ -1938,7 +1938,7 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "originTopLeft": true,
+      "originTopLeft": false,
       "rotation": 0,
       "cornerRadius": 0
     },
@@ -1962,17 +1962,18 @@
   ],
   "cameraPositions": {
     "opponent": {
-      "x": 460,
-      "y": 640
+      "x": 540,
+      "y": 550
     },
     "center": {
       "x": 640,
-      "y": 640
+      "y": 515
     },
     "player": {
-      "x": 820,
-      "y": 640
+      "x": 740,
+      "y": 550
     }
   },
-  "cameraSpeed": 1
+  "cameraSpeed": 2,
+  "groups": []
 }
