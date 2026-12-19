@@ -415,16 +415,19 @@
         const instTrack = tracks[0];
         const instLine = this._getTrackLink(instTrack, 0, song);
         const instMuted = Boolean(instLine && this.mutedStrumLines.has(instLine));
+        audioEl.muted = false;
         audioEl.volume = instMuted ? 0 : masterVol;
 
         const vocalTrack = tracks[1];
         const vocalLine = this._getTrackLink(vocalTrack, 1, song);
         const vocalMuted = this.voicesMuted || Boolean(vocalLine && this.mutedStrumLines.has(vocalLine));
+        voicesEl.muted = false;
         voicesEl.volume = vocalMuted ? 0 : masterVol;
 
         for (const [trackId, entry] of this.extraTrackPlayers.entries()) {
           const lineId = this._getTrackLink(entry.track, entry.index, song);
           const muted = Boolean(lineId && this.mutedStrumLines.has(lineId));
+          entry.audio.muted = false;
           entry.audio.volume = muted ? 0 : masterVol;
         }
       },
@@ -534,6 +537,15 @@
         this.voicesMuted = false;
         SoundEngine.ensureContext();
 
+        const setSrcIfChanged = (el, url) => {
+          if (!el || !url) return;
+          let resolvedTarget = url;
+          try { resolvedTarget = new URL(url, window.location.href).href; } catch (_) {}
+          if (el.src !== resolvedTarget) {
+            el.src = url;
+          }
+        };
+
         const syncTrackToMaster = (trackEl) => {
           if (!trackEl || trackEl.paused || trackEl.seeking) return;
           const masterTime = this.getCurrentTimeSec();
@@ -574,7 +586,7 @@
           }
 
           // Fallback so a stalled network stream never hangs playback
-          setTimeout(finish, 400);
+          setTimeout(finish, 1500);
         });
 
         const prepareSecondaryTracks = (targetSec) => {
@@ -582,7 +594,7 @@
           const playableList = [];
 
           if (this.hasVoices) {
-            if (voicesEl.src !== vocalUrl) voicesEl.src = vocalUrl;
+            setSrcIfChanged(voicesEl, vocalUrl);
             try {
               voicesEl.defaultPlaybackRate = rate;
               voicesEl.playbackRate = rate;
@@ -599,9 +611,7 @@
             const resolved = convertGitHubLinkToRaw(track.url || '');
             if (!resolved) return;
             const extraAudio = getPooledExtraAudio(offsetIdx);
-            if (extraAudio.src !== resolved) {
-              extraAudio.src = resolved;
-            }
+            setSrcIfChanged(extraAudio, resolved);
             try {
               extraAudio.defaultPlaybackRate = rate;
               extraAudio.playbackRate = rate;
@@ -633,9 +643,7 @@
 
         if (song.mediaType === 'audio' && instUrl) {
           this.mode = 'audio';
-          if (audioEl.src !== instUrl) {
-            audioEl.src = instUrl;
-          }
+          setSrcIfChanged(audioEl, instUrl);
 
           const { seekPromises, playableList } = prepareSecondaryTracks(clampedAudioStartSec);
 
@@ -653,11 +661,37 @@
 
             const remainingDelayMs = Math.max(0, (0 - ((performance.now() - this.startTimePerf) / 1000 * rate)) * 1000 / rate);
             const triggerAudio = () => {
+              console.log('[triggerAudio]', {
+                isPlaying: this.isPlaying,
+                mode: this.mode,
+                src: audioEl.src,
+                readyState: audioEl.readyState,
+                volume: audioEl.volume,
+                muted: audioEl.muted,
+                paused: audioEl.paused
+              });
               if (!this.isPlaying) return;
               for (const item of playableList) {
                 item.el.play().catch(item.onFail);
               }
-              audioEl.play().catch(() => {});
+              audioEl.play().then(() => {
+                console.log('[audioEl.play OK]', {
+                  currentTime: audioEl.currentTime,
+                  paused: audioEl.paused,
+                  volume: audioEl.volume
+                });
+              }).catch(err => {
+                if (err && err.name === 'AbortError') return;
+                console.error('Instrumental audio playback failed:', err, instUrl);
+                if (typeof showToast === 'function') {
+                  showToast('Audio failed to start; falling back to synth clock.', '#ffe600');
+                }
+                if (this.isPlaying) {
+                  this.mode = 'synth';
+                  this.startTimePerf = performance.now() - Math.max(0, this.pausedAtSec) * 1000 / rate;
+                  SoundEngine.startSynthBacking(song.bpm, Math.max(0, this.pausedAtSec));
+                }
+              });
             };
 
             if (remainingDelayMs <= 1) {

@@ -35,6 +35,7 @@
           } else {
             editorCamPreview.stageTarget = 'center';
           }
+          syncStageCamPosControls();
           renderStageLayerList();
           syncStagePropPanel();
           renderStageEditorCanvas();
@@ -780,10 +781,12 @@
       AppState.activeSong.customStage = createDefaultStageData(AppState.activeSong);
       EditorState.selectedStageId = AppState.activeSong.customStage.items[0].id;
       document.getElementById('select-stage-preset').value = AppState.activeSong.customStage.theme;
-      editorCamPreview.stageX = 640;
-      editorCamPreview.stageY = 360;
+      editorCamPreview.stageTarget = 'center';
+      editorCamPreview.stageX = DEFAULT_STAGE_CAM_POSITIONS.center.x;
+      editorCamPreview.stageY = DEFAULT_STAGE_CAM_POSITIONS.center.y;
       editorCamPreview.stageLastTs = 0;
       syncStageCameraZoomControls(true);
+      syncStageCamPosControls();
       fitEditorViewToStageCamera('stage');
       fitEditorViewToStageCamera('char');
       updateStudioCustomBadge();
@@ -929,8 +932,14 @@
         if (!cams[target]) cams[target] = { ...DEFAULT_STAGE_CAM_POSITIONS[target] };
         const val = Number(el.value);
         if (el.value.trim() === '' || !Number.isFinite(val)) return;
-        if (id === 'stage-cam-pos-x') cams[target].x = val;
-        else cams[target].y = val;
+        if (id === 'stage-cam-pos-x') {
+          cams[target].x = val;
+          editorCamPreview.stageX = val;
+        } else {
+          cams[target].y = val;
+          editorCamPreview.stageY = val;
+        }
+        editorCamPreview.stageLastTs = performance.now();
         AppState.activeSong.customStage.modified = true;
         updateStudioCustomBadge();
         renderStageEditorCanvas();
@@ -947,6 +956,11 @@
           center: { ...DEFAULT_STAGE_CAM_POSITIONS.center },
           player: { ...DEFAULT_STAGE_CAM_POSITIONS.player }
         };
+        const target = editorCamPreview.stageTarget || 'center';
+        const resetPos = AppState.activeSong.customStage.cameraPositions[target] || DEFAULT_STAGE_CAM_POSITIONS.center;
+        editorCamPreview.stageX = resetPos.x;
+        editorCamPreview.stageY = resetPos.y;
+        editorCamPreview.stageLastTs = performance.now();
         AppState.activeSong.customStage.modified = true;
         updateStudioCustomBadge();
         syncStageCamPosControls();
@@ -1352,8 +1366,13 @@
       const yKey = mode === 'char' ? 'charY' : 'stageY';
 
       const prevTs = editorCamPreview[lastKey] || now;
-      const dt = Math.min(0.05, Math.max(0.001, (now - prevTs) / 1000));
+      const elapsed = (now - prevTs) / 1000;
+      const dt = elapsed > 0.25 ? 0 : Math.min(0.05, Math.max(0.001, elapsed));
       editorCamPreview[lastKey] = now;
+      if (dt === 0) {
+        editorCamPreview[xKey] = targetX;
+        editorCamPreview[yKey] = targetY;
+      }
 
       const speed = getStageCameraSpeed(song);
       // Matches FNF-style smooth follow: exponential ease scaled by cameraSpeed
@@ -1371,9 +1390,13 @@
         editorCamPreview[yKey] = targetY;
       }
 
+      const cameraZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : 1;
+      const screenCX = 640 + (editorCamPreview[xKey] - 640) * cameraZoom;
+      const screenCY = 360 + (editorCamPreview[yKey] - 360) * cameraZoom;
+
       return {
-        boxX: editorCamPreview[xKey] - 640,
-        boxY: editorCamPreview[yKey] - 360,
+        boxX: screenCX - 640,
+        boxY: screenCY - 360,
         boxW: 1280,
         boxH: 720,
         cx: editorCamPreview[xKey],
@@ -4394,6 +4417,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     document.getElementById('btn-ed-playtest').addEventListener('click', () => {
       MediaController.stopAll();
+      if (AppState.activeSong) ensureStageCameraPositions(AppState.activeSong);
       startGameplay();
     }); 
 

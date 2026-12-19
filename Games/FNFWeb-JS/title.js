@@ -97,7 +97,7 @@
     // =========================================================================
     // 12. BETA WARNING POPUP (Toggle isBeta to false for non-beta releases)
     // =========================================================================
-    var isBeta = true;
+    var isBeta = false;
 
     (function initBetaWarning() {
       if (!isBeta) return;
@@ -203,13 +203,18 @@ let warningClosedAt = 0;
       // Block Enter/Space and stray clicks from skipping the splash intro while warning is visible
       const blockIntroKeys = (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
-          e.stopPropagation();
+          if (!modal.classList.contains('hidden') || isClosingWarning) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+          }
         }
       };
       const blockIntroPointer = (e) => {
-        const stillClosing = warningDismissedAt > 0 && (performance.now() - warningDismissedAt) < 400;
-        if (!modal.classList.contains('hidden') || stillClosing) {
-          if (!btnContinue.contains(e.target)) {
+        const stillClosing = warningDismissedAt > 0 && (performance.now() - warningDismissedAt) < 1000;
+        if (!modal.classList.contains('hidden') || isClosingWarning || stillClosing) {
+          if (!btnContinue.contains(e.target) || isClosingWarning) {
+            e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
           }
@@ -233,11 +238,6 @@ let warningClosedAt = 0;
         warningDismissedAt = performance.now();
         modal.removeEventListener('pointerdown', unlockSound, true);
         window.removeEventListener('keydown', unlockSound, true);
-        window.removeEventListener('keydown', blockIntroKeys, true);
-        setTimeout(() => {
-          window.removeEventListener('pointerdown', blockIntroPointer, true);
-          window.removeEventListener('click', blockIntroPointer, true);
-        }, 450);
 
         silenceMenuMusic();
 
@@ -252,6 +252,14 @@ let warningClosedAt = 0;
           modal.style.opacity = '';
           modal.style.pointerEvents = '';
           box.classList.remove('beta-popup-close');
+
+          // Only unblock clicks and keys AFTER the fade is completely done
+          setTimeout(() => {
+            isClosingWarning = false;
+            window.removeEventListener('keydown', blockIntroKeys, true);
+            window.removeEventListener('pointerdown', blockIntroPointer, true);
+            window.removeEventListener('click', blockIntroPointer, true);
+          }, 150);
 
           const splash = document.getElementById('screen-splash');
           if (splash) {

@@ -1,11 +1,14 @@
 [
   {
-  "version": "v2.9 (Beta)",
-    "date": "2026-12-??",
-    "title": "???",
+  "version": "v2.9",
+    "date": "2026-12-18",
+    "title": "Camera Movements & Scroll Factors",
     "major": true,
     "changes": [
-      "Changes listed soon once the code is finished"
+      "Added camera movements",
+      "Added scroll factors to stage elements",
+      "Working on fixing songs sprite stages so please be patient",
+      "Working on fixing  character offsets so please be patient"
     ]
   },
   {
@@ -29,7 +32,7 @@
       "Added Update Log menu button and panel",
       "Logs are now loaded dynamically from updateLog.json",
       "Fixed the stage camera zoom being called twice so the stage camera was 2x the set value",
-      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates"
+      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates later"
     ]
   }
 ]

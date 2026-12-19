@@ -770,17 +770,23 @@
         GameState.cameraZoom = (song && song.customStage && Number(song.customStage.cameraZoom) > 0)
           ? clampedStartZoom
           : finiteStartZoom;
+        if (song && (!song.customStage || !Array.isArray(song.customStage.items))) {
+          song.customStage = createDefaultStageData(song);
+        }
+        if (typeof ensureStageCameraPositions === 'function' && song) {
+          ensureStageCameraPositions(song);
+        }
         const startCam = song?.customStage?.cameraPositions?.center
           || song?.customStage?.cameraPositions?.opponent
           || song?.customStage?.cameraPositions?.player;
         GameState.camX = Number.isFinite(Number(startCam?.x)) ? Number(startCam.x) : 640;
         GameState.camY = Number.isFinite(Number(startCam?.y)) ? Number(startCam.y) : 360;
+        GameState.targetCamX = GameState.camX;
+        GameState.targetCamY = GameState.camY;
+        GameState.camSpeedMult = 1;
         GameState.screenShake = 0;
         EventVideoController.stop();
         EventSoundController.stopAll();
-        if (song && (!song.customStage || !Array.isArray(song.customStage.items))) {
-          song.customStage = createDefaultStageData(song);
-        }
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
         CameraFlashController.reset();
         if (typeof CameraController !== 'undefined') CameraController.reset(song);
@@ -812,11 +818,25 @@
 
         if (AppState.screen !== 'game') return;
         GameState.running = true;
+        console.log('[PrePlayCheck]', {
+          songId: song?.id,
+          mediaType: song?.mediaType,
+          audioUrl: song?.audioUrl,
+          audioTracks: song?.audioTracks,
+          sameRef: song === AppState.activeSong
+        });
         if (!MediaController.play(0)) {
           GameState.running = false;
           switchScreen('menu');
           return;
         }
+        console.log('[PostPlayCheck]', {
+          mode: MediaController.mode,
+          audioSrc: audioEl?.src,
+          audioPaused: audioEl?.paused,
+          audioReadyState: audioEl?.readyState,
+          audioError: audioEl?.error
+        });
         startGameplayVisualizer(song);
       } finally {
         GameState.starting = false;
@@ -1176,6 +1196,29 @@
           const chartEv = GameState.chartEvents[GameState.chartEventIndex];
           if (chartEv.type === 'play-sound') {
             EventSoundController.play(chartEv, song);
+          } else if (chartEv.type === 'character-focus' || chartEv.type === 'camera-movement') {
+            dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
+            if (chartEv.allowCameraMovement !== false) {
+              const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+              const targetLine = lines.find(l => l.id === chartEv.lineId);
+              const camPositions = song?.customStage?.cameraPositions || {};
+              let targetKey = 'center';
+              if (chartEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+              else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+              const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
+              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+                GameState.targetCamX = Number(pos.x);
+                GameState.targetCamY = Number(pos.y);
+                GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
+                  ? Number(chartEv.camSpeed)
+                  : 1;
+                if (typeof CameraController !== 'undefined') {
+                  CameraController.targetX = GameState.targetCamX;
+                  CameraController.targetY = GameState.targetCamY;
+                  CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
+                }
+              }
+            }
           } else {
             dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
             if (chartEv.type === 'play-animation') {
@@ -1298,6 +1341,8 @@
 
         // Update Notes (CPU Auto-Hit, Sustain Holds & Player Misses)
         const MISS_WINDOW = 175;
+        let vocalMuteChanged = false;
+        const missedLinesThisFrame = new Set();
         for (const n of GameState.notes) {
           if (!isPlayerNote(n, song)) {
             // Opponent CPU notes
@@ -1420,12 +1465,18 @@
               const missedLineId = missedLine ? missedLine.id : 'player';
               setMissPose(n.lane, missedLineId, 0.4, n.type === 'alt-animation');
               GameState.screenShake = 0.18;
-              MediaController.setStrumLineAudioMuted(missedLineId, true);
-              SoundEngine.playMenuSFX('miss');
+              if (!missedLinesThisFrame.has(missedLineId)) {
+                missedLinesThisFrame.add(missedLineId);
+                MediaController.setStrumLineAudioMuted(missedLineId, true);
+                SoundEngine.playMenuSFX('miss');
+                vocalMuteChanged = true;
+              }
             }
           }
         }
-        MediaController.syncVoicesClock(songTimeSec);
+        MediaController.syncVoicesClock(
+          vocalMuteChanged ? MediaController.getCurrentTimeSec() : songTimeSec
+        );
       }
 
       // Fill entire screen with pure black for letterbox / pillarbox bars
@@ -1451,16 +1502,31 @@
       if (typeof ChartEventController !== 'undefined' && typeof ChartEventController.update === 'function') {
         ChartEventController.update(stageNowSec, dt);
       }
-      if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
+      const baseStageCamSpeed = typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 8;
+      const centerPos = song?.customStage?.cameraPositions?.center || { x: 640, y: 360 };
+      const goingToCenter = (typeof CameraController !== 'undefined' && CameraController.isCenterFocus) || (
+        Number.isFinite(GameState.targetCamX) &&
+        Number.isFinite(GameState.targetCamY) &&
+        Math.abs(GameState.targetCamX - centerPos.x) < 1 &&
+        Math.abs(GameState.targetCamY - centerPos.y) < 1
+      );
+      const centerSpeedMult = goingToCenter ? 1.8 : 1; // tweak 1.8 higher for faster centering
+      const effectiveCamSpeed = baseStageCamSpeed * (Number(GameState.camSpeedMult) > 0 ? Number(GameState.camSpeedMult) : 1) * centerSpeedMult;
+      const camLerp = Math.min(1, Math.max(0, 1 - Math.exp(-effectiveCamSpeed * dt)));
+
+      if (Number.isFinite(GameState.targetCamX) && Number.isFinite(GameState.targetCamY)) {
+        GameState.camX += (GameState.targetCamX - GameState.camX) * camLerp;
+        GameState.camY += (GameState.targetCamY - GameState.camY) * camLerp;
+        if (typeof CameraController !== 'undefined') {
+          CameraController.x = GameState.camX;
+          CameraController.y = GameState.camY;
+        }
+      } else if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
         CameraController.update(dt);
       }
 
-      const camX = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.x))
-        ? CameraController.x
-        : (Number.isFinite(GameState.camX) ? GameState.camX : 640);
-      const camY = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.y))
-        ? CameraController.y
-        : (Number.isFinite(GameState.camY) ? GameState.camY : 360);
+      const camX = Number.isFinite(GameState.camX) ? GameState.camX : 640;
+      const camY = Number.isFinite(GameState.camY) ? GameState.camY : 360;
       const panX = (typeof ChartEventController !== 'undefined' && ChartEventController.camera) ? (ChartEventController.camera.panX || 0) : 0;
       const panY = (typeof ChartEventController !== 'undefined' && ChartEventController.camera) ? (ChartEventController.camera.panY || 0) : 0;
       const zoomOffset = (typeof ChartEventController !== 'undefined' && ChartEventController.camera)

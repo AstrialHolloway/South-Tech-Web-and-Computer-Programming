@@ -65,6 +65,34 @@
             break;
           }
 
+          case 'cameraFocus': {
+            const target = data.target || data.focus || 'center';
+            const song = AppState.activeSong;
+            const camPositions = (song && song.customStage && song.customStage.cameraPositions) || {
+              opponent: { x: 460, y: 360 },
+              center: { x: 640, y: 360 },
+              player: { x: 820, y: 360 }
+            };
+            const pos = camPositions[target] || camPositions.center || { x: 640, y: 360 };
+            if (typeof CameraController !== 'undefined') {
+              CameraController.targetX = Number.isFinite(Number(pos.x)) ? Number(pos.x) : 640;
+              CameraController.targetY = Number.isFinite(Number(pos.y)) ? Number(pos.y) : 360;
+              CameraController.isCenterFocus = target === 'center';
+              if (durationSec === 0) {
+                CameraController.x = CameraController.targetX;
+                CameraController.y = CameraController.targetY;
+              }
+            }
+            this.camera.targetPanX = 0;
+            this.camera.targetPanY = 0;
+            if (durationSec === 0) {
+              this.camera.panX = 0;
+              this.camera.panY = 0;
+            }
+            this.activeEvents.set('cameraPan', { type: 'cameraPan', startSec: nowSec, endSec });
+            break;
+          }
+
           case 'characterAnim': {
             const target = data.target || data.lineId || 'opponent';
             const animName = data.animation || data.anim;
@@ -147,8 +175,16 @@
             }
             if (ev.type === 'stageItemAnim' && ev.item && ev.item._eventOverride) {
               if (ev.item._prevOpacity !== undefined) ev.item.opacity = ev.item._prevOpacity;
+              if (ev.item._resetAnimOnEnd && ev.item._prevDefaultAnimation !== undefined) {
+                ev.item.defaultAnimation = ev.item._prevDefaultAnimation;
+                ev.item._startedAt = ev.item._prevStartedAt ?? nowSec;
+              }
               delete ev.item._eventOverride;
               delete ev.item._prevOpacity;
+              delete ev.item._prevDefaultAnimation;
+              delete ev.item._prevStartedAt;
+              delete ev.item._resetAnimOnEnd;
+              delete ev.item._prevAnimation;
             }
             this.activeEvents.delete(key);
           }
@@ -340,6 +376,7 @@
       return {
         modified: false,
         theme,
+        allowCameraMovement: false,
         cameraZoom: getStageCameraZoom(song),
         cameraPositions: {
           opponent: { x: 460, y: 360 },
@@ -1716,10 +1753,10 @@
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
       const stageBaseZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : DEFAULT_STAGE_CAMERA_ZOOM;
-      const baseZoom = !isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
-        ? GameState.cameraZoom
-        : (!isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
-            ? CameraController.zoom
+      const baseZoom = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
+        ? CameraController.zoom
+        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
+            ? GameState.cameraZoom
             : stageBaseZoom);
       const zoomOffset = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
         ? (Number(ChartEventController.camera && ChartEventController.camera.zoomOffset) || 0)
@@ -1734,14 +1771,17 @@
         ctx.translate(-640, -360);
       }
 
-      const baseCamX = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.x)
+      const allowCameraMovement = !(
+        song && song.customStage && song.customStage.allowCameraMovement === false
+      );
+      const baseCamX = allowCameraMovement && !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.x)
         ? CameraController.x
-        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camX)
+        : (allowCameraMovement && !isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camX)
             ? GameState.camX
             : 640);
-      const baseCamY = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.y)
+      const baseCamY = allowCameraMovement && !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.y)
         ? CameraController.y
-        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camY)
+        : (allowCameraMovement && !isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.camY)
             ? GameState.camY
             : 360);
       const camX = baseCamX + (!isStageOrCharEditor && typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.panX) || 0) : 0);
@@ -1754,17 +1794,24 @@
         return za - zb;
       });
 
+      const camOffsetX = camX - 640;
+      const camOffsetY = camY - 360;
+
       for (const item of sortedStageItems) {
-        const scrollX = Number.isFinite(Number(item.scrollX)) ? Number(item.scrollX) : 1;
-        const scrollY = Number.isFinite(Number(item.scrollY)) ? Number(item.scrollY) : 1;
-        const drawX = isStageOrCharEditor
-          ? item.x + (window._editorCamOffset ? window._editorCamOffset.x * (1 - scrollX) : 0)
-          : (item.x - camX) * scrollX + 640;
-        const drawY = isStageOrCharEditor
-          ? item.y + (window._editorCamOffset ? window._editorCamOffset.y * (1 - scrollY) : 0)
-          : (item.y - camY) * scrollY + 360;
-        const parallaxX = drawX - item.x;
-        const parallaxY = drawY - item.y;
+        const rawScrollX = item.scrollX;
+        const rawScrollY = item.scrollY;
+        const scrollX = rawScrollX !== undefined && rawScrollX !== null && rawScrollX !== '' && Number.isFinite(Number(rawScrollX))
+          ? Number(rawScrollX)
+          : 1;
+        const scrollY = rawScrollY !== undefined && rawScrollY !== null && rawScrollY !== '' && Number.isFinite(Number(rawScrollY))
+          ? Number(rawScrollY)
+          : 1;
+        const parallaxX = isStageOrCharEditor
+          ? (window._editorCamOffset ? window._editorCamOffset.x * (1 - scrollX) : 0)
+          : -camOffsetX * scrollX;
+        const parallaxY = isStageOrCharEditor
+          ? (window._editorCamOffset ? window._editorCamOffset.y * (1 - scrollY) : 0)
+          : -camOffsetY * scrollY;
         ctx.save();
         if (parallaxX !== 0 || parallaxY !== 0) {
           ctx.translate(parallaxX, parallaxY);

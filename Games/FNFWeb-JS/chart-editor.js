@@ -2114,6 +2114,10 @@
     Object.keys(CODENAME_EVENT_ICONS).forEach(getCodenameEventIcon);
 
     function getEventDisplayIconSource(ev, song = AppState.activeSong) {
+      if (ev && ev.type === 'character-focus' && ev.lineId === 'center') {
+        const centerUrl = CODENAME_EVENT_ICONS['camera-movement'] || CODENAME_EVENT_ICONS['camera-position'];
+        return { url: centerUrl, img: getCodenameEventIcon('camera-movement'), isSheet: false, side: null };
+      }
       if (ev && ev.type === 'character-focus' && song) {
         const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
         const targetId = lines.some(l => l.id === ev.lineId) ? ev.lineId : (lines[0]?.id || 'opponent');
@@ -2769,7 +2773,6 @@
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
         <option value="camera-flash">Camera Flash</option>
-        <option value="camera-movement">Camera Movement</option>
         <option value="camera-position">Camera Position</option>
         <option value="camera-zoom">Camera Zoom</option>
         <option value="character-focus">Character Focus</option>
@@ -2836,6 +2839,8 @@
         delete currentEvent.y;
         delete currentEvent.zoom;
         delete currentEvent.ease;
+        delete currentEvent.allowCameraMovement;
+        delete currentEvent.camSpeed;
         if (currentEvent.type === 'toggle-alt-idle') {
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -2863,10 +2868,8 @@
           currentEvent.reversed = false;
         } else if (currentEvent.type === 'character-focus') {
           currentEvent.lineId = getSongStrumLines(song)[0]?.id || 'opponent';
-        } else if (currentEvent.type === 'camera-movement') {
-          currentEvent.lineId = getSongStrumLines(song)[0]?.id || 'opponent';
-          currentEvent.duration = 0.5;
-          currentEvent.ease = 'quadInOut';
+          currentEvent.allowCameraMovement = true;
+          currentEvent.camSpeed = 1;
         } else if (currentEvent.type === 'camera-position') {
           currentEvent.x = 640;
           currentEvent.y = 360;
@@ -3749,10 +3752,87 @@
         revLabel.append(revChk, document.createTextNode('Reversed? (Fade in, hold until end)'));
 
         formBody.append(colorWrap, durWrap, revLabel);
-      } else if (currentEvent.type === 'character-focus') {
-        formBody.appendChild(makeStrumlineSelect('Character'));
+      } else if (currentEvent.type === 'character-focus' || currentEvent.type === 'camera-movement') {
+        // Treat legacy camera-movement events as character-focus
+        if (currentEvent.type === 'camera-movement') {
+          currentEvent.type = 'character-focus';
+          if (currentEvent.allowCameraMovement === undefined) currentEvent.allowCameraMovement = true;
+          if (!Number.isFinite(Number(currentEvent.camSpeed))) currentEvent.camSpeed = 1;
+        }
+
+        const focusWrap = document.createElement('label');
+        focusWrap.className = 'block space-y-1 text-xs text-slate-200';
+        focusWrap.appendChild(document.createTextNode('Focus Target'));
+        const focusSelect = document.createElement('select');
+        focusSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+
+        const centerOpt = document.createElement('option');
+        centerOpt.value = 'center';
+        centerOpt.textContent = 'Center (Stage Middle)';
+        focusSelect.appendChild(centerOpt);
+
+        lines.forEach((line, index) => {
+          const opt = document.createElement('option');
+          opt.value = line.id;
+          opt.textContent = formatStrumLineLabel(line, index);
+          focusSelect.appendChild(opt);
+        });
+
+        focusSelect.value = currentEvent.lineId === 'center'
+          ? 'center'
+          : (lines.some(l => l.id === currentEvent.lineId) ? currentEvent.lineId : lines[0].id);
+
+        focusSelect.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.lineId = focusSelect.value;
+          renderCodenameEventPopover();
+        });
+        focusWrap.appendChild(focusSelect);
+        formBody.appendChild(focusWrap);
+
+        const allowCamLabel = document.createElement('label');
+        allowCamLabel.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+        const allowCamChk = document.createElement('input');
+        allowCamChk.type = 'checkbox';
+        allowCamChk.checked = currentEvent.allowCameraMovement !== false;
+        allowCamChk.className = 'h-4 w-4 accent-cyan-400';
+        allowCamLabel.append(allowCamChk, document.createTextNode('Allow Camera Movement'));
+        formBody.appendChild(allowCamLabel);
+
+        const speedWrap = document.createElement('label');
+        speedWrap.className = 'block space-y-1 text-xs text-slate-200';
+        speedWrap.appendChild(document.createTextNode('Camera Speed (1 = default stage speed)'));
+        const speedInput = document.createElement('input');
+        speedInput.type = 'number';
+        speedInput.min = '0.05';
+        speedInput.max = '20';
+        speedInput.step = '0.1';
+        speedInput.value = Number.isFinite(Number(currentEvent.camSpeed)) && Number(currentEvent.camSpeed) > 0
+          ? Number(currentEvent.camSpeed)
+          : 1;
+        speedInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        speedInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        speedInput.addEventListener('input', () => {
+          const parsed = parseFloat(speedInput.value);
+          if (Number.isFinite(parsed) && parsed > 0) currentEvent.camSpeed = parsed;
+        });
+        speedInput.addEventListener('change', () => {
+          const parsed = parseFloat(speedInput.value);
+          currentEvent.camSpeed = Number.isFinite(parsed) && parsed > 0 ? Math.max(0.05, Math.min(20, parsed)) : 1;
+          speedInput.value = currentEvent.camSpeed;
+          scheduleStudioDraftSave();
+        });
+        speedWrap.appendChild(speedInput);
+        speedWrap.classList.toggle('hidden', !allowCamChk.checked);
+        formBody.appendChild(speedWrap);
+
+        allowCamChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.allowCameraMovement = allowCamChk.checked;
+          speedWrap.classList.toggle('hidden', !allowCamChk.checked);
+          scheduleStudioDraftSave();
+        });
       } else if (
-        currentEvent.type === 'camera-movement' ||
         currentEvent.type === 'camera-position' ||
         currentEvent.type === 'camera-zoom'
       ) {
