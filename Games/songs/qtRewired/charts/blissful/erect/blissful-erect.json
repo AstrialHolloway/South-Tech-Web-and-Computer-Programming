@@ -2014,6 +2014,17 @@
       "context": "NONE"
     },
     {
+      "time": -9800,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/introSong-erect.ogg",
+      "soundName": "introSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": -8900,
       "type": "play-sound",
       "lineId": "opponent",
@@ -2043,7 +2054,8 @@
       "sectionTimeUnit": "s",
       "animation": "super hey",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": false
     },
     {
       "time": -5459,
@@ -2057,25 +2069,16 @@
       "stopSounds": false
     },
     {
-      "time": -5459,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
       "time": -3453.947,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "qt erect intro 2",
       "forced": true,
-      "context": "NONE"
+      "context": "NONE",
+      "revertToIdle": true
     },
     {
-      "time": -3453.947,
-      "type": "character-focus",
-      "lineId": "opponent"
-    },
-    {
-      "time": -2700,
+      "time": -2500,
       "type": "play-sound",
       "lineId": "opponent",
       "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/qt_erect_intro_2.ogg",
@@ -2086,6 +2089,23 @@
       "stopSounds": false,
       "sectionHint": "intro",
       "sectionTimeUnit": "s"
+    },
+    {
+      "time": 0,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 32.017,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "sectionHint": "song",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 6316,
@@ -2115,6 +2135,13 @@
       "lineId": "player"
     },
     {
+      "time": 25263.158,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 28422,
       "type": "character-focus",
       "lineId": "opponent"
@@ -2125,16 +2152,9 @@
       "lineId": "player"
     },
     {
-      "time": 37895,
+      "time": 38289.474,
       "type": "character-focus",
       "lineId": "opponent"
-    },
-    {
-      "time": 37895,
-      "name": "ZoomCamera",
-      "val1": "{\"duration\":32,\"widescreenScaleX\":0,\"widescreenScaleY\":0,\"ease\":\"expo\",\"mode\":\"stage\",\"easeDir\":\"Out\",\"zoom\":1}",
-      "val2": "",
-      "type": "play-animation"
     },
     {
       "time": 39474,
@@ -2142,12 +2162,19 @@
       "lineId": "player"
     },
     {
+      "time": 40855.263,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 42632,
       "type": "character-focus",
       "lineId": "opponent"
     },
     {
-      "time": 44211,
+      "time": 44802.632,
       "type": "character-focus",
       "lineId": "player"
     },
@@ -2157,9 +2184,11 @@
       "lineId": "opponent"
     },
     {
-      "time": 49095,
+      "time": 47368.421,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 50526,
@@ -2179,7 +2208,7 @@
     {
       "time": 55263,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent"
     },
     {
       "time": 56842,
@@ -2202,19 +2231,25 @@
       "lineId": "opponent"
     },
     {
+      "time": 69474,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "hi cutie",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 72632,
       "type": "character-focus",
       "lineId": "player"
     },
     {
-      "time": 81513,
+      "time": 75789.474,
       "type": "character-focus",
-      "lineId": "opponent"
-    },
-    {
-      "time": 85263,
-      "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 87434.211,
@@ -2226,22 +2261,28 @@
       "revertToIdle": false
     },
     {
-      "time": 87632,
+      "time": 87434.211,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 131225,
+      "time": 88421.053,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 136554,
+      "time": 136776.316,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 146842,
+      "time": 145263.158,
       "type": "character-focus",
       "lineId": "player"
     },
@@ -2251,19 +2292,25 @@
       "lineId": "player"
     },
     {
-      "time": 154736,
+      "time": 151381.579,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 157895,
+      "time": 161052.632,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 167368,
+      "time": 164210.526,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 170526,
@@ -2271,7 +2318,7 @@
       "lineId": "player"
     },
     {
-      "time": 175263,
+      "time": 176842.105,
       "type": "character-focus",
       "lineId": "opponent"
     },
@@ -2281,45 +2328,66 @@
       "lineId": "player"
     },
     {
-      "time": 186316,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 187870,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 188882,
-      "type": "character-focus",
-      "lineId": "opponent"
+      "time": 189080,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "pre dance",
+      "forced": true,
+      "context": "NONE"
     },
     {
       "time": 189080,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 190705,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "dance",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 190705,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 200427.632,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "transition caramelldansen",
       "forced": true,
+      "revertToIdle": true,
       "context": "NONE"
     },
     {
-      "time": 189473,
+      "time": 200427.632,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 200885.965,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "caramelldansen",
       "forced": true,
+      "revertToIdle": true,
       "context": "NONE"
     },
     {
-      "time": 195789,
+      "time": 200885.965,
       "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 200526,
-      "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 206842,
@@ -2327,7 +2395,14 @@
       "lineId": "player"
     },
     {
-      "time": 213157,
+      "time": 209210.526,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 213059.211,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "hey",
@@ -2335,9 +2410,23 @@
       "context": "NONE"
     },
     {
+      "time": 214835.526,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 216316,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": 217993.421,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 219646,
@@ -2350,14 +2439,16 @@
       "lineId": "player"
     },
     {
-      "time": 224211,
+      "time": 222434.211,
       "type": "character-focus",
       "lineId": "opponent"
     },
     {
-      "time": 225000,
+      "time": 225296.053,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 232894.739,
@@ -2374,8 +2465,14 @@
     },
     {
       "time": 232894.739,
-      "type": "character-focus",
-      "lineId": "opponent"
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/outroSong-erect.ogg",
+      "soundName": "outroSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 233352.739,
@@ -2400,11 +2497,6 @@
       "loop": false,
       "stopSounds": false,
       "sectionTimeUnit": "s"
-    },
-    {
-      "time": 240836.739,
-      "type": "character-focus",
-      "lineId": "player"
     },
     {
       "time": 240852.739,
@@ -2443,7 +2535,7 @@
   ],
   "spritesOnly": true,
   "introDuration": 9.8,
-  "endingDuration": 14,
+  "endingDuration": 12.6,
   "customStage": {
     "modified": true,
     "theme": "main",
@@ -2463,7 +2555,7 @@
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
-        "originTopLeft": true
+        "originTopLeft": false
       },
       {
         "id": "st-image-1797353135156-864",
@@ -2815,7 +2907,7 @@
         "cornerRadius": 0,
         "coordinateSpace": "vslice",
         "originTopLeft": true,
-        "_startedAt": 895.1843999999999
+        "_startedAt": 5239.2583
       },
       {
         "id": "st-image-1797558524996-404",
@@ -3408,7 +3500,7 @@
         "atlasData": null,
         "originTopLeft": true,
         "cornerRadius": 0,
-        "_startedAt": 895.1843999999999
+        "_startedAt": 5239.2585
       },
       {
         "id": "st-sprite-1797562019893-852",
@@ -3882,7 +3974,7 @@
         "atlasData": null,
         "cornerRadius": 0,
         "originTopLeft": true,
-        "_startedAt": 895.1843999999999
+        "_startedAt": 5239.2585
       },
       {
         "id": "st-sprite-1797562512036-101",
@@ -4356,14 +4448,14 @@
         "isTextureAtlas": false,
         "atlasData": null,
         "originTopLeft": true,
-        "_startedAt": 895.1843999999999
+        "_startedAt": 5239.2585
       },
       {
         "id": "char-opponent",
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 305,
+        "x": 445,
         "y": 1045,
         "scaleX": 1,
         "scaleY": 1,
@@ -4373,14 +4465,14 @@
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
-        "originTopLeft": true
+        "originTopLeft": false
       },
       {
         "id": "char-player",
         "type": "character",
         "role": "player",
         "name": "Player Character (BF)",
-        "x": 1330,
+        "x": 1305,
         "y": 1040,
         "scaleX": 1,
         "scaleY": 1,
@@ -4388,7 +4480,7 @@
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
-        "originTopLeft": true,
+        "originTopLeft": false,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -4412,19 +4504,20 @@
     ],
     "cameraPositions": {
       "opponent": {
-        "x": 460,
-        "y": 640
+        "x": 540,
+        "y": 550
       },
       "center": {
         "x": 640,
-        "y": 640
+        "y": 515
       },
       "player": {
-        "x": 820,
-        "y": 640
+        "x": 740,
+        "y": 550
       }
     },
-    "cameraSpeed": 1
+    "cameraSpeed": 2,
+    "groups": []
   },
   "customCharacters": {
     "opponent": [
@@ -5555,7 +5648,7 @@
             "looped": false
           }
         },
-        "previewAnimation": "hi cutie",
+        "previewAnimation": "longAssDance",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -5995,35 +6088,35 @@
               "qt erect intro 1": {
                 "prefix": "qt erect intro 1",
                 "offsetX": -2,
-                "offsetY": 4,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },
               "qt erect intro 2": {
                 "prefix": "qt erect intro 2",
                 "offsetX": -2,
-                "offsetY": 4,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },
               "qt erect ending": {
                 "prefix": "qt erect ending",
                 "offsetX": -2,
-                "offsetY": 4,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },
               "transition caramelldansen": {
                 "prefix": "transition caramelldansen",
                 "offsetX": -2,
-                "offsetY": 4,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": false
               },
               "caramelldansen": {
                 "prefix": "caramelldansen",
                 "offsetX": -2,
-                "offsetY": 4,
+                "offsetY": -4,
                 "fps": 24,
                 "looped": true
               }
@@ -153090,15 +153183,7 @@
             },
             "animationPrefixes": {},
             "atlasFrames": [],
-            "animationSettings": {
-              "exportsprite": {
-                "prefix": "exportsprite",
-                "offsetX": 0,
-                "offsetY": 0,
-                "fps": 24,
-                "looped": false
-              }
-            },
+            "animationSettings": {},
             "frameRate": 24,
             "atlasData": {
               "mainTimeline": {
@@ -272341,7 +272426,7 @@
                 "looped": false,
                 "prefix": "exportsprite",
                 "offsetX": -200,
-                "offsetY": 120
+                "offsetY": -120
               }
             },
             "frameRate": 24,
@@ -378802,7 +378887,7 @@
             "offsetY": 0
           }
         },
-        "previewAnimation": "singLEFT",
+        "previewAnimation": "super hey",
         "offsetX": 0,
         "offsetY": 0,
         "scaleX": 1,
@@ -379409,21 +379494,21 @@
                 "looped": false,
                 "prefix": "exhale",
                 "offsetX": 5,
-                "offsetY": -2.5
+                "offsetY": 2.5
               },
               "shoulder swish": {
                 "fps": 24,
                 "looped": false,
                 "prefix": "shoulder swish",
                 "offsetX": 5,
-                "offsetY": -2.5
+                "offsetY": 2.5
               },
               "super hey": {
                 "fps": 24,
                 "looped": false,
                 "prefix": "super hey",
                 "offsetX": 5,
-                "offsetY": -2.5
+                "offsetY": 2.5
               },
               "singUP-alt": {
                 "fps": 24,

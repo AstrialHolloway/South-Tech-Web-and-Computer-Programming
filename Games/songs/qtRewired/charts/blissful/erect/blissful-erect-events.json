@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blissful (Erect Mix)",
   "bpm": 152,
-  "exportedAt": "2026-12-19T20:17:50.725Z",
+  "exportedAt": "2026-12-19T20:24:21.451Z",
   "events": [
     {
       "time": -9800,
@@ -19,6 +19,17 @@
       "forced": true,
       "revertToIdle": false,
       "context": "NONE"
+    },
+    {
+      "time": -9800,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/introSong-erect.ogg",
+      "soundName": "introSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": -8900,
@@ -458,6 +469,17 @@
       "loop": false,
       "stopSounds": false,
       "sectionTimeUnit": "s"
+    },
+    {
+      "time": 232894.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/outroSong-erect.ogg",
+      "soundName": "outroSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 233352.739,

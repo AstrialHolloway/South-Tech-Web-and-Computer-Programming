@@ -997,6 +997,9 @@
       const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
       const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
       ctx.scale((scaleX || 1) * sheetScaleX * flipScaleX, (scaleY || 1) * sheetScaleY);
+      if (x === 1330 && y === 1040 && Math.random() < 0.02) {
+        console.log('[DrawChar]', { animationName, frame, x, y, offsetX, offsetY, totalScaleX: (scaleX || 1) * sheetScaleX * flipScaleX, totalScaleY: (scaleY || 1) * sheetScaleY, originTopLeft });
+      }
 
 
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
@@ -1752,12 +1755,16 @@
 
       ctx.save();
       ctx.scale(scaleXRatio, scaleYRatio);
+      const isCharEditor = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
+        typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
       const stageBaseZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : DEFAULT_STAGE_CAMERA_ZOOM;
-      const baseZoom = !isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
-        ? CameraController.zoom
-        : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
-            ? GameState.cameraZoom
-            : stageBaseZoom);
+      const baseZoom = isStageOrCharEditor
+        ? 1
+        : (!isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
+            ? CameraController.zoom
+            : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
+                ? GameState.cameraZoom
+                : stageBaseZoom));
       const zoomOffset = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
         ? (Number(ChartEventController.camera && ChartEventController.camera.zoomOffset) || 0)
         : 0;

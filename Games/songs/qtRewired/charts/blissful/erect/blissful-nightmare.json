@@ -2093,6 +2093,17 @@
       "context": "NONE"
     },
     {
+      "time": -9800,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/introSong-erect.ogg",
+      "soundName": "introSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": -8900,
       "type": "play-sound",
       "lineId": "opponent",
@@ -2532,6 +2543,17 @@
       "sectionTimeUnit": "s"
     },
     {
+      "time": 232894.739,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/outroSong-erect.ogg",
+      "soundName": "outroSong-erect.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": 233352.739,
       "type": "play-animation",
       "lineId": "opponent",
@@ -2592,7 +2614,7 @@
   ],
   "spritesOnly": true,
   "introDuration": 9.8,
-  "endingDuration": 11,
+  "endingDuration": 12.6,
   "customStage": {
     "modified": true,
     "theme": "main",
@@ -2964,7 +2986,7 @@
         "cornerRadius": 0,
         "coordinateSpace": "vslice",
         "originTopLeft": true,
-        "_startedAt": 3241.5763
+        "_startedAt": 8479.2346
       },
       {
         "id": "st-image-1797558524996-404",
@@ -3557,7 +3579,7 @@
         "atlasData": null,
         "originTopLeft": true,
         "cornerRadius": 0,
-        "_startedAt": 3241.5763
+        "_startedAt": 8479.2346
       },
       {
         "id": "st-sprite-1797562019893-852",
@@ -4031,7 +4053,7 @@
         "atlasData": null,
         "cornerRadius": 0,
         "originTopLeft": true,
-        "_startedAt": 3241.5763
+        "_startedAt": 8479.2346
       },
       {
         "id": "st-sprite-1797562512036-101",
@@ -4505,14 +4527,14 @@
         "isTextureAtlas": false,
         "atlasData": null,
         "originTopLeft": true,
-        "_startedAt": 3241.5763
+        "_startedAt": 8479.2346
       },
       {
         "id": "char-opponent",
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 305,
+        "x": 445,
         "y": 1045,
         "scaleX": 1,
         "scaleY": 1,
@@ -4529,7 +4551,7 @@
         "type": "character",
         "role": "player",
         "name": "Player Character (BF)",
-        "x": 1330,
+        "x": 1305,
         "y": 1040,
         "scaleX": 1,
         "scaleY": 1,

@@ -824,7 +824,6 @@
     const stageCamSpeedRange = document.getElementById('stage-camera-speed-range');
     const stageCamSpeedInput = document.getElementById('stage-camera-speed');
     const stageCamSpeedReset = document.getElementById('btn-stage-camera-speed-reset');
-    console.log('[CamSpeed init]', { stageCamSpeedRange, stageCamSpeedInput });
     let stageCamSpeedEditInProgress = false;
     const applyStageCamSpeed = (rawValue, forceSync = false) => {
       ensureSongStageInitialized();
@@ -1617,6 +1616,166 @@
       if (item.type === 'character') {
         const song = AppState.activeSong;
         const isPlayer = item.role === 'player';
+        const target = (item.role === 'opponent' || item.role === 'player') ? item.role : (item.lineId || item.role);
+        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, target) : null;
+        if (sheet) {
+          const idleAnim = typeof getSpriteAnimationName === 'function'
+            ? getSpriteAnimationName(sheet, -1, false)
+            : null;
+          const mergedAnims = typeof getMergedSheetAnimations === 'function'
+            ? getMergedSheetAnimations(sheet)
+            : (sheet.animations || {});
+          const animKeys = Object.keys(mergedAnims);
+          const animName = (idleAnim && mergedAnims[idleAnim]?.length)
+            ? idleAnim
+            : (sheet.previewAnimation && mergedAnims[sheet.previewAnimation]?.length)
+              ? sheet.previewAnimation
+              : animKeys.find(k => Array.isArray(mergedAnims[k]) && mergedAnims[k].length);
+          const activeSheet = (animName && typeof resolveAnimationSourceSheet === 'function')
+            ? resolveAnimationSourceSheet(sheet, animName)
+            : sheet;
+          const frames = animName && activeSheet && activeSheet.animations
+            ? activeSheet.animations[animName]
+            : null;
+          const frame = Array.isArray(frames) && frames.length ? frames[0] : null;
+          if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
+            const timelineFrame = Number.isFinite(frame) ? frame : 0;
+            const mulMat = (p, m) => ({
+              a: p.a * m.a + p.c * m.b,
+              b: p.b * m.a + p.d * m.b,
+              c: p.a * m.c + p.c * m.d,
+              d: p.b * m.c + p.d * m.d,
+              e: p.a * m.e + p.c * m.f + p.e,
+              f: p.b * m.e + p.d * m.f + p.f
+            });
+            const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+            const walkAtlas = (tl, fIdx, pm, depth) => {
+              if (!tl || !Array.isArray(tl.L) || depth > 12) return;
+              for (let li = tl.L.length - 1; li >= 0; li--) {
+                const layer = tl.L[li];
+                if (!layer || !Array.isArray(layer.FR)) continue;
+                let activeKf = null;
+                for (let ki = 0; ki < layer.FR.length; ki++) {
+                  const kf = layer.FR[ki];
+                  const start = Number(kf.I) || 0;
+                  const dur = Math.max(1, Number(kf.DU) || 1);
+                  if (fIdx >= start && fIdx < start + dur) {
+                    activeKf = kf;
+                    break;
+                  }
+                }
+                if (!activeKf || !Array.isArray(activeKf.E)) continue;
+                const localOffset = Math.max(0, fIdx - (Number(activeKf.I) || 0));
+                for (let ei = 0; ei < activeKf.E.length; ei++) {
+                  const entry = activeKf.E[ei];
+                  if (!entry) continue;
+                  if (entry.ASI) {
+                    const sprite = activeSheet.atlasData.sprites[entry.ASI.N];
+                    if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
+                    const cm = mulMat(pm, extractAnimateMatrix2D(entry.ASI));
+                    const w = sprite.rotated ? sprite.h : sprite.w;
+                    const h = sprite.rotated ? sprite.w : sprite.h;
+                    const corners = [[0, 0], [w, 0], [w, h], [0, h]];
+                    for (const [cx, cy] of corners) {
+                      const tx = cm.a * cx + cm.c * cy + cm.e;
+                      const ty = cm.b * cx + cm.d * cy + cm.f;
+                      if (tx < bounds.minX) bounds.minX = tx;
+                      if (tx > bounds.maxX) bounds.maxX = tx;
+                      if (ty < bounds.minY) bounds.minY = ty;
+                      if (ty > bounds.maxY) bounds.maxY = ty;
+                    }
+                  } else if (entry.SI) {
+                    const si = entry.SI;
+                    const sym = activeSheet.atlasData.symbols[si.SN];
+                    if (!sym || !sym.TL) continue;
+                    const cm = mulMat(pm, extractAnimateMatrix2D(si));
+                    const firstFrame = Number(si.FF) || 0;
+                    const loopMode = si.LP || 'LP';
+                    const symTotal = getAnimateTimelineMaxFrames(sym.TL);
+                    let subFrame = firstFrame;
+                    if (loopMode === 'SF') {
+                      subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame));
+                    } else if (loopMode === 'PO') {
+                      subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame + localOffset));
+                    } else {
+                      subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
+                    }
+                    walkAtlas(sym.TL, subFrame, cm, depth + 1);
+                  }
+                }
+              }
+            };
+            walkAtlas(activeSheet.atlasData.mainTimeline, timelineFrame, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, 0);
+            if (Number.isFinite(bounds.minX)) {
+              const animationSettings = (sheet.animationSettings && sheet.animationSettings[animName]) ||
+                (activeSheet.animationSettings && activeSheet.animationSettings[animName]);
+              const baseOffsetX = Number.isFinite(activeSheet.offsetX) ? activeSheet.offsetX : (sheet.offsetX || 0);
+              const baseOffsetY = Number.isFinite(activeSheet.offsetY) ? activeSheet.offsetY : (sheet.offsetY || 0);
+              const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+                ? animationSettings.offsetX : baseOffsetX;
+              const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+                ? animationSettings.offsetY : baseOffsetY;
+              const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
+              const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
+              const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
+              const totalScaleX = (item.scaleX || 1) * sheetScaleX * flipScaleX;
+              const totalScaleY = (item.scaleY || 1) * sheetScaleY;
+
+              const x1 = item.x + offsetX + bounds.minX * totalScaleX;
+              const x2 = item.x + offsetX + bounds.maxX * totalScaleX;
+              const y1 = item.y + offsetY + bounds.minY * totalScaleY;
+              const y2 = item.y + offsetY + bounds.maxY * totalScaleY;
+              const left = Math.min(x1, x2);
+              const right = Math.max(x1, x2);
+              const top = Math.min(y1, y2);
+              const bottom = Math.max(y1, y2);
+              return shift({
+                cx: (left + right) / 2,
+                cy: (top + bottom) / 2,
+                halfW: (right - left) / 2,
+                halfH: (bottom - top) / 2
+              });
+            }
+          }
+          if (frame && Number.isFinite(frame.width) && frame.width > 0 && Number.isFinite(frame.height) && frame.height > 0) {
+            const animationSettings = (sheet.animationSettings && sheet.animationSettings[animName]) ||
+              (activeSheet.animationSettings && activeSheet.animationSettings[animName]);
+            const baseOffsetX = Number.isFinite(activeSheet.offsetX) ? activeSheet.offsetX : (sheet.offsetX || 0);
+            const baseOffsetY = Number.isFinite(activeSheet.offsetY) ? activeSheet.offsetY : (sheet.offsetY || 0);
+            const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+              ? animationSettings.offsetX : baseOffsetX;
+            const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+              ? animationSettings.offsetY : baseOffsetY;
+            const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
+            const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
+            const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
+            const totalScaleX = (item.scaleX || 1) * sheetScaleX * flipScaleX;
+            const totalScaleY = (item.scaleY || 1) * sheetScaleY;
+
+            const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
+            const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
+            const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
+            const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
+            const anchorX = item.originTopLeft ? 0 : -frameWidth / 2;
+            const anchorY = item.originTopLeft ? 0 : -frameHeight / 2;
+
+            const x1 = item.x + offsetX + (anchorX - frameX) * totalScaleX;
+            const x2 = item.x + offsetX + (anchorX - frameX + frame.width) * totalScaleX;
+            const y1 = item.y + offsetY + (anchorY - frameY) * totalScaleY;
+            const y2 = item.y + offsetY + (anchorY - frameY + frame.height) * totalScaleY;
+            const left = Math.min(x1, x2);
+            const right = Math.max(x1, x2);
+            const top = Math.min(y1, y2);
+            const bottom = Math.max(y1, y2);
+
+            return shift({
+              cx: (left + right) / 2,
+              cy: (top + bottom) / 2,
+              halfW: (right - left) / 2,
+              halfH: (bottom - top) / 2
+            });
+          }
+        }
         const line = item.lineId && getSongStrumLines(song).find(entry => entry.id === item.lineId);
         const custom = line && song.customCharacters && song.customCharacters.lines
           ? song.customCharacters.lines[line.id]
@@ -3833,7 +3992,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           ctx, spriteSheet, character.x + charScroll.dx, character.y + charScroll.dy, -1,
           character.scaleX || 1, character.scaleY || 1, 0.28, nowSec,
           { animation: ghostSpriteAnimation, startedAt: nowSec, frameIndex: 0 },
-          false,
+          isPlayer,
           Boolean(character.originTopLeft)
         );
       }

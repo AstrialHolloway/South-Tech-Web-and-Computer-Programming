@@ -1,6 +1,18 @@
 [
   {
-  "version": "v2.9",
+  "version": "v1.10 (Beta)",
+    "date": "2026-12-??",
+    "title": "Stage Fixes & Hitbox fixes",
+    "major": false,
+    "changes": [
+      "Fixed character hitboxes",
+      "Fixed Blissful Erect stage",
+      "Edited Blisful Erect & Nightmare events",
+      "More Soon...."
+    ]
+  },
+  {
+  "version": "v1.9",
     "date": "2026-12-18",
     "title": "Camera Movements & Scroll Factors",
     "major": true,
@@ -12,7 +24,7 @@
     ]
   },
   {
-  "version": "v2.8",
+  "version": "v1.8",
     "date": "2026-12-17",
     "title": "Intro & Outro fixs",
     "major": false,
@@ -24,7 +36,7 @@
     ]
   },
   {
-    "version": "v2.7",
+    "version": "v1.7",
     "date": "2026-12-17",
     "title": "Update Log & Stage Camera Fix",
     "major": false,

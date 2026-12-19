@@ -97,7 +97,7 @@
     // =========================================================================
     // 12. BETA WARNING POPUP (Toggle isBeta to false for non-beta releases)
     // =========================================================================
-    var isBeta = false;
+    var isBeta = true;
 
     (function initBetaWarning() {
       if (!isBeta) return;
@@ -264,6 +264,7 @@ let warningClosedAt = 0;
           const splash = document.getElementById('screen-splash');
           if (splash) {
             splash.classList.remove('hidden');
+            splash.classList.add('flex');
             splash.style.pointerEvents = 'auto';
             if (typeof startTitleIntro === 'function') {
               startTitleIntro();
