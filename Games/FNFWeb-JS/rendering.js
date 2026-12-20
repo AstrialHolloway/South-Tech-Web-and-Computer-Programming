@@ -389,7 +389,7 @@
 
     const imageAssetCache = new Map();
     const spriteFrameCache = new Map();
-    const MAX_CACHED_SPRITE_FRAMES = 250;
+    const MAX_CACHED_SPRITE_FRAMES = 1000;
 
     function dataUrlToBlobUrl(dataUrl) {
       try {
@@ -514,6 +514,22 @@
       }
 
       return merged;
+    }
+
+    function preloadAllCharacterSheets(song = AppState.activeSong) {
+      const sheets = song && song.customCharacters && song.customCharacters.spriteSheets;
+      if (!sheets || typeof sheets !== 'object') return Promise.resolve();
+      const jobs = [];
+      Object.values(sheets).forEach(sheet => {
+        getAllCharacterSheetSources(sheet).forEach(src => {
+          if (!src || !src.pngUrl) return;
+          const asset = getImageAsset(src.pngUrl);
+          if (asset && !asset.loaded && asset.image && typeof asset.image.decode === 'function') {
+            jobs.push(asset.image.decode().catch(() => {}));
+          }
+        });
+      });
+      return jobs.length ? Promise.all(jobs) : Promise.resolve();
     }
 
     function resolveAnimationSourceSheet(sheet, animationName) {
@@ -819,6 +835,7 @@
 
     function getAnimateTimelineMaxFrames(timeline) {
       if (!timeline || !Array.isArray(timeline.L)) return 1;
+      if (timeline._maxFrames !== undefined) return timeline._maxFrames;
       let maxF = 1;
       for (const layer of timeline.L) {
         if (!layer || !Array.isArray(layer.FR)) continue;
@@ -827,11 +844,116 @@
           if (end > maxF) maxF = end;
         }
       }
+      timeline._maxFrames = maxF;
       return maxF;
+    }
+
+    function getAnimateTimelineFrameBounds(atlasData, timeline, frameIndex, depth = 0, parentMatrix = null, bounds = null) {
+      if (!bounds) bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      if (!timeline || !Array.isArray(timeline.L) || depth > 12) return bounds;
+      const baseMatrix = parentMatrix || new DOMMatrix();
+
+      for (let li = timeline.L.length - 1; li >= 0; li--) {
+        const layer = timeline.L[li];
+        if (!layer || !Array.isArray(layer.FR)) continue;
+        let activeKf = null;
+        for (let ki = 0; ki < layer.FR.length; ki++) {
+          const kf = layer.FR[ki];
+          const start = Number(kf.I) || 0;
+          const dur = Math.max(1, Number(kf.DU) || 1);
+          if (frameIndex >= start && frameIndex < start + dur) {
+            activeKf = kf;
+            break;
+          }
+        }
+        if (!activeKf || !Array.isArray(activeKf.E)) continue;
+
+        const kfStart = Number(activeKf.I) || 0;
+        const localOffset = Math.max(0, frameIndex - kfStart);
+
+        for (let ei = 0; ei < activeKf.E.length; ei++) {
+          const entry = activeKf.E[ei];
+          if (!entry) continue;
+
+          if (entry.ASI) {
+            const asi = entry.ASI;
+            const sprite = atlasData.sprites[asi.N];
+            if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
+            const m = baseMatrix.multiply(extractAnimateMatrix2D(asi));
+            const corners = sprite.rotated
+              ? [
+                  new DOMPoint(0, 0),
+                  new DOMPoint(0, sprite.w),
+                  new DOMPoint(sprite.h, 0),
+                  new DOMPoint(sprite.h, sprite.w)
+                ]
+              : [
+                  new DOMPoint(0, 0),
+                  new DOMPoint(sprite.w, 0),
+                  new DOMPoint(0, sprite.h),
+                  new DOMPoint(sprite.w, sprite.h)
+                ];
+            for (const c of corners) {
+              const p = c.matrixTransform(m);
+              if (p.x < bounds.minX) bounds.minX = p.x;
+              if (p.y < bounds.minY) bounds.minY = p.y;
+              if (p.x > bounds.maxX) bounds.maxX = p.x;
+              if (p.y > bounds.maxY) bounds.maxY = p.y;
+            }
+          } else if (entry.SI) {
+            const si = entry.SI;
+            const sym = atlasData.symbols[si.SN];
+            if (!sym || !sym.TL) continue;
+            const m = baseMatrix.multiply(extractAnimateMatrix2D(si));
+            const firstFrame = Number(si.FF) || 0;
+            const loopMode = si.LP || 'LP';
+            const symTotal = getAnimateTimelineMaxFrames(sym.TL);
+            let subFrame = firstFrame;
+            if (loopMode === 'SF') {
+              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame));
+            } else if (loopMode === 'PO') {
+              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame + localOffset));
+            } else {
+              subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
+            }
+            getAnimateTimelineFrameBounds(atlasData, sym.TL, subFrame, depth + 1, m, bounds);
+          }
+        }
+      }
+      return bounds;
+    }
+
+    function getCachedAnimateMatrixArray(element) {
+      if (element._mat2D) return element._mat2D;
+      const mat2D = Array.isArray(element.M) ? element.M : (Array.isArray(element.MX) ? element.MX : null);
+      if (mat2D && mat2D.length >= 6) {
+        element._mat2D = [
+          Number(mat2D[0]) || 1,
+          Number(mat2D[1]) || 0,
+          Number(mat2D[2]) || 0,
+          Number(mat2D[3]) || 1,
+          Number(mat2D[4]) || 0,
+          Number(mat2D[5]) || 0
+        ];
+      } else if (Array.isArray(element.M3D) && element.M3D.length >= 16) {
+        const m = element.M3D;
+        element._mat2D = [
+          Number(m[0]) || 1,
+          Number(m[1]) || 0,
+          Number(m[4]) || 0,
+          Number(m[5]) || 1,
+          Number(m[12]) || 0,
+          Number(m[13]) || 0
+        ];
+      } else {
+        element._mat2D = [1, 0, 0, 1, 0, 0];
+      }
+      return element._mat2D;
     }
 
     function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0) {
       if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
+      const drawSource = imageAsset.bitmap || imageAsset.image;
       // Adobe Animate stores top-most layers first in L[], so iterate in reverse for painter's order
       for (let li = timeline.L.length - 1; li >= 0; li--) {
         const layer = timeline.L[li];
@@ -859,19 +981,19 @@
             const asi = entry.ASI;
             const sprite = atlasData.sprites[asi.N];
             if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
-            const m = extractAnimateMatrix2D(asi);
+            const m = getCachedAnimateMatrixArray(asi);
             ctx.save();
-            ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+            ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
             if (sprite.rotated) {
               ctx.rotate(-Math.PI / 2);
               ctx.drawImage(
-                imageAsset.bitmap || imageAsset.image,
+                drawSource,
                 sprite.x, sprite.y, sprite.w, sprite.h,
                 -sprite.w, 0, sprite.w, sprite.h
               );
             } else {
               ctx.drawImage(
-                imageAsset.bitmap || imageAsset.image,
+                drawSource,
                 sprite.x, sprite.y, sprite.w, sprite.h,
                 0, 0, sprite.w, sprite.h
               );
@@ -881,7 +1003,7 @@
             const si = entry.SI;
             const sym = atlasData.symbols[si.SN];
             if (!sym || !sym.TL) continue;
-            const m = extractAnimateMatrix2D(si);
+            const m = getCachedAnimateMatrixArray(si);
             const firstFrame = Number(si.FF) || 0;
             const loopMode = si.LP || 'LP';
             const symTotal = getAnimateTimelineMaxFrames(sym.TL);
@@ -894,7 +1016,7 @@
               subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
             }
             ctx.save();
-            ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+            ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
             if (si.C && si.C.M === 'Alpha' && Number.isFinite(Number(si.C.AM))) {
               ctx.globalAlpha *= Math.max(0, Math.min(1, Number(si.C.AM)));
             }
@@ -1004,6 +1126,22 @@
 
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
         const timelineFrame = Number.isFinite(frame) ? frame : 0;
+        if (!originTopLeft) {
+          if (!activeSheet._cachedBottomCenterAnchor) {
+            const idleAnimName = getSpriteAnimationName(activeSheet, -1, false);
+            const idleFrames = idleAnimName && activeSheet.animations && activeSheet.animations[idleAnimName];
+            const refFrame = Array.isArray(idleFrames) && Number.isFinite(idleFrames[0]) ? idleFrames[0] : 0;
+            const refBounds = getAnimateTimelineFrameBounds(
+              activeSheet.atlasData,
+              activeSheet.atlasData.mainTimeline,
+              refFrame
+            );
+            activeSheet._cachedBottomCenterAnchor = (Number.isFinite(refBounds.minX) && Number.isFinite(refBounds.maxY))
+              ? { x: -(refBounds.minX + refBounds.maxX) / 2, y: -refBounds.maxY }
+              : { x: 0, y: 0 };
+          }
+          ctx.translate(activeSheet._cachedBottomCenterAnchor.x, activeSheet._cachedBottomCenterAnchor.y);
+        }
         renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0);
         ctx.restore();
         return;
@@ -1022,7 +1160,7 @@
 
       const frameSource = getCachedSpriteFrame(imageAsset, frame);
       const anchorX = originTopLeft ? 0 : -frameWidth / 2;
-      const anchorY = originTopLeft ? 0 : -frameHeight / 2;
+      const anchorY = originTopLeft ? 0 : -frameHeight;
       ctx.drawImage(
         frameSource,
         anchorX - frameX, anchorY - frameY, frame.width, frame.height
@@ -1671,6 +1809,7 @@
       ctx.globalAlpha = opacity !== undefined ? opacity : 1;
       ctx.translate(x, y);
       ctx.scale(scaleX || 1, scaleY || 1);
+      ctx.translate(0, -75);
 
       const bpm = (AppState.activeSong && AppState.activeSong.bpm) || 120;
       const rig = getCharacterRigTransform(pose, nowSec, bpm);
@@ -1722,7 +1861,7 @@
       }
     }
 
-    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}, lineAltIdle = null, layerMode = 'all') {
+    function renderSongStage(ctx, width, height, song = AppState.activeSong, bfPose = -1, cpuPose = -1, nowSec = performance.now() / 1000, linePoses = {}, lineAltIdle = null, layerMode = 'all', cameraApplied = false) {
       const stageData = (song && song.customStage && Array.isArray(song.customStage.items))
         ? song.customStage
         : createDefaultStageData(song);
@@ -1754,25 +1893,27 @@
       
 
       ctx.save();
-      ctx.scale(scaleXRatio, scaleYRatio);
+      if (!cameraApplied) {
+        ctx.scale(scaleXRatio, scaleYRatio);
+      }
       const isCharEditor = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
         typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
       const stageBaseZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : DEFAULT_STAGE_CAMERA_ZOOM;
-      const baseZoom = isStageOrCharEditor
+      const baseZoom = (isStageOrCharEditor || cameraApplied)
         ? 1
-        : (!isStageOrCharEditor && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
-            ? CameraController.zoom
-            : (!isStageOrCharEditor && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
-                ? GameState.cameraZoom
+        : (typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
+            ? GameState.cameraZoom
+            : (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom)
+                ? CameraController.zoom
                 : stageBaseZoom));
-      const zoomOffset = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
+      const zoomOffset = !(isStageOrCharEditor || cameraApplied) && typeof ChartEventController !== 'undefined'
         ? (Number(ChartEventController.camera && ChartEventController.camera.zoomOffset) || 0)
         : 0;
       const rawEffectiveZoom = baseZoom + zoomOffset;
       const effectiveZoom = typeof clampStageCameraZoom === 'function'
         ? clampStageCameraZoom(rawEffectiveZoom)
         : Math.max(MIN_STAGE_CAMERA_ZOOM, Math.min(MAX_STAGE_CAMERA_ZOOM, rawEffectiveZoom));
-      if (effectiveZoom !== 1) {
+      if (!cameraApplied && effectiveZoom !== 1) {
         ctx.translate(640, 360);
         ctx.scale(effectiveZoom, effectiveZoom);
         ctx.translate(-640, -360);
@@ -1815,10 +1956,10 @@
           : 1;
         const parallaxX = isStageOrCharEditor
           ? (window._editorCamOffset ? window._editorCamOffset.x * (1 - scrollX) : 0)
-          : -camOffsetX * scrollX;
+          : (cameraApplied ? camOffsetX * (1 - scrollX) : -camOffsetX * scrollX);
         const parallaxY = isStageOrCharEditor
           ? (window._editorCamOffset ? window._editorCamOffset.y * (1 - scrollY) : 0)
-          : -camOffsetY * scrollY;
+          : (cameraApplied ? camOffsetY * (1 - scrollY) : -camOffsetY * scrollY);
         ctx.save();
         if (parallaxX !== 0 || parallaxY !== 0) {
           ctx.translate(parallaxX, parallaxY);
@@ -1868,7 +2009,7 @@
               item.scaleX || 1, item.scaleY || 1,
               item.opacity !== undefined ? item.opacity : 1,
               nowSec, effectiveLinePose, isAltIdle,
-              Boolean(item.originTopLeft)
+              false
             );
             ctx.restore();
             continue;
@@ -1940,9 +2081,13 @@
           if (item.pngUrl && item.animations && typeof item.animations === 'object') {
             const asset = getImageAsset(item.pngUrl);
             if (asset && asset.loaded) {
-              const animKeys = Object.keys(item.animations).filter(
-                k => Array.isArray(item.animations[k]) && item.animations[k].length > 0
-              );
+              if (item._animKeysRef !== item.animations || !Array.isArray(item._animKeys)) {
+                item._animKeys = Object.keys(item.animations).filter(
+                  k => Array.isArray(item.animations[k]) && item.animations[k].length > 0
+                );
+                item._animKeysRef = item.animations;
+              }
+              const animKeys = item._animKeys;
               let animName = item.defaultAnimation && animKeys.includes(item.defaultAnimation)
                 ? item.defaultAnimation
                 : animKeys[0];

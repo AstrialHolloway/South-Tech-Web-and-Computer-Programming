@@ -5,7 +5,7 @@
     "preset": "custom",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/bf-recon.gif",
     "flip": false,
-    "healthColor": "#31b0d1",
+    "healthColor": "#00d1cf",
     "scale": 2,
     "offsetX": 12,
     "offsetY": 2,
@@ -646,7 +646,7 @@
           "name": "right0009"
         }
       ],
-      "singUPmiss": [
+      "singUP-miss": [
         {
           "x": 1369,
           "y": 2819,
@@ -805,7 +805,7 @@
           "name": "MISSup0013"
         }
       ],
-      "singDOWNmiss": [
+      "singDOWN-miss": [
         {
           "x": 896,
           "y": 2819,
@@ -964,7 +964,7 @@
           "name": "MISSdown0013"
         }
       ],
-      "singLEFTmiss": [
+      "singLEFT-miss": [
         {
           "x": 4518,
           "y": 1377,
@@ -1123,7 +1123,7 @@
           "name": "MISSleft0013"
         }
       ],
-      "singRIGHTmiss": [
+      "singRIGHT-miss": [
         {
           "x": 1376,
           "y": 1415,
@@ -1289,10 +1289,10 @@
       "singDOWN": "down",
       "singLEFT": "left",
       "singRIGHT": "right",
-      "singUPmiss": "MISSup",
-      "singDOWNmiss": "MISSdown",
-      "singLEFTmiss": "MISSleft",
-      "singRIGHTmiss": "MISSright"
+      "singUP-miss": "MISSup",
+      "singDOWN-miss": "MISSdown",
+      "singLEFT-miss": "MISSleft",
+      "singRIGHT-miss": "MISSright"
     },
     "atlasFrames": [
       {
@@ -4981,14 +4981,14 @@
       "singUP": {
         "prefix": "up",
         "offsetX": -28,
-        "offsetY": -10,
+        "offsetY": 0,
         "fps": 24,
         "looped": false
       },
       "singDOWN": {
         "prefix": "down",
         "offsetX": -23,
-        "offsetY": 18,
+        "offsetY": -2,
         "fps": 24,
         "looped": false
       },
@@ -5001,36 +5001,36 @@
       },
       "singRIGHT": {
         "prefix": "right",
-        "offsetX": 12,
-        "offsetY": 6,
+        "offsetX": 23,
+        "offsetY": 1,
         "fps": 24,
         "looped": false
       },
-      "singUPmiss": {
+      "singUP-miss": {
         "prefix": "MISSup",
         "offsetX": -35,
-        "offsetY": 213,
+        "offsetY": 117,
         "fps": 24,
         "looped": false
       },
-      "singDOWNmiss": {
+      "singDOWN-miss": {
         "prefix": "MISSdown",
         "offsetX": -19,
-        "offsetY": 17,
+        "offsetY": -6,
         "fps": 24,
         "looped": false
       },
-      "singLEFTmiss": {
+      "singLEFT-miss": {
         "prefix": "MISSleft",
         "offsetX": -39,
         "offsetY": 0,
         "fps": 24,
         "looped": false
       },
-      "singRIGHTmiss": {
+      "singRIGHT-miss": {
         "prefix": "MISSright",
-        "offsetX": 17,
-        "offsetY": 5,
+        "offsetX": 27,
+        "offsetY": -5,
         "fps": 24,
         "looped": false
       }

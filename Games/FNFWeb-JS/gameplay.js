@@ -633,6 +633,12 @@
           ]);
         }
 
+        if (typeof StageSubtitleController !== 'undefined' && typeof StageSubtitleController.preloadFontsForSong === 'function') {
+          await StageSubtitleController.preloadFontsForSong(song);
+        }
+        if (typeof preloadAllCharacterSheets === 'function') {
+          await preloadAllCharacterSheets(song);
+        }
         setProgress(100, 'Ready!');
         await new Promise(resolve => setTimeout(resolve, 120));
       } finally {
@@ -1556,7 +1562,7 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
-      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo');
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo', true);
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
         EventVideoController.draw(ctx, 1280, 720, 'stage');
       }
@@ -1570,7 +1576,7 @@
       ctx.translate(viewW / 2 + shakeX + panX * stageScale, viewH / 2 + shakeY + panY * stageScale);
       ctx.scale(stageScale * effectiveZoom, stageScale * effectiveZoom);
       ctx.translate(-camX, -camY);
-      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo');
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo', true);
       ctx.restore();
 
       // Blackout & Camera Flash layers (cover stage, video events & above-video stage elements, beneath subtitles & HUD)

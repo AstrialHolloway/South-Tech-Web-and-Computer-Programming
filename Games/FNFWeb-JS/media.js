@@ -1274,7 +1274,9 @@
     const StageSubtitleController = {
       activeSubtitles: [],
       loadedFonts: new Set(),
+      pendingFonts: new Map(),
       failedFonts: new Set(),
+      fontVersion: 0,
       lastTickPerf: null,
 
       reset() {
@@ -1289,16 +1291,81 @@
         if (this.loadedFonts.has(family) || this.failedFonts.has(family) || typeof FontFace === 'undefined') {
           return family;
         }
-        this.loadedFonts.add(family);
+        if (this.pendingFonts.has(family)) {
+          return family;
+        }
         const fontUrl = `fonts/${encodeURIComponent(cleanName)}.${cleanExt}`;
         const face = new FontFace(family, `url("${fontUrl}")`);
-        face.load().then(loaded => {
+        const loadPromise = face.load().then(loaded => {
           document.fonts.add(loaded);
+          this.loadedFonts.add(family);
+          this.pendingFonts.delete(family);
+          this.fontVersion++;
         }).catch(() => {
-          this.loadedFonts.delete(family);
+          this.pendingFonts.delete(family);
           this.failedFonts.add(family);
         });
+        this.pendingFonts.set(family, loadPromise);
         return family;
+      },
+
+      preloadFontsForSong(song) {
+        const events = Array.isArray(song?.events) ? song.events : [];
+        const jobs = [];
+        for (let i = 0; i < events.length; i++) {
+          const ev = events[i];
+          if (!ev || ev.type !== 'subtitle') continue;
+          const family = this.ensureFont(ev.fontName, ev.fontExt);
+          const pending = this.pendingFonts.get(family);
+          if (pending) jobs.push(pending);
+        }
+        return jobs.length ? Promise.all(jobs) : Promise.resolve();
+      },
+
+      bakeSprite(sub, viewH) {
+        const scaleFactor = viewH / 720;
+        const scaledFontSize = Math.max(8, sub.fontSize * scaleFactor);
+        const fontSpec = `bold ${scaledFontSize}px "${sub.fontFamily}", ${sub.fallbackFont}`;
+        const lineHeight = scaledFontSize * 1.25;
+        const pad = Math.ceil(10 * scaleFactor);
+
+        if (!sub.spriteCanvas) {
+          sub.spriteCanvas = document.createElement('canvas');
+        }
+        const off = sub.spriteCanvas;
+        const octx = off.getContext('2d');
+        octx.font = fontSpec;
+
+        let maxW = 0;
+        for (let j = 0; j < sub.lines.length; j++) {
+          const w = octx.measureText(sub.lines[j]).width;
+          if (w > maxW) maxW = w;
+        }
+        const totalTextH = Math.max(lineHeight, sub.lines.length * lineHeight);
+        const bgW = Math.ceil(maxW + pad * 2);
+        const bgH = Math.ceil(totalTextH + pad * 2);
+
+        off.width = Math.max(1, bgW);
+        off.height = Math.max(1, bgH);
+
+        octx.fillStyle = 'rgba(0, 0, 0, 0.667)';
+        octx.fillRect(0, 0, bgW, bgH);
+
+        octx.font = fontSpec;
+        octx.textAlign = 'center';
+        octx.textBaseline = 'top';
+        octx.fillStyle = sub.color;
+        const cx = bgW / 2;
+        for (let j = 0; j < sub.lines.length; j++) {
+          octx.fillText(sub.lines[j], cx, pad + j * lineHeight);
+        }
+
+        sub.bgW = bgW;
+        sub.bgH = bgH;
+        sub.pad = pad;
+        sub.totalTextH = totalTextH;
+        sub.cachedViewH = viewH;
+        sub.cachedFontVersion = this.fontVersion;
       },
 
       trigger(ev, song) {
@@ -1325,14 +1392,24 @@
         const fontExt = ev.fontExt === 'ttf' ? 'ttf' : 'otf';
         const fontFamily = this.ensureFont(fontName, fontExt);
         const fontSize = Math.max(1, Math.min(9999, parseFloat(ev.textSize) || 24));
+        const fallbackFont = fontName.toLowerCase().includes('pixel')
+          ? '"Press Start 2P", "JetBrains Mono", monospace'
+          : '"Rubik Mono One", sans-serif';
 
         this.activeSubtitles.push({
-          message,
+          lines: message.split('\n'),
           holdTime,
           color,
           fontFamily,
-          fontName,
+          fallbackFont,
           fontSize,
+          spriteCanvas: null,
+          bgW: 0,
+          bgH: 0,
+          pad: 0,
+          totalTextH: 0,
+          cachedViewH: -1,
+          cachedFontVersion: -1,
           phase: 'enter', // 'enter' | 'hold' | 'exit'
           elapsed: 0
         });
@@ -1350,86 +1427,55 @@
         const scaleFactor = viewH / 720;
         const enterDur = 0.15;
         const exitDur = 0.15;
+        const centerX = viewW / 2;
+        const offsetPx = (downscroll ? -10 : 10) * scaleFactor;
 
+        ctx.save();
         for (let i = this.activeSubtitles.length - 1; i >= 0; i--) {
           const sub = this.activeSubtitles[i];
           sub.elapsed += dt;
 
           let alpha = 1;
           let yOffset = 0;
-          const enterOffset = (downscroll ? -10 : 10) * scaleFactor;
-          const exitOffset = (downscroll ? -10 : 10) * scaleFactor;
 
           if (sub.phase === 'enter') {
             const t = Math.min(1, sub.elapsed / enterDur);
-            // FlxEase.quadOut: t * (2 - t)
-            const eased = t * (2 - t);
+            const eased = t * (2 - t); // FlxEase.quadOut
             alpha = eased;
-            yOffset = enterOffset * (1 - eased);
+            yOffset = offsetPx * (1 - eased);
             if (t >= 1) {
               sub.phase = 'hold';
               sub.elapsed = 0;
             }
           } else if (sub.phase === 'hold') {
-            alpha = 1;
-            yOffset = 0;
             if (sub.elapsed >= sub.holdTime) {
               sub.phase = 'exit';
               sub.elapsed = 0;
             }
           } else if (sub.phase === 'exit') {
             const t = Math.min(1, sub.elapsed / exitDur);
-            // FlxEase.quadIn: t * t
-            const eased = t * t;
+            const eased = t * t; // FlxEase.quadIn
             alpha = 1 - eased;
-            yOffset = exitOffset * eased;
+            yOffset = offsetPx * eased;
             if (t >= 1) {
               this.activeSubtitles.splice(i, 1);
               continue;
             }
           }
 
-          const scaledFontSize = Math.max(8, sub.fontSize * scaleFactor);
-          const fallbackFont = sub.fontName.toLowerCase().includes('pixel')
-            ? '"Press Start 2P", "JetBrains Mono", monospace'
-            : '"Rubik Mono One", sans-serif';
-          const fontSpec = `bold ${scaledFontSize}px "${sub.fontFamily}", ${fallbackFont}`;
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-          ctx.font = fontSpec;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-
-          const lines = sub.message.split('\n');
-          const lineHeight = scaledFontSize * 1.25;
-          let maxTextW = 0;
-          lines.forEach(line => {
-            maxTextW = Math.max(maxTextW, ctx.measureText(line).width);
-          });
-          const totalTextH = Math.max(lineHeight, lines.length * lineHeight);
+          if (sub.cachedViewH !== viewH || sub.cachedFontVersion !== this.fontVersion) {
+            this.bakeSprite(sub, viewH);
+          }
 
           const baseTargetY = downscroll
             ? 175 * scaleFactor
-            : viewH - 175 * scaleFactor - totalTextH;
+            : viewH - 175 * scaleFactor - sub.totalTextH;
           const drawY = baseTargetY + yOffset;
-          const centerX = viewW / 2;
-          const pad = 10 * scaleFactor;
 
-          // textBG (0xAA000000 -> rgba(0, 0, 0, 0.667))
-          const bgW = maxTextW + pad * 2;
-          const bgH = totalTextH + pad * 2;
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.667)';
-          ctx.fillRect(centerX - bgW / 2, drawY - pad, bgW, bgH);
-
-          // Subtitle text
-          ctx.fillStyle = sub.color;
-          lines.forEach((line, idx) => {
-            ctx.fillText(line, centerX, drawY + idx * lineHeight);
-          });
-
-          ctx.restore();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.drawImage(sub.spriteCanvas, Math.round(centerX - sub.bgW / 2), Math.round(drawY - sub.pad));
         }
+        ctx.restore();
       }
     };
 

@@ -3,11 +3,19 @@
   "version": "v1.10 (Beta)",
     "date": "2026-12-??",
     "title": "Stage Fixes & Hitbox fixes",
-    "major": false,
+    "major": true,
     "changes": [
-      "Fixed character hitboxes",
-      "Fixed Blissful Erect stage",
-      "Edited Blisful Erect & Nightmare events",
+      "Fixed character hitboxes not being the correct size (WIP),",
+      "Fixed Blissful Erect stage offsets,",
+      "Edited Blisful Erect & Nightmare events,",
+      "Fixed Recontainment Stage offsets,",
+      "Edited Recontainment events to include camera movements,",
+      "Fixed Recontainment character sprites to be Multi-Sparrow assets for better preformance,",
+      "Fixed issue with subtitle event fonts (changing event to be a dropdown for fonts next update),",
+      "Fixed an issue where if an animation plays that hasent played before would cause lag,",
+      "Fixed stage character alignments to be at the bottom middle of their hitbox for better positioning,",
+      "Added a beta warning popup if the current version you are playing on is a beta build,",
+      "Added better system for checking if a user is on mobile,",
       "More Soon...."
     ]
   },
@@ -17,9 +25,9 @@
     "title": "Camera Movements & Scroll Factors",
     "major": true,
     "changes": [
-      "Added camera movements",
-      "Added scroll factors to stage elements",
-      "Working on fixing songs sprite stages so please be patient",
+      "Added camera movements,",
+      "Added scroll factors to stage elements,",
+      "Working on fixing songs sprite stages so please be patient,",
       "Working on fixing  character offsets so please be patient"
     ]
   },
@@ -29,9 +37,9 @@
     "title": "Intro & Outro fixs",
     "major": false,
     "changes": [
-      "Made it so gui and strumlines are not visible in the intro our outro parts of a song",
-      "Fixed some small issues with the way intros and outros worked",
-      "Made it so if there another note within a 250 miliseconds of another it holds the players animation for less anim studder",
+      "Made it so gui and strumlines are not visible in the intro our outro parts of a song,",
+      "Fixed some small issues with the way intros and outros worked,",
+      "Made it so if there another note within a 250 miliseconds of another it holds the players animation for less anim studder,",
       "Fixed animations in intro and outro of Blissful (Erect Mix)"
     ]
   },
@@ -41,10 +49,10 @@
     "title": "Update Log & Stage Camera Fix",
     "major": false,
     "changes": [
-      "Added Update Log menu button and panel",
-      "Logs are now loaded dynamically from updateLog.json",
-      "Fixed the stage camera zoom being called twice so the stage camera was 2x the set value",
-      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates later"
+      "Added Update Log menu button and panel,",
+      "Logs are now loaded dynamically from updateLog.json,",
+      "Fixed the stage camera zoom being called twice so the stage camera was 2x the set value,",
+      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates later,"
     ]
   }
 ]

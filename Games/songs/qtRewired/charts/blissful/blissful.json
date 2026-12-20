@@ -778,6 +778,17 @@
       "context": "NONE"
     },
     {
+      "time": -4000,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/introSong-default.ogg",
+      "soundName": "introSong-default.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": -3478.261,
       "type": "play-sound",
       "lineId": "opponent",
@@ -789,7 +800,7 @@
       "stopSounds": false
     },
     {
-      "time": 0,
+      "time": 51,
       "type": "character-focus",
       "lineId": "opponent"
     },
@@ -849,6 +860,13 @@
       "lineId": "player"
     },
     {
+      "time": 83260.87,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 97391,
       "type": "character-focus",
       "lineId": "opponent"
@@ -859,9 +877,11 @@
       "lineId": "player"
     },
     {
-      "time": 125217,
+      "time": 111304.348,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 125869.565,
@@ -872,6 +892,13 @@
       "context": "NONE"
     },
     {
+      "time": 125869.565,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 127494.565,
       "type": "play-animation",
       "lineId": "opponent",
@@ -880,9 +907,11 @@
       "context": "NONE"
     },
     {
-      "time": 131957,
+      "time": 127494.565,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 138260.87,
@@ -893,9 +922,11 @@
       "context": "NONE"
     },
     {
-      "time": 139130,
+      "time": 138260.87,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 140000,
@@ -906,6 +937,13 @@
       "context": "NONE"
     },
     {
+      "time": 140000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 141375,
       "type": "play-animation",
       "lineId": "player",
@@ -914,9 +952,11 @@
       "context": "NONE"
     },
     {
-      "time": 146087,
+      "time": 141375,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 153043.478,
@@ -927,9 +967,23 @@
       "context": "NONE"
     },
     {
+      "time": 153043.478,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 154783,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": 156086.957,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     }
   ],
   "audioTracks": [
@@ -967,64 +1021,133 @@
         "type": "builtInBg",
         "name": "Main Stage Backdrop",
         "x": 640,
-        "y": 360,
+        "y": 365,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0
       },
       {
         "id": "st-image-1797444567123-93",
         "type": "image",
         "name": "BG",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliterated/bg.png",
-        "x": 640,
-        "y": 385,
+        "x": -649,
+        "y": -42,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 0.99,
+        "scrollY": 0.99,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797727237182-694",
+        "type": "image",
+        "name": "tv_shadow",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliterated/tv_shadow.png",
+        "x": -150,
+        "y": 530,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 0.99,
+        "scrollY": 0.99,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
       },
       {
         "id": "char-opponent",
         "type": "character",
         "role": "opponent",
         "name": "QT",
-        "x": 515,
-        "y": 490,
+        "x": 380,
+        "y": 920,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "char-player",
         "type": "character",
         "role": "player",
         "name": "Boyfriend",
-        "x": 1013,
-        "y": 486,
+        "x": 1040,
+        "y": 913,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": false
       },
       {
         "id": "st-image-1797444610521-522",
         "type": "image",
-        "name": "Image Layer",
+        "name": "TVFront",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliterated/fg.png",
-        "x": 611,
-        "y": 810,
+        "x": -314,
+        "y": 873,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1.35,
+        "scrollY": 1.35,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797727070287-826",
+        "type": "image",
+        "name": "TVFrontShine",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliterated/fg_shine.png",
+        "x": 45,
+        "y": 873,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1.35,
+        "scrollY": 1.35,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
       }
-    ]
+    ],
+    "cameraPositions": {
+      "opponent": {
+        "x": 540,
+        "y": 515
+      },
+      "center": {
+        "x": 640,
+        "y": 500
+      },
+      "player": {
+        "x": 740,
+        "y": 515
+      }
+    }
   },
   "customCharacters": {
     "opponent": [
@@ -6671,6 +6794,10 @@
                 }
               },
               "totalFrames": 223
+            },
+            "_cachedBottomCenterAnchor": {
+              "x": -0.6710000000000207,
+              "y": -213.18736199999998
             }
           }
         ],
@@ -106259,7 +106386,11 @@
           },
           "totalFrames": 313
         },
-        "linkedSheets": []
+        "linkedSheets": [],
+        "_cachedBottomCenterAnchor": {
+          "x": 157.94618600159882,
+          "y": -210.17693499894813
+        }
       }
     },
     "characterIcons": {

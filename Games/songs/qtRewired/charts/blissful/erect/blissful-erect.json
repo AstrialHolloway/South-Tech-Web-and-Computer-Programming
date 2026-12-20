@@ -2539,7 +2539,7 @@
   "customStage": {
     "modified": true,
     "theme": "main",
-    "cameraZoom": 0.75,
+    "cameraZoom": 0.65,
     "items": [
       {
         "id": "bg-sky",
@@ -2907,7 +2907,7 @@
         "cornerRadius": 0,
         "coordinateSpace": "vslice",
         "originTopLeft": true,
-        "_startedAt": 5239.2583
+        "_startedAt": 4405.7086
       },
       {
         "id": "st-image-1797558524996-404",
@@ -3500,7 +3500,7 @@
         "atlasData": null,
         "originTopLeft": true,
         "cornerRadius": 0,
-        "_startedAt": 5239.2585
+        "_startedAt": 4405.7086
       },
       {
         "id": "st-sprite-1797562019893-852",
@@ -3974,7 +3974,7 @@
         "atlasData": null,
         "cornerRadius": 0,
         "originTopLeft": true,
-        "_startedAt": 5239.2585
+        "_startedAt": 4405.708699999999
       },
       {
         "id": "st-sprite-1797562512036-101",
@@ -4448,15 +4448,15 @@
         "isTextureAtlas": false,
         "atlasData": null,
         "originTopLeft": true,
-        "_startedAt": 5239.2585
+        "_startedAt": 4405.708699999999
       },
       {
         "id": "char-opponent",
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 445,
-        "y": 1045,
+        "x": 305,
+        "y": 1289,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
@@ -4472,8 +4472,8 @@
         "type": "character",
         "role": "player",
         "name": "Player Character (BF)",
-        "x": 1305,
-        "y": 1040,
+        "x": 1330,
+        "y": 1285,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
@@ -4504,16 +4504,16 @@
     ],
     "cameraPositions": {
       "opponent": {
-        "x": 540,
-        "y": 550
+        "x": 700,
+        "y": 1000
       },
       "center": {
-        "x": 640,
-        "y": 515
+        "x": 800,
+        "y": 960
       },
       "player": {
-        "x": 740,
-        "y": 550
+        "x": 900,
+        "y": 1000
       }
     },
     "cameraSpeed": 2,
@@ -378531,6 +378531,10 @@
             }
           },
           "totalFrames": 313
+        },
+        "_cachedBottomCenterAnchor": {
+          "x": 157.94618600159882,
+          "y": -210.17693499894813
         }
       },
       "player": {
@@ -452652,6 +452656,10 @@
             }
           },
           "totalFrames": 223
+        },
+        "_cachedBottomCenterAnchor": {
+          "x": -0.6710000000000207,
+          "y": -213.18736199999998
         }
       }
     },

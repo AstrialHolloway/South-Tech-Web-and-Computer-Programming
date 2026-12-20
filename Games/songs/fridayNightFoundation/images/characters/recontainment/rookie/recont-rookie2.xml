@@ -1,7 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <TextureAtlas imagePath="Rookie2.png">
-	<!-- Created with Adobe Animate version 22.0.0.93 -->
-	<!-- http://www.adobe.com/products/animate.html -->
 	<SubTexture name="cheer0000" x="2" y="2" width="844" height="1294"/>
 	<SubTexture name="cheer0001" x="2" y="2" width="844" height="1294"/>
 	<SubTexture name="cheer0002" x="848" y="2" width="844" height="1294"/>
@@ -30,8 +28,8 @@
 	<SubTexture name="cheer0025" x="2540" y="1298" width="844" height="1294"/>
 	<SubTexture name="cheer0026" x="3386" y="1298" width="844" height="1294"/>
 	<SubTexture name="cheer0027" x="3386" y="1298" width="844" height="1294"/>
-	<SubTexture name="down20000" x="4232" y="1298" width="636" height="937"/>
-	<SubTexture name="down20001" x="4232" y="1298" width="636" height="937"/>
+	<SubTexture name="down20000" x="4232" y="1327" width="636" height="970"/>
+	<SubTexture name="down20001" x="4232" y="1327" width="636" height="970" rotated="true"/>
 	<SubTexture name="down20002" x="4870" y="1298" width="636" height="937"/>
 	<SubTexture name="down20003" x="4870" y="1298" width="636" height="937"/>
 	<SubTexture name="down20004" x="4870" y="1298" width="636" height="937"/>

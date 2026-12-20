@@ -1,0 +1,708 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Recontainment",
+  "bpm": 130,
+  "exportedAt": "2026-12-20T05:55:09.148Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/videos/RecontainmentTransition.mp4",
+      "videoName": "RecontainmentTransition.mp4",
+      "loop": false,
+      "muteAudio": true,
+      "fit": "cover"
+    },
+    {
+      "time": 57.052,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 0
+    },
+    {
+      "time": 15231,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Target sighted!",
+      "duration": 1,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 16500,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Initiating recontainment procedure.",
+      "duration": 2,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 18923,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Time to earn your pay!",
+      "duration": 1,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 20307.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23307.692,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 25846.154,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28615.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 30461.538,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 41538.462,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 46615.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 51807.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 59653.846,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 64500,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 70038.462,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 73385,
+      "type": "toggle-alt-idle",
+      "lineId": "custom-1796738604571-edr9k2",
+      "enableSing": true,
+      "enableIdle": true
+    },
+    {
+      "time": 73385,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "rook",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 73385,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "Lock_in",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 73385,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Get in there, Rook!",
+      "duration": 1,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 73385,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 74423,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Roger that!",
+      "duration": 0.8,
+      "useIconColor": true,
+      "strumLineIndex": 2,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 77884.615,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 80423.077,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 82961.538,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 83538,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "donthavetime",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 83538,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Ugh!",
+      "duration": 0.5,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 84346,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "We don't have time for this!",
+      "duration": 1.25,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 85615.385,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 88154,
+      "type": "play-animation",
+      "lineId": "custom-1796738609517-1p6btu",
+      "animation": "sleep",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 88154,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 90807.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 93346,
+      "type": "toggle-alt-idle",
+      "lineId": "opponent",
+      "enableSing": true,
+      "enableIdle": true
+    },
+    {
+      "time": 93346,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "Visor_equip",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 93346,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 95307.692,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 96000,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 101076.923,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 106384.615,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 108923.077,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 111576.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 114115.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 114923,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "ur going",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 114923,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Where do you think you're going?",
+      "duration": 1.5,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 116307.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 116423,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 121846.154,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 126807.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 132346,
+      "type": "toggle-alt-idle",
+      "lineId": "opponent",
+      "enableSing": false,
+      "enableIdle": false
+    },
+    {
+      "time": 132346,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "Visor_unequip",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 132346.154,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 133615,
+      "type": "toggle-alt-idle",
+      "lineId": "custom-1796738609517-1p6btu",
+      "enableSing": true,
+      "enableIdle": true
+    },
+    {
+      "time": 133615,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "bampot",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 133615,
+      "type": "play-animation",
+      "lineId": "custom-1796738609517-1p6btu",
+      "animation": "wakeup",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 133615,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "No slacking, you bampot!",
+      "duration": 1,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 133615,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 135462,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "Get going!",
+      "duration": 0.5,
+      "useIconColor": true,
+      "strumLineIndex": 0,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 136500,
+      "type": "subtitle",
+      "lineId": "opponent",
+      "text": "I've got this.",
+      "duration": 1,
+      "useIconColor": true,
+      "strumLineIndex": 3,
+      "charIndex": 0,
+      "customColorEnabled": false,
+      "customColor": "#FFFFFF",
+      "fontName": "courierNew",
+      "fontExt": "ttf",
+      "textSize": 24
+    },
+    {
+      "time": 137538,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 142615.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 147807.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 153115.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 155538.462,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 158307.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 158308,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 163384.615,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 168576.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 168692,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 171230.769,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 173884.615,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 176423,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 176423.077,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 179076.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 181615.385,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 184269,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 184269.231,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 186807.692,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 189461.538,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 189462,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 194538.462,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 199269,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 199269,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 202385,
+      "type": "play-animation",
+      "lineId": "custom-1796738604571-edr9k2",
+      "animation": "cheer",
+      "forced": true,
+      "context": "NONE"
+    },
+    {
+      "time": 212769.231,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": true,
+      "fadeOut": false,
+      "fadeTime": 0
+    }
+  ]
+}

@@ -1546,13 +1546,13 @@
     }
 
     function getEditorCameraOffset(tab, canvas) {
-      const tf = tab === 'char' ? getCharCanvasTransform(canvas) : getStageCanvasTransform(canvas);
-      const cameraZoom = getStageCameraZoom(AppState.activeSong);
-      const view = getEditorViewportState(tab);
-      const denom = (tf.scale || 1) * (cameraZoom || 1);
+      const xKey = tab === 'char' ? 'charX' : 'stageX';
+      const yKey = tab === 'char' ? 'charY' : 'stageY';
+      const camX = Number.isFinite(editorCamPreview[xKey]) ? editorCamPreview[xKey] : 640;
+      const camY = Number.isFinite(editorCamPreview[yKey]) ? editorCamPreview[yKey] : 360;
       return {
-        x: -(view.panX || 0) / denom,
-        y: -(view.panY || 0) / denom
+        x: camX - 640,
+        y: camY - 360
       };
     }
 
@@ -1824,6 +1824,7 @@
       ctx.scale(cameraZoom, cameraZoom);
       ctx.translate(-640, -360);
 
+      const camBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
       const nowSec = performance.now() / 1000;
       const camOffset = getEditorCameraOffset('stage', canvas);
       window._editorCamOffset = camOffset;
@@ -1843,8 +1844,7 @@
 
       ctx.restore();
 
-      if (showCamFrame) {
-        const camBox = getStageCenterCameraBox(AppState.activeSong);
+      if (showCamFrame && camBox) {
         drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
         if (camBox.moving && typeof requestAnimationFrame === 'function') {
           requestAnimationFrame(() => renderStageEditorCanvas());
@@ -3979,6 +3979,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       } else if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player') {
         linePoses[EditorState.selectedCharTarget] = { pose: EditorState.charTestPose };
       }
+      const camBox = showCamFrame
+        ? stepEditorCameraBox('char', getSelectedCharCameraTarget(AppState.activeSong).x, getSelectedCharCameraTarget(AppState.activeSong).y, AppState.activeSong)
+        : null;
       const camOffset = getEditorCameraOffset('char', canvas);
       window._editorCamOffset = camOffset;
       renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
@@ -4011,9 +4014,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
       ctx.restore();
 
-      if (showCamFrame) {
-        const target = getSelectedCharCameraTarget(AppState.activeSong);
-        const camBox = stepEditorCameraBox('char', target.x, target.y, AppState.activeSong);
+      if (showCamFrame && camBox) {
         drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
         if (camBox.moving && typeof requestAnimationFrame === 'function') {
           requestAnimationFrame(() => renderCharEditorCanvas());

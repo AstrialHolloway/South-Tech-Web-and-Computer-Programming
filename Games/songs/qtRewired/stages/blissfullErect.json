@@ -1,7 +1,7 @@
 {
   "modified": true,
   "theme": "main",
-  "cameraZoom": 0.75,
+  "cameraZoom": 0.65,
   "items": [
     {
       "id": "bg-sky",
@@ -1913,8 +1913,8 @@
       "type": "character",
       "role": "opponent",
       "name": "Opponent Character",
-      "x": 445,
-      "y": 1045,
+      "x": 305,
+      "y": 1289,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 1,
@@ -1930,8 +1930,8 @@
       "type": "character",
       "role": "player",
       "name": "Player Character (BF)",
-      "x": 1305,
-      "y": 1040,
+      "x": 1330,
+      "y": 1285,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 1,
@@ -1962,16 +1962,16 @@
   ],
   "cameraPositions": {
     "opponent": {
-      "x": 540,
-      "y": 550
+      "x": 700,
+      "y": 1000
     },
     "center": {
-      "x": 640,
-      "y": 515
+      "x": 800,
+      "y": 960
     },
     "player": {
-      "x": 740,
-      "y": 550
+      "x": 900,
+      "y": 1000
     }
   },
   "cameraSpeed": 2,

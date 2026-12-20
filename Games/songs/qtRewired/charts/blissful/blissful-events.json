@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blissful",
   "bpm": 138,
-  "exportedAt": "2026-12-17T04:12:35.548Z",
+  "exportedAt": "2026-12-20T02:41:35.912Z",
   "events": [
     {
       "time": -4000,
@@ -11,6 +11,17 @@
       "animation": "hi cutie",
       "forced": true,
       "context": "NONE"
+    },
+    {
+      "time": -4000,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/blissful/introSong/introSong-default.ogg",
+      "soundName": "introSong-default.ogg",
+      "volume": 0.1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": -3478.261,
@@ -24,7 +35,7 @@
       "stopSounds": false
     },
     {
-      "time": 0,
+      "time": 51,
       "type": "character-focus",
       "lineId": "opponent"
     },
@@ -84,6 +95,13 @@
       "lineId": "player"
     },
     {
+      "time": 83260.87,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 97391,
       "type": "character-focus",
       "lineId": "opponent"
@@ -94,9 +112,11 @@
       "lineId": "player"
     },
     {
-      "time": 125217,
+      "time": 111304.348,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 125869.565,
@@ -107,6 +127,13 @@
       "context": "NONE"
     },
     {
+      "time": 125869.565,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 127494.565,
       "type": "play-animation",
       "lineId": "opponent",
@@ -115,9 +142,11 @@
       "context": "NONE"
     },
     {
-      "time": 131957,
+      "time": 127494.565,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 138260.87,
@@ -128,9 +157,11 @@
       "context": "NONE"
     },
     {
-      "time": 139130,
+      "time": 138260.87,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 140000,
@@ -141,6 +172,13 @@
       "context": "NONE"
     },
     {
+      "time": 140000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 141375,
       "type": "play-animation",
       "lineId": "player",
@@ -149,9 +187,11 @@
       "context": "NONE"
     },
     {
-      "time": 146087,
+      "time": 141375,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 153043.478,
@@ -162,9 +202,23 @@
       "context": "NONE"
     },
     {
+      "time": 153043.478,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 154783,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": 156086.957,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     }
   ]
 }
