@@ -951,7 +951,112 @@
       return element._mat2D;
     }
 
-    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0) {
+    const KB_EYES_CONFIG = {
+  // Must match spriteTarget for KB (e.g. 'opponent' or 'kb')
+  charId: 'opponent',
+
+  // Toggle which KB animations show the eyes (true = draw, false = hide)
+  enabledAnims: {
+    'idle': true,
+    'singLEFT': true,
+    'singDOWN': true,
+    'singUP': true,
+    'singRIGHT': true,
+    'singLEFT-loop': true,
+    'singDOWN-loop': true,
+    'singUP-loop': true,
+    'singRIGHT-loop': true,
+    // Set any animation without eyes to false:
+    // 'hey': false,
+  },
+
+  // Set true if the eye PNG has a solid black background instead of transparency
+  useScreenBlend: true,
+
+  // Single local offset inside "bk head" (tune once on frame 0 of idle)
+  offset: { x: 425, y: 363, scale: 1 },
+
+  // Raw GitHub URLs (converted from blob/main so fetch/Image can load them)
+  pngUrl: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/eyes/spritemap1.png',
+  spritemapUrl: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/eyes/spritemap1.json',
+  animJsonUrl: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/eyes/Animation.json',
+
+  // Leave null to use the first animation label found in Animation.json
+  defaultEyeAnim: null,
+};
+
+let _kbEyesSheet = null;
+let _kbEyesLoading = false;
+
+function loadKbEyesSheet() {
+  if (_kbEyesSheet || _kbEyesLoading) return _kbEyesSheet;
+  _kbEyesLoading = true;
+  getImageAsset(KB_EYES_CONFIG.pngUrl);
+  Promise.all([
+    fetch(KB_EYES_CONFIG.animJsonUrl).then(r => r.json()),
+    fetch(KB_EYES_CONFIG.spritemapUrl).then(r => r.json()),
+  ])
+    .then(([animJson, mapJson]) => {
+      _kbEyesSheet = parseAnimateTextureAtlas(animJson, mapJson, KB_EYES_CONFIG.pngUrl);
+      console.log('[KB Eyes] Loaded animations:', Object.keys(_kbEyesSheet.animations));
+    })
+    .catch(err => {
+      console.warn('[KB Eyes] Failed to load eye atlas:', err);
+      _kbEyesLoading = false;
+    });
+  return null;
+}
+
+function getKbEyeState(charId, animName, eyeAnimName = null) {
+  if (charId !== KB_EYES_CONFIG.charId) return null;
+  if (KB_EYES_CONFIG.enabledAnims[animName] !== true) return null;
+  const sheet = loadKbEyesSheet();
+  if (!sheet || !sheet.atlasData) return null;
+
+  const animKeys = Object.keys(sheet.animations || {});
+  if (!animKeys.length) return null;
+  const key = (eyeAnimName && sheet.animations[eyeAnimName])
+    ? eyeAnimName
+    : (KB_EYES_CONFIG.defaultEyeAnim && sheet.animations[KB_EYES_CONFIG.defaultEyeAnim])
+      ? KB_EYES_CONFIG.defaultEyeAnim
+      : animKeys[0];
+
+  const frames = sheet.animations[key];
+  if (!Array.isArray(frames) || !frames.length) return null;
+  // Lock to frame 0 so the eye atlas doesn't double-move inside "bk head"
+  const timelineFrame = Number.isFinite(frames[0]) ? frames[0] : 0;
+
+  return {
+    sheet,
+    timelineFrame,
+    offset: KB_EYES_CONFIG.offset,
+    useScreenBlend: KB_EYES_CONFIG.useScreenBlend,
+  };
+}
+
+function drawKbEyes(ctx, kbEyeState) {
+  const imageAsset = getImageAsset(KB_EYES_CONFIG.pngUrl);
+  if (!imageAsset || !imageAsset.loaded) return;
+  const { sheet, timelineFrame, offset, useScreenBlend } = kbEyeState;
+  ctx.save();
+  ctx.translate(offset.x, offset.y);
+  ctx.scale(offset.scale, offset.scale);
+  if (useScreenBlend) {
+    ctx.globalCompositeOperation = 'screen';
+  }
+  renderAnimateTimelineFrame(
+    ctx,
+    imageAsset,
+    sheet.atlasData,
+    sheet.atlasData.mainTimeline,
+    timelineFrame
+  );
+  ctx.restore();
+}
+
+
+
+    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0, kbEyeState = null) {
       if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
       const drawSource = imageAsset.bitmap || imageAsset.image;
       // Adobe Animate stores top-most layers first in L[], so iterate in reverse for painter's order
@@ -1017,17 +1122,32 @@
             }
             ctx.save();
             ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
-            if (si.C && si.C.M === 'Alpha' && Number.isFinite(Number(si.C.AM))) {
-              ctx.globalAlpha *= Math.max(0, Math.min(1, Number(si.C.AM)));
+            if (si.C && (si.C.M === 'Alpha' || si.C.M === 'CA') && Number.isFinite(Number(si.C.AM))) {
+              const isKbGlow = typeof si.SN === 'string' && si.SN.startsWith('_bta_asi_');
+              const alphaMult = isKbGlow ? Number(si.C.AM) * 0.45 : Number(si.C.AM);
+              ctx.globalAlpha *= Math.max(0, Math.min(1, alphaMult));
             }
-            renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1);
+            renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1, kbEyeState);
+if (kbEyeState && si.SN === 'bk head') {
+  drawKbEyes(ctx, kbEyeState);
+}
             ctx.restore();
           }
         }
       }
     }
-
-    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false) {
+    function findLoopAnimationName(sheet, animName) {
+      if (!animName || /-loop$/i.test(animName)) return '';
+      const merged = getMergedSheetAnimations(sheet);
+      const candidate = `${animName}-loop`;
+      if (Array.isArray(merged[candidate]) && merged[candidate].length) return candidate;
+      const lower = candidate.toLowerCase();
+      const match = Object.keys(merged).find(
+        key => key.toLowerCase() === lower && Array.isArray(merged[key]) && merged[key].length
+      );
+      return match || '';
+    }
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '') {
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
@@ -1070,6 +1190,7 @@
       const loopTimedOut = isEventAnim && hasStartTime && hasTimedEnd;
 
       const shouldRevertToIdle = !(activeLinePose && activeLinePose.revertToIdle === false);
+      let revertedToIdle = false;
       if (isEventAnim && hasStartTime && shouldRevertToIdle && (loopTimedOut || (!hasExplicitDuration && !isLooped && requestedFrameIndex >= frames.length))) {
         if (activeLinePose.isEvent) activeLinePose.finished = true;
         delete activeLinePose.animation;
@@ -1080,6 +1201,7 @@
         delete activeLinePose.time;
         activeLinePose.timer = 0;
         activeLinePose = null;
+        revertedToIdle = true;
         animationName = getSpriteAnimationName(sheet, -1, Boolean(altIdleActive));
         activeSheet = resolveAnimationSourceSheet(sheet, animationName);
         imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
@@ -1095,12 +1217,38 @@
         requestedFrameIndex = Math.floor(safeNowSec * frameRate);
       }
 
+      // If this animation has a matching "<name>-loop" animation, play it once the intro finishes until reverting to idle
+      let forceLoop = false;
+      const loopAnimName = (!isEditingCharacter && !revertedToIdle && hasStartTime && requestedFrameIndex >= frames.length)
+        ? findLoopAnimationName(sheet, animationName)
+        : '';
+      if (loopAnimName) {
+        const loopSheet = resolveAnimationSourceSheet(sheet, loopAnimName);
+        const loopImageAsset = getImageAsset(loopSheet && loopSheet.pngUrl);
+        const loopFrames = loopSheet && loopSheet.animations && loopSheet.animations[loopAnimName];
+        if (loopImageAsset && loopImageAsset.loaded && Array.isArray(loopFrames) && loopFrames.length) {
+          const introDuration = frames.length / frameRate;
+          animationName = loopAnimName;
+          activeSheet = loopSheet;
+          imageAsset = loopImageAsset;
+          frames = loopFrames;
+          animationSettings = (sheet.animationSettings && sheet.animationSettings[animationName]) ||
+            (activeSheet.animationSettings && activeSheet.animationSettings[animationName]);
+          frameRate = Number.isFinite(animationSettings && animationSettings.fps) && animationSettings.fps > 0
+            ? animationSettings.fps
+            : Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24;
+          const loopElapsed = Math.max(0, elapsed - introDuration);
+          requestedFrameIndex = Math.floor(loopElapsed * frameRate);
+          forceLoop = true;
+        }
+      }
+
       const isSingOrMiss = pose >= 0 && pose <= 4;
       const explicitLoop = animationSettings && typeof animationSettings.looped === 'boolean'
         ? animationSettings.looped
         : !isSingOrMiss;
-      const holdLastFrame = isEventAnim && !shouldRevertToIdle && (loopTimedOut || requestedFrameIndex >= frames.length);
-      const shouldClamp = holdLastFrame || (hasStartTime && !explicitLoop);
+      const holdLastFrame = !forceLoop && isEventAnim && !shouldRevertToIdle && (loopTimedOut || requestedFrameIndex >= frames.length);
+      const shouldClamp = !forceLoop && (holdLastFrame || (hasStartTime && !explicitLoop));
       const frameIndex = shouldClamp
         ? Math.min(frames.length - 1, Math.max(0, requestedFrameIndex))
         : ((requestedFrameIndex % frames.length) + frames.length) % frames.length;
@@ -1142,7 +1290,8 @@
           }
           ctx.translate(activeSheet._cachedBottomCenterAnchor.x, activeSheet._cachedBottomCenterAnchor.y);
         }
-        renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0);
+        const kbEyeState = getKbEyeState(charId, animationName);
+        renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0, kbEyeState);
         ctx.restore();
         return;
       }
@@ -2009,7 +2158,8 @@
               item.scaleX || 1, item.scaleY || 1,
               item.opacity !== undefined ? item.opacity : 1,
               nowSec, effectiveLinePose, isAltIdle,
-              false
+              false,
+              spriteTarget
             );
             ctx.restore();
             continue;
