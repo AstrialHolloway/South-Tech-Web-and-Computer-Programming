@@ -3996,7 +3996,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           character.scaleX || 1, character.scaleY || 1, 0.28, nowSec,
           { animation: ghostSpriteAnimation, startedAt: nowSec, frameIndex: 0 },
           isPlayer,
-          Boolean(character.originTopLeft)
+          false
         );
       }
 
