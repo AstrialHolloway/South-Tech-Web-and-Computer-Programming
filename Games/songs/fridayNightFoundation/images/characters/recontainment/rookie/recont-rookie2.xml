@@ -29,15 +29,15 @@
 	<SubTexture name="cheer0026" x="3386" y="1298" width="844" height="1294"/>
 	<SubTexture name="cheer0027" x="3386" y="1298" width="844" height="1294"/>
 	<SubTexture name="down20000" x="4232" y="1327" width="636" height="970"/>
-	<SubTexture name="down20001" x="4232" y="1327" width="636" height="970" rotated="true"/>
-	<SubTexture name="down20002" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20003" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20004" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20005" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20006" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20007" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20008" x="4870" y="1298" width="636" height="937"/>
-	<SubTexture name="down20009" x="4870" y="1298" width="636" height="937"/>
+	<SubTexture name="down20001" x="4232" y="1327" width="636" height="970"/>
+	<SubTexture name="down20002" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20003" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20004" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20005" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20006" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20007" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20008" x="4870" y="1298" width="636" height="970"/>
+	<SubTexture name="down20009" x="4870" y="1298" width="636" height="970"/>
 	<SubTexture name="idle20000" x="5508" y="1298" width="631" height="986"/>
 	<SubTexture name="idle20001" x="5508" y="1298" width="631" height="986"/>
 	<SubTexture name="idle20002" x="6141" y="1298" width="631" height="986"/>
