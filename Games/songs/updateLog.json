@@ -12,6 +12,7 @@
       "Edited Recontainment events to include camera movements,",
       "Fixed Recontainment character sprites to be Multi-Sparrow assets for better preformance,",
       "Fixed issue with subtitle event fonts,",
+      "Made fonts into a dropdown menu for easy access (also added a shit ton of fonts lol),",
       "Fixed an issue where if an animation plays that hasent played before would cause lag,",
       "Fixed stage character alignments to be at the bottom middle of their hitbox for better positioning,",
       "Added a beta warning popup if the current version you are playing on is a beta build,",
