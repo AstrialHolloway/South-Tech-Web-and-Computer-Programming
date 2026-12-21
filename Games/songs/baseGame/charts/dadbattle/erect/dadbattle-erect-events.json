@@ -1,0 +1,190 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "DadBattle (Erect Mix)",
+  "bpm": 190,
+  "exportedAt": "2026-12-21T18:52:54.086Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 2526.316,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 5052.632,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7578.947,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 10105.263,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 15157.895,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 20210.526,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 24000,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 25263.158,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 40421.053,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 49263.158,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 60631.579,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 63157.895,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 65684.211,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 68289.474,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 70736.842,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 75789.474,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 81789.474,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 96000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 111157.895,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 116210.526,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 121263.158,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 123789.474,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 126315.789,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 128842.105,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 131368.421,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ]
+}

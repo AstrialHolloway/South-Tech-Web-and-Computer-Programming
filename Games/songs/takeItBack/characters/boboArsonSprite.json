@@ -1812,7 +1812,7 @@
       "singDOWN": {
         "prefix": "down",
         "offsetX": 0,
-        "offsetY": 35,
+        "offsetY": 45,
         "fps": 24,
         "looped": false
       },
@@ -1831,7 +1831,7 @@
         "looped": false
       }
     },
-    "previewAnimation": "singUP",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,

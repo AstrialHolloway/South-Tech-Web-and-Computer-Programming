@@ -1818,8 +1818,8 @@
       },
       "singLEFT": {
         "prefix": "left",
-        "offsetX": -13,
-        "offsetY": 0,
+        "offsetX": -15,
+        "offsetY": 10,
         "fps": 24,
         "looped": false
       },

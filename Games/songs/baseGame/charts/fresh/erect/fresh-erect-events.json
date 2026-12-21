@@ -1,0 +1,176 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Fresh (Erect Mix)",
+  "bpm": 125,
+  "exportedAt": "2026-12-21T19:20:55.936Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7920,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9360,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 11760,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 13200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 15360,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 17520,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 19200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 21120,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23040,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 26880,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 31200,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 34560,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 38640,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 40560,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 42480,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 43680,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 46080,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 48000,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 61920,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 65280,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 69600,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 71040,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 73440,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ]
+}

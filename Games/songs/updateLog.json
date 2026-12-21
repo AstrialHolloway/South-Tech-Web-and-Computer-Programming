@@ -1,50 +1,47 @@
 [
   {
-  "version": "v1.10 (Beta)",
+    "version": "v1.10 (Beta)",
     "date": "2026-12-??",
-    "title": "Obliterated, Stage Fixes, Hitbox fixes, and mask layer support",
+    "title": "Obliterated, Mask Layers & Stage/Hitbox Fixes",
     "major": true,
     "changes": [
-      "Fixed character hitboxes not being the correct size (WIP),",
-      "Fixed Blissful Erect stage offsets,",
-      "Edited Blisful Erect & Nightmare events,",
-      "Fixed Recontainment Stage offsets,",
-      "Edited Recontainment events to include camera movements,",
-      "Fixed Recontainment character sprites to be Multi-Sparrow assets for better preformance,",
-      "Fixed issue with subtitle event fonts,",
-      "Made fonts into a dropdown menu for easy access (also added a shit ton of fonts lol),",
-      "Fixed an issue where if an animation plays that hasent played before would cause lag,",
-      "Fixed stage character alignments to be at the bottom middle of their hitbox for better positioning,",
-      "Added a beta warning popup if the current version you are playing on is a beta build,",
-      "Added better system for checking if a user is on mobile,",
-      "Added Obliterated easy-hard,",
-      "Added Obliterated saw event,",
-      "Added support for mask layers,",
-      "More Soon...."
+      "[New] Added Obliterated (Easy–Hard) and the Obliterated saw event",
+      "[New] Added mask layer support",
+      "[New] Added a beta build warning popup and improved mobile detection",
+      "[Editor] Converted subtitle event fonts into a dropdown menu (and added a bunch of new fonts)",
+      "[Songs] Blissful (Erect Mix): Fixed stage offsets and updated Erect & Nightmare events",
+      "[Songs] Recontainment: Fixed stage offsets, added camera movements to events, and converted character sprites to Multi-Sparrow assets for better performance",
+      "[Songs] Week 1: Fixed stage offsets, added camera movements to events",
+      "[Songs] Take It Back: Fixed stage offsets, added camera movements to events, and more",
+      "[Fix] Aligned stage characters to the bottom-center of their hitboxes for better positioning",
+      "[Fix] Character hitboxes are now closer to the correct size (WIP)",
+      "[Fix] Fixed subtitle event font loading issues",
+      "[Fix] Fixed lag spike when an animation plays for the first time",
+      "[WIP] More coming soon..."
     ]
   },
   {
-  "version": "v1.9",
+    "version": "v1.9",
     "date": "2026-12-18",
     "title": "Camera Movements & Scroll Factors",
     "major": true,
     "changes": [
-      "Added camera movements,",
-      "Added scroll factors to stage elements,",
-      "Working on fixing songs sprite stages so please be patient,",
-      "Working on fixing  character offsets so please be patient"
+      "[New] Added camera movements",
+      "[New] Added scroll factors to stage elements",
+      "[WIP] Fixing song sprite stages — please be patient",
+      "[WIP] Fixing character offsets — please be patient"
     ]
   },
   {
-  "version": "v1.8",
+    "version": "v1.8",
     "date": "2026-12-17",
-    "title": "Intro & Outro fixs",
+    "title": "Intro & Outro Fixes",
     "major": false,
     "changes": [
-      "Made it so gui and strumlines are not visible in the intro our outro parts of a song,",
-      "Fixed some small issues with the way intros and outros worked,",
-      "Made it so if there another note within a 250 miliseconds of another it holds the players animation for less anim studder,",
-      "Fixed animations in intro and outro of Blissful (Erect Mix)"
+      "[Fix] Hid GUI and strumlines during song intros and outros",
+      "[Fix] Fixed minor issues with intro and outro behavior",
+      "[Fix] Player animation now holds when another note is within 250ms to reduce animation stutter",
+      "[Songs] Blissful (Erect Mix): Fixed intro and outro animations"
     ]
   },
   {
@@ -53,10 +50,10 @@
     "title": "Update Log & Stage Camera Fix",
     "major": false,
     "changes": [
-      "Added Update Log menu button and panel,",
-      "Logs are now loaded dynamically from updateLog.json,",
-      "Fixed the stage camera zoom being called twice so the stage camera was 2x the set value,",
-      "New option in settings for Funkin' Styled Menus & UI. Currently does nothing but will be getting periotic updates later,"
+      "[New] Added Update Log menu button and panel",
+      "[New] Logs are now loaded dynamically from updateLog.json",
+      "[Fix] Fixed stage camera zoom being applied twice (2x the set value)",
+      "[WIP] Added \"Funkin' Styled Menus & UI\" option in settings (placeholder for future updates)"
     ]
   }
 ]

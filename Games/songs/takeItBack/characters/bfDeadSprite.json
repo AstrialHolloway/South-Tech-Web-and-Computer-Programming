@@ -2755,8 +2755,8 @@
       },
       "singDOWN": {
         "prefix": "down",
-        "offsetX": -30,
-        "offsetY": -45,
+        "offsetX": -66,
+        "offsetY": -15,
         "fps": 24,
         "looped": false
       },
@@ -2770,7 +2770,7 @@
       "singLEFT": {
         "prefix": "left",
         "offsetX": -5,
-        "offsetY": -5,
+        "offsetY": 5,
         "fps": 24,
         "looped": false
       },

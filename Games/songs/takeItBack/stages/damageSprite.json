@@ -12,7 +12,10 @@
       "scaleY": 1,
       "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-shape-1796965886646-792",
@@ -35,7 +38,10 @@
       "gradientAngle": 136,
       "antialias": true,
       "cropped": false,
-      "cropDir": "top"
+      "cropDir": "top",
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-video-1797111176493-95",
@@ -50,11 +56,14 @@
       "playByDefault": true,
       "x": 640,
       "y": 360,
-      "scaleX": 4,
-      "scaleY": 4,
+      "scaleX": 7,
+      "scaleY": 7,
       "rotation": 0,
       "opacity": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-video-1797112348776-917",
@@ -73,33 +82,42 @@
       "scaleY": 4,
       "rotation": 0,
       "opacity": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "char-opponent",
       "type": "character",
       "role": "opponent",
       "name": "Opponent Character",
-      "x": -333,
-      "y": 1081,
-      "scaleX": 3,
-      "scaleY": 3,
+      "x": -239,
+      "y": 2688,
+      "scaleX": 4,
+      "scaleY": 4,
       "opacity": 1,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "char-player",
       "type": "character",
       "role": "player",
       "name": "Player Character (BF)",
-      "x": 1502,
-      "y": 906,
-      "scaleX": 3,
-      "scaleY": 3,
-      "opacity": 1,
+      "x": 2587,
+      "y": 2212,
+      "scaleX": 4,
+      "scaleY": 4,
+      "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "char-strumline-3",
@@ -108,12 +126,15 @@
       "lineId": "strumline-3",
       "name": "Strumline 3 Character",
       "x": 603,
-      "y": 867,
-      "scaleX": 3.5,
-      "scaleY": 3.5,
+      "y": 1925,
+      "scaleX": 4,
+      "scaleY": 4,
       "opacity": 0,
       "rotation": 0,
       "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
       "strumlineIndex": 3
     },
     {
@@ -127,7 +148,10 @@
       "scaleY": 5,
       "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-image-1797114228968-987",
@@ -140,7 +164,10 @@
       "scaleY": 5,
       "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-image-1797114329184-394",
@@ -153,7 +180,10 @@
       "scaleY": 5,
       "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     },
     {
       "id": "st-image-1797114291583-617",
@@ -166,8 +196,27 @@
       "scaleY": 5,
       "opacity": 0,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice"
     }
   ],
-  "cameraZoom": 0.25
+  "cameraZoom": 0.25,
+  "groups": [],
+  "cameraPositions": {
+    "opponent": {
+      "x": -300,
+      "y": 360
+    },
+    "center": {
+      "x": 640,
+      "y": 360
+    },
+    "player": {
+      "x": 2415,
+      "y": 360
+    }
+  },
+  "cameraSpeed": 2
 }

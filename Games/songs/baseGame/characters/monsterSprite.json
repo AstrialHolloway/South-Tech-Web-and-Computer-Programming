@@ -2346,15 +2346,15 @@
       },
       "singUP": {
         "prefix": "monster up note",
-        "offsetX": 0,
-        "offsetY": -50,
+        "offsetX": -5,
+        "offsetY": -10,
         "fps": 24,
         "looped": false
       },
       "singDOWN": {
         "prefix": "monster down",
-        "offsetX": 20,
-        "offsetY": 35,
+        "offsetX": 25,
+        "offsetY": 5,
         "fps": 24,
         "looped": false
       }

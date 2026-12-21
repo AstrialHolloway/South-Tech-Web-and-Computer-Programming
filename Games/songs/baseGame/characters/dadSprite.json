@@ -188,6 +188,11 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "frameRate": 24
+    "singTime": 4,
+    "frameRate": 24,
+    "_cachedBottomCenterAnchor": {
+      "x": 10.538999999999987,
+      "y": -274.06399999999996
+    }
   }
 }

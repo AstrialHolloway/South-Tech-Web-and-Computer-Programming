@@ -3387,35 +3387,35 @@
       "singUP": {
         "prefix": "up",
         "offsetX": 110,
-        "offsetY": -130,
+        "offsetY": 46,
         "fps": 24,
         "looped": false
       },
       "singDOWN": {
         "prefix": "down",
-        "offsetX": 158,
-        "offsetY": 299,
+        "offsetX": 218,
+        "offsetY": 179,
         "fps": 24,
         "looped": false
       },
       "singLEFT": {
         "prefix": "left",
         "offsetX": -120,
-        "offsetY": 0,
+        "offsetY": -42,
         "fps": 24,
         "looped": false
       },
       "miss": {
         "prefix": "miss",
-        "offsetX": -30,
-        "offsetY": 50,
+        "offsetX": -49,
+        "offsetY": 13,
         "fps": 24,
         "looped": false
       },
       "singRIGHT": {
         "prefix": "right",
-        "offsetX": 5,
-        "offsetY": 60,
+        "offsetX": 0,
+        "offsetY": 117,
         "fps": 24,
         "looped": false
       }

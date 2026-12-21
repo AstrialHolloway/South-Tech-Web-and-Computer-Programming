@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chart Converter — Custom FNF Web Engine</title>
+  <style>
+    :root {
+      --bg: #0f0f10;
+      --panel: #17171a;
+      --panel-2: #1f1f24;
+      --border: #2f2f36;
+      --border-strong: #464652;
+      --text: #f5f5f4;
+      --muted: #a1a1aa;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-text: #111111;
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f97316;
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 6; }
+
+    @media (max-width: 820px) {
+      .col-6 { grid-column: span 12; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      background: var(--panel-2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #24211b;
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dz-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dz-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dz-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .dz-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #2a2a30;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .status {
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      padding: 6px 9px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .status.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status.err {
+      display: block;
+      background: var(--err-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .status.warn {
+      display: block;
+      background: rgba(249, 115, 22, 0.14);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+
+    .strum-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .strum-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .strum-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .strum-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .strum-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #141417;
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+    }
+
+    .strum-current {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .options-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .options-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 10px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    select {
+      background: #101013;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-family: var(--mono);
+    }
+
+    select option {
+      background: #141417;
+      color: #f5f5f4;
+    }
+
+    textarea#outputJson {
+      width: 100%;
+      min-height: 280px;
+      resize: vertical;
+      background: #0b0b0d;
+      color: #f5f5f4;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      tab-size: 2;
+    }
+
+    textarea#outputJson:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .pill strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>FNF Web Engine Chart Converter</h1>
+        <p>Upload your original chart, swap events, characters per strumline, and stage, then download the converted JSON.</p>
+      </div>
+      <span class="badge">JSON • CLIENT-SIDE ONLY</span>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Original Chart JSON -->
+      <section class="card col-12">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">1</span> Original Chart Json</h2>
+          <button type="button" class="clear-btn" id="clearOriginalBtn" hidden>Clear</button>
+        </div>
+        <p class="hint">Upload the song's original chart JSON. Strumlines, current events, and stage are detected automatically.</p>
+        <label class="dropzone" id="dzOriginal">
+          <input type="file" id="originalChartInput" accept=".json,application/json" />
+          <div class="dz-info">
+            <span class="dz-label" id="originalFileLabel">Drop original chart .json here or click to browse</span>
+            <span class="dz-sub">Required</span>
+          </div>
+          <span class="dz-btn">Choose JSON</span>
+        </label>
+        <div class="summary-pills" id="originalSummary" hidden></div>
+        <div class="status" id="originalStatus"></div>
+      </section>
+
+      <!-- 2. New Event JSON -->
+      <section class="card col-6">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">2</span> New Event Json</h2>
+          <button type="button" class="clear-btn" id="clearEventsBtn" hidden>Clear</button>
+        </div>
+        <p class="hint">Replaces the original chart's <code>events</code> array. Supports raw arrays, <code>{ events: [...] }</code>, or <code>{ song: { events: [...] } }</code>.</p>
+        <label class="dropzone" id="dzEvents">
+          <input type="file" id="newEventInput" accept=".json,application/json" />
+          <div class="dz-info">
+            <span class="dz-label" id="eventsFileLabel">Drop replacement events .json here or click to browse</span>
+            <span class="dz-sub">Optional — keeps original events if empty</span>
+          </div>
+          <span class="dz-btn">Choose JSON</span>
+        </label>
+        <div class="status" id="eventsStatus"></div>
+      </section>
+
+      <!-- 3. New Stage JSON -->
+      <section class="card col-6">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">3</span> New Stage Json</h2>
+          <button type="button" class="clear-btn" id="clearStageBtn" hidden>Clear</button>
+        </div>
+        <p class="hint">Updates the chart's stage name using the JSON's <code>name</code>/<code>stage</code> field or filename.</p>
+        <label class="dropzone" id="dzStage">
+          <input type="file" id="newStageInput" accept=".json,application/json" />
+          <div class="dz-info">
+            <span class="dz-label" id="stageFileLabel">Drop new stage .json here or click to browse</span>
+            <span class="dz-sub">Optional — keeps original stage if empty</span>
+          </div>
+          <span class="dz-btn">Choose JSON</span>
+        </label>
+        <div class="options-row">
+          <label>
+            <input type="checkbox" id="embedStageJson" />
+            Embed full stage JSON in <code>stageData</code>
+          </label>
+        </div>
+        <div class="status" id="stageStatus"></div>
+      </section>
+
+      <!-- 4. New Character JSON (per strumline) -->
+      <section class="card col-12">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">4</span> New Character Json (Per Strumline)</h2>
+          <div class="options-row">
+            <label>
+              <input type="checkbox" id="embedCharJson" />
+              Embed full character JSON in <code>characterData</code>
+            </label>
+          </div>
+        </div>
+        <p class="hint" id="charHint">Upload an Original Chart Json first to generate a character upload slot for each strumline found in the song file.</p>
+        <div class="strum-list" id="strumList"></div>
+      </section>
+
+      <!-- Convert Bar -->
+      <div class="actions-bar col-12">
+        <div class="options-row">
+          <label>
+            Output filename:
+            <input type="text" id="outputFilename" value="converted-chart.json" />
+          </label>
+          <label>
+            Format:
+            <select id="indentSelect">
+              <option value="2">Pretty (2 spaces)</option>
+              <option value="4">Pretty (4 spaces)</option>
+              <option value="0">Minified</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" class="btn-primary" id="convertBtn" disabled>Convert Chart</button>
+      </div>
+
+      <!-- 5. New Chart JSON Output -->
+      <section class="card col-12">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step-num">5</span> New Chart Json</h2>
+          <div class="btn-group">
+            <button type="button" class="btn-secondary" id="copyBtn" disabled>Copy JSON</button>
+            <button type="button" class="btn-secondary" id="downloadBtn" disabled>Download .json</button>
+          </div>
+        </div>
+        <textarea id="outputJson" readonly placeholder="Press Convert Chart to generate the converted chart JSON here..."></textarea>
+        <div class="status" id="outputStatus"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      originalChart: null,
+      originalFileName: '',
+      newEvents: null,
+      eventsFileName: '',
+      newStage: null,
+      stageName: '',
+      stageFileName: '',
+      strumSlots: [], // { index, label, currentChars, kind, fileName, charName, charJson }
+      outputText: ''
+    };
+
+    const el = {
+      originalInput: document.getElementById('originalChartInput'),
+      originalLabel: document.getElementById('originalFileLabel'),
+      originalSummary: document.getElementById('originalSummary'),
+      originalStatus: document.getElementById('originalStatus'),
+      clearOriginalBtn: document.getElementById('clearOriginalBtn'),
+
+      eventsInput: document.getElementById('newEventInput'),
+      eventsLabel: document.getElementById('eventsFileLabel'),
+      eventsStatus: document.getElementById('eventsStatus'),
+      clearEventsBtn: document.getElementById('clearEventsBtn'),
+
+      stageInput: document.getElementById('newStageInput'),
+      stageLabel: document.getElementById('stageFileLabel'),
+      stageStatus: document.getElementById('stageStatus'),
+      clearStageBtn: document.getElementById('clearStageBtn'),
+      embedStageJson: document.getElementById('embedStageJson'),
+
+      embedCharJson: document.getElementById('embedCharJson'),
+      charHint: document.getElementById('charHint'),
+      strumList: document.getElementById('strumList'),
+
+      outputFilename: document.getElementById('outputFilename'),
+      indentSelect: document.getElementById('indentSelect'),
+      convertBtn: document.getElementById('convertBtn'),
+
+      outputJson: document.getElementById('outputJson'),
+      outputStatus: document.getElementById('outputStatus'),
+      copyBtn: document.getElementById('copyBtn'),
+      downloadBtn: document.getElementById('downloadBtn')
+    };
+
+    function setStatus(node, type, msg) {
+      node.className = 'status' + (type ? ' ' + type : '');
+      node.textContent = msg || '';
+    }
+
+    function stripExt(name) {
+      return (name || '').replace(/\.[^/.]+$/, '');
+    }
+
+    function readJsonFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            resolve(parsed);
+          } catch (err) {
+            reject(new Error('Invalid JSON: ' + err.message));
+          }
+        };
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.readAsText(file);
+      });
+    }
+
+    function bindDropHighlight(zone) {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      });
+      ['dragleave', 'drop'].forEach(ev =>
+        zone.addEventListener(ev, () => zone.classList.remove('dragover'))
+      );
+    }
+
+    bindDropHighlight(document.getElementById('dzOriginal'));
+    bindDropHighlight(document.getElementById('dzEvents'));
+    bindDropHighlight(document.getElementById('dzStage'));
+
+    function extractRoot(chart) {
+      // Supports both top-level chart JSON (Codename / custom web engine) and { song: { ... } }
+      return chart && typeof chart.song === 'object' && chart.song !== null && !Array.isArray(chart.song)
+        ? chart.song
+        : chart;
+    }
+
+    function extractEvents(json) {
+      if (Array.isArray(json)) return json;
+      if (Array.isArray(json?.events)) return json.events;
+      if (Array.isArray(json?.song?.events)) return json.song.events;
+      throw new Error('No events array found (expected [...], { events: [...] }, or { song: { events: [...] } }).');
+    }
+
+    function inferName(json, fileName, keys) {
+      if (json && typeof json === 'object') {
+        for (const k of keys) {
+          if (typeof json[k] === 'string' && json[k].trim()) {
+            return json[k].trim();
+          }
+        }
+      }
+      return stripExt(fileName) || 'unnamed';
+    }
+
+    function detectStrumSlots(chart) {
+      const root = extractRoot(chart);
+      const slots = [];
+
+      if (Array.isArray(root?.strumLines) && root.strumLines.length > 0) {
+        root.strumLines.forEach((sl, idx) => {
+          const posLabel =
+            sl.position === 0 ? 'Opponent' :
+            sl.position === 1 ? 'Player' :
+            sl.position === 2 ? 'Extra / GF' :
+            `Strumline ${idx}`;
+          const chars = Array.isArray(sl.characters)
+            ? sl.characters.slice()
+            : (typeof sl.character === 'string' ? [sl.character] : []);
+          slots.push({
+            index: idx,
+            kind: 'strumLine',
+            label: `${posLabel} (strumLines[${idx}])`,
+            typeTag: sl.type === 0 ? 'OPP' : sl.type === 1 ? 'PLR' : sl.type === 2 ? 'GF' : `SL${idx}`,
+            currentChars: chars,
+            fileName: '',
+            charName: '',
+            charJson: null
+          });
+        });
+      } else {
+        // Fallback for legacy Psych/V-Slice style keys
+        const fallbackKeys = [
+          { key: 'player2', label: 'Opponent (player2)', tag: 'OPP' },
+          { key: 'player1', label: 'Player (player1)', tag: 'PLR' },
+          { key: 'gfVersion', label: 'GF / Extra (gfVersion)', tag: 'GF' }
+        ];
+        fallbackKeys.forEach((entry, idx) => {
+          if (typeof root?.[entry.key] === 'string') {
+            slots.push({
+              index: idx,
+              kind: 'legacyKey',
+              key: entry.key,
+              label: entry.label,
+              typeTag: entry.tag,
+              currentChars: [root[entry.key]],
+              fileName: '',
+              charName: '',
+              charJson: null
+            });
+          }
+        });
+      }
+
+      return slots;
+    }
+
+    function renderStrumSlots() {
+      el.strumList.innerHTML = '';
+      if (!state.originalChart) {
+        el.charHint.textContent = 'Upload an Original Chart Json first to generate a character upload slot for each strumline found in the song file.';
+        return;
+      }
+
+      if (state.strumSlots.length === 0) {
+        el.charHint.textContent = 'No strumLines or character fields were detected in this chart JSON.';
+        return;
+      }
+
+      el.charHint.textContent = `Detected ${state.strumSlots.length} strumline${state.strumSlots.length === 1 ? '' : 's'}. Upload a new character JSON for any slot you want to replace.`;
+
+      state.strumSlots.forEach((slot, i) => {
+        const card = document.createElement('div');
+        card.className = 'strum-card';
+
+        const meta = document.createElement('div');
+        meta.className = 'strum-meta';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'strum-name';
+        nameEl.textContent = slot.label;
+
+        const right = document.createElement('div');
+        right.className = 'btn-group';
+
+        const tag = document.createElement('span');
+        tag.className = 'strum-tag';
+        tag.textContent = slot.typeTag;
+        right.appendChild(tag);
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'clear-btn';
+        clearBtn.textContent = 'Clear';
+        clearBtn.hidden = !slot.charJson;
+        clearBtn.addEventListener('click', () => {
+          slot.fileName = '';
+          slot.charName = '';
+          slot.charJson = null;
+          renderStrumSlots();
+        });
+        right.appendChild(clearBtn);
+
+        meta.append(nameEl, right);
+
+        const current = document.createElement('div');
+        current.className = 'strum-current';
+        current.textContent = `Current: ${slot.currentChars.length ? slot.currentChars.join(', ') : '(none)'}`;
+
+        const dz = document.createElement('label');
+        dz.className = 'dropzone';
+        bindDropHighlight(dz);
+
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+
+        const info = document.createElement('div');
+        info.className = 'dz-info';
+
+        const dzLabel = document.createElement('span');
+        dzLabel.className = 'dz-label';
+        dzLabel.textContent = slot.fileName || 'Upload character .json';
+
+        const dzSub = document.createElement('span');
+        dzSub.className = 'dz-sub';
+        dzSub.textContent = slot.charName ? `Will replace with: ${slot.charName}` : 'Optional — keeps current character';
+
+        info.append(dzLabel, dzSub);
+
+        const dzBtn = document.createElement('span');
+        dzBtn.className = 'dz-btn';
+        dzBtn.textContent = 'Browse';
+
+        dz.append(input, info, dzBtn);
+
+        const st = document.createElement('div');
+        st.className = 'status' + (slot.charJson ? ' ok' : '');
+        st.textContent = slot.charJson ? `Loaded "${slot.charName}"` : '';
+
+        input.addEventListener('change', async () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          try {
+            const parsed = await readJsonFile(file);
+            const charName = inferName(parsed, file.name, ['name', 'character', 'charName', 'id']);
+            slot.fileName = file.name;
+            slot.charName = charName;
+            slot.charJson = parsed;
+            renderStrumSlots();
+          } catch (err) {
+            setStatus(st, 'err', err.message);
+          }
+        });
+
+        card.append(meta, current, dz, st);
+        el.strumList.appendChild(card);
+      });
+    }
+
+    function updateOriginalSummary() {
+      if (!state.originalChart) {
+        el.originalSummary.hidden = true;
+        el.originalSummary.innerHTML = '';
+        return;
+      }
+      const root = extractRoot(state.originalChart);
+      const eventCount = Array.isArray(root?.events) ? root.events.length : 0;
+      const stageVal = typeof root?.stage === 'string' ? root.stage : '(none)';
+      const pills = [
+        `Strumlines: <strong>${state.strumSlots.length}</strong>`,
+        `Events: <strong>${eventCount}</strong>`,
+        `Stage: <strong>${stageVal}</strong>`
+      ];
+      if (typeof root?.bpm === 'number') pills.push(`BPM: <strong>${root.bpm}</strong>`);
+      el.originalSummary.innerHTML = pills.map(p => `<span class="pill">${p}</span>`).join('');
+      el.originalSummary.hidden = false;
+    }
+
+    // Handlers
+    el.originalInput.addEventListener('change', async () => {
+      const file = el.originalInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = await readJsonFile(file);
+        state.originalChart = parsed;
+        state.originalFileName = file.name;
+        state.strumSlots = detectStrumSlots(parsed);
+        el.originalLabel.textContent = file.name;
+        el.clearOriginalBtn.hidden = false;
+        el.convertBtn.disabled = false;
+        el.outputFilename.value = `${stripExt(file.name)}-converted.json`;
+        setStatus(el.originalStatus, 'ok', `Loaded original chart (${state.strumSlots.length} strumline${state.strumSlots.length === 1 ? '' : 's'} detected).`);
+        updateOriginalSummary();
+        renderStrumSlots();
+      } catch (err) {
+        setStatus(el.originalStatus, 'err', err.message);
+      }
+    });
+
+    el.clearOriginalBtn.addEventListener('click', () => {
+      state.originalChart = null;
+      state.originalFileName = '';
+      state.strumSlots = [];
+      el.originalInput.value = '';
+      el.originalLabel.textContent = 'Drop original chart .json here or click to browse';
+      el.clearOriginalBtn.hidden = true;
+      el.convertBtn.disabled = true;
+      setStatus(el.originalStatus, '', '');
+      updateOriginalSummary();
+      renderStrumSlots();
+    });
+
+    el.eventsInput.addEventListener('change', async () => {
+      const file = el.eventsInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = await readJsonFile(file);
+        const eventsArr = extractEvents(parsed);
+        state.newEvents = eventsArr;
+        state.eventsFileName = file.name;
+        el.eventsLabel.textContent = file.name;
+        el.clearEventsBtn.hidden = false;
+        setStatus(el.eventsStatus, 'ok', `Loaded ${eventsArr.length} replacement event${eventsArr.length === 1 ? '' : 's'}.`);
+      } catch (err) {
+        state.newEvents = null;
+        setStatus(el.eventsStatus, 'err', err.message);
+      }
+    });
+
+    el.clearEventsBtn.addEventListener('click', () => {
+      state.newEvents = null;
+      state.eventsFileName = '';
+      el.eventsInput.value = '';
+      el.eventsLabel.textContent = 'Drop replacement events .json here or click to browse';
+      el.clearEventsBtn.hidden = true;
+      setStatus(el.eventsStatus, '', '');
+    });
+
+    el.stageInput.addEventListener('change', async () => {
+      const file = el.stageInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = await readJsonFile(file);
+        const stageName = inferName(parsed, file.name, ['name', 'stage', 'stageName', 'id']);
+        state.newStage = parsed;
+        state.stageName = stageName;
+        state.stageFileName = file.name;
+        el.stageLabel.textContent = file.name;
+        el.clearStageBtn.hidden = false;
+        setStatus(el.stageStatus, 'ok', `Loaded stage "${stageName}".`);
+      } catch (err) {
+        state.newStage = null;
+        state.stageName = '';
+        setStatus(el.stageStatus, 'err', err.message);
+      }
+    });
+
+    el.clearStageBtn.addEventListener('click', () => {
+      state.newStage = null;
+      state.stageName = '';
+      state.stageFileName = '';
+      el.stageInput.value = '';
+      el.stageLabel.textContent = 'Drop new stage .json here or click to browse';
+      el.clearStageBtn.hidden = true;
+      setStatus(el.stageStatus, '', '');
+    });
+
+    el.convertBtn.addEventListener('click', () => {
+      if (!state.originalChart) return;
+      const cloned = structuredClone(state.originalChart);
+      const root = extractRoot(cloned);
+      const changes = [];
+
+      // Replace events
+      if (state.newEvents !== null) {
+        root.events = structuredClone(state.newEvents);
+        changes.push(`events replaced (${state.newEvents.length})`);
+      }
+
+      // Replace characters per strumline
+      let replacedChars = 0;
+      state.strumSlots.forEach(slot => {
+        if (!slot.charJson) return;
+        if (slot.kind === 'strumLine' && Array.isArray(root.strumLines) && root.strumLines[slot.index]) {
+          const sl = root.strumLines[slot.index];
+          if (Array.isArray(sl.characters)) {
+            sl.characters = [slot.charName, ...sl.characters.slice(1)];
+          } else {
+            sl.characters = [slot.charName];
+          }
+          if (el.embedCharJson.checked) {
+            sl.characterData = structuredClone(slot.charJson);
+          }
+          replacedChars++;
+        } else if (slot.kind === 'legacyKey' && slot.key) {
+          root[slot.key] = slot.charName;
+          if (el.embedCharJson.checked) {
+            root.characterData = root.characterData || {};
+            root.characterData[slot.key] = structuredClone(slot.charJson);
+          }
+          replacedChars++;
+        }
+      });
+      if (replacedChars > 0) {
+        changes.push(`${replacedChars} character${replacedChars === 1 ? '' : 's'} updated`);
+      }
+
+      // Replace stage
+      if (state.newStage !== null) {
+        root.stage = state.stageName;
+        if (el.embedStageJson.checked) {
+          root.stageData = structuredClone(state.newStage);
+        }
+        changes.push(`stage -> "${state.stageName}"`);
+      }
+
+      const indent = Number(el.indentSelect.value);
+      const text = indent > 0 ? JSON.stringify(cloned, null, indent) : JSON.stringify(cloned);
+      state.outputText = text;
+      el.outputJson.value = text;
+      el.copyBtn.disabled = false;
+      el.downloadBtn.disabled = false;
+
+      const summary = changes.length ? changes.join(' • ') : 'no replacements uploaded (copied original)';
+      setStatus(el.outputStatus, 'ok', `Converted successfully — ${summary}.`);
+    });
+
+    el.copyBtn.addEventListener('click', async () => {
+      if (!state.outputText) return;
+      try {
+        await navigator.clipboard.writeText(state.outputText);
+        setStatus(el.outputStatus, 'ok', 'Copied converted JSON to clipboard.');
+      } catch {
+        el.outputJson.select();
+        document.execCommand('copy');
+        setStatus(el.outputStatus, 'ok', 'Copied converted JSON to clipboard.');
+      }
+    });
+
+    el.downloadBtn.addEventListener('click', () => {
+      if (!state.outputText) return;
+      let fileName = el.outputFilename.value.trim() || 'converted-chart.json';
+      if (!fileName.toLowerCase().endsWith('.json')) fileName += '.json';
+      const blob = new Blob([state.outputText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

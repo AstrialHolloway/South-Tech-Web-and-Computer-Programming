@@ -719,14 +719,14 @@
     },
     "animationPrefixes": {
       "idle": "Idle",
+      "singLEFT": "Left",
       "singDOWN": "Down",
-      "singRIGHT-miss": "Right Miss",
+      "singUP": "Up",
+      "singRIGHT": "Right",
+      "singLEFT-miss": "Left Miss",
       "singUP-miss": "Up Miss",
       "singDOWN-miss": "Down Miss",
-      "singLEFT-miss": "Left Miss",
-      "singRIGHT": "Right",
-      "singUP": "Up",
-      "singLEFT": "Left"
+      "singRIGHT-miss": "Right Miss"
     },
     "atlasFrames": [],
     "animationSettings": {
@@ -758,6 +758,13 @@
         "offsetX": 0,
         "offsetY": 0
       },
+      "singLEFT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
       "singDOWN": {
         "fps": 24,
         "looped": false,
@@ -765,10 +772,24 @@
         "offsetX": 0,
         "offsetY": 0
       },
-      "singRIGHT-miss": {
+      "singUP": {
         "fps": 24,
         "looped": false,
-        "prefix": "Right Miss",
+        "prefix": "Up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Right",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT-miss": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Left Miss",
         "offsetX": 0,
         "offsetY": 0
       },
@@ -786,31 +807,10 @@
         "offsetX": 0,
         "offsetY": 0
       },
-      "singLEFT-miss": {
+      "singRIGHT-miss": {
         "fps": 24,
         "looped": false,
-        "prefix": "Left Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "singRIGHT": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Right",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "singUP": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Up",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "singLEFT": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Left",
+        "prefix": "Right Miss",
         "offsetX": 0,
         "offsetY": 0
       }
@@ -821,7 +821,12 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
+    "singTime": 4,
     "frameRate": 24,
+    "_cachedBottomCenterAnchor": {
+      "x": -0.6710000000000207,
+      "y": -213.18736199999998
+    },
     "animationOrder": [
       "idle",
       "singLEFT",

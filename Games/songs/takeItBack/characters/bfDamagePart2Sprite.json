@@ -1107,27 +1107,27 @@
       },
       "singDOWN": {
         "prefix": "down",
-        "offsetX": 200,
-        "offsetY": 100,
+        "offsetX": 228,
+        "offsetY": 114,
         "fps": 24,
         "looped": false
       },
       "singLEFT": {
         "prefix": "left",
-        "offsetX": -170,
+        "offsetX": -214,
         "offsetY": 0,
         "fps": 24,
         "looped": false
       },
       "singRIGHT": {
         "prefix": "right",
-        "offsetX": 510,
+        "offsetX": 554,
         "offsetY": 68,
         "fps": 24,
         "looped": false
       }
     },
-    "previewAnimation": "singUP",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,

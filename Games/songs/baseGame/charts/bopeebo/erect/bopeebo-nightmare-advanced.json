@@ -573,6 +573,218 @@
     [99634, 0, 1, 0],
     [99756, 3, 1, 0]
   ],
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 1846.154,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 3807.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 5307.692,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7730.769,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9230.769,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 11653.846,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 13384.615,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 15576.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 17076.923,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 19500,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 20538.462,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23307.692,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 24923.077,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 27000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 29076.923,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 46730.769,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 48230.769,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 50653.846,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 51923.077,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 54576.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 56307.692,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 58500,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 60230.769,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 78000,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 93576.923,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 95538.462,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 97269.231,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 98769.231,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 101423.077,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ],
   "audioTracks": [
     {
       "id": "track-inst",
@@ -586,7 +798,7 @@
       "name": "Vocals",
       "url": "",
       "fileName": "",
-      "strumLineId": "player"
+      "strumLineId": ""
     }
   ],
   "customStage": {
@@ -601,7 +813,54 @@
         "y": 257,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice"
+      },
+      {
+        "id": "st-shape-1797877373810-153",
+        "type": "shape",
+        "shape": "square",
+        "name": "bg",
+        "x": -500,
+        "y": -1000,
+        "scaleX": 2400,
+        "scaleY": 2000,
+        "scrollX": 1,
+        "scrollY": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#222020",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 4,
+        "gradientEnabled": false,
+        "gradientColor": "#00f0ff",
+        "gradientAngle": 0,
+        "antialias": true,
+        "cropped": false,
+        "cropDir": "top",
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797877597500-377",
+        "type": "image",
+        "name": "brightLightSmall",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/brightLightSmall.png",
+        "x": 967,
+        "y": -103,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1.2,
+        "scrollY": 1.2,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
       },
       {
         "id": "st-sprite-1796930957540-754",
@@ -705,62 +964,213 @@
         "looping": true,
         "frameRate": 12,
         "flipX": false,
-        "x": 1563,
-        "y": 505,
+        "x": 682,
+        "y": 290,
         "scaleX": 1,
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
         "cornerRadius": 0,
-        "_startedAt": 4959.059
+        "scrollX": 0.8,
+        "scrollY": 0.8,
+        "coordinateSpace": "vslice",
+        "_animKeys": [
+          "idle"
+        ],
+        "_animKeysRef": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1873,
+              "height": 450,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0000"
+            },
+            {
+              "x": 1878,
+              "y": 0,
+              "width": 1863,
+              "height": 443,
+              "frameX": -10,
+              "frameY": -9,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0001"
+            },
+            {
+              "x": 0,
+              "y": 455,
+              "width": 1859,
+              "height": 442,
+              "frameX": -10,
+              "frameY": -9,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0002"
+            },
+            {
+              "x": 1864,
+              "y": 455,
+              "width": 1865,
+              "height": 436,
+              "frameX": -4,
+              "frameY": -15,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0003"
+            },
+            {
+              "x": 0,
+              "y": 902,
+              "width": 1869,
+              "height": 436,
+              "frameX": -4,
+              "frameY": -15,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0004"
+            },
+            {
+              "x": 1874,
+              "y": 902,
+              "width": 1869,
+              "height": 451,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0005"
+            },
+            {
+              "x": 0,
+              "y": 1358,
+              "width": 1867,
+              "height": 451,
+              "frameX": -4,
+              "frameY": 0,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0006"
+            },
+            {
+              "x": 1872,
+              "y": 1358,
+              "width": 1871,
+              "height": 449,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 1873,
+              "frameHeight": 452,
+              "name": "idle0007"
+            }
+          ]
+        },
+        "originTopLeft": true,
+        "_startedAt": 14240.147
       },
       {
         "id": "st-image-1796928090953-425",
         "type": "image",
         "name": "background",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/bg.png",
-        "x": 640,
-        "y": 360,
+        "x": -765,
+        "y": -247,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-image-1796928142220-80",
         "type": "image",
         "name": "serverRack",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/server.png",
-        "x": -427,
-        "y": 521,
+        "x": -991,
+        "y": 205,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
         "rotation": 0,
-        "cornerRadius": 0
-      },
-      {
-        "id": "char-player",
-        "type": "character",
-        "role": "player",
-        "name": "Player Character (BF)",
-        "x": 1320,
-        "y": 654,
-        "scaleX": 1,
-        "scaleY": 1,
-        "opacity": 1
+        "cornerRadius": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
       },
       {
         "id": "st-image-1796928222679-622",
         "type": "image",
-        "name": "truss",
+        "name": "lights",
         "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/lights.png",
-        "x": 626,
-        "y": -68,
+        "x": -847,
+        "y": -245,
         "scaleX": 1,
         "scaleY": 1,
         "opacity": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "scrollX": 1.2,
+        "scrollY": 1.2,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797877897395-555",
+        "type": "image",
+        "name": "orangeLight",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/orangeLight.png",
+        "x": 189,
+        "y": -500,
+        "scaleX": 1,
+        "scaleY": 1700,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797878047431-986",
+        "type": "image",
+        "name": "lightGreen",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/lightgreen.png",
+        "x": -171,
+        "y": 242,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
+      },
+      {
+        "id": "st-image-1797878217316-394",
+        "type": "image",
+        "name": "lightRed",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/lightred.png",
+        "x": -101,
+        "y": 560,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "originTopLeft": true,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -769,14 +1179,67 @@
         "type": "character",
         "role": "opponent",
         "name": "Opponent Character",
-        "x": 107,
-        "y": 586,
+        "x": 40,
+        "y": 885,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0
+      },
+      {
+        "id": "char-player",
+        "type": "character",
+        "role": "player",
+        "name": "Player Character (BF)",
+        "x": 978,
+        "y": 920,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0
+      },
+      {
+        "id": "st-image-1797878124614-13",
+        "type": "image",
+        "name": "lightAbove",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/stages/default/erect/lightAbove.png",
+        "x": 804,
+        "y": -117,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 1,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "rotation": 0,
+        "cornerRadius": 0,
+        "originTopLeft": true
       }
     ],
-    "cameraZoom": 0.6
+    "cameraZoom": 0.85,
+    "cameraPositions": {
+      "opponent": {
+        "x": 335,
+        "y": 490
+      },
+      "center": {
+        "x": 555,
+        "y": 520
+      },
+      "player": {
+        "x": 765,
+        "y": 555
+      }
+    },
+    "cameraSpeed": 2
   },
   "customCharacters": {
     "opponent": [
@@ -1539,6 +2002,14 @@
                             1,
                             154.9,
                             52
+                          ],
+                          "_mat2D": [
+                            1,
+                            0,
+                            0,
+                            1,
+                            154.9,
+                            52
                           ]
                         }
                       }
@@ -1561,6 +2032,14 @@
                             1,
                             153.15,
                             52
+                          ],
+                          "_mat2D": [
+                            1,
+                            0,
+                            0,
+                            1,
+                            153.15,
+                            52
                           ]
                         }
                       }
@@ -1577,6 +2056,14 @@
                           "FF": 0,
                           "LP": "PO",
                           "M": [
+                            1,
+                            0,
+                            0,
+                            1,
+                            -227.35,
+                            -393.1
+                          ],
+                          "_mat2D": [
                             1,
                             0,
                             0,
@@ -1634,7 +2121,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "_loggedMasks": true
           },
           "symbols": {
             "Dad idle dance": {
@@ -1660,6 +2148,14 @@
                                 1,
                                 -376.75,
                                 -184.65
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -376.75,
+                                -184.65
                               ]
                             }
                           },
@@ -1669,6 +2165,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -314.4,
+                                -441.95
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -1690,6 +2194,14 @@
                                 1,
                                 -262.2,
                                 -216.8
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -262.2,
+                                -216.8
                               ]
                             }
                           },
@@ -1699,6 +2211,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -252.45,
+                                -547.1
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -1727,6 +2247,14 @@
                                 0.986,
                                 -384.9,
                                 -179.2
+                              ],
+                              "_mat2D": [
+                                1.03,
+                                0,
+                                0.007,
+                                0.986,
+                                -384.9,
+                                -179.2
                               ]
                             }
                           },
@@ -1736,6 +2264,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1.021,
+                                0.049,
+                                -0.046,
+                                0.962,
+                                -306.8,
+                                -433.1
+                              ],
+                              "_mat2D": [
                                 1.021,
                                 0.049,
                                 -0.046,
@@ -1757,6 +2293,14 @@
                                 0.974,
                                 -267.05,
                                 -183.1
+                              ],
+                              "_mat2D": [
+                                0.974,
+                                -0.223,
+                                0.223,
+                                0.974,
+                                -267.05,
+                                -183.1
                               ]
                             }
                           },
@@ -1766,6 +2310,14 @@
                               "FF": 2,
                               "LP": "LP",
                               "M": [
+                                0.99,
+                                0.136,
+                                -0.136,
+                                0.99,
+                                -222.75,
+                                -550.25
+                              ],
+                              "_mat2D": [
                                 0.99,
                                 0.136,
                                 -0.136,
@@ -1794,6 +2346,14 @@
                                 0.993,
                                 -383.85,
                                 -181.9
+                              ],
+                              "_mat2D": [
+                                1.024,
+                                0,
+                                0.007,
+                                0.993,
+                                -383.85,
+                                -181.9
                               ]
                             }
                           },
@@ -1803,6 +2363,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1.009,
+                                0.058,
+                                -0.055,
+                                0.962,
+                                -303.2,
+                                -436.5
+                              ],
+                              "_mat2D": [
                                 1.009,
                                 0.058,
                                 -0.055,
@@ -1824,6 +2392,14 @@
                                 0.969,
                                 -266.9,
                                 -182.4
+                              ],
+                              "_mat2D": [
+                                0.969,
+                                -0.245,
+                                0.245,
+                                0.969,
+                                -266.9,
+                                -182.4
                               ]
                             }
                           },
@@ -1833,6 +2409,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.978,
+                                0.205,
+                                -0.205,
+                                0.978,
+                                -208.1,
+                                -554.1
+                              ],
+                              "_mat2D": [
                                 0.978,
                                 0.205,
                                 -0.205,
@@ -1861,6 +2445,14 @@
                                 0.993,
                                 -382.85,
                                 -181.9
+                              ],
+                              "_mat2D": [
+                                1.018,
+                                0,
+                                0.007,
+                                0.993,
+                                -382.85,
+                                -181.9
                               ]
                             }
                           },
@@ -1870,6 +2462,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1.009,
+                                0.045,
+                                -0.043,
+                                0.962,
+                                -306.55,
+                                -434.95
+                              ],
+                              "_mat2D": [
                                 1.009,
                                 0.045,
                                 -0.043,
@@ -1891,6 +2491,14 @@
                                 0.978,
                                 -267.15,
                                 -188.6
+                              ],
+                              "_mat2D": [
+                                0.978,
+                                -0.206,
+                                0.206,
+                                0.978,
+                                -267.15,
+                                -188.6
                               ]
                             }
                           },
@@ -1900,6 +2508,14 @@
                               "FF": 2,
                               "LP": "LP",
                               "M": [
+                                0.981,
+                                0.192,
+                                -0.192,
+                                0.981,
+                                -212.05,
+                                -554.65
+                              ],
+                              "_mat2D": [
                                 0.981,
                                 0.192,
                                 -0.192,
@@ -1928,6 +2544,14 @@
                                 1,
                                 -377.65,
                                 -184.65
+                              ],
+                              "_mat2D": [
+                                1.005,
+                                0,
+                                0,
+                                1,
+                                -377.65,
+                                -184.65
                               ]
                             }
                           },
@@ -1937,6 +2561,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0.019,
+                                -0.019,
+                                1,
+                                -310.85,
+                                -444.35
+                              ],
+                              "_mat2D": [
                                 1,
                                 0.019,
                                 -0.019,
@@ -1958,6 +2590,14 @@
                                 1,
                                 -264.3,
                                 -215.55
+                              ],
+                              "_mat2D": [
+                                1,
+                                -0.027,
+                                0.027,
+                                1,
+                                -264.3,
+                                -215.55
                               ]
                             }
                           },
@@ -1967,6 +2607,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0.022,
+                                -0.022,
+                                1,
+                                -247.7,
+                                -548.25
+                              ],
+                              "_mat2D": [
                                 1,
                                 0.022,
                                 -0.022,
@@ -1995,6 +2643,14 @@
                                 1,
                                 -376.75,
                                 -184.65
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -376.75,
+                                -184.65
                               ]
                             }
                           },
@@ -2004,6 +2660,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -314.4,
+                                -441.95
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -2025,6 +2689,14 @@
                                 1,
                                 -262.2,
                                 -216.8
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -262.2,
+                                -216.8
                               ]
                             }
                           },
@@ -2040,6 +2712,14 @@
                                 1,
                                 -252.45,
                                 -547.1
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -252.45,
+                                -547.1
                               ]
                             }
                           }
@@ -2047,7 +2727,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 12,
+                "_loggedMasks": true
               }
             },
             "Dad Sing note UP": {
@@ -2073,6 +2755,14 @@
                                 1.027,
                                 -384.15,
                                 -194.65
+                              ],
+                              "_mat2D": [
+                                0.98,
+                                0,
+                                0.03,
+                                1.027,
+                                -384.15,
+                                -194.65
                               ]
                             }
                           },
@@ -2082,6 +2772,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.969,
+                                -0.077,
+                                0.081,
+                                1.023,
+                                -337.5,
+                                -444.55
+                              ],
+                              "_mat2D": [
                                 0.969,
                                 -0.077,
                                 0.081,
@@ -2103,6 +2801,14 @@
                                 0.951,
                                 -66.3,
                                 -340.15
+                              ],
+                              "_mat2D": [
+                                0.951,
+                                0.307,
+                                -0.307,
+                                0.951,
+                                -66.3,
+                                -340.15
                               ]
                             }
                           },
@@ -2118,6 +2824,14 @@
                                 0.966,
                                 -318.65,
                                 -565.45
+                              ],
+                              "_mat2D": [
+                                0.966,
+                                -0.255,
+                                0.255,
+                                0.966,
+                                -318.65,
+                                -565.45
                               ]
                             }
                           },
@@ -2127,6 +2841,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.994,
+                                0.063,
+                                -0.063,
+                                0.994,
+                                -104.95,
+                                -421.65
+                              ],
+                              "_mat2D": [
                                 0.994,
                                 0.063,
                                 -0.063,
@@ -2155,6 +2877,14 @@
                                 1.016,
                                 -384.25,
                                 -190.65
+                              ],
+                              "_mat2D": [
+                                0.986,
+                                0,
+                                0.027,
+                                1.016,
+                                -384.25,
+                                -190.65
                               ]
                             }
                           },
@@ -2164,6 +2894,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.971,
+                                -0.043,
+                                0.045,
+                                1.026,
+                                -329.2,
+                                -445
+                              ],
+                              "_mat2D": [
                                 0.971,
                                 -0.043,
                                 0.045,
@@ -2185,6 +2923,14 @@
                                 0.959,
                                 -71.45,
                                 -329.7
+                              ],
+                              "_mat2D": [
+                                0.959,
+                                0.281,
+                                -0.281,
+                                0.959,
+                                -71.45,
+                                -329.7
                               ]
                             }
                           },
@@ -2194,6 +2940,14 @@
                               "FF": 2,
                               "LP": "LP",
                               "M": [
+                                0.98,
+                                -0.196,
+                                0.196,
+                                0.98,
+                                -298.95,
+                                -567.05
+                              ],
+                              "_mat2D": [
                                 0.98,
                                 -0.196,
                                 0.196,
@@ -2215,6 +2969,14 @@
                                 0.996,
                                 -117.1,
                                 -402.95
+                              ],
+                              "_mat2D": [
+                                0.996,
+                                -0.012,
+                                0.012,
+                                0.996,
+                                -117.1,
+                                -402.95
                               ]
                             }
                           }
@@ -2222,7 +2984,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 6,
+                "_loggedMasks": true
               }
             },
             "Dad Sing Note DOWN": {
@@ -2248,6 +3012,14 @@
                                 0.766,
                                 399.2,
                                 190.35
+                              ],
+                              "_mat2D": [
+                                0.778,
+                                0.624,
+                                -0.634,
+                                0.766,
+                                399.2,
+                                190.35
                               ]
                             }
                           },
@@ -2257,6 +3029,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.465,
+                                -0.869,
+                                0.882,
+                                0.456,
+                                289.05,
+                                251.95
+                              ],
+                              "_mat2D": [
                                 0.465,
                                 -0.869,
                                 0.882,
@@ -2285,6 +3065,14 @@
                                 0.787,
                                 395.25,
                                 181.15
+                              ],
+                              "_mat2D": [
+                                0.787,
+                                0.612,
+                                -0.612,
+                                0.787,
+                                395.25,
+                                181.15
                               ]
                             }
                           },
@@ -2294,6 +3082,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.51,
+                                -0.849,
+                                0.849,
+                                0.51,
+                                287.1,
+                                238.4
+                              ],
+                              "_mat2D": [
                                 0.51,
                                 -0.849,
                                 0.849,
@@ -2326,6 +3122,14 @@
                                 0.91,
                                 275.2,
                                 -95.6
+                              ],
+                              "_mat2D": [
+                                0.91,
+                                0.412,
+                                -0.412,
+                                0.91,
+                                275.2,
+                                -95.6
                               ]
                             }
                           }
@@ -2342,6 +3146,14 @@
                               "FF": 2,
                               "LP": "LP",
                               "M": [
+                                0.92,
+                                0.387,
+                                -0.387,
+                                0.92,
+                                264.8,
+                                -99.65
+                              ],
+                              "_mat2D": [
                                 0.92,
                                 0.387,
                                 -0.387,
@@ -2374,6 +3186,14 @@
                                 0.96,
                                 3.75,
                                 277.75
+                              ],
+                              "_mat2D": [
+                                1.039,
+                                0,
+                                -0.019,
+                                0.96,
+                                3.75,
+                                277.75
                               ]
                             }
                           },
@@ -2383,6 +3203,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1.002,
+                                0.215,
+                                -0.211,
+                                0.951,
+                                139.35,
+                                5
+                              ],
+                              "_mat2D": [
                                 1.002,
                                 0.215,
                                 -0.211,
@@ -2411,6 +3239,14 @@
                                 0.976,
                                 4.3,
                                 271.75
+                              ],
+                              "_mat2D": [
+                                1.02,
+                                0,
+                                -0.011,
+                                0.976,
+                                4.3,
+                                271.75
                               ]
                             }
                           },
@@ -2426,6 +3262,14 @@
                                 0.964,
                                 133,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0.195,
+                                -0.188,
+                                0.964,
+                                133,
+                                0
                               ]
                             }
                           }
@@ -2433,7 +3277,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 3,
+                "_loggedMasks": true
               }
             },
             "dad sing note right": {
@@ -2879,6 +3725,14 @@
                                 0.973,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                0.962,
+                                0,
+                                0,
+                                0.973,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -2886,7 +3740,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "Dad Chest": {
@@ -2910,6 +3766,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                0.979,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -2917,7 +3781,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "dad mic idle hand": {
@@ -2941,6 +3807,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -2948,7 +3822,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "Dad default head": {
@@ -2968,6 +3844,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                96.3,
+                                118.2
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -2998,6 +3882,14 @@
                                 1,
                                 0,
                                 -0.05
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                -0.05
                               ]
                             }
                           }
@@ -3005,7 +3897,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 4,
+                "_loggedMasks": true
               }
             },
             "Dad chest sing": {
@@ -3029,6 +3923,14 @@
                                 0.974,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                0.975,
+                                0,
+                                0,
+                                0.974,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3036,7 +3938,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "dad mic arm": {
@@ -3060,6 +3964,14 @@
                                 0.998,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1.001,
+                                0,
+                                0,
+                                0.998,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3067,7 +3979,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "Dad head UP + LEFT NOTE": {
@@ -3093,6 +4007,14 @@
                                 1,
                                 98.15,
                                 124.9
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                98.15,
+                                124.9
                               ]
                             }
                           }
@@ -3109,6 +4031,14 @@
                               "FF": 2,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                98.65,
+                                121.9
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -3139,6 +4069,14 @@
                                 1.001,
                                 -0.05,
                                 -0.05
+                              ],
+                              "_mat2D": [
+                                1.001,
+                                0,
+                                0,
+                                1.001,
+                                -0.05,
+                                -0.05
                               ]
                             }
                           }
@@ -3159,6 +4097,14 @@
                                 1.001,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1.001,
+                                0,
+                                0,
+                                1.001,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3166,7 +4112,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 60,
+                "_loggedMasks": true
               }
             },
             "dad mic hand sing": {
@@ -3190,6 +4138,14 @@
                                 1.002,
                                 0.95,
                                 -10.15
+                              ],
+                              "_mat2D": [
+                                1.003,
+                                0,
+                                0,
+                                1.002,
+                                0.95,
+                                -10.15
                               ]
                             }
                           }
@@ -3197,7 +4153,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "Dad Head DOWN NOTE": {
@@ -3215,6 +4173,14 @@
                             "ASI": {
                               "N": "9",
                               "M": [
+                                1.002,
+                                0,
+                                0,
+                                1.002,
+                                0.1,
+                                -0.05
+                              ],
+                              "_mat2D": [
                                 1.002,
                                 0,
                                 0,
@@ -3241,6 +4207,14 @@
                                 1.002,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1.002,
+                                0,
+                                0,
+                                1.002,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3248,7 +4222,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 18,
+                "_loggedMasks": true
               }
             },
             "Dad Head RIGHT NOTE": {
@@ -3371,6 +4347,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3391,6 +4375,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -3398,7 +4390,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 4,
+                "_loggedMasks": true
               }
             }
           },
@@ -3626,7 +4620,11 @@
         "scaleY": 1,
         "flipX": false,
         "frameRate": 24,
-        "linkedSheets": []
+        "linkedSheets": [],
+        "_cachedBottomCenterAnchor": {
+          "x": 10.538999999999987,
+          "y": -274.06399999999996
+        }
       },
       "player": {
         "format": "atlas",
@@ -3727,6 +4725,14 @@
                           "FF": 0,
                           "LP": "LP",
                           "M": [
+                            1,
+                            0,
+                            0,
+                            1,
+                            -500,
+                            0
+                          ],
+                          "_mat2D": [
                             1,
                             0,
                             0,
@@ -3982,7 +4988,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "_loggedMasks": true
           },
           "symbols": {
             "BF idle dance": {
@@ -4008,6 +5015,14 @@
                                 0.994,
                                 354.55,
                                 -165.35
+                              ],
+                              "_mat2D": [
+                                0.994,
+                                -0.105,
+                                0.105,
+                                0.994,
+                                354.55,
+                                -165.35
                               ]
                             }
                           },
@@ -4017,6 +5032,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.994,
+                                -0.105,
+                                0.105,
+                                0.994,
+                                436.85,
+                                -100.5
+                              ],
+                              "_mat2D": [
                                 0.994,
                                 -0.105,
                                 0.105,
@@ -4045,6 +5068,14 @@
                                 0.991,
                                 352.9,
                                 -162.55
+                              ],
+                              "_mat2D": [
+                                0.991,
+                                -0.132,
+                                0.132,
+                                0.991,
+                                352.9,
+                                -162.55
                               ]
                             }
                           },
@@ -4054,6 +5085,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.991,
+                                -0.132,
+                                0.132,
+                                0.991,
+                                436.9,
+                                -99.95
+                              ],
+                              "_mat2D": [
                                 0.991,
                                 -0.132,
                                 0.132,
@@ -4082,6 +5121,14 @@
                                 0.996,
                                 359.4,
                                 -176.05
+                              ],
+                              "_mat2D": [
+                                0.996,
+                                -0.078,
+                                0.078,
+                                0.996,
+                                359.4,
+                                -176.05
                               ]
                             }
                           },
@@ -4091,6 +5138,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.996,
+                                -0.078,
+                                0.078,
+                                0.996,
+                                439.9,
+                                -109.05
+                              ],
+                              "_mat2D": [
                                 0.996,
                                 -0.078,
                                 0.078,
@@ -4119,6 +5174,14 @@
                                 1,
                                 371.35,
                                 -199.1
+                              ],
+                              "_mat2D": [
+                                1,
+                                -0.009,
+                                0.009,
+                                1,
+                                371.35,
+                                -199.1
                               ]
                             }
                           },
@@ -4128,6 +5191,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                -0.009,
+                                0.009,
+                                1,
+                                447.1,
+                                -126.65
+                              ],
+                              "_mat2D": [
                                 1,
                                 -0.009,
                                 0.009,
@@ -4156,6 +5227,14 @@
                                 1,
                                 372.25,
                                 -201.6
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                372.25,
+                                -201.6
                               ]
                             }
                           },
@@ -4165,6 +5244,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                447.3,
+                                -128.5
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -4197,6 +5284,14 @@
                                 0.986,
                                 339.7,
                                 -35.4
+                              ],
+                              "_mat2D": [
+                                1.018,
+                                0,
+                                0,
+                                0.986,
+                                339.7,
+                                -35.4
                               ]
                             }
                           }
@@ -4219,6 +5314,14 @@
                                 0.995,
                                 341.1,
                                 -37.35
+                              ],
+                              "_mat2D": [
+                                1.009,
+                                0,
+                                0,
+                                0.995,
+                                341.1,
+                                -37.35
                               ]
                             }
                           }
@@ -4235,6 +5338,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                342.6,
+                                -38.4
+                              ],
+                              "_mat2D": [
                                 1,
                                 0,
                                 0,
@@ -4267,6 +5378,14 @@
                                 0.993,
                                 306.55,
                                 -60.45
+                              ],
+                              "_mat2D": [
+                                0.993,
+                                0.114,
+                                -0.114,
+                                0.993,
+                                306.55,
+                                -60.45
                               ]
                             }
                           }
@@ -4283,6 +5402,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                0.995,
+                                0.091,
+                                -0.091,
+                                0.995,
+                                304.4,
+                                -55.3
+                              ],
+                              "_mat2D": [
                                 0.995,
                                 0.091,
                                 -0.091,
@@ -4311,6 +5438,14 @@
                                 0.998,
                                 304.8,
                                 -51.9
+                              ],
+                              "_mat2D": [
+                                0.998,
+                                0.051,
+                                -0.051,
+                                0.998,
+                                304.8,
+                                -51.9
                               ]
                             }
                           }
@@ -4327,6 +5462,14 @@
                               "FF": 0,
                               "LP": "LP",
                               "M": [
+                                1,
+                                -0.018,
+                                0.018,
+                                1,
+                                300,
+                                -53.6
+                              ],
+                              "_mat2D": [
                                 1,
                                 -0.018,
                                 0.018,
@@ -4355,6 +5498,14 @@
                                 1,
                                 301.4,
                                 -57.25
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                301.4,
+                                -57.25
                               ]
                             }
                           }
@@ -4362,7 +5513,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 14,
+                "_loggedMasks": true
               }
             },
             "BF NOTE LEFT": {
@@ -6625,6 +7778,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -6632,7 +7793,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "bf face default": {
@@ -6656,6 +7819,14 @@
                                 1,
                                 -4.5,
                                 -3.15
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                -4.5,
+                                -3.15
                               ]
                             }
                           }
@@ -6663,7 +7834,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "bf body default": {
@@ -6687,6 +7860,14 @@
                                 0.981,
                                 -0.25,
                                 0
+                              ],
+                              "_mat2D": [
+                                0.983,
+                                0,
+                                0,
+                                0.981,
+                                -0.25,
+                                0
                               ]
                             }
                           }
@@ -6694,7 +7875,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "BF defalt arm": {
@@ -6718,6 +7901,14 @@
                                 1,
                                 0,
                                 0
+                              ],
+                              "_mat2D": [
+                                1,
+                                0,
+                                0,
+                                1,
+                                0,
+                                0
                               ]
                             }
                           }
@@ -6725,7 +7916,9 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "_maxFrames": 1,
+                "_loggedMasks": true
               }
             },
             "mic hand": {
@@ -8240,7 +9433,11 @@
           "Hey",
           "Cheer",
           "Scared"
-        ]
+        ],
+        "_cachedBottomCenterAnchor": {
+          "x": -0.6710000000000207,
+          "y": -213.18736199999998
+        }
       }
     },
     "characterIcons": {

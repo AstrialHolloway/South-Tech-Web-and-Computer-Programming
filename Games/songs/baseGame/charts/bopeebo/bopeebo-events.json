@@ -1,0 +1,410 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Bopeebo",
+  "bpm": 100,
+  "exportedAt": "2026-12-21T15:52:35.228Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 0,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 2400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 4200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 4800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 9600,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 12000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 13800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 14400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 16800,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 18600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 19200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 21600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23400,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 24000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 26400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28500,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 31200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 33000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 33300,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 35700,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 37800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 38400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 40800,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 42600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 43200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 45600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 47700,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 48000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 50400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 52200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 52800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 55200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 57000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 57600,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 60000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 61800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 62100,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 64500,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 66600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 66900,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 67200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 69600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 71400,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 71700,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 74100,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 76200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 76800,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ]
+}

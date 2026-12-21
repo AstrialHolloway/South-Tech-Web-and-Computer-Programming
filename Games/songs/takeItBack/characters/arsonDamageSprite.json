@@ -1422,21 +1422,21 @@
       "singDOWN": {
         "prefix": "down",
         "offsetX": -145,
-        "offsetY": -60,
+        "offsetY": -217,
         "fps": 24,
         "looped": false
       },
       "singLEFT": {
         "prefix": "left",
         "offsetX": -275,
-        "offsetY": 135,
+        "offsetY": -135,
         "fps": 24,
         "looped": false
       },
       "singRIGHT": {
         "prefix": "right",
         "offsetX": 25,
-        "offsetY": -50,
+        "offsetY": -173,
         "fps": 24,
         "looped": false
       }

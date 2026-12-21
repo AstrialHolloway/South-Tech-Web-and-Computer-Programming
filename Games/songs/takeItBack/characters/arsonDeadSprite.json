@@ -946,13 +946,13 @@
       },
       "singRIGHT": {
         "prefix": "right",
-        "offsetX": 61,
+        "offsetX": 149,
         "offsetY": 0,
         "fps": 24,
         "looped": false
       }
     },
-    "previewAnimation": "singUP",
+    "previewAnimation": "singRIGHT",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 0.3,
