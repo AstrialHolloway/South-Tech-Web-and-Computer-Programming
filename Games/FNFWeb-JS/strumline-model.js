@@ -362,6 +362,13 @@ const CameraController = {
 };
 function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000, lineAltIdle = null) {
   if (!event) return false;
+  if (event.type === 'saw-attack') {
+    if (typeof SawAttackController !== 'undefined') {
+      SawAttackController.trigger(event, song);
+      return true;
+    }
+    return false;
+  }
   if (event.type === 'play-video') {
     if (typeof EventVideoController !== 'undefined') {
       if (event.removeVideo) {

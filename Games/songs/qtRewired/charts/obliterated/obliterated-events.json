@@ -1,0 +1,672 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Obliterated",
+  "bpm": 245,
+  "exportedAt": "2026-12-21T01:38:37.761Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 5.2
+    },
+    {
+      "time": 0,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "obliterated intro",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 2391.304,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 5217.391,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7717.391,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 1
+    },
+    {
+      "time": 8816,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 10776,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 12735,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 14204,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 14938.776,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 16653.061,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 22714.286,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 24673.469,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28163,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 30367,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 31347,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 31836.735,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.85
+    },
+    {
+      "time": 32326,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 32326,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812751104-160",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 713,
+      "newY": 865,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "red",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 32326,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-layer-1797812680962",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -63,
+      "newY": 693,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 32326,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812600485-292",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 1385,
+      "newY": 705,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 32326,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797813515792-282",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 684,
+      "newY": 722,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 35755,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 44082,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 48000,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 51428.571,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.85
+    },
+    {
+      "time": 51918.367,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812751104-160",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 713,
+      "newY": 865,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "tv lights animated",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 51918.367,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797813515792-282",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 684,
+      "newY": 722,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 51918.367,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-layer-1797812680962",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -63,
+      "newY": 693,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 51918.367,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812600485-292",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 1385,
+      "newY": 705,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 53878,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 57796,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 59755,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 67592,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 69061.224,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.85
+    },
+    {
+      "time": 70531,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 71510,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 73714.286,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 75429,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 78612,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 79837,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 83755.102,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.75
+    },
+    {
+      "time": 84734.694,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.75
+    },
+    {
+      "time": 86204.082,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.75
+    },
+    {
+      "time": 87184,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 95020.408,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 99145.455,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 1.25
+    },
+    {
+      "time": 101966.87,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/videos/cutscene.mp4",
+      "videoName": "cutscene.mp4",
+      "loop": false,
+      "muteAudio": false,
+      "fit": "cover",
+      "fitBetweenBlackBars": true
+    },
+    {
+      "time": 102122.449,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812751104-160",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 713,
+      "newY": 865,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "blue",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 102122.449,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-layer-1797812680962",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -63,
+      "newY": 693,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 102122.449,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812600485-292",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 1385,
+      "newY": 705,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 102122.449,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797813403683-55",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 684,
+      "newY": 722,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 138676,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 139343,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 142009.511,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.75
+    },
+    {
+      "time": 142898,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 143387.755,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 154453.956,
+      "type": "saw-attack",
+      "lineId": "opponent",
+      "numSawblades": 1,
+      "gapBeats": 0.75
+    },
+    {
+      "time": 184163.265,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-layer-1797812680962",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -63,
+      "newY": 693,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 184163.265,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812600485-292",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 1385,
+      "newY": 705,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 184163.265,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1797812751104-160",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 713,
+      "newY": 865,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "tv lights animated",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 184163.265,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-image-1797813403683-55",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 684,
+      "newY": 722,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 191265.306,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": true,
+      "fadeOut": false,
+      "fadeTime": 0
+    }
+  ]
+}

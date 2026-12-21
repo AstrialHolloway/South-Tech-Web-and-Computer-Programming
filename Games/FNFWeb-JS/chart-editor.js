@@ -2096,7 +2096,8 @@
       'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png',
       'camera-movement': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Movement.png',
       'camera-position': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Position.png',
-      'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png'
+      'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png',
+'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png'
     };
 
     const loadedEventIconCache = {};
@@ -2186,6 +2187,11 @@
         color: '#34d399',
         colorName: 'Emerald',
         label: 'Camera Zoom Tween Duration'
+      },
+      'saw-attack': {
+        color: '#ff3355',
+        colorName: 'Red',
+        label: 'Saw Sequence Duration (Beats)'
       }
     };
 
@@ -2296,7 +2302,25 @@
             durationMs: flashSec * 1000
           });
         }
-      } else if (ev.type === 'stage-event') {
+      } else if (ev.type === 'saw-attack') {
+        const beatMs = (60 / (Number(song?.bpm) || 120)) * 1000;
+        const count = Number(ev.numSawblades) || 1;
+        const totalSteps = count === 3 ? 5 : count === 2 ? 3 : 2;
+        const hasGapMs = ev.gapMs !== '' && ev.gapMs != null && Number.isFinite(Number(ev.gapMs)) && Number(ev.gapMs) > 0;
+        const hasGapBeats = ev.gapBeats !== '' && ev.gapBeats != null && Number.isFinite(Number(ev.gapBeats)) && Number(ev.gapBeats) > 0;
+        const stepMs = hasGapMs
+          ? Number(ev.gapMs)
+          : hasGapBeats
+            ? beatMs * Number(ev.gapBeats)
+            : beatMs;
+        const hasAttackDelay = ev.attackDelayMs !== '' && ev.attackDelayMs != null && Number.isFinite(Number(ev.attackDelayMs)) && Number(ev.attackDelayMs) >= 0;
+        const extraDelayMs = hasAttackDelay ? (Number(ev.attackDelayMs) - stepMs * 0.5) : 0;
+        const totalDurationMs = Math.max(stepMs, stepMs * totalSteps + extraDelayMs);
+        segments.push({
+          ...EVENT_TIMELINE_META['saw-attack'],
+          label: `Saw Attack (${count === 3 ? 'Triple' : count === 2 ? 'Double' : 'Single'})`,
+          durationMs: totalDurationMs
+        });
         if (ev.changeOpacity && Number(ev.opacityTime) > 0) {
           segments.push({
             color: '#ffffff',
@@ -2762,7 +2786,9 @@
                           ? 'Camera Position'
                           : currentEvent.type === 'camera-zoom'
                             ? 'Camera Zoom'
-                            : 'Play Animation';
+                            : currentEvent.type === 'saw-attack'
+                              ? 'Sawblade Attack (QT)'
+                              : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -2778,6 +2804,7 @@
         <option value="character-focus">Character Focus</option>
         <option value="subtitle">Subtitle</option>
         <option value="stage-event">Stage Event</option>
+        <option value="saw-attack">Sawblade Attack (QT)</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
@@ -2841,6 +2868,11 @@
         delete currentEvent.ease;
         delete currentEvent.allowCameraMovement;
         delete currentEvent.camSpeed;
+        delete currentEvent.numSawblades;
+        delete currentEvent.gapBeats;
+        delete currentEvent.gapMs;
+        delete currentEvent.gapSec;
+        delete currentEvent.attackDelayMs;
         if (currentEvent.type === 'toggle-alt-idle') {
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -2875,6 +2907,8 @@
           currentEvent.y = 360;
           currentEvent.duration = 0.5;
           currentEvent.ease = 'quadInOut';
+        } else if (currentEvent.type === 'saw-attack') {
+          currentEvent.numSawblades = 1;
         } else if (currentEvent.type === 'camera-zoom') {
           currentEvent.zoom = 1.0;
           currentEvent.duration = 0.5;
@@ -2890,6 +2924,7 @@
           currentEvent.fontName = 'pixel';
           currentEvent.fontExt = 'otf';
           currentEvent.textSize = 24;
+        
         } else if (currentEvent.type === 'stage-event') {
           const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
             ? song.customStage.items
@@ -4403,6 +4438,91 @@
         }
 
         formBody.appendChild(stageContainer);
+      } else if (currentEvent.type === 'saw-attack') {
+        const seqWrap = document.createElement('label');
+        seqWrap.className = 'block space-y-1 text-xs text-slate-200';
+        seqWrap.appendChild(document.createTextNode('Attack Sequence'));
+
+        const seqSel = document.createElement('select');
+        seqSel.className = 'w-full rounded-md border border-rose-500/70 bg-black px-2 py-1.5 text-xs text-white';
+        seqSel.innerHTML = `
+          <option value="1">Single (2 Beats)</option>
+          <option value="2">Double (3 Beats)</option>
+          <option value="3">Triple (5 Beats)</option>
+        `;
+        const curVal = [1, 2, 3].includes(Number(currentEvent.numSawblades)) ? Number(currentEvent.numSawblades) : 1;
+        currentEvent.numSawblades = curVal;
+        seqSel.value = String(curVal);
+        seqSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.numSawblades = parseInt(seqSel.value, 10) || 1;
+          scheduleStudioDraftSave();
+        });
+        seqWrap.appendChild(seqSel);
+
+        const makeSawNumber = (labelText, key, placeholder, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.placeholder = placeholder;
+          input.value = Number.isFinite(Number(currentEvent[key])) && currentEvent[key] !== '' && currentEvent[key] != null
+            ? currentEvent[key]
+            : '';
+          input.className = 'w-full rounded-md border border-rose-500/60 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          const syncVal = (cleanup = false) => {
+            const raw = input.value.trim();
+            if (!raw) {
+              delete currentEvent[key];
+              if (cleanup) scheduleStudioDraftSave();
+              return;
+            }
+            const parsed = parseFloat(raw);
+            if (!Number.isFinite(parsed)) return;
+            const min = attrs.min !== undefined ? parseFloat(attrs.min) : -Infinity;
+            const max = attrs.max !== undefined ? parseFloat(attrs.max) : Infinity;
+            const clamped = Math.max(min, Math.min(max, parsed));
+            currentEvent[key] = clamped;
+            if (cleanup) {
+              input.value = clamped;
+              scheduleStudioDraftSave();
+            }
+          };
+          input.addEventListener('input', () => syncVal(false));
+          input.addEventListener('change', () => syncVal(true));
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const gapBeatsWrap = makeSawNumber(
+          'Sound Gap (Beats — 0.5 = 2× faster, 1 = normal)',
+          'gapBeats',
+          '1.0 (default)',
+          { min: '0.1', max: '8', step: '0.05' }
+        );
+
+        const gapMsWrap = makeSawNumber(
+          'Exact Gap Override (ms, optional — overrides Beats)',
+          'gapMs',
+          'Leave empty to use Beats',
+          { min: '10', max: '10000', step: '10' }
+        );
+
+        const attackDelayWrap = makeSawNumber(
+          'Attack Strike Delay (ms, optional — windup before hit)',
+          'attackDelayMs',
+          'Auto (half gap)',
+          { min: '0', max: '5000', step: '10' }
+        );
+
+        const hint = document.createElement('p');
+        hint.className = 'rounded border border-rose-500/40 bg-rose-950/30 p-2 text-[10px] text-rose-200';
+        hint.textContent = 'Plays QT warning alerts and saw sweeps synced to song BPM. Press SPACE to dodge during gameplay.';
+
+        formBody.append(seqWrap, gapBeatsWrap, gapMsWrap, attackDelayWrap, hint);
       }
 
       scheduleStudioDraftSave();

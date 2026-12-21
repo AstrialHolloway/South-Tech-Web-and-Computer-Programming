@@ -1,0 +1,3292 @@
+{
+  "version": 1,
+  "parts": [],
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-KB.png",
+    "flip": false,
+    "healthColor": "#7f7f7f",
+    "noAntialias": false,
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0
+  },
+  "spriteSheet": {
+    "format": "atlas",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/spritemap1.json",
+    "isTextureAtlas": true,
+    "animations": {
+      "idle": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        }
+      ],
+      "singLEFT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        }
+      ],
+      "singLEFT-loop": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        }
+      ],
+      "singRIGHT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        }
+      ],
+      "singRIGHT-loop": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        }
+      ],
+      "singDOWN": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        }
+      ],
+      "singDOWN-loop": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        }
+      ],
+      "singUP": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        }
+      ],
+      "singUP-loop": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        }
+      ]
+    },
+    "animationPrefixes": {
+      "singLEFT": "left",
+      "singLEFT-loop": "left loop",
+      "singRIGHT": "right",
+      "singRIGHT-loop": "right loop",
+      "singDOWN": "down",
+      "singDOWN-loop": "down loop",
+      "singUP": "up",
+      "singUP-loop": "up loop"
+    },
+    "atlasFrames": [],
+    "animationSettings": {
+      "idle": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "idle",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT-loop": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "left loop",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "right",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT-loop": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "right loop",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "down",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN-loop": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "down loop",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP-loop": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "up loop",
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "previewAnimation": "idle",
+    "offsetX": 0,
+    "offsetY": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "flipX": false,
+    "singTime": 4,
+    "frameRate": 24,
+    "_cachedBottomCenterAnchor": {
+      "x": 88.53160499999998,
+      "y": -238.93400000000003
+    },
+    "animationOrder": [
+      "idle",
+      "singLEFT",
+      "singLEFT-loop",
+      "singRIGHT",
+      "singRIGHT-loop",
+      "singDOWN",
+      "singDOWN-loop",
+      "singUP",
+      "singUP-loop",
+      "erect End"
+    ],
+    "linkedSheets": [
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-end/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-end/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-end/spritemap1.png",
+        "animations": {
+          "erect End": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            },
+            {
+              "frameIndex": 46
+            },
+            {
+              "frameIndex": 47
+            },
+            {
+              "frameIndex": 48
+            },
+            {
+              "frameIndex": 49
+            },
+            {
+              "frameIndex": 50
+            },
+            {
+              "frameIndex": 51
+            },
+            {
+              "frameIndex": 52
+            },
+            {
+              "frameIndex": 53
+            },
+            {
+              "frameIndex": 54
+            },
+            {
+              "frameIndex": 55
+            },
+            {
+              "frameIndex": 56
+            },
+            {
+              "frameIndex": 57
+            },
+            {
+              "frameIndex": 58
+            },
+            {
+              "frameIndex": 59
+            },
+            {
+              "frameIndex": 60
+            },
+            {
+              "frameIndex": 61
+            },
+            {
+              "frameIndex": 62
+            },
+            {
+              "frameIndex": 63
+            },
+            {
+              "frameIndex": 64
+            },
+            {
+              "frameIndex": 65
+            },
+            {
+              "frameIndex": 66
+            },
+            {
+              "frameIndex": 67
+            },
+            {
+              "frameIndex": 68
+            },
+            {
+              "frameIndex": 69
+            },
+            {
+              "frameIndex": 70
+            },
+            {
+              "frameIndex": 71
+            },
+            {
+              "frameIndex": 72
+            },
+            {
+              "frameIndex": 73
+            },
+            {
+              "frameIndex": 74
+            },
+            {
+              "frameIndex": 75
+            },
+            {
+              "frameIndex": 76
+            },
+            {
+              "frameIndex": 77
+            },
+            {
+              "frameIndex": 78
+            },
+            {
+              "frameIndex": 79
+            },
+            {
+              "frameIndex": 80
+            },
+            {
+              "frameIndex": 81
+            },
+            {
+              "frameIndex": 82
+            },
+            {
+              "frameIndex": 83
+            },
+            {
+              "frameIndex": 84
+            },
+            {
+              "frameIndex": 85
+            },
+            {
+              "frameIndex": 86
+            },
+            {
+              "frameIndex": 87
+            },
+            {
+              "frameIndex": 88
+            },
+            {
+              "frameIndex": 89
+            },
+            {
+              "frameIndex": 90
+            },
+            {
+              "frameIndex": 91
+            },
+            {
+              "frameIndex": 92
+            },
+            {
+              "frameIndex": 93
+            },
+            {
+              "frameIndex": 94
+            },
+            {
+              "frameIndex": 95
+            },
+            {
+              "frameIndex": 96
+            },
+            {
+              "frameIndex": 97
+            },
+            {
+              "frameIndex": 98
+            },
+            {
+              "frameIndex": 99
+            },
+            {
+              "frameIndex": 100
+            },
+            {
+              "frameIndex": 101
+            },
+            {
+              "frameIndex": 102
+            },
+            {
+              "frameIndex": 103
+            },
+            {
+              "frameIndex": 104
+            },
+            {
+              "frameIndex": 105
+            },
+            {
+              "frameIndex": 106
+            },
+            {
+              "frameIndex": 107
+            },
+            {
+              "frameIndex": 108
+            },
+            {
+              "frameIndex": 109
+            },
+            {
+              "frameIndex": 110
+            },
+            {
+              "frameIndex": 111
+            },
+            {
+              "frameIndex": 112
+            },
+            {
+              "frameIndex": 113
+            },
+            {
+              "frameIndex": 114
+            },
+            {
+              "frameIndex": 115
+            },
+            {
+              "frameIndex": 116
+            },
+            {
+              "frameIndex": 117
+            },
+            {
+              "frameIndex": 118
+            },
+            {
+              "frameIndex": 119
+            },
+            {
+              "frameIndex": 120
+            },
+            {
+              "frameIndex": 121
+            },
+            {
+              "frameIndex": 122
+            },
+            {
+              "frameIndex": 123
+            },
+            {
+              "frameIndex": 124
+            },
+            {
+              "frameIndex": 125
+            },
+            {
+              "frameIndex": 126
+            },
+            {
+              "frameIndex": 127
+            },
+            {
+              "frameIndex": 128
+            },
+            {
+              "frameIndex": 129
+            },
+            {
+              "frameIndex": 130
+            },
+            {
+              "frameIndex": 131
+            },
+            {
+              "frameIndex": 132
+            },
+            {
+              "frameIndex": 133
+            },
+            {
+              "frameIndex": 134
+            },
+            {
+              "frameIndex": 135
+            },
+            {
+              "frameIndex": 136
+            },
+            {
+              "frameIndex": 137
+            },
+            {
+              "frameIndex": 138
+            },
+            {
+              "frameIndex": 139
+            },
+            {
+              "frameIndex": 140
+            },
+            {
+              "frameIndex": 141
+            },
+            {
+              "frameIndex": 142
+            },
+            {
+              "frameIndex": 143
+            },
+            {
+              "frameIndex": 144
+            },
+            {
+              "frameIndex": 145
+            },
+            {
+              "frameIndex": 146
+            },
+            {
+              "frameIndex": 147
+            },
+            {
+              "frameIndex": 148
+            },
+            {
+              "frameIndex": 149
+            },
+            {
+              "frameIndex": 150
+            },
+            {
+              "frameIndex": 151
+            },
+            {
+              "frameIndex": 152
+            },
+            {
+              "frameIndex": 153
+            },
+            {
+              "frameIndex": 154
+            },
+            {
+              "frameIndex": 155
+            },
+            {
+              "frameIndex": 156
+            },
+            {
+              "frameIndex": 157
+            },
+            {
+              "frameIndex": 158
+            },
+            {
+              "frameIndex": 159
+            },
+            {
+              "frameIndex": 160
+            },
+            {
+              "frameIndex": 161
+            },
+            {
+              "frameIndex": 162
+            },
+            {
+              "frameIndex": 163
+            },
+            {
+              "frameIndex": 164
+            },
+            {
+              "frameIndex": 165
+            },
+            {
+              "frameIndex": 166
+            },
+            {
+              "frameIndex": 167
+            },
+            {
+              "frameIndex": 168
+            },
+            {
+              "frameIndex": 169
+            },
+            {
+              "frameIndex": 170
+            },
+            {
+              "frameIndex": 171
+            },
+            {
+              "frameIndex": 172
+            },
+            {
+              "frameIndex": 173
+            },
+            {
+              "frameIndex": 174
+            },
+            {
+              "frameIndex": 175
+            },
+            {
+              "frameIndex": 176
+            },
+            {
+              "frameIndex": 177
+            },
+            {
+              "frameIndex": 178
+            },
+            {
+              "frameIndex": 179
+            },
+            {
+              "frameIndex": 180
+            },
+            {
+              "frameIndex": 181
+            },
+            {
+              "frameIndex": 182
+            },
+            {
+              "frameIndex": 183
+            },
+            {
+              "frameIndex": 184
+            },
+            {
+              "frameIndex": 185
+            },
+            {
+              "frameIndex": 186
+            },
+            {
+              "frameIndex": 187
+            },
+            {
+              "frameIndex": 188
+            },
+            {
+              "frameIndex": 189
+            },
+            {
+              "frameIndex": 190
+            },
+            {
+              "frameIndex": 191
+            },
+            {
+              "frameIndex": 192
+            },
+            {
+              "frameIndex": 193
+            },
+            {
+              "frameIndex": 194
+            },
+            {
+              "frameIndex": 195
+            },
+            {
+              "frameIndex": 196
+            },
+            {
+              "frameIndex": 197
+            },
+            {
+              "frameIndex": 198
+            },
+            {
+              "frameIndex": 199
+            },
+            {
+              "frameIndex": 200
+            },
+            {
+              "frameIndex": 201
+            },
+            {
+              "frameIndex": 202
+            },
+            {
+              "frameIndex": 203
+            },
+            {
+              "frameIndex": 204
+            },
+            {
+              "frameIndex": 205
+            },
+            {
+              "frameIndex": 206
+            },
+            {
+              "frameIndex": 207
+            },
+            {
+              "frameIndex": 208
+            },
+            {
+              "frameIndex": 209
+            },
+            {
+              "frameIndex": 210
+            },
+            {
+              "frameIndex": 211
+            },
+            {
+              "frameIndex": 212
+            },
+            {
+              "frameIndex": 213
+            },
+            {
+              "frameIndex": 214
+            },
+            {
+              "frameIndex": 215
+            },
+            {
+              "frameIndex": 216
+            },
+            {
+              "frameIndex": 217
+            },
+            {
+              "frameIndex": 218
+            },
+            {
+              "frameIndex": 219
+            },
+            {
+              "frameIndex": 220
+            },
+            {
+              "frameIndex": 221
+            },
+            {
+              "frameIndex": 222
+            },
+            {
+              "frameIndex": 223
+            },
+            {
+              "frameIndex": 224
+            },
+            {
+              "frameIndex": 225
+            },
+            {
+              "frameIndex": 226
+            },
+            {
+              "frameIndex": 227
+            },
+            {
+              "frameIndex": 228
+            },
+            {
+              "frameIndex": 229
+            },
+            {
+              "frameIndex": 230
+            },
+            {
+              "frameIndex": 231
+            },
+            {
+              "frameIndex": 232
+            },
+            {
+              "frameIndex": 233
+            },
+            {
+              "frameIndex": 234
+            },
+            {
+              "frameIndex": 235
+            },
+            {
+              "frameIndex": 236
+            },
+            {
+              "frameIndex": 237
+            },
+            {
+              "frameIndex": 238
+            },
+            {
+              "frameIndex": 239
+            },
+            {
+              "frameIndex": 240
+            },
+            {
+              "frameIndex": 241
+            },
+            {
+              "frameIndex": 242
+            },
+            {
+              "frameIndex": 243
+            },
+            {
+              "frameIndex": 244
+            },
+            {
+              "frameIndex": 245
+            },
+            {
+              "frameIndex": 246
+            },
+            {
+              "frameIndex": 247
+            },
+            {
+              "frameIndex": 248
+            },
+            {
+              "frameIndex": 249
+            },
+            {
+              "frameIndex": 250
+            },
+            {
+              "frameIndex": 251
+            },
+            {
+              "frameIndex": 252
+            },
+            {
+              "frameIndex": 253
+            },
+            {
+              "frameIndex": 254
+            },
+            {
+              "frameIndex": 255
+            },
+            {
+              "frameIndex": 256
+            },
+            {
+              "frameIndex": 257
+            },
+            {
+              "frameIndex": 258
+            },
+            {
+              "frameIndex": 259
+            },
+            {
+              "frameIndex": 260
+            },
+            {
+              "frameIndex": 261
+            },
+            {
+              "frameIndex": 262
+            },
+            {
+              "frameIndex": 263
+            },
+            {
+              "frameIndex": 264
+            },
+            {
+              "frameIndex": 265
+            },
+            {
+              "frameIndex": 266
+            },
+            {
+              "frameIndex": 267
+            },
+            {
+              "frameIndex": 268
+            },
+            {
+              "frameIndex": 269
+            },
+            {
+              "frameIndex": 270
+            },
+            {
+              "frameIndex": 271
+            },
+            {
+              "frameIndex": 272
+            },
+            {
+              "frameIndex": 273
+            },
+            {
+              "frameIndex": 274
+            },
+            {
+              "frameIndex": 275
+            },
+            {
+              "frameIndex": 276
+            },
+            {
+              "frameIndex": 277
+            },
+            {
+              "frameIndex": 278
+            },
+            {
+              "frameIndex": 279
+            },
+            {
+              "frameIndex": 280
+            },
+            {
+              "frameIndex": 281
+            },
+            {
+              "frameIndex": 282
+            },
+            {
+              "frameIndex": 283
+            },
+            {
+              "frameIndex": 284
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "erect End": "exportanim"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "erect End": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "exportanim",
+            "offsetX": 54,
+            "offsetY": 0
+          }
+        },
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -37.211899999999986,
+          "y": -413.1
+        }
+      },
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb_erect_intro/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb_erect_intro/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb_erect_intro/spritemap1.png",
+        "animations": {
+          "erect Intro": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            },
+            {
+              "frameIndex": 46
+            },
+            {
+              "frameIndex": 47
+            },
+            {
+              "frameIndex": 48
+            },
+            {
+              "frameIndex": 49
+            },
+            {
+              "frameIndex": 50
+            },
+            {
+              "frameIndex": 51
+            },
+            {
+              "frameIndex": 52
+            },
+            {
+              "frameIndex": 53
+            },
+            {
+              "frameIndex": 54
+            },
+            {
+              "frameIndex": 55
+            },
+            {
+              "frameIndex": 56
+            },
+            {
+              "frameIndex": 57
+            },
+            {
+              "frameIndex": 58
+            },
+            {
+              "frameIndex": 59
+            },
+            {
+              "frameIndex": 60
+            },
+            {
+              "frameIndex": 61
+            },
+            {
+              "frameIndex": 62
+            },
+            {
+              "frameIndex": 63
+            },
+            {
+              "frameIndex": 64
+            },
+            {
+              "frameIndex": 65
+            },
+            {
+              "frameIndex": 66
+            },
+            {
+              "frameIndex": 67
+            },
+            {
+              "frameIndex": 68
+            },
+            {
+              "frameIndex": 69
+            },
+            {
+              "frameIndex": 70
+            },
+            {
+              "frameIndex": 71
+            },
+            {
+              "frameIndex": 72
+            },
+            {
+              "frameIndex": 73
+            },
+            {
+              "frameIndex": 74
+            },
+            {
+              "frameIndex": 75
+            },
+            {
+              "frameIndex": 76
+            },
+            {
+              "frameIndex": 77
+            },
+            {
+              "frameIndex": 78
+            },
+            {
+              "frameIndex": 79
+            },
+            {
+              "frameIndex": 80
+            },
+            {
+              "frameIndex": 81
+            },
+            {
+              "frameIndex": 82
+            },
+            {
+              "frameIndex": 83
+            },
+            {
+              "frameIndex": 84
+            },
+            {
+              "frameIndex": 85
+            },
+            {
+              "frameIndex": 86
+            },
+            {
+              "frameIndex": 87
+            },
+            {
+              "frameIndex": 88
+            },
+            {
+              "frameIndex": 89
+            },
+            {
+              "frameIndex": 90
+            },
+            {
+              "frameIndex": 91
+            },
+            {
+              "frameIndex": 92
+            },
+            {
+              "frameIndex": 93
+            },
+            {
+              "frameIndex": 94
+            },
+            {
+              "frameIndex": 95
+            },
+            {
+              "frameIndex": 96
+            },
+            {
+              "frameIndex": 97
+            },
+            {
+              "frameIndex": 98
+            },
+            {
+              "frameIndex": 99
+            },
+            {
+              "frameIndex": 100
+            },
+            {
+              "frameIndex": 101
+            },
+            {
+              "frameIndex": 102
+            },
+            {
+              "frameIndex": 103
+            },
+            {
+              "frameIndex": 104
+            },
+            {
+              "frameIndex": 105
+            },
+            {
+              "frameIndex": 106
+            },
+            {
+              "frameIndex": 107
+            },
+            {
+              "frameIndex": 108
+            },
+            {
+              "frameIndex": 109
+            },
+            {
+              "frameIndex": 110
+            },
+            {
+              "frameIndex": 111
+            },
+            {
+              "frameIndex": 112
+            },
+            {
+              "frameIndex": 113
+            },
+            {
+              "frameIndex": 114
+            },
+            {
+              "frameIndex": 115
+            },
+            {
+              "frameIndex": 116
+            },
+            {
+              "frameIndex": 117
+            },
+            {
+              "frameIndex": 118
+            },
+            {
+              "frameIndex": 119
+            },
+            {
+              "frameIndex": 120
+            },
+            {
+              "frameIndex": 121
+            },
+            {
+              "frameIndex": 122
+            },
+            {
+              "frameIndex": 123
+            },
+            {
+              "frameIndex": 124
+            },
+            {
+              "frameIndex": 125
+            },
+            {
+              "frameIndex": 126
+            },
+            {
+              "frameIndex": 127
+            },
+            {
+              "frameIndex": 128
+            },
+            {
+              "frameIndex": 129
+            },
+            {
+              "frameIndex": 130
+            },
+            {
+              "frameIndex": 131
+            },
+            {
+              "frameIndex": 132
+            },
+            {
+              "frameIndex": 133
+            },
+            {
+              "frameIndex": 134
+            },
+            {
+              "frameIndex": 135
+            },
+            {
+              "frameIndex": 136
+            },
+            {
+              "frameIndex": 137
+            },
+            {
+              "frameIndex": 138
+            },
+            {
+              "frameIndex": 139
+            },
+            {
+              "frameIndex": 140
+            },
+            {
+              "frameIndex": 141
+            },
+            {
+              "frameIndex": 142
+            },
+            {
+              "frameIndex": 143
+            },
+            {
+              "frameIndex": 144
+            },
+            {
+              "frameIndex": 145
+            },
+            {
+              "frameIndex": 146
+            },
+            {
+              "frameIndex": 147
+            },
+            {
+              "frameIndex": 148
+            },
+            {
+              "frameIndex": 149
+            },
+            {
+              "frameIndex": 150
+            },
+            {
+              "frameIndex": 151
+            },
+            {
+              "frameIndex": 152
+            },
+            {
+              "frameIndex": 153
+            },
+            {
+              "frameIndex": 154
+            },
+            {
+              "frameIndex": 155
+            },
+            {
+              "frameIndex": 156
+            },
+            {
+              "frameIndex": 157
+            },
+            {
+              "frameIndex": 158
+            },
+            {
+              "frameIndex": 159
+            },
+            {
+              "frameIndex": 160
+            },
+            {
+              "frameIndex": 161
+            },
+            {
+              "frameIndex": 162
+            },
+            {
+              "frameIndex": 163
+            },
+            {
+              "frameIndex": 164
+            },
+            {
+              "frameIndex": 165
+            },
+            {
+              "frameIndex": 166
+            },
+            {
+              "frameIndex": 167
+            },
+            {
+              "frameIndex": 168
+            },
+            {
+              "frameIndex": 169
+            },
+            {
+              "frameIndex": 170
+            },
+            {
+              "frameIndex": 171
+            },
+            {
+              "frameIndex": 172
+            },
+            {
+              "frameIndex": 173
+            },
+            {
+              "frameIndex": 174
+            },
+            {
+              "frameIndex": 175
+            },
+            {
+              "frameIndex": 176
+            },
+            {
+              "frameIndex": 177
+            },
+            {
+              "frameIndex": 178
+            },
+            {
+              "frameIndex": 179
+            },
+            {
+              "frameIndex": 180
+            },
+            {
+              "frameIndex": 181
+            },
+            {
+              "frameIndex": 182
+            },
+            {
+              "frameIndex": 183
+            },
+            {
+              "frameIndex": 184
+            },
+            {
+              "frameIndex": 185
+            },
+            {
+              "frameIndex": 186
+            },
+            {
+              "frameIndex": 187
+            },
+            {
+              "frameIndex": 188
+            },
+            {
+              "frameIndex": 189
+            },
+            {
+              "frameIndex": 190
+            },
+            {
+              "frameIndex": 191
+            },
+            {
+              "frameIndex": 192
+            },
+            {
+              "frameIndex": 193
+            },
+            {
+              "frameIndex": 194
+            },
+            {
+              "frameIndex": 195
+            },
+            {
+              "frameIndex": 196
+            },
+            {
+              "frameIndex": 197
+            },
+            {
+              "frameIndex": 198
+            },
+            {
+              "frameIndex": 199
+            },
+            {
+              "frameIndex": 200
+            },
+            {
+              "frameIndex": 201
+            },
+            {
+              "frameIndex": 202
+            },
+            {
+              "frameIndex": 203
+            },
+            {
+              "frameIndex": 204
+            },
+            {
+              "frameIndex": 205
+            },
+            {
+              "frameIndex": 206
+            },
+            {
+              "frameIndex": 207
+            },
+            {
+              "frameIndex": 208
+            },
+            {
+              "frameIndex": 209
+            },
+            {
+              "frameIndex": 210
+            },
+            {
+              "frameIndex": 211
+            },
+            {
+              "frameIndex": 212
+            },
+            {
+              "frameIndex": 213
+            },
+            {
+              "frameIndex": 214
+            },
+            {
+              "frameIndex": 215
+            },
+            {
+              "frameIndex": 216
+            },
+            {
+              "frameIndex": 217
+            },
+            {
+              "frameIndex": 218
+            },
+            {
+              "frameIndex": 219
+            },
+            {
+              "frameIndex": 220
+            },
+            {
+              "frameIndex": 221
+            },
+            {
+              "frameIndex": 222
+            },
+            {
+              "frameIndex": 223
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "erect Intro": "ob intro"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "erect Intro": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "ob intro",
+            "offsetX": -26,
+            "offsetY": 0
+          }
+        },
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -534.0354356783209,
+          "y": -707.4106201171875
+        }
+      },
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-intro/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-intro/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/kb_export/kb-erect-intro/spritemap1.png",
+        "animations": {},
+        "animationPrefixes": {},
+        "atlasFrames": [],
+        "animationSettings": {},
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -535.428748,
+          "y": -709.154
+        }
+      },
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.png",
+        "animations": {},
+        "animationPrefixes": {},
+        "atlasFrames": [],
+        "animationSettings": {},
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -31.674999999999997,
+          "y": -410.490380859375
+        }
+      },
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.png",
+        "animations": {},
+        "animationPrefixes": {},
+        "atlasFrames": [],
+        "animationSettings": {},
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -31.674999999999997,
+          "y": -410.490380859375
+        }
+      },
+      {
+        "format": "atlas",
+        "isTextureAtlas": true,
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/qtCutscene/spritemap1.png",
+        "animations": {
+          "qt transform": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            },
+            {
+              "frameIndex": 46
+            },
+            {
+              "frameIndex": 47
+            },
+            {
+              "frameIndex": 48
+            },
+            {
+              "frameIndex": 49
+            },
+            {
+              "frameIndex": 50
+            },
+            {
+              "frameIndex": 51
+            },
+            {
+              "frameIndex": 52
+            },
+            {
+              "frameIndex": 53
+            },
+            {
+              "frameIndex": 54
+            },
+            {
+              "frameIndex": 55
+            },
+            {
+              "frameIndex": 56
+            },
+            {
+              "frameIndex": 57
+            },
+            {
+              "frameIndex": 58
+            },
+            {
+              "frameIndex": 59
+            },
+            {
+              "frameIndex": 60
+            },
+            {
+              "frameIndex": 61
+            },
+            {
+              "frameIndex": 62
+            },
+            {
+              "frameIndex": 63
+            },
+            {
+              "frameIndex": 64
+            },
+            {
+              "frameIndex": 65
+            },
+            {
+              "frameIndex": 66
+            },
+            {
+              "frameIndex": 67
+            },
+            {
+              "frameIndex": 68
+            },
+            {
+              "frameIndex": 69
+            },
+            {
+              "frameIndex": 70
+            },
+            {
+              "frameIndex": 71
+            },
+            {
+              "frameIndex": 72
+            },
+            {
+              "frameIndex": 73
+            },
+            {
+              "frameIndex": 74
+            },
+            {
+              "frameIndex": 75
+            },
+            {
+              "frameIndex": 76
+            },
+            {
+              "frameIndex": 77
+            },
+            {
+              "frameIndex": 78
+            },
+            {
+              "frameIndex": 79
+            },
+            {
+              "frameIndex": 80
+            },
+            {
+              "frameIndex": 81
+            },
+            {
+              "frameIndex": 82
+            },
+            {
+              "frameIndex": 83
+            },
+            {
+              "frameIndex": 84
+            },
+            {
+              "frameIndex": 85
+            },
+            {
+              "frameIndex": 86
+            },
+            {
+              "frameIndex": 87
+            },
+            {
+              "frameIndex": 88
+            },
+            {
+              "frameIndex": 89
+            },
+            {
+              "frameIndex": 90
+            },
+            {
+              "frameIndex": 91
+            },
+            {
+              "frameIndex": 92
+            },
+            {
+              "frameIndex": 93
+            },
+            {
+              "frameIndex": 94
+            },
+            {
+              "frameIndex": 95
+            },
+            {
+              "frameIndex": 96
+            },
+            {
+              "frameIndex": 97
+            },
+            {
+              "frameIndex": 98
+            },
+            {
+              "frameIndex": 99
+            },
+            {
+              "frameIndex": 100
+            },
+            {
+              "frameIndex": 101
+            },
+            {
+              "frameIndex": 102
+            },
+            {
+              "frameIndex": 103
+            },
+            {
+              "frameIndex": 104
+            },
+            {
+              "frameIndex": 105
+            },
+            {
+              "frameIndex": 106
+            },
+            {
+              "frameIndex": 107
+            },
+            {
+              "frameIndex": 108
+            },
+            {
+              "frameIndex": 109
+            },
+            {
+              "frameIndex": 110
+            },
+            {
+              "frameIndex": 111
+            },
+            {
+              "frameIndex": 112
+            },
+            {
+              "frameIndex": 113
+            },
+            {
+              "frameIndex": 114
+            },
+            {
+              "frameIndex": 115
+            },
+            {
+              "frameIndex": 116
+            },
+            {
+              "frameIndex": 117
+            },
+            {
+              "frameIndex": 118
+            },
+            {
+              "frameIndex": 119
+            },
+            {
+              "frameIndex": 120
+            },
+            {
+              "frameIndex": 121
+            },
+            {
+              "frameIndex": 122
+            },
+            {
+              "frameIndex": 123
+            },
+            {
+              "frameIndex": 124
+            },
+            {
+              "frameIndex": 125
+            },
+            {
+              "frameIndex": 126
+            },
+            {
+              "frameIndex": 127
+            },
+            {
+              "frameIndex": 128
+            },
+            {
+              "frameIndex": 129
+            },
+            {
+              "frameIndex": 130
+            },
+            {
+              "frameIndex": 131
+            },
+            {
+              "frameIndex": 132
+            },
+            {
+              "frameIndex": 133
+            },
+            {
+              "frameIndex": 134
+            },
+            {
+              "frameIndex": 135
+            },
+            {
+              "frameIndex": 136
+            },
+            {
+              "frameIndex": 137
+            },
+            {
+              "frameIndex": 138
+            },
+            {
+              "frameIndex": 139
+            },
+            {
+              "frameIndex": 140
+            },
+            {
+              "frameIndex": 141
+            },
+            {
+              "frameIndex": 142
+            },
+            {
+              "frameIndex": 143
+            },
+            {
+              "frameIndex": 144
+            },
+            {
+              "frameIndex": 145
+            },
+            {
+              "frameIndex": 146
+            },
+            {
+              "frameIndex": 147
+            },
+            {
+              "frameIndex": 148
+            },
+            {
+              "frameIndex": 149
+            },
+            {
+              "frameIndex": 150
+            },
+            {
+              "frameIndex": 151
+            },
+            {
+              "frameIndex": 152
+            },
+            {
+              "frameIndex": 153
+            },
+            {
+              "frameIndex": 154
+            },
+            {
+              "frameIndex": 155
+            },
+            {
+              "frameIndex": 156
+            },
+            {
+              "frameIndex": 157
+            },
+            {
+              "frameIndex": 158
+            },
+            {
+              "frameIndex": 159
+            },
+            {
+              "frameIndex": 160
+            },
+            {
+              "frameIndex": 161
+            },
+            {
+              "frameIndex": 162
+            },
+            {
+              "frameIndex": 163
+            },
+            {
+              "frameIndex": 164
+            },
+            {
+              "frameIndex": 165
+            },
+            {
+              "frameIndex": 166
+            },
+            {
+              "frameIndex": 167
+            },
+            {
+              "frameIndex": 168
+            },
+            {
+              "frameIndex": 169
+            },
+            {
+              "frameIndex": 170
+            },
+            {
+              "frameIndex": 171
+            },
+            {
+              "frameIndex": 172
+            },
+            {
+              "frameIndex": 173
+            },
+            {
+              "frameIndex": 174
+            },
+            {
+              "frameIndex": 175
+            },
+            {
+              "frameIndex": 176
+            },
+            {
+              "frameIndex": 177
+            },
+            {
+              "frameIndex": 178
+            },
+            {
+              "frameIndex": 179
+            },
+            {
+              "frameIndex": 180
+            },
+            {
+              "frameIndex": 181
+            },
+            {
+              "frameIndex": 182
+            },
+            {
+              "frameIndex": 183
+            },
+            {
+              "frameIndex": 184
+            },
+            {
+              "frameIndex": 185
+            },
+            {
+              "frameIndex": 186
+            },
+            {
+              "frameIndex": 187
+            },
+            {
+              "frameIndex": 188
+            },
+            {
+              "frameIndex": 189
+            },
+            {
+              "frameIndex": 190
+            },
+            {
+              "frameIndex": 191
+            },
+            {
+              "frameIndex": 192
+            },
+            {
+              "frameIndex": 193
+            },
+            {
+              "frameIndex": 194
+            },
+            {
+              "frameIndex": 195
+            },
+            {
+              "frameIndex": 196
+            },
+            {
+              "frameIndex": 197
+            },
+            {
+              "frameIndex": 198
+            },
+            {
+              "frameIndex": 199
+            },
+            {
+              "frameIndex": 200
+            },
+            {
+              "frameIndex": 201
+            },
+            {
+              "frameIndex": 202
+            },
+            {
+              "frameIndex": 203
+            },
+            {
+              "frameIndex": 204
+            },
+            {
+              "frameIndex": 205
+            },
+            {
+              "frameIndex": 206
+            },
+            {
+              "frameIndex": 207
+            },
+            {
+              "frameIndex": 208
+            },
+            {
+              "frameIndex": 209
+            },
+            {
+              "frameIndex": 210
+            },
+            {
+              "frameIndex": 211
+            },
+            {
+              "frameIndex": 212
+            },
+            {
+              "frameIndex": 213
+            },
+            {
+              "frameIndex": 214
+            },
+            {
+              "frameIndex": 215
+            },
+            {
+              "frameIndex": 216
+            },
+            {
+              "frameIndex": 217
+            },
+            {
+              "frameIndex": 218
+            },
+            {
+              "frameIndex": 219
+            },
+            {
+              "frameIndex": 220
+            },
+            {
+              "frameIndex": 221
+            },
+            {
+              "frameIndex": 222
+            },
+            {
+              "frameIndex": 223
+            },
+            {
+              "frameIndex": 224
+            },
+            {
+              "frameIndex": 225
+            },
+            {
+              "frameIndex": 226
+            },
+            {
+              "frameIndex": 227
+            },
+            {
+              "frameIndex": 228
+            },
+            {
+              "frameIndex": 229
+            },
+            {
+              "frameIndex": 230
+            },
+            {
+              "frameIndex": 231
+            },
+            {
+              "frameIndex": 232
+            },
+            {
+              "frameIndex": 233
+            },
+            {
+              "frameIndex": 234
+            },
+            {
+              "frameIndex": 235
+            },
+            {
+              "frameIndex": 236
+            },
+            {
+              "frameIndex": 237
+            },
+            {
+              "frameIndex": 238
+            },
+            {
+              "frameIndex": 239
+            },
+            {
+              "frameIndex": 240
+            },
+            {
+              "frameIndex": 241
+            },
+            {
+              "frameIndex": 242
+            },
+            {
+              "frameIndex": 243
+            },
+            {
+              "frameIndex": 244
+            },
+            {
+              "frameIndex": 245
+            },
+            {
+              "frameIndex": 246
+            },
+            {
+              "frameIndex": 247
+            },
+            {
+              "frameIndex": 248
+            },
+            {
+              "frameIndex": 249
+            },
+            {
+              "frameIndex": 250
+            },
+            {
+              "frameIndex": 251
+            },
+            {
+              "frameIndex": 252
+            },
+            {
+              "frameIndex": 253
+            },
+            {
+              "frameIndex": 254
+            },
+            {
+              "frameIndex": 255
+            },
+            {
+              "frameIndex": 256
+            },
+            {
+              "frameIndex": 257
+            },
+            {
+              "frameIndex": 258
+            },
+            {
+              "frameIndex": 259
+            },
+            {
+              "frameIndex": 260
+            },
+            {
+              "frameIndex": 261
+            },
+            {
+              "frameIndex": 262
+            },
+            {
+              "frameIndex": 263
+            },
+            {
+              "frameIndex": 264
+            },
+            {
+              "frameIndex": 265
+            },
+            {
+              "frameIndex": 266
+            },
+            {
+              "frameIndex": 267
+            },
+            {
+              "frameIndex": 268
+            },
+            {
+              "frameIndex": 269
+            },
+            {
+              "frameIndex": 270
+            },
+            {
+              "frameIndex": 271
+            },
+            {
+              "frameIndex": 272
+            },
+            {
+              "frameIndex": 273
+            },
+            {
+              "frameIndex": 274
+            },
+            {
+              "frameIndex": 275
+            },
+            {
+              "frameIndex": 276
+            },
+            {
+              "frameIndex": 277
+            },
+            {
+              "frameIndex": 278
+            },
+            {
+              "frameIndex": 279
+            },
+            {
+              "frameIndex": 280
+            },
+            {
+              "frameIndex": 281
+            },
+            {
+              "frameIndex": 282
+            },
+            {
+              "frameIndex": 283
+            },
+            {
+              "frameIndex": 284
+            },
+            {
+              "frameIndex": 285
+            },
+            {
+              "frameIndex": 286
+            },
+            {
+              "frameIndex": 287
+            },
+            {
+              "frameIndex": 288
+            },
+            {
+              "frameIndex": 289
+            },
+            {
+              "frameIndex": 290
+            },
+            {
+              "frameIndex": 291
+            },
+            {
+              "frameIndex": 292
+            },
+            {
+              "frameIndex": 293
+            },
+            {
+              "frameIndex": 294
+            },
+            {
+              "frameIndex": 295
+            },
+            {
+              "frameIndex": 296
+            },
+            {
+              "frameIndex": 297
+            },
+            {
+              "frameIndex": 298
+            },
+            {
+              "frameIndex": 299
+            },
+            {
+              "frameIndex": 300
+            },
+            {
+              "frameIndex": 301
+            },
+            {
+              "frameIndex": 302
+            },
+            {
+              "frameIndex": 303
+            },
+            {
+              "frameIndex": 304
+            },
+            {
+              "frameIndex": 305
+            },
+            {
+              "frameIndex": 306
+            },
+            {
+              "frameIndex": 307
+            },
+            {
+              "frameIndex": 308
+            },
+            {
+              "frameIndex": 309
+            },
+            {
+              "frameIndex": 310
+            },
+            {
+              "frameIndex": 311
+            },
+            {
+              "frameIndex": 312
+            },
+            {
+              "frameIndex": 313
+            },
+            {
+              "frameIndex": 314
+            },
+            {
+              "frameIndex": 315
+            },
+            {
+              "frameIndex": 316
+            },
+            {
+              "frameIndex": 317
+            },
+            {
+              "frameIndex": 318
+            },
+            {
+              "frameIndex": 319
+            },
+            {
+              "frameIndex": 320
+            },
+            {
+              "frameIndex": 321
+            },
+            {
+              "frameIndex": 322
+            },
+            {
+              "frameIndex": 323
+            },
+            {
+              "frameIndex": 324
+            },
+            {
+              "frameIndex": 325
+            },
+            {
+              "frameIndex": 326
+            },
+            {
+              "frameIndex": 327
+            },
+            {
+              "frameIndex": 328
+            },
+            {
+              "frameIndex": 329
+            },
+            {
+              "frameIndex": 330
+            },
+            {
+              "frameIndex": 331
+            },
+            {
+              "frameIndex": 332
+            },
+            {
+              "frameIndex": 333
+            },
+            {
+              "frameIndex": 334
+            },
+            {
+              "frameIndex": 335
+            },
+            {
+              "frameIndex": 336
+            },
+            {
+              "frameIndex": 337
+            },
+            {
+              "frameIndex": 338
+            },
+            {
+              "frameIndex": 339
+            },
+            {
+              "frameIndex": 340
+            },
+            {
+              "frameIndex": 341
+            },
+            {
+              "frameIndex": 342
+            },
+            {
+              "frameIndex": 343
+            },
+            {
+              "frameIndex": 344
+            },
+            {
+              "frameIndex": 345
+            },
+            {
+              "frameIndex": 346
+            },
+            {
+              "frameIndex": 347
+            },
+            {
+              "frameIndex": 348
+            },
+            {
+              "frameIndex": 349
+            },
+            {
+              "frameIndex": 350
+            },
+            {
+              "frameIndex": 351
+            },
+            {
+              "frameIndex": 352
+            },
+            {
+              "frameIndex": 353
+            },
+            {
+              "frameIndex": 354
+            },
+            {
+              "frameIndex": 355
+            },
+            {
+              "frameIndex": 356
+            },
+            {
+              "frameIndex": 357
+            },
+            {
+              "frameIndex": 358
+            },
+            {
+              "frameIndex": 359
+            },
+            {
+              "frameIndex": 360
+            },
+            {
+              "frameIndex": 361
+            },
+            {
+              "frameIndex": 362
+            },
+            {
+              "frameIndex": 363
+            },
+            {
+              "frameIndex": 364
+            },
+            {
+              "frameIndex": 365
+            },
+            {
+              "frameIndex": 366
+            },
+            {
+              "frameIndex": 367
+            },
+            {
+              "frameIndex": 368
+            },
+            {
+              "frameIndex": 369
+            },
+            {
+              "frameIndex": 370
+            },
+            {
+              "frameIndex": 371
+            },
+            {
+              "frameIndex": 372
+            },
+            {
+              "frameIndex": 373
+            },
+            {
+              "frameIndex": 374
+            },
+            {
+              "frameIndex": 375
+            },
+            {
+              "frameIndex": 376
+            },
+            {
+              "frameIndex": 377
+            },
+            {
+              "frameIndex": 378
+            },
+            {
+              "frameIndex": 379
+            },
+            {
+              "frameIndex": 380
+            },
+            {
+              "frameIndex": 381
+            },
+            {
+              "frameIndex": 382
+            },
+            {
+              "frameIndex": 383
+            },
+            {
+              "frameIndex": 384
+            },
+            {
+              "frameIndex": 385
+            },
+            {
+              "frameIndex": 386
+            },
+            {
+              "frameIndex": 387
+            },
+            {
+              "frameIndex": 388
+            },
+            {
+              "frameIndex": 389
+            },
+            {
+              "frameIndex": 390
+            },
+            {
+              "frameIndex": 391
+            },
+            {
+              "frameIndex": 392
+            },
+            {
+              "frameIndex": 393
+            },
+            {
+              "frameIndex": 394
+            },
+            {
+              "frameIndex": 395
+            },
+            {
+              "frameIndex": 396
+            },
+            {
+              "frameIndex": 397
+            },
+            {
+              "frameIndex": 398
+            },
+            {
+              "frameIndex": 399
+            },
+            {
+              "frameIndex": 400
+            },
+            {
+              "frameIndex": 401
+            },
+            {
+              "frameIndex": 402
+            },
+            {
+              "frameIndex": 403
+            },
+            {
+              "frameIndex": 404
+            },
+            {
+              "frameIndex": 405
+            },
+            {
+              "frameIndex": 406
+            },
+            {
+              "frameIndex": 407
+            },
+            {
+              "frameIndex": 408
+            },
+            {
+              "frameIndex": 409
+            },
+            {
+              "frameIndex": 410
+            },
+            {
+              "frameIndex": 411
+            },
+            {
+              "frameIndex": 412
+            },
+            {
+              "frameIndex": 413
+            },
+            {
+              "frameIndex": 414
+            },
+            {
+              "frameIndex": 415
+            }
+          ]
+        },
+        "animationPrefixes": {},
+        "atlasFrames": [],
+        "animationSettings": {
+          "qt transform": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "qt transform",
+            "offsetX": 80,
+            "offsetY": -30
+          }
+        },
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -31.674999999999997,
+          "y": -410.490380859375
+        }
+      }
+    ]
+  }
+}

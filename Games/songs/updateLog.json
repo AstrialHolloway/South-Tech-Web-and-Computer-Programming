@@ -2,7 +2,7 @@
   {
   "version": "v1.10 (Beta)",
     "date": "2026-12-??",
-    "title": "Stage Fixes & Hitbox fixes",
+    "title": "Obliterated, Stage Fixes, Hitbox fixes, and mask layer support",
     "major": true,
     "changes": [
       "Fixed character hitboxes not being the correct size (WIP),",
@@ -16,6 +16,9 @@
       "Fixed stage character alignments to be at the bottom middle of their hitbox for better positioning,",
       "Added a beta warning popup if the current version you are playing on is a beta build,",
       "Added better system for checking if a user is on mobile,",
+      "Added Obliterated easy-hard,",
+      "Added Obliterated saw event,",
+      "Added support for mask layers,",
       "More Soon...."
     ]
   },

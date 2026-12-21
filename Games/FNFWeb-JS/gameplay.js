@@ -3,6 +3,516 @@
     // =========================================================================
     document.getElementById('btn-launch-game').addEventListener('click', startGameplay);
 
+    const SAW_ATTACK_ASSETS = {
+      saw: {
+        png: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/saw_assets/spritemap1.png',
+        spritemap: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/saw_assets/spritemap1.json',
+        animation: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/saw_assets/Animation.json'
+      },
+      warning: {
+        png: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/warning/spritemap1.png',
+        spritemap: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/warning/spritemap1.json',
+        animation: 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/saw_mechanic/warning/Animation.json'
+      },
+      alerts: [
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/alerts/alert-1.ogg',
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/alerts/alert-2.ogg',
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/alerts/alert-3.ogg'
+      ],
+      attacks: [
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/attacks/attack-1.ogg',
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/attacks/attack-2.ogg',
+        'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/attacks/attack-3.ogg'
+      ]
+    };
+
+    const SawAttackController = {
+      loaded: false,
+      loadingPromise: null,
+      sawSheet: null,
+      warningSheet: null,
+      alertBuffers: [],
+      attackBuffers: [],
+      activeSequences: [],
+      timers: [],
+      pendingAttacks: [], // { sawNumber, triggerAtMs, hitWindowMs, resolved, dodged }
+      dodgePressedAtMs: -Infinity,
+      hitLockUntilMs: -Infinity,
+      dodgeLockedUntilSeqEnd: false,
+      hitWindowMs: 166.7,
+
+      // Default timing controls (can be overridden per event via ev.gapMs, ev.gapSec, ev.gapBeats, ev.attackDelayMs)
+      defaultGapBeats: 1.0,       // 1.0 = 1 beat gap between sounds
+      defaultAttackDelayRatio: 0, // How far into the attack beat the saw actually strikes (0.5 = half beat after attack cue)
+
+      // Animation names played on the player character based on which saw (1, 2, or 3) is active
+      dodgeAnims: {
+        1: 'dodge',
+        2: 'dodge-2',
+        3: 'dodge-3'
+      },
+      dodgeBackAnims: {
+        1: 'dodge back',
+        2: 'dodge back',
+        3: 'dodge back'
+      },
+      hitAnims: {
+        1: 'hurt',
+        2: 'hit-2',
+        3: 'hit-3'
+      },
+      hitBackAnims: {
+        1: 'hurt back',
+        2: 'hurt back',
+        3: 'hurt back'
+      },
+
+      layout: {
+        warningX: 0.47,
+        warningY: 0.40,
+        warningScale: 1.0,
+        sawX: 0.57,
+        sawY: 0.70,
+        sawScale: 1.0
+      },
+
+      // Exact frame ranges (24 FPS) from Animation.json for both atlases
+      warningRanges: {
+        'alert-1-beat-1': [0, 7],
+        'alert-1-beat-2': [8, 15],
+        'alert-1-attack': [16, 27],
+        'alert-2-beat-1': [28, 35],
+        'alert-2-beat-2': [36, 43],
+        'alert-2-attack-1': [44, 55],
+        'alert-2-attack-2': [56, 67]
+      },
+      sawRanges: {
+        alert: [0, 14],
+        attack: [15, 29]
+      },
+
+      async preload() {
+        if (this.loaded) return true;
+        if (this.loadingPromise) return this.loadingPromise;
+        this.loadingPromise = (async () => {
+          try {
+            const loadAtlas = async (cfg) => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.src = cfg.png;
+              const [mapRes, animRes] = await Promise.all([
+                fetch(cfg.spritemap).then(r => r.json()),
+                fetch(cfg.animation).then(r => r.json())
+              ]);
+
+              const sprites = {};
+              const spriteList = mapRes?.ATLAS?.SPRITES || [];
+              for (let i = 0; i < spriteList.length; i++) {
+                const s = spriteList[i]?.SPRITE;
+                if (s && s.name != null) {
+                  sprites[s.name] = {
+                    x: Number(s.x) || 0,
+                    y: Number(s.y) || 0,
+                    w: Number(s.w) || 0,
+                    h: Number(s.h) || 0,
+                    rotated: Boolean(s.rotated)
+                  };
+                }
+              }
+
+              const symbols = {};
+              const symList = animRes?.SD?.S || [];
+              for (let i = 0; i < symList.length; i++) {
+                const sym = symList[i];
+                if (sym && sym.SN && sym.TL) {
+                  symbols[sym.SN] = sym;
+                }
+              }
+
+              const timeline = animRes?.AN?.TL || null;
+              return {
+                imageAsset: { image: img },
+                atlasData: { sprites, symbols },
+                timeline
+              };
+            };
+
+            // Preload audio into reusable HTMLAudioElement pools for instant playback
+            const preloadAudio = (url) => {
+              const el = new Audio();
+              el.preload = 'auto';
+              el.crossOrigin = 'anonymous';
+              el.src = url;
+              el.load();
+              return el;
+            };
+
+            this.alertBuffers = SAW_ATTACK_ASSETS.alerts.map(preloadAudio);
+            this.attackBuffers = SAW_ATTACK_ASSETS.attacks.map(preloadAudio);
+
+            [this.sawSheet, this.warningSheet] = await Promise.all([
+              loadAtlas(SAW_ATTACK_ASSETS.saw),
+              loadAtlas(SAW_ATTACK_ASSETS.warning)
+            ]);
+            this.loaded = true;
+            return true;
+          } catch (err) {
+            console.warn('SawAttackController preload failed:', err);
+            return false;
+          } finally {
+            this.loadingPromise = null;
+          }
+        })();
+        return this.loadingPromise;
+      },
+
+      playSound(url, pool = null, index = -1) {
+        const vol = Math.max(0, Math.min(1, Number(AppState?.options?.volume) || 1));
+        if (pool && pool[index]) {
+          const cloned = pool[index].cloneNode();
+          cloned.volume = vol;
+          cloned.play().catch(() => {});
+          return;
+        }
+        const audio = new Audio(url);
+        audio.volume = vol;
+        audio.play().catch(() => {});
+      },
+
+      playPlayerAnim(animName, durationSec = 0.45) {
+        if (!animName || !GameState) return;
+        const now = performance.now();
+        const isHitAnim = Object.values(this.hitAnims || {}).includes(animName)
+          || Object.values(this.hitBackAnims || {}).includes(animName);
+        const isDodgeAnim = Object.values(this.dodgeAnims || {}).includes(animName)
+          || Object.values(this.dodgeBackAnims || {}).includes(animName);
+        const current = GameState.linePoses?.player;
+
+        // Block any dodge animation the moment a hit animation is active
+        if (isDodgeAnim && ((current?.isHitAnim && current.timer > 0) || now < this.hitLockUntilMs)) {
+          return;
+        }
+        if (current?.isSawAnim && current.animation === animName && current.timer > 0) return;
+
+        const actualDuration = Math.max(0.2, durationSec);
+        if (isHitAnim) {
+          this.hitLockUntilMs = now + actualDuration * 1000;
+          this.dodgePressedAtMs = -Infinity;
+        }
+
+        const nowSec = now / 1000;
+        const poseData = {
+          pose: -1,
+          animation: animName,
+          isSawAnim: true,
+          isHitAnim,
+          revertToIdle: true,
+          timer: actualDuration,
+          startedAt: nowSec
+        };
+
+        GameState.bfPose = -1;
+        GameState.bfPoseTimer = 0;
+        GameState.linePoses.player = { ...poseData };
+
+        const song = AppState?.activeSong;
+        if (song && typeof getSongStrumLines === 'function') {
+          getSongStrumLines(song)
+            .filter(l => typeof isPlayerStrumLine === 'function' && isPlayerStrumLine(l))
+            .forEach(l => {
+              if (l && l.id) GameState.linePoses[l.id] = { ...poseData };
+            });
+        }
+
+        const sheet = (song && typeof getCharacterSpriteSheet === 'function')
+          ? getCharacterSpriteSheet(song, 'player')
+          : null;
+        const keys = (sheet && typeof getMergedSheetAnimations === 'function')
+          ? Object.keys(getMergedSheetAnimations(sheet))
+          : [];
+        console.log('[SawPlayerAnim]', {
+          animName,
+          durationSec,
+          hasSheet: !!sheet,
+          keyExists: keys.includes(animName),
+          availableKeys: keys
+        });
+      },
+
+      registerDodge() {
+        const now = performance.now();
+        const currentPose = GameState?.linePoses?.player;
+        const hasActiveOrPendingSaw = this.activeSequences.length > 0
+          || this.pendingAttacks.some(atk => !atk.resolved && !atk.dodged);
+
+        if (
+          this.dodgeLockedUntilSeqEnd ||
+          !hasActiveOrPendingSaw ||
+          now < this.hitLockUntilMs ||
+          (currentPose?.isHitAnim && currentPose.timer > 0)
+        ) {
+          return;
+        }
+        this.dodgePressedAtMs = now;
+
+        let activeSawNum = 1;
+        let matchedAttack = null;
+        let bestDist = Infinity;
+
+        for (const atk of this.pendingAttacks) {
+          if (atk.resolved || atk.dodged) continue;
+          const dist = Math.abs(now - atk.strikeAtMs);
+          if (dist < bestDist) {
+            bestDist = dist;
+            matchedAttack = atk;
+            activeSawNum = atk.sawNumber;
+          }
+        }
+
+        if (matchedAttack && bestDist <= matchedAttack.hitWindowMs) {
+          matchedAttack.dodged = true;
+          matchedAttack.dodgedByTap = true;
+          this.dodgePressedAtMs = -Infinity; // consume tap
+        }
+
+        const activeSawSeq = this.activeSequences.find(seq => seq.kind === 'saw');
+        const isBehind = matchedAttack
+          ? Boolean(matchedAttack.behindPlayer)
+          : Boolean(activeSawSeq?.behindPlayer);
+        const dodgeAnim = isBehind
+          ? (this.dodgeBackAnims[activeSawNum] || 'dodge back')
+          : (this.dodgeAnims[activeSawNum] || 'dodge');
+        this.playPlayerAnim(dodgeAnim, 0.45);
+      },
+
+      clear() {
+        this.timers.forEach(id => clearTimeout(id));
+        this.timers = [];
+        this.activeSequences = [];
+        this.pendingAttacks = [];
+        this.dodgePressedAtMs = -Infinity;
+        this.hitLockUntilMs = -Infinity;
+        this.dodgeLockedUntilSeqEnd = false;
+      },
+
+      schedule(delaySec, fn) {
+        const id = setTimeout(() => {
+          this.timers = this.timers.filter(t => t !== id);
+          if (GameState.running && !GameState.paused) fn();
+        }, Math.max(0, delaySec * 1000));
+        this.timers.push(id);
+      },
+
+      spawnWarning(rangeKey, durationMs) {
+        const range = this.warningRanges[rangeKey] || [0, 7];
+        this.activeSequences.push({
+          kind: 'warning',
+          rangeStart: range[0],
+          rangeEnd: range[1],
+          startedAt: performance.now(),
+          durationMs: Math.max(1, durationMs)
+        });
+      },
+
+      spawnSaw(rangeKey, durationMs, behindPlayer = false) {
+        const range = this.sawRanges[rangeKey] || [0, 14];
+        this.activeSequences.push({
+          kind: 'saw',
+          behindPlayer: Boolean(behindPlayer),
+          rangeStart: range[0],
+          rangeEnd: range[1],
+          startedAt: performance.now(),
+          durationMs: Math.max(1, durationMs)
+        });
+      },
+
+      draw(ctx, viewW, viewH, paused = false, layerFilter = 'all') {
+        if (!this.activeSequences.length || typeof renderAnimateTimelineFrame !== 'function') return;
+        const now = performance.now();
+        this.activeSequences = this.activeSequences.filter(seq => (now - seq.startedAt) < seq.durationMs);
+        if (!this.activeSequences.length) return;
+
+        ctx.save();
+        const baseScale = viewW / 1280;
+        for (const seq of this.activeSequences) {
+          if (layerFilter === 'warning' && seq.kind !== 'warning') continue;
+          if (layerFilter === 'saw-behind' && (seq.kind !== 'saw' || !seq.behindPlayer)) continue;
+          if (layerFilter === 'saw-front' && (seq.kind !== 'saw' || seq.behindPlayer)) continue;
+
+          const sheet = seq.kind === 'saw' ? this.sawSheet : this.warningSheet;
+          const img = sheet?.imageAsset?.image;
+          if (!sheet || !sheet.timeline || !img || !img.complete || img.naturalWidth <= 0) continue;
+
+          const progress = Math.max(0, Math.min(1, (now - seq.startedAt) / Math.max(1, seq.durationMs)));
+          const totalFrames = Math.max(1, seq.rangeEnd - seq.rangeStart + 1);
+          const frameIdx = Math.min(seq.rangeEnd, seq.rangeStart + Math.floor(progress * totalFrames));
+
+          const isSaw = seq.kind === 'saw';
+          const cx = viewW * (isSaw ? this.layout.sawX : this.layout.warningX);
+          const cy = viewH * (isSaw ? this.layout.sawY : this.layout.warningY);
+          const s = baseScale * (isSaw ? this.layout.sawScale : this.layout.warningScale);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(s, s);
+          renderAnimateTimelineFrame(ctx, sheet.imageAsset, sheet.atlasData, sheet.timeline, frameIdx);
+          ctx.restore();
+        }
+        ctx.restore();
+      },
+
+      trigger(ev, song) {
+        if (!this.loaded) this.preload();
+        this.dodgeLockedUntilSeqEnd = false;
+
+        const bpm = Number(song?.bpm) || 120;
+        const rate = typeof getSongPlaybackRate === 'function' ? getSongPlaybackRate(song) : 1;
+        const beatSec = 60 / (bpm * rate);
+
+        // Helper to ignore blank strings / null / undefined so Number('') !== 0
+        const parsePositive = (val) => (val !== '' && val != null && Number.isFinite(Number(val)) && Number(val) > 0) ? Number(val) : null;
+        const parseNonNegative = (val) => (val !== '' && val != null && Number.isFinite(Number(val)) && Number(val) >= 0) ? Number(val) : null;
+
+        // Choose gap between sounds: explicit ms/sec override, or beat multiplier
+        const gapMsVal = parsePositive(ev?.gapMs);
+        const gapSecVal = parsePositive(ev?.gapSec);
+        const gapBeatsVal = parsePositive(ev?.gapBeats) ?? parsePositive(ev?.beatGap);
+
+        let interval = beatSec * this.defaultGapBeats;
+        if (gapMsVal !== null) {
+          interval = gapMsVal / 1000;
+        } else if (gapSecVal !== null) {
+          interval = gapSecVal;
+        } else if (gapBeatsVal !== null) {
+          interval = beatSec * gapBeatsVal;
+        }
+        const beatMs = interval * 1000;
+
+        // Extra windup before the saw actually strikes (prevents attack from playing too early)
+        const attackDelayVal = parseNonNegative(ev?.attackDelayMs);
+        const attackDelaySec = attackDelayVal !== null
+          ? attackDelayVal / 1000
+          : interval * this.defaultAttackDelayRatio;
+        const attackDelayMs = attackDelaySec * 1000;
+
+        let amntSaws = ev?.numSawblades ?? 1;
+        if (amntSaws === 'Single') amntSaws = 1;
+        if (amntSaws === 'Double') amntSaws = 2;
+        if (amntSaws === 'Triple') amntSaws = 3;
+        amntSaws = [1, 2, 3].includes(Number(amntSaws)) ? Number(amntSaws) : 1;
+
+        const playAlert = (soundIndex, rangeKey) => {
+          const idx = Math.min(2, Math.max(0, soundIndex));
+          this.playSound(SAW_ATTACK_ASSETS.alerts[idx], this.alertBuffers, idx);
+          this.spawnWarning(rangeKey, beatMs);
+        };
+
+        const playAttack = (soundIndex, sawNumber, warningRangeKey) => {
+          const idx = Math.min(2, Math.max(0, soundIndex));
+          const now = performance.now();
+          const strikeAtMs = now + attackDelayMs;
+          const hitWindowMs = Math.max(this.hitWindowMs, beatMs * 0.35);
+
+          this.playSound(SAW_ATTACK_ASSETS.attacks[idx], this.attackBuffers, idx);
+          if (warningRangeKey) {
+            this.spawnWarning(warningRangeKey, beatMs);
+          }
+
+          const behindPlayer = Math.random() < 0.5;
+
+          if (attackDelayMs > 0) {
+            this.spawnSaw('alert', attackDelayMs, behindPlayer);
+            this.schedule(attackDelaySec, () => {
+              this.spawnSaw('attack', Math.max(150, beatMs * 0.4), behindPlayer);
+            });
+          } else {
+            this.spawnSaw('attack', Math.max(150, beatMs * 0.4), behindPlayer);
+          }
+
+          const earlyDodged = Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
+          if (earlyDodged) {
+            this.dodgePressedAtMs = -Infinity; // consume early tap
+            const earlyDodgeAnim = behindPlayer
+              ? (this.dodgeBackAnims[sawNumber] || 'dodge back')
+              : (this.dodgeAnims[sawNumber] || 'dodge');
+            this.playPlayerAnim(earlyDodgeAnim, 0.45);
+          }
+
+          const attackRecord = {
+            sawNumber,
+            behindPlayer,
+            strikeAtMs,
+            hitWindowMs,
+            resolved: false,
+            dodged: earlyDodged
+          };
+          this.pendingAttacks.push(attackRecord);
+
+          this.schedule((attackDelayMs + hitWindowMs) / 1000, () => {
+            attackRecord.resolved = true;
+            const dodged = attackRecord.dodged;
+
+            if (!dodged && GameState.running && !GameState.paused) {
+              GameState.health = Math.max(0, GameState.health - 25);
+              GameState.screenShake = Math.max(GameState.screenShake || 0, 14);
+              GameState.combo = 0;
+              GameState.hits.miss = (GameState.hits.miss || 0) + 1;
+
+              const hitAnim = behindPlayer
+                ? (this.hitBackAnims[sawNumber] || 'hurt back')
+                : (this.hitAnims[sawNumber] || 'hit');
+              this.hitLockUntilMs = performance.now() + 500;
+              this.dodgePressedAtMs = -Infinity;
+              this.dodgeLockedUntilSeqEnd = true;
+              this.playPlayerAnim(hitAnim, 0.5);
+            }
+
+            this.pendingAttacks = this.pendingAttacks.filter(a => !a.resolved);
+          });
+        };
+
+        // Fires instantly on call (Beat 0 = 0ms delay)
+        if (amntSaws === 1) {
+          playAlert(0, 'alert-1-beat-1');
+          this.schedule(interval, () => {
+            playAlert(0, 'alert-1-beat-2');
+          });
+          this.schedule(interval * 2, () => {
+            playAttack(0, 1, 'alert-1-attack');
+          });
+        } else if (amntSaws === 2) {
+          playAlert(0, 'alert-2-beat-1');
+          this.schedule(interval, () => {
+            playAlert(0, 'alert-2-beat-2');
+          });
+          this.schedule(interval * 2, () => {
+            playAttack(0, 1, 'alert-2-attack-1');
+          });
+          this.schedule(interval * 3, () => {
+            playAttack(1, 2, 'alert-2-attack-2');
+          });
+        } else {
+          playAlert(0, 'alert-2-beat-1');
+          this.schedule(interval, () => {
+            playAlert(0, 'alert-2-beat-2');
+          });
+          this.schedule(interval * 2, () => {
+            playAttack(0, 1, 'alert-2-attack-1');
+          });
+          this.schedule(interval * 3, () => {
+            playAttack(1, 2, 'alert-2-attack-2');
+          });
+          this.schedule(interval * 4, () => {
+            playAttack(2, 3, 'alert-2-attack-2');
+          });
+        }
+      }
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && GameState.running && !GameState.paused && !e.repeat) {
+        SawAttackController.registerDodge();
+      }
+    });
     const GameState = {
       running: false,
       paused: false,
@@ -639,6 +1149,9 @@
         if (typeof preloadAllCharacterSheets === 'function') {
           await preloadAllCharacterSheets(song);
         }
+        if (typeof SawAttackController !== 'undefined') {
+          await SawAttackController.preload();
+        }
         setProgress(100, 'Ready!');
         await new Promise(resolve => setTimeout(resolve, 120));
       } finally {
@@ -1006,6 +1519,7 @@
       animatingTargets.forEach(note => {
         const hitLine = getNoteStrumLine(note, AppState.activeSong);
         const targetId = hitLine ? hitLine.id : 'player';
+        if (GameState.linePoses[targetId]?.isSawAnim) return;
         const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
         GameState.linePoses[targetId] = {
           pose: lane,
@@ -1017,7 +1531,7 @@
       const mainPlayerAnimNote = animatingTargets.find(note =>
         isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player')
       );
-      if (mainPlayerAnimNote) {
+      if (mainPlayerAnimNote && !GameState.linePoses.player?.isSawAnim) {
         const playerPoseDuration = Math.max(0.35, maxAnimatingSustain / 1000 / playbackRate + 0.14);
         GameState.bfPose = lane;
         GameState.bfPoseTimer = playerPoseDuration;
@@ -1593,6 +2107,10 @@
 
       // Subtitles render above stage, video events & blackout, while remaining underneath strumlines & HUD
       StageSubtitleController.draw(ctx, viewW, viewH, downscroll, Boolean(GameState.paused || countdownMode));
+
+      if (typeof SawAttackController !== 'undefined') {
+        SawAttackController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode), 'warning');
+      }
 
       const hudAlpha = Math.max(0, Math.min(1, GameState.hudAlpha ?? 1));
       const pauseBtn = document.getElementById('btn-game-pause');

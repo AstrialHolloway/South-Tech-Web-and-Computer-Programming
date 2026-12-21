@@ -633,6 +633,9 @@
         const rawLayers = (tl && (tl.L || tl.LAYERS)) || [];
         return {
           L: rawLayers.map(layer => ({
+            LN: layer.LN ?? layer.Layer_name ?? '',
+            LT: layer.LT ?? layer.Layer_type ?? '',
+            Clpb: layer.Clpb ?? layer.Clipped_by ?? '',
             FR: ((layer && (layer.FR || layer.Frames)) || []).map(kf => ({
               I: Number(kf.I ?? kf.index) || 0,
               DU: Math.max(1, Number(kf.DU ?? kf.duration) || 1),
@@ -1055,87 +1058,204 @@ function drawKbEyes(ctx, kbEyeState) {
 }
 
 
+    // Reusable offscreen buffer (resize if canvas dimensions change)
+const _animateMaskPool = [];
 
-    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0, kbEyeState = null) {
-      if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
-      const drawSource = imageAsset.bitmap || imageAsset.image;
-      // Adobe Animate stores top-most layers first in L[], so iterate in reverse for painter's order
-      for (let li = timeline.L.length - 1; li >= 0; li--) {
-        const layer = timeline.L[li];
-        if (!layer || !Array.isArray(layer.FR)) continue;
-        let activeKf = null;
-        for (let ki = 0; ki < layer.FR.length; ki++) {
-          const kf = layer.FR[ki];
-          const start = Number(kf.I) || 0;
-          const dur = Math.max(1, Number(kf.DU) || 1);
-          if (frameIndex >= start && frameIndex < start + dur) {
-            activeKf = kf;
-            break;
-          }
+    function getAnimateMaskBuffer(depth, width, height) {
+      let buf = _animateMaskPool[depth];
+      if (!buf) {
+        const canvas = document.createElement('canvas');
+        buf = { canvas, ctx: canvas.getContext('2d') };
+        _animateMaskPool[depth] = buf;
+      }
+      if (buf.canvas.width !== width || buf.canvas.height !== height) {
+        buf.canvas.width = width;
+        buf.canvas.height = height;
+      }
+      return buf;
+    }
+
+    function getAnimateActiveKeyframe(layer, frameIndex) {
+      if (!layer || !Array.isArray(layer.FR)) return null;
+      for (let ki = 0; ki < layer.FR.length; ki++) {
+        const kf = layer.FR[ki];
+        const start = Number(kf.I) || 0;
+        const dur = Math.max(1, Number(kf.DU) || 1);
+        if (frameIndex >= start && frameIndex < start + dur) {
+          return kf;
         }
-        if (!activeKf || !Array.isArray(activeKf.E)) continue;
+      }
+      return null;
+    }
 
-        const kfStart = Number(activeKf.I) || 0;
-        const localOffset = Math.max(0, frameIndex - kfStart);
+    // Reusable offscreen canvas for Animate Tint ("M": "T")
+    const _animateTintCanvas = document.createElement('canvas');
+    const _animateTintCtx = _animateTintCanvas.getContext('2d');
 
-        for (let ei = 0; ei < activeKf.E.length; ei++) {
-          const entry = activeKf.E[ei];
-          if (!entry) continue;
+    function drawAnimateSpriteWithTint(ctx, drawSource, sx, sy, sw, sh, dx, dy, dw, dh, tint) {
+      if (!tint || !(tint.tm > 0)) {
+        ctx.drawImage(drawSource, sx, sy, sw, sh, dx, dy, dw, dh);
+        return;
+      }
+      const tw = Math.max(1, Math.ceil(sw));
+      const th = Math.max(1, Math.ceil(sh));
+      if (_animateTintCanvas.width !== tw || _animateTintCanvas.height !== th) {
+        _animateTintCanvas.width = tw;
+        _animateTintCanvas.height = th;
+      }
+      _animateTintCtx.globalCompositeOperation = 'source-over';
+      _animateTintCtx.globalAlpha = 1;
+      _animateTintCtx.clearRect(0, 0, tw, th);
+      _animateTintCtx.drawImage(drawSource, sx, sy, sw, sh, 0, 0, tw, th);
 
-          if (entry.ASI) {
-            const asi = entry.ASI;
-            const sprite = atlasData.sprites[asi.N];
-            if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
-            const m = getCachedAnimateMatrixArray(asi);
-            ctx.save();
-            ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
-            if (sprite.rotated) {
-              ctx.rotate(-Math.PI / 2);
-              ctx.drawImage(
-                drawSource,
-                sprite.x, sprite.y, sprite.w, sprite.h,
-                -sprite.w, 0, sprite.w, sprite.h
-              );
-            } else {
-              ctx.drawImage(
-                drawSource,
-                sprite.x, sprite.y, sprite.w, sprite.h,
-                0, 0, sprite.w, sprite.h
-              );
-            }
-            ctx.restore();
-          } else if (entry.SI) {
-            const si = entry.SI;
-            const sym = atlasData.symbols[si.SN];
-            if (!sym || !sym.TL) continue;
-            const m = getCachedAnimateMatrixArray(si);
-            const firstFrame = Number(si.FF) || 0;
-            const loopMode = si.LP || 'LP';
-            const symTotal = getAnimateTimelineMaxFrames(sym.TL);
-            let subFrame = firstFrame;
-            if (loopMode === 'SF') {
-              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame));
-            } else if (loopMode === 'PO') {
-              subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame + localOffset));
-            } else {
-              subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
-            }
-            ctx.save();
-            ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
-            if (si.C && (si.C.M === 'Alpha' || si.C.M === 'CA') && Number.isFinite(Number(si.C.AM))) {
-              const isKbGlow = typeof si.SN === 'string' && si.SN.startsWith('_bta_asi_');
+      _animateTintCtx.globalCompositeOperation = 'source-atop';
+      _animateTintCtx.globalAlpha = Math.max(0, Math.min(1, tint.tm));
+      _animateTintCtx.fillStyle = tint.tc || '#000000';
+      _animateTintCtx.fillRect(0, 0, tw, th);
+
+      ctx.drawImage(_animateTintCanvas, 0, 0, tw, th, dx, dy, dw, dh);
+    }
+
+    function drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint = null) {
+      if (!activeKf || !Array.isArray(activeKf.E)) return;
+      const drawSource = imageAsset.bitmap || imageAsset.image;
+      const kfStart = Number(activeKf.I) || 0;
+      const localOffset = Math.max(0, frameIndex - kfStart);
+
+      for (let ei = 0; ei < activeKf.E.length; ei++) {
+        const entry = activeKf.E[ei];
+        if (!entry) continue;
+
+        if (entry.ASI) {
+          const asi = entry.ASI;
+          const sprite = atlasData.sprites[asi.N];
+          if (!sprite || sprite.w <= 0 || sprite.h <= 0) continue;
+          const m = getCachedAnimateMatrixArray(asi);
+          ctx.save();
+          ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+          if (sprite.rotated) {
+            ctx.rotate(-Math.PI / 2);
+            drawAnimateSpriteWithTint(
+              ctx, drawSource,
+              sprite.x, sprite.y, sprite.w, sprite.h,
+              -sprite.w, 0, sprite.w, sprite.h,
+              activeTint
+            );
+          } else {
+            drawAnimateSpriteWithTint(
+              ctx, drawSource,
+              sprite.x, sprite.y, sprite.w, sprite.h,
+              0, 0, sprite.w, sprite.h,
+              activeTint
+            );
+          }
+          ctx.restore();
+        } else if (entry.SI) {
+          const si = entry.SI;
+          const sym = atlasData.symbols[si.SN];
+          if (!sym || !sym.TL) continue;
+          const m = getCachedAnimateMatrixArray(si);
+          const firstFrame = Number(si.FF) || 0;
+          const loopMode = si.LP || 'LP';
+          const symTotal = getAnimateTimelineMaxFrames(sym.TL);
+          let subFrame = firstFrame;
+          if (loopMode === 'SF') {
+            subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame));
+          } else if (loopMode === 'PO') {
+            subFrame = Math.min(symTotal - 1, Math.max(0, firstFrame + localOffset));
+          } else {
+            subFrame = ((firstFrame + localOffset) % symTotal + symTotal) % symTotal;
+          }
+          ctx.save();
+          ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
+
+          const symName = String(si.SN || '');
+          const isQtSymbol = /qt/i.test(symName);
+          let nextTint = isQtSymbol ? null : activeTint;
+          if (si.C) {
+            const mode = si.C.M;
+            if ((mode === 'Alpha' || mode === 'CA' || mode === 'AD') && Number.isFinite(Number(si.C.AM))) {
+              const isKbGlow = symName.startsWith('_bta_asi_');
               const alphaMult = isKbGlow ? Number(si.C.AM) * 0.45 : Number(si.C.AM);
               ctx.globalAlpha *= Math.max(0, Math.min(1, alphaMult));
             }
-            renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1, kbEyeState);
-if (kbEyeState && si.SN === 'bk head') {
-  drawKbEyes(ctx, kbEyeState);
-}
-            ctx.restore();
+            if (mode === 'T' && Number.isFinite(Number(si.C.TM)) && Number(si.C.TM) > 0) {
+              if (!si._loggedTint) {
+                console.log('[AtlasTint]', symName, si.C);
+                si._loggedTint = true;
+              }
+              if (!isQtSymbol) {
+                nextTint = { tc: si.C.TC || '#000000', tm: Number(si.C.TM) };
+              }
+            }
           }
+
+          renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1, kbEyeState, nextTint);
+          if (kbEyeState && si.SN === 'bk head') {
+            drawKbEyes(ctx, kbEyeState);
+          }
+          ctx.restore();
         }
       }
     }
+
+    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0, kbEyeState = null, activeTint = null) {
+      if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
+
+      const isClipperType = lt => /^(clp|clipper|mask)$/i.test(String(lt || '').trim());
+
+      const clipperLayers = {};
+      for (let i = 0; i < timeline.L.length; i++) {
+        const layer = timeline.L[i];
+        if (layer && !timeline._loggedMasks) {
+          console.log('[AtlasLayer]', { LN: layer.LN, LT: layer.LT, Clpb: layer.Clpb, keys: Object.keys(layer) });
+        }
+        if (layer && isClipperType(layer.LT) && layer.LN) {
+          clipperLayers[layer.LN] = layer;
+        }
+      }
+      timeline._loggedMasks = true;
+
+      for (let li = timeline.L.length - 1; li >= 0; li--) {
+        const layer = timeline.L[li];
+        if (!layer || !Array.isArray(layer.FR)) continue;
+        if (isClipperType(layer.LT)) continue;
+
+        const activeKf = getAnimateActiveKeyframe(layer, frameIndex);
+        if (!activeKf || !Array.isArray(activeKf.E) || activeKf.E.length === 0) continue;
+
+        const maskLayer = layer.Clpb ? clipperLayers[layer.Clpb] : null;
+        if (maskLayer) {
+          const maskKf = getAnimateActiveKeyframe(maskLayer, frameIndex);
+          if (!maskKf || !Array.isArray(maskKf.E) || maskKf.E.length === 0) continue;
+
+          const buf = getAnimateMaskBuffer(depth, ctx.canvas.width, ctx.canvas.height);
+          const mCtx = buf.ctx;
+          const currentTransform = ctx.getTransform();
+
+          mCtx.save();
+          mCtx.setTransform(1, 0, 0, 1, 0, 0);
+          mCtx.clearRect(0, 0, buf.canvas.width, buf.canvas.height);
+          mCtx.setTransform(currentTransform);
+
+          mCtx.globalCompositeOperation = 'source-over';
+          drawAnimateLayerElements(mCtx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint);
+
+          mCtx.globalCompositeOperation = 'destination-in';
+          drawAnimateLayerElements(mCtx, imageAsset, atlasData, maskKf, frameIndex, depth, kbEyeState, null);
+
+          mCtx.restore();
+
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.drawImage(buf.canvas, 0, 0);
+          ctx.restore();
+        } else {
+          drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint);
+        }
+      }
+    }
+
     function findLoopAnimationName(sheet, animName) {
       if (!animName || /-loop$/i.test(animName)) return '';
       const merged = getMergedSheetAnimations(sheet);
@@ -1161,7 +1281,21 @@ if (kbEyeState && si.SN === 'bk head') {
       if (!imageAsset || !imageAsset.loaded) return;
 
       let frames = activeSheet.animations && activeSheet.animations[animationName];
-      if (!Array.isArray(frames) || !frames.length) return;
+      if (!Array.isArray(frames) || !frames.length) {
+        const merged = getMergedSheetAnimations(sheet);
+        const target = String(animationName || '').toLowerCase();
+        const fuzzyKey = Object.keys(merged).find(k => k.toLowerCase() === target && Array.isArray(merged[k]) && merged[k].length);
+        if (fuzzyKey) {
+          animationName = fuzzyKey;
+          activeSheet = resolveAnimationSourceSheet(sheet, animationName);
+          imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
+          if (!imageAsset || !imageAsset.loaded) return;
+          frames = activeSheet.animations && activeSheet.animations[animationName];
+        } else {
+          console.warn('[AnimMiss]', { charId, animationName, available: Object.keys(merged) });
+          return;
+        }
+      }
 
       let animationSettings = (sheet.animationSettings && sheet.animationSettings[animationName]) ||
         (activeSheet.animationSettings && activeSheet.animationSettings[animationName]);
@@ -2093,8 +2227,15 @@ if (kbEyeState && si.SN === 'bk head') {
 
       const camOffsetX = camX - 640;
       const camOffsetY = camY - 360;
+      const sawPaused = typeof GameState !== 'undefined' && Boolean(GameState.paused);
+      let sawBehindDrawn = false;
+      let sawFrontDrawn = false;
 
       for (const item of sortedStageItems) {
+        if (!sawBehindDrawn && item.type === 'character' && typeof SawAttackController !== 'undefined') {
+          SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-behind');
+          sawBehindDrawn = true;
+        }
         const rawScrollX = item.scrollX;
         const rawScrollY = item.scrollY;
         const scrollX = rawScrollX !== undefined && rawScrollX !== null && rawScrollX !== '' && Number.isFinite(Number(rawScrollX))
@@ -2162,6 +2303,10 @@ if (kbEyeState && si.SN === 'bk head') {
               spriteTarget
             );
             ctx.restore();
+            if (!sawFrontDrawn && isPlayer && typeof SawAttackController !== 'undefined') {
+              SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-front');
+              sawFrontDrawn = true;
+            }
             continue;
           }
           const parts = (customList && customList.length > 0)
@@ -2183,6 +2328,10 @@ if (kbEyeState && si.SN === 'bk head') {
                 (!item.lineId && song.customCharacters[isPlayer ? 'playerOutline' : 'opponentOutline'])
               : null
           );
+          if (!sawFrontDrawn && isPlayer && typeof SawAttackController !== 'undefined') {
+            SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-front');
+            sawFrontDrawn = true;
+          }
         } else if (item.type === 'image') {
           const asset = getImageAsset(item.url);
           if (asset && asset.loaded) {
