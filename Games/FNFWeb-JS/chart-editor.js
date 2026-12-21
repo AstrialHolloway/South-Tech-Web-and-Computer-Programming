@@ -2509,7 +2509,12 @@
           if (!clean.type || typeof clean.type !== 'string') {
             clean.type = 'play-animation';
           }
-          if (clean.lineId && lines.length && !lines.some(l => l.id === clean.lineId)) {
+          if (
+            clean.lineId &&
+            !((clean.type === 'character-focus' || clean.type === 'camera-movement') && clean.lineId === 'center') &&
+            lines.length &&
+            !lines.some(l => l.id === clean.lineId)
+          ) {
             clean.lineId = fallbackLineId;
           }
           return clean;

@@ -523,7 +523,7 @@
     {
       "time": 76800,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     }
