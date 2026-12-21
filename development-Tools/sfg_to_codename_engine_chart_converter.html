@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFG → CNE Chart Converter</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0d0f12',
+            panel: '#15181e',
+            panelHover: '#1a1e26',
+            borderDark: '#232832',
+            amberAccent: '#f59e0b',
+            emeraldAccent: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for dark workspace */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d0f12;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #232832;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #333a48;
+    }
+    .drag-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.06) !important;
+    }
+    /* Crisp checkbox styling */
+    input[type="checkbox"] {
+      accent-color: #f59e0b;
+    }
+    pre code {
+      tab-size: 2;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-obsidian/90 backdrop-blur border-b border-borderDark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shrink-0">
+          <!-- Minimal waveform / chart arrow icon -->
+          <svg class="w-5 h-5 text-amberAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l3-7 4 14 3-7h4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 truncate">
+            SFG <span class="text-amberAccent">→</span> CNE Chart Converter
+          </h1>
+          <p class="text-[11px] sm:text-xs text-zinc-400 truncate">
+            Super Funkin Galaxy JSON to Codename Engine &amp; <span class="font-mono text-zinc-300">meta.json</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="loadSampleBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-panel hover:bg-panelHover border border-borderDark text-zinc-300 hover:text-zinc-100 transition cursor-pointer">
+          Load Sample
+        </button>
+        <button id="resetBtn" type="button" class="hidden px-3 py-1.5 text-xs font-medium rounded-lg bg-panel hover:bg-red-500/10 border border-borderDark hover:border-red-500/40 text-zinc-400 hover:text-red-300 transition cursor-pointer">
+          Clear
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Input & Options Section -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left: File Drop / Paste Input -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+              1. SFG Chart Input
+            </h2>
+            <span id="inputFileBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emeraldAccent truncate max-w-[180px]"></span>
+          </div>
+
+          <!-- Drop Zone -->
+          <div id="dropZone" class="border-2 border-dashed border-borderDark hover:border-amber-500/50 rounded-xl p-6 text-center transition cursor-pointer bg-obsidian/50">
+            <input id="fileInput" type="file" accept=".json,application/json" class="hidden" />
+            <div class="w-10 h-10 mx-auto mb-3 rounded-xl bg-panel border border-borderDark flex items-center justify-center">
+              <svg class="w-5 h-5 text-amberAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-zinc-200">Drop an SFG <span class="font-mono text-amberAccent">.json</span> chart here</p>
+            <p class="text-xs text-zinc-400 mt-1">or click to browse from your computer</p>
+          </div>
+
+          <!-- Direct Paste -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="pasteInput" class="text-xs font-medium text-zinc-400">Or paste SFG JSON directly</label>
+              <button id="parsePasteBtn" type="button" class="text-xs font-medium text-amberAccent hover:text-amber-400 transition cursor-pointer">
+                Parse &amp; Convert →
+              </button>
+            </div>
+            <textarea
+              id="pasteInput"
+              rows="5"
+              placeholder='{ "song": "My Song", "bpm": 140, "speed": 2.8, "sections": [...] }'
+              class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none p-3 font-mono text-xs text-zinc-200 placeholder-zinc-600 resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Error Alert -->
+          <div id="errorBox" class="hidden rounded-lg bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-300 font-mono whitespace-pre-wrap"></div>
+        </div>
+
+        <!-- Optional Events JSON Import Card -->
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+              Events JSON <span class="text-[11px] font-normal text-zinc-500">(Optional)</span>
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button id="loadSampleEventsBtn" type="button" class="px-2 py-1 text-[11px] font-medium rounded-md bg-obsidian hover:bg-panelHover border border-borderDark text-zinc-300 hover:text-amberAccent transition cursor-pointer">
+                Sample Events
+              </button>
+              <button id="openPasteEventsBtn" type="button" class="px-2 py-1 text-[11px] font-medium rounded-md bg-obsidian hover:bg-panelHover border border-borderDark text-zinc-300 hover:text-zinc-100 transition cursor-pointer">
+                Paste Events
+              </button>
+              <button id="clearEventsBtn" type="button" class="hidden px-2 py-1 text-[11px] font-medium rounded-md bg-obsidian hover:bg-red-500/10 border border-borderDark hover:border-red-500/40 text-zinc-400 hover:text-red-300 transition cursor-pointer">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Badge -->
+          <div id="eventsFileBadge" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emeraldAccent">
+            <span id="eventsFileName" class="truncate"></span>
+            <span id="eventsFileCount" class="shrink-0 text-emerald-300/90"></span>
+          </div>
+
+          <!-- Compact Events Drop Zone -->
+          <div id="eventsDropZone" class="border-2 border-dashed border-borderDark hover:border-amber-500/50 rounded-xl p-4 text-center transition cursor-pointer bg-obsidian/50">
+            <input id="eventsFileInput" type="file" accept=".json,application/json" class="hidden" />
+            <div class="flex items-center justify-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-panel border border-borderDark flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-amberAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <p class="text-xs font-medium text-zinc-200">Drop separate <span class="font-mono text-amberAccent">events.json</span> here</p>
+                <p class="text-[11px] text-zinc-500">Psych, SFG, Legacy, or CNE event formats</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Merge Toggle -->
+          <label class="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer text-xs text-zinc-200 select-none">
+            <input id="optMergeEvents" type="checkbox" checked class="rounded" />
+            <span>Merge with embedded chart events</span>
+          </label>
+
+          <!-- Events Error Alert -->
+          <div id="eventsErrorBox" class="hidden rounded-lg bg-red-500/10 border border-red-500/30 p-2.5 text-[11px] text-red-300 font-mono whitespace-pre-wrap"></div>
+        </div>
+
+        <!-- Output Filename / Difficulty Card -->
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+            Output Settings
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="difficultyInput" class="block text-[11px] font-medium text-zinc-400 mb-1">Difficulty / Filename</label>
+              <div class="flex items-center rounded-lg bg-obsidian border border-borderDark focus-within:border-amberAccent overflow-hidden">
+                <input id="difficultyInput" type="text" value="hard" class="w-full bg-transparent px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none" />
+                <span class="px-2.5 py-2 text-[11px] font-mono text-zinc-500 bg-panel border-l border-borderDark">.json</span>
+              </div>
+            </div>
+            <div>
+              <label for="roundTimesToggle" class="block text-[11px] font-medium text-zinc-400 mb-1">Timing Precision</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-obsidian border border-borderDark cursor-pointer text-xs text-zinc-200 select-none">
+                <input id="roundTimesToggle" type="checkbox" class="rounded" />
+                <span>Round time &amp; sLen</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Metadata Overrides, Conversion Options & Note Type Map -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+
+        <!-- Metadata Overrides -->
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+              2. Metadata &amp; Chart Overrides
+            </h2>
+            <span class="text-[11px] text-zinc-500">Auto-filled from SFG chart</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Opponent (Dad)</label>
+              <input id="metaOpponent" type="text" placeholder="dad" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Boyfriend (BF)</label>
+              <input id="metaBoyfriend" type="text" placeholder="bf" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Girlfriend (GF)</label>
+              <input id="metaGF" type="text" placeholder="gf" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Stage</label>
+              <input id="metaStage" type="text" placeholder="stage" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Scroll Speed</label>
+              <input id="metaSpeed" type="number" step="0.1" placeholder="2.5" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">BPM</label>
+              <input id="metaBPM" type="number" step="0.1" placeholder="140" class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversion Options -->
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 space-y-3">
+          <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+            Conversion Options
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optCameraEvents" type="checkbox" checked class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Camera Movement events</div>
+                <div class="text-[11px] text-zinc-400">Generate from <span class="font-mono">mustHitSection</span> changes</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optCustomEvents" type="checkbox" class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Convert SFG custom events</div>
+                <div class="text-[11px] text-zinc-400">Map zooms, flashes, bops, anims, char swaps</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optKeepUnknownEvents" type="checkbox" class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Keep unknown events raw</div>
+                <div class="text-[11px] text-zinc-400">Pass stage events as <span class="font-mono">[val1, val2]</span></div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optIncludeNoteTypes" type="checkbox" checked class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Include <span class="font-mono">noteTypes</span> array</div>
+                <div class="text-[11px] text-zinc-400">List non-default note type names (ID ≥ 1)</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optRouteGF" type="checkbox" class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Route GF Sing to GF strumline</div>
+                <div class="text-[11px] text-zinc-400">Off keeps GF Sing on Dad/BF with type ID</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-obsidian border border-borderDark hover:border-zinc-700 cursor-pointer select-none">
+              <input id="optIncludeGFStrum" type="checkbox" class="mt-0.5 rounded" />
+              <div>
+                <div class="font-medium text-zinc-200">Always include GF strumline</div>
+                <div class="text-[11px] text-zinc-400">Adds hidden <span class="font-mono">girlfriend</span> line at pos 0.5</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Note Type Mapping Table -->
+        <div class="bg-panel border border-borderDark rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+              Note Type Mapping
+            </h2>
+            <span id="noteTypesCountBadge" class="text-[11px] font-mono text-zinc-400">0 detected</span>
+          </div>
+
+          <div id="noteTypeMapContainer" class="rounded-lg border border-borderDark bg-obsidian overflow-hidden">
+            <div class="p-4 text-xs text-zinc-500 text-center">
+              Load an SFG chart to auto-detect note types.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Live Stats Pills -->
+    <section id="statsBar" class="hidden flex flex-wrap items-center gap-2.5">
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+        <span class="text-zinc-400">Dad Notes:</span>
+        <span id="statDad" class="font-mono font-semibold text-zinc-100">0</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
+        <span class="text-zinc-400">BF Notes:</span>
+        <span id="statBF" class="font-mono font-semibold text-zinc-100">0</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+        <span class="text-zinc-400">GF Notes:</span>
+        <span id="statGF" class="font-mono font-semibold text-zinc-100">0</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+        <span class="text-zinc-400">Camera Events:</span>
+        <span id="statCamEvents" class="font-mono font-semibold text-zinc-100">0</span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
+        <span class="text-zinc-400">Other Events:</span>
+        <span id="statOtherEvents" class="font-mono font-semibold text-zinc-100">0</span>
+        <span id="statEventsBreakdown" class="hidden text-[11px] font-mono text-zinc-400"></span>
+      </div>
+      <div class="px-3 py-1.5 rounded-full bg-panel border border-borderDark text-xs flex items-center gap-2">
+        <span class="text-zinc-400">Note Types:</span>
+        <span id="statNoteTypes" class="font-mono font-semibold text-amberAccent">0</span>
+      </div>
+    </section>
+
+    <!-- Conversion Preview & Downloads -->
+    <section class="bg-panel border border-borderDark rounded-xl overflow-hidden flex flex-col">
+      <div class="px-4 sm:px-5 py-3 border-b border-borderDark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Tabs -->
+        <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-borderDark w-fit">
+          <button id="tabChart" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium bg-panel text-amberAccent border border-borderDark transition cursor-pointer">
+            CNE Chart (.json)
+          </button>
+          <button id="tabMeta" type="button" class="px-3 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+            CNE Meta (meta.json)
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="copyBtn" type="button" disabled class="px-3 py-1.5 rounded-lg bg-obsidian hover:bg-panelHover disabled:opacity-40 disabled:cursor-not-allowed border border-borderDark text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy JSON
+          </button>
+          <button id="downloadChartBtn" type="button" disabled class="px-3 py-1.5 rounded-lg bg-amberAccent hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-obsidian text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="downloadChartLabel">Download Chart</span>
+          </button>
+          <button id="downloadMetaBtn" type="button" disabled class="px-3 py-1.5 rounded-lg bg-emeraldAccent hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-obsidian text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download meta.json
+          </button>
+        </div>
+      </div>
+
+      <!-- JSON Output -->
+      <div class="relative bg-obsidian">
+        <div id="emptyPreview" class="py-16 px-4 text-center">
+          <p class="text-sm font-medium text-zinc-400">No chart loaded yet</p>
+          <p class="text-xs text-zinc-600 mt-1">Drop an SFG JSON file above, paste chart data, or click <span class="text-amberAccent">Load Sample</span>.</p>
+        </div>
+        <pre id="jsonPreview" class="hidden max-h-[520px] overflow-auto p-4 sm:p-5 text-xs font-mono text-zinc-300 leading-relaxed"><code id="jsonCode"></code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderDark py-4 text-center text-[11px] text-zinc-500">
+    100% client-side conversion — no files ever leave your browser.
+  </footer>
+
+  <!-- Paste Events Modal -->
+  <div id="pasteEventsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl bg-panel border border-borderDark rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-4 py-3 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-zinc-100 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amberAccent"></span>
+          Paste <span class="font-mono text-amberAccent">events.json</span>
+        </h3>
+        <button id="closePasteEventsBtn" type="button" class="text-zinc-400 hover:text-zinc-100 p-1 rounded-md hover:bg-panelHover transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-zinc-400">
+          Supports <span class="font-mono text-zinc-300">{ "song": { "events": [...] } }</span>, <span class="font-mono text-zinc-300">{ "events": [...] }</span>, direct event arrays, or CNE event objects.
+        </p>
+        <textarea
+          id="pasteEventsTextarea"
+          rows="9"
+          placeholder='{ "events": [ [1600, [["Add Camera Zoom", "0.03", "0.015"]]] ] }'
+          class="w-full rounded-lg bg-obsidian border border-borderDark focus:border-amberAccent focus:outline-none p-3 font-mono text-xs text-zinc-200 placeholder-zinc-600 resize-y"
+        ></textarea>
+        <div id="pasteEventsError" class="hidden rounded-lg bg-red-500/10 border border-red-500/30 p-2.5 text-[11px] text-red-300 font-mono whitespace-pre-wrap"></div>
+      </div>
+      <div class="px-4 py-3 border-t border-borderDark bg-obsidian/50 flex items-center justify-end gap-2">
+        <button id="cancelPasteEventsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-panel hover:bg-panelHover border border-borderDark text-xs font-medium text-zinc-300 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="applyPasteEventsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-amberAccent hover:bg-amber-400 text-obsidian text-xs font-semibold transition cursor-pointer">
+          Import Events
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      rawSFG: null,          // Parsed SFG JSON object
+      fileName: '',          // Uploaded file name if any
+      importedEvents: null,  // Normalized array of imported events (tuples or CNE objects)
+      eventsFileName: '',    // Imported events filename label
+      eventsTimestampCount: 0, // Count of timestamps / entries in imported events
+      eventsEntryCount: 0,   // Total individual events in imported events
+      noteTypeMap: {},       // { "GF Sing": 1, "No Animation": 2, ... }
+      detectedTypes: [],     // Ordered list of unique non-empty note types found
+      cneChart: null,        // Converted CNE chart JSON object
+      cneMeta: null,         // Converted CNE meta.json object
+      activeTab: 'chart',    // 'chart' | 'meta'
+    };
+
+    // =========================================================================
+    // DOM References
+    // =========================================================================
+    const el = {
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      pasteInput: document.getElementById('pasteInput'),
+      parsePasteBtn: document.getElementById('parsePasteBtn'),
+      loadSampleBtn: document.getElementById('loadSampleBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      inputFileBadge: document.getElementById('inputFileBadge'),
+      errorBox: document.getElementById('errorBox'),
+
+      eventsDropZone: document.getElementById('eventsDropZone'),
+      eventsFileInput: document.getElementById('eventsFileInput'),
+      loadSampleEventsBtn: document.getElementById('loadSampleEventsBtn'),
+      openPasteEventsBtn: document.getElementById('openPasteEventsBtn'),
+      clearEventsBtn: document.getElementById('clearEventsBtn'),
+      eventsFileBadge: document.getElementById('eventsFileBadge'),
+      eventsFileName: document.getElementById('eventsFileName'),
+      eventsFileCount: document.getElementById('eventsFileCount'),
+      eventsErrorBox: document.getElementById('eventsErrorBox'),
+      optMergeEvents: document.getElementById('optMergeEvents'),
+
+      pasteEventsModal: document.getElementById('pasteEventsModal'),
+      pasteEventsTextarea: document.getElementById('pasteEventsTextarea'),
+      pasteEventsError: document.getElementById('pasteEventsError'),
+      closePasteEventsBtn: document.getElementById('closePasteEventsBtn'),
+      cancelPasteEventsBtn: document.getElementById('cancelPasteEventsBtn'),
+      applyPasteEventsBtn: document.getElementById('applyPasteEventsBtn'),
+
+      difficultyInput: document.getElementById('difficultyInput'),
+      roundTimesToggle: document.getElementById('roundTimesToggle'),
+
+      metaOpponent: document.getElementById('metaOpponent'),
+      metaBoyfriend: document.getElementById('metaBoyfriend'),
+      metaGF: document.getElementById('metaGF'),
+      metaStage: document.getElementById('metaStage'),
+      metaSpeed: document.getElementById('metaSpeed'),
+      metaBPM: document.getElementById('metaBPM'),
+
+      optCameraEvents: document.getElementById('optCameraEvents'),
+      optCustomEvents: document.getElementById('optCustomEvents'),
+      optKeepUnknownEvents: document.getElementById('optKeepUnknownEvents'),
+      optIncludeNoteTypes: document.getElementById('optIncludeNoteTypes'),
+      optRouteGF: document.getElementById('optRouteGF'),
+      optIncludeGFStrum: document.getElementById('optIncludeGFStrum'),
+
+      noteTypesCountBadge: document.getElementById('noteTypesCountBadge'),
+      noteTypeMapContainer: document.getElementById('noteTypeMapContainer'),
+
+      statsBar: document.getElementById('statsBar'),
+      statDad: document.getElementById('statDad'),
+      statBF: document.getElementById('statBF'),
+      statGF: document.getElementById('statGF'),
+      statCamEvents: document.getElementById('statCamEvents'),
+      statOtherEvents: document.getElementById('statOtherEvents'),
+      statEventsBreakdown: document.getElementById('statEventsBreakdown'),
+      statNoteTypes: document.getElementById('statNoteTypes'),
+
+      tabChart: document.getElementById('tabChart'),
+      tabMeta: document.getElementById('tabMeta'),
+      copyBtn: document.getElementById('copyBtn'),
+      downloadChartBtn: document.getElementById('downloadChartBtn'),
+      downloadChartLabel: document.getElementById('downloadChartLabel'),
+      downloadMetaBtn: document.getElementById('downloadMetaBtn'),
+
+      emptyPreview: document.getElementById('emptyPreview'),
+      jsonPreview: document.getElementById('jsonPreview'),
+      jsonCode: document.getElementById('jsonCode'),
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    // =========================================================================
+    // Toast Notification Helper
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      const colorClasses = type === 'error'
+        ? 'bg-red-500/15 border-red-500/40 text-red-200'
+        : 'bg-panel border-emerald-500/40 text-emerald-200';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-lg border text-xs font-medium shadow-lg transition-all duration-200 ${colorClasses}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // Error Helpers
+    // =========================================================================
+    function showError(msg) {
+      el.errorBox.textContent = msg;
+      el.errorBox.classList.remove('hidden');
+    }
+
+    function clearError() {
+      el.errorBox.textContent = '';
+      el.errorBox.classList.add('hidden');
+    }
+
+    function showEventsError(msg) {
+      el.eventsErrorBox.textContent = msg;
+      el.eventsErrorBox.classList.remove('hidden');
+    }
+
+    function clearEventsError() {
+      el.eventsErrorBox.textContent = '';
+      el.eventsErrorBox.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // Events JSON Parsing & Normalization
+    // =========================================================================
+    function extractRawEventsArray(parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.song && typeof parsed.song === 'object' && Array.isArray(parsed.song.events)) {
+          return parsed.song.events;
+        }
+        if (Array.isArray(parsed.events)) {
+          return parsed.events;
+        }
+      }
+      return null;
+    }
+
+    function loadEventsObject(parsed, sourceLabel = 'events.json') {
+      const rawArr = extractRawEventsArray(parsed);
+      if (!rawArr) {
+        const msg = 'Invalid events JSON: expected { "song": { "events": [...] } }, { "events": [...] }, or an array of events.';
+        showEventsError(msg);
+        return false;
+      }
+
+      clearEventsError();
+      let timestampCount = 0;
+      let entryCount = 0;
+
+      for (const item of rawArr) {
+        if (Array.isArray(item) && item.length >= 2) {
+          timestampCount++;
+          entryCount += Array.isArray(item[1]) ? item[1].length : 0;
+        } else if (item && typeof item === 'object' && 'name' in item && 'time' in item) {
+          timestampCount++;
+          entryCount++;
+        }
+      }
+
+      state.importedEvents = rawArr;
+      state.eventsFileName = sourceLabel;
+      state.eventsTimestampCount = timestampCount;
+      state.eventsEntryCount = entryCount;
+
+      el.eventsFileName.textContent = sourceLabel;
+      el.eventsFileCount.textContent = `${timestampCount} ts · ${entryCount} ev`;
+      el.eventsFileBadge.classList.remove('hidden');
+      el.clearEventsBtn.classList.remove('hidden');
+
+      convertAndRender();
+      showToast(`Imported ${entryCount} event${entryCount === 1 ? '' : 's'} from "${sourceLabel}"`);
+      return true;
+    }
+
+    function convertEventList(rawList, shouldRound, keepUnknownEvents) {
+      const out = [];
+      if (!Array.isArray(rawList)) return out;
+
+      for (const item of rawList) {
+        // Already-converted Codename-style event object
+        if (item && typeof item === 'object' && !Array.isArray(item) && 'name' in item && 'time' in item) {
+          out.push({
+            name: String(item.name || ''),
+            time: formatNum(Number(item.time) || 0, shouldRound),
+            params: Array.isArray(item.params) ? item.params : [],
+          });
+          continue;
+        }
+
+        // Standard Psych/SFG/Legacy tuple: [time, [[name, val1, val2], ...]]
+        if (!Array.isArray(item) || item.length < 2) continue;
+        const evTime = formatNum(Number(item[0]) || 0, shouldRound);
+        const subEvents = Array.isArray(item[1]) ? item[1] : [];
+
+        for (const ev of subEvents) {
+          if (!Array.isArray(ev) || ev.length === 0) continue;
+          const evName = String(ev[0] || '');
+          const val1 = ev[1] !== undefined ? String(ev[1]) : '';
+          const val2 = ev[2] !== undefined ? String(ev[2]) : '';
+
+          let converted = null;
+          if (evName === 'Set Cam Zoom') {
+            converted = {
+              name: 'Camera Zoom',
+              time: evTime,
+              params: [parseFloat(val1) || 1, 'camGame', parseFloat(val2) || 4, 'CLASSIC', 'In'],
+            };
+          } else if (evName === 'Add Camera Zoom') {
+            converted = {
+              name: 'Add Camera Zoom',
+              time: evTime,
+              params: [parseFloat(val1) || 0.015, 'camGame'],
+            };
+          } else if (evName === 'Cam Boom Speed') {
+            converted = {
+              name: 'Camera Bop',
+              time: evTime,
+              params: [parseFloat(val2) || 1],
+            };
+          } else if (evName === 'Change Character') {
+            const targetIdx = val1 === 'dad' ? 0 : val1 === 'bf' ? 1 : 2;
+            converted = {
+              name: 'Change Character',
+              time: evTime,
+              params: [targetIdx, val2],
+            };
+          } else if (evName === 'Play Animation') {
+            const targetIdx = val2 === 'dad' ? 0 : val2 === 'bf' ? 1 : 2;
+            converted = {
+              name: 'Play Animation',
+              time: evTime,
+              params: [targetIdx, val1],
+            };
+          } else if (
+            evName === 'Flash Camera' ||
+            evName === 'Flash Camera Bright' ||
+            evName === 'Flash'
+          ) {
+            converted = {
+              name: 'Camera Flash',
+              time: evTime,
+              params: [true, '#FFFFFF', parseFloat(val1) || 1, true],
+            };
+          } else if (evName === 'Change Scroll Speed') {
+            converted = {
+              name: 'Scroll Speed Change',
+              time: evTime,
+              params: [parseFloat(val1) || 1, parseFloat(val2) || 0, 'CLASSIC', 'In'],
+            };
+          } else if (evName === 'Hey!') {
+            const targetIdx = val1 === 'dad' ? 0 : val1 === 'gf' ? 2 : 1;
+            converted = {
+              name: 'Play Animation',
+              time: evTime,
+              params: [targetIdx, 'hey'],
+            };
+          } else if (keepUnknownEvents) {
+            converted = {
+              name: evName,
+              time: evTime,
+              params: [val1, val2],
+            };
+          }
+
+          if (converted) {
+            out.push(converted);
+          }
+        }
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // SFG Chart Ingestion & Note Type Scanning
+    // =========================================================================
+    function loadSFGObject(obj, sourceLabel = 'pasted-chart.json') {
+      if (!obj || typeof obj !== 'object') {
+        showError('Invalid JSON: expected an object.');
+        return;
+      }
+      if (!Array.isArray(obj.sections)) {
+        showError('Invalid SFG chart: missing "sections" array.');
+        return;
+      }
+      clearError();
+      state.rawSFG = obj;
+      state.fileName = sourceLabel;
+
+      // Update badge & reset button
+      el.inputFileBadge.textContent = sourceLabel;
+      el.inputFileBadge.classList.remove('hidden');
+      el.resetBtn.classList.remove('hidden');
+
+      // Populate metadata override fields
+      el.metaOpponent.value = obj.opponent || 'dad';
+      el.metaBoyfriend.value = obj.boyfriend || 'bf';
+      el.metaGF.value = obj.gfVersion || 'gf';
+      el.metaStage.value = obj.stage || 'stage';
+      el.metaSpeed.value = (obj.speed !== undefined ? obj.speed : 2.5);
+      el.metaBPM.value = (obj.bpm !== undefined ? obj.bpm : 140);
+
+      // Derive default difficulty name from filename if plausible
+      if (sourceLabel && sourceLabel.endsWith('.json') && sourceLabel !== 'pasted-chart.json') {
+        const base = sourceLabel.replace(/\.json$/i, '').trim();
+        if (base) {
+          el.difficultyInput.value = base;
+        }
+      }
+
+      // Scan unique note types across all sections
+      scanNoteTypes(obj);
+      renderNoteTypeTable();
+      convertAndRender();
+      showToast(`Loaded "${obj.song || sourceLabel}"`);
+    }
+
+    function scanNoteTypes(sfg) {
+      const foundSet = new Set();
+      for (const section of (sfg.sections || [])) {
+        if (!Array.isArray(section.sectionNotes)) continue;
+        for (const note of section.sectionNotes) {
+          if (Array.isArray(note) && typeof note[3] === 'string' && note[3].trim() !== '') {
+            foundSet.add(note[3].trim());
+          }
+        }
+      }
+
+      state.detectedTypes = Array.from(foundSet);
+      state.noteTypeMap = {};
+
+      // Track used IDs for auto-assignment of custom note types
+      const usedIds = new Set([0]);
+      // First pass: apply default known mappings
+      for (const name of state.detectedTypes) {
+        if (name === 'GF Sing') {
+          state.noteTypeMap[name] = 1;
+          usedIds.add(1);
+        } else if (name === 'No Animation') {
+          state.noteTypeMap[name] = 2;
+          usedIds.add(2);
+        } else if (name === 'Alt Animation') {
+          state.noteTypeMap[name] = 0;
+        }
+      }
+      // Second pass: assign next available integer IDs for unknown custom types
+      let nextId = 1;
+      for (const name of state.detectedTypes) {
+        if (state.noteTypeMap[name] === undefined) {
+          while (usedIds.has(nextId)) nextId++;
+          state.noteTypeMap[name] = nextId;
+          usedIds.add(nextId);
+        }
+      }
+    }
+
+    function renderNoteTypeTable() {
+      const count = state.detectedTypes.length;
+      el.noteTypesCountBadge.textContent = `${count} detected`;
+
+      if (count === 0) {
+        el.noteTypeMapContainer.innerHTML = `
+          <div class="p-4 text-xs text-zinc-500 text-center">
+            ${state.rawSFG ? 'No custom note types found in this chart (all notes are standard type 0).' : 'Load an SFG chart to auto-detect note types.'}
+          </div>`;
+        return;
+      }
+
+      let rowsHtml = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-borderDark bg-panel/60 text-[11px] text-zinc-400">
+              <th class="py-2 px-3 font-medium">SFG Note Type</th>
+              <th class="py-2 px-3 font-medium w-28">CNE Type ID</th>
+              <th class="py-2 px-3 font-medium hidden sm:table-cell">Note</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-borderDark">`;
+
+      state.detectedTypes.forEach((name, idx) => {
+        const currentId = state.noteTypeMap[name] ?? 0;
+        const hint = name === 'GF Sing'
+          ? 'Default GF Sing'
+          : name === 'No Animation'
+          ? 'No sing anim'
+          : name === 'Alt Animation'
+          ? 'Default 0 (editable)'
+          : 'Custom type';
+        rowsHtml += `
+          <tr class="hover:bg-panel/40">
+            <td class="py-2 px-3 font-mono text-zinc-200">${escapeHtml(name)}</td>
+            <td class="py-1.5 px-3">
+              <input
+                type="number"
+                min="0"
+                step="1"
+                data-type-idx="${idx}"
+                value="${currentId}"
+                class="note-type-id-input w-20 rounded-md bg-panel border border-borderDark focus:border-amberAccent focus:outline-none px-2 py-1 font-mono text-xs text-amberAccent"
+              />
+            </td>
+            <td class="py-2 px-3 text-[11px] text-zinc-500 hidden sm:table-cell">${hint}</td>
+          </tr>`;
+      });
+
+      rowsHtml += `</tbody></table>`;
+      el.noteTypeMapContainer.innerHTML = rowsHtml;
+
+      // Bind live change listeners
+      el.noteTypeMapContainer.querySelectorAll('.note-type-id-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.typeIdx, 10);
+          const typeName = state.detectedTypes[idx];
+          const val = parseInt(e.target.value, 10);
+          state.noteTypeMap[typeName] = Number.isFinite(val) && val >= 0 ? val : 0;
+          convertAndRender();
+        });
+      });
+    }
+
+    // =========================================================================
+    // Core SFG -> CNE Conversion Logic
+    // =========================================================================
+    function formatNum(val, shouldRound) {
+      const n = Number(val) || 0;
+      return shouldRound ? Math.round(n) : Number(n.toFixed(4));
+    }
+
+    function convertChart() {
+      const sfg = state.rawSFG;
+      if (!sfg) return null;
+
+      const shouldRound = el.roundTimesToggle.checked;
+      const genCamEvents = el.optCameraEvents.checked;
+      const convertCustomEvents = el.optCustomEvents.checked;
+      const keepUnknownEvents = el.optKeepUnknownEvents.checked;
+      const includeNoteTypes = el.optIncludeNoteTypes.checked;
+      const routeGF = el.optRouteGF.checked;
+      const alwaysGFStrum = el.optIncludeGFStrum.checked;
+      const mergeEvents = el.optMergeEvents.checked;
+
+      const opponent = el.metaOpponent.value.trim() || sfg.opponent || 'dad';
+      const boyfriend = el.metaBoyfriend.value.trim() || sfg.boyfriend || 'bf';
+      const gfVersion = el.metaGF.value.trim() || sfg.gfVersion || 'gf';
+      const stage = el.metaStage.value.trim() || sfg.stage || 'stage';
+      const scrollSpeed = parseFloat(el.metaSpeed.value);
+      const baseBpm = parseFloat(el.metaBPM.value);
+
+      const finalSpeed = Number.isFinite(scrollSpeed) ? scrollSpeed : (Number(sfg.speed) || 1);
+      const finalBpm = Number.isFinite(baseBpm) && baseBpm > 0 ? baseBpm : (Number(sfg.bpm) || 120);
+      const diffName = el.difficultyInput.value.trim() || 'hard';
+
+      const dadNotes = [];
+      const bfNotes = [];
+      const gfNotes = [];
+      const events = [];
+
+      let currentBpm = finalBpm;
+      let sectionStartTime = 0;
+      let lastCameraTarget = null;
+      let camEventCount = 0;
+      let embeddedEventCount = 0;
+      let importedEventCount = 0;
+
+      // 1. Process Sections (Notes + Camera Movement events)
+      const sections = Array.isArray(sfg.sections) ? sfg.sections : [];
+      for (let i = 0; i < sections.length; i++) {
+        const sec = sections[i] || {};
+        if (sec.changeBPM && Number(sec.bpm) > 0) {
+          currentBpm = Number(sec.bpm);
+        }
+
+        const sectionBeats = Number(sec.sectionBeats) > 0 ? Number(sec.sectionBeats) : 4;
+        const sectionDurationMs = sectionBeats * (60000 / currentBpm);
+        const mustHit = Boolean(sec.mustHitSection);
+
+        // Camera Movement events
+        if (genCamEvents) {
+          const target = mustHit ? 1 : 0;
+          if (i === 0 || target !== lastCameraTarget) {
+            events.push({
+              name: 'Camera Movement',
+              time: formatNum(sectionStartTime, shouldRound),
+              params: [target, true, 4, 'CLASSIC', 'In'],
+            });
+            lastCameraTarget = target;
+            camEventCount++;
+          }
+        }
+
+        // Section Notes
+        const notes = Array.isArray(sec.sectionNotes) ? sec.sectionNotes : [];
+        for (const tuple of notes) {
+          if (!Array.isArray(tuple) || tuple.length < 2) continue;
+          const rawTime = Number(tuple[0]);
+          const lane = parseInt(tuple[1], 10);
+          const rawSLen = Number(tuple[2]) || 0;
+          const rawNoteType = typeof tuple[3] === 'string' ? tuple[3].trim() : '';
+
+          // Skip invalid lanes
+          if (!Number.isFinite(lane) || lane < 0 || lane > 7) continue;
+
+          // Determine owner & id based on mustHitSection
+          let isBF;
+          let id;
+          if (mustHit) {
+            if (lane <= 3) {
+              isBF = true;
+              id = lane;
+            } else {
+              isBF = false;
+              id = lane - 4;
+            }
+          } else {
+            if (lane <= 3) {
+              isBF = false;
+              id = lane;
+            } else {
+              isBF = true;
+              id = lane - 4;
+            }
+          }
+
+          const mappedType = rawNoteType ? (state.noteTypeMap[rawNoteType] ?? 0) : 0;
+          const noteObj = {
+            id,
+            sLen: formatNum(rawSLen, shouldRound),
+            time: formatNum(rawTime, shouldRound),
+            type: mappedType,
+          };
+
+          if (routeGF && rawNoteType === 'GF Sing') {
+            gfNotes.push(noteObj);
+          } else if (isBF) {
+            bfNotes.push(noteObj);
+          } else {
+            dadNotes.push(noteObj);
+          }
+        }
+
+        sectionStartTime += sectionDurationMs;
+      }
+
+      // 2. Sort each strumLine's notes ascending by time, then id
+      const noteSort = (a, b) => (a.time - b.time) || (a.id - b.id);
+      dadNotes.sort(noteSort);
+      bfNotes.sort(noteSort);
+      gfNotes.sort(noteSort);
+
+      // 3. Process SFG embedded & imported events
+      const hasImportedEvents = Array.isArray(state.importedEvents) && state.importedEvents.length > 0;
+      if (convertCustomEvents || hasImportedEvents) {
+        if (convertCustomEvents && Array.isArray(sfg.events) && (mergeEvents || !hasImportedEvents)) {
+          const embeddedConverted = convertEventList(sfg.events, shouldRound, keepUnknownEvents);
+          events.push(...embeddedConverted);
+          embeddedEventCount = embeddedConverted.length;
+        }
+        if (hasImportedEvents) {
+          const importedConverted = convertEventList(state.importedEvents, shouldRound, keepUnknownEvents);
+          events.push(...importedConverted);
+          importedEventCount = importedConverted.length;
+        }
+      }
+
+      const otherEventCount = embeddedEventCount + importedEventCount;
+
+      // Sort all events ascending by time
+      events.sort((a, b) => a.time - b.time);
+
+      // 4. Build strumLines
+      const strumLines = [
+        {
+          characters: [opponent],
+          keyCount: 4,
+          notes: dadNotes,
+          position: 'dad',
+          strumLinePos: 0.25,
+          strumPos: [0, 50],
+          strumScale: 1,
+          strumSpacing: 1,
+          type: 0,
+          visible: true,
+          vocalsSuffix: '',
+        },
+        {
+          characters: [boyfriend],
+          keyCount: 4,
+          notes: bfNotes,
+          position: 'boyfriend',
+          strumLinePos: 0.75,
+          strumPos: [0, 50],
+          strumScale: 1,
+          strumSpacing: 1,
+          type: 1,
+          visible: true,
+          vocalsSuffix: '',
+        },
+      ];
+
+      if (alwaysGFStrum || gfNotes.length > 0) {
+        strumLines.push({
+          characters: [gfVersion],
+          keyCount: 4,
+          notes: gfNotes,
+          position: 'girlfriend',
+          strumLinePos: 0.5,
+          strumPos: [0, 50],
+          strumScale: 1,
+          strumSpacing: 1,
+          type: 2,
+          visible: false,
+          vocalsSuffix: '',
+        });
+      }
+
+      // 5. Build optional noteTypes array matching IDs 1, 2, 3...
+      const chartObj = {
+        events,
+        strumLines,
+        codenameChart: true,
+        scrollSpeed: finalSpeed,
+        stage,
+      };
+
+      if (includeNoteTypes) {
+        let maxId = 0;
+        const idToName = {};
+        for (const name of state.detectedTypes) {
+          const id = state.noteTypeMap[name] ?? 0;
+          if (id >= 1) {
+            idToName[id] = name;
+            if (id > maxId) maxId = id;
+          }
+        }
+        if (maxId >= 1) {
+          const noteTypesArr = [];
+          for (let id = 1; id <= maxId; id++) {
+            noteTypesArr.push(idToName[id] || '');
+          }
+          chartObj.noteTypes = noteTypesArr;
+        }
+      }
+
+      // 6. Build meta.json
+      const metaObj = {
+        name: sfg.song || 'Unknown',
+        displayName: sfg.song || 'Unknown',
+        bpm: finalBpm,
+        needsVoices: sfg.needsVoices !== undefined ? Boolean(sfg.needsVoices) : true,
+        icon: opponent,
+        color: '#FFFFFF',
+        difficulties: [diffName],
+        customValues: {
+          composer: sfg.songComposer || '',
+          charter: sfg.songCharter || '',
+          artist: sfg.songArtist || '',
+        },
+      };
+
+      return {
+        chart: chartObj,
+        meta: metaObj,
+        stats: {
+          dad: dadNotes.length,
+          bf: bfNotes.length,
+          gf: gfNotes.length,
+          camEvents: camEventCount,
+          otherEvents: otherEventCount,
+          embeddedEvents: embeddedEventCount,
+          importedEvents: importedEventCount,
+          hasImportedEvents,
+          noteTypes: state.detectedTypes.length,
+        },
+      };
+    }
+
+    function convertAndRender() {
+      const result = convertChart();
+      if (!result) {
+        el.statsBar.classList.add('hidden');
+        el.emptyPreview.classList.remove('hidden');
+        el.jsonPreview.classList.add('hidden');
+        el.copyBtn.disabled = true;
+        el.downloadChartBtn.disabled = true;
+        el.downloadMetaBtn.disabled = true;
+        return;
+      }
+
+      state.cneChart = result.chart;
+      state.cneMeta = result.meta;
+
+      // Update stats pills
+      el.statDad.textContent = result.stats.dad.toLocaleString();
+      el.statBF.textContent = result.stats.bf.toLocaleString();
+      el.statGF.textContent = result.stats.gf.toLocaleString();
+      el.statCamEvents.textContent = result.stats.camEvents.toLocaleString();
+      el.statOtherEvents.textContent = result.stats.otherEvents.toLocaleString();
+      if (result.stats.hasImportedEvents) {
+        el.statEventsBreakdown.textContent = `(${result.stats.embeddedEvents} emb + ${result.stats.importedEvents} imp)`;
+        el.statEventsBreakdown.classList.remove('hidden');
+      } else {
+        el.statEventsBreakdown.classList.add('hidden');
+      }
+      el.statNoteTypes.textContent = result.stats.noteTypes.toLocaleString();
+      el.statsBar.classList.remove('hidden');
+
+      // Enable buttons
+      el.copyBtn.disabled = false;
+      el.downloadChartBtn.disabled = false;
+      el.downloadMetaBtn.disabled = false;
+
+      const diffName = el.difficultyInput.value.trim() || 'hard';
+      el.downloadChartLabel.textContent = `Download ${diffName}.json`;
+
+      renderPreviewTab();
+    }
+
+    function renderPreviewTab() {
+      if (!state.cneChart || !state.cneMeta) return;
+      el.emptyPreview.classList.add('hidden');
+      el.jsonPreview.classList.remove('hidden');
+
+      const data = state.activeTab === 'chart' ? state.cneChart : state.cneMeta;
+      el.jsonCode.textContent = JSON.stringify(data, null, 2);
+
+      if (state.activeTab === 'chart') {
+        el.tabChart.className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-panel text-amberAccent border border-borderDark transition cursor-pointer';
+        el.tabMeta.className = 'px-3 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+      } else {
+        el.tabMeta.className = 'px-3 py-1.5 rounded-md text-xs font-medium bg-panel text-emeraldAccent border border-borderDark transition cursor-pointer';
+        el.tabChart.className = 'px-3 py-1.5 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition cursor-pointer';
+      }
+    }
+
+    // =========================================================================
+    // File Download & Clipboard Utilities
+    // =========================================================================
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function copyActiveJson() {
+      const data = state.activeTab === 'chart' ? state.cneChart : state.cneMeta;
+      if (!data) return;
+      const text = JSON.stringify(data, null, 2);
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${state.activeTab === 'chart' ? 'Chart' : 'meta.json'} to clipboard`);
+      } catch (err) {
+        showToast('Failed to copy to clipboard', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Event Listeners
+    // =========================================================================
+    // Drop zone interactions
+    el.dropZone.addEventListener('click', () => el.fileInput.click());
+
+    el.dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.dropZone.classList.add('drag-active');
+    });
+
+    el.dropZone.addEventListener('dragleave', () => {
+      el.dropZone.classList.remove('drag-active');
+    });
+
+    el.dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.dropZone.classList.remove('drag-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) readFile(file);
+    });
+
+    el.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) readFile(file);
+      e.target.value = '';
+    });
+
+    function readFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          loadSFGObject(parsed, file.name);
+        } catch (err) {
+          showError(`Failed to parse JSON file "${file.name}":\n${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Events JSON drop zone interactions
+    el.eventsDropZone.addEventListener('click', () => el.eventsFileInput.click());
+
+    el.eventsDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      el.eventsDropZone.classList.add('drag-active');
+    });
+
+    el.eventsDropZone.addEventListener('dragleave', () => {
+      el.eventsDropZone.classList.remove('drag-active');
+    });
+
+    el.eventsDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      el.eventsDropZone.classList.remove('drag-active');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) readEventsFile(file);
+    });
+
+    el.eventsFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) readEventsFile(file);
+      e.target.value = '';
+    });
+
+    function readEventsFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          loadEventsObject(parsed, file.name);
+        } catch (err) {
+          showEventsError(`Failed to parse events JSON "${file.name}":\n${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Clear imported events (keeps main chart intact)
+    el.clearEventsBtn.addEventListener('click', () => {
+      state.importedEvents = null;
+      state.eventsFileName = '';
+      state.eventsTimestampCount = 0;
+      state.eventsEntryCount = 0;
+      el.eventsFileBadge.classList.add('hidden');
+      el.clearEventsBtn.classList.add('hidden');
+      clearEventsError();
+      convertAndRender();
+      showToast('Imported events cleared');
+    });
+
+    // Sample Events button
+    el.loadSampleEventsBtn.addEventListener('click', () => {
+      const sampleEvents = {
+        events: [
+          [800, [['Add Camera Zoom', '0.025', '0.015']]],
+          [1600, [['Change Scroll Speed', '3.4', '0.5']]],
+          [2400, [['Hey!', 'bf', '0.6']]],
+          [3200, [['Set Cam Zoom', '1.05', '4'], ['Flash Camera', '0.6', '']]],
+        ],
+      };
+      loadEventsObject(sampleEvents, 'sample-events.json');
+    });
+
+    // Paste Events Modal interactions
+    function closePasteEventsModal() {
+      el.pasteEventsModal.classList.add('hidden');
+      el.pasteEventsError.classList.add('hidden');
+      el.pasteEventsError.textContent = '';
+    }
+
+    el.openPasteEventsBtn.addEventListener('click', () => {
+      el.pasteEventsModal.classList.remove('hidden');
+      el.pasteEventsTextarea.focus();
+    });
+    el.closePasteEventsBtn.addEventListener('click', closePasteEventsModal);
+    el.cancelPasteEventsBtn.addEventListener('click', closePasteEventsModal);
+    el.pasteEventsModal.addEventListener('click', (e) => {
+      if (e.target === el.pasteEventsModal) closePasteEventsModal();
+    });
+
+    el.applyPasteEventsBtn.addEventListener('click', () => {
+      const raw = el.pasteEventsTextarea.value.trim();
+      if (!raw) {
+        el.pasteEventsError.textContent = 'Paste an events.json string first.';
+        el.pasteEventsError.classList.remove('hidden');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (loadEventsObject(parsed, 'pasted-events.json')) {
+          closePasteEventsModal();
+        } else {
+          el.pasteEventsError.textContent = el.eventsErrorBox.textContent;
+          el.pasteEventsError.classList.remove('hidden');
+        }
+      } catch (err) {
+        el.pasteEventsError.textContent = `Invalid JSON syntax:\n${err.message}`;
+        el.pasteEventsError.classList.remove('hidden');
+      }
+    });
+
+    // Paste button
+    el.parsePasteBtn.addEventListener('click', () => {
+      const text = el.pasteInput.value.trim();
+      if (!text) {
+        showError('Paste an SFG chart JSON string first.');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(text);
+        loadSFGObject(parsed, 'pasted-chart.json');
+      } catch (err) {
+        showError(`Invalid JSON syntax:\n${err.message}`);
+      }
+    });
+
+    // Reset button
+    el.resetBtn.addEventListener('click', () => {
+      state.rawSFG = null;
+      state.fileName = '';
+      state.noteTypeMap = {};
+      state.detectedTypes = [];
+      state.cneChart = null;
+      state.cneMeta = null;
+      el.pasteInput.value = '';
+      el.inputFileBadge.classList.add('hidden');
+      el.resetBtn.classList.add('hidden');
+      clearError();
+      renderNoteTypeTable();
+      convertAndRender();
+      showToast('Workspace cleared');
+    });
+
+    // Load Sample SFG Chart
+    el.loadSampleBtn.addEventListener('click', () => {
+      const sample = {
+        song: 'Nebula Drift',
+        speed: 2.9,
+        bpm: 150,
+        opponent: 'galaxy-dad',
+        boyfriend: 'bf-cosmic',
+        gfVersion: 'gf-orbit',
+        stage: 'observatory',
+        needsVoices: true,
+        songComposer: 'NovaBeats',
+        songCharter: 'StarMapper',
+        songArtist: 'AstroInk',
+        events: [
+          [1600, [['Add Camera Zoom', '0.03', '0.015']]],
+          [3200, [['Set Cam Zoom', '0.95', '4'], ['Flash Camera', '0.8', '']]],
+          [4800, [['Play Animation', 'hey', 'bf']]],
+        ],
+        sections: [
+          {
+            sectionBeats: 4,
+            bpm: 150,
+            changeBPM: false,
+            mustHitSection: false,
+            gfSection: false,
+            altAnim: false,
+            sectionNotes: [
+              [0, 0, 200],
+              [400, 2, 0],
+              [800, 3, 150, 'Alt Animation'],
+              [1200, 1, 0, 'GF Sing'],
+              [1400, 5, 0],
+            ],
+          },
+          {
+            sectionBeats: 4,
+            bpm: 160,
+            changeBPM: true,
+            mustHitSection: true,
+            gfSection: false,
+            altAnim: false,
+            sectionNotes: [
+              [1600, 0, 0],
+              [1975, 2, 180],
+              [2350, 3, 0, 'No Animation'],
+              [2725, 1, 0, 'GF Sing'],
+              [3100, 6, 120, 'Cosmic Note'],
+            ],
+          },
+        ],
+      };
+      el.pasteInput.value = JSON.stringify(sample, null, 2);
+      loadSFGObject(sample, 'erect.json');
+    });
+
+    // Live re-conversion on any option/override change
+    const liveInputs = [
+      el.difficultyInput,
+      el.roundTimesToggle,
+      el.metaOpponent,
+      el.metaBoyfriend,
+      el.metaGF,
+      el.metaStage,
+      el.metaSpeed,
+      el.metaBPM,
+      el.optCameraEvents,
+      el.optCustomEvents,
+      el.optKeepUnknownEvents,
+      el.optIncludeNoteTypes,
+      el.optRouteGF,
+      el.optIncludeGFStrum,
+      el.optMergeEvents,
+    ];
+    liveInputs.forEach(input => {
+      input.addEventListener('input', convertAndRender);
+      input.addEventListener('change', convertAndRender);
+    });
+
+    // Tabs
+    el.tabChart.addEventListener('click', () => {
+      state.activeTab = 'chart';
+      renderPreviewTab();
+    });
+    el.tabMeta.addEventListener('click', () => {
+      state.activeTab = 'meta';
+      renderPreviewTab();
+    });
+
+    // Copy & Download
+    el.copyBtn.addEventListener('click', copyActiveJson);
+    el.downloadChartBtn.addEventListener('click', () => {
+      if (!state.cneChart) return;
+      const diffName = el.difficultyInput.value.trim() || 'hard';
+      downloadJson(state.cneChart, `${diffName}.json`);
+    });
+    el.downloadMetaBtn.addEventListener('click', () => {
+      if (!state.cneMeta) return;
+      downloadJson(state.cneMeta, 'meta.json');
+    });
+  </script>
+</body>
+</html>

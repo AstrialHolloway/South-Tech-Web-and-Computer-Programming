@@ -4051,18 +4051,206 @@
         });
         strumWrap.appendChild(strumSel);
 
+        // Auto-load & cache font list from Games/fonts (served from ./fonts/ relative to this HTML)
+        if (!window._subtitleFontListPromise) {
+          const GH_API_URL = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/contents/Games/fonts?ref=main';
+          const LOCAL_FONTS_BASE = './fonts/';
+          const FALLBACK_FONTS = [
+            { name: 'pixel', ext: 'otf', file: 'pixel.otf', url: `${LOCAL_FONTS_BASE}pixel.otf` },
+            { name: 'vcr', ext: 'ttf', file: 'vcr.ttf', url: `${LOCAL_FONTS_BASE}vcr.ttf` }
+          ];
+          window._loadedSubtitleFonts = window._loadedSubtitleFonts || new Set();
+
+          window._subtitleFontListPromise = fetch(GH_API_URL)
+            .then(r => (r.ok ? r.json() : Promise.reject(new Error('GitHub API failed'))))
+            .then(items => {
+              if (!Array.isArray(items)) return FALLBACK_FONTS;
+              const fonts = items
+                .filter(it => it.type === 'file' && /\.(otf|ttf|woff2?)$/i.test(it.name))
+                .map(it => {
+                  const m = it.name.match(/^(.+)\.(otf|ttf|woff2?)$/i);
+                  return {
+                    name: m[1],
+                    ext: m[2].toLowerCase(),
+                    file: it.name,
+                    url: `${LOCAL_FONTS_BASE}${encodeURIComponent(it.name)}`
+                  };
+                })
+                .sort((a, b) => a.name.localeCompare(b.name));
+              return fonts.length ? fonts : FALLBACK_FONTS;
+            })
+            .catch(() => FALLBACK_FONTS);
+        }
+
+        const ensureSubtitleFontLoaded = fontEntry => {
+          const familyName = `subfont_${fontEntry.name}_${fontEntry.ext}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+          if (window._loadedSubtitleFonts.has(familyName)) return familyName;
+          window._loadedSubtitleFonts.add(familyName);
+          if (typeof FontFace !== 'undefined') {
+            const ff = new FontFace(familyName, `url("${fontEntry.url}")`);
+            ff.load().then(loaded => document.fonts.add(loaded)).catch(() => {});
+          }
+          return familyName;
+        };
+
         const fontExtWrap = document.createElement('label');
         fontExtWrap.className = 'block space-y-1 text-[11px] text-slate-200';
         fontExtWrap.appendChild(document.createTextNode('Font File Type'));
         const fontExtSel = document.createElement('select');
         fontExtSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
-        fontExtSel.innerHTML = `<option value="otf">otf</option><option value="ttf">ttf</option>`;
+        fontExtSel.innerHTML = `<option value="otf">otf</option><option value="ttf">ttf</option><option value="woff">woff</option><option value="woff2">woff2</option>`;
         fontExtSel.value = currentEvent.fontExt || 'otf';
         fontExtSel.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.fontExt = fontExtSel.value;
+          scheduleStudioDraftSave();
         });
         fontExtWrap.appendChild(fontExtSel);
+
+        // Custom previewable Font Dropdown
+        const fontPickerWrap = document.createElement('div');
+        fontPickerWrap.className = 'relative space-y-1 text-[11px] text-slate-200';
+        const fontPickerLabel = document.createElement('div');
+        fontPickerLabel.textContent = 'Font Name (from fonts folder)';
+
+        const fontTrigger = document.createElement('button');
+        fontTrigger.type = 'button';
+        fontTrigger.className = 'flex w-full items-center justify-between rounded-md border border-slate-500 bg-black px-2 py-1.5 text-left text-xs text-white hover:border-cyan-400';
+
+        const fontTriggerText = document.createElement('span');
+        fontTriggerText.className = 'truncate';
+        fontTriggerText.textContent = `${currentEvent.fontName || 'pixel'}.${currentEvent.fontExt || 'otf'}`;
+
+        const fontTriggerArrow = document.createElement('span');
+        fontTriggerArrow.className = 'ml-2 shrink-0 text-[10px] text-slate-400';
+        fontTriggerArrow.textContent = '▼';
+        fontTrigger.append(fontTriggerText, fontTriggerArrow);
+
+        const fontMenu = document.createElement('div');
+        fontMenu.className = 'hidden max-h-[150px] w-full overflow-y-auto rounded-md border border-cyan-500/60 bg-[#0d0d12] p-1 shadow-xl space-y-0.5';
+
+        const loadingNote = document.createElement('div');
+        loadingNote.className = 'px-2 py-1 text-[11px] text-slate-400';
+        loadingNote.textContent = 'Loading fonts...';
+        fontMenu.appendChild(loadingNote);
+
+        const customFontInput = document.createElement('input');
+        customFontInput.type = 'text';
+        customFontInput.placeholder = 'Custom font name (no extension)';
+        customFontInput.value = currentEvent.fontName || 'pixel';
+        customFontInput.className = 'hidden mt-1 w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        customFontInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        customFontInput.addEventListener('input', () => {
+          currentEvent.fontName = customFontInput.value.trim() || 'pixel';
+          fontTriggerText.textContent = `${currentEvent.fontName}.${currentEvent.fontExt || 'otf'}`;
+          fontTriggerText.style.fontFamily = '';
+        });
+        customFontInput.addEventListener('change', () => scheduleStudioDraftSave());
+
+        const fontSearchInput = document.createElement('input');
+        fontSearchInput.type = 'search';
+        fontSearchInput.placeholder = 'Search fonts...';
+        fontSearchInput.className = 'sticky top-0 z-10 mb-1 w-full rounded border border-slate-600 bg-black px-2 py-1 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none';
+        fontSearchInput.addEventListener('click', e => e.stopPropagation());
+
+        fontTrigger.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const willOpen = fontMenu.classList.contains('hidden');
+          fontMenu.classList.toggle('hidden');
+          if (willOpen) {
+            fontSearchInput.value = '';
+            fontSearchInput.dispatchEvent(new Event('input'));
+            setTimeout(() => fontSearchInput.focus(), 0);
+          }
+        });
+
+        window._subtitleFontListPromise.then(fonts => {
+          fontMenu.replaceChildren();
+          fontMenu.appendChild(fontSearchInput);
+
+          const currentMatch = fonts.find(
+            f => f.name === (currentEvent.fontName || 'pixel') && f.ext === (currentEvent.fontExt || 'otf')
+          ) || fonts.find(f => f.name === (currentEvent.fontName || 'pixel'));
+
+          if (currentMatch) {
+            const fam = ensureSubtitleFontLoaded(currentMatch);
+            fontTriggerText.textContent = currentMatch.file;
+            fontTriggerText.style.fontFamily = `"${fam}", sans-serif`;
+          }
+
+          const fontItems = fonts.map(fontEntry => {
+            const fam = ensureSubtitleFontLoaded(fontEntry);
+            const item = document.createElement('button');
+            item.type = 'button';
+            const isSelected = currentEvent.fontName === fontEntry.name && (currentEvent.fontExt || 'otf') === fontEntry.ext;
+            item.className = `flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-xs transition ${
+              isSelected
+                ? 'bg-cyan-600/30 text-cyan-200 border border-cyan-500/60'
+                : 'text-white hover:bg-slate-800 border border-transparent'
+            }`;
+
+            const previewSpan = document.createElement('span');
+            previewSpan.className = 'truncate text-sm';
+            previewSpan.style.fontFamily = `"${fam}", sans-serif`;
+            previewSpan.textContent = fontEntry.name;
+
+            const extBadge = document.createElement('span');
+            extBadge.className = 'ml-2 shrink-0 rounded bg-slate-900 px-1 py-0.5 text-[9px] font-mono text-slate-400 uppercase';
+            extBadge.textContent = fontEntry.ext;
+
+            item.append(previewSpan, extBadge);
+            item.addEventListener('click', e => {
+              e.preventDefault();
+              e.stopPropagation();
+              recordStudioHistory();
+              currentEvent.fontName = fontEntry.name;
+              currentEvent.fontExt = fontEntry.ext;
+              fontExtSel.value = fontEntry.ext;
+              fontTriggerText.textContent = fontEntry.file;
+              fontTriggerText.style.fontFamily = `"${fam}", sans-serif`;
+              customFontInput.classList.add('hidden');
+              fontMenu.classList.add('hidden');
+              scheduleStudioDraftSave();
+            });
+            fontMenu.appendChild(item);
+            return { el: item, key: `${fontEntry.name} ${fontEntry.file}`.toLowerCase() };
+          });
+
+          const noMatchNote = document.createElement('div');
+          noMatchNote.className = 'hidden px-2 py-1.5 text-[11px] text-slate-400 italic';
+          noMatchNote.textContent = 'No matching fonts found';
+          fontMenu.appendChild(noMatchNote);
+
+          const applyFontFilter = () => {
+            const q = fontSearchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+            fontItems.forEach(({ el, key }) => {
+              const match = !q || key.includes(q);
+              el.classList.toggle('hidden', !match);
+              if (match) visibleCount++;
+            });
+            noMatchNote.classList.toggle('hidden', visibleCount > 0);
+          };
+
+          fontSearchInput.addEventListener('input', applyFontFilter);
+
+          // Manual fallback option
+          const customBtn = document.createElement('button');
+          customBtn.type = 'button';
+          customBtn.className = 'mt-1 w-full rounded border-t border-slate-700 px-2 py-1 text-left text-[11px] text-amber-300 hover:bg-slate-800';
+          customBtn.textContent = '+ Custom font name...';
+          customBtn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            customFontInput.classList.remove('hidden');
+            customFontInput.focus();
+            fontMenu.classList.add('hidden');
+          });
+          fontMenu.appendChild(customBtn);
+        });
+
+        fontPickerWrap.append(fontPickerLabel, fontTrigger, fontMenu, customFontInput);
 
         subContainer.append(
           makeSubInput('Text', 'text', 'text', ''),
@@ -4072,7 +4260,7 @@
           makeSubInput('Character In Strumline (if using icon color)', 'number', 'charIndex', 0, { min: '0', max: '99', step: '1' }),
           makeSubCheck('Custom Color?', 'customColorEnabled'),
           makeSubInput('Custom Color', 'color', 'customColor', '#FFFFFF'),
-          makeSubInput('Font Name', 'text', 'fontName', 'pixel'),
+          fontPickerWrap,
           fontExtWrap,
           makeSubInput('Text Size (Default is 24)', 'number', 'textSize', 24, { min: '1', max: '9999', step: '1' })
         );
