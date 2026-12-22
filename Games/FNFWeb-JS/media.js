@@ -311,6 +311,46 @@
     let songAudioCache = null;
     let activeWaveformUrl = null;
 
+    let _oggVorbisDecoderPromise = null;
+    function loadMobileOggDecoder() {
+      if (_oggVorbisDecoderPromise) return _oggVorbisDecoderPromise;
+      _oggVorbisDecoderPromise = import('https://jsdelivr.net')
+        .then(mod => mod.OggVorbisDecoder || mod.default?.OggVorbisDecoder || mod.default)
+        .catch(err => {
+          _oggVorbisDecoderPromise = null;
+          throw err;
+        });
+      return _oggVorbisDecoderPromise;
+    }
+
+    async function decodeAudioBytesUniversal(ctx, bytes) {
+      try {
+        return await ctx.decodeAudioData(bytes.slice(0));
+      } catch (nativeErr) {
+        // iOS / Safari cannot natively decode Ogg Vorbis — fall back to WASM Ogg Vorbis decoder
+        const DecoderClass = await loadMobileOggDecoder();
+        if (!DecoderClass) throw nativeErr;
+        const decoder = new DecoderClass();
+        await decoder.ready;
+        const decoded = await decoder.decodeFile(new Uint8Array(bytes));
+        decoder.free();
+        if (!decoded || !decoded.channelData || !decoded.channelData.length || !decoded.samplesDecoded) {
+          throw nativeErr;
+        }
+        const audioBuffer = ctx.createBuffer(
+          decoded.channelData.length,
+          decoded.samplesDecoded,
+          decoded.sampleRate || 44100
+        );
+        for (let ch = 0; ch < decoded.channelData.length; ch++) {
+          audioBuffer.copyToChannel(decoded.channelData[ch], ch);
+        }
+        return audioBuffer;
+      }
+    }
+
+    const universalBufferCache = new Map();
+
     function getDecodedSongAudio(url, file = null) {
       if (songAudioCache && songAudioCache.url === url) {
         if (songAudioCache.buffer) return Promise.resolve(songAudioCache.buffer);
@@ -330,12 +370,27 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           bytes = await response.arrayBuffer();
         }
-        const buffer = await ctx.decodeAudioData(bytes);
+        const buffer = await decodeAudioBytesUniversal(ctx, bytes);
         if (entry.controller.signal.aborted) throw new DOMException('Audio loading cancelled', 'AbortError');
         entry.buffer = buffer;
+        if (url) universalBufferCache.set(url, buffer);
         return buffer;
       })().finally(() => { entry.promise = null; });
       return entry.promise;
+    }
+
+    async function ensureDecodedAudioBuffer(url) {
+      const resolved = convertGitHubLinkToRaw(url);
+      if (!resolved) return null;
+      if (universalBufferCache.has(resolved)) return universalBufferCache.get(resolved);
+      const ctx = SoundEngine.ensureContext();
+      if (!ctx) return null;
+      const res = await fetch(resolved);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const bytes = await res.arrayBuffer();
+      const buffer = await decodeAudioBytesUniversal(ctx, bytes);
+      universalBufferCache.set(resolved, buffer);
+      return buffer;
     }
 
     function getCachedSongAudio(url) {
@@ -407,6 +462,18 @@
         return index === 1 ? 'player' : '';
       },
 
+      webAudioNodes: [],
+
+      _stopWebAudioNodes() {
+        if (!Array.isArray(this.webAudioNodes)) this.webAudioNodes = [];
+        for (const item of this.webAudioNodes) {
+          try { item.source.stop(); } catch (_) {}
+          try { item.source.disconnect(); } catch (_) {}
+          try { item.gain.disconnect(); } catch (_) {}
+        }
+        this.webAudioNodes = [];
+      },
+
       _applyTrackVolumes() {
         const song = AppState.activeSong;
         const tracks = ensureSongAudioTracks(song);
@@ -430,6 +497,57 @@
           entry.audio.muted = false;
           entry.audio.volume = muted ? 0 : masterVol;
         }
+
+        if (Array.isArray(this.webAudioNodes)) {
+          for (const item of this.webAudioNodes) {
+            const lineId = this._getTrackLink(item.track, item.index, song);
+            const isVocal = item.index >= 1;
+            const muted = (isVocal && this.voicesMuted) || Boolean(lineId && this.mutedStrumLines.has(lineId));
+            item.gain.gain.value = muted ? 0 : 1;
+          }
+        }
+      },
+
+      async _playViaWebAudioBuffers(tracks, startSec, rate) {
+        const ctx = SoundEngine.ensureContext();
+        if (!ctx) return false;
+        this._stopWebAudioNodes();
+
+        const validTracks = tracks
+          .map((track, index) => ({ track, index, url: convertGitHubLinkToRaw(track?.url || '') }))
+          .filter(t => t.url);
+
+        if (!validTracks.length) return false;
+
+        const buffers = await Promise.all(validTracks.map(t => ensureDecodedAudioBuffer(t.url)));
+        if (!this.isPlaying) return false;
+
+        const maxDur = buffers.reduce((m, b) => Math.max(m, b ? b.duration : 0), 0);
+        if (maxDur > 0 && AppState.activeSong) {
+          AppState.activeSong.duration = Math.ceil(maxDur);
+        }
+
+        const safeOffset = Math.max(0, startSec);
+        const when = ctx.currentTime + 0.015;
+        this.webAudioDuration = maxDur;
+        this.startTimePerf = performance.now() - safeOffset * 1000 / rate;
+        this.pausedAtSec = safeOffset;
+
+        validTracks.forEach((t, i) => {
+          const buf = buffers[i];
+          if (!buf || safeOffset >= buf.duration) return;
+          const source = ctx.createBufferSource();
+          source.buffer = buf;
+          source.playbackRate.value = rate;
+          const gain = ctx.createGain();
+          source.connect(gain);
+          gain.connect(SoundEngine.masterGain);
+          source.start(when, safeOffset);
+          this.webAudioNodes.push({ source, gain, track: t.track, index: t.index });
+        });
+
+        this._applyTrackVolumes();
+        return this.webAudioNodes.length > 0;
       },
 
       _syncSingleAudioElementToMaster(el, masterSec, maxDriftSec = 0.025) {
@@ -680,9 +798,17 @@
                   paused: audioEl.paused,
                   volume: audioEl.volume
                 });
-              }).catch(err => {
+              }).catch(async err => {
                 if (err && err.name === 'AbortError') return;
-                console.error('Instrumental audio playback failed:', err, instUrl);
+                console.warn('HTML5 <audio> playback failed on device, switching to Web Audio decoder:', err, instUrl);
+                if (!this.isPlaying) return;
+                try {
+                  this.mode = 'webaudio';
+                  const ok = await this._playViaWebAudioBuffers(tracks, Math.max(0, this.pausedAtSec), rate);
+                  if (ok) return;
+                } catch (waErr) {
+                  console.error('Web Audio fallback also failed:', waErr);
+                }
                 if (typeof showToast === 'function') {
                   showToast('Audio failed to start; falling back to synth clock.', '#ffe600');
                 }
@@ -799,6 +925,7 @@
           clearTimeout(this._introTriggerTimer);
           this._introTriggerTimer = null;
         }
+        if (typeof this._stopWebAudioNodes === 'function') this._stopWebAudioNodes();
         audioEl.pause();
         voicesEl.pause();
         for (const entry of this.extraTrackPlayers.values()) {
@@ -869,6 +996,9 @@
 
       getDurationSec() {
         const song = AppState.activeSong;
+        if (this.mode === 'webaudio' && Number.isFinite(this.webAudioDuration) && this.webAudioDuration > 0) {
+          return this.webAudioDuration;
+        }
         if (this.mode === 'audio' && audioEl.duration && isFinite(audioEl.duration)) {
           return audioEl.duration;
         }
@@ -1918,8 +2048,18 @@
             song.endingDuration = Math.max(0, Number(song.endingDuration) || 0);
             finish({ valid: true });
           };
-          probe.onerror = () => {
+          probe.onerror = async () => {
             clearTimeout(timer);
+            try {
+              const buf = await ensureDecodedAudioBuffer(song.audioUrl);
+              if (buf && buf.duration > 0) {
+                song.duration = Math.ceil(buf.duration);
+                song.introDuration = Math.max(0, Number(song.introDuration) || 0);
+                song.endingDuration = Math.max(0, Number(song.endingDuration) || 0);
+                finish({ valid: true });
+                return;
+              }
+            } catch (_) {}
             finish({
               valid: false,
               reason: 'The audio URL could not be played. Make sure the link is public and points directly to an .MP3, .OGG, or .WAV file.'

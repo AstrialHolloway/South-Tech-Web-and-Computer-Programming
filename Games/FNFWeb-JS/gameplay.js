@@ -1326,6 +1326,16 @@
     async function startGameplay() {
       if (GameState.starting || GameState.running) return;
       GameState.starting = true;
+      // Synchronously unlock Web Audio & HTML5 audio elements inside the user tap gesture for iOS/mobile
+      try {
+        SoundEngine.ensureContext();
+        [audioEl, voicesEl].forEach(el => {
+          if (el && !el.src) {
+            el.muted = true;
+            el.play().then(() => { el.pause(); el.muted = false; }).catch(() => { el.muted = false; });
+          }
+        });
+      } catch (_) {}
       try {
         const check = await validateActiveMedia();
         if (!check.valid) {

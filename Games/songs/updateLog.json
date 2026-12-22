@@ -15,9 +15,10 @@
       "[Songs] Week 1: Fixed stage offsets, added camera movements to events",
       "[Songs] Take It Back: Fixed stage offsets, added camera movements to events, and more",
       "[Fix] Aligned stage characters to the bottom-center of their hitboxes for better positioning",
-      "[Fix] Character hitboxes are now closer to the correct size (WIP)",
+      "[Fix] Character hitboxes are now closer to the correct size",
       "[Fix] Fixed subtitle event font loading issues",
       "[Fix] Fixed lag spike when an animation plays for the first time",
+      "[WIP] Fixed audio never loading on mobile devices",
       "[WIP] More coming soon..."
     ]
   },
