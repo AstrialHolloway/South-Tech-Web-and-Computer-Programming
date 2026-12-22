@@ -462,6 +462,53 @@
       return true;
     }
 
+    const VALID_CHART_EVENT_TYPES = new Set([
+      'play-animation',
+      'toggle-alt-idle',
+      'play-video',
+      'play-sound',
+      'blackout',
+      'camera-flash',
+      'camera-position',
+      'camera-zoom',
+      'character-focus',
+      'camera-movement',
+      'subtitle',
+      'stage-event',
+      'saw-attack',
+      'cover-slide'
+    ]);
+
+
+    function isBrokenChartEvent(ev) {
+      if (!ev || typeof ev !== 'object') return true;
+      if (!Number.isFinite(Number(ev.time))) return true;
+      if (typeof ev.type !== 'string' || !VALID_CHART_EVENT_TYPES.has(ev.type)) return true;
+      return false;
+    }
+
+    function removeBrokenChartEvents() {
+      const song = AppState.activeSong;
+      if (!song || !Array.isArray(song.events)) return 0;
+      const brokenCount = song.events.filter(isBrokenChartEvent).length;
+      if (!brokenCount) {
+        showToast('No broken or unknown events found!', '#00f0ff');
+        return 0;
+      }
+      recordStudioHistory();
+      song.events = song.events.filter(ev => !isBrokenChartEvent(ev));
+      clearSelectedEditorEvents();
+      if (activeEventEditTime !== null) {
+        const remaining = song.events.filter(ev => Math.abs(ev.time - activeEventEditTime) <= 2);
+        if (!remaining.length) closeCodenameEventPopover();
+        else renderCodenameEventPopover();
+      }
+      scheduleStudioDraftSave();
+      SoundEngine.playEditorSFX('noteDelete');
+      showToast(`Removed ${brokenCount} broken/unknown event${brokenCount === 1 ? '' : 's'}!`, '#ff3355');
+      return brokenCount;
+    }
+
     function deleteSelectedEvents() {
       const selected = getSelectedEditorEvents();
       if (!selected.length) return false;
@@ -1473,6 +1520,7 @@
           if (!Number.isFinite(Number(item.x))) item.x = 0;
           if (!Number.isFinite(Number(item.y))) item.y = 0;
           if (!item.coordinateSpace) item.coordinateSpace = 'vslice';
+          if (typeof item.blend !== 'string' || !item.blend) item.blend = 'normal';
         });
       }
       if (!song.customStage.cameraPositions || typeof song.customStage.cameraPositions !== 'object') {
@@ -2091,13 +2139,14 @@
       'play-video': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Video%20Event.png',
       'play-sound': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Playsound.png',
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
+      'cover-slide': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
       'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png',
       'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png',
       'camera-movement': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Movement.png',
       'camera-position': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Position.png',
       'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png',
-'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png'
+      'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png'
     };
 
     const loadedEventIconCache = {};
@@ -2192,8 +2241,14 @@
         color: '#ff3355',
         colorName: 'Red',
         label: 'Saw Sequence Duration (Beats)'
+      },
+      'cover-slide': {
+        color: '#a855f7',
+        colorName: 'Purple',
+        label: 'Cover Slide Duration (Time ÷ Speed)'
       }
     };
+
 
     const eventSoundDurationCache = new Map();
     function getCachedEventSoundDurationMs(url) {
@@ -2287,6 +2342,14 @@
         if (Number.isFinite(fadeSec) && fadeSec > 0) {
           segments.push({ ...EVENT_TIMELINE_META['blackout'], durationMs: fadeSec * 1000 });
         }
+      } else if (ev.type === 'cover-slide') {
+        const rawSec = Number(ev.duration ?? 0.6);
+        const speed = Number(ev.speed) > 0 ? Number(ev.speed) : 1;
+        const effectiveSec = rawSec / speed;
+        if (Number.isFinite(effectiveSec) && effectiveSec > 0) {
+          segments.push({ ...EVENT_TIMELINE_META['cover-slide'], durationMs: effectiveSec * 1000 });
+        }
+
       } else if (ev.type === 'subtitle') {
         const durSec = Number(ev.duration);
         if (Number.isFinite(durSec) && durSec > 0) {
@@ -2410,6 +2473,25 @@
       return pool[0].endMs;
     }
 
+    function getPreviousPlayVideoEndMs(song, beforeTimeMs) {
+      if (!song || !Array.isArray(song.events)) return null;
+      const videoCandidates = song.events
+        .filter(ev => ev && ev.type === 'play-video' && !ev.removeVideo && ev.videoUrl && Number(ev.time) < beforeTimeMs - 0.5)
+        .map(ev => {
+          const durMs = getCachedEventVideoDurationMs(ev.videoUrl);
+          return {
+            event: ev,
+            endMs: Math.round((Number(ev.time) + durMs) * 1000) / 1000,
+            hasDuration: durMs > 0
+          };
+        })
+        .filter(item => item.hasDuration);
+
+      if (!videoCandidates.length) return null;
+      videoCandidates.sort((a, b) => (b.event.time - a.event.time) || (b.endMs - a.endMs));
+      return videoCandidates[0].endMs;
+    }
+
     function formatStrumLineLabel(line, index) {
       const charName = line.characterName || line.preset ||
         (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'bf' : line.id);
@@ -2521,6 +2603,21 @@
         })
         .sort((a, b) => a.time - b.time);
     }
+
+    (function injectRemoveBrokenEventsButton() {
+      const importEventsInput = document.getElementById('input-ed-import-events');
+      const importLabel = importEventsInput ? importEventsInput.closest('label, button') : null;
+      const row = importLabel ? importLabel.parentElement : null;
+      if (row && !document.getElementById('btn-ed-clean-broken-events')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btn-ed-clean-broken-events';
+        btn.className = 'btn-fnf w-full mt-1.5 py-1.5 px-2.5 rounded-lg bg-rose-950/90 border border-rose-500/70 hover:bg-rose-800 text-rose-200 font-mono-code font-bold text-[11px]';
+        btn.textContent = '🧹 REMOVE BROKEN EVENTS';
+        btn.addEventListener('click', () => removeBrokenChartEvents());
+        row.insertAdjacentElement('afterend', btn);
+      }
+    })();
 
     document.getElementById('btn-ed-export-events')?.addEventListener('click', () => {
       const song = AppState.activeSong;
@@ -2803,6 +2900,7 @@
         <option value="play-video">Play Video</option>
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
+        <option value="cover-slide">Cover Slide</option>
         <option value="camera-flash">Camera Flash</option>
         <option value="camera-position">Camera Position</option>
         <option value="camera-zoom">Camera Zoom</option>
@@ -2818,7 +2916,8 @@
         delete currentEvent.animation;
         delete currentEvent.forced;
         delete currentEvent.context;
-          delete currentEvent.revertToIdle;
+        delete currentEvent.revertToIdle;
+        delete currentEvent.holdFirstFrameBefore;
         delete currentEvent.endTime;
         delete currentEvent.enableSing;
         delete currentEvent.enableIdle;
@@ -2878,7 +2977,13 @@
         delete currentEvent.gapMs;
         delete currentEvent.gapSec;
         delete currentEvent.attackDelayMs;
+        delete currentEvent.direction;
+        delete currentEvent.blur;
+        delete currentEvent.speed;
+        delete currentEvent.aboveVideoEvents;
+        delete currentEvent.disableAfter;
         if (currentEvent.type === 'toggle-alt-idle') {
+
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
         } else if (currentEvent.type === 'play-video') {
@@ -2912,9 +3017,20 @@
           currentEvent.y = 360;
           currentEvent.duration = 0.5;
           currentEvent.ease = 'quadInOut';
-        } else if (currentEvent.type === 'saw-attack') {
+                } else if (currentEvent.type === 'saw-attack') {
           currentEvent.numSawblades = 1;
+        } else if (currentEvent.type === 'cover-slide') {
+          currentEvent.direction = 'left';
+          currentEvent.color = '#000000';
+          currentEvent.blur = 40;
+          currentEvent.duration = 0.6;
+          currentEvent.speed = 1.0;
+          currentEvent.ease = 'expoOut';
+          currentEvent.aboveVideoEvents = false;
+          currentEvent.disableAfter = false;
         } else if (currentEvent.type === 'camera-zoom') {
+
+
           currentEvent.zoom = 1.0;
           currentEvent.duration = 0.5;
           currentEvent.ease = 'quadInOut';
@@ -3178,35 +3294,34 @@
       formBody.appendChild(sectionBox);
       updateSectionReadout();
 
-      const prevAnimEndMs = getPreviousPlayAnimationEndMs(
-        song,
-        activeEventEditTime,
-        currentEvent.lineId || null
-      );
+      const isVideoEvent = currentEvent.type === 'play-video';
+      const prevTargetEndMs = isVideoEvent
+        ? getPreviousPlayVideoEndMs(song, activeEventEditTime)
+        : getPreviousPlayAnimationEndMs(song, activeEventEditTime, currentEvent.lineId || null);
+      const snapLabel = isVideoEvent ? '⏭ Snap to Prev Video End' : '⏭ Snap to Prev Anim End';
+
       const snapPrevAnimBtn = document.createElement('button');
       snapPrevAnimBtn.type = 'button';
-      snapPrevAnimBtn.className = prevAnimEndMs !== null
+      snapPrevAnimBtn.className = prevTargetEndMs !== null
         ? 'w-full rounded-md border border-emerald-500/70 bg-emerald-950/75 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-300 hover:bg-emerald-800/70 hover:text-white transition flex items-center justify-between'
         : 'w-full rounded-md border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-slate-500 cursor-not-allowed flex items-center justify-between';
-      snapPrevAnimBtn.disabled = prevAnimEndMs === null;
-      snapPrevAnimBtn.title = prevAnimEndMs !== null
-        ? 'Move this event to the exact end timestamp of the previous Play Animation event (0 ms gap)'
-        : 'No earlier Play Animation event with a known duration found';
-      snapPrevAnimBtn.innerHTML = prevAnimEndMs !== null
-        ? `<span>⏭ Snap to Prev Anim End</span><span class="font-mono text-emerald-200">${prevAnimEndMs} ms</span>`
-        : `<span>⏭ Snap to Prev Anim End</span><span>None</span>`;
+      snapPrevAnimBtn.disabled = prevTargetEndMs === null;
+      snapPrevAnimBtn.title = prevTargetEndMs !== null
+        ? `Move this event to the exact end timestamp of the previous ${isVideoEvent ? 'Play Video' : 'Play Animation'} event (0 ms gap)`
+        : `No earlier ${isVideoEvent ? 'Play Video' : 'Play Animation'} event with a known duration found`;
+      snapPrevAnimBtn.innerHTML = prevTargetEndMs !== null
+        ? `<span>${snapLabel}</span><span class="font-mono text-emerald-200">${prevTargetEndMs} ms</span>`
+        : `<span>${snapLabel}</span><span>None</span>`;
 
       snapPrevAnimBtn.addEventListener('click', () => {
-        const targetEndMs = getPreviousPlayAnimationEndMs(
-          song,
-          activeEventEditTime,
-          currentEvent.lineId || null
-        );
+        const targetEndMs = isVideoEvent
+          ? getPreviousPlayVideoEndMs(song, activeEventEditTime)
+          : getPreviousPlayAnimationEndMs(song, activeEventEditTime, currentEvent.lineId || null);
         if (targetEndMs === null) {
-          showToast('No previous Play Animation with a known duration found.', '#ff3355');
+          showToast(`No previous ${isVideoEvent ? 'Play Video' : 'Play Animation'} with a known duration found.`, '#ff3355');
           return;
         }
-        if (Math.abs(targetEndMs - activeEventEditTime) < 1) {
+        if (Math.abs(targetEndMs - activeEventEditTime) < 0.001) {
           showToast(`Already aligned seamlessly at ${targetEndMs} ms!`, '#00f0ff');
           return;
         }
@@ -3214,10 +3329,26 @@
         if (moveEventGroupToTime(activeEventEditTime, targetEndMs)) {
           scheduleStudioDraftSave();
           SoundEngine.playEditorSFX('notePlace');
-          showToast(`Snapped seamlessly to previous animation end (${targetEndMs} ms)!`, '#26ff6b');
+          showToast(`Snapped seamlessly to previous ${isVideoEvent ? 'video' : 'animation'} end (${targetEndMs} ms)!`, '#26ff6b');
         }
       });
       formBody.appendChild(snapPrevAnimBtn);
+
+      const brokenTotal = (song.events || []).filter(isBrokenChartEvent).length;
+      const cleanBrokenBtn = document.createElement('button');
+      cleanBrokenBtn.type = 'button';
+      cleanBrokenBtn.className = brokenTotal > 0
+        ? 'w-full rounded-md border border-rose-500/80 bg-rose-950/80 px-2.5 py-1.5 text-left text-[11px] font-bold text-rose-200 hover:bg-rose-800/80 hover:text-white transition flex items-center justify-between'
+        : 'w-full rounded-md border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-slate-500 cursor-not-allowed flex items-center justify-between';
+      cleanBrokenBtn.disabled = brokenTotal === 0;
+      cleanBrokenBtn.title = brokenTotal > 0
+        ? 'Delete all broken or unknown events across the entire chart'
+        : 'No broken or unknown events in this chart';
+      cleanBrokenBtn.innerHTML = brokenTotal > 0
+        ? `<span>🧹 Remove Broken Events</span><span class="font-mono text-rose-300">${brokenTotal}</span>`
+        : `<span>🧹 Remove Broken Events</span><span>0</span>`;
+      cleanBrokenBtn.addEventListener('click', () => removeBrokenChartEvents());
+      formBody.appendChild(cleanBrokenBtn);
 
       const timelineMeta = EVENT_TIMELINE_META[currentEvent.type];
       if (timelineMeta) {
@@ -3453,6 +3584,20 @@
         });
         revertIdleLabel.append(revertIdleCheck, document.createTextNode('Dont Revert To Idle'));
         formBody.appendChild(revertIdleLabel);
+
+        const holdFirstLabel = document.createElement('label');
+        holdFirstLabel.className = 'flex items-center gap-2 text-xs text-cyan-200 cursor-pointer';
+        const holdFirstCheck = document.createElement('input');
+        holdFirstCheck.type = 'checkbox';
+        holdFirstCheck.checked = Boolean(currentEvent.holdFirstFrameBefore);
+        holdFirstCheck.className = 'h-4 w-4 accent-cyan-400';
+        holdFirstCheck.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.holdFirstFrameBefore = holdFirstCheck.checked;
+          scheduleStudioDraftSave();
+        });
+        holdFirstLabel.append(holdFirstCheck, document.createTextNode('Hold First Frame Before Event'));
+        formBody.appendChild(holdFirstLabel);
       } else if (currentEvent.type === 'toggle-alt-idle') {
         const makeCheck = (labelText, key) => {
           const lbl = document.createElement('label');
@@ -4716,9 +4861,117 @@
         hint.textContent = 'Plays QT warning alerts and saw sweeps synced to song BPM. Press SPACE to dodge during gameplay.';
 
         formBody.append(seqWrap, gapBeatsWrap, gapMsWrap, attackDelayWrap, hint);
+      } else if (currentEvent.type === 'cover-slide') {
+        const dirWrap = document.createElement('label');
+        dirWrap.className = 'block space-y-1 text-xs text-slate-200';
+        dirWrap.appendChild(document.createTextNode('Slide Direction (Moves In From)'));
+        const dirSel = document.createElement('select');
+        dirSel.className = 'w-full rounded-md border border-purple-500/70 bg-black px-2 py-1.5 text-xs text-white';
+        dirSel.innerHTML = `
+          <option value="top">Top / Up</option>
+          <option value="bottom">Bottom / Down</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        `;
+        dirSel.value = ['top', 'bottom', 'left', 'right'].includes(currentEvent.direction) ? currentEvent.direction : 'left';
+        dirSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.direction = dirSel.value;
+          scheduleStudioDraftSave();
+        });
+        dirWrap.appendChild(dirSel);
+
+        const colorWrap = document.createElement('label');
+        colorWrap.className = 'block space-y-1 text-xs text-slate-200';
+        colorWrap.appendChild(document.createTextNode('Cover Color'));
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = currentEvent.color || '#000000';
+        colorInput.className = 'h-8 w-full cursor-pointer rounded border border-slate-500 bg-black px-1';
+        colorInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        colorInput.addEventListener('input', () => { currentEvent.color = colorInput.value; });
+        colorInput.addEventListener('change', () => scheduleStudioDraftSave());
+        colorWrap.appendChild(colorInput);
+
+        const makeCoverNum = (labelText, key, defaultVal, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.value = Number.isFinite(Number(currentEvent[key])) ? currentEvent[key] : defaultVal;
+          input.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          input.addEventListener('input', () => {
+            const parsed = parseFloat(input.value);
+            if (Number.isFinite(parsed)) currentEvent[key] = parsed;
+          });
+          input.addEventListener('change', () => {
+            const parsed = parseFloat(input.value);
+            currentEvent[key] = Number.isFinite(parsed) ? parsed : defaultVal;
+            input.value = currentEvent[key];
+            scheduleStudioDraftSave();
+          });
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const easeWrap = document.createElement('label');
+        easeWrap.className = 'block space-y-1 text-xs text-slate-200';
+        easeWrap.appendChild(document.createTextNode('Move Animation Type (Ease)'));
+        const easeSel = document.createElement('select');
+        easeSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+        easeSel.innerHTML = `
+          <option value="linear">Linear</option>
+          <option value="quadIn">Quad In</option>
+          <option value="quadOut">Quad Out</option>
+          <option value="quadInOut">Quad In/Out</option>
+          <option value="cubeIn">Cube In</option>
+          <option value="cubeOut">Cube Out</option>
+          <option value="cubeInOut">Cube In/Out</option>
+          <option value="expoIn">Expo In</option>
+          <option value="expoOut">Expo Out</option>
+          <option value="expoInOut">Expo In/Out</option>
+        `;
+        easeSel.value = currentEvent.ease || 'expoOut';
+        easeSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.ease = easeSel.value;
+          scheduleStudioDraftSave();
+        });
+        easeWrap.appendChild(easeSel);
+
+        const makeCoverCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-4 w-4 accent-purple-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+            scheduleStudioDraftSave();
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        formBody.append(
+          dirWrap,
+          colorWrap,
+          makeCoverNum('Edge Blur Amount (px)', 'blur', 40, { min: '0', max: '500', step: '5' }),
+          makeCoverNum('Time (seconds, 0 = instant)', 'duration', 0.6, { min: '0', max: '60', step: '0.05' }),
+          makeCoverNum('Speed Multiplier (1.0 = normal)', 'speed', 1.0, { min: '0.1', max: '20', step: '0.1' }),
+          easeWrap,
+          makeCoverCheck('Cover Video Events?', 'aboveVideoEvents'),
+          makeCoverCheck('Disable / Remove Cover After Slide Completes', 'disableAfter')
+        );
       }
 
       scheduleStudioDraftSave();
+
     }
 
     function syncEventControls() {
@@ -5869,7 +6122,7 @@
         const rawIdx = Math.max(0, Math.floor(elapsedSec * fps));
         const finished = !looped && rawIdx >= frames.length;
         const frameIndex = looped ? (rawIdx % frames.length) : Math.min(frames.length - 1, rawIdx);
-        return { frames, frameIndex, looped, finished };
+        return { frames, frameIndex, looped, finished, durationSec: frames.length / fps };
       };
 
       if (latestPlayAnim && (!latestNote || latestPlayAnim.time >= latestNote.time)) {
@@ -5899,9 +6152,11 @@
         const info = animName ? resolveAnimFrameIndex(animName, elapsedSec, true) : null;
         const animDurMs = (info && info.durationSec) ? info.durationSec * 1000 : 0;
         const stepMs = (60 / (song.bpm || 120)) * 250; // 1 step = 1/4 beat
-        const singSteps = (spriteSheet && Number(spriteSheet.singTime)) || 8;
+        const parsedSingTime = spriteSheet ? Number(spriteSheet.singTime) : NaN;
+        const singSteps = Number.isFinite(parsedSingTime) && parsedSingTime >= 0 ? parsedSingTime : 8;
         const singTimeMs = stepMs * singSteps;
-        const poseDurMs = Math.max(singTimeMs, animDurMs, (latestNote.sustain || 120) + 120);
+        const baseDurMs = Math.max(animDurMs, Number(latestNote.sustain) || 0);
+        const poseDurMs = baseDurMs + singTimeMs;
         if (curMs <= latestNote.time + poseDurMs) {
           return {
             pose: latestNote.lane,
@@ -5919,15 +6174,15 @@
 
       if (!latestPlayAnim && !latestNote && Array.isArray(song?.events)) {
         const lineId = typeof line === 'object' ? line?.id : line;
-        const firstPlayAnim = song.events
-          .filter(ev => ev && ev.type === 'play-animation' && ev.lineId === lineId && typeof ev.animation === 'string' && ev.animation)
+        const upcomingHoldStart = song.events
+          .filter(ev => ev && ev.type === 'play-animation' && ev.holdFirstFrameBefore && ev.time > curMs && ev.lineId === lineId && typeof ev.animation === 'string' && ev.animation)
           .sort((a, b) => a.time - b.time)[0];
-        if (firstPlayAnim) {
+        if (upcomingHoldStart) {
           return {
             pose: -1,
-            linePose: { pose: -1, animation: firstPlayAnim.animation, frameIndex: 0 },
+            linePose: { pose: -1, animation: upcomingHoldStart.animation, frameIndex: 0 },
             altIdle,
-            label: `HOLD START: ${firstPlayAnim.animation}`
+            label: `HOLD FIRST FRAME: ${upcomingHoldStart.animation}`
           };
         }
       }

@@ -1684,7 +1684,7 @@
     {
       "time": 5217.391,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -1718,7 +1718,7 @@
     {
       "time": 14938.776,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -1732,7 +1732,7 @@
     {
       "time": 22714.286,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -2064,7 +2064,7 @@
     {
       "time": 95020.408,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -2203,7 +2203,7 @@
     {
       "time": 143387.755,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -2530,7 +2530,7 @@
           ]
         },
         "cornerRadius": 0,
-        "_startedAt": 27.85260000000149
+        "_startedAt": 2738.34
       },
       {
         "id": "st-sprite-1797812600485-292",
@@ -2702,7 +2702,7 @@
           ]
         },
         "cornerRadius": 0,
-        "_startedAt": 27.85260000000149
+        "_startedAt": 2738.34
       },
       {
         "id": "st-image-1797813515792-282",
@@ -3286,7 +3286,7 @@
         },
         "cornerRadius": 0,
         "originTopLeft": true,
-        "_startedAt": 61.32589999999851
+        "_startedAt": 2841.599800000001
       },
       {
         "id": "st-image-1797444610521-522",

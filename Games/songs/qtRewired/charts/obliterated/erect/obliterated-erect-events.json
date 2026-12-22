@@ -1,0 +1,502 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Bbliterated (Erect Mix)",
+  "bpm": 160,
+  "exportedAt": "2026-12-22T05:33:10.998Z",
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 148,
+      "name": "SetCameraBop",
+      "val1": "{\"rate\":4,\"offset\":0,\"intensity\":0}",
+      "val2": "",
+      "type": "blackout",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 1.3
+    },
+    {
+      "time": 296,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 3355.26,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "erect Intro",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "holdFirstFrameBefore": true
+    },
+    {
+      "time": 11052.632,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 12632,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 15789,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 17368.421,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 18158,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 18750,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 20107,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 22105,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 23265,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 25263.158,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 26423,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 28815.789,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 29581,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 30567,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 31579,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 36315.789,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 36316,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 37401,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 37870,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 43421.053,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 45789,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 46578.947,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 47344,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 50502,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 52105,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 52894.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 54473.684,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 55263,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 57631.579,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 61554,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 62664,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 63133,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 63157.579,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 64737,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 66316,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 67105,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 67105.263,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 67895,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 69178,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 71052.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 71053,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 73026.316,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 74211,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 76678,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 78157.895,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 78158,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 78947,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 80526,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 84473.737,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 86842,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 87631.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 89210.526,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 90000,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 96315,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 97895,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 98684.211,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 99844,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 101423,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 101447.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 103001,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 104581,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 105000,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 105789,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 109144.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 112105,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 116250,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 116842,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 118421,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 119210.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 121578.947,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 124736,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 125526.316,
+      "type": "saw-attack",
+      "numSawblades": 1
+    },
+    {
+      "time": 128684,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
+      "time": 129473.263,
+      "type": "saw-attack",
+      "numSawblades": 2
+    },
+    {
+      "time": 134428,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 141553,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 143053,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 146803,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 147562.5,
+      "type": "cover-slide",
+      "lineId": "opponent",
+      "direction": "top",
+      "color": "#000000",
+      "blur": 40,
+      "duration": 2.2,
+      "speed": 1,
+      "ease": "expoOut",
+      "aboveVideoEvents": false,
+      "disableAfter": false
+    },
+    {
+      "time": 150000,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/videos/obliteratedErectMid.mp4",
+      "videoName": "obliteratedErectMid.mp4",
+      "loop": false,
+      "muteAudio": false,
+      "fit": "cover",
+      "fitBetweenBlackBars": true
+    },
+    {
+      "time": 154166.667,
+      "type": "play-video",
+      "lineId": "opponent",
+      "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/videos/obliteratedErectEdit.mp4",
+      "videoName": "obliteratedErectEdit.mp4",
+      "loop": false,
+      "muteAudio": false,
+      "fit": "cover",
+      "fitBetweenBlackBars": true
+    },
+    {
+      "time": 179062.5,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": true,
+      "fadeOut": false,
+      "fadeTime": 0
+    },
+    {
+      "time": 179062.5,
+      "type": "cover-slide",
+      "lineId": "opponent",
+      "direction": "left",
+      "color": "#000000",
+      "blur": 40,
+      "duration": 0,
+      "speed": 1,
+      "ease": "expoOut",
+      "aboveVideoEvents": false,
+      "disableAfter": true
+    },
+    {
+      "time": 179156.25,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 5
+    },
+    {
+      "time": 184021,
+      "type": "character-focus",
+      "lineId": "player"
+    },
+    {
+      "time": 188052.632,
+      "type": "saw-attack",
+      "numSawblades": 1
+    }
+  ]
+}

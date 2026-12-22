@@ -45,11 +45,11 @@
       defaultGapBeats: 1.0,       // 1.0 = 1 beat gap between sounds
       defaultAttackDelayRatio: 0, // How far into the attack beat the saw actually strikes (0.5 = half beat after attack cue)
 
-      // Animation names played on the player character based on which saw (1, 2, or 3) is active
+      // Only use dodge, dodge back, hurt, and hurt back animations
       dodgeAnims: {
         1: 'dodge',
-        2: 'dodge-2',
-        3: 'dodge-3'
+        2: 'dodge',
+        3: 'dodge'
       },
       dodgeBackAnims: {
         1: 'dodge back',
@@ -58,8 +58,8 @@
       },
       hitAnims: {
         1: 'hurt',
-        2: 'hit-2',
-        3: 'hit-3'
+        2: 'hurt',
+        3: 'hurt'
       },
       hitBackAnims: {
         1: 'hurt back',
@@ -67,13 +67,51 @@
         3: 'hurt back'
       },
 
+      // Standard stage layout
       layout: {
-        warningX: 0.47,
-        warningY: 0.40,
-        warningScale: 1.0,
+        warningX: 0.48,
+        warningY: 0.48,
+        warningScale: 0.85,
         sawX: 0.57,
         sawY: 0.70,
         sawScale: 1.0
+      },
+
+      // Separate offset & scale for Erect / Nightmare stage layout (0.6x camera zoom)
+      erectLayout: {
+        warningX: 0.48,
+        warningY: 0.48,
+        warningScale: 0.85,
+        sawX: 0.42,
+        sawY: 1.3,
+        sawScale: 1
+      },
+
+      currentLayout: null,
+
+      isErectOrNightmare(song = AppState?.activeSong) {
+        if (!song) return false;
+        const selectedDiff = String(AppState?.selectedDifficulty || AppState?.difficulty || '').toLowerCase();
+        const diff = String(song.difficultyName || song.difficulty || '').toLowerCase();
+        const title = String(song.title || song.id || '').toLowerCase();
+        const stageName = String(song.customStage?.name || '').toLowerCase();
+        return /erect|nightmare/.test(selectedDiff) ||
+          /erect|nightmare/.test(diff) ||
+          /erect|nightmare/.test(title) ||
+          /erect|nightmare/.test(stageName);
+      },
+
+      refreshLayout(song = AppState?.activeSong) {
+        const base = this.isErectOrNightmare(song) ? this.erectLayout : this.layout;
+        const stageOverride = song?.customStage?.sawLayout;
+        this.currentLayout = stageOverride && typeof stageOverride === 'object'
+          ? { ...base, ...stageOverride }
+          : { ...base };
+        return this.currentLayout;
+      },
+
+      getActiveLayout(song = AppState?.activeSong) {
+        return this.currentLayout || this.refreshLayout(song);
       },
 
       // Exact frame ranges (24 FPS) from Animation.json for both atlases
@@ -269,16 +307,16 @@
           }
         }
 
-        if (matchedAttack && bestDist <= matchedAttack.hitWindowMs) {
-          matchedAttack.dodged = true;
-          matchedAttack.dodgedByTap = true;
-          this.dodgePressedAtMs = -Infinity; // consume tap
+        // Ignore Spacebar completely if pressed before the actual dodge window opens
+        if (!matchedAttack || bestDist > matchedAttack.hitWindowMs) {
+          return;
         }
 
-        const activeSawSeq = this.activeSequences.find(seq => seq.kind === 'saw');
-        const isBehind = matchedAttack
-          ? Boolean(matchedAttack.behindPlayer)
-          : Boolean(activeSawSeq?.behindPlayer);
+        matchedAttack.dodged = true;
+        matchedAttack.dodgedByTap = true;
+        this.dodgePressedAtMs = -Infinity;
+
+        const isBehind = Boolean(matchedAttack.behindPlayer);
         const dodgeAnim = isBehind
           ? (this.dodgeBackAnims[activeSawNum] || 'dodge back')
           : (this.dodgeAnims[activeSawNum] || 'dodge');
@@ -347,10 +385,11 @@
           const totalFrames = Math.max(1, seq.rangeEnd - seq.rangeStart + 1);
           const frameIdx = Math.min(seq.rangeEnd, seq.rangeStart + Math.floor(progress * totalFrames));
 
+          const activeLayout = this.getActiveLayout();
           const isSaw = seq.kind === 'saw';
-          const cx = viewW * (isSaw ? this.layout.sawX : this.layout.warningX);
-          const cy = viewH * (isSaw ? this.layout.sawY : this.layout.warningY);
-          const s = baseScale * (isSaw ? this.layout.sawScale : this.layout.warningScale);
+          const cx = viewW * (isSaw ? activeLayout.sawX : activeLayout.warningX);
+          const cy = viewH * (isSaw ? activeLayout.sawY : activeLayout.warningY);
+          const s = baseScale * (isSaw ? activeLayout.sawScale : activeLayout.warningScale);
 
           ctx.save();
           ctx.translate(cx, cy);
@@ -454,13 +493,13 @@
 
             if (!dodged && GameState.running && !GameState.paused) {
               GameState.health = Math.max(0, GameState.health - 25);
-              GameState.screenShake = Math.max(GameState.screenShake || 0, 14);
+              GameState.screenShake = Math.max(GameState.screenShake || 0, 0.25);
               GameState.combo = 0;
               GameState.hits.miss = (GameState.hits.miss || 0) + 1;
 
               const hitAnim = behindPlayer
                 ? (this.hitBackAnims[sawNumber] || 'hurt back')
-                : (this.hitAnims[sawNumber] || 'hit');
+                : (this.hitAnims[sawNumber] || 'hurt');
               this.hitLockUntilMs = performance.now() + 500;
               this.dodgePressedAtMs = -Infinity;
               this.dodgeLockedUntilSeqEnd = true;
@@ -513,7 +552,130 @@
         SawAttackController.registerDodge();
       }
     });
+        const StageCoverSlideController = {
+      active: null,
+      eases: {
+        linear: t => t,
+        quadIn: t => t * t,
+        quadOut: t => t * (2 - t),
+        quadInOut: t => (t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t),
+        cubeIn: t => t * t * t,
+        cubeOut: t => 1 - Math.pow(1 - t, 3),
+        cubeInOut: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+        expoIn: t => (t === 0 ? 0 : Math.pow(2, 10 * t - 10)),
+        expoOut: t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
+        expoInOut: t => (t === 0 ? 0 : t === 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2)
+      },
+
+      reset() {
+        this.active = null;
+      },
+
+      trigger(ev) {
+        if (!ev) return;
+        const rawDur = Number(ev.duration);
+        const speed = Number.isFinite(Number(ev.speed)) && Number(ev.speed) > 0 ? Number(ev.speed) : 1;
+        const effectiveDur = Math.max(0, (Number.isFinite(rawDur) && rawDur >= 0 ? rawDur : 0.6) / speed);
+
+        // If Disable Cover is checked with 0s duration (or when a cover is already covering the screen), remove it immediately
+        if (ev.disableAfter && effectiveDur <= 0) {
+          this.active = null;
+          return;
+        }
+
+        this.active = {
+          direction: ['top', 'bottom', 'left', 'right'].includes(ev.direction) ? ev.direction : 'left',
+          color: typeof ev.color === 'string' && ev.color ? ev.color : '#000000',
+          blur: Math.max(0, Number(ev.blur) || 0),
+          aboveVideoEvents: Boolean(ev.aboveVideoEvents),
+          disableAfter: Boolean(ev.disableAfter),
+          easeName: ev.ease || 'expoOut',
+          durationSec: effectiveDur,
+          elapsedSec: 0,
+          progress: effectiveDur <= 0 ? 1 : 0,
+          lastFrameMs: performance.now()
+        };
+
+        if (effectiveDur <= 0 && ev.disableAfter) {
+          this.active = null;
+        }
+      },
+
+      draw(ctx, viewW, viewH, paused = false, aboveVideo = false) {
+        const st = this.active;
+        if (!st || Boolean(st.aboveVideoEvents) !== Boolean(aboveVideo)) return;
+
+        const now = performance.now();
+        if (!paused) {
+          const dt = Math.min(0.05, Math.max(0, (now - st.lastFrameMs) / 1000));
+          st.elapsedSec += dt;
+        }
+        st.lastFrameMs = now;
+
+        const rawT = st.durationSec > 0 ? Math.min(1, Math.max(0, st.elapsedSec / st.durationSec)) : 1;
+        const easeFn = this.eases[st.easeName] || this.eases.expoOut;
+        st.progress = easeFn(rawT);
+
+        const p = st.progress;
+        const blur = st.blur;
+        ctx.save();
+        ctx.fillStyle = st.color;
+
+        if (st.direction === 'left') {
+          const w = viewW * p;
+          ctx.fillRect(0, 0, w, viewH);
+          if (blur > 0 && p > 0 && p < 1) {
+            const grad = ctx.createLinearGradient(w, 0, w + blur, 0);
+            grad.addColorStop(0, st.color);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(w, 0, blur, viewH);
+          }
+        } else if (st.direction === 'right') {
+          const w = viewW * p;
+          const x = viewW - w;
+          ctx.fillRect(x, 0, w, viewH);
+          if (blur > 0 && p > 0 && p < 1) {
+            const grad = ctx.createLinearGradient(x - blur, 0, x, 0);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, st.color);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x - blur, 0, blur, viewH);
+          }
+        } else if (st.direction === 'top') {
+          const h = viewH * p;
+          ctx.fillRect(0, 0, viewW, h);
+          if (blur > 0 && p > 0 && p < 1) {
+            const grad = ctx.createLinearGradient(0, h, 0, h + blur);
+            grad.addColorStop(0, st.color);
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, h, viewW, blur);
+          }
+        } else if (st.direction === 'bottom') {
+          const h = viewH * p;
+          const y = viewH - h;
+          ctx.fillRect(0, y, viewW, h);
+          if (blur > 0 && p > 0 && p < 1) {
+            const grad = ctx.createLinearGradient(0, y - blur, 0, y);
+            grad.addColorStop(0, 'rgba(0,0,0,0)');
+            grad.addColorStop(1, st.color);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, y - blur, viewW, blur);
+          }
+        }
+
+        ctx.restore();
+
+        if (rawT >= 1 && st.disableAfter) {
+          this.active = null;
+        }
+      }
+    };
+
     const GameState = {
+
+
       running: false,
       paused: false,
       starting: false,
@@ -1259,20 +1421,20 @@
         GameState.linePoses = {};
         GameState.lineAltIdle = {};
         const introOffsetMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
-        if (introOffsetMs > 0) {
-          const firstSecondCutoffMs = -introOffsetMs + 1000;
-          for (const ev of GameState.chartEvents) {
-            if (ev.time > firstSecondCutoffMs) break;
-            if (ev.type === 'play-animation' && typeof ev.lineId === 'string' &&
-                typeof ev.animation === 'string' && ev.animation && !GameState.linePoses[ev.lineId]) {
-              GameState.linePoses[ev.lineId] = {
-                pose: -1,
-                timer: Infinity,
-                revertToIdle: ev.revertToIdle !== false,
-                animation: ev.animation,
-                frameIndex: 0
-              };
-            }
+        const startSongMs = -introOffsetMs;
+        for (const ev of GameState.chartEvents) {
+          if (ev.time < startSongMs) continue;
+          if (ev.type === 'play-animation' && ev.holdFirstFrameBefore &&
+              typeof ev.lineId === 'string' && typeof ev.animation === 'string' && ev.animation &&
+              !GameState.linePoses[ev.lineId]) {
+            GameState.linePoses[ev.lineId] = {
+              pose: -1,
+              timer: Infinity,
+              revertToIdle: false,
+              isHoldFirstFrame: true,
+              animation: ev.animation,
+              frameIndex: 0
+            };
           }
         }
         GameState.judgementPopup = null;
@@ -1304,9 +1466,23 @@
         GameState.targetCamY = GameState.camY;
         GameState.camSpeedMult = 1;
         GameState.screenShake = 0;
+        if (typeof SawAttackController !== 'undefined') {
+          SawAttackController.clear();
+          SawAttackController.refreshLayout(song);
+          // =====================================================================
+          // TEMP SAW OFFSET PREVIEW - DELETE THESE LINES WHEN DONE TUNING OFFSETS
+          // Spawns a looping preview warning + saw at song start so you can check X/Y
+          // =====================================================================
+          // SawAttackController.spawnWarning('alert-1-attack', 999999);
+          // SawAttackController.spawnSaw('attack', 999999, false);
+          // =====================================================================
+          // END TEMP SAW OFFSET PREVIEW
+          // =====================================================================
+        }
         EventVideoController.stop();
         EventSoundController.stopAll();
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
+        if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
         CameraFlashController.reset();
         if (typeof CameraController !== 'undefined') CameraController.reset(song);
         StageSubtitleController.reset();
@@ -1494,6 +1670,19 @@
       };
     }
 
+    function getCharacterSingTimeSec(song, lineId, sustainMs = 0, playbackRate = 1) {
+      const rate = Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
+      const sheet = (song && typeof getCharacterSpriteSheet === 'function')
+        ? getCharacterSpriteSheet(song, lineId)
+        : null;
+      const stepSec = ((60 / (song?.bpm || 120)) * 0.25) / rate; // 1 step = 1/4 beat
+      const rawSteps = sheet ? Number(sheet.singTime) : NaN;
+      const singSteps = Number.isFinite(rawSteps) && rawSteps > 0 ? rawSteps : 8;
+      const singTimeSec = stepSec * singSteps;
+      const sustainSec = (Math.max(0, Number(sustainMs) || 0) / 1000) / rate + 0.12;
+      return Math.max(0.22, singTimeSec, sustainSec);
+    }
+
     function triggerPlayerNoteHit(target, lane, timingDiffMs, playbackRate, isBot = false) {
       const simultaneousTargets = GameState.notes.filter(note =>
         isPlayerNote(note, AppState.activeSong) && !note.hit && !note.missed &&
@@ -1504,12 +1693,14 @@
       });
       const animatingTargets = simultaneousTargets.filter(note => note.type !== 'no-animation');
       const maxAnimatingSustain = animatingTargets.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
+      const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
+      const hitLineId = hitStrumLine ? hitStrumLine.id : 'player';
       const animatedLines = dispatchNoteAnimations(
         animatingTargets, AppState.activeSong, lane,
-        Math.max(0.22, maxAnimatingSustain / 1000 / playbackRate + 0.12), GameState.linePoses
+        getCharacterSingTimeSec(AppState.activeSong, hitLineId, maxAnimatingSustain, playbackRate),
+        GameState.linePoses
       );
-      const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
-      MediaController.setStrumLineAudioMuted(hitStrumLine ? hitStrumLine.id : 'player', false);
+      MediaController.setStrumLineAudioMuted(hitLineId, false);
 
       if (AppState.options.hitsounds) SoundEngine.playMenuSFX('hit');
       if (AppState.activeSong.mediaType === 'synth') {
@@ -1520,7 +1711,7 @@
         const hitLine = getNoteStrumLine(note, AppState.activeSong);
         const targetId = hitLine ? hitLine.id : 'player';
         if (GameState.linePoses[targetId]?.isSawAnim) return;
-        const poseDuration = Math.max(0.35, (note.sustain || 0) / 1000 / playbackRate + 0.14);
+        const poseDuration = getCharacterSingTimeSec(AppState.activeSong, targetId, note.sustain || 0, playbackRate);
         GameState.linePoses[targetId] = {
           pose: lane,
           alt: note.type === 'alt-animation',
@@ -1532,7 +1723,7 @@
         isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player')
       );
       if (mainPlayerAnimNote && !GameState.linePoses.player?.isSawAnim) {
-        const playerPoseDuration = Math.max(0.35, maxAnimatingSustain / 1000 / playbackRate + 0.14);
+        const playerPoseDuration = getCharacterSingTimeSec(AppState.activeSong, 'player', maxAnimatingSustain, playbackRate);
         GameState.bfPose = lane;
         GameState.bfPoseTimer = playerPoseDuration;
         GameState.linePoses.player = {
@@ -1543,7 +1734,7 @@
         };
       }
       if (animatedLines.has('opponent')) {
-        const oppPoseDuration = Math.max(0.35, maxAnimatingSustain / 1000 / playbackRate + 0.14);
+        const oppPoseDuration = getCharacterSingTimeSec(AppState.activeSong, 'opponent', maxAnimatingSustain, playbackRate);
         GameState.cpuPose = lane;
         GameState.cpuPoseTimer = oppPoseDuration;
         GameState.linePoses.opponent = {
@@ -1816,31 +2007,16 @@
         const zoomLerpAlpha = 1 - Math.exp(-10 * dt);
         GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * zoomLerpAlpha;
 
-        // Helper: check if another note for this strumline is coming up soon
-        const HOLD_TO_NEXT_NOTE_MS = 250;
-        const hasUpcomingNote = (lineId) => {
-          for (const n of GameState.notes) {
-            if (n.hit || n.missed || n.type === 'no-animation') continue;
-            const timeUntil = n.time - songTimeMs;
-            if (timeUntil < -150) continue;
-            if (timeUntil > HOLD_TO_NEXT_NOTE_MS) break; // notes are sorted by time
-            const nLine = getNoteStrumLine(n, song);
-            const nLineId = nLine ? nLine.id : (isPlayerNote(n, song) ? 'player' : 'opponent');
-            if (nLineId === lineId) return true;
-          }
-          return false;
-        };
-
         // Pose Timers
         if (GameState.bfPoseTimer > 0) {
           GameState.bfPoseTimer -= dt;
-          if (GameState.bfPoseTimer <= 0 && !hasUpcomingNote('player')) {
+          if (GameState.bfPoseTimer <= 0) {
             GameState.bfPose = -1;
           }
         }
         if (GameState.cpuPoseTimer > 0) {
           GameState.cpuPoseTimer -= dt;
-          if (GameState.cpuPoseTimer <= 0 && !hasUpcomingNote('opponent')) {
+          if (GameState.cpuPoseTimer <= 0) {
             GameState.cpuPose = -1;
           }
         }
@@ -1849,13 +2025,7 @@
           if (pose.revertToIdle === false) return;
           pose.timer -= dt;
           if (pose.timer <= 0) {
-            // Only keep holding sing poses (not miss or event play-animation poses)
-            const isSingPose = pose.pose >= 0 && pose.pose <= 3;
-            if (isSingPose && hasUpcomingNote(id)) {
-              pose.timer = 0.05;
-            } else {
-              delete GameState.linePoses[id];
-            }
+            delete GameState.linePoses[id];
           }
         });
 
@@ -1880,7 +2050,7 @@
               const animatingCpuNotes = simultaneousCpuNotes.filter(note => note.type !== 'no-animation');
               if (animatingCpuNotes.length > 0) {
                 const maxCpuSustain = animatingCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
-                const poseDuration = Math.max(0.28, (maxCpuSustain || 120) / 1000 / playbackRate + 0.12);
+                const poseDuration = getCharacterSingTimeSec(song, cpuLineId, maxCpuSustain, playbackRate);
                 const cpuHitNowSec = performance.now() / 1000;
                 const useAlt = animatingCpuNotes.some(note => note.type === 'alt-animation');
                 const animatedLines = dispatchNoteAnimations(animatingCpuNotes, song, n.lane, poseDuration, GameState.linePoses);
@@ -1893,22 +2063,24 @@
                   };
                 }
                 if (isMainStrumLine(cpuLine, 'opponent')) {
+                  const oppPoseDuration = getCharacterSingTimeSec(song, 'opponent', maxCpuSustain, playbackRate);
                   GameState.cpuPose = n.lane;
-                  GameState.cpuPoseTimer = poseDuration;
+                  GameState.cpuPoseTimer = oppPoseDuration;
                   GameState.linePoses.opponent = {
                     pose: n.lane,
                     alt: useAlt,
-                    timer: poseDuration,
+                    timer: oppPoseDuration,
                     startedAt: cpuHitNowSec
                   };
                 }
                 if (animatedLines.has('player')) {
+                  const playerPoseDuration = getCharacterSingTimeSec(song, 'player', maxCpuSustain, playbackRate);
                   GameState.bfPose = n.lane;
-                  GameState.bfPoseTimer = poseDuration;
+                  GameState.bfPoseTimer = playerPoseDuration;
                   GameState.linePoses.player = {
                     pose: n.lane,
                     alt: useAlt,
-                    timer: poseDuration,
+                    timer: playerPoseDuration,
                     startedAt: cpuHitNowSec
                   };
                 }
@@ -1954,14 +2126,16 @@
                   // Only keep the sustain hold pose if another note hasn't already started a newer pose
                   const canSustainPose = !currentPose || currentPose.pose === n.lane;
                   if (canSustainPose) {
+                    const sustainSingSec = getCharacterSingTimeSec(song, targetId, 0, playbackRate);
+                    const nextTimer = Math.max(currentPose?.timer || 0, sustainSingSec);
                     if (isMainStrumLine(line, 'player')) {
                       GameState.bfPose = n.lane;
-                      GameState.bfPoseTimer = 0.22;
+                      GameState.bfPoseTimer = Math.max(GameState.bfPoseTimer || 0, sustainSingSec);
                     }
                     const alt = n.type === 'alt-animation';
                     GameState.linePoses[targetId] = {
                       pose: n.lane,
-                      timer: 0.22,
+                      timer: nextTimer,
                       alt,
                       startedAt: currentPose && !currentPose.animation && currentPose.pose === n.lane && currentPose.alt === alt
                         ? currentPose.startedAt : now / 1000
@@ -2082,6 +2256,11 @@
       }
       ctx.restore();
 
+      // Cover Slide (when set to appear BELOW video events)
+      if (typeof StageCoverSlideController !== 'undefined') {
+        StageCoverSlideController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode), false);
+      }
+
       // Full-stage Video Event layer (covers standard stage & characters)
       EventVideoController.draw(ctx, viewW, viewH, 'overlay');
 
@@ -2092,6 +2271,11 @@
       ctx.translate(-camX, -camY);
       renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveVideo', true);
       ctx.restore();
+
+      // Cover Slide (when set to appear ABOVE video events)
+      if (typeof StageCoverSlideController !== 'undefined') {
+        StageCoverSlideController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode), true);
+      }
 
       // Blackout & Camera Flash layers (cover stage, video events & above-video stage elements, beneath subtitles & HUD)
       StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));

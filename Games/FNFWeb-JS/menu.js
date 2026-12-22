@@ -362,7 +362,8 @@
           const displaySong = isSelected ? AppState.activeSong : getPreferredMenuSong(song);
           const githubTag = getGithubSongTag(displaySong);
           const isNewGithub = githubTag === 'new';
-          const diffNumStr = String(Math.min(99, Math.max(1, parseInt(displaySong.difficultyNum, 10) || 15))).padStart(2, '0');
+          const diffNumStr = normalizeDifficultyDisplay(displaySong.difficultyNum, 15);
+
           const difficultyLabel = getSongDifficultyLabel(displaySong);
           const difficultyStyle = difficultyLabel.toLowerCase() === 'erect' ? 'bg-[#fd579d] text-black'
             : difficultyLabel.toLowerCase() === 'nightmare' ? 'bg-[#6633ff] text-white' : 'bg-slate-800 text-amber-300';
@@ -767,7 +768,7 @@
                   artist: data.artist || 'GitHub Community',
                   opponent: data.opponent || 'Rival',
                   category: data.category || 'GitHub Community',
-                  difficultyNum: data.difficultyNum || 20,
+                  difficultyNum: parseImportedDifficultyNum(data.difficultyNum, 20),
                   difficultyName: data.difficultyName || 'Normal',
                   bpm: data.bpm || 120,
                   duration: data.duration || Math.max(45, Math.ceil((notes[notes.length - 1].time + 3000) / 1000)),
@@ -1244,13 +1245,24 @@
     });
 
     // --- Share & Import Chart Codec ---
+    function parseImportedDifficultyNum(rawVal, fallback = 15) {
+      if (typeof rawVal === 'string') {
+        const trimmed = rawVal.trim();
+        if (ALLOWED_NON_NUMERIC_DIFFS.has(trimmed)) return trimmed;
+        if (/^\d+$/.test(trimmed)) return Math.min(99, Math.max(0, parseInt(trimmed, 10)));
+      } else if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
+        return Math.min(99, Math.max(0, Math.floor(rawVal)));
+      }
+      return fallback;
+    }
+
     function getShareChartPayload(s) {
       const payload = {
         v: 1,
         title: s.title,
         opponent: s.opponent || 'Rival',
         category: s.category || 'Custom Mods',
-        difficultyNum: Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)),
+        difficultyNum: parseImportedDifficultyNum(s.difficultyNum, 15),
         difficultyName: s.difficultyName || 'Normal',
         bpm: s.bpm,
         duration: s.duration,
@@ -2114,7 +2126,7 @@
         artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
         category: data.category || 'Custom Mods',
-        difficultyNum: data.difficultyNum || 20,
+        difficultyNum: parseImportedDifficultyNum(data.difficultyNum, 20),
         difficultyName: data.difficultyName || 'Normal',
         bpm: data.bpm || (prevSong && prevSong.bpm) || 120,
         duration: keepImportedAudio ? prevSong.duration : (data.duration || 60),

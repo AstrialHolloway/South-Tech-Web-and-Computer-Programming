@@ -423,7 +423,7 @@
     {
       "time": 72000,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -437,7 +437,7 @@
     {
       "time": 76000,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -451,7 +451,7 @@
     {
       "time": 80000,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     }

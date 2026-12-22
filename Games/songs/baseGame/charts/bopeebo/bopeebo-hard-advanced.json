@@ -166,7 +166,7 @@
       "time": 4200,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -189,7 +189,7 @@
       "time": 9000,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -212,7 +212,7 @@
       "time": 13800,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -235,7 +235,7 @@
       "time": 18600,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -258,7 +258,7 @@
       "time": 23400,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -281,7 +281,7 @@
       "time": 28200,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -290,7 +290,7 @@
       "time": 28500,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -313,7 +313,7 @@
       "time": 33000,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -336,7 +336,7 @@
       "time": 37800,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -359,7 +359,7 @@
       "time": 42600,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -382,7 +382,7 @@
       "time": 47700,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -405,7 +405,7 @@
       "time": 52200,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -428,7 +428,7 @@
       "time": 57000,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -451,7 +451,7 @@
       "time": 61800,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -474,7 +474,7 @@
       "time": 66600,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -483,7 +483,7 @@
       "time": 66900,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -506,7 +506,7 @@
       "time": 71400,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -529,7 +529,7 @@
       "time": 76200,
       "type": "play-animation",
       "lineId": "player",
-      "animation": "hey",
+      "animation": "Hey",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"

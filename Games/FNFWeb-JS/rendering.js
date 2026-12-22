@@ -1256,6 +1256,247 @@ const _animateMaskPool = [];
       }
     }
 
+    // Reusable offscreen buffers for Canvas 2D shaders (Rim Light + Tint + AdjustColor)
+    const _fxMain = document.createElement('canvas');
+    const _fxMainCtx = _fxMain.getContext('2d');
+    const _fxMask = document.createElement('canvas');
+    const _fxMaskCtx = _fxMask.getContext('2d');
+
+    const _fxRimBlur = document.createElement('canvas');
+    const _fxRimBlurCtx = _fxRimBlur.getContext('2d');
+
+    function normalizeShaderPct(val, isDelta = true) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 100;
+      return isDelta ? Math.max(0, 100 + n) : Math.max(0, n);
+    }
+
+    function hasActiveShader(shader) {
+      if (!shader || typeof shader !== 'object') return false;
+      const hasFilter =
+        (Number(shader.brightness) || 0) !== 0 ||
+        (Number(shader.contrast) || 0) !== 0 ||
+        (Number(shader.saturation) || 0) !== 0 ||
+        (Number(shader.hue) || 0) !== 0 ||
+        (Number(shader.blur) || 0) > 0;
+      const hasTint = Boolean((shader.tintEnabled || Number(shader.tintAlpha) > 0) && shader.tintColor && Number(shader.tintAlpha ?? 0.25) > 0);
+      const hasRim = Boolean(shader.rimEnabled && Number(shader.rimIntensity ?? 0.75) > 0 && Number(shader.rimDistance ?? 3) > 0);
+      const hasBloom = Boolean(shader.bloomEnabled && Number(shader.bloomIntensity ?? 0.45) > 0);
+      return hasFilter || hasTint || hasRim || hasBloom;
+    }
+
+    function getCanvasFilterString(shader) {
+      if (!shader) return 'none';
+      const toPct = (raw) => {
+        const n = Number(raw);
+        if (!Number.isFinite(n) || n === 0) return 100;
+        return Math.max(0, 100 + n);
+      };
+      const b = toPct(shader.brightness);
+      const c = toPct(shader.contrast);
+      const s = toPct(shader.saturation);
+      const h = Number(shader.hue) || 0;
+      const blur = Number(shader.blur) || 0;
+      const parts = [];
+      if (b !== 100) parts.push(`brightness(${b}%)`);
+      if (c !== 100) parts.push(`contrast(${c}%)`);
+      if (s !== 100) parts.push(`saturate(${s}%)`);
+      if (h !== 0) parts.push(`hue-rotate(${h}deg)`);
+      if (blur > 0) parts.push(`blur(${blur}px)`);
+      return parts.length ? parts.join(' ') : 'none';
+    }
+
+    /**
+     * Atlas-safe & Sparrow-safe shader pass (AdjustColor, Tint, Bloom, and Black-Safe Rim Light).
+     * Matches target canvas dimensions so renderAnimateTimelineFrame's
+     * mask/clipper layers (Clpb) keep identical pixel coordinates.
+     */
+    function drawCharacterWithShader(targetCtx, shader, drawFn) {
+      if (!hasActiveShader(shader)) {
+        drawFn(targetCtx);
+        return;
+      }
+
+      const w = targetCtx.canvas.width;
+      const h = targetCtx.canvas.height;
+      if (w <= 0 || h <= 0) {
+        drawFn(targetCtx);
+        return;
+      }
+
+      if (_fxMain.width !== w || _fxMain.height !== h) {
+        _fxMain.width = _fxMask.width = _fxRimBlur.width = w;
+        _fxMain.height = _fxMask.height = _fxRimBlur.height = h;
+      }
+
+      const baseTransform = targetCtx.getTransform();
+
+      // 1. Draw flattened layer cleanly first (so nested FlxAnimate mask buffers don't bypass ctx.filter)
+      _fxMainCtx.save();
+      _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+      _fxMainCtx.globalCompositeOperation = 'source-over';
+      _fxMainCtx.globalAlpha = 1;
+      _fxMainCtx.clearRect(0, 0, w, h);
+      _fxMainCtx.setTransform(baseTransform);
+      drawFn(_fxMainCtx);
+      _fxMainCtx.restore();
+
+      const filterStr = getCanvasFilterString(shader);
+      if (filterStr && filterStr !== 'none') {
+        _fxRimBlurCtx.save();
+        _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxRimBlurCtx.globalCompositeOperation = 'source-over';
+        _fxRimBlurCtx.globalAlpha = 1;
+        _fxRimBlurCtx.clearRect(0, 0, w, h);
+        _fxRimBlurCtx.filter = filterStr;
+        _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
+        _fxRimBlurCtx.restore();
+
+        _fxMainCtx.save();
+        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxMainCtx.globalCompositeOperation = 'source-over';
+        _fxMainCtx.globalAlpha = 1;
+        _fxMainCtx.clearRect(0, 0, w, h);
+        _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
+        _fxMainCtx.restore();
+      }
+
+      // 2. Optional atmospheric color grading / tint clipped to silhouette (keeps black lineart dark)
+      const tintAlpha = shader.tintEnabled ? (Number(shader.tintAlpha) || 0.25) : Number(shader.tintAlpha);
+      if (shader.tintColor && Number.isFinite(tintAlpha) && tintAlpha > 0) {
+        _fxMainCtx.save();
+        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxMainCtx.globalCompositeOperation = shader.tintBlend || 'source-atop';
+        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, tintAlpha));
+        _fxMainCtx.fillStyle = shader.tintColor;
+        _fxMainCtx.fillRect(0, 0, w, h);
+        _fxMainCtx.restore();
+      }
+
+      // 3. Optional Bloom Glow (for glowing TV screens / highlights)
+      const bloomInt = Number(shader.bloomIntensity ?? 0.45);
+      if (shader.bloomEnabled && Number.isFinite(bloomInt) && bloomInt > 0) {
+        const bloomRadius = Math.max(4, Number(shader.bloomRadius) || 16);
+        _fxRimBlurCtx.save();
+        _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxRimBlurCtx.clearRect(0, 0, w, h);
+        _fxRimBlurCtx.filter = `blur(${bloomRadius}px) brightness(135%)`;
+        _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
+        _fxRimBlurCtx.restore();
+
+        _fxMainCtx.save();
+        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxMainCtx.globalCompositeOperation = 'lighter';
+        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, bloomInt));
+        _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
+        _fxMainCtx.restore();
+      }
+
+      // 4. Directional inner rim light (scales proportionally with camera, editor, and character zoom)
+      const rimDist = Number(shader.rimDistance ?? 3);
+      const rimInt = Number(shader.rimIntensity ?? 0.65);
+      if (shader.rimEnabled && Number.isFinite(rimDist) && rimDist > 0 && Number.isFinite(rimInt) && rimInt > 0) {
+        const transformScale = Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280);
+        const scaledDist = Math.max(0.5, rimDist * transformScale);
+        const rad = (Number(shader.rimAngle ?? -90) * Math.PI) / 180;
+        const dx = Math.cos(rad) * scaledDist;
+        const dy = Math.sin(rad) * scaledDist;
+        const rawFeather = Math.max(0, Number(shader.rimFeather ?? 1));
+        const feather = rawFeather > 0 ? Math.max(0.25, rawFeather * transformScale) : 0;
+
+        // Build clean silhouette alpha first (before darkening)
+        _fxMaskCtx.save();
+        _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxMaskCtx.globalCompositeOperation = 'source-over';
+        _fxMaskCtx.globalAlpha = 1;
+        _fxMaskCtx.clearRect(0, 0, w, h);
+        _fxMaskCtx.drawImage(_fxMain, 0, 0);
+
+        // Punch out shifted silhouette to isolate ONLY the thin edge facing rimAngle
+        _fxMaskCtx.globalCompositeOperation = 'destination-out';
+        _fxMaskCtx.drawImage(_fxMain, -dx, -dy);
+
+        // Fill isolated edge with rim light color
+        _fxMaskCtx.globalCompositeOperation = 'source-in';
+        _fxMaskCtx.fillStyle = shader.rimColor || '#ffffff';
+        _fxMaskCtx.fillRect(0, 0, w, h);
+        _fxMaskCtx.restore();
+
+        // Optional subtle feathering
+        if (feather > 0) {
+          _fxRimBlurCtx.save();
+          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxRimBlurCtx.clearRect(0, 0, w, h);
+          _fxRimBlurCtx.filter = 'blur(' + feather + 'px)';
+          _fxRimBlurCtx.drawImage(_fxMask, 0, 0);
+          _fxRimBlurCtx.restore();
+
+          _fxMaskCtx.save();
+          _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxMaskCtx.globalCompositeOperation = 'source-over';
+          _fxMaskCtx.clearRect(0, 0, w, h);
+          _fxMaskCtx.drawImage(_fxMain, 0, 0);
+          _fxMaskCtx.globalCompositeOperation = 'source-in';
+          _fxMaskCtx.drawImage(_fxRimBlur, 0, 0);
+          _fxMaskCtx.restore();
+        }
+
+        // Exclude black lineart on GPU using an SVG luminance-to-alpha filter (zero lag, zero blowout)
+        if (shader.ignoreBlack !== false) {
+          if (!document.getElementById('fnf-nonblack-alpha-filter')) {
+            const holder = document.createElement('div');
+            holder.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
+            holder.innerHTML = '<svg xmlns="http://w3.org" width="0" height="0"><defs><filter id="fnf-nonblack-alpha-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  6 6 6 0 -2.4"/></filter></defs></svg>';
+            document.body.appendChild(holder);
+          }
+
+          _fxRimBlurCtx.save();
+          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxRimBlurCtx.globalCompositeOperation = 'source-over';
+          _fxRimBlurCtx.globalAlpha = 1;
+          _fxRimBlurCtx.clearRect(0, 0, w, h);
+          _fxRimBlurCtx.filter = 'url(#fnf-nonblack-alpha-filter)';
+          _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
+          _fxRimBlurCtx.restore();
+
+          // Keep rim light ONLY where _fxRimBlur has non-black alpha
+          _fxMaskCtx.save();
+          _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxMaskCtx.globalCompositeOperation = 'destination-in';
+          _fxMaskCtx.globalAlpha = 1;
+          _fxMaskCtx.drawImage(_fxRimBlur, 0, 0);
+          _fxMaskCtx.restore();
+        }
+
+        // Darken the unlit body slightly so the rim light contrasts like the VS. QT stage
+        const shadowDarken = Number.isFinite(Number(shader.rimShadow)) ? Number(shader.rimShadow) : 0.22;
+        if (shadowDarken > 0) {
+          _fxMainCtx.save();
+          _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxMainCtx.globalCompositeOperation = 'source-atop';
+          _fxMainCtx.globalAlpha = Math.min(0.75, Math.max(0, shadowDarken));
+          _fxMainCtx.fillStyle = '#0d091a';
+          _fxMainCtx.fillRect(0, 0, w, h);
+          _fxMainCtx.restore();
+        }
+
+        // Composite crisp rim edge using 'source-atop' so it never blows out into solid white
+        _fxMainCtx.save();
+        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+        _fxMainCtx.globalCompositeOperation = 'source-atop';
+        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
+        _fxMainCtx.drawImage(_fxMask, 0, 0);
+        _fxMainCtx.restore();
+      }
+
+      // Stamp finished result back onto targetCtx using identity matrix (transform already baked in)
+      targetCtx.save();
+      targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+      targetCtx.drawImage(_fxMain, 0, 0);
+      targetCtx.restore();
+    }
+
+
     function findLoopAnimationName(sheet, animName) {
       if (!animName || /-loop$/i.test(animName)) return '';
       const merged = getMergedSheetAnimations(sheet);
@@ -1267,7 +1508,7 @@ const _animateMaskPool = [];
       );
       return match || '';
     }
-    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '') {
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '', shader = null) {
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
@@ -1406,6 +1647,10 @@ const _animateMaskPool = [];
       }
 
 
+      const activeShader = (hasActiveShader(shader) ? shader : null) ||
+        (activeSheet && hasActiveShader(activeSheet.shader) ? activeSheet.shader : null) ||
+        (sheet && hasActiveShader(sheet.shader) ? sheet.shader : null);
+
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
         const timelineFrame = Number.isFinite(frame) ? frame : 0;
         if (!originTopLeft) {
@@ -1425,7 +1670,9 @@ const _animateMaskPool = [];
           ctx.translate(activeSheet._cachedBottomCenterAnchor.x, activeSheet._cachedBottomCenterAnchor.y);
         }
         const kbEyeState = getKbEyeState(charId, animationName);
-        renderAnimateTimelineFrame(ctx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0, kbEyeState);
+        drawCharacterWithShader(ctx, activeShader, targetCtx => {
+          renderAnimateTimelineFrame(targetCtx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0, kbEyeState);
+        });
         ctx.restore();
         return;
       }
@@ -1444,10 +1691,12 @@ const _animateMaskPool = [];
       const frameSource = getCachedSpriteFrame(imageAsset, frame);
       const anchorX = originTopLeft ? 0 : -frameWidth / 2;
       const anchorY = originTopLeft ? 0 : -frameHeight;
-      ctx.drawImage(
-        frameSource,
-        anchorX - frameX, anchorY - frameY, frame.width, frame.height
-      );
+      drawCharacterWithShader(ctx, activeShader, targetCtx => {
+        targetCtx.drawImage(
+          frameSource,
+          anchorX - frameX, anchorY - frameY, frame.width, frame.height
+        );
+      });
       ctx.restore();
     }
 
@@ -2254,6 +2503,10 @@ const _animateMaskPool = [];
         if (parallaxX !== 0 || parallaxY !== 0) {
           ctx.translate(parallaxX, parallaxY);
         }
+        const prevComposite = ctx.globalCompositeOperation;
+        ctx.globalCompositeOperation = typeof getCanvasBlendOp === 'function'
+          ? getCanvasBlendOp(item.blend)
+          : 'source-over';
         if (item.type === 'builtInBg') {
           ctx.save();
           ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
@@ -2262,6 +2515,7 @@ const _animateMaskPool = [];
           ctx.translate(-640, -360);
           drawBuiltInStageBackdrop(ctx, 1280, 720, song);
           ctx.restore();
+          ctx.globalCompositeOperation = prevComposite;
           EventVideoController.draw(ctx, 1280, 720, 'background');
         } else if (item.type === 'character') {
           const allLines = getSongStrumLines(song);
@@ -2300,7 +2554,8 @@ const _animateMaskPool = [];
               item.opacity !== undefined ? item.opacity : 1,
               nowSec, effectiveLinePose, isAltIdle,
               false,
-              spriteTarget
+              spriteTarget,
+              item.shader || null
             );
             ctx.restore();
             if (!sawFrontDrawn && isPlayer && typeof SawAttackController !== 'undefined') {
@@ -2335,13 +2590,46 @@ const _animateMaskPool = [];
         } else if (item.type === 'image') {
           const asset = getImageAsset(item.url);
           if (asset && asset.loaded) {
+            const safeTime = (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) + (Number(item.bobPhase) || 0);
+            const velX = Number(item.velocityX) || 0;
+            const velY = Number(item.velocityY) || 0;
+            const bobSpeed = Number(item.bobSpeed) || 0;
+            const bobAmp = Number(item.bobAmplitude) || 0;
+            const swaySpeed = Number(item.swaySpeed) || 0;
+            const swayAmp = Number(item.swayAmplitude) || 0;
+            const swayX = (swaySpeed !== 0 && swayAmp !== 0) ? Math.sin(safeTime * swaySpeed) * swayAmp : 0;
+            const bobY = (bobSpeed !== 0 && bobAmp !== 0) ? Math.sin(safeTime * bobSpeed) * bobAmp : 0;
+
             ctx.save();
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
-            ctx.translate(item.x, item.y);
+            ctx.translate(item.x + swayX, item.y + bobY);
             ctx.scale(item.scaleX || 1, item.scaleY || 1);
-            const imgAnchorX = item.originTopLeft ? 0 : -asset.image.naturalWidth / 2;
-            const imgAnchorY = item.originTopLeft ? 0 : -asset.image.naturalHeight / 2;
-            ctx.drawImage(asset.image, imgAnchorX, imgAnchorY);
+            const nw = asset.image.naturalWidth;
+            const nh = asset.image.naturalHeight;
+            const imgAnchorX = item.originTopLeft ? 0 : -nw / 2;
+            const imgAnchorY = item.originTopLeft ? 0 : -nh / 2;
+
+            drawCharacterWithShader(ctx, item.shader || null, targetCtx => {
+              if ((item.tileX || item.tileY) && nw > 0 && nh > 0) {
+                const shiftX = item.tileX && velX !== 0 ? ((safeTime * velX) % nw) : 0;
+                const shiftY = item.tileY && velY !== 0 ? ((safeTime * velY) % nh) : 0;
+                const spanW = item.tileX ? 3840 : nw;
+                const spanH = item.tileY ? 2160 : nh;
+                const startX = item.tileX ? (imgAnchorX - nw + shiftX) : imgAnchorX;
+                const startY = item.tileY ? (imgAnchorY - nh + shiftY) : imgAnchorY;
+                const endX = item.tileX ? (imgAnchorX + spanW) : (imgAnchorX + 1);
+                const endY = item.tileY ? (imgAnchorY + spanH) : (imgAnchorY + 1);
+                for (let tx = startX; tx < endX; tx += nw) {
+                  for (let ty = startY; ty < endY; ty += nh) {
+                    targetCtx.drawImage(asset.image, tx, ty);
+                  }
+                }
+              } else {
+                const driftX = velX !== 0 ? (safeTime * velX) : 0;
+                const driftY = velY !== 0 ? (safeTime * velY) : 0;
+                targetCtx.drawImage(asset.image, imgAnchorX + driftX, imgAnchorY + driftY);
+              }
+            });
             ctx.restore();
           }
         } else if (item.type === 'video') {
@@ -2428,7 +2716,9 @@ const _animateMaskPool = [];
                   ctx.translate(item.x, item.y);
                   if (item.rotation) ctx.rotate((item.rotation * Math.PI) / 180);
                   ctx.scale((item.scaleX || 1) * (item.flipX ? -1 : 1), item.scaleY || 1);
-                  renderAnimateTimelineFrame(ctx, asset, item.atlasData, item.atlasData.mainTimeline, timelineFrame, 0);
+                  drawCharacterWithShader(ctx, item.shader || null, targetCtx => {
+                    renderAnimateTimelineFrame(targetCtx, asset, item.atlasData, item.atlasData.mainTimeline, timelineFrame, 0);
+                  });
                   ctx.restore();
                 } else if (frame && [frame.x, frame.y, frame.width, frame.height].every(Number.isFinite) &&
                     frame.width > 0 && frame.height > 0) {
@@ -2444,7 +2734,9 @@ const _animateMaskPool = [];
                   const frameSource = getCachedSpriteFrame(asset, frame);
                   const ssAnchorX = item.originTopLeft ? 0 : -frameWidth / 2;
                   const ssAnchorY = item.originTopLeft ? 0 : -frameHeight / 2;
-                  ctx.drawImage(frameSource, ssAnchorX - frameX, ssAnchorY - frameY, frame.width, frame.height);
+                  drawCharacterWithShader(ctx, item.shader || null, targetCtx => {
+                    targetCtx.drawImage(frameSource, ssAnchorX - frameX, ssAnchorY - frameY, frame.width, frame.height);
+                  });
                   ctx.restore();
                 }
               }

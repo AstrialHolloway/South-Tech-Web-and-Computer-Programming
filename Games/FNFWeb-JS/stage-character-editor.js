@@ -1,6 +1,104 @@
     // =========================================================================
     // 9B. STAGE EDITOR & CHARACTER EDITOR INTERACTIVE LOGIC
     // =========================================================================
+
+    // Shader helpers (_fxMain, _fxMask, getCanvasFilterString, drawCharacterWithShader)
+    // are loaded from the shared rendering script.
+
+/**
+ * Draws a pre-rendered sprite/frame onto targetCtx with optional rim light + tint.
+ * `drawFn(ctx)` should draw the sprite centered/positioned inside (0, 0, width, height).
+ */
+function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
+  const w = Math.max(1, Math.ceil(width));
+  const h = Math.max(1, Math.ceil(height));
+
+  if (_fxMain.width !== w || _fxMain.height !== h) {
+    _fxMain.width = _fxMask.width = w;
+    _fxMain.height = _fxMask.height = h;
+  }
+
+  // 1. Draw base sprite with AdjustColor filters
+  _fxMainCtx.clearRect(0, 0, w, h);
+  _fxMainCtx.save();
+  _fxMainCtx.filter = getCanvasFilterString(shader);
+  drawFn(_fxMainCtx);
+  _fxMainCtx.restore();
+
+  // 2. Optional color tint inside the sprite silhouette
+  if (shader?.tintAlpha > 0 && shader?.tintColor) {
+    _fxMainCtx.save();
+    _fxMainCtx.globalCompositeOperation = 'source-atop';
+    _fxMainCtx.globalAlpha = shader.tintAlpha;
+    _fxMainCtx.fillStyle = shader.tintColor;
+    _fxMainCtx.fillRect(0, 0, w, h);
+    _fxMainCtx.restore();
+  }
+
+  // 3. Directional inner rim highlight
+  if (shader?.rimEnabled && shader.rimIntensity > 0 && shader.rimDistance > 0) {
+    const rad = (Number(shader.rimAngle || 0) * Math.PI) / 180;
+    const dx = Math.cos(rad) * shader.rimDistance;
+    const dy = Math.sin(rad) * shader.rimDistance;
+
+    _fxMaskCtx.clearRect(0, 0, w, h);
+    _fxMaskCtx.save();
+    // Start with the silhouette
+    drawFn(_fxMaskCtx);
+    // Punch out the shifted silhouette -> leaves only the inner edge facing `rimAngle`
+    _fxMaskCtx.globalCompositeOperation = 'destination-out';
+    _fxMaskCtx.translate(dx, dy);
+    drawFn(_fxMaskCtx);
+    _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
+    // Color the remaining rim edge
+    _fxMaskCtx.globalCompositeOperation = 'source-in';
+    _fxMaskCtx.fillStyle = shader.rimColor || '#ffffff';
+    _fxMaskCtx.fillRect(0, 0, w, h);
+    _fxMaskCtx.restore();
+
+    // Composite rim onto the base sprite
+    _fxMainCtx.save();
+    _fxMainCtx.globalCompositeOperation = 'source-atop';
+    _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, shader.rimIntensity));
+    _fxMainCtx.drawImage(_fxMask, 0, 0);
+    _fxMainCtx.restore();
+  }
+
+  targetCtx.drawImage(_fxMain, 0, 0);
+}
+
+    const STAGE_BLEND_MODES = [
+      { value: 'normal',      label: 'None (Normal)', canvasOp: 'source-over' },
+      { value: 'add',         label: 'Add',           canvasOp: 'lighter' },
+      { value: 'multiply',    label: 'Multiply',      canvasOp: 'multiply' },
+      { value: 'screen',      label: 'Screen',        canvasOp: 'screen' },
+      { value: 'darken',      label: 'Darken',        canvasOp: 'darken' },
+      { value: 'lighten',     label: 'Lighten',       canvasOp: 'lighten' },
+      { value: 'overlay',     label: 'Overlay',       canvasOp: 'overlay' },
+      { value: 'hardlight',   label: 'Hardlight',     canvasOp: 'hard-light' },
+      { value: 'soft-light',  label: 'Soft Light',    canvasOp: 'soft-light' },
+      { value: 'color-dodge', label: 'Color Dodge',   canvasOp: 'color-dodge' },
+      { value: 'color-burn',  label: 'Color Burn',    canvasOp: 'color-burn' },
+      { value: 'difference',  label: 'Difference',    canvasOp: 'difference' },
+      { value: 'subtract',    label: 'Subtract',      canvasOp: 'difference' },
+      { value: 'invert',      label: 'Invert',        canvasOp: 'exclusion' },
+      { value: 'exclusion',   label: 'Exclusion',     canvasOp: 'exclusion' },
+      { value: 'hue',         label: 'Hue',           canvasOp: 'hue' },
+      { value: 'saturation',  label: 'Saturation',    canvasOp: 'saturation' },
+      { value: 'color',       label: 'Color',         canvasOp: 'color' },
+      { value: 'luminosity',  label: 'Luminosity',    canvasOp: 'luminosity' },
+      { value: 'erase',       label: 'Erase',         canvasOp: 'destination-out' },
+      { value: 'alpha',       label: 'Alpha',         canvasOp: 'source-atop' },
+      { value: 'layer',       label: 'Layer',         canvasOp: 'source-over' }
+    ];
+
+    function getCanvasBlendOp(blendMode) {
+      let key = String(blendMode || 'normal').toLowerCase().trim();
+      if (key === 'hard-light') key = 'hardlight';
+      const match = STAGE_BLEND_MODES.find(m => m.value === key);
+      return match ? match.canvasOp : 'source-over';
+    }
+
     function renderStageLayerList() {
       const container = document.getElementById('stage-layer-list');
       if (!container) return; 
@@ -163,6 +261,45 @@
       const originTopLeftChk = document.getElementById('st-prop-origin-topleft');
       if (originTopLeftChk) originTopLeftChk.checked = Boolean(item.originTopLeft);
 
+      let blendWrap = document.getElementById('st-blend-mode-wrap');
+      if (!blendWrap && formEl) {
+        blendWrap = document.createElement('label');
+        blendWrap.id = 'st-blend-mode-wrap';
+        blendWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+        blendWrap.appendChild(document.createTextNode('Blend Mode'));
+
+        const blendSelect = document.createElement('select');
+        blendSelect.id = 'st-prop-blend-mode';
+        blendSelect.className = 'w-full rounded-lg border border-slate-700 bg-black px-2 py-1.5 text-xs text-white';
+        STAGE_BLEND_MODES.forEach(mode => {
+          const opt = document.createElement('option');
+          opt.value = mode.value;
+          opt.textContent = mode.label;
+          blendSelect.appendChild(opt);
+        });
+        blendSelect.addEventListener('change', e => {
+          const cur = getSelectedStageItem();
+          if (!cur) return;
+          recordStudioHistory();
+          cur.blend = e.target.value;
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageEditorCanvas();
+          if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+        });
+        blendWrap.appendChild(blendSelect);
+        if (originTopLeftWrap) originTopLeftWrap.insertAdjacentElement('afterend', blendWrap);
+        else if (aboveVidWrap) aboveVidWrap.insertAdjacentElement('afterend', blendWrap);
+        else formEl.prepend(blendWrap);
+      }
+      const blendSelectEl = document.getElementById('st-prop-blend-mode');
+      if (blendSelectEl) blendSelectEl.value = item.blend || 'normal';
+
+      ensureStageShaderInspectorUI();
+      syncStageShaderControls(item);
+      ensureStageFogInspectorUI();
+      syncStageFogControls(item);
+
       document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
       document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
       document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
@@ -224,6 +361,374 @@
         document.getElementById('st-crop-dir-wrap').classList.toggle('hidden', !item.cropped);
         document.getElementById('st-prop-crop-dir').value = item.cropDir || 'top';
       }
+    }
+
+function getDefaultStageItemShader() {
+      return {
+        deltaScale: true,
+        brightness: 0,
+        contrast: 0,
+        saturation: 0,
+        hue: 0,
+        blur: 0,
+        tintEnabled: false,
+        tintColor: '#2e1a47',
+        tintAlpha: 0.25,
+        bloomEnabled: false,
+        bloomIntensity: 0.45,
+        bloomRadius: 16,
+        rimEnabled: false,
+        rimColor: '#e2e8f0',
+        rimIntensity: 0.75,
+        rimDistance: 4,
+        rimFeather: 1.5,
+        rimAngle: -90,
+        ignoreBlack: true
+      };
+    }
+
+    function ensureStageItemShader(item) {
+      if (!item) return getDefaultStageItemShader();
+      if (!item.shader || typeof item.shader !== 'object') {
+        item.shader = getDefaultStageItemShader();
+      } else {
+        item.shader = { ...getDefaultStageItemShader(), ...item.shader };
+      }
+      return item.shader;
+    }
+
+    function syncStageShaderControls(item) {
+      const box = document.getElementById('st-shader-fx-box');
+      if (!box) return;
+      const supportsShader = item && ['image', 'spritesheet', 'character'].includes(item.type);
+      box.classList.toggle('hidden', !supportsShader);
+      if (!supportsShader) return;
+
+      const fx = item.shader ? ensureStageItemShader(item) : getDefaultStageItemShader();
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+
+      const titleEl = document.getElementById('st-shader-fx-title');
+      if (titleEl) {
+        titleEl.textContent = item.type === 'character'
+          ? 'CHARACTER / STAGE SHADER FX'
+          : 'STAGE LAYER SHADER / COLOR FX';
+      }
+
+      setVal('st-fx-blur', fx.blur ?? 0);
+      setVal('st-fx-hue', fx.hue ?? 0);
+      setVal('st-fx-saturation', fx.saturation ?? 0);
+      setVal('st-fx-brightness', fx.brightness ?? 0);
+      setVal('st-fx-contrast', fx.contrast ?? 0);
+      setChk('st-fx-bloom-enabled', fx.bloomEnabled);
+      setVal('st-fx-bloom-intensity', fx.bloomIntensity ?? 0.45);
+      setVal('st-fx-bloom-radius', fx.bloomRadius ?? 16);
+      setChk('st-fx-tint-enabled', fx.tintEnabled || fx.tintAlpha > 0);
+      setVal('st-fx-tint-color', fx.tintColor || '#2e1a47');
+      setVal('st-fx-tint-alpha', fx.tintAlpha ?? 0.25);
+      setChk('st-fx-rim-enabled', fx.rimEnabled);
+      setVal('st-fx-rim-color', fx.rimColor || '#e2e8f0');
+      setVal('st-fx-rim-angle', fx.rimAngle ?? -90);
+      setVal('st-fx-rim-distance', fx.rimDistance ?? 4);
+      setVal('st-fx-rim-feather', fx.rimFeather ?? 1.5);
+      setVal('st-fx-rim-intensity', fx.rimIntensity ?? 0.75);
+      setChk('st-fx-ignore-black', fx.ignoreBlack !== false);
+    }
+
+    let stageShaderEditInProgress = false;
+    function ensureStageShaderInspectorUI() {
+      const formEl = document.getElementById('stage-prop-form');
+      if (!formEl || document.getElementById('st-shader-fx-box')) return;
+
+      const box = document.createElement('div');
+      box.id = 'st-shader-fx-box';
+      box.className = 'space-y-2 rounded-xl border border-purple-500/40 bg-purple-950/25 p-2.5 text-xs';
+      box.innerHTML = [
+        '<div class="flex items-center justify-between">',
+        '  <span id="st-shader-fx-title" class="font-bold text-purple-300">STAGE LAYER SHADER / COLOR FX</span>',
+        '  <button type="button" id="btn-st-fx-reset" class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-700 hover:text-white">Reset</button>',
+        '</div>',
+        '<p class="text-[10px] text-slate-400">Saved on this stage slot so any swapped character inherits these lighting effects automatically.</p>',
+        '<div class="grid grid-cols-2 gap-2">',
+        '  <label class="block text-[10px] text-slate-300">DOF / Sprite Blur (px)',
+        '    <input id="st-fx-blur" type="number" min="0" max="40" step="0.5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Hue (°)',
+        '    <input id="st-fx-hue" type="number" min="-180" max="180" step="1" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Saturation (%)',
+        '    <input id="st-fx-saturation" type="number" min="-100" max="100" step="1" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Brightness (%)',
+        '    <input id="st-fx-brightness" type="number" min="-100" max="100" step="1" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300 col-span-2">Contrast (%)',
+        '    <input id="st-fx-contrast" type="number" min="-100" max="100" step="1" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>',
+        '<div class="border-t border-slate-800 pt-2 space-y-1.5">',
+        '  <label class="flex items-center gap-2 text-[11px] font-bold text-cyan-200 cursor-pointer">',
+        '    <input id="st-fx-bloom-enabled" type="checkbox" class="h-3.5 w-3.5 accent-cyan-400" />',
+        '    <span>Bloom Glow</span>',
+        '  </label>',
+        '  <div class="grid grid-cols-2 gap-2">',
+        '    <label class="block text-[10px] text-slate-300">Bloom Glow (0–1)',
+        '      <input id="st-fx-bloom-intensity" type="number" min="0" max="1" step="0.05" value="0.45" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '    </label>',
+        '    <label class="block text-[10px] text-slate-300">Bloom Radius (px)',
+        '      <input id="st-fx-bloom-radius" type="number" min="2" max="60" step="1" value="16" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '    </label>',
+        '  </div>',
+        '</div>',
+        '<div class="border-t border-slate-800 pt-2 space-y-1.5">',
+        '  <div class="flex items-center justify-between gap-2">',
+        '    <label class="flex items-center gap-2 text-[11px] font-bold text-pink-200 cursor-pointer">',
+        '      <input id="st-fx-tint-enabled" type="checkbox" class="h-3.5 w-3.5 accent-pink-400" />',
+        '      <span>Color Tint</span>',
+        '    </label>',
+        '    <input id="st-fx-tint-color" type="color" value="#2e1a47" class="h-6 w-12 cursor-pointer rounded border border-slate-700 bg-black" />',
+        '  </div>',
+        '  <label class="block text-[10px] text-slate-300">Tint Strength (0–1)',
+        '    <input id="st-fx-tint-alpha" type="number" min="0" max="1" step="0.05" value="0.25" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>',
+        '<div class="border-t border-slate-800 pt-2 space-y-1.5">',
+        '  <div class="flex items-center justify-between gap-2">',
+        '    <label class="flex items-center gap-2 text-[11px] font-bold text-amber-200 cursor-pointer">',
+        '      <input id="st-fx-rim-enabled" type="checkbox" class="h-3.5 w-3.5 accent-amber-400" />',
+        '      <span>Rim Light</span>',
+        '    </label>',
+        '    <input id="st-fx-rim-color" type="color" value="#e2e8f0" class="h-6 w-12 cursor-pointer rounded border border-slate-700 bg-black" />',
+        '  </div>',
+        '  <div class="grid grid-cols-2 gap-1.5">',
+        '    <label class="block text-[10px] text-slate-300">Angle (°)',
+        '      <input id="st-fx-rim-angle" type="number" min="-180" max="180" step="5" value="-90" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '    </label>',
+        '    <label class="block text-[10px] text-slate-300">Width (px)',
+        '      <input id="st-fx-rim-distance" type="number" min="1" max="40" step="1" value="4" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '    </label>',
+        '    <label class="block text-[10px] text-slate-300">Rim Blur (px)',
+        '      <input id="st-fx-rim-feather" type="number" min="0" max="20" step="0.5" value="1.5" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '    </label>',
+        '    <label class="block text-[10px] text-slate-300">Glow (0–1)',
+        '      <input id="st-fx-rim-intensity" type="number" min="0" max="1" step="0.05" value="0.75" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '    </label>',
+        '  </div>',
+        '  <label class="flex items-center gap-2 pt-1 text-[11px] text-slate-200 cursor-pointer">',
+        '    <input id="st-fx-ignore-black" type="checkbox" checked class="h-3.5 w-3.5 accent-amber-400" />',
+        '    <span>Keep Black Lineart Dark (Exclude Black)</span>',
+        '  </label>',
+        '</div>'
+      ].join('');
+
+      const blendWrap = document.getElementById('st-blend-mode-wrap');
+      if (blendWrap) blendWrap.insertAdjacentElement('afterend', box);
+      else formEl.appendChild(box);
+
+      document.getElementById('btn-st-fx-reset').addEventListener('click', () => {
+        const item = getSelectedStageItem();
+        if (!item) return;
+        recordStudioHistory();
+        delete item.shader;
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageShaderControls(item);
+        renderStageEditorCanvas();
+      });
+
+      const bindings = [['st-fx-blur', 'blur', 'num'],
+['st-fx-hue', 'hue', 'num'],
+['st-fx-saturation', 'saturation', 'num'],
+['st-fx-brightness', 'brightness', 'num'],
+['st-fx-contrast', 'contrast', 'num'],
+['st-fx-bloom-enabled', 'bloomEnabled', 'bool'],
+['st-fx-bloom-intensity', 'bloomIntensity', 'num'],
+['st-fx-bloom-radius', 'bloomRadius', 'num'],
+['st-fx-tint-enabled', 'tintEnabled', 'bool'],
+['st-fx-tint-color', 'tintColor', 'str'],
+['st-fx-tint-alpha', 'tintAlpha', 'num'],
+['st-fx-rim-enabled', 'rimEnabled', 'bool'],
+['st-fx-rim-color', 'rimColor', 'str'],
+['st-fx-rim-angle', 'rimAngle', 'num'],
+['st-fx-rim-distance', 'rimDistance', 'num'],
+['st-fx-rim-feather', 'rimFeather', 'num'],
+['st-fx-rim-intensity', 'rimIntensity', 'num'],
+['st-fx-ignore-black', 'ignoreBlack', 'bool']
+];
+bindings.forEach(([id, key, type]) => {
+const el = document.getElementById(id);
+if (!el) return;
+el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
+const item = getSelectedStageItem();
+if (!item) return;
+if (!stageShaderEditInProgress) {
+recordStudioHistory();
+stageShaderEditInProgress = true;
+}
+const fx = ensureStageItemShader(item);
+if (type === 'bool') {
+fx[key] = el.checked;
+if (key === 'tintEnabled' && el.checked && !(fx.tintAlpha > 0)) {
+fx.tintAlpha = 0.25;
+document.getElementById('st-fx-tint-alpha').value = 0.25;
+}
+if (key === 'tintEnabled' && !el.checked) {
+fx.tintAlpha = 0;
+document.getElementById('st-fx-tint-alpha').value = 0;
+}
+} else if (type === 'num') {
+const raw = String(el.value).trim();
+if (raw === '' || raw === '-' || raw === '+') return;
+const val = Number(raw);
+if (!Number.isFinite(val)) return;
+fx.deltaScale = true;
+fx[key] = val;
+if (key === 'tintAlpha') {
+fx.tintEnabled = val > 0;
+document.getElementById('st-fx-tint-enabled').checked = fx.tintEnabled;
+}
+} else {
+fx[key] = el.value;
+}
+AppState.activeSong.customStage.modified = true;
+updateStudioCustomBadge();
+renderStageEditorCanvas();
+});
+el.addEventListener('change', () => { stageShaderEditInProgress = false; });
+el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
+});
+}
+
+    function syncStageFogControls(item) {
+      const box = document.getElementById('st-fog-motion-box');
+      if (!box) return;
+      const isImage = Boolean(item && item.type === 'image');
+      box.classList.toggle('hidden', !isImage);
+      if (!isImage) return;
+
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
+
+      setChk('st-fog-tile-x', item.tileX);
+      setChk('st-fog-tile-y', item.tileY);
+      setVal('st-fog-vel-x', Number(item.velocityX) || 0);
+      setVal('st-fog-vel-y', Number(item.velocityY) || 0);
+      setVal('st-fog-bob-speed', Number(item.bobSpeed) || 0);
+      setVal('st-fog-bob-amp', Number(item.bobAmplitude) || 0);
+      setVal('st-fog-sway-speed', Number(item.swaySpeed) || 0);
+      setVal('st-fog-sway-amp', Number(item.swayAmplitude) || 0);
+      setVal('st-fog-phase', Number(item.bobPhase) || 0);
+    }
+
+    let stageFogEditInProgress = false;
+    function ensureStageFogInspectorUI() {
+      const formEl = document.getElementById('stage-prop-form');
+      if (!formEl || document.getElementById('st-fog-motion-box')) return;
+
+      const box = document.createElement('div');
+      box.id = 'st-fog-motion-box';
+      box.className = 'hidden space-y-2 rounded-xl border border-cyan-500/40 bg-cyan-950/25 p-2.5 text-xs';
+      box.innerHTML = [
+        '<div class="flex items-center justify-between">',
+        '  <span class="font-bold text-cyan-300">FOG / BACKDROP MOTION</span>',
+        '  <button type="button" id="btn-st-fog-reset" class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-700 hover:text-white">Reset</button>',
+        '</div>',
+        '<div class="grid grid-cols-2 gap-1.5">',
+        '  <label class="flex items-center gap-1.5 text-[11px] font-bold text-cyan-100 cursor-pointer">',
+        '    <input id="st-fog-tile-x" type="checkbox" class="h-3.5 w-3.5 accent-cyan-400" />',
+        '    <span>Tile X (Horizontal)</span>',
+        '  </label>',
+        '  <label class="flex items-center gap-1.5 text-[11px] font-bold text-cyan-100 cursor-pointer">',
+        '    <input id="st-fog-tile-y" type="checkbox" class="h-3.5 w-3.5 accent-cyan-400" />',
+        '    <span>Tile Y (Vertical)</span>',
+        '  </label>',
+        '</div>',
+        '<div class="grid grid-cols-2 gap-1.5">',
+        '  <label class="block text-[10px] text-slate-300">Velocity X (px/s)',
+        '    <input id="st-fog-vel-x" type="number" min="-3000" max="3000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Velocity Y (px/s)',
+        '    <input id="st-fog-vel-y" type="number" min="-3000" max="3000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Bob Speed (Y)',
+        '    <input id="st-fog-bob-speed" type="number" min="0" max="20" step="0.05" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Bob Height (px)',
+        '    <input id="st-fog-bob-amp" type="number" min="0" max="1000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Sway Speed (X)',
+        '    <input id="st-fog-sway-speed" type="number" min="0" max="20" step="0.05" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Sway Width (px)',
+        '    <input id="st-fog-sway-amp" type="number" min="0" max="1000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300 col-span-2">Wave Phase Offset (s)',
+        '    <input id="st-fog-phase" type="number" min="-60" max="60" step="0.25" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>'
+      ].join('');
+
+      const shaderBox = document.getElementById('st-shader-fx-box');
+      if (shaderBox) shaderBox.insertAdjacentElement('afterend', box);
+      else formEl.appendChild(box);
+
+      document.getElementById('btn-st-fog-reset').addEventListener('click', () => {
+        const item = getSelectedStageItem();
+        if (!item) return;
+        recordStudioHistory();
+        delete item.tileX;
+        delete item.tileY;
+        delete item.velocityX;
+        delete item.velocityY;
+        delete item.bobSpeed;
+        delete item.bobAmplitude;
+        delete item.swaySpeed;
+        delete item.swayAmplitude;
+        delete item.bobPhase;
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageFogControls(item);
+        renderStageEditorCanvas();
+      });
+
+      const fogBindings = [
+        ['st-fog-tile-x', 'tileX', 'bool'],
+        ['st-fog-tile-y', 'tileY', 'bool'],
+        ['st-fog-vel-x', 'velocityX', 'num'],
+        ['st-fog-vel-y', 'velocityY', 'num'],
+        ['st-fog-bob-speed', 'bobSpeed', 'num'],
+        ['st-fog-bob-amp', 'bobAmplitude', 'num'],
+        ['st-fog-sway-speed', 'swaySpeed', 'num'],
+        ['st-fog-sway-amp', 'swayAmplitude', 'num'],
+        ['st-fog-phase', 'bobPhase', 'num']
+      ];
+
+      fogBindings.forEach(([id, key, type]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
+          const item = getSelectedStageItem();
+          if (!item) return;
+          if (!stageFogEditInProgress) {
+            recordStudioHistory();
+            stageFogEditInProgress = true;
+          }
+          if (type === 'bool') {
+            item[key] = el.checked;
+          } else {
+            const raw = String(el.value).trim();
+            if (raw === '' || raw === '-' || raw === '+') return;
+            const val = Number(raw);
+            if (!Number.isFinite(val)) return;
+            item[key] = val;
+          }
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageEditorCanvas();
+        });
+        el.addEventListener('change', () => { stageFogEditInProgress = false; });
+        el.addEventListener('blur', () => { stageFogEditInProgress = false; });
+      });
     }
 
     // Add Shape to Stage
@@ -1120,6 +1625,18 @@
           if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
         if (item.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(item.cropDir)) invalid('unknown crop direction.');
+        if (item.blend !== undefined && typeof item.blend !== 'string') invalid('blend must be text.');
+        if (item.shader !== undefined && (!item.shader || typeof item.shader !== 'object' || Array.isArray(item.shader))) {
+          invalid('shader must be an object.');
+        }
+        ['tileX', 'tileY'].forEach(prop => {
+          if (item[prop] !== undefined && typeof item[prop] !== 'boolean') invalid(`${prop} must be a boolean.`);
+        });
+        ['velocityX', 'velocityY', 'bobSpeed', 'bobAmplitude', 'swaySpeed', 'swayAmplitude', 'bobPhase'].forEach(prop => {
+          if (item[prop] !== undefined && !Number.isFinite(Number(item[prop]))) {
+            invalid(`${prop} must be a number.`);
+          }
+        });
         if (item.shape === 'polygon' && (!Array.isArray(item.points) || item.points.length < 3 ||
             !item.points.every(point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)))) {
           invalid('polygon needs at least three finite coordinate pairs.');
@@ -2572,6 +3089,285 @@
       });
     }
 
+    function getDefaultCharShader() {
+      return {
+        deltaScale: true,
+        brightness: 0,
+        contrast: 0,
+        saturation: 0,
+        hue: 0,
+        blur: 0,
+        tintEnabled: false,
+        tintColor: '#2e1a47',
+        tintAlpha: 0.2,
+        rimEnabled: false,
+        rimColor: '#e2e8f0',
+        rimIntensity: 0.75,
+        rimDistance: 6,
+        rimFeather: 2.5,
+        rimAngle: -90,
+        ignoreBlack: true
+      };
+    }
+
+    function ensureCharShader(sheet) {
+      if (!sheet) return getDefaultCharShader();
+      if (!sheet.shader || typeof sheet.shader !== 'object') {
+        sheet.shader = getDefaultCharShader();
+      } else {
+        if (sheet.shader.deltaScale !== true) {
+          ['brightness', 'contrast', 'saturation'].forEach(k => {
+            if (sheet.shader[k] !== undefined) sheet.shader[k] = Number(sheet.shader[k]) - 100;
+          });
+          sheet.shader.deltaScale = true;
+        }
+        sheet.shader = { ...getDefaultCharShader(), ...sheet.shader };
+      }
+      return sheet.shader;
+    }
+
+    function ensureExtraCharShaderInputs() {
+      const rimAngleEl = document.getElementById('char-fx-rim-angle');
+      const tintEnabledEl = document.getElementById('char-fx-tint-enabled');
+      if (!rimAngleEl) return;
+
+      let panel = rimAngleEl.parentElement;
+      while (panel && panel !== document.body && !Array.from(panel.querySelectorAll('button')).some(b => /reset/i.test(b.textContent))) {
+        panel = panel.parentElement;
+      }
+
+      if (panel && panel !== document.body) {
+        const resetBtn = Array.from(panel.querySelectorAll('button')).find(b => /reset/i.test(b.textContent));
+        if (resetBtn && !resetBtn.dataset.shaderResetBound) {
+          resetBtn.dataset.shaderResetBound = '1';
+          resetBtn.addEventListener('click', () => {
+            const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+            if (!sheet) return;
+            recordStudioHistory();
+            sheet.shader = getDefaultCharShader();
+            markActiveCharacterModified();
+            syncCharShaderControls(sheet);
+            renderCharEditorCanvas();
+          });
+        }
+      }
+
+      if (!document.getElementById('char-fx-rim-distance')) {
+        const extraRimBox = document.createElement('div');
+        extraRimBox.className = 'space-y-2 pt-1.5';
+        extraRimBox.innerHTML = [
+          '<div class="grid grid-cols-3 gap-1.5">',
+          '  <label class="block text-[10px] text-slate-300">Rim Width (px)',
+          '    <input id="char-fx-rim-distance" type="number" min="1" max="40" step="1" value="6" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+          '  </label>',
+          '  <label class="block text-[10px] text-slate-300">Rim Blur (px)',
+          '    <input id="char-fx-rim-feather" type="number" min="0" max="20" step="0.5" value="2.5" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+          '  </label>',
+          '  <label class="block text-[10px] text-slate-300">Rim Glow (0–1)',
+          '    <input id="char-fx-rim-intensity" type="number" min="0" max="1" step="0.05" value="0.75" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+          '  </label>',
+          '</div>',
+          '<label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer">',
+          '  <input id="char-fx-ignore-black" type="checkbox" checked class="h-3.5 w-3.5 accent-amber-400" />',
+          '  <span>Keep Black Lineart Dark (Exclude Black)</span>',
+          '</label>'
+        ].join('');
+        rimAngleEl.parentElement.insertAdjacentElement('afterend', extraRimBox);
+      }
+
+      if (!document.getElementById('char-fx-blur') && tintEnabledEl) {
+        const tintRow = tintEnabledEl.closest('div') || tintEnabledEl.parentElement;
+        const extraTintBlurBox = document.createElement('div');
+        extraTintBlurBox.className = 'grid grid-cols-2 gap-2 pt-1.5';
+        extraTintBlurBox.innerHTML = [
+          '<label class="block text-[10px] text-slate-300">Tint Strength (0–1)',
+          '  <input id="char-fx-tint-alpha" type="number" min="0" max="1" step="0.05" value="0.2" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+          '</label>',
+          '<label class="block text-[10px] text-slate-300">Sprite Blur (px)',
+          '  <input id="char-fx-blur" type="number" min="0" max="30" step="0.5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+          '</label>'
+        ].join('');
+        if (tintRow) tintRow.insertAdjacentElement('afterend', extraTintBlurBox);
+      }
+
+      [
+        ['char-fx-rim-feather', 'rimFeather', 'num'],
+        ['char-fx-ignore-black', 'ignoreBlack', 'bool']
+      ].forEach(([id, key, type]) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.shaderBound) return;
+        el.dataset.shaderBound = '1';
+        el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
+          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+          if (!sheet) return;
+          recordStudioHistory();
+          const fx = ensureCharShader(sheet);
+          fx[key] = type === 'bool' ? el.checked : Number(el.value);
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+        });
+      });
+
+      bindCharShaderControls();
+    }
+
+        function migrateLegacyCharacterShadersToStage() {
+      const song = AppState.activeSong;
+      const sheets = song?.customCharacters?.spriteSheets;
+      const items = song?.customStage?.items;
+      if (!sheets || !Array.isArray(items)) return;
+
+      Object.entries(sheets).forEach(([target, sheet]) => {
+        if (!sheet || !sheet.shader || !hasActiveShader(sheet.shader)) return;
+        const stageItem = items.find(it =>
+          it && it.type === 'character' &&
+          (it.lineId === target || it.role === target || it.id === `char-${target}`)
+        );
+        if (stageItem) {
+          if (!stageItem.shader || !hasActiveShader(stageItem.shader)) {
+            stageItem.shader = { ...getDefaultStageItemShader(), ...sheet.shader };
+            song.customStage.modified = true;
+          }
+          delete sheet.shader;
+        }
+      });
+    }
+
+    function syncCharShaderControls(sheet) {
+      migrateLegacyCharacterShadersToStage();
+      const hueEl = document.getElementById('char-fx-hue');
+      let charShaderPanel = hueEl ? hueEl.parentElement : null;
+      while (charShaderPanel && charShaderPanel !== document.body && !/shader\s*\/\s*color\s*fx/i.test(charShaderPanel.textContent || '')) {
+        charShaderPanel = charShaderPanel.parentElement;
+      }
+      if (charShaderPanel && charShaderPanel !== document.body) {
+        charShaderPanel.classList.add('hidden');
+      }
+      const fx = sheet ? ensureCharShader(sheet) : getDefaultCharShader();
+
+      const labelMap = {
+        'char-fx-brightness': /brightness/i,
+        'char-fx-contrast': /contrast/i,
+        'char-fx-saturation': /saturation/i,
+        'char-fx-hue': /hue/i
+      };
+      const setVal = (id, val) => {
+        const el = resolveCharShaderInput(id, labelMap[id] || null);
+        if (el) el.value = val;
+      };
+      const setChk = (id, val) => {
+        const el = resolveCharShaderInput(id, null);
+        if (el) el.checked = Boolean(val);
+      };
+
+      setVal('char-fx-brightness', fx.brightness);
+      setVal('char-fx-contrast', fx.contrast);
+      setVal('char-fx-saturation', fx.saturation);
+      setVal('char-fx-hue', fx.hue);
+      setVal('char-fx-blur', fx.blur);
+      setChk('char-fx-rim-enabled', fx.rimEnabled);
+      setVal('char-fx-rim-color', fx.rimColor);
+      setVal('char-fx-rim-intensity', fx.rimIntensity);
+      setVal('char-fx-rim-distance', fx.rimDistance);
+      setVal('char-fx-rim-feather', fx.rimFeather ?? 2.5);
+      setVal('char-fx-rim-angle', fx.rimAngle);
+      setChk('char-fx-ignore-black', fx.ignoreBlack !== false);
+      setChk('char-fx-tint-enabled', fx.tintEnabled || fx.tintAlpha > 0);
+      setVal('char-fx-tint-color', fx.tintColor);
+      setVal('char-fx-tint-alpha', fx.tintAlpha);
+    }
+
+    function resolveCharShaderInput(id, labelPattern) {
+      const byId = document.getElementById(id);
+      if (byId) return byId;
+      const hueEl = document.getElementById('char-fx-hue');
+      let root = hueEl ? hueEl.parentElement : null;
+      while (root && root !== document.body && !/shader\s*\/\s*color\s*fx/i.test(root.textContent || '')) {
+        root = root.parentElement;
+      }
+      if (!root || !labelPattern) return null;
+      const labels = Array.from(root.querySelectorAll('label, div, span'));
+      for (const lbl of labels) {
+        if (lbl.children.length <= 2 && labelPattern.test(lbl.textContent || '')) {
+          const inp = lbl.querySelector('input') || lbl.parentElement?.querySelector('input');
+          if (inp) {
+            if (!inp.id) inp.id = id;
+            return inp;
+          }
+        }
+      }
+      return null;
+    }
+
+    let charShaderEditInProgress = false;
+    function bindCharShaderControls() {
+      const fields = [
+        ['char-fx-brightness', 'brightness', 'num', /brightness/i],
+        ['char-fx-contrast', 'contrast', 'num', /contrast/i],
+        ['char-fx-saturation', 'saturation', 'num', /saturation/i],
+        ['char-fx-hue', 'hue', 'num', /hue/i],
+        ['char-fx-blur', 'blur', 'num', /blur/i],
+        ['char-fx-rim-enabled', 'rimEnabled', 'bool', /rim\s*light/i],
+        ['char-fx-rim-color', 'rimColor', 'str', null],
+        ['char-fx-rim-intensity', 'rimIntensity', 'num', /rim\s*glow/i],
+        ['char-fx-rim-distance', 'rimDistance', 'num', /rim\s*width/i],
+        ['char-fx-rim-angle', 'rimAngle', 'num', /rim\s*angle/i],
+        ['char-fx-tint-enabled', 'tintEnabled', 'bool', /tint/i],
+        ['char-fx-tint-color', 'tintColor', 'str', null],
+        ['char-fx-tint-alpha', 'tintAlpha', 'num', /tint\s*strength/i]
+      ];
+
+      fields.forEach(([id, key, type, pattern]) => {
+        const el = resolveCharShaderInput(id, pattern);
+        if (!el) return;
+        if (['brightness', 'contrast', 'saturation'].includes(key)) {
+          el.min = '-100';
+          el.max = '100';
+        }
+        if (el.dataset.shaderBound) return;
+        el.dataset.shaderBound = '1';
+
+        const evtName = type === 'bool' ? 'change' : 'input';
+        el.addEventListener(evtName, () => {
+          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+          if (!sheet) return;
+          if (!charShaderEditInProgress) {
+            recordStudioHistory();
+            charShaderEditInProgress = true;
+          }
+          const fx = ensureCharShader(sheet);
+          if (type === 'bool') {
+            fx[key] = el.checked;
+            if (key === 'tintEnabled') {
+              if (el.checked && !(fx.tintAlpha > 0)) fx.tintAlpha = 0.5;
+              if (!el.checked) fx.tintAlpha = 0;
+              const alphaEl = document.getElementById('char-fx-tint-alpha');
+              if (alphaEl) alphaEl.value = fx.tintAlpha;
+            }
+          } else if (type === 'num') {
+            const raw = String(el.value).trim();
+            if (raw === '' || raw === '-' || raw === '+') return;
+            const val = Number(raw);
+            if (!Number.isFinite(val)) return;
+            fx.deltaScale = true;
+            fx[key] = val;
+            if (key === 'tintAlpha') {
+              fx.tintEnabled = val > 0;
+              const chkEl = document.getElementById('char-fx-tint-enabled');
+              if (chkEl) chkEl.checked = fx.tintEnabled;
+            }
+          } else {
+            fx[key] = el.value;
+          }
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+        });
+        el.addEventListener('change', () => { charShaderEditInProgress = false; });
+        el.addEventListener('blur', () => { charShaderEditInProgress = false; });
+      });
+    }
+    bindCharShaderControls();
+
     function syncSpriteSheetControls() {
       const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       const props = document.getElementById('char-sprite-properties');
@@ -2616,8 +3412,12 @@
         if (atlasPngInput) atlasPngInput.value = '';
       }
       if (secondAtlasUrl) secondAtlasUrl.value = sheet ? (sheet.secondaryXmlUrl || '') : '';
+      const singTimeInput = document.getElementById('char-sprite-sing-time');
       if (!sheet) {
         if (flipXInput) flipXInput.checked = false;
+        if (singTimeInput) singTimeInput.value = 8;
+        syncCharShaderControls(null);
+        syncCharShaderControls(null);
         status.textContent = 'Paste public XML/Atlas and PNG links. Hosts must allow browser access (CORS).';
         document.getElementById('char-sprite-animation-list').replaceChildren();
         document.getElementById('char-sprite-prefix-options').replaceChildren();
@@ -2630,6 +3430,10 @@
       if (flipXInput) flipXInput.checked = Boolean(sheet.flipX);
       document.getElementById('char-sprite-scale-x').value = sheet.scaleX || 1;
       document.getElementById('char-sprite-scale-y').value = sheet.scaleY || 1;
+      if (singTimeInput) {
+        singTimeInput.value = Number.isFinite(Number(sheet.singTime)) ? Number(sheet.singTime) : 8;
+      }
+      syncCharShaderControls(sheet);
       const names = Object.keys(sheet.animations || {});
       names.forEach(name => {
         getSpriteAnimationSettings(sheet, name);
@@ -2997,6 +3801,7 @@
           scaleY: old.scaleY || 1,
           flipX: Boolean(document.getElementById('char-sprite-flip-x')?.checked),
           singTime: Number.isFinite(Number(old.singTime)) ? Number(old.singTime) : 4,
+          shader: old.shader ? { ...getDefaultCharShader(), ...old.shader } : getDefaultCharShader(),
           frameRate: loadedAtlasFPS || 24
         };
         markActiveCharacterModified();
@@ -3206,6 +4011,24 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         markActiveCharacterModified();
         renderCharEditorCanvas();
       });
+    }
+
+    const spriteSingTimeInput = document.getElementById('char-sprite-sing-time');
+    if (spriteSingTimeInput) {
+      spriteSingTimeInput.addEventListener('input', () => {
+        const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+        if (!sheet) return;
+        const value = Number(spriteSingTimeInput.value);
+        if (!Number.isFinite(value) || value < 0) return;
+        if (!spritePropertyEditInProgress) {
+          recordStudioHistory();
+          spritePropertyEditInProgress = true;
+        }
+        sheet.singTime = value;
+        markActiveCharacterModified();
+      });
+      spriteSingTimeInput.addEventListener('change', () => { spritePropertyEditInProgress = false; });
+      spriteSingTimeInput.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
     }
 
     document.getElementById('btn-char-add-animation').addEventListener('click', () => {
@@ -3464,6 +4287,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       document.getElementById('ch-prop-cropped').checked = Boolean(shape.cropped);
       document.getElementById('ch-crop-dir-wrap').classList.toggle('hidden', !shape.cropped);
       document.getElementById('ch-prop-crop-dir').value = shape.cropDir || 'top';
+      //aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2
     }
 
     document.querySelectorAll('.btn-add-char-shape').forEach(btn => {
@@ -3659,6 +4483,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           if (part[key] !== undefined && typeof part[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
         if (part.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(part.cropDir)) invalid('unknown crop direction.');
+        if (part.blend !== undefined && typeof part.blend !== 'string') invalid('blend must be text.');
         if (part.poseVis !== undefined && !Object.prototype.hasOwnProperty.call(LEGACY_POSE_VISIBILITY, part.poseVis)) {
           invalid('unknown legacy pose visibility.');
         }
@@ -3711,6 +4536,26 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           }
           if (sheet.singTime !== undefined && (!Number.isFinite(sheet.singTime) || sheet.singTime < 0)) {
             throw new Error(`${labelPrefix}: singTime must be a non-negative number.`);
+          }
+          if (sheet.shader !== undefined) {
+            if (!sheet.shader || typeof sheet.shader !== 'object' || Array.isArray(sheet.shader)) {
+              throw new Error(`${labelPrefix}: shader must be an object.`);
+            }
+            ['brightness', 'contrast', 'saturation', 'hue', 'blur', 'tintAlpha', 'rimIntensity', 'rimDistance', 'rimAngle'].forEach(key => {
+              if (sheet.shader[key] !== undefined && !Number.isFinite(sheet.shader[key])) {
+                throw new Error(`${labelPrefix}: shader.${key} must be a finite number.`);
+              }
+            });
+            ['tintEnabled', 'rimEnabled'].forEach(key => {
+              if (sheet.shader[key] !== undefined && typeof sheet.shader[key] !== 'boolean') {
+                throw new Error(`${labelPrefix}: shader.${key} must be true or false.`);
+              }
+            });
+            ['tintColor', 'rimColor'].forEach(key => {
+              if (sheet.shader[key] !== undefined && typeof sheet.shader[key] !== 'string') {
+                throw new Error(`${labelPrefix}: shader.${key} must be a color string.`);
+              }
+            });
           }
           Object.entries(sheet.animations).forEach(([name, frames]) => {
             if (!name || !Array.isArray(frames) || !frames.length) {
@@ -4537,13 +5382,36 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
     });
     document.getElementById('btn-ed-remove-stacked').addEventListener('click', removeStackedNotes);
 
+    const ALLOWED_NON_NUMERIC_DIFFS = new Set(['??']);
+
+    function normalizeDifficultyDisplay(rawVal, fallback = 15) {
+      if (typeof rawVal === 'string') {
+        const trimmed = rawVal.trim();
+        if (ALLOWED_NON_NUMERIC_DIFFS.has(trimmed)) return trimmed;
+        if (/^\d+$/.test(trimmed)) {
+          const n = Math.min(99, Math.max(0, parseInt(trimmed, 10)));
+          return n < 10 ? `0${n}` : String(n);
+        }
+      } else if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
+        const n = Math.min(99, Math.max(0, Math.floor(rawVal)));
+        return n < 10 ? `0${n}` : String(n);
+      }
+      const fb = typeof fallback === 'string' && ALLOWED_NON_NUMERIC_DIFFS.has(fallback)
+        ? fallback
+        : Math.min(99, Math.max(0, parseInt(fallback, 10) || 15));
+      return typeof fb === 'string' ? fb : (fb < 10 ? `0${fb}` : String(fb));
+    }
+
     function openMetadataModal() {
       const s = AppState.activeSong;
       document.getElementById('meta-song-name').value = s.title || '';
       document.getElementById('meta-opponent').value = s.opponent || 'Rival';
       document.getElementById('meta-bpm').value = s.bpm || 120;
       document.getElementById('meta-category').value = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
-      document.getElementById('meta-diff-num').value = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15)));
+      const diffInput = document.getElementById('meta-diff-num');
+      diffInput.type = 'text';
+      diffInput.maxLength = 2;
+      diffInput.value = normalizeDifficultyDisplay(s.difficultyNum, 15);
       document.getElementById('meta-diff-name').value = s.difficultyName || 'Normal';
       const modal = document.getElementById('modal-ed-metadata');
       modal.classList.remove('hidden');
@@ -4564,16 +5432,25 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       closeMetadataModal();
     });
     document.getElementById('btn-meta-save').addEventListener('click', () => {
+      const rawInput = document.getElementById('meta-diff-num').value.trim();
+      const isWhitelistedText = ALLOWED_NON_NUMERIC_DIFFS.has(rawInput);
+      const isValidDigits = /^\d{1,2}$/.test(rawInput);
+      if (!isWhitelistedText && !isValidDigits) {
+        SoundEngine.playMenuSFX('cancel');
+        showToast('Difficulty number must be 00–99 or "??".', '#ff3355');
+        return;
+      }
+
       recordStudioHistory();
       const s = AppState.activeSong;
       const parsedBpm = parseInt(document.getElementById('meta-bpm').value, 10);
-      const rawDiffNum = parseInt(document.getElementById('meta-diff-num').value, 10);
       s.title = document.getElementById('meta-song-name').value.trim() || 'Untitled Track';
       s.opponent = document.getElementById('meta-opponent').value.trim() || 'Rival';
       s.bpm = parsedBpm >= 40 && parsedBpm <= 320 ? parsedBpm : s.bpm;
       s.category = document.getElementById('meta-category').value.trim() || 'Custom Mods';
-      s.difficultyNum = isNaN(rawDiffNum) ? 15 : Math.min(99, Math.max(1, rawDiffNum));
+      s.difficultyNum = isWhitelistedText ? rawInput : Math.min(99, Math.max(0, parseInt(rawInput, 10)));
       s.difficultyName = document.getElementById('meta-diff-name').value.trim() || 'Normal';
+      const diffBadgeText = normalizeDifficultyDisplay(s.difficultyNum, 15);
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;
       if (MediaController.isPlaying && MediaController.mode === 'synth') SoundEngine.startSynthBacking(s.bpm, MediaController.getCurrentTimeSec());
@@ -4581,8 +5458,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       refreshMenuSongList();
       closeMetadataModal();
       SoundEngine.playMenuSFX('confirm');
-      showToast(`Saved metadata (${s.category} • ${s.difficultyName} ${String(s.difficultyNum).padStart(2, '0')})!`, '#26ff6b');
+      showToast(`Saved metadata (${s.category} • ${s.difficultyName} ${diffBadgeText})!`, '#26ff6b');
     });
+
 
     document.getElementById('btn-ed-playtest').addEventListener('click', () => {
       MediaController.stopAll();

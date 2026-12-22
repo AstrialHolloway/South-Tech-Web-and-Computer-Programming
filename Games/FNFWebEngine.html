@@ -1698,9 +1698,43 @@
                 <input id="char-sprite-scale-y" type="number" min="0.05" max="10" step="0.05" value="1" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
               </label>
             </div>
-            <label class="block text-[10px] text-slate-400">Sing Time (steps)
-              <input id="char-sprite-sing-time" type="number" min="1" max="32" step="0.5" value="8" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
-            </label>
+            <!-- Shader / Adjust Color & Rim Light -->
+            <div class="space-y-1.5 border-t border-slate-700 pt-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono-code text-[10px] font-bold text-amber-300">SHADER / COLOR FX</span>
+                <button id="btn-char-shader-reset" type="button" class="text-[10px] font-mono-code text-slate-400 hover:text-white underline">Reset</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-400">
+                <label>Hue (°)
+                  <input id="char-fx-hue" type="number" min="-180" max="180" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+                </label>
+                <label>Saturation (%)
+                  <input id="char-fx-sat" type="number" min="-100" max="100" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+                </label>
+                <label>Brightness (%)
+                  <input id="char-fx-bright" type="number" min="-100" max="100" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+                </label>
+                <label>Contrast (%)
+                  <input id="char-fx-contrast" type="number" min="-100" max="100" step="1" value="0" class="w-full px-2 py-1 rounded bg-black border border-slate-600 text-xs text-white" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 text-[10px] text-slate-400 pt-1">
+                <label class="flex items-center gap-1.5">
+                  <input id="char-fx-rim-enabled" type="checkbox" class="accent-amber-400" />
+                  <span>Rim Light</span>
+                </label>
+                <input id="char-fx-rim-color" type="color" value="#ffe600" class="w-full h-6 rounded bg-black border border-slate-600 cursor-pointer" />
+                <label class="col-span-2 flex flex-col gap-0.5 text-[10px] text-slate-400">
+                  <span>Rim Angle (°)</span>
+                  <input id="char-fx-rim-angle" type="range" min="-180" max="180" step="1" value="-90" class="w-full accent-amber-400 cursor-pointer" />
+                </label>
+                <label class="flex items-center gap-1.5">
+                  <input id="char-fx-tint-enabled" type="checkbox" class="accent-pink-400" />
+                  <span>Tint</span>
+                </label>
+                <input id="char-fx-tint-color" type="color" value="#ff2a85" class="w-full h-6 rounded bg-black border border-slate-600 cursor-pointer" />
+              </div>
+            </div>
 
             <!-- Linked Additional Sprite Sheets / Texture Atlases -->
             <div class="space-y-1.5 border-t border-slate-700 pt-2">
