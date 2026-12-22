@@ -1705,7 +1705,8 @@ const _animateMaskPool = [];
       const theme = song && song.customStage && song.customStage.theme;
       const useBasement = theme && theme !== 'auto' ? theme === 'basement' : isSkidAndPumpSong(song);
       if (useBasement) {
-        const flash = updateSpookyLightning(performance.now() / 1000);
+        const hasCustomLightning = Boolean(song?.customStage?.lightningEnabled);
+        const flash = hasCustomLightning ? 0 : updateSpookyLightning(performance.now() / 1000);
 
         // Dark Spooky Mansion / Basement Walls
         const wallGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -2549,15 +2550,41 @@ const _animateMaskPool = [];
                 : (altIdleMap[spriteTarget] || altIdleMap[isPlayer ? 'player' : 'opponent'])
             ));
             const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
+            const baseCharOpacity = item.opacity !== undefined ? item.opacity : 1;
             drawSpriteSheetCharacter(
               ctx, spriteSheet, item.x, item.y, pose,
               item.scaleX || 1, item.scaleY || 1,
-              item.opacity !== undefined ? item.opacity : 1,
+              baseCharOpacity,
               nowSec, effectiveLinePose, isAltIdle,
               false,
               spriteTarget,
               item.shader || null
             );
+
+            // Render Erect Spooky "Cover Character" (Cov Char) overlay ONLY when stage lightning is enabled in Erect mode
+            const isErectLightningStage = Boolean(
+              song?.customStage?.lightningEnabled && song?.customStage?.lightningMode === 'erect'
+            );
+            const covTargetKey = `cov-${spriteTarget}`;
+            const covSheet = isErectLightningStage
+              ? (song?.customCharacters?.spriteSheets?.[covTargetKey] || spriteSheet?.coverSheet || null)
+              : null;
+            const covAlpha = !isErectLightningStage
+              ? 0
+              : (typeof SpookyLightningController !== 'undefined'
+                  ? SpookyLightningController.getCoverCharacterOpacity(song)
+                  : 1);
+            if (covSheet && covAlpha > 0.001) {
+              drawSpriteSheetCharacter(
+                ctx, covSheet, item.x, item.y, pose,
+                item.scaleX || 1, item.scaleY || 1,
+                baseCharOpacity * covAlpha,
+                nowSec, effectiveLinePose, isAltIdle,
+                false,
+                covTargetKey,
+                item.shader || null
+              );
+            }
             ctx.restore();
             if (!sawFrontDrawn && isPlayer && typeof SawAttackController !== 'undefined') {
               SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-front');

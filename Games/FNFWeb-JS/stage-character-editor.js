@@ -1552,6 +1552,12 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           (!Number.isFinite(stage.cameraSpeed) || stage.cameraSpeed < 0.1 || stage.cameraSpeed > 50)) {
         throw new Error('cameraSpeed must be between 0.1 and 50.');
       }
+      if (stage.lightningEnabled !== undefined && typeof stage.lightningEnabled !== 'boolean') {
+        throw new Error('lightningEnabled must be true or false.');
+      }
+      if (stage.lightningMode !== undefined && !['normal', 'erect'].includes(stage.lightningMode)) {
+        throw new Error('lightningMode must be "normal" or "erect".');
+      }
       if (stage.cameraPositions !== undefined) {
         if (!stage.cameraPositions || typeof stage.cameraPositions !== 'object' || Array.isArray(stage.cameraPositions)) {
           throw new Error('cameraPositions must be an object.');
@@ -2579,7 +2585,8 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
     function getCharTargetParts(target) {
       const characters = AppState.activeSong.customCharacters;
-      if (target === 'opponent' || target === 'player') return characters[target];
+      const baseTarget = String(target || 'opponent').startsWith('cov-') ? String(target).slice(4) : target;
+      if (baseTarget === 'opponent' || baseTarget === 'player') return characters[baseTarget];
       const lines = getSongStrumLines(AppState.activeSong);
       const line = lines.find(entry => entry.id === target);
       if (!line) return characters.opponent;
@@ -2649,9 +2656,11 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     }
 
     function syncCharTargetOptions() {
+      syncStageLightningControls();
       const select = document.getElementById('char-target-line');
       if (!select) return;
-      const lines = getSongStrumLines(AppState.activeSong);
+      const song = AppState.activeSong;
+      const lines = getSongStrumLines(song);
       select.replaceChildren();
       lines.forEach((line, index) => {
         const option = document.createElement('option');
@@ -2659,6 +2668,20 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         option.textContent = `${getStrumLineDisplayName(line, index)} — ${line.attachment}${line.playable ? ' (playable)' : ''}`;
         select.appendChild(option);
       });
+
+      const hasErectLightning = Boolean(song?.customStage?.lightningEnabled && song?.customStage?.lightningMode === 'erect');
+      if (hasErectLightning) {
+        lines.forEach((line, index) => {
+          const option = document.createElement('option');
+          option.value = `cov-${line.id}`;
+          option.textContent = `Cov Char — ${getStrumLineDisplayName(line, index)}`;
+          select.appendChild(option);
+        });
+      }
+
+      if (!hasErectLightning && String(EditorState.selectedCharTarget || '').startsWith('cov-')) {
+        EditorState.selectedCharTarget = EditorState.selectedCharTarget.slice(4) || 'opponent';
+      }
       select.value = EditorState.selectedCharTarget;
     }
 
@@ -4287,23 +4310,40 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       });
     }
 
-    const spriteSingTimeInput = document.getElementById('char-sprite-sing-time');
-    if (spriteSingTimeInput) {
-      spriteSingTimeInput.addEventListener('input', () => {
-        const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
-        if (!sheet) return;
-        const value = Number(spriteSingTimeInput.value);
-        if (!Number.isFinite(value) || value < 0) return;
-        if (!spritePropertyEditInProgress) {
-          recordStudioHistory();
-          spritePropertyEditInProgress = true;
-        }
-        sheet.singTime = value;
-        markActiveCharacterModified();
-      });
-      spriteSingTimeInput.addEventListener('change', () => { spritePropertyEditInProgress = false; });
-      spriteSingTimeInput.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
-    }
+    (function ensureCharacterSingTimeUI() {
+      const propsContainer = document.getElementById('char-sprite-properties');
+      if (propsContainer && !document.getElementById('char-sprite-sing-time')) {
+        const wrap = document.createElement('label');
+        wrap.className = 'block space-y-1 text-xs text-slate-200 mt-2';
+        wrap.innerHTML = `
+          <span class="font-bold text-cyan-300">Sing Time (Steps — 4 = 1 beat, 8 = 2 beats)</span>
+          <input id="char-sprite-sing-time" type="number" min="0" max="64" step="0.5" value="8"
+            class="w-full rounded-lg border border-slate-700 bg-black/70 px-2.5 py-1.5 text-xs text-white" />
+        `;
+        const scaleInput = document.getElementById('char-sprite-scale-y');
+        const anchor = scaleInput ? scaleInput.closest('div, label') : null;
+        if (anchor) anchor.insertAdjacentElement('afterend', wrap);
+        else propsContainer.appendChild(wrap);
+      }
+
+      const spriteSingTimeInput = document.getElementById('char-sprite-sing-time');
+      if (spriteSingTimeInput) {
+        spriteSingTimeInput.addEventListener('input', () => {
+          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+          if (!sheet) return;
+          const value = Number(spriteSingTimeInput.value);
+          if (!Number.isFinite(value) || value < 0) return;
+          if (!spritePropertyEditInProgress) {
+            recordStudioHistory();
+            spritePropertyEditInProgress = true;
+          }
+          sheet.singTime = value;
+          markActiveCharacterModified();
+        });
+        spriteSingTimeInput.addEventListener('change', () => { spritePropertyEditInProgress = false; });
+        spriteSingTimeInput.addEventListener('blur', () => { spritePropertyEditInProgress = false; });
+      }
+    })();
 
     document.getElementById('btn-char-add-animation').addEventListener('click', () => {
       const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
@@ -4882,6 +4922,14 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         };
 
         validateSheetEntry(data.spriteSheet);
+        if (data.spriteSheet.coverSheet !== undefined && data.spriteSheet.coverSheet !== null) {
+          validateSheetEntry(data.spriteSheet.coverSheet, 'Cover character sheet');
+          if (Array.isArray(data.spriteSheet.coverSheet.linkedSheets)) {
+            data.spriteSheet.coverSheet.linkedSheets.forEach((linked, idx) => {
+              validateSheetEntry(linked, `Cover linked sheet ${idx + 1}`);
+            });
+          }
+        }
         if (Array.isArray(data.spriteSheet.linkedSheets)) {
           data.spriteSheet.linkedSheets.forEach((linked, idx) => {
             validateSheetEntry(linked, `Linked sheet ${idx + 1}`);
@@ -4892,7 +4940,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     function sanitizeSpriteSheetForExport(sheet) {
       if (!sheet || typeof sheet !== 'object') return null;
-      const { _cachedAsset, _cachedAssetUrl, _baseAnimations, atlasData, linkedSheets, ...rest } = sheet;
+      const { _cachedAsset, _cachedAssetUrl, _baseAnimations, atlasData, linkedSheets, coverSheet, ...rest } = sheet;
       const isAtlas = Boolean(
         rest.format === 'atlas' ||
         rest.isTextureAtlas ||
@@ -4980,9 +5028,18 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     document.getElementById('btn-char-export').addEventListener('click', () => {
       const target = EditorState.selectedCharTarget;
+      const baseTarget = String(target || 'opponent').startsWith('cov-') ? String(target).slice(4) : target;
       try {
         const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
         const cleanSpriteSheet = sanitizeSpriteSheetForExport(spriteSheet);
+        // If exporting a base character (not already a cov- target), attach its paired cover character if one exists
+        if (cleanSpriteSheet && !String(target).startsWith('cov-')) {
+          const covSheet = getCharacterSpriteSheet(AppState.activeSong, `cov-${baseTarget}`);
+          const cleanCovSheet = sanitizeSpriteSheetForExport(covSheet);
+          if (cleanCovSheet) {
+            cleanSpriteSheet.coverSheet = cleanCovSheet;
+          }
+        }
         const characterJson = {
           version: 1,
           parts: cleanSpriteSheet ? [] : getActiveCharacterShapes(),
@@ -5033,8 +5090,22 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
         if (data.spriteSheet) {
+          const embeddedCover = data.spriteSheet.coverSheet && typeof data.spriteSheet.coverSheet === 'object'
+            ? data.spriteSheet.coverSheet
+            : null;
+          delete data.spriteSheet.coverSheet;
           await hydrateImportedSpriteSheet(data.spriteSheet);
           song.customCharacters.spriteSheets[target] = data.spriteSheet;
+
+          const baseTarget = String(target).startsWith('cov-') ? String(target).slice(4) : target;
+          if (!String(target).startsWith('cov-')) {
+            if (embeddedCover) {
+              await hydrateImportedSpriteSheet(embeddedCover);
+              song.customCharacters.spriteSheets[`cov-${baseTarget}`] = embeddedCover;
+            } else {
+              delete song.customCharacters.spriteSheets[`cov-${baseTarget}`];
+            }
+          }
         } else {
           delete song.customCharacters.spriteSheets[target];
         }
@@ -5085,9 +5156,11 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       ctx.scale(cameraZoom, cameraZoom);
       ctx.translate(-640, -360);
 
-      const isPlayer = EditorState.selectedCharTarget === 'player';
+      const activeCharTarget = String(EditorState.selectedCharTarget || 'opponent');
+      const baseCharTarget = activeCharTarget.startsWith('cov-') ? activeCharTarget.slice(4) : activeCharTarget;
+      const isPlayer = baseCharTarget === 'player';
       const bfPose = isPlayer ? EditorState.charTestPose : -1;
-      const cpuPose = EditorState.selectedCharTarget === 'opponent' ? EditorState.charTestPose : -1;
+      const cpuPose = baseCharTarget === 'opponent' ? EditorState.charTestPose : -1;
 
       // Render active stage with live characters
       const nowSec = performance.now() / 1000;

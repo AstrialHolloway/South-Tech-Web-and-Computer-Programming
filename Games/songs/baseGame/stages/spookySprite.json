@@ -14,7 +14,8 @@
       "opacity": 1,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-sprite-1797255247316-221",
@@ -558,7 +559,8 @@
           }
         ]
       },
-      "originTopLeft": true
+      "originTopLeft": true,
+      "blend": "normal"
     },
     {
       "id": "char-opponent",
@@ -574,7 +576,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-player",
@@ -590,7 +593,8 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "blend": "normal"
     }
   ],
   "groups": [],

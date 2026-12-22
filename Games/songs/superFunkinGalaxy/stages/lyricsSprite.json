@@ -12,7 +12,11 @@
       "scaleY": 1,
       "opacity": 1,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-player",
@@ -20,12 +24,37 @@
       "role": "player",
       "name": "Player Character (BF)",
       "x": 550,
-      "y": 510,
+      "y": 720,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 1,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.2,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 6,
+        "rimFeather": 2.5,
+        "rimAngle": -90,
+        "ignoreBlack": true
+      }
     },
     {
       "id": "st-image-1797034886407-629",
@@ -38,22 +67,65 @@
       "scaleY": 1,
       "opacity": 1,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-opponent",
       "type": "character",
       "role": "opponent",
       "name": "Opponent Character",
-      "x": 1060,
-      "y": 537,
+      "x": 1059,
+      "y": 569,
       "scaleX": 0.15,
       "scaleY": 0.15,
       "opacity": 1,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.2,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 6,
+        "rimFeather": 2.5,
+        "rimAngle": -90,
+        "ignoreBlack": true
+      }
     }
   ],
   "theme": "auto",
-  "cameraZoom": 0.7
+  "cameraZoom": 0.85,
+  "cameraPositions": {
+    "opponent": {
+      "x": 460,
+      "y": 360
+    },
+    "center": {
+      "x": 640,
+      "y": 360
+    },
+    "player": {
+      "x": 820,
+      "y": 360
+    }
+  }
 }

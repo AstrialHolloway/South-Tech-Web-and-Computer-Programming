@@ -1485,11 +1485,83 @@
       image.src = url;
     });
 
+    function ensureStageLightningControls() {
+      const presetSel = document.getElementById('select-stage-preset');
+      const anchor = presetSel ? presetSel.closest('div, label') : document.getElementById('stage-prop-form');
+      if (!anchor || document.getElementById('st-lightning-panel')) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'st-lightning-panel';
+      wrap.className = 'mt-2 space-y-2 rounded-xl border border-indigo-500/50 bg-indigo-950/30 p-2.5 text-xs';
+      wrap.innerHTML = [
+        '<label class="flex items-center justify-between gap-2 font-bold text-indigo-200 cursor-pointer">',
+        '  <span>⚡ Lightning events?</span>',
+        '  <input id="st-lightning-enabled" type="checkbox" class="h-4 w-4 accent-indigo-400 cursor-pointer" />',
+        '</label>',
+        '<div id="st-lightning-mode-wrap" class="hidden space-y-1 pt-1.5 border-t border-indigo-500/30">',
+        '  <label class="block text-[10px] font-bold text-slate-300">Lightning Stage Style</label>',
+        '  <select id="st-lightning-mode" class="w-full rounded-lg border border-indigo-500/60 bg-black px-2 py-1 text-xs text-white">',
+        '    <option value="normal">Normal</option>',
+        '    <option value="erect">Erect</option>',
+        '  </select>',
+        '</div>'
+      ].join('');
+
+      if (presetSel && presetSel.closest('div, label')) {
+        anchor.insertAdjacentElement('afterend', wrap);
+      } else {
+        anchor.insertAdjacentElement('beforebegin', wrap);
+      }
+
+      const chk = document.getElementById('st-lightning-enabled');
+      const modeWrap = document.getElementById('st-lightning-mode-wrap');
+      const modeSel = document.getElementById('st-lightning-mode');
+
+      chk.addEventListener('change', () => {
+        const song = AppState.activeSong;
+        if (!song) return;
+        if (!song.customStage) song.customStage = createDefaultStageData(song);
+        recordStudioHistory();
+        song.customStage.lightningEnabled = chk.checked;
+        if (!song.customStage.lightningMode) song.customStage.lightningMode = 'normal';
+        song.customStage.modified = true;
+        modeWrap.classList.toggle('hidden', !chk.checked);
+        updateStudioCustomBadge();
+        if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+        renderStageEditorCanvas();
+      });
+
+      modeSel.addEventListener('change', () => {
+        const song = AppState.activeSong;
+        if (!song || !song.customStage) return;
+        recordStudioHistory();
+        song.customStage.lightningMode = modeSel.value;
+        song.customStage.modified = true;
+        updateStudioCustomBadge();
+        if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+        renderStageEditorCanvas();
+      });
+    }
+
+    function syncStageLightningControls() {
+      ensureStageLightningControls();
+      const st = AppState.activeSong?.customStage;
+      const enabled = Boolean(st && st.lightningEnabled);
+      const mode = (st && st.lightningMode === 'erect') ? 'erect' : 'normal';
+      const chk = document.getElementById('st-lightning-enabled');
+      const modeWrap = document.getElementById('st-lightning-mode-wrap');
+      const modeSel = document.getElementById('st-lightning-mode');
+      if (chk) chk.checked = enabled;
+      if (modeSel) modeSel.value = mode;
+      if (modeWrap) modeWrap.classList.toggle('hidden', !enabled);
+    }
+
     function ensureSongStageInitialized() {
       const song = AppState.activeSong;
       if (!song.customStage || !Array.isArray(song.customStage.items)) {
         song.customStage = createDefaultStageData(song);
       }
+      syncStageLightningControls();
       getSongStrumLines(song).forEach((line, index) => {
         if (line.id === 'opponent' || line.id === 'player') return;
         const existing = song.customStage.items.find(item => item.type === 'character' && item.lineId === line.id);
@@ -1554,8 +1626,10 @@
     function ensureSongCharactersInitialized() {
       const song = AppState.activeSong;
       const currentLines = getSongStrumLines(song);
-      if (EditorState.selectedCharTarget !== 'opponent' && EditorState.selectedCharTarget !== 'player' &&
-          !currentLines.some(line => line.id === EditorState.selectedCharTarget)) {
+      const rawTarget = String(EditorState.selectedCharTarget || 'opponent');
+      const baseTarget = rawTarget.startsWith('cov-') ? rawTarget.slice(4) : rawTarget;
+      if (baseTarget !== 'opponent' && baseTarget !== 'player' &&
+          !currentLines.some(line => line.id === baseTarget)) {
         EditorState.selectedCharTarget = 'opponent';
       }
       if (!song.customCharacters) {
@@ -1583,14 +1657,14 @@
       if (!song.customCharacters.playerOutline) song.customCharacters.playerOutline = createDefaultCharacterOutline();
       if (!song.customCharacters.lines) song.customCharacters.lines = {};
       if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
-      const selectedLine = EditorState.selectedCharTarget === 'opponent' || EditorState.selectedCharTarget === 'player'
-        ? null : currentLines.find(line => line.id === EditorState.selectedCharTarget);
+      const selectedLine = (baseTarget === 'opponent' || baseTarget === 'player')
+        ? null : (Array.isArray(currentLines) ? currentLines.find(line => line.id === baseTarget) : null);
       const preset = selectedLine ? selectedLine.preset
-        : song.customCharacters[EditorState.selectedCharTarget + 'Preset'];
+        : song.customCharacters[baseTarget + 'Preset'];
       document.getElementById('select-char-preset').value = preset || 'custom';
       const list = selectedLine
         ? (song.customCharacters.lines[selectedLine.id] || (song.customCharacters.lines[selectedLine.id] = createDefaultCharacterParts(selectedLine.preset || 'dad', song)))
-        : song.customCharacters[EditorState.selectedCharTarget];
+        : (song.customCharacters[baseTarget] || (song.customCharacters[baseTarget] = createDefaultCharacterParts(baseTarget, song)));
       if (selectedLine) {
         if (!song.customCharacters.linesOutline) song.customCharacters.linesOutline = {};
         if (!song.customCharacters.linesOutline[selectedLine.id]) {

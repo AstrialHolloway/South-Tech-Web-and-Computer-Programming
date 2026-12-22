@@ -847,6 +847,191 @@
       }
     };
 
+    const SPOOKY_THUNDER_URLS = [
+      'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/sounds/Thunder_1.ogg',
+      'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/sounds/Thunder_2.ogg'
+    ];
+
+    const SpookyLightningController = {
+      enabled: false,
+      mode: 'normal', // 'normal' | 'erect'
+      lightningStrikeBeat: 0,
+      lightningOffset: 8,
+      lastCheckedBeat: -1,
+      lightAlpha: 0, // 0 = dark (Cov Char visible), 1 = full lightning (bgLight/stairsLight visible, Cov Char hidden)
+      holdTimerSec: 0,
+      fadeTimerSec: 0,
+      fadeDurationSec: 1.5,
+      bgResetTimerSec: 0,
+      activeSounds: new Set(),
+
+      reset(song = AppState?.activeSong) {
+        this.stopSounds();
+        const st = song?.customStage;
+        this.enabled = Boolean(st && st.lightningEnabled);
+        this.mode = (st && st.lightningMode === 'erect') ? 'erect' : 'normal';
+        this.lightningStrikeBeat = 0;
+        this.lightningOffset = 16 + Math.floor(Math.random() * 13); // Wait 16–28 beats before first strike
+        this.lastCheckedBeat = -1;
+        this.lightAlpha = 0;
+        this.holdTimerSec = 0;
+        this.fadeTimerSec = 0;
+        this.bgResetTimerSec = 0;
+        if (this.enabled) {
+          this.syncStageLayers(song);
+        }
+      },
+
+      stopSounds() {
+        for (const a of this.activeSounds) {
+          try { a.pause(); a.src = ''; } catch (_) {}
+        }
+        this.activeSounds.clear();
+      },
+
+      pauseSounds() {
+        for (const a of this.activeSounds) {
+          try { if (!a.paused && !a.ended) a.pause(); } catch (_) {}
+        }
+      },
+
+      resumeSounds() {
+        for (const a of this.activeSounds) {
+          try { if (a.paused && !a.ended) a.play().catch(() => {}); } catch (_) {}
+        }
+      },
+
+      playThunder() {
+        const url = SPOOKY_THUNDER_URLS[Math.floor(Math.random() * SPOOKY_THUNDER_URLS.length)];
+        const vol = Math.max(0, Math.min(1, Number(AppState?.options?.volume) || 1));
+        const audio = new Audio(url);
+        audio.volume = vol;
+        this.activeSounds.add(audio);
+        const cleanup = () => this.activeSounds.delete(audio);
+        audio.addEventListener('ended', cleanup, { once: true });
+        audio.addEventListener('error', cleanup, { once: true });
+        if (!GameState.paused) {
+          audio.play().catch(cleanup);
+        }
+      },
+
+      triggerFearAnimations(song) {
+        if (!song || !GameState?.linePoses) return;
+        const nowSec = performance.now() / 1000;
+        const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+        const targets = ['player', 'gf', ...lines.map(l => l.id)];
+        const seen = new Set();
+
+        targets.forEach(lineId => {
+          if (!lineId || seen.has(lineId) || lineId === 'opponent') return;
+          seen.add(lineId);
+          const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, lineId) : null;
+          if (!sheet) return;
+          const merged = typeof getMergedSheetAnimations === 'function' ? getMergedSheetAnimations(sheet) : (sheet.animations || {});
+          const fearAnim = Object.keys(merged).find(k => /^scared$/i.test(k))
+            || Object.keys(merged).find(k => /scared|fear/i.test(k));
+          if (fearAnim) {
+            GameState.linePoses[lineId] = {
+              pose: -1,
+              animation: fearAnim,
+              revertToIdle: true,
+              timer: 1.35,
+              startedAt: nowSec
+            };
+          }
+        });
+      },
+
+      strike(beat, song) {
+        this.lightningStrikeBeat = beat;
+        this.lightningOffset = 18 + Math.floor(Math.random() * 19); // 18–36 beats between strikes
+        this.playThunder();
+        this.triggerFearAnimations(song);
+
+        if (this.mode === 'erect') {
+          this.lightAlpha = 1;
+          this.holdTimerSec = 0.06;
+          this.fadeTimerSec = 1.5;
+          this.fadeDurationSec = 1.5;
+          this.syncStageLayers(song);
+        } else {
+          // Normal Spooky Mansion: play "halloweem bg lightning strike" on the 'bg' spritesheet
+          const items = song?.customStage?.items;
+          if (Array.isArray(items)) {
+            const bgItem = items.find(it => it && it.type === 'spritesheet' && (it.name === 'bg' || it.animations?.['halloweem bg lightning strike']));
+            if (bgItem && bgItem.animations?.['halloweem bg lightning strike']) {
+              bgItem.defaultAnimation = 'halloweem bg lightning strike';
+              bgItem._startedAt = performance.now() / 1000;
+              bgItem.looping = false;
+              const frames = bgItem.animations['halloweem bg lightning strike'];
+              const fps = Number(bgItem.frameRate) || 24;
+              this.bgResetTimerSec = Math.max(0.5, frames.length / fps);
+            }
+          }
+        }
+      },
+
+      syncStageLayers(song) {
+        const items = song?.customStage?.items;
+        if (!Array.isArray(items) || this.mode !== 'erect') return;
+        const a = Math.max(0, Math.min(1, this.lightAlpha));
+        items.forEach(it => {
+          if (!it || typeof it.name !== 'string') return;
+          if (it.name === 'bgLight' || it.name === 'stairsLight') {
+            it.opacity = a;
+          } else if (it.name === 'bgDark' || it.name === 'stairsDark') {
+            it.opacity = 1;
+          }
+        });
+      },
+
+      update(beat, dt, song) {
+        if (!this.enabled || !song) return;
+
+        // 6% chance per beat once beat > lightningStrikeBeat + lightningOffset
+        if (beat !== this.lastCheckedBeat && beat > 0) {
+          this.lastCheckedBeat = beat;
+          if (beat > this.lightningStrikeBeat + this.lightningOffset && Math.random() < 0.06) {
+            this.strike(beat, song);
+          }
+        }
+
+        if (this.mode === 'erect') {
+          if (this.holdTimerSec > 0) {
+            this.holdTimerSec = Math.max(0, this.holdTimerSec - dt);
+            this.lightAlpha = 1;
+            this.syncStageLayers(song);
+          } else if (this.fadeTimerSec > 0) {
+            this.fadeTimerSec = Math.max(0, this.fadeTimerSec - dt);
+            this.lightAlpha = Math.max(0, this.fadeTimerSec / Math.max(0.01, this.fadeDurationSec));
+            this.syncStageLayers(song);
+          }
+        } else if (this.bgResetTimerSec > 0) {
+          this.bgResetTimerSec = Math.max(0, this.bgResetTimerSec - dt);
+          if (this.bgResetTimerSec <= 0) {
+            const items = song?.customStage?.items;
+            if (Array.isArray(items)) {
+              const bgItem = items.find(it => it && it.type === 'spritesheet' && (it.name === 'bg' || it.animations?.['halloweem bg']));
+              if (bgItem && bgItem.animations?.['halloweem bg']) {
+                bgItem.defaultAnimation = 'halloweem bg';
+                bgItem._startedAt = performance.now() / 1000;
+                bgItem.looping = true;
+              }
+            }
+          }
+        }
+      },
+
+      getCoverCharacterOpacity(song = AppState?.activeSong) {
+        const st = song?.customStage;
+        if (!st || !st.lightningEnabled || st.lightningMode !== 'erect') return 0;
+        if (AppState?.screen === 'game' && (GameState.running || GameState.starting)) {
+          return Math.max(0, Math.min(1, 1 - this.lightAlpha));
+        }
+        return 1; // Always preview dark Cover Character in the Stage Editor when Erect lightning is active
+      }
+    };
+
     const GameState = {
 
 
@@ -1668,6 +1853,7 @@
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
         if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
         if (typeof ObliteratedErectWarningOverlay !== 'undefined') ObliteratedErectWarningOverlay.reset(song);
+        if (typeof SpookyLightningController !== 'undefined') SpookyLightningController.reset(song);
         CameraFlashController.reset();
         if (typeof CameraController !== 'undefined') CameraController.reset(song);
         StageSubtitleController.reset();
@@ -1731,6 +1917,7 @@
       if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.pause === 'function') {
         SawAttackController.pause();
       }
+      if (typeof SpookyLightningController !== 'undefined') SpookyLightningController.pauseSounds();
       if (typeof EventSoundController !== 'undefined') {
         if (typeof EventSoundController.pauseAll === 'function') {
           EventSoundController.pauseAll();
@@ -1784,6 +1971,7 @@
       if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.resume === 'function') {
         SawAttackController.resume();
       }
+      if (typeof SpookyLightningController !== 'undefined') SpookyLightningController.resumeSounds();
       if (typeof EventSoundController !== 'undefined') {
         if (typeof EventSoundController.resumeAll === 'function') {
           EventSoundController.resumeAll();
@@ -2236,6 +2424,9 @@
           } else {
             GameState.cameraZoom = baseCameraZoom * 1.012;
           }
+        }
+        if (!inEnding && !audioEnded && typeof SpookyLightningController !== 'undefined') {
+          SpookyLightningController.update(beat, dt, song);
         }
         const zoomLerpAlpha = 1 - Math.exp(-10 * dt);
         GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * zoomLerpAlpha;
