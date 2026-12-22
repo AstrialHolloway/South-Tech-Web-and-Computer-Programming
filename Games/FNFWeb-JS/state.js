@@ -52,6 +52,8 @@
         visualizerColorEnd: '#00f0ff',
         menuMusic: 'default',
         volume: 0.8,
+        qtSawMode: 'damage',
+        shadersEnabled: true,
         botplay: false,
         botplayOffsetMs: 0,
         keybinds: null
@@ -78,6 +80,10 @@
       const savedOpts = localStorage.getItem('fnf_web_options');
       if (savedOpts) Object.assign(AppState.options, JSON.parse(savedOpts));
     } catch (e) {}
+    if (!['insta-kill', 'damage', 'disabled'].includes(AppState.options.qtSawMode)) {
+      AppState.options.qtSawMode = 'damage';
+    }
+    AppState.options.shadersEnabled = AppState.options.shadersEnabled !== false;
     AppState.options.botplay = Boolean(AppState.options.botplay);
     AppState.options.botplayOffsetMs = Number.isFinite(Number(AppState.options.botplayOffsetMs))
       ? Math.max(-250, Math.min(250, Math.round(Number(AppState.options.botplayOffsetMs))))
@@ -216,7 +222,20 @@
         ? AppState.difficulty
         : `${song.difficultyName || 'Normal'}:${song.difficultyNum || 0}`;
       const speed = getSongPlaybackRate(song);
-      return JSON.stringify(speed === 1 ? [identity, difficulty] : [identity, difficulty, speed]);
+      const tuple = speed === 1 ? [identity, difficulty] : [identity, difficulty, speed];
+      if (songHasSawAttackEvents(song)) {
+        tuple.push(`saw:${AppState?.options?.qtSawMode || 'damage'}`);
+      }
+      return JSON.stringify(tuple);
+    }
+
+    function songHasSawAttackEvents(song) {
+      if (!song) return false;
+      const hasSaw = list => Array.isArray(list) && list.some(ev => ev && ev.type === 'saw-attack');
+      if (hasSaw(song.events)) return true;
+      if (song.advancedVariant && hasSaw(song.advancedVariant.events)) return true;
+      if (song.baseVariant && hasSaw(song.baseVariant.events)) return true;
+      return false;
     }
 
     function saveHighScore(song, score, rank) {

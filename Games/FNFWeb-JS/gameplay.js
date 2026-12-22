@@ -34,8 +34,10 @@
       alertBuffers: [],
       attackBuffers: [],
       activeSequences: [],
-      timers: [],
-      pendingAttacks: [], // { sawNumber, triggerAtMs, hitWindowMs, resolved, dodged }
+      timers: [], // { id, fn, remainingMs, startedAtMs }
+      activeSounds: new Set(),
+      pausedAtMs: 0,
+      pendingAttacks: [], // { sawNumber, strikeAtMs, hitWindowMs, resolved, dodged }
       dodgePressedAtMs: -Infinity,
       hitLockUntilMs: -Infinity,
       dodgeLockedUntilSeqEnd: false,
@@ -82,7 +84,7 @@
         warningX: 0.48,
         warningY: 0.48,
         warningScale: 0.85,
-        sawX: 0.42,
+        sawX: 0.45,
         sawY: 1.3,
         sawScale: 1
       },
@@ -206,18 +208,67 @@
 
       playSound(url, pool = null, index = -1) {
         const vol = Math.max(0, Math.min(1, Number(AppState?.options?.volume) || 1));
-        if (pool && pool[index]) {
-          const cloned = pool[index].cloneNode();
-          cloned.volume = vol;
-          cloned.play().catch(() => {});
-          return;
-        }
-        const audio = new Audio(url);
+        const audio = (pool && pool[index]) ? pool[index].cloneNode() : new Audio(url);
         audio.volume = vol;
-        audio.play().catch(() => {});
+        this.activeSounds.add(audio);
+        const cleanup = () => this.activeSounds.delete(audio);
+        audio.addEventListener('ended', cleanup, { once: true });
+        audio.addEventListener('error', cleanup, { once: true });
+        if (!GameState.paused) {
+          audio.play().catch(cleanup);
+        }
       },
 
-      playPlayerAnim(animName, durationSec = 0.45) {
+      pause() {
+        if (this.pausedAtMs > 0) return;
+        const now = performance.now();
+        this.pausedAtMs = now;
+        for (const t of this.timers) {
+          if (t.id !== null) {
+            clearTimeout(t.id);
+            t.id = null;
+            t.remainingMs = Math.max(0, t.remainingMs - (now - t.startedAtMs));
+          }
+        }
+        for (const audio of this.activeSounds) {
+          try { audio.pause(); } catch (_) {}
+        }
+      },
+
+      resume() {
+        if (this.pausedAtMs <= 0) return;
+        const now = performance.now();
+        const pauseDurationMs = Math.max(0, now - this.pausedAtMs);
+        this.pausedAtMs = 0;
+
+        for (const seq of this.activeSequences) {
+          seq.startedAt += pauseDurationMs;
+        }
+        for (const atk of this.pendingAttacks) {
+          atk.strikeAtMs += pauseDurationMs;
+        }
+        if (Number.isFinite(this.dodgePressedAtMs) && this.dodgePressedAtMs > 0) {
+          this.dodgePressedAtMs += pauseDurationMs;
+        }
+        if (Number.isFinite(this.hitLockUntilMs) && this.hitLockUntilMs > 0) {
+          this.hitLockUntilMs += pauseDurationMs;
+        }
+
+        for (const t of this.timers) {
+          if (t.id === null) {
+            t.startedAtMs = now;
+            t.id = setTimeout(() => {
+              this.timers = this.timers.filter(item => item !== t);
+              if (GameState.running && !GameState.paused) t.fn();
+            }, t.remainingMs);
+          }
+        }
+        for (const audio of this.activeSounds) {
+          try { audio.play().catch(() => {}); } catch (_) {}
+        }
+      },
+
+      playPlayerAnim(animName, durationSec = 0.45, sawNumber = 1) {
         if (!animName || !GameState) return;
         const now = performance.now();
         const isHitAnim = Object.values(this.hitAnims || {}).includes(animName)
@@ -226,16 +277,17 @@
           || Object.values(this.dodgeBackAnims || {}).includes(animName);
         const current = GameState.linePoses?.player;
 
-        // Block any dodge animation the moment a hit animation is active
-        if (isDodgeAnim && ((current?.isHitAnim && current.timer > 0) || now < this.hitLockUntilMs)) {
+        // Only block a dodge if the SAME saw already hit the player (never block subsequent saws #2/#3)
+        if (isDodgeAnim && ((current?.isHitAnim && current.sawNumber === sawNumber && current.timer > 0) || now < this.hitLockUntilMs)) {
           return;
         }
-        if (current?.isSawAnim && current.animation === animName && current.timer > 0) return;
 
         const actualDuration = Math.max(0.2, durationSec);
         if (isHitAnim) {
-          this.hitLockUntilMs = now + actualDuration * 1000;
+          this.hitLockUntilMs = now + Math.min(220, actualDuration * 1000);
           this.dodgePressedAtMs = -Infinity;
+        } else if (isDodgeAnim) {
+          this.hitLockUntilMs = -Infinity;
         }
 
         const nowSec = now / 1000;
@@ -244,6 +296,7 @@
           animation: animName,
           isSawAnim: true,
           isHitAnim,
+          sawNumber,
           revertToIdle: true,
           timer: actualDuration,
           startedAt: nowSec
@@ -283,12 +336,7 @@
         const hasActiveOrPendingSaw = this.activeSequences.length > 0
           || this.pendingAttacks.some(atk => !atk.resolved && !atk.dodged);
 
-        if (
-          this.dodgeLockedUntilSeqEnd ||
-          !hasActiveOrPendingSaw ||
-          now < this.hitLockUntilMs ||
-          (currentPose?.isHitAnim && currentPose.timer > 0)
-        ) {
+        if (!hasActiveOrPendingSaw || now < this.hitLockUntilMs) {
           return;
         }
         this.dodgePressedAtMs = now;
@@ -300,7 +348,7 @@
         for (const atk of this.pendingAttacks) {
           if (atk.resolved || atk.dodged) continue;
           const dist = Math.abs(now - atk.strikeAtMs);
-          if (dist < bestDist) {
+          if (dist <= atk.hitWindowMs && dist < bestDist) {
             bestDist = dist;
             matchedAttack = atk;
             activeSawNum = atk.sawNumber;
@@ -308,7 +356,7 @@
         }
 
         // Ignore Spacebar completely if pressed before the actual dodge window opens
-        if (!matchedAttack || bestDist > matchedAttack.hitWindowMs) {
+        if (!matchedAttack) {
           return;
         }
 
@@ -320,12 +368,17 @@
         const dodgeAnim = isBehind
           ? (this.dodgeBackAnims[activeSawNum] || 'dodge back')
           : (this.dodgeAnims[activeSawNum] || 'dodge');
-        this.playPlayerAnim(dodgeAnim, 0.45);
+        this.playPlayerAnim(dodgeAnim, 0.45, activeSawNum);
       },
 
       clear() {
-        this.timers.forEach(id => clearTimeout(id));
+        this.timers.forEach(t => { if (t && t.id !== null) clearTimeout(t.id); });
         this.timers = [];
+        for (const audio of this.activeSounds) {
+          try { audio.pause(); audio.src = ''; } catch (_) {}
+        }
+        this.activeSounds.clear();
+        this.pausedAtMs = 0;
         this.activeSequences = [];
         this.pendingAttacks = [];
         this.dodgePressedAtMs = -Infinity;
@@ -334,11 +387,20 @@
       },
 
       schedule(delaySec, fn) {
-        const id = setTimeout(() => {
-          this.timers = this.timers.filter(t => t !== id);
-          if (GameState.running && !GameState.paused) fn();
-        }, Math.max(0, delaySec * 1000));
-        this.timers.push(id);
+        const delayMs = Math.max(0, delaySec * 1000);
+        const timerObj = {
+          id: null,
+          fn,
+          remainingMs: delayMs,
+          startedAtMs: performance.now()
+        };
+        if (!GameState.paused) {
+          timerObj.id = setTimeout(() => {
+            this.timers = this.timers.filter(t => t !== timerObj);
+            if (GameState.running && !GameState.paused) fn();
+          }, delayMs);
+        }
+        this.timers.push(timerObj);
       },
 
       spawnWarning(rangeKey, durationMs) {
@@ -401,6 +463,8 @@
       },
 
       trigger(ev, song) {
+        const sawMode = AppState?.options?.qtSawMode || 'damage';
+        if (sawMode === 'disabled') return;
         if (!this.loaded) this.preload();
         this.dodgeLockedUntilSeqEnd = false;
 
@@ -446,7 +510,9 @@
           this.spawnWarning(rangeKey, beatMs);
         };
 
-        const playAttack = (soundIndex, sawNumber, warningRangeKey) => {
+        const firstSawBehind = Math.random() < 0.5;
+
+        const playAttack = (soundIndex, sawNumber, warningRangeKey, forcedBehind = null) => {
           const idx = Math.min(2, Math.max(0, soundIndex));
           const now = performance.now();
           const strikeAtMs = now + attackDelayMs;
@@ -457,15 +523,14 @@
             this.spawnWarning(warningRangeKey, beatMs);
           }
 
-          const behindPlayer = Math.random() < 0.5;
+          const behindPlayer = forcedBehind !== null ? forcedBehind : (Math.random() < 0.5);
 
           if (attackDelayMs > 0) {
-            this.spawnSaw('alert', attackDelayMs, behindPlayer);
             this.schedule(attackDelaySec, () => {
-              this.spawnSaw('attack', Math.max(150, beatMs * 0.4), behindPlayer);
+              this.spawnSaw('attack', Math.max(220, beatMs * 0.625), behindPlayer);
             });
           } else {
-            this.spawnSaw('attack', Math.max(150, beatMs * 0.4), behindPlayer);
+            this.spawnSaw('attack', Math.max(220, beatMs * 0.625), behindPlayer);
           }
 
           const earlyDodged = Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
@@ -474,7 +539,7 @@
             const earlyDodgeAnim = behindPlayer
               ? (this.dodgeBackAnims[sawNumber] || 'dodge back')
               : (this.dodgeAnims[sawNumber] || 'dodge');
-            this.playPlayerAnim(earlyDodgeAnim, 0.45);
+            this.playPlayerAnim(earlyDodgeAnim, 0.45, sawNumber);
           }
 
           const attackRecord = {
@@ -492,7 +557,14 @@
             const dodged = attackRecord.dodged;
 
             if (!dodged && GameState.running && !GameState.paused) {
-              GameState.health = Math.max(0, GameState.health - 25);
+              const sawMode = AppState?.options?.qtSawMode || 'damage';
+              if (sawMode === 'insta-kill') {
+                GameState.health = 0;
+              } else {
+                // Matches QT Rewired SawbladeAndDodgeModule damage scaling (0.7 on 0-2 scale = 35 HP for single, 0.5 = 25 HP per hit in multi-saw)
+                const dmg = amntSaws === 1 ? 35 : 25;
+                GameState.health = Math.max(0, GameState.health - dmg);
+              }
               GameState.screenShake = Math.max(GameState.screenShake || 0, 0.25);
               GameState.combo = 0;
               GameState.hits.miss = (GameState.hits.miss || 0) + 1;
@@ -500,32 +572,34 @@
               const hitAnim = behindPlayer
                 ? (this.hitBackAnims[sawNumber] || 'hurt back')
                 : (this.hitAnims[sawNumber] || 'hurt');
-              this.hitLockUntilMs = performance.now() + 500;
               this.dodgePressedAtMs = -Infinity;
-              this.dodgeLockedUntilSeqEnd = true;
-              this.playPlayerAnim(hitAnim, 0.5);
+              this.playPlayerAnim(hitAnim, 0.5, sawNumber);
             }
 
             this.pendingAttacks = this.pendingAttacks.filter(a => !a.resolved);
           });
         };
 
-        // Fires instantly on call (Beat 0 = 0ms delay)
+        // Beat 0: First warning beep
+        // Beat 1: Second warning beep + pre-attack saw windup ("saw anim alert", frames 0-14)
+        // Beat 2+: Saw sweeps across ("saw anim attack", frames 15-29)
         if (amntSaws === 1) {
           playAlert(0, 'alert-1-beat-1');
           this.schedule(interval, () => {
             playAlert(0, 'alert-1-beat-2');
+            this.spawnSaw('alert', beatMs + attackDelayMs, firstSawBehind);
           });
           this.schedule(interval * 2, () => {
-            playAttack(0, 1, 'alert-1-attack');
+            playAttack(0, 1, 'alert-1-attack', firstSawBehind);
           });
         } else if (amntSaws === 2) {
           playAlert(0, 'alert-2-beat-1');
           this.schedule(interval, () => {
             playAlert(0, 'alert-2-beat-2');
+            this.spawnSaw('alert', beatMs + attackDelayMs, firstSawBehind);
           });
           this.schedule(interval * 2, () => {
-            playAttack(0, 1, 'alert-2-attack-1');
+            playAttack(0, 1, 'alert-2-attack-1', firstSawBehind);
           });
           this.schedule(interval * 3, () => {
             playAttack(1, 2, 'alert-2-attack-2');
@@ -534,9 +608,10 @@
           playAlert(0, 'alert-2-beat-1');
           this.schedule(interval, () => {
             playAlert(0, 'alert-2-beat-2');
+            this.spawnSaw('alert', beatMs + attackDelayMs, firstSawBehind);
           });
           this.schedule(interval * 2, () => {
-            playAttack(0, 1, 'alert-2-attack-1');
+            playAttack(0, 1, 'alert-2-attack-1', firstSawBehind);
           });
           this.schedule(interval * 3, () => {
             playAttack(1, 2, 'alert-2-attack-2');
@@ -1553,6 +1628,14 @@
       GameState.paused = true;
       GameState.pausedAtSec = performance.now() / 1000;
       MediaController.pause();
+      if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.pause === 'function') {
+        SawAttackController.pause();
+      }
+      if (typeof EventSoundController !== 'undefined' && typeof EventSoundController.pauseAll === 'function') {
+        EventSoundController.pauseAll();
+      } else if (typeof EventSoundController !== 'undefined' && Array.isArray(EventSoundController.active)) {
+        EventSoundController.active.forEach(item => { try { (item.audio || item).pause(); } catch (_) {} });
+      }
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.pauseAll === 'function') {
         EventVideoController.pauseAll();
       }
@@ -1580,6 +1663,14 @@
       document.getElementById('modal-pause').classList.add('hidden');
       document.getElementById('modal-pause').classList.remove('flex');
       MediaController.resume();
+      if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.resume === 'function') {
+        SawAttackController.resume();
+      }
+      if (typeof EventSoundController !== 'undefined' && typeof EventSoundController.resumeAll === 'function') {
+        EventSoundController.resumeAll();
+      } else if (typeof EventSoundController !== 'undefined' && Array.isArray(EventSoundController.active)) {
+        EventSoundController.active.forEach(item => { try { (item.audio || item).play().catch(() => {}); } catch (_) {} });
+      }
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.resumeAll === 'function') {
         EventVideoController.resumeAll();
       }
@@ -1668,6 +1759,8 @@
     }
 
     function setMissPose(lane, lineId, duration, forceAlt = false) {
+      const existing = GameState.linePoses?.[lineId] || GameState.linePoses?.player;
+      if (existing?.isSawAnim && existing.timer > 0) return;
       GameState.bfPose = 4;
       GameState.bfPoseTimer = duration;
       const isAlt = Boolean(forceAlt || (GameState.lineAltIdle && GameState.lineAltIdle[lineId]));
@@ -1701,7 +1794,14 @@
         note.hit = true;
         if (note.sustain > 0) note.holding = true;
       });
-      const animatingTargets = simultaneousTargets.filter(note => note.type !== 'no-animation');
+      const animatingTargets = simultaneousTargets.filter(note => {
+        if (note.type === 'no-animation') return false;
+        const line = getNoteStrumLine(note, AppState.activeSong);
+        const lineId = line ? line.id : 'player';
+        const curPose = GameState.linePoses?.[lineId] || GameState.linePoses?.player;
+        if (curPose?.isSawAnim && curPose.timer > 0) return false;
+        return true;
+      });
       const maxAnimatingSustain = animatingTargets.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
       const hitStrumLine = getNoteStrumLine(target, AppState.activeSong);
       const hitLineId = hitStrumLine ? hitStrumLine.id : 'player';
@@ -2133,8 +2233,9 @@
                   const line = getNoteStrumLine(n, song);
                   const targetId = line ? line.id : 'player';
                   const currentPose = GameState.linePoses[targetId];
-                  // Only keep the sustain hold pose if another note hasn't already started a newer pose
-                  const canSustainPose = !currentPose || currentPose.pose === n.lane;
+                  // Never interrupt an active saw dodge/hurt animation or a newer pose
+                  const sawBlocking = Boolean((currentPose?.isSawAnim && currentPose.timer > 0) || (GameState.linePoses.player?.isSawAnim && GameState.linePoses.player.timer > 0));
+                  const canSustainPose = !sawBlocking && (!currentPose || currentPose.pose === n.lane);
                   if (canSustainPose) {
                     const sustainSingSec = getCharacterSingTimeSec(song, targetId, 0, playbackRate);
                     const nextTimer = Math.max(currentPose?.timer || 0, sustainSingSec);
@@ -2788,8 +2889,56 @@
         syncAllBotplayControls();
       }
 
-      // 1. Inject Botplay toggle into the Options panel
+      // 1. Inject QT Saw Attack, Shaders, and Botplay options into the Options panel
       const optionsPanel = document.getElementById('panel-options');
+      if (optionsPanel && !document.getElementById('opt-qt-saw-mode')) {
+        const targetList = optionsPanel.querySelector('.space-y-4, .space-y-3, .grid') || optionsPanel;
+        if (!['insta-kill', 'damage', 'disabled'].includes(AppState.options.qtSawMode)) {
+          AppState.options.qtSawMode = 'damage';
+        }
+        if (AppState.options.shadersEnabled === undefined) {
+          AppState.options.shadersEnabled = true;
+        }
+
+        const sawRow = document.createElement('div');
+        sawRow.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-rose-400/60 transition';
+        sawRow.innerHTML = `
+          <div>
+            <div class="text-sm font-bold text-white">QT Saw Attack</div>
+            <div class="text-xs text-slate-400">Chose how the saw attack functions from the QT Rewired mod</div>
+          </div>
+          <select id="opt-qt-saw-mode" class="px-2.5 py-1.5 rounded-lg bg-black border border-slate-600 text-xs font-mono-code font-bold text-rose-300 cursor-pointer">
+            <option value="insta-kill">Insta-kill</option>
+            <option value="damage">Damage</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        `;
+        const sawSelect = sawRow.querySelector('#opt-qt-saw-mode');
+        sawSelect.value = AppState.options.qtSawMode;
+        sawSelect.addEventListener('change', (e) => {
+          AppState.options.qtSawMode = e.target.value;
+          saveOptions();
+        });
+        targetList.appendChild(sawRow);
+
+        const shaderRow = document.createElement('label');
+        shaderRow.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700 cursor-pointer hover:border-purple-400/60 transition';
+        shaderRow.innerHTML = `
+          <div>
+            <div class="text-sm font-bold text-white">Shaders</div>
+            <div class="text-xs text-slate-400">If this option is disabled, shaders for songs will not appear (item blending modes should still work)</div>
+          </div>
+          <input id="opt-shaders-enabled" type="checkbox" class="w-5 h-5 accent-purple-400 cursor-pointer">
+        `;
+        const shaderChk = shaderRow.querySelector('#opt-shaders-enabled');
+        shaderChk.checked = AppState.options.shadersEnabled !== false;
+        shaderChk.addEventListener('change', (e) => {
+          AppState.options.shadersEnabled = Boolean(e.target.checked);
+          saveOptions();
+        });
+        targetList.appendChild(shaderRow);
+      }
+
       if (optionsPanel && !document.getElementById('opt-botplay')) {
         const targetList = optionsPanel.querySelector('.space-y-4, .space-y-3, .grid') || optionsPanel;
         const row = document.createElement('label');

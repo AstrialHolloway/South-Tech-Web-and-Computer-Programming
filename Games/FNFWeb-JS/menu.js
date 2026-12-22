@@ -367,10 +367,13 @@
           const difficultyLabel = getSongDifficultyLabel(displaySong);
           const difficultyStyle = difficultyLabel.toLowerCase() === 'erect' ? 'bg-[#fd579d] text-black'
             : difficultyLabel.toLowerCase() === 'nightmare' ? 'bg-[#6633ff] text-white' : 'bg-slate-800 text-amber-300';
+          const hasSawEvents = songHasSawAttackEvents(displaySong);
+          const sawMode = hasSawEvents ? (AppState?.options?.qtSawMode || 'damage') : '';
+          const sawTag = !hasSawEvents ? '' : (sawMode === 'insta-kill' ? ' (insta)' : sawMode === 'disabled' ? ' (none)' : ' (damage)');
           const highScore = highScores.get(getHighScoreKey(displaySong));
           const rank = highScore && RANK_STYLES[highScore.rank];
-          const highScoreLabel = displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
-            : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST';
+          const highScoreLabel = (displaySong.githubDifficulty ? `BEST ${displaySong.githubDifficulty.toUpperCase()}`
+            : usesSelectableDifficulty(song) ? `BEST ${AppState.difficulty.toUpperCase()}` : 'BEST') + sawTag;
           const speedLabel = getSongPlaybackRate(displaySong) === 1 ? '' : ` ${getSongPlaybackRate(displaySong)}x`;
           const card = document.createElement('div');
           card.className = `p-3.5 rounded-2xl border-2 cursor-pointer transition-all relative ${isSelected ? 'bg-cyan-950/80 border-[#00f0ff] shadow-lg' : isNewGithub ? 'bg-purple-950/75 border-amber-400/80 hover:border-[#ffe600]' : 'bg-slate-900/80 border-slate-700 hover:border-pink-400'}`;

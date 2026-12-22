@@ -4084,6 +4084,7 @@
           easeWrap
         );
       } else if (currentEvent.type === 'blackout') {
+        const blackoutCheckboxes = {};
         const makeBlackoutCheck = (labelText, key) => {
           const lbl = document.createElement('label');
           lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
@@ -4091,9 +4092,15 @@
           chk.type = 'checkbox';
           chk.checked = Boolean(currentEvent[key]);
           chk.className = 'h-4 w-4 accent-amber-400';
+          blackoutCheckboxes[key] = chk;
           chk.addEventListener('change', () => {
             recordStudioHistory();
             currentEvent[key] = chk.checked;
+            if (chk.checked) {
+              const oppositeKey = key === 'fadeIn' ? 'fadeOut' : 'fadeIn';
+              currentEvent[oppositeKey] = false;
+              if (blackoutCheckboxes[oppositeKey]) blackoutCheckboxes[oppositeKey].checked = false;
+            }
           });
           lbl.append(chk, document.createTextNode(labelText));
           return lbl;
@@ -4167,6 +4174,7 @@
           return wrap;
         };
 
+        const subCheckboxes = {};
         const makeSubCheck = (labelText, key) => {
           const lbl = document.createElement('label');
           lbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer';
@@ -4174,9 +4182,15 @@
           chk.type = 'checkbox';
           chk.checked = Boolean(currentEvent[key]);
           chk.className = 'h-3.5 w-3.5 accent-amber-400';
+          subCheckboxes[key] = chk;
           chk.addEventListener('change', () => {
             recordStudioHistory();
             currentEvent[key] = chk.checked;
+            if (chk.checked && (key === 'useIconColor' || key === 'customColorEnabled')) {
+              const oppositeKey = key === 'useIconColor' ? 'customColorEnabled' : 'useIconColor';
+              currentEvent[oppositeKey] = false;
+              if (subCheckboxes[oppositeKey]) subCheckboxes[oppositeKey].checked = false;
+            }
           });
           lbl.append(chk, document.createTextNode(labelText));
           return lbl;

@@ -1272,6 +1272,7 @@ const _animateMaskPool = [];
     }
 
     function hasActiveShader(shader) {
+      if (typeof AppState !== 'undefined' && AppState?.options?.shadersEnabled === false) return false;
       if (!shader || typeof shader !== 'object') return false;
       const hasFilter =
         (Number(shader.brightness) || 0) !== 0 ||
