@@ -1921,7 +1921,36 @@
       }
 
       const prevSong = AppState.activeSong;
-      const keepExistingAudio = prevSong && prevSong.mediaType !== 'synth';
+      const prevTracks = Array.isArray(prevSong?.audioTracks)
+        ? prevSong.audioTracks.map(t => ({ ...t }))
+        : [];
+      const hasPrevAudio = Boolean(
+        prevSong && (
+          prevSong.mediaType !== 'synth' ||
+          prevSong.audioUrl ||
+          prevSong.voicesUrl ||
+          prevSong.youtubeId ||
+          prevTracks.some(t => t && t.url)
+        )
+      );
+      const getPreservedAudioFields = (fallbackDur) => ({
+        duration: hasPrevAudio && Number.isFinite(Number(prevSong.duration)) && Number(prevSong.duration) > 0
+          ? prevSong.duration
+          : fallbackDur,
+        mediaType: hasPrevAudio ? (prevSong.mediaType || (prevSong.youtubeId ? 'youtube' : 'audio')) : 'synth',
+        audioUrl: hasPrevAudio ? (prevSong.audioUrl || null) : null,
+        voicesUrl: hasPrevAudio ? (prevSong.voicesUrl || null) : null,
+        ...(hasPrevAudio && prevSong.localBlobUrl ? { localBlobUrl: prevSong.localBlobUrl } : {}),
+        ...(hasPrevAudio && prevSong.localVoicesBlobUrl ? { localVoicesBlobUrl: prevSong.localVoicesBlobUrl } : {}),
+        youtubeId: hasPrevAudio ? (prevSong.youtubeId || null) : null,
+        ...(hasPrevAudio && prevTracks.length ? { audioTracks: prevTracks.map(t => ({ ...t })) } : {})
+      });
+      const finalizePreservedTracks = (songObj) => {
+        if (hasPrevAudio && Array.isArray(songObj?.audioTracks) && songObj.audioTracks.length &&
+            typeof syncLegacySongAudioFields === 'function') {
+          syncLegacySongAudioFields(songObj);
+        }
+      };
 
       // Check if input is a Codename Engine JSON chart (contains "strumLines")
       if (isCodenameEngineChartText(clean)) {
@@ -1935,18 +1964,14 @@
 
         AppState.activeSong = {
           id: 'codename-' + Date.now(),
-          title: keepExistingAudio ? prevSong.title : (fallbackTitle || `Codename vs ${cn.opponent}`),
-          artist: keepExistingAudio ? prevSong.artist : 'Codename Engine Import',
+          title: hasPrevAudio ? prevSong.title : (fallbackTitle || `Codename vs ${cn.opponent}`),
+          artist: hasPrevAudio ? prevSong.artist : 'Codename Engine Import',
           opponent: cn.opponent,
           category: 'Custom Mods',
           difficultyNum: 20,
           difficultyName: 'Normal',
           bpm: (prevSong && prevSong.bpm) || 150,
-          duration: keepExistingAudio ? prevSong.duration : cn.duration,
-          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
-          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
-          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
-          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          ...getPreservedAudioFields(cn.duration),
           style: 'dad',
           introDuration: cn.introDuration,
           endingDuration: cn.endingDuration,
@@ -1958,6 +1983,7 @@
           customCharacters: cn.customCharacters,
           customStage: null
         };
+        finalizePreservedTracks(AppState.activeSong);
         updateActiveSongHeader();
         refreshMenuSongList();
         return true;
@@ -1989,22 +2015,19 @@
         AppState.activeSong = {
           id: 'vslice-' + Date.now(),
           title: vs.title || (fallbackTitle ? `${fallbackTitle} (${diffLabel})` : `Base Game Chart (${diffLabel})`),
-          artist: vs.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
+          artist: vs.artist || (hasPrevAudio ? prevSong.artist : 'Base Game FNF'),
           opponent: vs.opponent,
           category: 'Base Game FNF',
           difficultyNum: 20,
           difficultyName: diffLabel,
-          bpm: (prevSong && keepExistingAudio && prevSong.bpm) ? prevSong.bpm : vs.bpm,
-          duration: keepExistingAudio ? prevSong.duration : vs.duration,
-          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
-          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
-          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
-          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          bpm: (prevSong && hasPrevAudio && prevSong.bpm) ? prevSong.bpm : vs.bpm,
+          ...getPreservedAudioFields(vs.duration),
           style: 'dad',
           notes: vs.notes,
           events: vs.events,
           customStage: null
         };
+        finalizePreservedTracks(AppState.activeSong);
         updateActiveSongHeader();
         refreshMenuSongList();
         return true;
@@ -2038,22 +2061,19 @@
           AppState.activeSong = {
             id: 'fnf-bundle-' + Date.now(),
             title: `${baseTitle} (${diffLabel})`,
-            artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
+            artist: sfg.artist || (hasPrevAudio ? prevSong.artist : 'Base Game FNF'),
             opponent: sfg.opponent,
             category: 'Base Game FNF',
             difficultyNum: 20,
             difficultyName: diffLabel,
             bpm: sfg.bpm,
-            duration: keepExistingAudio ? prevSong.duration : sfg.duration,
-            mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
-            audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
-            voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
-            youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+            ...getPreservedAudioFields(sfg.duration),
             style: 'dad',
             notes: sfg.notes,
             events: sfg.events,
             customStage: null
           };
+          finalizePreservedTracks(AppState.activeSong);
           updateActiveSongHeader();
           refreshMenuSongList();
           return true;
@@ -2072,23 +2092,20 @@
 
         AppState.activeSong = {
           id: 'sfg-' + Date.now(),
-          title: sfg.title || fallbackTitle || (keepExistingAudio ? prevSong.title : 'Base Game FNF Chart'),
-          artist: sfg.artist || (keepExistingAudio ? prevSong.artist : 'Base Game FNF'),
+          title: sfg.title || fallbackTitle || (hasPrevAudio ? prevSong.title : 'Base Game FNF Chart'),
+          artist: sfg.artist || (hasPrevAudio ? prevSong.artist : 'Base Game FNF'),
           opponent: sfg.opponent,
           category: 'Base Game FNF',
           difficultyNum: 20,
           difficultyName: 'Normal',
           bpm: sfg.bpm,
-          duration: keepExistingAudio ? prevSong.duration : sfg.duration,
-          mediaType: keepExistingAudio ? prevSong.mediaType : 'synth',
-          audioUrl: keepExistingAudio ? prevSong.audioUrl : null,
-          voicesUrl: keepExistingAudio ? (prevSong.voicesUrl || null) : null,
-          youtubeId: keepExistingAudio ? prevSong.youtubeId : null,
+          ...getPreservedAudioFields(sfg.duration),
           style: 'dad',
           notes: sfg.notes,
           events: sfg.events,
           customStage: null
         };
+        finalizePreservedTracks(AppState.activeSong);
         updateActiveSongHeader();
         refreshMenuSongList();
         return true;
@@ -2099,13 +2116,13 @@
       if (notes.length === 0) throw new Error('Chart contains 0 notes');
 
       const synthArrangement = normalizeSynthArrangement(data.synthArrangement);
-      const keepImportedAudio = keepExistingAudio &&
+      const keepImportedAudio = hasPrevAudio &&
         !(data.mediaType === 'synth' && (data.style === 'overdrive' || synthArrangement));
       const resolvedAudioTracks = Array.isArray(data.audioTracks) && data.audioTracks.length
         ? data.audioTracks.map(t => (t && t.url ? { ...t, url: normalizeGitHubAudioUrl(t.url) } : { ...t }))
-        : null;
+        : (keepImportedAudio && prevTracks.length ? prevTracks.map(t => ({ ...t })) : null);
       const hasTrackMedia = Boolean(resolvedAudioTracks && resolvedAudioTracks.some(t => t && t.url));
-      const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl || hasTrackMedia);
+      const hasEmbeddedMedia = Boolean(data.youtubeId || data.audioUrl || (Array.isArray(data.audioTracks) && data.audioTracks.some(t => t && t.url)));
       const normalizedImportedAudio = normalizeGitHubAudioUrl(data.audioUrl);
       const normalizedImportedVoices = normalizeGitHubAudioUrl(data.voicesUrl);
 
@@ -2142,6 +2159,8 @@
         voicesUrl: normalizedImportedVoices
           ? normalizedImportedVoices
           : (hasEmbeddedMedia ? null : (keepImportedAudio ? (prevSong.voicesUrl || null) : null)),
+        ...(keepImportedAudio && !hasEmbeddedMedia && prevSong.localBlobUrl ? { localBlobUrl: prevSong.localBlobUrl } : {}),
+        ...(keepImportedAudio && !hasEmbeddedMedia && prevSong.localVoicesBlobUrl ? { localVoicesBlobUrl: prevSong.localVoicesBlobUrl } : {}),
         youtubeId: hasEmbeddedMedia
           ? (data.youtubeId || null)
           : (keepImportedAudio ? prevSong.youtubeId : null),

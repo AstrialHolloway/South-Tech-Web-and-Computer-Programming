@@ -2977,6 +2977,7 @@
         delete currentEvent.gapMs;
         delete currentEvent.gapSec;
         delete currentEvent.attackDelayMs;
+        delete currentEvent.erectFinal;
         delete currentEvent.direction;
         delete currentEvent.blur;
         delete currentEvent.speed;
@@ -4870,11 +4871,24 @@
           { min: '0', max: '5000', step: '10' }
         );
 
+        const erectFinalLabel = document.createElement('label');
+        erectFinalLabel.className = 'flex items-center gap-2 text-xs text-purple-200 cursor-pointer';
+        const erectFinalChk = document.createElement('input');
+        erectFinalChk.type = 'checkbox';
+        erectFinalChk.checked = Boolean(currentEvent.erectFinal);
+        erectFinalChk.className = 'h-4 w-4 accent-purple-400';
+        erectFinalChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.erectFinal = erectFinalChk.checked;
+          scheduleStudioDraftSave();
+        });
+        erectFinalLabel.append(erectFinalChk, document.createTextNode('Erect Final (Front Saw, No Dodge Anim, Hold Hurt End)'));
+
         const hint = document.createElement('p');
         hint.className = 'rounded border border-rose-500/40 bg-rose-950/30 p-2 text-[10px] text-rose-200';
         hint.textContent = 'Plays QT warning alerts and saw sweeps synced to song BPM. Press SPACE to dodge during gameplay.';
 
-        formBody.append(seqWrap, gapBeatsWrap, gapMsWrap, attackDelayWrap, hint);
+        formBody.append(seqWrap, erectFinalLabel, gapBeatsWrap, gapMsWrap, attackDelayWrap, hint);
       } else if (currentEvent.type === 'cover-slide') {
         const dirWrap = document.createElement('label');
         dirWrap.className = 'block space-y-1 text-xs text-slate-200';
@@ -5431,11 +5445,11 @@
       editorLoop();
     }
 
-    function resetEditorPreviewHitsounds() {
+    function resetEditorPreviewHitsounds(stopActiveSounds = false) {
       EditorState.previewHitsoundNotes = new WeakSet();
       EditorState.previewSoundEvents = new WeakSet();
       EditorState.previewHitsoundTimeMs = null;
-      if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
+      if (stopActiveSounds && typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
     }
 
     const EDITOR_HITSOUND_LOOKAHEAD_MS = 30;
@@ -6139,12 +6153,42 @@
         return { frames, frameIndex, looped, finished, durationSec: frames.length / fps };
       };
 
+      const resolveLoopAnimState = (baseAnimName, baseInfo, elapsedSec) => {
+        if (!spriteSheet || !baseInfo?.finished || typeof findLoopAnimationName !== 'function') return null;
+        const loopAnimName = findLoopAnimationName(spriteSheet, baseAnimName);
+        if (!loopAnimName) return null;
+        const loopSheet = typeof resolveAnimationSourceSheet === 'function'
+          ? resolveAnimationSourceSheet(spriteSheet, loopAnimName)
+          : spriteSheet;
+        const loopFrames = loopSheet?.animations?.[loopAnimName];
+        if (!Array.isArray(loopFrames) || !loopFrames.length) return null;
+        const loopSettings = (spriteSheet.animationSettings && spriteSheet.animationSettings[loopAnimName]) ||
+          (loopSheet.animationSettings && loopSheet.animationSettings[loopAnimName]);
+        const loopFps = Number.isFinite(loopSettings?.fps) && loopSettings.fps > 0
+          ? loopSettings.fps
+          : (Number.isFinite(loopSheet.frameRate) ? Math.max(1, loopSheet.frameRate) : 24);
+        const loopElapsed = Math.max(0, elapsedSec - (baseInfo.durationSec || 0));
+        const loopFrameIndex = ((Math.floor(loopElapsed * loopFps) % loopFrames.length) + loopFrames.length) % loopFrames.length;
+        return { animName: loopAnimName, frameIndex: loopFrameIndex };
+      };
+
       if (latestPlayAnim && (!latestNote || latestPlayAnim.time >= latestNote.time)) {
         const elapsedSec = Math.max(0, (curMs - latestPlayAnim.time) / 1000);
         const info = resolveAnimFrameIndex(latestPlayAnim.animation, elapsedSec, false);
         const endSec = Number(latestPlayAnim.endTime);
-        const timedOut = info?.looped && Number.isFinite(endSec) && endSec > 0 && elapsedSec >= endSec;
+        const loopState = resolveLoopAnimState(latestPlayAnim.animation, info, elapsedSec);
+        const timedOut = (info?.looped || Boolean(loopState)) && Number.isFinite(endSec) && endSec > 0 && elapsedSec >= endSec;
         const shouldRevertToIdle = latestPlayAnim.revertToIdle !== false;
+
+        if (loopState && !timedOut) {
+          return {
+            pose: -1,
+            linePose: { pose: -1, animation: loopState.animName, frameIndex: loopState.frameIndex },
+            altIdle,
+            label: `LOOP: ${loopState.animName}`
+          };
+        }
+
         if (!info?.finished && !timedOut || !shouldRevertToIdle) {
           const holdLastFrame = (info?.finished || timedOut) && !shouldRevertToIdle;
           const frameIndex = holdLastFrame && Array.isArray(info?.frames) && info.frames.length
@@ -6172,16 +6216,21 @@
         const baseDurMs = Math.max(animDurMs, Number(latestNote.sustain) || 0);
         const poseDurMs = baseDurMs + singTimeMs;
         if (curMs <= latestNote.time + poseDurMs) {
+          const loopState = resolveLoopAnimState(animName, info, elapsedSec);
+          const resolvedAnim = loopState ? loopState.animName : animName;
+          const resolvedFrame = loopState ? loopState.frameIndex : (info ? info.frameIndex : 0);
           return {
             pose: latestNote.lane,
             linePose: {
               pose: latestNote.lane,
               alt: isAlt,
-              ...(animName ? { animation: animName } : {}),
-              ...(info ? { frameIndex: info.frameIndex } : {})
+              ...(resolvedAnim ? { animation: resolvedAnim } : {}),
+              ...(info ? { frameIndex: resolvedFrame } : {})
             },
             altIdle,
-            label: `SING ${LANE_NAMES[latestNote.lane] || ''}${isAlt ? ' (ALT)' : ''}`
+            label: loopState
+              ? `LOOP: ${resolvedAnim}`
+              : `SING ${LANE_NAMES[latestNote.lane] || ''}${isAlt ? ' (ALT)' : ''}`
           };
         }
       }
@@ -6244,19 +6293,65 @@
         const itemScaleY = stageTransform?.scaleY || 1;
 
         if (spriteSheet) {
+          const idleAnimName = getSpriteAnimationName(spriteSheet, -1, false);
           const animName = state.linePose?.animation || getSpriteAnimationName(spriteSheet, state.pose, state.linePose?.alt ?? state.altIdle);
+          const refSheet = typeof resolveAnimationSourceSheet === 'function'
+            ? resolveAnimationSourceSheet(spriteSheet, idleAnimName || animName)
+            : spriteSheet;
           const activeSheet = typeof resolveAnimationSourceSheet === 'function'
             ? resolveAnimationSourceSheet(spriteSheet, animName)
             : spriteSheet;
-          const frames = activeSheet?.animations?.[animName];
-          const sampleFrame = Array.isArray(frames) && frames[0] ? frames[0] : null;
-          const fw = Number.isFinite(sampleFrame?.frameWidth) && sampleFrame.frameWidth > 0 ? sampleFrame.frameWidth : (sampleFrame?.width || 300);
-          const fh = Number.isFinite(sampleFrame?.frameHeight) && sampleFrame.frameHeight > 0 ? sampleFrame.frameHeight : (sampleFrame?.height || 400);
+
           const sx = Math.abs(itemScaleX * (Number.isFinite(activeSheet?.scaleX) ? activeSheet.scaleX : (spriteSheet.scaleX || 1)));
           const sy = Math.abs(itemScaleY * (Number.isFinite(activeSheet?.scaleY) ? activeSheet.scaleY : (spriteSheet.scaleY || 1)));
-          const fitScale = Math.min(2, Math.min((w * 0.84) / Math.max(80, fw * sx), (h * 0.82) / Math.max(80, fh * sy)));
+
+          let fw = 300;
+          let fh = 400;
+          let centerShiftX = 0;
+
+          if (refSheet?.isTextureAtlas && refSheet?.atlasData && typeof getAnimateTimelineFrameBounds === 'function') {
+            if (!refSheet._previewAtlasBounds) {
+              const refFrames = refSheet.animations?.[idleAnimName] || Object.values(refSheet.animations || {})[0];
+              const refFrameIdx = Array.isArray(refFrames) && Number.isFinite(refFrames[0]) ? refFrames[0] : 0;
+              const b = getAnimateTimelineFrameBounds(refSheet.atlasData, refSheet.atlasData.mainTimeline, refFrameIdx);
+              if (Number.isFinite(b.minX) && Number.isFinite(b.maxX) && Number.isFinite(b.minY) && Number.isFinite(b.maxY)) {
+                refSheet._previewAtlasBounds = {
+                  w: Math.max(80, b.maxX - b.minX),
+                  h: Math.max(80, b.maxY - b.minY)
+                };
+              }
+            }
+            if (refSheet._previewAtlasBounds) {
+              fw = refSheet._previewAtlasBounds.w;
+              fh = refSheet._previewAtlasBounds.h;
+            }
+          } else {
+            const refFrames = refSheet?.animations?.[idleAnimName] || activeSheet?.animations?.[animName];
+            const sampleFrame = Array.isArray(refFrames) && refFrames[0] ? refFrames[0] : null;
+            if (sampleFrame && typeof sampleFrame === 'object') {
+              fw = Number.isFinite(sampleFrame.frameWidth) && sampleFrame.frameWidth > 0 ? sampleFrame.frameWidth : (sampleFrame.width || 300);
+              fh = Number.isFinite(sampleFrame.frameHeight) && sampleFrame.frameHeight > 0 ? sampleFrame.frameHeight : (sampleFrame.height || 400);
+            }
+          }
+
+          // Account for character/animation X/Y offsets so off-center sprites stay framed
+          const animSettings = (spriteSheet.animationSettings && spriteSheet.animationSettings[animName]) ||
+            (activeSheet?.animationSettings && activeSheet.animationSettings[animName]);
+          const baseOffX = Number.isFinite(activeSheet?.offsetX) ? activeSheet.offsetX : (spriteSheet.offsetX || 0);
+          const baseOffY = Number.isFinite(activeSheet?.offsetY) ? activeSheet.offsetY : (spriteSheet.offsetY || 0);
+          const offX = Number.isFinite(animSettings?.offsetX) ? animSettings.offsetX : baseOffX;
+          const offY = Number.isFinite(animSettings?.offsetY) ? animSettings.offsetY : baseOffY;
+
+          const effectiveW = Math.max(80, fw * sx);
+          const effectiveH = Math.max(80, fh * sy);
+          const fitScale = Math.min(1.6, Math.min((w * 0.82) / effectiveW, (h * 0.84) / effectiveH));
+
+          // Anchor feet near the bottom (92% height) so tall characters fit head-to-toe without clipping
+          const footY = h * 0.92 - offY * fitScale;
+          const centerX = w * 0.5 - offX * fitScale + centerShiftX;
+
           ctx.save();
-          ctx.translate(w / 2, h * 0.54);
+          ctx.translate(centerX, footY);
           ctx.scale(fitScale, fitScale);
           drawSpriteSheetCharacter(
             ctx,
@@ -6269,7 +6364,9 @@
             1,
             Math.max(0, curMs / 1000),
             state.linePose,
-            state.altIdle
+            state.altIdle,
+            false,
+            line.id
           );
           ctx.restore();
         } else {

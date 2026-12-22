@@ -268,7 +268,7 @@
         }
       },
 
-      playPlayerAnim(animName, durationSec = 0.45, sawNumber = 1) {
+      playPlayerAnim(animName, durationSec = 0.45, sawNumber = 1, holdLastFrame = false) {
         if (!animName || !GameState) return;
         const now = performance.now();
         const isHitAnim = Object.values(this.hitAnims || {}).includes(animName)
@@ -297,8 +297,8 @@
           isSawAnim: true,
           isHitAnim,
           sawNumber,
-          revertToIdle: true,
-          timer: actualDuration,
+          revertToIdle: !holdLastFrame,
+          timer: holdLastFrame ? Infinity : actualDuration,
           startedAt: nowSec
         };
 
@@ -364,11 +364,13 @@
         matchedAttack.dodgedByTap = true;
         this.dodgePressedAtMs = -Infinity;
 
-        const isBehind = Boolean(matchedAttack.behindPlayer);
-        const dodgeAnim = isBehind
-          ? (this.dodgeBackAnims[activeSawNum] || 'dodge back')
-          : (this.dodgeAnims[activeSawNum] || 'dodge');
-        this.playPlayerAnim(dodgeAnim, 0.45, activeSawNum);
+        if (!matchedAttack.skipDodgeAnim) {
+          const isBehind = Boolean(matchedAttack.behindPlayer);
+          const dodgeAnim = isBehind
+            ? (this.dodgeBackAnims[activeSawNum] || 'dodge back')
+            : (this.dodgeAnims[activeSawNum] || 'dodge');
+          this.playPlayerAnim(dodgeAnim, 0.45, activeSawNum);
+        }
       },
 
       clear() {
@@ -463,8 +465,9 @@
       },
 
       trigger(ev, song) {
+        const isErectFinal = Boolean(ev?.erectFinal);
         const sawMode = AppState?.options?.qtSawMode || 'damage';
-        if (sawMode === 'disabled') return;
+        if (sawMode === 'disabled' && !isErectFinal) return;
         if (!this.loaded) this.preload();
         this.dodgeLockedUntilSeqEnd = false;
 
@@ -510,7 +513,7 @@
           this.spawnWarning(rangeKey, beatMs);
         };
 
-        const firstSawBehind = Math.random() < 0.5;
+        const firstSawBehind = isErectFinal ? false : (Math.random() < 0.5);
 
         const playAttack = (soundIndex, sawNumber, warningRangeKey, forcedBehind = null) => {
           const idx = Math.min(2, Math.max(0, soundIndex));
@@ -523,7 +526,9 @@
             this.spawnWarning(warningRangeKey, beatMs);
           }
 
-          const behindPlayer = forcedBehind !== null ? forcedBehind : (Math.random() < 0.5);
+          const behindPlayer = isErectFinal
+            ? false
+            : (forcedBehind !== null ? forcedBehind : (Math.random() < 0.5));
 
           if (attackDelayMs > 0) {
             this.schedule(attackDelaySec, () => {
@@ -536,15 +541,18 @@
           const earlyDodged = Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
           if (earlyDodged) {
             this.dodgePressedAtMs = -Infinity; // consume early tap
-            const earlyDodgeAnim = behindPlayer
-              ? (this.dodgeBackAnims[sawNumber] || 'dodge back')
-              : (this.dodgeAnims[sawNumber] || 'dodge');
-            this.playPlayerAnim(earlyDodgeAnim, 0.45, sawNumber);
+            if (!isErectFinal) {
+              const earlyDodgeAnim = behindPlayer
+                ? (this.dodgeBackAnims[sawNumber] || 'dodge back')
+                : (this.dodgeAnims[sawNumber] || 'dodge');
+              this.playPlayerAnim(earlyDodgeAnim, 0.45, sawNumber);
+            }
           }
 
           const attackRecord = {
             sawNumber,
             behindPlayer,
+            skipDodgeAnim: isErectFinal,
             strikeAtMs,
             hitWindowMs,
             resolved: false,
@@ -557,23 +565,25 @@
             const dodged = attackRecord.dodged;
 
             if (!dodged && GameState.running && !GameState.paused) {
-              const sawMode = AppState?.options?.qtSawMode || 'damage';
-              if (sawMode === 'insta-kill') {
+              const currentSawMode = AppState?.options?.qtSawMode || 'damage';
+              if (currentSawMode === 'insta-kill') {
                 GameState.health = 0;
-              } else {
+                GameState.combo = 0;
+                GameState.hits.miss = (GameState.hits.miss || 0) + 1;
+              } else if (currentSawMode !== 'disabled') {
                 // Matches QT Rewired SawbladeAndDodgeModule damage scaling (0.7 on 0-2 scale = 35 HP for single, 0.5 = 25 HP per hit in multi-saw)
                 const dmg = amntSaws === 1 ? 35 : 25;
                 GameState.health = Math.max(0, GameState.health - dmg);
+                GameState.combo = 0;
+                GameState.hits.miss = (GameState.hits.miss || 0) + 1;
               }
               GameState.screenShake = Math.max(GameState.screenShake || 0, 0.25);
-              GameState.combo = 0;
-              GameState.hits.miss = (GameState.hits.miss || 0) + 1;
 
               const hitAnim = behindPlayer
                 ? (this.hitBackAnims[sawNumber] || 'hurt back')
                 : (this.hitAnims[sawNumber] || 'hurt');
               this.dodgePressedAtMs = -Infinity;
-              this.playPlayerAnim(hitAnim, 0.5, sawNumber);
+              this.playPlayerAnim(hitAnim, 0.5, sawNumber, isErectFinal);
             }
 
             this.pendingAttacks = this.pendingAttacks.filter(a => !a.resolved);
@@ -745,6 +755,95 @@
         if (rawT >= 1 && st.disableAfter) {
           this.active = null;
         }
+      }
+    };
+
+    const ObliteratedErectWarningOverlay = {
+      active: false,
+      fontLoaded: false,
+
+      ensureVcrFont() {
+        if (this.fontLoaded || typeof FontFace === 'undefined') return;
+        this.fontLoaded = true;
+        const ff = new FontFace('VCR_OSD_Mono_Warn', 'url("./fonts/vcr.ttf")');
+        ff.load().then(loaded => document.fonts.add(loaded)).catch(() => {});
+      },
+
+      isTargetSong(song = AppState?.activeSong) {
+        if (!song) return false;
+        const id = String(song.id || '').toLowerCase();
+        const title = String(song.title || '').toLowerCase();
+        const diff = String(song.githubDifficulty || song.difficultyName || AppState?.difficulty || '').toLowerCase();
+        const hasObliterated = id.includes('obliterated') || title.includes('obliterated');
+        const isErectOrNightmare = /erect|nightmare/.test(id) || /erect|nightmare/.test(title) || /erect|nightmare/.test(diff);
+        return hasObliterated && isErectOrNightmare;
+      },
+
+      reset(song = AppState?.activeSong) {
+        this.ensureVcrFont();
+        const sawMode = AppState?.options?.qtSawMode || 'damage';
+        this.active = this.isTargetSong(song) && sawMode !== 'disabled';
+      },
+
+      draw(ctx, viewW, viewH, songTimeMs, downscroll = false) {
+        if (!this.active) return;
+
+        // Starts right at the beginning of the song (0 ms), cross-fades at 5.5s–6.3s, fades out at 10.2s–11.0s
+        const msg1Start = 0;
+        const msg1FadeInEnd = 600;
+        const crossFadeStart = 5500;
+        const crossFadeEnd = 6300;
+        const msg2FadeOutStart = 10200;
+        const msg2End = 11000;
+
+        if (songTimeMs < msg1Start || songTimeMs > msg2End) return;
+
+        let alpha1 = 0;
+        if (songTimeMs >= msg1Start && songTimeMs < crossFadeEnd) {
+          if (songTimeMs < msg1FadeInEnd) {
+            alpha1 = (songTimeMs - msg1Start) / (msg1FadeInEnd - msg1Start);
+          } else if (songTimeMs <= crossFadeStart) {
+            alpha1 = 1;
+          } else {
+            alpha1 = 1 - (songTimeMs - crossFadeStart) / (crossFadeEnd - crossFadeStart);
+          }
+        }
+
+        let alpha2 = 0;
+        if (songTimeMs >= crossFadeStart && songTimeMs <= msg2End) {
+          if (songTimeMs < crossFadeEnd) {
+            alpha2 = (songTimeMs - crossFadeStart) / (crossFadeEnd - crossFadeStart);
+          } else if (songTimeMs <= msg2FadeOutStart) {
+            alpha2 = 1;
+          } else {
+            alpha2 = 1 - (songTimeMs - msg2FadeOutStart) / (msg2End - msg2FadeOutStart);
+          }
+        }
+
+        const scale = viewW / 1280;
+        const fontSize = Math.max(18, Math.round(32 * scale));
+        const yPos = downscroll ? viewH * 0.25 : viewH * 0.74;
+
+        const renderLine = (text, alpha, color) => {
+          const a = Math.max(0, Math.min(1, alpha));
+          if (a <= 0.001) return;
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.font = `${fontSize}px "VCR_OSD_Mono_Warn", "VCR OSD Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineJoin = 'round';
+          ctx.miterLimit = 2;
+          ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.18));
+          ctx.strokeStyle = '#0b0814';
+          ctx.strokeText(text, viewW / 2, yPos);
+          ctx.fillStyle = color;
+          ctx.fillText(text, viewW / 2, yPos);
+          ctx.restore();
+        };
+
+        renderLine('Press SPACE to dodge...', alpha1, '#ff3355');
+        renderLine('But watch out, some attacks strike twice!', alpha2, '#ff3355');
       }
     };
 
@@ -1568,6 +1667,7 @@
         EventSoundController.stopAll();
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
         if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
+        if (typeof ObliteratedErectWarningOverlay !== 'undefined') ObliteratedErectWarningOverlay.reset(song);
         CameraFlashController.reset();
         if (typeof CameraController !== 'undefined') CameraController.reset(song);
         StageSubtitleController.reset();
@@ -1631,10 +1731,28 @@
       if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.pause === 'function') {
         SawAttackController.pause();
       }
-      if (typeof EventSoundController !== 'undefined' && typeof EventSoundController.pauseAll === 'function') {
-        EventSoundController.pauseAll();
-      } else if (typeof EventSoundController !== 'undefined' && Array.isArray(EventSoundController.active)) {
-        EventSoundController.active.forEach(item => { try { (item.audio || item).pause(); } catch (_) {} });
+      if (typeof EventSoundController !== 'undefined') {
+        if (typeof EventSoundController.pauseAll === 'function') {
+          EventSoundController.pauseAll();
+        } else {
+          EventSoundController._pausedElements = [];
+          Object.values(EventSoundController).forEach(collection => {
+            const items = collection instanceof Set || Array.isArray(collection)
+              ? Array.from(collection)
+              : collection instanceof Map
+                ? Array.from(collection.values())
+                : [];
+            items.forEach(entry => {
+              const el = entry?.audio || entry?.element || entry;
+              if (el && typeof el.pause === 'function' && !el.paused && !el.ended) {
+                try {
+                  el.pause();
+                  EventSoundController._pausedElements.push(el);
+                } catch (_) {}
+              }
+            });
+          });
+        }
       }
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.pauseAll === 'function') {
         EventVideoController.pauseAll();
@@ -1666,10 +1784,15 @@
       if (typeof SawAttackController !== 'undefined' && typeof SawAttackController.resume === 'function') {
         SawAttackController.resume();
       }
-      if (typeof EventSoundController !== 'undefined' && typeof EventSoundController.resumeAll === 'function') {
-        EventSoundController.resumeAll();
-      } else if (typeof EventSoundController !== 'undefined' && Array.isArray(EventSoundController.active)) {
-        EventSoundController.active.forEach(item => { try { (item.audio || item).play().catch(() => {}); } catch (_) {} });
+      if (typeof EventSoundController !== 'undefined') {
+        if (typeof EventSoundController.resumeAll === 'function') {
+          EventSoundController.resumeAll();
+        } else if (Array.isArray(EventSoundController._pausedElements)) {
+          EventSoundController._pausedElements.forEach(el => {
+            try { el.play().catch(() => {}); } catch (_) {}
+          });
+          EventSoundController._pausedElements = [];
+        }
       }
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.resumeAll === 'function') {
         EventVideoController.resumeAll();
@@ -2400,8 +2523,11 @@
       if (touchPad) touchPad.classList.toggle('hidden', !isMobile);
       const downscroll = AppState.options.downscroll;
 
-      // Subtitles render above stage, video events & blackout, while remaining underneath strumlines & HUD
+      // Subtitles & hard-coded Obliterated Erect/Nightmare cross-fading dodge warnings
       StageSubtitleController.draw(ctx, viewW, viewH, downscroll, Boolean(GameState.paused || countdownMode));
+      if (typeof ObliteratedErectWarningOverlay !== 'undefined') {
+        ObliteratedErectWarningOverlay.draw(ctx, viewW, viewH, songTimeMs, downscroll);
+      }
 
       if (typeof SawAttackController !== 'undefined') {
         SawAttackController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode), 'warning');
@@ -2628,8 +2754,13 @@
       const accuracy = getRunAccuracy(GameState.hits);
       const acc = formatRunAccuracy(accuracy);
 
-      ctx.font = `bold ${Math.max(10, Math.round(14 * hudScale))}px "JetBrains Mono", monospace`;
+      if (typeof ObliteratedErectWarningOverlay !== 'undefined' && typeof ObliteratedErectWarningOverlay.ensureVcrFont === 'function') {
+        ObliteratedErectWarningOverlay.ensureVcrFont();
+      }
+      ctx.font = `${Math.max(12, Math.round(17 * hudScale))}px "VCR_OSD_Mono_Warn", "VCR OSD Mono", monospace`;
       ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
       ctx.lineWidth = Math.max(2.5, 4 * hudScale);
       ctx.strokeStyle = '#0b0814';
       const botTag = AppState.options.botplay

@@ -2755,13 +2755,65 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         datalist.appendChild(option);
       });
     }
+    function parseFrameIndicesList(rawText, totalFrames) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      const trimmed = rawText.trim();
+      if (!trimmed) return null;
+      const result = [];
+      trimmed.split(/[\s,]+/).forEach(token => {
+        if (!token) return;
+        const rangeMatch = /^(\d+)\s*[-:.]+\s*(\d+)$/.exec(token);
+        if (rangeMatch) {
+          const start = parseInt(rangeMatch[1], 10);
+          const end = parseInt(rangeMatch[2], 10);
+          const step = start <= end ? 1 : -1;
+          for (let f = start; step > 0 ? f <= end : f >= end; f += step) {
+            if (!Number.isFinite(totalFrames) || (f >= 0 && f < totalFrames)) result.push(f);
+          }
+        } else if (/^\d+$/.test(token)) {
+          const idx = parseInt(token, 10);
+          if (!Number.isFinite(totalFrames) || (idx >= 0 && idx < totalFrames)) result.push(idx);
+        }
+      });
+      return result.length ? result : null;
+    }
+
+    function formatFrameIndicesList(indices) {
+      if (!Array.isArray(indices) || !indices.length) return '';
+      return indices.join(', ');
+    }
+
+    function applySpriteAnimationFrameIndices(sheet, name) {
+      const settings = getSpriteAnimationSettings(sheet, name);
+      // Store the full unfiltered base frames once so toggling indices is non-destructive
+      if (!sheet._baseAnimations) sheet._baseAnimations = {};
+      if (!Array.isArray(sheet._baseAnimations[name])) {
+        sheet._baseAnimations[name] = Array.isArray(sheet.animations[name]) ? sheet.animations[name].slice() : [];
+      }
+      const baseFrames = sheet._baseAnimations[name];
+      if (!baseFrames.length) return;
+
+      if (Array.isArray(settings.indices) && settings.indices.length > 0) {
+        const filtered = settings.indices
+          .filter(idx => Number.isInteger(idx) && idx >= 0 && idx < baseFrames.length)
+          .map(idx => baseFrames[idx]);
+        sheet.animations[name] = filtered.length ? filtered : baseFrames.slice();
+      } else {
+        sheet.animations[name] = baseFrames.slice();
+      }
+    }
+
     function updateSpriteAnimationPrefix(sheet, name, prefix) {
       const settings = getSpriteAnimationSettings(sheet, name);
       settings.prefix = prefix;
       if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
       sheet.animationPrefixes[name] = prefix;
-      sheet.animations[name] = getSpriteSheetAtlasFrames(sheet).filter(frame =>
+      const matched = getSpriteSheetAtlasFrames(sheet).filter(frame =>
         typeof frame.name === 'string' && frame.name.startsWith(prefix));
+      if (!sheet._baseAnimations) sheet._baseAnimations = {};
+      sheet._baseAnimations[name] = matched.slice();
+      delete settings.indices;
+      sheet.animations[name] = matched;
     }
 
     function getOrderedSpriteAnimationNames(sheet) {
@@ -2803,6 +2855,27 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       return true;
     }
 
+    function getAvailableSpritePrefixes(sheet) {
+      const prefixes = new Set();
+      if (!sheet) return [];
+      const sources = [sheet, ...(Array.isArray(sheet.linkedSheets) ? sheet.linkedSheets : [])];
+      sources.forEach(source => {
+        Object.values(source.animationPrefixes || {}).forEach(prefix => {
+          if (prefix) prefixes.add(prefix);
+        });
+        Object.keys(source.animations || {}).forEach(animKey => {
+          if (animKey) prefixes.add(animKey);
+        });
+        getSpriteSheetAtlasFrames(source).forEach(frame => {
+          if (typeof frame.name === 'string') {
+            const p = frame.name.replace(/\d+$/, '');
+            if (p) prefixes.add(p);
+          }
+        });
+      });
+      return Array.from(prefixes).sort((a, b) => a.localeCompare(b));
+    }
+
     function renderSpriteAnimationList() {
       const container = document.getElementById('char-sprite-animation-list');
       if (!container) return;
@@ -2811,6 +2884,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       if (!sheet) return;
 
       const animKeys = getOrderedSpriteAnimationNames(sheet);
+      const availablePrefixes = getAvailableSpritePrefixes(sheet);
 
       const moveAnimationByName = (movedName, targetName) => {
         if (!movedName || !targetName || movedName === targetName) return;
@@ -2946,17 +3020,127 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         };
 
         const nameField = makeField('Animation Name', 'text', name);
-        const prefixField = makeField('XML Animation Name / Prefix', 'text', settings.prefix, {
-          list: 'char-sprite-prefix-options',
-          autocomplete: 'off'
+
+        // Searchable Dropdown for XML Animation Name / Prefix
+        const prefixPickerWrap = document.createElement('div');
+        prefixPickerWrap.className = 'space-y-1 text-[10px] text-slate-400';
+        const prefixLabel = document.createElement('div');
+        prefixLabel.textContent = 'XML Animation Name / Prefix';
+
+        const prefixTrigger = document.createElement('button');
+        prefixTrigger.type = 'button';
+        prefixTrigger.className = 'flex w-full items-center justify-between gap-2 rounded border border-slate-600 bg-black px-2 py-1 text-left font-mono-code text-xs text-white hover:border-cyan-400';
+
+        const prefixTriggerText = document.createElement('span');
+        prefixTriggerText.className = 'truncate';
+        prefixTriggerText.textContent = settings.prefix || '(Select prefix...)';
+
+        const prefixTriggerArrow = document.createElement('span');
+        prefixTriggerArrow.className = 'shrink-0 text-[10px] text-cyan-300';
+        prefixTriggerArrow.textContent = '▼';
+        prefixTrigger.append(prefixTriggerText, prefixTriggerArrow);
+
+        const prefixMenu = document.createElement('div');
+        prefixMenu.className = 'hidden space-y-1 rounded-lg border border-cyan-500/60 bg-[#0b0a14] p-1.5 shadow-xl';
+
+        const prefixSearch = document.createElement('input');
+        prefixSearch.type = 'search';
+        prefixSearch.placeholder = `Search ${availablePrefixes.length} XML prefixes...`;
+        prefixSearch.className = 'w-full rounded border border-slate-600 bg-black px-2 py-1 text-xs text-white placeholder-slate-400 focus:border-cyan-400 focus:outline-none';
+        prefixSearch.addEventListener('click', e => e.stopPropagation());
+
+        const prefixList = document.createElement('div');
+        prefixList.className = 'max-h-[150px] space-y-0.5 overflow-y-auto';
+
+        const prefixNoMatch = document.createElement('div');
+        prefixNoMatch.className = 'hidden px-2 py-1 text-[11px] italic text-slate-400';
+        prefixNoMatch.textContent = 'No matching prefixes';
+
+        const applyPrefixSelection = (chosenPrefix) => {
+          if (!chosenPrefix || chosenPrefix === settings.prefix) {
+            prefixMenu.classList.add('hidden');
+            prefixTriggerArrow.textContent = '▼';
+            return;
+          }
+          const matchingFrames = getSpriteSheetAtlasFrames(sourceSheet).filter(frame =>
+            typeof frame.name === 'string' && frame.name.startsWith(chosenPrefix));
+          const atlasAnimFrames = sourceSheet.animations?.[chosenPrefix];
+          if (!matchingFrames.length && (!Array.isArray(atlasAnimFrames) || !atlasAnimFrames.length)) {
+            showToast(`No frames match prefix "${chosenPrefix}".`, '#ff3355');
+            return;
+          }
+          recordStudioHistory();
+          if (matchingFrames.length) {
+            updateSpriteAnimationPrefix(sourceSheet, name, chosenPrefix);
+          } else {
+            settings.prefix = chosenPrefix;
+            if (!sourceSheet.animationPrefixes) sourceSheet.animationPrefixes = {};
+            sourceSheet.animationPrefixes[name] = chosenPrefix;
+            if (!sourceSheet._baseAnimations) sourceSheet._baseAnimations = {};
+            sourceSheet._baseAnimations[name] = atlasAnimFrames.slice();
+            delete settings.indices;
+            sourceSheet.animations[name] = atlasAnimFrames.slice();
+          }
+          markActiveCharacterModified();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        };
+
+        const prefixItems = availablePrefixes.map(pName => {
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          const isCur = pName === settings.prefix;
+          itemBtn.className = `flex w-full items-center justify-between rounded px-2 py-1 text-left font-mono-code text-xs transition ${
+            isCur
+              ? 'bg-cyan-600/30 text-cyan-200 border border-cyan-500/60'
+              : 'text-slate-200 hover:bg-slate-800 border border-transparent'
+          }`;
+          itemBtn.textContent = pName;
+          itemBtn.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            applyPrefixSelection(pName);
+          });
+          prefixList.appendChild(itemBtn);
+          return { el: itemBtn, lower: pName.toLowerCase() };
         });
+
+        prefixList.appendChild(prefixNoMatch);
+
+        prefixSearch.addEventListener('input', () => {
+          const q = prefixSearch.value.trim().toLowerCase();
+          let visibleCount = 0;
+          prefixItems.forEach(({ el, lower }) => {
+            const match = !q || lower.includes(q);
+            el.classList.toggle('hidden', !match);
+            if (match) visibleCount++;
+          });
+          prefixNoMatch.classList.toggle('hidden', visibleCount > 0);
+        });
+
+        prefixTrigger.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const willOpen = prefixMenu.classList.contains('hidden');
+          prefixMenu.classList.toggle('hidden', !willOpen);
+          prefixTriggerArrow.textContent = willOpen ? '▲' : '▼';
+          if (willOpen) {
+            prefixSearch.value = '';
+            prefixSearch.dispatchEvent(new Event('input'));
+            setTimeout(() => prefixSearch.focus(), 0);
+          }
+        });
+
+        prefixMenu.append(prefixSearch, prefixList);
+        prefixPickerWrap.append(prefixTrigger, prefixMenu);
+
         const offsetXField = makeField('Offset X', 'number', settings.offsetX, { step: '1' });
         const offsetYField = makeField('Offset Y', 'number', settings.offsetY, { step: '1' });
         const fpsField = makeField('FPS', 'number', settings.fps, { min: '1', step: '1' });
         const offsets = document.createElement('div');
         offsets.className = 'grid grid-cols-2 gap-2';
         offsets.append(offsetXField.label, offsetYField.label);
-        settingsDrawer.append(nameField.label, prefixField.label, offsets, fpsField.label);
+        settingsDrawer.append(nameField.label, prefixPickerWrap, offsets, fpsField.label);
 
         const loopLabel = document.createElement('label');
         loopLabel.className = 'flex items-center gap-2 text-[10px] font-bold text-slate-300';
@@ -2966,6 +3150,115 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         loopInput.className = 'accent-green-500';
         loopLabel.append(loopInput, document.createTextNode('Looped'));
         settingsDrawer.appendChild(loopLabel);
+
+        // Frame Indices (choose which frames show / play, e.g. "0-14" or "0, 2, 4, 6")
+        if (!sourceSheet._baseAnimations) sourceSheet._baseAnimations = {};
+        if (!Array.isArray(sourceSheet._baseAnimations[name])) {
+          sourceSheet._baseAnimations[name] = Array.isArray(sourceSheet.animations[name])
+            ? sourceSheet.animations[name].slice()
+            : [];
+        }
+        const baseFrames = sourceSheet._baseAnimations[name];
+
+        const indicesWrap = document.createElement('div');
+        indicesWrap.className = 'space-y-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/20 p-2';
+
+        const indicesHeader = document.createElement('div');
+        indicesHeader.className = 'flex items-center justify-between text-[10px]';
+        const indicesTitle = document.createElement('span');
+        indicesTitle.className = 'font-bold text-cyan-300';
+        indicesTitle.textContent = `Frame Indices (${Array.isArray(settings.indices) && settings.indices.length ? settings.indices.length : baseFrames.length}/${baseFrames.length} shown)`;
+
+        const resetIndicesBtn = document.createElement('button');
+        resetIndicesBtn.type = 'button';
+        resetIndicesBtn.className = 'rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold text-slate-300 hover:bg-slate-700 hover:text-white';
+        resetIndicesBtn.textContent = 'All Frames';
+        resetIndicesBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          recordStudioHistory();
+          delete settings.indices;
+          applySpriteAnimationFrameIndices(sourceSheet, name);
+          markActiveCharacterModified();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        });
+        indicesHeader.append(indicesTitle, resetIndicesBtn);
+
+        const indicesInput = document.createElement('input');
+        indicesInput.type = 'text';
+        indicesInput.placeholder = baseFrames.length ? `All (0-${baseFrames.length - 1}) — e.g. 0-14 or 0, 2, 4` : 'e.g. 0, 1, 2, 3';
+        indicesInput.value = formatFrameIndicesList(settings.indices);
+        indicesInput.className = 'w-full rounded border border-slate-600 bg-black px-2 py-1 text-[11px] font-mono-code text-cyan-100';
+        indicesInput.addEventListener('click', e => e.stopPropagation());
+        indicesInput.addEventListener('change', () => {
+          const parsed = parseFrameIndicesList(indicesInput.value, baseFrames.length);
+          recordStudioHistory();
+          if (parsed) {
+            settings.indices = parsed;
+          } else {
+            delete settings.indices;
+          }
+          applySpriteAnimationFrameIndices(sourceSheet, name);
+          markActiveCharacterModified();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+        });
+
+        indicesWrap.append(indicesHeader, indicesInput);
+
+        // Clickable per-frame toggle pills (up to 64 frames) so you can toggle individual frames on/off
+        if (baseFrames.length > 0 && baseFrames.length <= 64) {
+          const pillGrid = document.createElement('div');
+          pillGrid.className = 'flex flex-wrap gap-1 pt-0.5';
+          const activeSet = new Set(
+            Array.isArray(settings.indices) && settings.indices.length
+              ? settings.indices
+              : baseFrames.map((_, i) => i)
+          );
+
+          baseFrames.forEach((_, frameIdx) => {
+            const isShown = activeSet.has(frameIdx);
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.title = isShown ? `Frame ${frameIdx}: Shown (click to hide)` : `Frame ${frameIdx}: Hidden (click to show)`;
+            pill.className = isShown
+              ? 'h-5 min-w-[22px] rounded border border-cyan-400 bg-cyan-600/40 px-1 text-[10px] font-mono-code font-bold text-white hover:bg-cyan-500/60'
+              : 'h-5 min-w-[22px] rounded border border-slate-700 bg-black/70 px-1 text-[10px] font-mono-code text-slate-500 line-through hover:border-slate-500 hover:text-slate-300';
+            pill.textContent = String(frameIdx);
+            pill.addEventListener('click', e => {
+              e.stopPropagation();
+              const nextSet = new Set(
+                Array.isArray(settings.indices) && settings.indices.length
+                  ? settings.indices
+                  : baseFrames.map((_, i) => i)
+              );
+              if (nextSet.has(frameIdx)) {
+                if (nextSet.size <= 1) {
+                  showToast('At least 1 frame must remain visible.', '#ff3355');
+                  return;
+                }
+                nextSet.delete(frameIdx);
+              } else {
+                nextSet.add(frameIdx);
+              }
+              recordStudioHistory();
+              const sorted = Array.from(nextSet).sort((a, b) => a - b);
+              if (sorted.length === baseFrames.length && sorted.every((v, i) => v === i)) {
+                delete settings.indices;
+              } else {
+                settings.indices = sorted;
+              }
+              applySpriteAnimationFrameIndices(sourceSheet, name);
+              markActiveCharacterModified();
+              renderSpriteAnimationList();
+              renderCharEditorCanvas();
+            });
+            pillGrid.appendChild(pill);
+          });
+          indicesWrap.appendChild(pillGrid);
+        }
+
+        settingsDrawer.appendChild(indicesWrap);
         card.appendChild(settingsDrawer);
 
         const playAnimation = () => {
@@ -3041,25 +3334,6 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           markActiveCharacterModified();
           syncEventControls();
           renderSpriteAnimationList();
-        });
-        prefixField.input.addEventListener('change', () => {
-          const prefix = prefixField.input.value.trim();
-          if (!prefix || prefix === settings.prefix) {
-            prefixField.input.value = settings.prefix;
-            return;
-          }
-          const matchingFrames = getSpriteSheetAtlasFrames(sourceSheet).filter(frame =>
-            typeof frame.name === 'string' && frame.name.startsWith(prefix));
-          if (!matchingFrames.length) {
-            prefixField.input.value = settings.prefix;
-            showToast(`No XML frames match prefix "${prefix}".`, '#ff3355');
-            return;
-          }
-          recordStudioHistory();
-          updateSpriteAnimationPrefix(sourceSheet, name, prefix);
-          markActiveCharacterModified();
-          renderSpriteAnimationList();
-          renderCharEditorCanvas();
         });
         [[offsetXField.input, 'offsetX'], [offsetYField.input, 'offsetY'], [fpsField.input, 'fps']].forEach(([input, key]) => {
           input.addEventListener('input', () => {
@@ -4599,7 +4873,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
                   (settings.offsetX !== undefined && !Number.isFinite(settings.offsetX)) ||
                   (settings.offsetY !== undefined && !Number.isFinite(settings.offsetY)) ||
                   (settings.fps !== undefined && (!Number.isFinite(settings.fps) || settings.fps < 1)) ||
-                  (settings.looped !== undefined && typeof settings.looped !== 'boolean')) {
+                  (settings.looped !== undefined && typeof settings.looped !== 'boolean') ||
+                  (settings.indices !== undefined && (!Array.isArray(settings.indices) || !settings.indices.every(Number.isInteger)))) {
                 throw new Error(`Sprite animation "${name}" has invalid settings.`);
               }
             });
@@ -4617,7 +4892,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     function sanitizeSpriteSheetForExport(sheet) {
       if (!sheet || typeof sheet !== 'object') return null;
-      const { _cachedAsset, _cachedAssetUrl, atlasData, linkedSheets, ...rest } = sheet;
+      const { _cachedAsset, _cachedAssetUrl, _baseAnimations, atlasData, linkedSheets, ...rest } = sheet;
       const isAtlas = Boolean(
         rest.format === 'atlas' ||
         rest.isTextureAtlas ||
@@ -4685,6 +4960,13 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         } else {
           sheet.animations = parsedAtlas.animations;
         }
+      }
+      if (sheet.animations && sheet.animationSettings) {
+        Object.keys(sheet.animations).forEach(animName => {
+          if (Array.isArray(sheet.animationSettings[animName]?.indices)) {
+            applySpriteAnimationFrameIndices(sheet, animName);
+          }
+        });
       }
       if (sheet.pngUrl) {
         getImageAsset(sheet.pngUrl, sheet);
@@ -5255,12 +5537,12 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       MediaController.stopAll();
       const minSec = typeof MediaController.getMinTimeSec === 'function' ? MediaController.getMinTimeSec() : 0;
       MediaController.seek(minSec);
-      resetEditorPreviewHitsounds();
+      resetEditorPreviewHitsounds(true);
     });
 
     document.getElementById('ed-timeline-scrubber').addEventListener('input', (e) => {
       const next = parseFloat(e.target.value);
-      if (next < MediaController.getCurrentTimeSec()) resetEditorPreviewHitsounds();
+      if (next < MediaController.getCurrentTimeSec()) resetEditorPreviewHitsounds(true);
       MediaController.seek(next);
     });
 
