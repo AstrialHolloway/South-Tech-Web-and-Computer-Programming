@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "characterName": "Daddy Dearest",
+  "sectionName": "Base Game",
   "parts": [],
   "icon": {
     "preset": "dad",
@@ -12,10 +14,10 @@
   },
   "spriteSheet": {
     "format": "atlas",
-    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/Animation.json",
-    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/spritemap1.png",
-    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/Animation.json",
-    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/spritemap1.json",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.json",
     "isTextureAtlas": true,
     "animations": {
       "idle": [
@@ -138,25 +140,25 @@
       ]
     },
     "animationPrefixes": {
-      "idle": "Idle",
       "singUP": "Up",
+      "idle": "Idle",
       "singDOWN": "Down",
       "singLEFT": "Left",
       "singRIGHT": "Right"
     },
     "atlasFrames": [],
     "animationSettings": {
-      "idle": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Idle",
-        "offsetX": 0,
-        "offsetY": 0
-      },
       "singUP": {
         "fps": 24,
         "looped": false,
         "prefix": "Up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "idle": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "Idle",
         "offsetX": 0,
         "offsetY": 0
       },
@@ -193,6 +195,26 @@
     "_cachedBottomCenterAnchor": {
       "x": 10.538999999999987,
       "y": -274.06399999999996
-    }
+    },
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "characterName": "Daddy Dearest",
+    "sectionName": "Base Game"
   }
 }

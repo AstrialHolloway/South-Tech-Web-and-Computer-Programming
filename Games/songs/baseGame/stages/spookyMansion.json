@@ -577,28 +577,7 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "blend": "normal",
-      "shader": {
-        "deltaScale": true,
-        "brightness": 0,
-        "contrast": 0,
-        "saturation": 0,
-        "hue": 0,
-        "blur": 0,
-        "tintEnabled": false,
-        "tintColor": "#2e1a47",
-        "tintAlpha": 0.2,
-        "bloomEnabled": false,
-        "bloomIntensity": 0.45,
-        "bloomRadius": 16,
-        "rimEnabled": false,
-        "rimColor": "#e2e8f0",
-        "rimIntensity": 0.75,
-        "rimDistance": 6,
-        "rimFeather": 2.5,
-        "rimAngle": -90,
-        "ignoreBlack": true
-      }
+      "blend": "normal"
     },
     {
       "id": "char-player",
@@ -615,28 +594,7 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal",
-      "shader": {
-        "deltaScale": true,
-        "brightness": 0,
-        "contrast": 0,
-        "saturation": 0,
-        "hue": 0,
-        "blur": 0,
-        "tintEnabled": false,
-        "tintColor": "#2e1a47",
-        "tintAlpha": 0.2,
-        "bloomEnabled": false,
-        "bloomIntensity": 0.45,
-        "bloomRadius": 16,
-        "rimEnabled": false,
-        "rimColor": "#e2e8f0",
-        "rimIntensity": 0.75,
-        "rimDistance": 6,
-        "rimFeather": 2.5,
-        "rimAngle": -90,
-        "ignoreBlack": true
-      }
+      "blend": "normal"
     }
   ],
   "groups": [],
@@ -655,7 +613,9 @@
     }
   },
   "cameraSpeed": 2,
-  "stageName": "spookyMansion (Sprites)",
+  "lightningEnabled": true,
+  "lightningMode": "normal",
+  "stageName": "spookyMansion",
   "sectionName": "Base Game",
   "subCategory": "Week 2"
 }

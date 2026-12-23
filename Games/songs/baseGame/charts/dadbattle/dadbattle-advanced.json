@@ -1275,10 +1275,10 @@
     "spriteSheets": {
       "opponent": {
         "format": "atlas",
-        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/Animation.json",
-        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/spritemap1.png",
-        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/Animation.json",
-        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dad/spritemap1.json",
+        "xmlUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+        "pngUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.png",
+        "atlasAnimUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+        "atlasMapUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.json",
         "isTextureAtlas": true,
         "animations": {
           "idle": [
@@ -3782,10 +3782,10 @@
       },
       "player": {
         "format": "atlas",
-        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
-        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.png",
-        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
-        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.json",
+        "xmlUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "pngUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
+        "atlasAnimUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "atlasMapUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
         "isTextureAtlas": true,
         "animations": {
           "idle": [

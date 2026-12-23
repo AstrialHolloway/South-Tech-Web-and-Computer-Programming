@@ -883,9 +883,9 @@
       {
         "format": "atlas",
         "isTextureAtlas": true,
-        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
-        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.json",
-        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.png",
+        "atlasAnimUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "atlasMapUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
+        "pngUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
         "animations": {
           "idle": [
             {

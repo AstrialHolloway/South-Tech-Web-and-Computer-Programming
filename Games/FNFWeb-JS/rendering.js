@@ -460,10 +460,14 @@
     }
 
     function getCachedSpriteFrame(asset, frame) {
-      const frameKey = `${asset.cacheKey}|${frame.x},${frame.y},${frame.width},${frame.height}`;
+      const isRotated = Boolean(frame.rotated);
+      const srcW = Number.isFinite(frame.rawWidth) ? frame.rawWidth : (isRotated ? frame.height : frame.width);
+      const srcH = Number.isFinite(frame.rawHeight) ? frame.rawHeight : (isRotated ? frame.width : frame.height);
+      const outW = isRotated ? srcH : srcW;
+      const outH = isRotated ? srcW : srcH;
+      const frameKey = `${asset.cacheKey}|${frame.x},${frame.y},${srcW},${srcH},${isRotated ? 1 : 0}`;
       let cached = spriteFrameCache.get(frameKey);
       if (cached) {
-        // Refresh LRU order
         spriteFrameCache.delete(frameKey);
         spriteFrameCache.set(frameKey, cached);
         return cached;
@@ -473,14 +477,26 @@
         spriteFrameCache.delete(oldestKey);
       }
       const offCanvas = document.createElement('canvas');
-      offCanvas.width = frame.width;
-      offCanvas.height = frame.height;
+      offCanvas.width = outW;
+      offCanvas.height = outH;
       const offCtx = offCanvas.getContext('2d', { alpha: true });
-      offCtx.drawImage(
-        asset.bitmap || asset.image,
-        frame.x, frame.y, frame.width, frame.height,
-        0, 0, frame.width, frame.height
-      );
+      if (isRotated) {
+        offCtx.save();
+        offCtx.translate(0, outH);
+        offCtx.rotate(-Math.PI / 2);
+        offCtx.drawImage(
+          asset.bitmap || asset.image,
+          frame.x, frame.y, srcW, srcH,
+          0, 0, srcW, srcH
+        );
+        offCtx.restore();
+      } else {
+        offCtx.drawImage(
+          asset.bitmap || asset.image,
+          frame.x, frame.y, srcW, srcH,
+          0, 0, outW, outH
+        );
+      }
       spriteFrameCache.set(frameKey, offCanvas);
       return offCanvas;
     }
@@ -1116,7 +1132,7 @@ const _animateMaskPool = [];
       ctx.drawImage(_animateTintCanvas, 0, 0, tw, th, dx, dy, dw, dh);
     }
 
-    function drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint = null) {
+    function drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint = null, hiddenLayers = null) {
       if (!activeKf || !Array.isArray(activeKf.E)) return;
       const drawSource = imageAsset.bitmap || imageAsset.image;
       const kfStart = Number(activeKf.I) || 0;
@@ -1190,7 +1206,7 @@ const _animateMaskPool = [];
             }
           }
 
-          renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1, kbEyeState, nextTint);
+          renderAnimateTimelineFrame(ctx, imageAsset, atlasData, sym.TL, subFrame, depth + 1, kbEyeState, nextTint, hiddenLayers);
           if (kbEyeState && si.SN === 'bk head') {
             drawKbEyes(ctx, kbEyeState);
           }
@@ -1199,7 +1215,7 @@ const _animateMaskPool = [];
       }
     }
 
-    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0, kbEyeState = null, activeTint = null) {
+    function renderAnimateTimelineFrame(ctx, imageAsset, atlasData, timeline, frameIndex, depth = 0, kbEyeState = null, activeTint = null, hiddenLayers = null) {
       if (!timeline || !Array.isArray(timeline.L) || depth > 12) return;
 
       const isClipperType = lt => /^(clp|clipper|mask)$/i.test(String(lt || '').trim());
@@ -1220,6 +1236,7 @@ const _animateMaskPool = [];
         const layer = timeline.L[li];
         if (!layer || !Array.isArray(layer.FR)) continue;
         if (isClipperType(layer.LT)) continue;
+        if (hiddenLayers && layer.LN && hiddenLayers.some(h => h.toLowerCase() === String(layer.LN).trim().toLowerCase())) continue;
 
         const activeKf = getAnimateActiveKeyframe(layer, frameIndex);
         if (!activeKf || !Array.isArray(activeKf.E) || activeKf.E.length === 0) continue;
@@ -1239,10 +1256,10 @@ const _animateMaskPool = [];
           mCtx.setTransform(currentTransform);
 
           mCtx.globalCompositeOperation = 'source-over';
-          drawAnimateLayerElements(mCtx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint);
+          drawAnimateLayerElements(mCtx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint, hiddenLayers);
 
           mCtx.globalCompositeOperation = 'destination-in';
-          drawAnimateLayerElements(mCtx, imageAsset, atlasData, maskKf, frameIndex, depth, kbEyeState, null);
+          drawAnimateLayerElements(mCtx, imageAsset, atlasData, maskKf, frameIndex, depth, kbEyeState, null, hiddenLayers);
 
           mCtx.restore();
 
@@ -1251,7 +1268,7 @@ const _animateMaskPool = [];
           ctx.drawImage(buf.canvas, 0, 0);
           ctx.restore();
         } else {
-          drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint);
+          drawAnimateLayerElements(ctx, imageAsset, atlasData, activeKf, frameIndex, depth, kbEyeState, activeTint, hiddenLayers);
         }
       }
     }
@@ -1280,7 +1297,7 @@ const _animateMaskPool = [];
         (Number(shader.saturation) || 0) !== 0 ||
         (Number(shader.hue) || 0) !== 0 ||
         (Number(shader.blur) || 0) > 0;
-      const hasTint = Boolean((shader.tintEnabled || Number(shader.tintAlpha) > 0) && shader.tintColor && Number(shader.tintAlpha ?? 0.25) > 0);
+      const hasTint = Boolean(shader.tintEnabled && shader.tintColor && Number(shader.tintAlpha ?? 0.25) > 0);
       const hasRim = Boolean(shader.rimEnabled && Number(shader.rimIntensity ?? 0.75) > 0 && Number(shader.rimDistance ?? 3) > 0);
       const hasBloom = Boolean(shader.bloomEnabled && Number(shader.bloomIntensity ?? 0.45) > 0);
       return hasFilter || hasTint || hasRim || hasBloom;
@@ -1367,8 +1384,8 @@ const _animateMaskPool = [];
       }
 
       // 2. Optional atmospheric color grading / tint clipped to silhouette (keeps black lineart dark)
-      const tintAlpha = shader.tintEnabled ? (Number(shader.tintAlpha) || 0.25) : Number(shader.tintAlpha);
-      if (shader.tintColor && Number.isFinite(tintAlpha) && tintAlpha > 0) {
+      const tintAlpha = shader.tintEnabled ? (Number(shader.tintAlpha) || 0.25) : 0;
+      if (shader.tintEnabled && shader.tintColor && Number.isFinite(tintAlpha) && tintAlpha > 0) {
         _fxMainCtx.save();
         _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
         _fxMainCtx.globalCompositeOperation = shader.tintBlend || 'source-atop';
@@ -1672,8 +1689,9 @@ const _animateMaskPool = [];
           ctx.translate(activeSheet._cachedBottomCenterAnchor.x, activeSheet._cachedBottomCenterAnchor.y);
         }
         const kbEyeState = getKbEyeState(charId, animationName);
+        const hiddenLayers = Array.isArray(activeSheet.hiddenAtlasLayers) ? activeSheet.hiddenAtlasLayers : null;
         drawCharacterWithShader(ctx, activeShader, targetCtx => {
-          renderAnimateTimelineFrame(targetCtx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0, kbEyeState);
+          renderAnimateTimelineFrame(targetCtx, imageAsset, activeSheet.atlasData, activeSheet.atlasData.mainTimeline, timelineFrame, 0, kbEyeState, null, hiddenLayers);
         });
         ctx.restore();
         return;
@@ -1685,18 +1703,20 @@ const _animateMaskPool = [];
         ctx.restore();
         return;
       }
-      const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
-      const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
+      const frameSource = getCachedSpriteFrame(imageAsset, frame);
+      const drawW = frameSource.width;
+      const drawH = frameSource.height;
+      const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : drawW;
+      const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : drawH;
       const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
-      const frameSource = getCachedSpriteFrame(imageAsset, frame);
       const anchorX = originTopLeft ? 0 : -frameWidth / 2;
       const anchorY = originTopLeft ? 0 : -frameHeight;
       drawCharacterWithShader(ctx, activeShader, targetCtx => {
         targetCtx.drawImage(
           frameSource,
-          anchorX - frameX, anchorY - frameY, frame.width, frame.height
+          anchorX - frameX, anchorY - frameY, drawW, drawH
         );
       });
       ctx.restore();
@@ -2851,7 +2871,8 @@ const _animateMaskPool = [];
         const icon = icons[side];
         if (icon == null) return;
         const image = normalizeImageUrl(icon.image);
-        if (typeof icon !== 'object' || !['dad', 'bf', 'spooky', 'custom'].includes(icon.preset) ||
+        const validPreset = icon.preset === 'custom' || Object.prototype.hasOwnProperty.call(healthIconPresets, icon.preset);
+        if (typeof icon !== 'object' || !validPreset ||
             (image != null && !isValidHealthIconImage(image)) ||
             (icon.preset === 'custom' && !image) ||
             !validColor(icon.healthColor)) {
@@ -2904,12 +2925,125 @@ const _animateMaskPool = [];
       }
     }
 
-    const healthIconPresetBaseUrl = 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/';
+    const healthIconPresetBaseUrl = ['https:/', 'raw.githubusercontent.com', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'main', 'Games', 'songs', 'baseGame', 'images', 'Icons', ''].join('/');
     const healthIconPresets = {
-      bf: { preset: 'bf', image: `${healthIconPresetBaseUrl}bf-icon.png`, flip: true, scale: 2, offsetX: 13, offsetY: 0, healthColor: '#31b0d1', variantOffsets: { losing: { y: 15 } } },
-      dad: { preset: 'dad', image: `${healthIconPresetBaseUrl}dad-icon.png`, flip: false, scale: 2, offsetX: -7, offsetY: 0, healthColor: '#af66ce' },
-      spooky: { preset: 'spooky', image: `${healthIconPresetBaseUrl}spooky-icon.png`, flip: false, scale: 2, offsetX: -9, offsetY: 0, healthColor: '#d57e00', variantOffsets: { losing: { x: -15, y: 5 } } }
+      bf: { preset: 'bf', label: 'bf', image: healthIconPresetBaseUrl + 'icon-bf.png', flip: true, scale: 2, offsetX: 13, offsetY: 0, healthColor: '#31b0d1', variantOffsets: { losing: { y: 15 } } },
+      'bf-old': { preset: 'bf-old', label: 'bf-old', image: healthIconPresetBaseUrl + 'icon-bf-old.png', flip: true, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#e9ff48' },
+      'bf-pixel': { preset: 'bf-pixel', label: 'bf-pixel', image: healthIconPresetBaseUrl + 'icon-bf-pixel.png', flip: true, scale: 2, offsetX: 0, offsetY: 0, noAntialias: true, healthColor: '#7bd6f6' },
+      chaewon: { preset: 'chaewon', label: 'chaewon', image: healthIconPresetBaseUrl + 'icon-chaewon.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#af66ce' },
+      dad: { preset: 'dad', label: 'dad', image: healthIconPresetBaseUrl + 'icon-dad.png', flip: false, scale: 2, offsetX: -7, offsetY: 0, healthColor: '#af66ce' },
+      darnell: { preset: 'darnell', label: 'darnell', image: healthIconPresetBaseUrl + 'icon-darnell.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#735eb5' },
+      eunchae: { preset: 'eunchae', label: 'eunchae', image: healthIconPresetBaseUrl + 'icon-eunchae.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#af66ce' },
+      face: { preset: 'face', label: 'face', image: healthIconPresetBaseUrl + 'icon-face.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#a1a1a1' },
+      gf: { preset: 'gf', label: 'gf', image: healthIconPresetBaseUrl + 'icon-gf.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#a5004d' },
+      kazuha: { preset: 'kazuha', label: 'kazuha', image: healthIconPresetBaseUrl + 'icon-kazuha.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#af66ce' },
+      mom: { preset: 'mom', label: 'mom', image: healthIconPresetBaseUrl + 'icon-mom.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#d8558e' },
+      monster: { preset: 'monster', label: 'monster', image: healthIconPresetBaseUrl + 'icon-monster.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#f3ff6e' },
+      parents: { preset: 'parents', label: 'parents', image: healthIconPresetBaseUrl + 'icon-parents.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#c45eae' },
+      pico: { preset: 'pico', label: 'pico', image: healthIconPresetBaseUrl + 'icon-pico.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#b7d855' },
+      'pico-pixel': { preset: 'pico-pixel', label: 'pico-pixel', image: healthIconPresetBaseUrl + 'icon-pico-pixel.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, noAntialias: true, healthColor: '#b7d855' },
+      sakura: { preset: 'sakura', label: 'sakura', image: healthIconPresetBaseUrl + 'icon-sakura.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#af66ce' },
+      senpai: { preset: 'senpai', label: 'senpai', image: healthIconPresetBaseUrl + 'icon-senpai.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, noAntialias: true, healthColor: '#ffaa6f' },
+      'senpai-angry': { preset: 'senpai-angry', label: 'senpai-angry', image: healthIconPresetBaseUrl + 'icon-senpai-angry.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, noAntialias: true, healthColor: '#ffaa6f' },
+      spirit: { preset: 'spirit', label: 'spirit', image: healthIconPresetBaseUrl + 'icon-spirit.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, noAntialias: true, healthColor: '#ff3c6e' },
+      spooky: { preset: 'spooky', label: 'spooky', image: healthIconPresetBaseUrl + 'icon-spooky.png', flip: false, scale: 2, offsetX: -9, offsetY: 0, healthColor: '#d57e00', variantOffsets: { losing: { x: -15, y: 5 } } },
+      tankman: { preset: 'tankman', label: 'tankman', image: healthIconPresetBaseUrl + 'icon-tankman.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#e1e1e1' },
+      'tankman-bloody': { preset: 'tankman-bloody', label: 'tankman-bloody', image: healthIconPresetBaseUrl + 'icon-tankman-bloody.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#e1e1e1' },
+      yunjin: { preset: 'yunjin', label: 'yunjin', image: healthIconPresetBaseUrl + 'icon-yunjin.png', flip: false, scale: 2, offsetX: 0, offsetY: 0, healthColor: '#af66ce' }
     };
+
+    function formatHealthIconDisplayName(rawName) {
+      return String(rawName || '')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/^icon[-_.]+/i, '')
+        .replace(/[-_.]+icon$/i, '')
+        .trim();
+    }
+
+    function populateHealthIconPresetSelects() {
+      const selects = [
+        document.getElementById('icon-preset'),
+        document.getElementById('icon-preset-select')
+      ].filter(Boolean);
+      const optionSources = selects.length
+        ? selects
+        : Array.from(document.querySelectorAll('select')).filter(sel =>
+            Array.from(sel.options).some(opt => /custom drawing/i.test(opt.textContent))
+          );
+
+      optionSources.forEach(select => {
+        const currentVal = select.value;
+        const customOpt = Array.from(select.options).find(opt => opt.value === 'custom' || /custom drawing/i.test(opt.textContent));
+        const customValue = customOpt ? customOpt.value : 'custom';
+        const customLabel = customOpt ? customOpt.textContent : 'Custom drawing / upload';
+
+        select.replaceChildren();
+        Object.keys(healthIconPresets)
+          .sort((a, b) => formatHealthIconDisplayName(a).localeCompare(formatHealthIconDisplayName(b)))
+          .forEach(key => {
+            const opt = document.createElement('option');
+            opt.value = key;
+            opt.textContent = formatHealthIconDisplayName(healthIconPresets[key].label || key);
+            select.appendChild(opt);
+          });
+
+        const endOpt = document.createElement('option');
+        endOpt.value = customValue;
+        endOpt.textContent = customLabel;
+        select.appendChild(endOpt);
+
+        if (Array.from(select.options).some(opt => opt.value === currentVal)) {
+          select.value = currentVal;
+        }
+      });
+    }
+
+    async function loadGithubHealthIconPresets() {
+      try {
+        const apiUrl = 'https://github.com';
+        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+        if (!res.ok) return;
+        const entries = await res.json();
+        if (!Array.isArray(entries)) return;
+
+        entries.forEach(item => {
+          if (!item || item.type !== 'file' || !/\.(png|gif|webp)$/i.test(item.name)) return;
+          const cleanKey = formatHealthIconDisplayName(item.name).toLowerCase();
+          if (!cleanKey) return;
+          const rawUrl = healthIconPresetBaseUrl + encodeURIComponent(item.name);
+          if (!Object.prototype.hasOwnProperty.call(healthIconPresets, cleanKey)) {
+            const isPixel = /pixel|senpai|spirit/i.test(cleanKey);
+            healthIconPresets[cleanKey] = {
+              preset: cleanKey,
+              label: formatHealthIconDisplayName(item.name),
+              image: rawUrl,
+              flip: /^bf(?:$|[-_])/i.test(cleanKey),
+              scale: 2,
+              offsetX: 0,
+              offsetY: 0,
+              ...(isPixel ? { noAntialias: true } : {}),
+              healthColor: '#a1a1a1'
+            };
+          } else {
+            healthIconPresets[cleanKey].image = rawUrl;
+          }
+        });
+        populateHealthIconPresetSelects();
+      } catch (err) {
+        console.warn('Could not scan GitHub Icons folder:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        populateHealthIconPresetSelects();
+        loadGithubHealthIconPresets();
+      });
+    } else {
+      populateHealthIconPresetSelects();
+      loadGithubHealthIconPresets();
+    }
+
 
     function getHealthIcon(song, side) {
       const line = song && Array.isArray(song.strumLines)

@@ -423,7 +423,7 @@ function getDefaultStageItemShader() {
       setChk('st-fx-bloom-enabled', fx.bloomEnabled);
       setVal('st-fx-bloom-intensity', fx.bloomIntensity ?? 0.45);
       setVal('st-fx-bloom-radius', fx.bloomRadius ?? 16);
-      setChk('st-fx-tint-enabled', fx.tintEnabled || fx.tintAlpha > 0);
+      setChk('st-fx-tint-enabled', Boolean(fx.tintEnabled));
       setVal('st-fx-tint-color', fx.tintColor || '#2e1a47');
       setVal('st-fx-tint-alpha', fx.tintAlpha ?? 0.25);
       setChk('st-fx-rim-enabled', fx.rimEnabled);
@@ -3173,17 +3173,51 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       return true;
     }
 
+    function getAtlasLabelFramesMap(source) {
+      const map = {};
+      const tl = source?.atlasData?.mainTimeline;
+      const layers = Array.isArray(tl?.L) ? tl.L : [];
+      const labels = [];
+      for (const layer of layers) {
+        const frames = Array.isArray(layer?.FR) ? layer.FR : [];
+        for (const kf of frames) {
+          const labelName = typeof kf.N === 'string' ? kf.N.trim() : '';
+          if (!labelName) continue;
+          const start = Math.max(0, Number(kf.I) || 0);
+          const du = Math.max(1, Number(kf.DU) || 1);
+          labels.push({ name: labelName, start, duration: du, end: start + du });
+        }
+      }
+      labels.sort((a, b) => a.start - b.start || a.end - b.end);
+      for (let i = 0; i < labels.length; i++) {
+        const cur = labels[i];
+        const next = labels[i + 1];
+        const sliceEnd = next && next.start > cur.start
+          ? (cur.duration > 1 ? Math.min(cur.end, next.start) : next.start)
+          : cur.end;
+        const indices = [];
+        for (let f = cur.start; f < Math.max(cur.start + 1, sliceEnd); f++) indices.push(f);
+        map[cur.name] = indices;
+      }
+      return map;
+    }
+
     function getAvailableSpritePrefixes(sheet) {
       const prefixes = new Set();
       if (!sheet) return [];
       const sources = [sheet, ...(Array.isArray(sheet.linkedSheets) ? sheet.linkedSheets : [])];
       sources.forEach(source => {
+        if (source.isTextureAtlas && source.atlasData) {
+          Object.keys(getAtlasLabelFramesMap(source)).forEach(lbl => prefixes.add(lbl));
+        }
         Object.values(source.animationPrefixes || {}).forEach(prefix => {
           if (prefix) prefixes.add(prefix);
         });
-        Object.keys(source.animations || {}).forEach(animKey => {
-          if (animKey) prefixes.add(animKey);
-        });
+        if (!source.isTextureAtlas) {
+          Object.keys(source.animations || {}).forEach(animKey => {
+            if (animKey) prefixes.add(animKey);
+          });
+        }
         getSpriteSheetAtlasFrames(source).forEach(frame => {
           if (typeof frame.name === 'string') {
             const p = frame.name.replace(/\d+$/, '');
@@ -3382,7 +3416,8 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           }
           const matchingFrames = getSpriteSheetAtlasFrames(sourceSheet).filter(frame =>
             typeof frame.name === 'string' && frame.name.startsWith(chosenPrefix));
-          const atlasAnimFrames = sourceSheet.animations?.[chosenPrefix];
+          const atlasLabelMap = sourceSheet.isTextureAtlas ? getAtlasLabelFramesMap(sourceSheet) : {};
+          const atlasAnimFrames = atlasLabelMap[chosenPrefix] || sourceSheet.animations?.[chosenPrefix];
           if (!matchingFrames.length && (!Array.isArray(atlasAnimFrames) || !atlasAnimFrames.length)) {
             showToast(`No frames match prefix "${chosenPrefix}".`, '#ff3355');
             return;
@@ -3864,7 +3899,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       setVal('char-fx-rim-feather', fx.rimFeather ?? 2.5);
       setVal('char-fx-rim-angle', fx.rimAngle);
       setChk('char-fx-ignore-black', fx.ignoreBlack !== false);
-      setChk('char-fx-tint-enabled', fx.tintEnabled || fx.tintAlpha > 0);
+      setChk('char-fx-tint-enabled', Boolean(fx.tintEnabled));
       setVal('char-fx-tint-color', fx.tintColor);
       setVal('char-fx-tint-alpha', fx.tintAlpha);
     }
@@ -4004,6 +4039,38 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         if (atlasPngInput) atlasPngInput.value = '';
       }
       if (secondAtlasUrl) secondAtlasUrl.value = sheet ? (sheet.secondaryXmlUrl || '') : '';
+      let hiddenLayersWrap = document.getElementById('char-atlas-hidden-layers-wrap');
+      if (!hiddenLayersWrap) {
+        const propsEl = document.getElementById('char-sprite-properties');
+        if (propsEl) {
+          hiddenLayersWrap = document.createElement('label');
+          hiddenLayersWrap.id = 'char-atlas-hidden-layers-wrap';
+          hiddenLayersWrap.className = 'block space-y-1 text-xs text-slate-200 mt-2';
+          hiddenLayersWrap.innerHTML = [
+            '<span class="font-bold text-amber-300">Hidden Atlas Layers (comma-separated, e.g. HAT, HAT_2)</span>',
+            '<input id="char-atlas-hidden-layers" type="text" placeholder="e.g. HAT, HAT_2" class="w-full rounded-lg border border-slate-700 bg-black/70 px-2.5 py-1.5 text-xs font-mono-code text-white" />'
+          ].join('');
+          propsEl.appendChild(hiddenLayersWrap);
+          document.getElementById('char-atlas-hidden-layers').addEventListener('change', e => {
+            const curSheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+            if (!curSheet) return;
+            recordStudioHistory();
+            const list = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+            if (list.length) curSheet.hiddenAtlasLayers = list;
+            else delete curSheet.hiddenAtlasLayers;
+            markActiveCharacterModified();
+            renderCharEditorCanvas();
+          });
+        }
+      }
+      if (hiddenLayersWrap) {
+        hiddenLayersWrap.classList.toggle('hidden', !sheet || !sheet.isTextureAtlas);
+        const inp = document.getElementById('char-atlas-hidden-layers');
+        if (inp && document.activeElement !== inp) {
+          inp.value = Array.isArray(sheet?.hiddenAtlasLayers) ? sheet.hiddenAtlasLayers.join(', ') : '';
+        }
+      }
+
       const singTimeInput = document.getElementById('char-sprite-sing-time');
       if (!sheet) {
         if (flipXInput) flipXInput.checked = false;
@@ -4053,12 +4120,18 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         if (node.localName !== 'SubTexture') return;
         const read = key => Number(node.getAttribute(key));
         const name = node.getAttribute('name');
+        const rotated = node.getAttribute('rotated') === 'true';
+        const rawW = read('width');
+        const rawH = read('height');
+        const unrotW = rotated ? rawH : rawW;
+        const unrotH = rotated ? rawW : rawH;
         const frame = {
-          x: read('x'), y: read('y'), width: read('width'), height: read('height'),
+          x: read('x'), y: read('y'), width: unrotW, height: unrotH,
+          rawWidth: rawW, rawHeight: rawH, rotated,
           frameX: Number(node.getAttribute('frameX') || 0),
           frameY: Number(node.getAttribute('frameY') || 0),
-          frameWidth: Number(node.getAttribute('frameWidth') || node.getAttribute('width')),
-          frameHeight: Number(node.getAttribute('frameHeight') || node.getAttribute('height')),
+          frameWidth: Number(node.getAttribute('frameWidth') || unrotW),
+          frameHeight: Number(node.getAttribute('frameHeight') || unrotH),
           name
         };
         if (!name || ![frame.x, frame.y, frame.width, frame.height, frame.frameX, frame.frameY, frame.frameWidth, frame.frameHeight].every(Number.isFinite) ||
@@ -4308,7 +4381,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
           const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, pngUrl);
           animations = parsedAtlas.animations;
-          animationPrefixes = {};
+          animationPrefixes = Object.fromEntries(Object.keys(parsedAtlas.animations).map(k => [k, k]));
           atlasFrames = [];
           var loadedAtlasData = parsedAtlas.atlasData;
           var loadedAtlasSettings = parsedAtlas.animationSettings;
@@ -5233,8 +5306,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
               throw new Error(`Sprite animation "${name}" has invalid frames.`);
             }
             const validFrames = frames.every(frame => {
+              if (isAtlas) return Number.isInteger(frame) || (frame && typeof frame === 'object');
               if (!frame || typeof frame !== 'object') return false;
-              if (isAtlas) return true;
               return ['x', 'y', 'width', 'height'].every(key => Number.isFinite(frame[key])) &&
                 frame.width > 0 && frame.height > 0;
             });
@@ -5332,14 +5405,16 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         sheet.isTextureAtlas ||
         (sheet.atlasAnimUrl && sheet.atlasMapUrl)
       );
+      if (sheet.pngUrl) sheet.pngUrl = normalizeGitHubAudioUrl(sheet.pngUrl);
+      if (sheet.xmlUrl) sheet.xmlUrl = normalizeGitHubAudioUrl(sheet.xmlUrl);
       if (isAtlas) {
         sheet.format = 'atlas';
         sheet.isTextureAtlas = true;
-        const animUrl = sheet.atlasAnimUrl || sheet.xmlUrl;
-        const mapUrl = sheet.atlasMapUrl || (sheet.pngUrl ? sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : '');
+        const animUrl = normalizeGitHubAudioUrl(sheet.atlasAnimUrl || sheet.xmlUrl);
+        const mapUrl = normalizeGitHubAudioUrl(sheet.atlasMapUrl || (sheet.pngUrl ? sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : ''));
         const [animRes, mapRes] = await Promise.all([
-          fetch(normalizeGitHubAudioUrl(animUrl)),
-          fetch(normalizeGitHubAudioUrl(mapUrl))
+          fetch(animUrl),
+          fetch(mapUrl)
         ]);
         if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
         if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
@@ -5374,7 +5449,13 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         });
       }
       if (sheet.pngUrl) {
-        getImageAsset(sheet.pngUrl, sheet);
+        const asset = getImageAsset(sheet.pngUrl);
+        if (asset && !asset.loaded && !asset.failed) {
+          await new Promise(resolve => {
+            asset.image.addEventListener('load', resolve, { once: true });
+            asset.image.addEventListener('error', resolve, { once: true });
+          });
+        }
       }
       if (Array.isArray(sheet.linkedSheets)) {
         for (const linked of sheet.linkedSheets) {

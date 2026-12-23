@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "characterName": "Boyfriend",
+  "sectionName": "Base Game",
   "parts": [],
   "icon": {
     "preset": "bf",
@@ -17,10 +19,10 @@
   },
   "spriteSheet": {
     "format": "atlas",
-    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
-    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.png",
-    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/Animation.json",
-    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/bf/spritemap1.json",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
     "isTextureAtlas": true,
     "animations": {
       "idle": [
@@ -720,13 +722,13 @@
     "animationPrefixes": {
       "idle": "Idle",
       "singLEFT": "Left",
-      "singDOWN": "Down",
-      "singUP": "Up",
-      "singRIGHT": "Right",
       "singLEFT-miss": "Left Miss",
+      "singRIGHT": "Right",
+      "singRIGHT-miss": "Right Miss",
+      "singUP": "Up",
       "singUP-miss": "Up Miss",
-      "singDOWN-miss": "Down Miss",
-      "singRIGHT-miss": "Right Miss"
+      "singDOWN": "Down",
+      "singDOWN-miss": "Down Miss"
     },
     "atlasFrames": [],
     "animationSettings": {
@@ -753,7 +755,7 @@
       },
       "idle": {
         "fps": 24,
-        "looped": false,
+        "looped": true,
         "prefix": "Idle",
         "offsetX": 0,
         "offsetY": 0
@@ -765,17 +767,10 @@
         "offsetX": 0,
         "offsetY": 0
       },
-      "singDOWN": {
+      "singLEFT-miss": {
         "fps": 24,
         "looped": false,
-        "prefix": "Down",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "singUP": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Up",
+        "prefix": "Left Miss",
         "offsetX": 0,
         "offsetY": 0
       },
@@ -786,10 +781,17 @@
         "offsetX": 0,
         "offsetY": 0
       },
-      "singLEFT-miss": {
+      "singRIGHT-miss": {
         "fps": 24,
         "looped": false,
-        "prefix": "Left Miss",
+        "prefix": "Right Miss",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Up",
         "offsetX": 0,
         "offsetY": 0
       },
@@ -800,17 +802,17 @@
         "offsetX": 0,
         "offsetY": 0
       },
+      "singDOWN": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Down",
+        "offsetX": 0,
+        "offsetY": 0
+      },
       "singDOWN-miss": {
         "fps": 24,
         "looped": false,
         "prefix": "Down Miss",
-        "offsetX": 0,
-        "offsetY": 0
-      },
-      "singRIGHT-miss": {
-        "fps": 24,
-        "looped": false,
-        "prefix": "Right Miss",
         "offsetX": 0,
         "offsetY": 0
       }
@@ -827,20 +829,8 @@
       "x": -0.6710000000000207,
       "y": -213.18736199999998
     },
-    "animationOrder": [
-      "idle",
-      "singLEFT",
-      "singUP",
-      "singDOWN",
-      "singRIGHT",
-      "singLEFT-miss",
-      "singUP-miss",
-      "singDOWN-miss",
-      "singRIGHT-miss",
-      "Hey",
-      "Cheer",
-      "Scared"
-    ],
+    "characterName": "Boyfriend",
+    "sectionName": "Base Game",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -861,10 +851,10 @@
     },
     "coverSheet": {
       "format": "atlas",
-      "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dark/bf/Animation.json",
-      "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dark/bf/spritemap1.png",
-      "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dark/bf/Animation.json",
-      "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/dark/bf/spritemap1.json",
+      "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/Animation.json",
+      "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/spritemap1.png",
+      "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/Animation.json",
+      "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/spritemap1.json",
       "isTextureAtlas": true,
       "animations": {
         "idle": [
@@ -1623,7 +1613,7 @@
           "offsetY": 0
         }
       },
-      "previewAnimation": "Scared",
+      "previewAnimation": "idle",
       "offsetX": 0,
       "offsetY": 0,
       "scaleX": 1,
@@ -1652,7 +1642,9 @@
       "_cachedBottomCenterAnchor": {
         "x": -0.6710000000000207,
         "y": -213.18736199999998
-      }
+      },
+      "characterName": "Boyfriend",
+      "sectionName": "Base Game"
     }
   }
 }
