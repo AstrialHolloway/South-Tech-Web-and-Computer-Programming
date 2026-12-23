@@ -2615,7 +2615,15 @@
       const segments = [];
 
       if (ev.type === 'play-animation') {
-        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, ev.lineId) : null;
+        let sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, ev.lineId) : null;
+        if (typeof ev.lineId === 'string' && ev.lineId.startsWith('att:')) {
+          const parts = ev.lineId.split(':');
+          const ownerSheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, parts[1]) : null;
+          const attId = parts.slice(2).join(':');
+          sheet = Array.isArray(ownerSheet?.attachments)
+            ? ownerSheet.attachments.find(a => a && (a.id === attId || a.name === attId)) || null
+            : null;
+        }
         const animName = ev.animation || 'idle';
         const animSettings = sheet && sheet.animationSettings ? sheet.animationSettings[animName] : null;
         const isLooped = Boolean(animSettings && animSettings.looped === true);
@@ -3720,19 +3728,62 @@
       }
 
       const lines = getSongStrumLines(song);
-      const makeStrumlineSelect = labelText => {
+      const characterExtras = [];
+      lines.forEach((line, index) => {
+        const ownerSheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, line.id) : null;
+        if (Array.isArray(ownerSheet?.attachments)) {
+          ownerSheet.attachments.forEach((att, attIdx) => {
+            if (!att) return;
+            const attKey = att.id || att.name || `att-${attIdx}`;
+            characterExtras.push({
+              value: `att:${line.id}:${attKey}`,
+              label: `${att.name || `Attachment ${attIdx + 1}`} (${formatStrumLineLabel(line, index)})`,
+              sheet: att
+            });
+          });
+        }
+      });
+
+      const makeStrumlineSelect = (labelText, includeExtras = false) => {
         const wrap = document.createElement('label');
         wrap.className = 'block space-y-1 text-xs text-slate-200';
         wrap.appendChild(document.createTextNode(labelText));
         const select = document.createElement('select');
         select.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
-        lines.forEach((line, index) => {
-          const opt = document.createElement('option');
-          opt.value = line.id;
-          opt.textContent = formatStrumLineLabel(line, index);
-          select.appendChild(opt);
-        });
-        select.value = lines.some(l => l.id === currentEvent.lineId) ? currentEvent.lineId : lines[0].id;
+
+        if (includeExtras && characterExtras.length > 0) {
+          const charGroup = document.createElement('optgroup');
+          charGroup.label = 'Characters';
+          lines.forEach((line, index) => {
+            const opt = document.createElement('option');
+            opt.value = line.id;
+            opt.textContent = formatStrumLineLabel(line, index);
+            charGroup.appendChild(opt);
+          });
+          select.appendChild(charGroup);
+
+          const extrasGroup = document.createElement('optgroup');
+          extrasGroup.label = 'Character Extras';
+          characterExtras.forEach(extra => {
+            const opt = document.createElement('option');
+            opt.value = extra.value;
+            opt.textContent = extra.label;
+            extrasGroup.appendChild(opt);
+          });
+          select.appendChild(extrasGroup);
+        } else {
+          lines.forEach((line, index) => {
+            const opt = document.createElement('option');
+            opt.value = line.id;
+            opt.textContent = formatStrumLineLabel(line, index);
+            select.appendChild(opt);
+          });
+        }
+
+        const isKnownExtra = includeExtras && characterExtras.some(e => e.value === currentEvent.lineId);
+        select.value = (isKnownExtra || lines.some(l => l.id === currentEvent.lineId))
+          ? currentEvent.lineId
+          : lines[0].id;
         select.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.lineId = select.value;
@@ -3743,11 +3794,12 @@
       };
 
       if (currentEvent.type === 'play-animation') {
-        formBody.appendChild(makeStrumlineSelect('Character'));
+        formBody.appendChild(makeStrumlineSelect('Character', true));
 
-        // Gather all animations from the character's primary & linked sprite sheets
+        // Gather all animations from the character's (or Character Extra's) primary & linked sprite sheets
         const animSet = new Set();
-        const sheet = getCharacterSpriteSheet(song, currentEvent.lineId);
+        const selectedExtra = characterExtras.find(e => e.value === currentEvent.lineId);
+        const sheet = selectedExtra ? selectedExtra.sheet : getCharacterSpriteSheet(song, currentEvent.lineId);
         const allSheets = typeof getAllCharacterSheetSources === 'function'
           ? getAllCharacterSheetSources(sheet)
           : (sheet ? [sheet] : []);
@@ -6813,6 +6865,22 @@ scheduleStudioDraftSave();
       //   sampleNoteLine: notes[0] ? getNoteStrumLine(notes[0], song) : null,
       //   latestPlayAnim
       // });
+      const dancePair = spriteSheet && typeof resolveDancePairNames === 'function'
+        ? resolveDancePairNames(spriteSheet, altIdle)
+        : null;
+      if (dancePair) {
+        const beatSec = 60 / (Number(song?.bpm) || 120);
+        const beatIdx = Math.floor(Math.max(0, curMs / 1000) / beatSec);
+        const chosenAnim = beatIdx % 2 === 1 ? dancePair.right : dancePair.left;
+        const beatStartSec = Math.max(0, beatIdx * beatSec);
+        return {
+          pose: -1,
+          linePose: { pose: -1, animation: chosenAnim, startedAt: beatStartSec },
+          altIdle,
+          label: `DANCE: ${chosenAnim}`
+        };
+      }
+
       return {
         pose: -1,
         linePose: null,
@@ -6910,6 +6978,14 @@ scheduleStudioDraftSave();
           ctx.save();
           ctx.translate(centerX, footY);
           ctx.scale(fitScale, fitScale);
+          if (typeof drawCharacterSpriteAttachments === 'function') {
+            drawCharacterSpriteAttachments(
+              ctx, spriteSheet, 0, 0,
+              itemScaleX, itemScaleY, 1,
+              Math.max(0, curMs / 1000), line.id,
+              previewShader, false
+            );
+          }
           drawSpriteSheetCharacter(
             ctx,
             spriteSheet,
@@ -6926,6 +7002,14 @@ scheduleStudioDraftSave();
             line.id,
             previewShader
           );
+          if (typeof drawCharacterSpriteAttachments === 'function') {
+            drawCharacterSpriteAttachments(
+              ctx, spriteSheet, 0, 0,
+              itemScaleX, itemScaleY, 1,
+              Math.max(0, curMs / 1000), line.id,
+              previewShader, true
+            );
+          }
 
           // Draw Erect Spooky "Cover Character" (Cov Char) overlay if enabled on the stage
           const isErectLightningStage = Boolean(

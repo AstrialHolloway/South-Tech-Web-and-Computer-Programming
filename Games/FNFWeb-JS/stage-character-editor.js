@@ -315,9 +315,13 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
       }
 
       if (isSprite) {
+        const isLooping = item.looping === undefined || item.looping === null
+          ? true
+          : (item.looping === true || item.looping === 'true' || item.looping === 1);
+        item.looping = isLooping;
         document.getElementById('st-prop-sprite-xml').value = item.xmlUrl || '';
         document.getElementById('st-prop-sprite-png').value = item.pngUrl || '';
-        document.getElementById('st-prop-sprite-loop').checked = item.looping !== false;
+        document.getElementById('st-prop-sprite-loop').checked = isLooping;
         document.getElementById('st-prop-sprite-fps').value = item.frameRate || 24;
         document.getElementById('st-prop-sprite-flipx').checked = Boolean(item.flipX);
 
@@ -1611,15 +1615,33 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           if (item.xmlUrl && (typeof item.xmlUrl !== 'string' || !/^https?:\/\//i.test(item.xmlUrl))) invalid('XML URL must use HTTP or HTTPS.');
           if (item.pngUrl && (typeof item.pngUrl !== 'string' || !/^https?:\/\//i.test(item.pngUrl))) invalid('PNG URL must use HTTP or HTTPS.');
           if (item.defaultAnimation !== undefined && typeof item.defaultAnimation !== 'string') invalid('defaultAnimation must be text.');
-          if (item.looping === undefined) item.looping = true;
-          if (typeof item.looping !== 'boolean') invalid('looping must be true or false.');
+          if (item.looping === undefined || item.looping === null) item.looping = true;
+          else item.looping = (item.looping === true || item.looping === 'true' || item.looping === 1);
           if (item.flipX !== undefined && typeof item.flipX !== 'boolean') invalid('flipX must be true or false.');
           if (item.frameRate !== undefined && (!Number.isFinite(item.frameRate) || item.frameRate < 1)) invalid('frameRate must be at least 1.');
           if (item.animations !== undefined && (!item.animations || typeof item.animations !== 'object' || Array.isArray(item.animations))) {
             invalid('animations must be an object.');
           }
+          delete item._animKeys;
+          delete item._animKeysRef;
           item._startedAt = performance.now() / 1000;
           if (item.pngUrl) getImageAsset(item.pngUrl);
+          if ((item.isTextureAtlas || /Animation\.json(?:[?#]|$)/i.test(item.xmlUrl || '')) && item.xmlUrl && item.pngUrl) {
+            item.isTextureAtlas = true;
+            const animUrl = normalizeGitHubAudioUrl(item.xmlUrl);
+            const mapUrl = normalizeGitHubAudioUrl(item.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1'));
+            Promise.all([fetch(animUrl).then(r => r.json()), fetch(mapUrl).then(r => r.json())])
+              .then(([animJson, mapJson]) => {
+                const parsed = parseAnimateTextureAtlas(animJson, mapJson, item.pngUrl);
+                item.atlasData = parsed.atlasData;
+                if (!item.animations || !Object.keys(item.animations).length) {
+                  item.animations = parsed.animations;
+                }
+                delete item._animKeys;
+                item._startedAt = performance.now() / 1000;
+              })
+              .catch(() => {});
+          }
         }
         if (item.type !== 'image' && item.type !== 'builtInBg' && item.type !== 'character' && item.type !== 'shape' && item.type !== 'spritesheet' && item.type !== 'video') invalid('unknown layer type.');
         ['x', 'y', 'scaleX', 'scaleY'].forEach(key => {
@@ -4000,8 +4022,284 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     }
     bindCharShaderControls();
 
-    function syncSpriteSheetControls() {
+    function ensureCharacterAttachmentsUI() {
+      const props = document.getElementById('char-sprite-properties');
+      if (!props || document.getElementById('char-sprite-attachments-box')) return;
+
+      const box = document.createElement('div');
+      box.id = 'char-sprite-attachments-box';
+      box.className = 'mt-3 space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-2.5 text-xs';
+      box.innerHTML = [
+        '<div class="flex items-center justify-between gap-2">',
+        '  <span class="font-bold text-emerald-300 uppercase tracking-wide">Sprite Attachments</span>',
+        '  <button type="button" id="btn-char-add-attachment" class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 text-[11px] font-bold text-black">+ Add Attachment</button>',
+        '</div>',
+        '<p class="text-[10px] text-slate-400">Attach extra sprites (e.g. GF speakers) behind or above this character. Trigger their animations via Play Animation → Character Extras.</p>',
+        '<div id="char-sprite-attachments-list" class="space-y-2"></div>'
+      ].join('');
+
+      props.appendChild(box);
+
+      document.getElementById('btn-char-add-attachment').addEventListener('click', () => {
+        const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+        if (!sheet) return;
+        recordStudioHistory();
+        if (!Array.isArray(sheet.attachments)) sheet.attachments = [];
+        const idx = sheet.attachments.length + 1;
+        sheet.attachments.push({
+          id: `att-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          name: idx === 1 ? 'Speakers' : `Attachment ${idx}`,
+          format: 'sparrow',
+          xmlUrl: '',
+          pngUrl: '',
+          atlasAnimUrl: '',
+          atlasMapUrl: '',
+          animations: {},
+          defaultAnimation: '',
+          offsetX: 0,
+          offsetY: 0,
+          scaleX: 1,
+          scaleY: 1,
+          frameRate: 24,
+          looping: true,
+          aboveCharacter: false,
+          _startedAt: performance.now() / 1000
+        });
+        markActiveCharacterModified();
+        syncCharacterAttachmentsList();
+        if (typeof syncEventControls === 'function') syncEventControls();
+        SoundEngine.playMenuSFX('confirm');
+      });
+    }
+
+    function syncCharacterAttachmentsList() {
+      const listEl = document.getElementById('char-sprite-attachments-list');
+      if (!listEl) return;
+      listEl.replaceChildren();
+
       const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+      const attachments = Array.isArray(sheet?.attachments) ? sheet.attachments : [];
+      if (!attachments.length) return;
+
+      attachments.forEach((att, idx) => {
+        const card = document.createElement('div');
+        card.className = 'space-y-2 rounded-lg border border-slate-700 bg-black/75 p-2';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-1.5';
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.value = att.name || `Attachment ${idx + 1}`;
+        nameInput.placeholder = 'Attachment Name';
+        nameInput.className = 'min-w-0 flex-1 rounded border border-slate-600 bg-slate-950 px-2 py-1 text-xs font-bold text-emerald-200';
+        nameInput.addEventListener('change', () => {
+          recordStudioHistory();
+          att.name = nameInput.value.trim() || `Attachment ${idx + 1}`;
+          markActiveCharacterModified();
+          if (typeof syncEventControls === 'function') syncEventControls();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Remove Attachment';
+        delBtn.className = 'rounded border border-rose-600/70 bg-rose-950/80 px-2 py-1 text-[11px] font-bold text-rose-200 hover:bg-rose-800';
+        delBtn.textContent = '🗑';
+        delBtn.addEventListener('click', () => {
+          recordStudioHistory();
+          sheet.attachments.splice(idx, 1);
+          markActiveCharacterModified();
+          syncCharacterAttachmentsList();
+          if (typeof syncEventControls === 'function') syncEventControls();
+          renderCharEditorCanvas();
+        });
+
+        topRow.append(nameInput, delBtn);
+
+        const formatSel = document.createElement('select');
+        formatSel.className = 'w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white';
+        formatSel.innerHTML = '<option value="sparrow">Sparrow XML + PNG</option><option value="atlas">FlxAnimate Texture Atlas (Animation.json + spritemap1)</option>';
+        formatSel.value = att.format === 'atlas' ? 'atlas' : 'sparrow';
+
+        const xmlInput = document.createElement('input');
+        xmlInput.type = 'text';
+        xmlInput.placeholder = formatSel.value === 'atlas' ? 'Animation.json URL' : 'Sparrow XML URL';
+        xmlInput.value = formatSel.value === 'atlas' ? (att.atlasAnimUrl || att.xmlUrl || '') : (att.xmlUrl || '');
+        xmlInput.className = 'w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white';
+
+        const mapInput = document.createElement('input');
+        mapInput.type = 'text';
+        mapInput.placeholder = 'spritemap1.json URL';
+        mapInput.value = att.atlasMapUrl || '';
+        mapInput.className = `w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white${formatSel.value === 'atlas' ? '' : ' hidden'}`;
+
+        const pngInput = document.createElement('input');
+        pngInput.type = 'text';
+        pngInput.placeholder = 'PNG URL';
+        pngInput.value = att.pngUrl || '';
+        pngInput.className = 'w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white';
+
+        formatSel.addEventListener('change', () => {
+          att.format = formatSel.value;
+          const isAtlas = formatSel.value === 'atlas';
+          xmlInput.placeholder = isAtlas ? 'Animation.json URL' : 'Sparrow XML URL';
+          mapInput.classList.toggle('hidden', !isAtlas);
+        });
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'w-full rounded bg-cyan-500 hover:bg-cyan-400 py-1 text-[11px] font-bold text-black';
+        loadBtn.textContent = 'Load Attachment Sprite';
+        loadBtn.addEventListener('click', async () => {
+          loadBtn.disabled = true;
+          try {
+            const isAtlas = formatSel.value === 'atlas';
+            const pngUrl = normalizeEditorAssetUrl(pngInput.value.trim(), 'Attachment PNG URL');
+            pngInput.value = pngUrl;
+            if (isAtlas) {
+              const animUrl = normalizeEditorAssetUrl(xmlInput.value.trim(), 'Animation.json URL');
+              const mapUrl = normalizeEditorAssetUrl(mapInput.value.trim(), 'spritemap1.json URL');
+              xmlInput.value = animUrl;
+              mapInput.value = mapUrl;
+              const [animRes, mapRes] = await Promise.all([
+                fetch(normalizeGitHubAudioUrl(animUrl)),
+                fetch(normalizeGitHubAudioUrl(mapUrl))
+              ]);
+              if (!animRes.ok) throw new Error(`Animation.json HTTP ${animRes.status}`);
+              if (!mapRes.ok) throw new Error(`spritemap1.json HTTP ${mapRes.status}`);
+              const parsed = parseAnimateTextureAtlas(
+                JSON.parse((await animRes.text()).replace(/^\uFEFF/, '')),
+                JSON.parse((await mapRes.text()).replace(/^\uFEFF/, '')),
+                pngUrl
+              );
+              recordStudioHistory();
+              att.format = 'atlas';
+              att.isTextureAtlas = true;
+              att.atlasAnimUrl = animUrl;
+              att.atlasMapUrl = mapUrl;
+              att.xmlUrl = animUrl;
+              att.pngUrl = pngUrl;
+              att.atlasData = parsed.atlasData;
+              att.animations = parsed.animations;
+              att.animationSettings = parsed.animationSettings || {};
+              att.frameRate = parsed.frameRate || 24;
+            } else {
+              const xmlUrl = normalizeEditorAssetUrl(xmlInput.value.trim(), 'Attachment XML URL');
+              xmlInput.value = xmlUrl;
+              const res = await fetch(normalizeGitHubAudioUrl(xmlUrl));
+              if (!res.ok) throw new Error(`XML HTTP ${res.status}`);
+              const parsed = parseSparrowAtlas(await res.text());
+              recordStudioHistory();
+              att.format = 'sparrow';
+              delete att.isTextureAtlas;
+              delete att.atlasData;
+              att.xmlUrl = xmlUrl;
+              att.pngUrl = pngUrl;
+              att.animations = parsed.animations;
+              att.animationPrefixes = parsed.animationPrefixes;
+              att.atlasFrames = parsed.frames;
+            }
+            const asset = getImageAsset(pngUrl);
+            if (asset && !asset.loaded && !asset.failed) {
+              await new Promise((resolve, reject) => {
+                asset.image.addEventListener('load', resolve, { once: true });
+                asset.image.addEventListener('error', () => reject(new Error('PNG failed to load')), { once: true });
+              });
+            }
+            const keys = Object.keys(att.animations || {});
+            att.defaultAnimation = keys.includes(att.defaultAnimation) ? att.defaultAnimation : (keys[0] || '');
+            att._startedAt = performance.now() / 1000;
+            markActiveCharacterModified();
+            syncCharacterAttachmentsList();
+            if (typeof syncEventControls === 'function') syncEventControls();
+            renderCharEditorCanvas();
+            showToast(`Loaded "${att.name}" (${keys.length} anims)!`, '#26ff6b');
+          } catch (err) {
+            showToast(`Attachment error: ${err.message}`, '#ff3355');
+          } finally {
+            loadBtn.disabled = false;
+          }
+        });
+const posGrid = document.createElement('div');
+posGrid.className = 'grid grid-cols-2 gap-1.5';
+const makeNumInput = (label, val, onChange) => {
+const lbl = document.createElement('label');
+lbl.className = 'block text-[10px] text-slate-300';
+lbl.textContent = label;
+const inp = document.createElement('input');
+inp.type = 'number';
+inp.step = '1';
+inp.value = Number(val) || 0;
+inp.className = 'mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-1.5 py-1 text-xs text-white';
+inp.addEventListener('input', () => {
+const v = Number(inp.value);
+if (!Number.isFinite(v)) return;
+onChange(v);
+markActiveCharacterModified();
+renderCharEditorCanvas();
+});
+lbl.appendChild(inp);
+return lbl;
+};
+posGrid.append(
+makeNumInput('PosX Offset', att.offsetX, v => { att.offsetX = v; }),
+makeNumInput('PosY Offset', att.offsetY, v => { att.offsetY = v; })
+);
+const animLabel = document.createElement('label');
+animLabel.className = 'block text-[10px] text-slate-300';
+animLabel.textContent = 'Animation';
+const animSelect = document.createElement('select');
+animSelect.className = 'mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white';
+const animKeys = Object.keys(att.animations || {});
+if (!animKeys.length) {
+const opt = document.createElement('option');
+opt.value = '';
+opt.textContent = '(Load sprite first)';
+animSelect.appendChild(opt);
+} else {
+animKeys.forEach(k => {
+const opt = document.createElement('option');
+opt.value = k;
+opt.textContent = k;
+animSelect.appendChild(opt);
+});
+animSelect.value = att.defaultAnimation || animKeys[0];
+}
+animSelect.addEventListener('change', () => {
+recordStudioHistory();
+att.defaultAnimation = animSelect.value;
+att._startedAt = performance.now() / 1000;
+markActiveCharacterModified();
+renderCharEditorCanvas();
+});
+animLabel.appendChild(animSelect);
+const checksRow = document.createElement('div');
+checksRow.className = 'flex items-center justify-between gap-2 pt-0.5';
+const makeChk = (text, checked, onChange) => {
+const lbl = document.createElement('label');
+lbl.className = 'flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer';
+const chk = document.createElement('input');
+chk.type = 'checkbox';
+chk.checked = Boolean(checked);
+chk.className = 'accent-emerald-400';
+chk.addEventListener('change', () => {
+recordStudioHistory();
+onChange(chk.checked);
+markActiveCharacterModified();
+renderCharEditorCanvas();
+});
+lbl.append(chk, document.createTextNode(text));
+return lbl;
+};
+checksRow.append(
+makeChk('Looping', att.looping !== false, v => { att.looping = v; att._startedAt = performance.now() / 1000; }),
+makeChk('Above character', Boolean(att.aboveCharacter), v => { att.aboveCharacter = v; })
+);
+card.append(topRow, formatSel, xmlInput, mapInput, pngInput, loadBtn, posGrid, animLabel, checksRow);
+listEl.appendChild(card);
+});
+}
+function syncSpriteSheetControls() {      const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
       const props = document.getElementById('char-sprite-properties');
       const status = document.getElementById('char-sprite-status');
       const xmlUrl = document.getElementById('char-sprite-xml-url');
@@ -4075,6 +4373,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           inp.value = Array.isArray(sheet?.hiddenAtlasLayers) ? sheet.hiddenAtlasLayers.join(', ') : '';
         }
       }
+
+      ensureCharacterAttachmentsUI();
+      syncCharacterAttachmentsList();
 
       const singTimeInput = document.getElementById('char-sprite-sing-time');
       if (!sheet) {
@@ -5400,31 +5701,56 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       if (Array.isArray(linkedSheets) && linkedSheets.length) {
         cleaned.linkedSheets = linkedSheets.map(ls => sanitizeSpriteSheetForExport(ls)).filter(Boolean);
       }
+      if (Array.isArray(cleaned.attachments) && cleaned.attachments.length) {
+        cleaned.attachments = cleaned.attachments.map(att => {
+          const { _activeAnimation, _activeLooping, _revertToIdle, _startedAt, ...cleanAtt } = att;
+          if (cleanAtt.format !== 'atlas') {
+            delete cleanAtt.atlasAnimUrl;
+            delete cleanAtt.atlasMapUrl;
+            delete cleanAtt.isTextureAtlas;
+          }
+          return sanitizeSpriteSheetForExport(cleanAtt);
+        }).filter(Boolean);
+      }
       return cleaned;
     }
 
     async function hydrateImportedSpriteSheet(sheet) {
       if (!sheet || typeof sheet !== 'object') return;
-      const isAtlas = Boolean(
-        sheet.format === 'atlas' ||
-        sheet.isTextureAtlas ||
-        (sheet.atlasAnimUrl && sheet.atlasMapUrl)
-      );
       if (sheet.pngUrl) sheet.pngUrl = normalizeGitHubAudioUrl(sheet.pngUrl);
       if (sheet.xmlUrl) sheet.xmlUrl = normalizeGitHubAudioUrl(sheet.xmlUrl);
+      if (sheet.atlasAnimUrl) sheet.atlasAnimUrl = normalizeGitHubAudioUrl(sheet.atlasAnimUrl);
+      if (sheet.atlasMapUrl) sheet.atlasMapUrl = normalizeGitHubAudioUrl(sheet.atlasMapUrl);
+      if (sheet.secondaryXmlUrl) sheet.secondaryXmlUrl = normalizeGitHubAudioUrl(sheet.secondaryXmlUrl);
+
+      const isAtlas = Boolean(
+        sheet.format !== 'sparrow' &&
+        (
+          sheet.format === 'atlas' ||
+          sheet.isTextureAtlas ||
+          (sheet.atlasAnimUrl && sheet.atlasMapUrl) ||
+          /Animation\.json(?:[?#]|$)/i.test(sheet.xmlUrl || '')
+        )
+      );
+
       if (isAtlas) {
         sheet.format = 'atlas';
         sheet.isTextureAtlas = true;
-        const animUrl = normalizeGitHubAudioUrl(sheet.atlasAnimUrl || sheet.xmlUrl);
-        const mapUrl = normalizeGitHubAudioUrl(sheet.atlasMapUrl || (sheet.pngUrl ? sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : ''));
+        const animUrl = sheet.atlasAnimUrl || sheet.xmlUrl || '';
+        const mapUrl = sheet.atlasMapUrl || (sheet.pngUrl ? sheet.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1') : '');
+        if (!animUrl || !mapUrl) return;
         const [animRes, mapRes] = await Promise.all([
           fetch(animUrl),
           fetch(mapUrl)
         ]);
-        if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}).`);
-        if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}).`);
-        const animJson = JSON.parse((await animRes.text()).replace(/^\uFEFF/, ''));
-        const mapJson = JSON.parse((await mapRes.text()).replace(/^\uFEFF/, ''));
+        if (!animRes.ok) throw new Error(`Could not load Animation.json (${animRes.status}) from ${animUrl}.`);
+        if (!mapRes.ok) throw new Error(`Could not load spritemap1.json (${mapRes.status}) from ${mapUrl}.`);
+        const animText = (await animRes.text()).replace(/^\uFEFF/, '').trim();
+        const mapText = (await mapRes.text()).replace(/^\uFEFF/, '').trim();
+        if (animText.startsWith('<')) throw new Error(`Animation.json returned HTML instead of JSON (${animUrl}).`);
+        if (mapText.startsWith('<')) throw new Error(`spritemap1.json returned HTML instead of JSON (${mapUrl}).`);
+        const animJson = JSON.parse(animText);
+        const mapJson = JSON.parse(mapText);
         const parsedAtlas = parseAnimateTextureAtlas(animJson, mapJson, sheet.pngUrl);
         sheet.atlasAnimUrl = animUrl;
         sheet.atlasMapUrl = mapUrl;
@@ -5465,6 +5791,12 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       if (Array.isArray(sheet.linkedSheets)) {
         for (const linked of sheet.linkedSheets) {
           await hydrateImportedSpriteSheet(linked);
+        }
+      }
+      if (Array.isArray(sheet.attachments)) {
+        for (const att of sheet.attachments) {
+          await hydrateImportedSpriteSheet(att);
+          att._startedAt = performance.now() / 1000;
         }
       }
     }

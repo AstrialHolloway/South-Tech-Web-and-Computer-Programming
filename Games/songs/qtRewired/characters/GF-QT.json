@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "characterName": "Girlfriend QT",
+  "sectionName": "QT Rewired",
+  "parts": [],
+  "icon": {
+    "preset": "dad",
+    "label": "dad",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+    "flip": false,
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "healthColor": "#af66ce"
+  },
+  "spriteSheet": {
+    "format": "atlas",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/spritemap1.json",
+    "isTextureAtlas": true,
+    "animations": {
+      "dance left": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        }
+      ],
+      "dance right": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        }
+      ],
+      "sad": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "cheer": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        }
+      ],
+      "dodge": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        }
+      ],
+      "pre dance": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        },
+        {
+          "frameIndex": 30
+        },
+        {
+          "frameIndex": 31
+        },
+        {
+          "frameIndex": 32
+        },
+        {
+          "frameIndex": 33
+        },
+        {
+          "frameIndex": 34
+        },
+        {
+          "frameIndex": 35
+        },
+        {
+          "frameIndex": 36
+        },
+        {
+          "frameIndex": 37
+        },
+        {
+          "frameIndex": 38
+        },
+        {
+          "frameIndex": 39
+        },
+        {
+          "frameIndex": 40
+        },
+        {
+          "frameIndex": 41
+        },
+        {
+          "frameIndex": 42
+        },
+        {
+          "frameIndex": 43
+        },
+        {
+          "frameIndex": 44
+        },
+        {
+          "frameIndex": 45
+        },
+        {
+          "frameIndex": 46
+        },
+        {
+          "frameIndex": 47
+        },
+        {
+          "frameIndex": 48
+        },
+        {
+          "frameIndex": 49
+        }
+      ],
+      "caramelldansen": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        }
+      ],
+      "shocked": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        }
+      ]
+    },
+    "animationPrefixes": {
+      "dance left": "dance left",
+      "dance right": "dance right",
+      "sad": "sad",
+      "cheer": "cheer",
+      "dodge": "dodge",
+      "pre dance": "pre dance",
+      "caramelldansen": "caramelldansen",
+      "shocked": "shocked"
+    },
+    "atlasFrames": [],
+    "animationSettings": {
+      "dance left": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "dance left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "dance right": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "dance right",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "sad": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "sad",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "cheer": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "cheer",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "dodge": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "dodge",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "pre dance": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "pre dance",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "caramelldansen": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "caramelldansen",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "shocked": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "shocked",
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    },
+    "previewAnimation": "dance right",
+    "offsetX": 0,
+    "offsetY": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "flipX": false,
+    "singTime": 4,
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "frameRate": 24,
+    "_cachedBottomCenterAnchor": {
+      "x": 0.14999999999997726,
+      "y": -339
+    },
+    "hiddenAtlasLayers": [
+      "speaker"
+    ],
+    "attachments": [
+      {
+        "id": "att-1798048772978-608",
+        "name": "Speakers",
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/speakers/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/speakers/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/speakers/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/characters/gf-qt/speakers/spritemap1.json",
+        "animations": {
+          "bump": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            }
+          ]
+        },
+        "defaultAnimation": "bump",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "frameRate": 24,
+        "looping": true,
+        "aboveCharacter": false,
+        "isTextureAtlas": true,
+        "animationSettings": {
+          "bump": {
+            "fps": 24,
+            "looped": false
+          }
+        },
+        "_cachedBottomCenterAnchor": {
+          "x": -336.2,
+          "y": -351.85
+        }
+      }
+    ],
+    "_previewAtlasBounds": {
+      "w": 703,
+      "h": 670.5609843052923
+    }
+  }
+}

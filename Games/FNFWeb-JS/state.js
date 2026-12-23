@@ -302,7 +302,7 @@
         return rawHost + '/' + brokenRawMatch[1];
       }
 
-      const ghMatch = trimmed.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(?:refs\/heads\/)?([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
+      const ghMatch = trimmed.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw|tree)\/(?:refs\/heads\/)?([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
       if (ghMatch) {
         return [rawHost, ghMatch[1], ghMatch[2], ghMatch[3], ghMatch[4]].join('/');
       }

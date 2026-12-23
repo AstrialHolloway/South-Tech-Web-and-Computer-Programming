@@ -850,7 +850,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "Hey",
+    "previewAnimation": "singDOWN-alt-miss",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -906,13 +906,792 @@
       {
         "format": "atlas",
         "isTextureAtlas": true,
-        "atlasAnimUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
-        "atlasMapUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
-        "pngUrl": "https://github.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/tree/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
-        "animations": {},
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
+        "animations": {
+          "Idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            }
+          ],
+          "Left": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "Left Miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            }
+          ],
+          "Right": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "Right Miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            }
+          ],
+          "Up": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "Up Miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            }
+          ],
+          "Down": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "Down Miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            }
+          ],
+          "Hey": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            }
+          ],
+          "Scared": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ]
+        },
         "animationPrefixes": {},
         "atlasFrames": [],
-        "animationSettings": {},
+        "animationSettings": {
+          "Hey": {
+            "prefix": "Hey",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Cheer": {
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Scared": {
+            "prefix": "Scared",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Idle": {
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Left": {
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Left Miss": {
+            "prefix": "Left Miss",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Right": {
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Right Miss": {
+            "prefix": "Right Miss",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Up": {
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Up Miss": {
+            "prefix": "Up Miss",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Down": {
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Down Miss": {
+            "prefix": "Down Miss",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          }
+        },
         "frameRate": 24,
         "_cachedBottomCenterAnchor": {
           "x": -0.6710000000000207,
@@ -2354,7 +3133,7 @@
               "frameIndex": 13
             }
           ],
-          "aingDOWN-alt-miss": [
+          "singDOWN-alt-miss": [
             {
               "frameIndex": 0
             },
@@ -2541,8 +3320,8 @@
           "singRIGHT-alt-miss": "caramelldansen right miss",
           "singLEFT-alt-miss": "caramelldansen left miss",
           "singUP-alt-miss": "caramelldansen up miss",
-          "aingDOWN-alt-miss": "caramelldansen down miss",
-          "singRIGHT-alt": "caramelldansen right"
+          "singRIGHT-alt": "caramelldansen right",
+          "singDOWN-alt-miss": "caramelldansen down miss"
         },
         "atlasFrames": [],
         "animationSettings": {
@@ -2609,17 +3388,17 @@
             "offsetX": 5,
             "offsetY": 0
           },
-          "aingDOWN-alt-miss": {
-            "fps": 24,
-            "looped": false,
-            "prefix": "caramelldansen down miss",
-            "offsetX": 5,
-            "offsetY": 0
-          },
           "singRIGHT-alt": {
             "fps": 24,
             "looped": false,
             "prefix": "caramelldansen right",
+            "offsetX": 5,
+            "offsetY": 0
+          },
+          "singDOWN-alt-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "caramelldansen down miss",
             "offsetX": 5,
             "offsetY": 0
           }

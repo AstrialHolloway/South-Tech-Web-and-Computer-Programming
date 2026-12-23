@@ -539,16 +539,81 @@
       const sheets = song && song.customCharacters && song.customCharacters.spriteSheets;
       if (!sheets || typeof sheets !== 'object') return Promise.resolve();
       const jobs = [];
+      const queueSrc = src => {
+        if (!src || !src.pngUrl) return;
+        const asset = getImageAsset(src.pngUrl);
+        if (asset && !asset.loaded && asset.image && typeof asset.image.decode === 'function') {
+          jobs.push(asset.image.decode().catch(() => {}));
+        }
+      };
       Object.values(sheets).forEach(sheet => {
-        getAllCharacterSheetSources(sheet).forEach(src => {
-          if (!src || !src.pngUrl) return;
-          const asset = getImageAsset(src.pngUrl);
-          if (asset && !asset.loaded && asset.image && typeof asset.image.decode === 'function') {
-            jobs.push(asset.image.decode().catch(() => {}));
-          }
-        });
+        getAllCharacterSheetSources(sheet).forEach(queueSrc);
+        if (Array.isArray(sheet?.attachments)) {
+          sheet.attachments.forEach(att => getAllCharacterSheetSources(att).forEach(queueSrc));
+        }
       });
       return jobs.length ? Promise.all(jobs) : Promise.resolve();
+    }
+
+    function drawCharacterSpriteAttachments(ctx, sheet, x, y, scaleX, scaleY, opacity, nowSec, charId, shader, aboveCharacter) {
+      if (!sheet || !Array.isArray(sheet.attachments) || !sheet.attachments.length) return;
+      const safeNow = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
+      const isEditingChar = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
+        typeof EditorState !== 'undefined' && EditorState.activeTab === 'char';
+
+      sheet.attachments.forEach(att => {
+        if (!att || !att.pngUrl || !att.animations) return;
+        if (Boolean(att.aboveCharacter) !== Boolean(aboveCharacter)) return;
+        const animKeys = Object.keys(att.animations).filter(k => Array.isArray(att.animations[k]) && att.animations[k].length > 0);
+        if (!animKeys.length) return;
+
+        let activeAnim = att._activeAnimation && animKeys.includes(att._activeAnimation)
+          ? att._activeAnimation
+          : (att.defaultAnimation && animKeys.includes(att.defaultAnimation) ? att.defaultAnimation : animKeys[0]);
+        let frames = att.animations[activeAnim];
+        const settings = (att.animationSettings && att.animationSettings[activeAnim]) || {};
+        const fps = Number.isFinite(Number(settings.fps)) && settings.fps > 0
+          ? Number(settings.fps)
+          : (Number.isFinite(Number(att.frameRate)) && att.frameRate > 0 ? Number(att.frameRate) : 24);
+        const isLooped = att._activeAnimation
+          ? Boolean(att._activeLooping)
+          : (att.looping !== false);
+
+        const startedAt = Number.isFinite(att._startedAt) ? att._startedAt : safeNow;
+        const elapsed = Math.max(0, safeNow - startedAt);
+        let rawIndex = Math.floor(elapsed * fps);
+
+        if (!isEditingChar && att._activeAnimation && att._revertToIdle && !isLooped && rawIndex >= frames.length) {
+          delete att._activeAnimation;
+          delete att._activeLooping;
+          delete att._revertToIdle;
+          att._startedAt = safeNow;
+          activeAnim = att.defaultAnimation && animKeys.includes(att.defaultAnimation) ? att.defaultAnimation : animKeys[0];
+          frames = att.animations[activeAnim];
+          rawIndex = 0;
+        }
+
+        const frameIndex = isLooped
+          ? ((rawIndex % frames.length) + frames.length) % frames.length
+          : Math.min(frames.length - 1, Math.max(0, rawIndex));
+
+        const attX = x + (Number(att.offsetX) || 0) * (scaleX || 1);
+        const attY = y + (Number(att.offsetY) || 0) * (scaleY || 1);
+        const attLinePose = {
+          pose: -1,
+          animation: activeAnim,
+          frameIndex,
+          revertToIdle: false
+        };
+
+        drawSpriteSheetCharacter(
+          ctx, att, attX, attY, -1,
+          scaleX || 1, scaleY || 1,
+          opacity, safeNow, attLinePose, false, false,
+          `${charId}:att:${att.id || att.name}`,
+          shader
+        );
+      });
     }
 
     function resolveAnimationSourceSheet(sheet, animationName) {
@@ -567,9 +632,43 @@
       return sheet;
     }
 
-    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null) {
+    function resolveDancePairNames(sheet, alt = false) {
+      const mergedAnimations = getMergedSheetAnimations(sheet);
+      const names = Object.keys(mergedAnimations).filter(
+        k => Array.isArray(mergedAnimations[k]) && mergedAnimations[k].length > 0
+      );
+      if (!names.length) return null;
+
+      const findByNorm = candidates => {
+        for (const cand of candidates) {
+          const target = cand.toLowerCase().replace(/[\s_-]+/g, '');
+          const hit = names.find(n => n.toLowerCase().replace(/[\s_-]+/g, '') === target);
+          if (hit) return hit;
+        }
+        return '';
+      };
+
+      if (alt) {
+        const leftAlt = findByNorm(['danceLeft-alt', 'danceLeftAlt', 'dance left alt', 'dance_left_alt']);
+        const rightAlt = findByNorm(['danceRight-alt', 'danceRightAlt', 'dance right alt', 'dance_right_alt']);
+        if (leftAlt && rightAlt) return { left: leftAlt, right: rightAlt };
+      }
+
+      const left = findByNorm(['danceLeft', 'dance left', 'dance_left']);
+      const right = findByNorm(['danceRight', 'dance right', 'dance_right']);
+      if (left && right) return { left, right };
+      return null;
+    }
+
+    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null, danceDir = null) {
       const animations = getMergedSheetAnimations(sheet);
       if (!animations || !Object.keys(animations).length) return '';
+      if (pose === -1) {
+        const dancePair = resolveDancePairNames(sheet, alt);
+        if (dancePair) {
+          return danceDir === 'right' ? dancePair.right : dancePair.left;
+        }
+      }
       if (pose === 4) {
         const laneIdx = missLane ?? 0;
         const missDir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][laneIdx];
@@ -1533,10 +1632,23 @@ const _animateMaskPool = [];
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
+      const inLiveGameplay = typeof AppState !== 'undefined' && AppState.screen === 'game' &&
+        typeof GameState !== 'undefined' && (GameState.running || GameState.starting);
+      const dancePair = pose === -1 && !(linePose && linePose.animation)
+        ? resolveDancePairNames(sheet, useAlt)
+        : null;
+      const beatSec = 60 / (Number(AppState?.activeSong?.bpm) || 120);
+      const danceBeat = dancePair
+        ? (inLiveGameplay && Number.isFinite(GameState.danceBeat) && GameState.danceBeat >= 0
+            ? GameState.danceBeat
+            : Math.floor(Math.max(0, safeNowSec) / beatSec))
+        : 0;
+      const danceDir = dancePair ? (danceBeat % 2 === 1 ? 'right' : 'left') : null;
+
       let activeLinePose = linePose;
       let animationName = activeLinePose && activeLinePose.animation
         ? activeLinePose.animation
-        : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane);
+        : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane, danceDir);
 
       let activeSheet = resolveAnimationSourceSheet(sheet, animationName);
       let imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
@@ -1567,7 +1679,11 @@ const _animateMaskPool = [];
       let hasStartTime = Boolean(activeLinePose && Number.isFinite(activeLinePose.startedAt) && activeLinePose.startedAt > 0);
       let elapsed = hasStartTime
         ? Math.max(0, (performance.now() / 1000) - activeLinePose.startedAt)
-        : safeNowSec;
+        : dancePair
+          ? (inLiveGameplay && Number.isFinite(GameState.danceBeatStartedAt) && GameState.danceBeatStartedAt > 0
+              ? Math.max(0, (performance.now() / 1000) - GameState.danceBeatStartedAt)
+              : (Math.max(0, safeNowSec) % beatSec))
+          : safeNowSec;
       let requestedFrameIndex = activeLinePose && Number.isFinite(activeLinePose.frameIndex)
         ? activeLinePose.frameIndex
         : Math.floor(elapsed * frameRate);
@@ -2574,6 +2690,12 @@ const _animateMaskPool = [];
             ));
             const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
             const baseCharOpacity = item.opacity !== undefined ? item.opacity : 1;
+            drawCharacterSpriteAttachments(
+              ctx, spriteSheet, item.x, item.y,
+              item.scaleX || 1, item.scaleY || 1,
+              baseCharOpacity, nowSec, spriteTarget,
+              item.shader || null, false
+            );
             drawSpriteSheetCharacter(
               ctx, spriteSheet, item.x, item.y, pose,
               item.scaleX || 1, item.scaleY || 1,
@@ -2582,6 +2704,12 @@ const _animateMaskPool = [];
               false,
               spriteTarget,
               item.shader || null
+            );
+            drawCharacterSpriteAttachments(
+              ctx, spriteSheet, item.x, item.y,
+              item.scaleX || 1, item.scaleY || 1,
+              baseCharOpacity, nowSec, spriteTarget,
+              item.shader || null, true
             );
 
             // Render Erect Spooky "Cover Character" (Cov Char) overlay ONLY when stage lightning is enabled in Erect mode
@@ -2755,7 +2883,8 @@ const _animateMaskPool = [];
 
                 const isLooped = item.looping === undefined || item.looping === null
                   ? true
-                  : (item.looping === true || item.looping === 'true');
+                  : (item.looping === true || item.looping === 'true' || item.looping === 1);
+                if (item.looping !== isLooped) item.looping = isLooped;
                 const frameIndex = isLooped
                   ? ((rawIndex % frames.length) + frames.length) % frames.length
                   : Math.min(frames.length - 1, Math.max(0, rawIndex));

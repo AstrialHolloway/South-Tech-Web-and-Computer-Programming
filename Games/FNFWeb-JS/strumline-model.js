@@ -250,7 +250,12 @@ function getRenderableNoteGroups(notes, song, middleScroll) {
 
 function getGfStrumLine(song) {
   const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
-  return lines.find(l => l && (l.id === 'gf' || l.isGfStrum)) || null;
+  return lines.find(l => l && (
+    l.id === 'gf' ||
+    l.isGfStrum ||
+    /^gf(?:$|[-_\s])/i.test(String(l.characterName || '')) ||
+    /^gf(?:$|[-_\s])/i.test(String(l.preset || ''))
+  )) || lines.find(l => l && l.id !== 'opponent' && l.id !== 'player' && !l.playable) || null;
 }
 
 function findCharacterAnimationCaseInsensitive(sheet, targetName) {
@@ -266,22 +271,49 @@ function findCharacterAnimationCaseInsensitive(sheet, targetName) {
 
 function triggerGfReactionAnimation(song, animName, linePoses, durationSec = 1.2) {
   if (!song || !linePoses) return false;
+  const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+  const candidateIds = [];
   const gfLine = getGfStrumLine(song);
-  if (!gfLine) return false;
-  const sheet = typeof getCharacterSpriteSheet === 'function'
-    ? getCharacterSpriteSheet(song, gfLine.id)
-    : null;
-  if (!sheet) return false;
-  const exactAnim = findCharacterAnimationCaseInsensitive(sheet, animName);
-  if (!exactAnim) return false;
+  if (gfLine && gfLine.id) candidateIds.push(gfLine.id);
+  if (!candidateIds.includes('gf')) candidateIds.push('gf');
+  lines.forEach(l => {
+    if (l && l.id && l.id !== 'opponent' && l.id !== 'player' && !candidateIds.includes(l.id)) {
+      candidateIds.push(l.id);
+    }
+  });
+
+  let matchedId = '';
+  let matchedSheet = null;
+  let exactAnim = '';
+  for (const id of candidateIds) {
+    const sh = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, id) : null;
+    if (!sh) continue;
+    const found = findCharacterAnimationCaseInsensitive(sh, animName);
+    if (found) {
+      matchedId = id;
+      matchedSheet = sh;
+      exactAnim = found;
+      break;
+    }
+  }
+  if (!matchedId || !exactAnim) return false;
+
+  const merged = typeof getMergedSheetAnimations === 'function'
+    ? getMergedSheetAnimations(matchedSheet)
+    : (matchedSheet.animations || {});
+  const frames = merged[exactAnim] || [];
+  const settings = matchedSheet.animationSettings?.[exactAnim] || {};
+  const fps = Number(settings.fps) > 0 ? Number(settings.fps) : (Number(matchedSheet.frameRate) > 0 ? Number(matchedSheet.frameRate) : 24);
+  const fullAnimSec = frames.length > 0 ? (frames.length / fps) : durationSec;
+  const finalDuration = Math.max(durationSec, fullAnimSec);
 
   const nowSec = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
-  linePoses[gfLine.id] = {
+  linePoses[matchedId] = {
     pose: -1,
-    timer: durationSec,
-    endTime: durationSec,
-    endTimeSec: durationSec,
-    endSec: nowSec + durationSec,
+    timer: finalDuration,
+    endTime: finalDuration,
+    endTimeSec: finalDuration,
+    endSec: nowSec + finalDuration,
     revertToIdle: true,
     animation: exactAnim,
     startedAt: nowSec
@@ -578,6 +610,21 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     return false;
   }
   if (typeof event.lineId !== 'string') return false;
+  if (event.lineId.startsWith('att:') && event.type === 'play-animation' && typeof event.animation === 'string' && event.animation) {
+    const parts = event.lineId.split(':');
+    const ownerLineId = parts[1];
+    const attId = parts.slice(2).join(':');
+    const ownerSheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, ownerLineId) : null;
+    const att = Array.isArray(ownerSheet?.attachments)
+      ? ownerSheet.attachments.find(a => a && (a.id === attId || a.name === attId))
+      : null;
+    if (!att) return false;
+    att._activeAnimation = event.animation;
+    att._activeLooping = event.looping !== undefined ? Boolean(event.looping) : (att.looping !== false);
+    att._revertToIdle = event.revertToIdle !== false;
+    att._startedAt = nowSec;
+    return true;
+  }
   const line = getSongStrumLines(song).find(entry => entry.id === event.lineId);
   if (!line) return false;
   if (event.type === 'toggle-alt-idle') {

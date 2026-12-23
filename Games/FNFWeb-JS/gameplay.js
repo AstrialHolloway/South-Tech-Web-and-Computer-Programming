@@ -549,12 +549,18 @@
             ? false
             : (forcedBehind !== null ? forcedBehind : (Math.random() < 0.5));
 
+          const sawAttackDurMs = Math.max(220, beatMs * 0.625);
+          const executeSawAttack = () => {
+            this.spawnSaw('attack', sawAttackDurMs, behindPlayer);
+            if (typeof triggerGfReactionAnimation === 'function' && GameState?.linePoses) {
+              triggerGfReactionAnimation(song, 'dodge', GameState.linePoses, Math.max(0.5, sawAttackDurMs / 1000));
+            }
+          };
+
           if (attackDelayMs > 0) {
-            this.schedule(attackDelaySec, () => {
-              this.spawnSaw('attack', Math.max(220, beatMs * 0.625), behindPlayer);
-            });
+            this.schedule(attackDelaySec, executeSawAttack);
           } else {
-            this.spawnSaw('attack', Math.max(220, beatMs * 0.625), behindPlayer);
+            executeSawAttack();
           }
 
           const earlyDodged = Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
@@ -1892,6 +1898,19 @@
         if (typeof StageSubtitleController !== 'undefined' && typeof StageSubtitleController.preloadFontsForSong === 'function') {
           await StageSubtitleController.preloadFontsForSong(song);
         }
+        if (song?.customCharacters?.spriteSheets) {
+          const resetNow = performance.now() / 1000;
+          Object.values(song.customCharacters.spriteSheets).forEach(sh => {
+            if (Array.isArray(sh?.attachments)) {
+              sh.attachments.forEach(att => {
+                delete att._activeAnimation;
+                delete att._activeLooping;
+                delete att._revertToIdle;
+                att._startedAt = resetNow;
+              });
+            }
+          });
+        }
         if (typeof preloadAllCharacterSheets === 'function') {
           await preloadAllCharacterSheets(song);
         }
@@ -2652,6 +2671,8 @@
         const beat = Math.floor(songTimeSec / (60 / song.bpm));
         if (!inEnding && !audioEnded && beat !== GameState.lastBeat && beat >= 0) {
           GameState.lastBeat = beat;
+          GameState.danceBeat = beat;
+          GameState.danceBeatStartedAt = performance.now() / 1000;
           if (beat % 4 === 0) {
             GameState.cameraZoom = baseCameraZoom * 1.035;
           } else {
