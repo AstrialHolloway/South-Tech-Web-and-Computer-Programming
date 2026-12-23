@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "characterName": "Boyfriend Dead",
+  "sectionName": "Take It Back",
   "parts": [],
   "icon": {
     "preset": "custom",
@@ -2788,6 +2790,26 @@
     "scaleX": 0.3,
     "scaleY": 0.3,
     "flipX": false,
-    "frameRate": 24
+    "frameRate": 24,
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "characterName": "Boyfriend Dead",
+    "sectionName": "Take It Back"
   }
 }

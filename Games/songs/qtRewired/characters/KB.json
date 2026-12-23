@@ -1,5 +1,7 @@
 {
   "version": 1,
+  "characterName": "KB",
+  "sectionName": "QT Rewired",
   "parts": [],
   "icon": {
     "preset": "custom",
@@ -378,6 +380,26 @@
       "singUP-loop",
       "erect End"
     ],
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "characterName": "KB",
+    "sectionName": "QT Rewired",
     "linkedSheets": [
       {
         "format": "atlas",
