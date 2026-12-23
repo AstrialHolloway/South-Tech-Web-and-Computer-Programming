@@ -35,6 +35,59 @@
       "blend": "normal"
     },
     {
+      "id": "st-image-1798051584008-147",
+      "type": "image",
+      "name": "GF Shadow",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/stages/GFShadow.png",
+      "x": 1016,
+      "y": 732,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
+      "id": "char-gf",
+      "type": "character",
+      "role": "custom",
+      "lineId": "strumline-2",
+      "name": "GF Character",
+      "x": 985,
+      "y": 780,
+      "scaleX": 1,
+      "scaleY": 1,
+      "scrollX": 0.95,
+      "scrollY": 0.95,
+      "opacity": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "strumlineIndex": 2
+    },
+    {
+      "id": "st-image-1798051632740-39",
+      "type": "image",
+      "name": "BF Shadow",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/stages/BFShadow.png",
+      "x": 1415,
+      "y": 839,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
       "id": "char-player",
       "type": "character",
       "role": "player",
@@ -52,10 +105,27 @@
       "blend": "normal"
     },
     {
+      "id": "st-layer-1798051540445",
+      "type": "image",
+      "name": "Dutch Shadow",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/stages/OppShadow.png",
+      "x": 204,
+      "y": 694,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
       "id": "char-custom-1796738609517-1p6btu",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-4",
+      "lineId": "strumline-5",
       "name": "Dutch",
       "x": 260,
       "y": 815,
@@ -68,7 +138,24 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "strumlineIndex": 4
+      "strumlineIndex": 5
+    },
+    {
+      "id": "st-layer-1798051516995",
+      "type": "image",
+      "name": "Ryan Shadow",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/stages/OppShadow.png",
+      "x": -121,
+      "y": 832,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0
     },
     {
       "id": "char-opponent",
@@ -88,10 +175,27 @@
       "blend": "normal"
     },
     {
+      "id": "st-image-1798051485658-478",
+      "type": "image",
+      "name": "Rookie Shadow",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/stages/OppShadow.png",
+      "x": -535,
+      "y": 920,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0
+    },
+    {
       "id": "char-custom-1796738604571-edr9k2",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-3",
+      "lineId": "strumline-4",
       "name": "Rookie",
       "x": -565,
       "y": 985,
@@ -104,7 +208,7 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "strumlineIndex": 3
+      "strumlineIndex": 4
     },
     {
       "id": "st-image-1796826513521-248",
@@ -121,7 +225,7 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "lighten"
     }
   ],
   "theme": "auto",

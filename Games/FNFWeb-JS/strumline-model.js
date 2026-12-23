@@ -253,9 +253,9 @@ function getGfStrumLine(song) {
   return lines.find(l => l && (
     l.id === 'gf' ||
     l.isGfStrum ||
-    /^gf(?:$|[-_\s])/i.test(String(l.characterName || '')) ||
-    /^gf(?:$|[-_\s])/i.test(String(l.preset || ''))
-  )) || lines.find(l => l && l.id !== 'opponent' && l.id !== 'player' && !l.playable) || null;
+    /^gf(?:$|[-_\s])/i.test(String(l.characterName || '').trim()) ||
+    /^gf(?:$|[-_\s])/i.test(String(l.preset || '').trim())
+  )) || null;
 }
 
 function findCharacterAnimationCaseInsensitive(sheet, targetName) {
@@ -271,16 +271,9 @@ function findCharacterAnimationCaseInsensitive(sheet, targetName) {
 
 function triggerGfReactionAnimation(song, animName, linePoses, durationSec = 1.2) {
   if (!song || !linePoses) return false;
-  const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
-  const candidateIds = [];
   const gfLine = getGfStrumLine(song);
-  if (gfLine && gfLine.id) candidateIds.push(gfLine.id);
-  if (!candidateIds.includes('gf')) candidateIds.push('gf');
-  lines.forEach(l => {
-    if (l && l.id && l.id !== 'opponent' && l.id !== 'player' && !candidateIds.includes(l.id)) {
-      candidateIds.push(l.id);
-    }
-  });
+  if (!gfLine || !gfLine.id) return false;
+  const candidateIds = [gfLine.id];
 
   let matchedId = '';
   let matchedSheet = null;
