@@ -455,10 +455,29 @@
           const cy = viewH * (isSaw ? activeLayout.sawY : activeLayout.warningY);
           const s = baseScale * (isSaw ? activeLayout.sawScale : activeLayout.warningScale);
 
+          let sawShader = null;
+          if (isSaw && typeof hasActiveShader === 'function' && typeof drawCharacterWithShader === 'function') {
+            const song = AppState?.activeSong;
+            const oppStageItem = Array.isArray(song?.customStage?.items)
+              ? song.customStage.items.find(it => it && it.type === 'character' && (it.role === 'opponent' || it.lineId === 'opponent'))
+              : null;
+            const oppSheet = typeof getCharacterSpriteSheet === 'function'
+              ? getCharacterSpriteSheet(song, 'opponent')
+              : null;
+            sawShader = (oppStageItem && hasActiveShader(oppStageItem.shader) ? oppStageItem.shader : null) ||
+              (oppSheet && hasActiveShader(oppSheet.shader) ? oppSheet.shader : null);
+          }
+
           ctx.save();
           ctx.translate(cx, cy);
           ctx.scale(s, s);
-          renderAnimateTimelineFrame(ctx, sheet.imageAsset, sheet.atlasData, sheet.timeline, frameIdx);
+          if (sawShader) {
+            drawCharacterWithShader(ctx, sawShader, targetCtx => {
+              renderAnimateTimelineFrame(targetCtx, sheet.imageAsset, sheet.atlasData, sheet.timeline, frameIdx);
+            });
+          } else {
+            renderAnimateTimelineFrame(ctx, sheet.imageAsset, sheet.atlasData, sheet.timeline, frameIdx);
+          }
           ctx.restore();
         }
         ctx.restore();
@@ -668,20 +687,22 @@
           return;
         }
 
+        const isReverse = Boolean(ev.reverse);
         this.active = {
           direction: ['top', 'bottom', 'left', 'right'].includes(ev.direction) ? ev.direction : 'left',
           color: typeof ev.color === 'string' && ev.color ? ev.color : '#000000',
           blur: Math.max(0, Number(ev.blur) || 0),
+          reverse: isReverse,
           aboveVideoEvents: Boolean(ev.aboveVideoEvents),
           disableAfter: Boolean(ev.disableAfter),
           easeName: ev.ease || 'expoOut',
           durationSec: effectiveDur,
           elapsedSec: 0,
-          progress: effectiveDur <= 0 ? 1 : 0,
+          progress: effectiveDur <= 0 ? (isReverse ? 0 : 1) : (isReverse ? 1 : 0),
           lastFrameMs: performance.now()
         };
 
-        if (effectiveDur <= 0 && ev.disableAfter) {
+        if (effectiveDur <= 0 && (ev.disableAfter || isReverse)) {
           this.active = null;
         }
       },
@@ -699,7 +720,8 @@
 
         const rawT = st.durationSec > 0 ? Math.min(1, Math.max(0, st.elapsedSec / st.durationSec)) : 1;
         const easeFn = this.eases[st.easeName] || this.eases.expoOut;
-        st.progress = easeFn(rawT);
+        const eased = easeFn(rawT);
+        st.progress = st.reverse ? (1 - eased) : eased;
 
         const p = st.progress;
         const blur = st.blur;
@@ -752,7 +774,7 @@
 
         ctx.restore();
 
-        if (rawT >= 1 && st.disableAfter) {
+        if (rawT >= 1 && (st.disableAfter || st.reverse)) {
           this.active = null;
         }
       }
@@ -1029,6 +1051,200 @@
           return Math.max(0, Math.min(1, 1 - this.lightAlpha));
         }
         return 1; // Always preview dark Cover Character in the Stage Editor when Erect lightning is active
+      }
+    };
+
+    const StageShaderTweenController = {
+      tweens: new Map(),
+      initialShaders: new Map(),
+      lastTickPerf: null,
+
+      getDefaultShader() {
+        return {
+          deltaScale: true,
+          brightness: 0,
+          contrast: 0,
+          saturation: 0,
+          hue: 0,
+          blur: 0,
+          tintEnabled: false,
+          tintColor: '#2e1a47',
+          tintAlpha: 0,
+          bloomEnabled: false,
+          bloomIntensity: 0,
+          bloomRadius: 16,
+          rimEnabled: false,
+          rimColor: '#e2e8f0',
+          rimIntensity: 0,
+          rimDistance: 4,
+          rimFeather: 1.5,
+          rimAngle: -90,
+          ignoreBlack: true
+        };
+      },
+
+      ensureItemShader(item) {
+        if (!item.shader || typeof item.shader !== 'object') {
+          item.shader = this.getDefaultShader();
+        } else {
+          item.shader = { ...this.getDefaultShader(), ...item.shader };
+        }
+        return item.shader;
+      },
+
+      parseHex(hex) {
+        const clean = String(hex || '#000000').replace(/^#/, '');
+        if (!/^[0-9a-f]{6}$/i.test(clean)) return;
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ];
+      },
+
+      lerpHex(hexA, hexB, t) {
+        const [r1, g1, b1] = this.parseHex(hexA);
+        const [r2, g2, b2] = this.parseHex(hexB);
+        const toHex = n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0');
+        return `#${toHex(r1 + (r2 - r1) * t)}${toHex(g1 + (g2 - g1) * t)}${toHex(b1 + (b2 - b1) * t)}`;
+      },
+
+      evalEase(easeName, t) {
+        if (easeName === 'quadInOut') return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        if (easeName === 'cubeInOut') return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        if (easeName === 'sineInOut') return -(Math.cos(Math.PI * t) - 1) / 2;
+        return t;
+      },
+
+      reset() {
+        for (const [, entry] of this.initialShaders.entries()) {
+          if (!entry.item) continue;
+          if (entry.shader === null) delete entry.item.shader;
+          else entry.item.shader = JSON.parse(JSON.stringify(entry.shader));
+        }
+        this.initialShaders.clear();
+        this.tweens.clear();
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev, song) {
+        if (!ev || !song) return false;
+        const items = song?.customStage?.items;
+        if (!Array.isArray(items)) return false;
+        const item = items.find(it => it && it.id === ev.stageItemId);
+        if (!item) return false;
+
+        if (!this.initialShaders.has(item.id)) {
+          this.initialShaders.set(item.id, {
+            item,
+            shader: item.shader ? JSON.parse(JSON.stringify(item.shader)) : null
+          });
+        }
+
+        const fx = this.ensureItemShader(item);
+        const ease = ev.ease || 'linear';
+        const rawDur = parseFloat(ev.duration);
+        const dur = ease === 'instant' ? 0 : (Number.isFinite(rawDur) ? Math.max(0, Math.min(99, rawDur)) : 0);
+
+        const numTweens = [];
+        const colorTweens = [];
+        const addNum = (key, targetVal) => {
+          const tVal = Number(targetVal);
+          if (!Number.isFinite(tVal)) return;
+          const sVal = Number.isFinite(Number(fx[key])) ? Number(fx[key]) : 0;
+          if (dur <= 0) fx[key] = tVal;
+          else numTweens.push({ key, start: sVal, end: tVal });
+        };
+
+        if (ev.changeColorFx) {
+          addNum('blur', ev.blur ?? 0);
+          addNum('hue', ev.hue ?? 0);
+          addNum('saturation', ev.saturation ?? 0);
+          addNum('brightness', ev.brightness ?? 0);
+          addNum('contrast', ev.contrast ?? 0);
+        }
+
+        if (ev.changeBloom) {
+          const enabled = Boolean(ev.bloomEnabled);
+          fx.bloomEnabled = enabled;
+          addNum('bloomIntensity', enabled ? (ev.bloomIntensity ?? 0.45) : 0);
+          addNum('bloomRadius', ev.bloomRadius ?? 16);
+        }
+
+        if (ev.changeTint) {
+          const enabled = Boolean(ev.tintEnabled);
+          const targetAlpha = enabled ? (Number(ev.tintAlpha) || 0.25) : 0;
+          if (enabled) fx.tintEnabled = true;
+          addNum('tintAlpha', targetAlpha);
+          if (ev.tintColor) {
+            if (dur <= 0) fx.tintColor = ev.tintColor;
+            else colorTweens.push({ key: 'tintColor', start: fx.tintColor || ev.tintColor, end: ev.tintColor });
+          }
+          if (dur <= 0 && !enabled) fx.tintEnabled = false;
+        }
+
+        if (ev.changeRim) {
+          const enabled = Boolean(ev.rimEnabled);
+          const targetInt = enabled ? (Number(ev.rimIntensity) ?? 0.75) : 0;
+          if (enabled) fx.rimEnabled = true;
+          fx.ignoreBlack = ev.ignoreBlack !== false;
+          addNum('rimAngle', ev.rimAngle ?? -90);
+          addNum('rimDistance', ev.rimDistance ?? 4);
+          addNum('rimFeather', ev.rimFeather ?? 1.5);
+          addNum('rimIntensity', targetInt);
+          if (ev.rimColor) {
+            if (dur <= 0) fx.rimColor = ev.rimColor;
+            else colorTweens.push({ key: 'rimColor', start: fx.rimColor || ev.rimColor, end: ev.rimColor });
+          }
+          if (dur <= 0 && !enabled) fx.rimEnabled = false;
+        }
+
+        if (dur > 0 && (numTweens.length || colorTweens.length)) {
+          this.tweens.set(item.id, {
+            item,
+            fx,
+            numTweens,
+            colorTweens,
+            duration: dur,
+            elapsed: 0,
+            ease,
+            disableTintOnEnd: Boolean(ev.changeTint && !ev.tintEnabled),
+            disableRimOnEnd: Boolean(ev.changeRim && !ev.rimEnabled)
+          });
+          if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+        }
+        return true;
+      },
+
+      update(isPaused = false) {
+        const now = performance.now();
+        if (isPaused || !this.tweens.size) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+
+        for (const [id, tw] of this.tweens.entries()) {
+          tw.elapsed += dt;
+          const rawT = Math.min(1, tw.elapsed / tw.duration);
+          const eased = this.evalEase(tw.ease, rawT);
+          tw.numTweens.forEach(nt => {
+            tw.fx[nt.key] = nt.start + (nt.end - nt.start) * eased;
+          });
+          tw.colorTweens.forEach(ct => {
+            tw.fx[ct.key] = this.lerpHex(ct.start, ct.end, eased);
+          });
+          if (rawT >= 1) {
+            if (tw.disableTintOnEnd) tw.fx.tintEnabled = false;
+            if (tw.disableRimOnEnd) tw.fx.rimEnabled = false;
+            this.tweens.delete(id);
+          }
+        }
       }
     };
 
@@ -1858,6 +2074,7 @@
         if (typeof CameraController !== 'undefined') CameraController.reset(song);
         StageSubtitleController.reset();
         StageElementTweenController.reset();
+        StageShaderTweenController.reset();
         if (typeof StageElementTweenController.captureInitialStates === 'function') {
           StageElementTweenController.captureInitialStates(song);
         }
@@ -2672,6 +2889,7 @@
       ctx.translate(-camX, -camY);
 
       StageElementTweenController.update(Boolean(GameState.paused || countdownMode));
+      StageShaderTweenController.update(Boolean(GameState.paused || countdownMode));
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
@@ -2788,6 +3006,7 @@
 
       const lineReceivers = new Map();
       getSongStrumLines(song).forEach(line => {
+        if (line.visible === false) return;
         const x = getStrumLineX(line, middleScroll, line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5);
         const player = isPlayerStrumLine(line);
         const isMainOpponent = isMainStrumLine(line, 'opponent');
@@ -2825,11 +3044,12 @@
       // Draw Notes & Sustain Trails
       const noteGroups = getRenderableNoteGroups(GameState.notes, song, middleScroll);
       for (const n of GameState.notes) {
+        const line = getNoteStrumLine(n, song);
+        if (line && line.visible === false) continue;
         if (hideOpponent && !isPlayerNote(n, song)) continue;
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
-        const line = getNoteStrumLine(n, song);
         const lineX = middleScroll ? 0.5 : getStrumLineX(line, middleScroll, isPlayerNote(n, song) ? 0.76 : 0.24);
         const baseX = viewW * lineX + (n.lane - 1.5) * laneGap;
         const timeDiff = n.time - songTimeMs;
@@ -2875,6 +3095,8 @@
       }
       for (const group of noteGroups) {
         const note = group.notes.find(item => !item.hit) || group.notes[0];
+        const groupLine = getNoteStrumLine(note, song);
+        if (groupLine && groupLine.visible === false) continue;
         if (group.notes.every(item => item.hit)) continue;
         if (hideOpponent && !group.player) continue;
         const yPos = receptorY + (group.time - songTimeMs) * pxPerMs * scrollDir;

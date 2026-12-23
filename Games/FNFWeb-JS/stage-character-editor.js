@@ -1558,6 +1558,15 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       if (stage.lightningMode !== undefined && !['normal', 'erect'].includes(stage.lightningMode)) {
         throw new Error('lightningMode must be "normal" or "erect".');
       }
+      if (stage.stageName !== undefined && typeof stage.stageName !== 'string') {
+        throw new Error('stageName must be text.');
+      }
+      if (stage.sectionName !== undefined && typeof stage.sectionName !== 'string') {
+        throw new Error('sectionName must be text.');
+      }
+      if (stage.subCategory !== undefined && typeof stage.subCategory !== 'string') {
+        throw new Error('subCategory must be text.');
+      }
       if (stage.cameraPositions !== undefined) {
         if (!stage.cameraPositions || typeof stage.cameraPositions !== 'object' || Array.isArray(stage.cameraPositions)) {
           throw new Error('cameraPositions must be an object.');
@@ -1763,9 +1772,206 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       }
     });
 
+    const githubPresetCatalog = {
+      stages: [],
+      characters: [],
+      loaded: false,
+      promise: null
+    };
+
+    function isValidGithubPresetPath(path, targetFolderName) {
+      const parts = String(path || '').split('/').filter(Boolean);
+      if (parts.length < 2) return false;
+      const dirs = parts.slice(0, -1).map(p => p.toLowerCase());
+      if (dirs.includes('images')) return false;
+      return dirs.includes(targetFolderName.toLowerCase());
+    }
+
+    async function loadGithubStageAndCharacterPresets(forceRefresh = false) {
+      if (githubPresetCatalog.loaded && !forceRefresh) return githubPresetCatalog;
+      if (githubPresetCatalog.promise && !forceRefresh) return githubPresetCatalog.promise;
+
+      githubPresetCatalog.promise = (async () => {
+        try {
+          const files = typeof getGithubSongFiles === 'function'
+            ? await getGithubSongFiles()
+            : [];
+          const jsonFiles = files.filter(f => f && /\.json$/i.test(f.path));
+
+          const stageFiles = jsonFiles.filter(f => isValidGithubPresetPath(f.path, 'stages'));
+          const charFiles = jsonFiles.filter(f => isValidGithubPresetPath(f.path, 'characters'));
+
+          const fetchEntryMeta = async (fileObj, kind) => {
+            const rawUrl = typeof githubSongRawUrl === 'function'
+              ? githubSongRawUrl(fileObj.path)
+              : ['https:/', 'https://githubusercontent.com', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'main', 'Games', 'songs', fileObj.path.split('/').map(encodeURIComponent).join('/')].join('/');
+            const fetchUrl = typeof normalizeGitHubAudioUrl === 'function'
+              ? normalizeGitHubAudioUrl(rawUrl)
+              : rawUrl;
+            const fileNameBase = decodeURIComponent(fileObj.path.split('/').pop() || '').replace(/\.json$/i, '');
+            const res = await fetch(fetchUrl);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+
+            if (kind === 'stage') {
+              if (!data || typeof data !== 'object' || !Array.isArray(data.items)) return null;
+              const displayName = (typeof data.stageName === 'string' && data.stageName.trim())
+                ? data.stageName.trim()
+                : fileNameBase;
+              const baseSection = (typeof data.sectionName === 'string' && data.sectionName.trim())
+                ? data.sectionName.trim()
+                : 'Uncategorized';
+              const subCat = (typeof data.subCategory === 'string' && data.subCategory.trim())
+                ? data.subCategory.trim()
+                : '';
+              const sectionName = subCat ? `${baseSection} — ${subCat}` : baseSection;
+              return { id: `gh-stage:${fileObj.path}`, path: fileObj.path, url: fetchUrl, name: displayName, section: sectionName, data };
+            } else {
+              if (!data || typeof data !== 'object' || (data.version !== 1 && !data.spriteSheet && !Array.isArray(data.parts))) return null;
+              const rawName = (typeof data.characterName === 'string' && data.characterName.trim())
+                ? data.characterName.trim()
+                : (typeof data.spriteSheet?.characterName === 'string' && data.spriteSheet.characterName.trim())
+                  ? data.spriteSheet.characterName.trim()
+                  : fileNameBase;
+              const rawSec = (typeof data.sectionName === 'string' && data.sectionName.trim())
+                ? data.sectionName.trim()
+                : (typeof data.spriteSheet?.sectionName === 'string' && data.spriteSheet.sectionName.trim())
+                  ? data.spriteSheet.sectionName.trim()
+                  : 'Uncategorized';
+              return { id: `gh-char:${fileObj.path}`, path: fileObj.path, url: fetchUrl, name: rawName, section: rawSec, data };
+            }
+          };
+
+          const [stageResults, charResults] = await Promise.all([
+            Promise.all(stageFiles.map(f => fetchEntryMeta(f, 'stage').catch(() => null))),
+            Promise.all(charFiles.map(f => fetchEntryMeta(f, 'char').catch(() => null)))
+          ]);
+
+          githubPresetCatalog.stages = stageResults.filter(Boolean);
+          githubPresetCatalog.characters = charResults.filter(Boolean);
+          githubPresetCatalog.loaded = true;
+          populateStagePresetDropdown();
+          populateCharPresetDropdown();
+        } catch (err) {
+          console.warn('Could not load GitHub stage/character presets:', err);
+        } finally {
+          githubPresetCatalog.promise = null;
+        }
+        return githubPresetCatalog;
+      })();
+
+      return githubPresetCatalog.promise;
+    }
+
+    function populateGroupedSelectOptions(selectEl, builtInOptions, entries) {
+      if (!selectEl) return;
+      const prevVal = selectEl.value;
+      selectEl.replaceChildren();
+
+      const builtInGroup = document.createElement('optgroup');
+      builtInGroup.label = 'Built-In Presets';
+      builtInOptions.forEach(([val, label]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        builtInGroup.appendChild(opt);
+      });
+      selectEl.appendChild(builtInGroup);
+
+      if (Array.isArray(entries) && entries.length > 0) {
+        const bySection = new Map();
+        entries.forEach(entry => {
+          const sec = entry.section || 'Uncategorized';
+          if (!bySection.has(sec)) bySection.set(sec, []);
+          bySection.get(sec).push(entry);
+        });
+
+        const sortedSections = Array.from(bySection.keys()).sort((a, b) => {
+          if (a === 'Uncategorized') return 1;
+          if (b === 'Uncategorized') return -1;
+          return a.localeCompare(b);
+        });
+
+        sortedSections.forEach(secName => {
+          const og = document.createElement('optgroup');
+          og.label = secName;
+          const items = bySection.get(secName).slice().sort((a, b) => a.name.localeCompare(b.name));
+          items.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.name;
+            og.appendChild(opt);
+          });
+          selectEl.appendChild(og);
+        });
+      }
+
+      if (Array.from(selectEl.options).some(o => o.value === prevVal)) {
+        selectEl.value = prevVal;
+      }
+    }
+
+    function populateStagePresetDropdown() {
+      const sel = document.getElementById('select-stage-preset');
+      if (!sel) return;
+      populateGroupedSelectOptions(sel, [
+        ['auto', 'Automatic (Song Default)'],
+        ['main', 'Main Stage (Theater)'],
+        ['basement', 'Spooky Basement']
+      ], githubPresetCatalog.stages);
+    }
+
+    function populateCharPresetDropdown() {
+      const sel = document.getElementById('select-char-preset');
+      if (!sel) return;
+      populateGroupedSelectOptions(sel, [
+        ['dad', 'Daddy Dearest'],
+        ['bf', 'Boyfriend'],
+        ['spooky', 'Skid & Pump'],
+        ['custom', 'Custom / Imported']
+      ], githubPresetCatalog.characters);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => loadGithubStageAndCharacterPresets());
+    } else {
+      loadGithubStageAndCharacterPresets();
+    }
+
     document.getElementById('select-stage-preset').addEventListener('change', (e) => {
-      const theme = e.target.value;
+      const val = e.target.value;
       ensureSongStageInitialized();
+
+      if (val.startsWith('gh-stage:')) {
+        const entry = githubPresetCatalog.stages.find(s => s.id === val);
+        if (!entry) return;
+        try {
+          const cloned = JSON.parse(JSON.stringify(entry.data));
+          const skipped = remapStageStrumLineReferences(cloned, AppState.activeSong);
+          validateStageImport(cloned);
+          recordStudioHistory();
+          cloned.modified = true;
+          cloned.cameraZoom = cloned.cameraZoom !== undefined ? clampStageCameraZoom(cloned.cameraZoom) : DEFAULT_STAGE_CAMERA_ZOOM;
+          AppState.activeSong.customStage = cloned;
+          EditorState.selectedStageId = cloned.items.length ? cloned.items[0].id : null;
+          syncStageCameraZoomControls();
+          syncStageOrganizationControls();
+          fitEditorViewToStageCamera('stage');
+          fitEditorViewToStageCamera('char');
+          updateStudioCustomBadge();
+          renderStageLayerList();
+          syncStagePropPanel();
+          renderStageEditorCanvas();
+          SoundEngine.playMenuSFX('confirm');
+          showToast(`Loaded stage "${entry.name}"${skipped ? ` (${skipped} unmapped char skipped)` : ''}!`, '#26ff6b');
+        } catch (err) {
+          console.warn('Failed to apply GitHub stage preset:', err);
+          showToast(`Could not load stage "${entry.name}": ${err.message}`, '#ff3355');
+        }
+        return;
+      }
+
+      const theme = val;
       recordStudioHistory();
       const stage = AppState.activeSong.customStage;
       stage.theme = theme;
@@ -2683,6 +2889,95 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         EditorState.selectedCharTarget = EditorState.selectedCharTarget.slice(4) || 'opponent';
       }
       select.value = EditorState.selectedCharTarget;
+      syncCharOrganizationControls();
+    }
+
+    let charMetaEditInProgress = false;
+    function getCharMetaBucket(song, target) {
+      if (!song) return null;
+      if (!song.customCharacters) song.customCharacters = {};
+      if (!song.customCharacters.meta || typeof song.customCharacters.meta !== 'object') {
+        song.customCharacters.meta = {};
+      }
+      if (!song.customCharacters.meta[target] || typeof song.customCharacters.meta[target] !== 'object') {
+        song.customCharacters.meta[target] = {};
+      }
+      return song.customCharacters.meta[target];
+    }
+
+    function ensureCharOrganizationControls() {
+      const presetSel = document.getElementById('select-char-preset');
+      const targetSel = document.getElementById('char-target-line');
+      const anchor = (presetSel && presetSel.closest('div, label')) || (targetSel && targetSel.closest('div, label'));
+      if (!anchor || document.getElementById('ch-organization-panel')) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'ch-organization-panel';
+      wrap.className = 'mt-2 space-y-2 rounded-xl border border-pink-500/40 bg-pink-950/20 p-2.5 text-xs';
+      wrap.innerHTML = [
+        '<div class="font-bold text-pink-300 text-[11px] uppercase tracking-wide">Character Organization</div>',
+        '<div class="grid grid-cols-2 gap-2">',
+        '  <label class="block text-[10px] font-bold text-slate-300">Character Name',
+        '    <input id="ch-meta-char-name" type="text" placeholder="e.g. Boyfriend (Dark)" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] font-bold text-slate-300">Section Name',
+        '    <input id="ch-meta-section-name" type="text" placeholder="e.g. Week 2" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>'
+      ].join('');
+
+      anchor.insertAdjacentElement('afterend', wrap);
+
+      [
+        ['ch-meta-char-name', 'characterName'],
+        ['ch-meta-section-name', 'sectionName']
+      ].forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener('input', () => {
+          const song = AppState.activeSong;
+          const target = EditorState.selectedCharTarget;
+          if (!song || !target) return;
+          if (!charMetaEditInProgress) {
+            recordStudioHistory();
+            charMetaEditInProgress = true;
+          }
+          const meta = getCharMetaBucket(song, target);
+          const val = input.value;
+          if (val.trim()) meta[key] = val;
+          else delete meta[key];
+
+          const sheet = getCharacterSpriteSheet(song, target);
+          if (sheet) {
+            if (val.trim()) sheet[key] = val;
+            else delete sheet[key];
+          }
+          markActiveCharacterModified();
+          scheduleStudioDraftSave();
+        });
+        input.addEventListener('change', () => { charMetaEditInProgress = false; });
+        input.addEventListener('blur', () => { charMetaEditInProgress = false; });
+      });
+    }
+
+    function syncCharOrganizationControls() {
+      ensureCharOrganizationControls();
+      const song = AppState.activeSong;
+      const target = EditorState.selectedCharTarget;
+      const meta = song?.customCharacters?.meta?.[target] || {};
+      const sheet = getCharacterSpriteSheet(song, target) || {};
+      const charNameInput = document.getElementById('ch-meta-char-name');
+      const sectionNameInput = document.getElementById('ch-meta-section-name');
+      if (charNameInput && document.activeElement !== charNameInput) {
+        charNameInput.value = typeof meta.characterName === 'string'
+          ? meta.characterName
+          : (typeof sheet.characterName === 'string' ? sheet.characterName : '');
+      }
+      if (sectionNameInput && document.activeElement !== sectionNameInput) {
+        sectionNameInput.value = typeof meta.sectionName === 'string'
+          ? meta.sectionName
+          : (typeof sheet.sectionName === 'string' ? sheet.sectionName : '');
+      }
     }
 
     let activeSpriteAnimation = '';
@@ -4416,15 +4711,71 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
     document.getElementById('btn-char-target-player').addEventListener('click', () => setCharEditorTarget('player'));
     document.getElementById('char-target-line').addEventListener('change', event => setCharEditorTarget(event.target.value));
 
-    document.getElementById('select-char-preset').addEventListener('change', (e) => {
+    document.getElementById('select-char-preset').addEventListener('change', async (e) => {
       const preset = e.target.value;
       ensureSongCharactersInitialized();
-      recordStudioHistory();
       const target = EditorState.selectedCharTarget;
-      const parts = createDefaultCharacterParts(preset, AppState.activeSong);
+      const song = AppState.activeSong;
+
+      if (preset.startsWith('gh-char:')) {
+        const entry = githubPresetCatalog.characters.find(c => c.id === preset);
+        if (!entry) return;
+        try {
+          const data = JSON.parse(JSON.stringify(entry.data));
+          validateCharacterImport(data);
+          const importedIcon = data.icon === undefined
+            ? null : normalizeCharacterIcons({ [target]: data.icon })[target];
+          recordStudioHistory();
+          setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
+          if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
+          if (data.spriteSheet) {
+            const embeddedCover = data.spriteSheet.coverSheet && typeof data.spriteSheet.coverSheet === 'object'
+              ? data.spriteSheet.coverSheet
+              : null;
+            delete data.spriteSheet.coverSheet;
+            await hydrateImportedSpriteSheet(data.spriteSheet);
+            song.customCharacters.spriteSheets[target] = data.spriteSheet;
+
+            const baseTarget = String(target).startsWith('cov-') ? String(target).slice(4) : target;
+            if (!String(target).startsWith('cov-')) {
+              if (embeddedCover) {
+                await hydrateImportedSpriteSheet(embeddedCover);
+                song.customCharacters.spriteSheets[`cov-${baseTarget}`] = embeddedCover;
+              } else {
+                delete song.customCharacters.spriteSheets[`cov-${baseTarget}`];
+              }
+            }
+          } else {
+            delete song.customCharacters.spriteSheets[target];
+          }
+          const meta = getCharMetaBucket(song, target);
+          if (entry.name) meta.characterName = entry.name;
+          if (entry.section && entry.section !== 'Uncategorized') meta.sectionName = entry.section;
+          else delete meta.sectionName;
+
+          if (importedIcon) setSongHealthIcon(song, target, importedIcon);
+          EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
+          updateStudioCustomBadge();
+          syncCharOrganizationControls();
+          syncSpriteSheetControls();
+          fitEditorViewToStageCamera('char');
+          renderCharLayerList();
+          syncCharPropPanel();
+          renderCharEditorCanvas();
+          SoundEngine.playMenuSFX('confirm');
+          showToast(`Loaded "${entry.name}" onto ${target.toUpperCase()}!`, '#26ff6b');
+        } catch (err) {
+          console.warn('Failed to apply GitHub character preset:', err);
+          showToast(`Could not load character "${entry.name}": ${err.message}`, '#ff3355');
+        }
+        return;
+      }
+
+      recordStudioHistory();
+      const parts = createDefaultCharacterParts(preset, song);
       if (preset === 'custom') return;
       setCharTargetParts(target, parts, preset);
-      delete AppState.activeSong.customCharacters.spriteSheets[target];
+      delete song.customCharacters.spriteSheets[target];
       EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;
       updateStudioCustomBadge();
       renderCharLayerList();
@@ -4762,6 +5113,12 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           (!hasSpriteSheet && data.parts.length === 0)) {
         throw new Error('Expected character JSON version 1 with at least one part or a spriteSheet.');
       }
+      if (data.characterName !== undefined && typeof data.characterName !== 'string') {
+        throw new Error('characterName must be text.');
+      }
+      if (data.sectionName !== undefined && typeof data.sectionName !== 'string') {
+        throw new Error('sectionName must be text.');
+      }
 
       const ids = new Set();
       const shapes = new Set(['circle', 'square', 'triangle', 'arc', 'star', 'line', 'polygon']);
@@ -5040,8 +5397,13 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
             cleanSpriteSheet.coverSheet = cleanCovSheet;
           }
         }
+        const meta = AppState.activeSong?.customCharacters?.meta?.[target] || {};
+        const charName = (meta.characterName || spriteSheet?.characterName || '').trim();
+        const secName = (meta.sectionName || spriteSheet?.sectionName || '').trim();
         const characterJson = {
           version: 1,
+          ...(charName ? { characterName: charName } : {}),
+          ...(secName ? { sectionName: secName } : {}),
           parts: cleanSpriteSheet ? [] : getActiveCharacterShapes(),
           icon: getHealthIcon(AppState.activeSong, target),
           ...(cleanSpriteSheet ? { spriteSheet: cleanSpriteSheet } : {})
@@ -5109,9 +5471,22 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         } else {
           delete song.customCharacters.spriteSheets[target];
         }
+        const importedCharName = typeof data.characterName === 'string'
+          ? data.characterName
+          : (typeof data.spriteSheet?.characterName === 'string' ? data.spriteSheet.characterName : '');
+        const importedSecName = typeof data.sectionName === 'string'
+          ? data.sectionName
+          : (typeof data.spriteSheet?.sectionName === 'string' ? data.spriteSheet.sectionName : '');
+        const meta = getCharMetaBucket(song, target);
+        if (importedCharName.trim()) meta.characterName = importedCharName.trim();
+        else delete meta.characterName;
+        if (importedSecName.trim()) meta.sectionName = importedSecName.trim();
+        else delete meta.sectionName;
+
         if (importedIcon) setSongHealthIcon(song, target, importedIcon);
         EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
         updateStudioCustomBadge();
+        syncCharOrganizationControls();
         syncSpriteSheetControls();
         fitEditorViewToStageCamera('char');
         renderCharLayerList();

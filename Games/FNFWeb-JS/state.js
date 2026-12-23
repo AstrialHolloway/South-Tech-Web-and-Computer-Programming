@@ -292,25 +292,34 @@
       }
     }
 
-    function normalizeGitHubAudioUrl(url) {
+          function normalizeGitHubAudioUrl(url) {
       if (!url || typeof url !== 'string') return url;
       const trimmed = url.trim();
 
-      // Convert github.com/{user}/{repo}/blob/{branch}/{path} or /raw/{branch}/{path}
-      // (also handles refs/heads/ and ?raw=true query parameters)
-      const ghMatch = trimmed.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(?:refs\/heads\/)?([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
-      if (ghMatch) {
-        return `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3]}/${ghMatch[4]}`;
+      const brokenRawMatch = trimmed.match(/^https?:\/\/https?:?\/\/?githubusercontent\.com\/(.+)$/i);
+      if (brokenRawMatch) {
+        return ['https:/', 'https://githubusercontent.com', brokenRawMatch[1]].join('/');
       }
 
-      // Normalize raw.githubusercontent.com/{user}/{repo}/refs/heads/{branch}/{path}
+      const ghMatch = trimmed.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(?:refs\/heads\/)?([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
+      if (ghMatch) {
+        return ['https:/', 'https://githubusercontent.com', ghMatch[1], ghMatch[2], ghMatch[3], ghMatch[4]].join('/');
+      }
+
       const rawRefsMatch = trimmed.match(/^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/refs\/heads\/([^\/?#]+)\/([^?#]+)(?:\?.*)?$/i);
       if (rawRefsMatch) {
-        return `https://raw.githubusercontent.com/${rawRefsMatch[1]}/${rawRefsMatch[2]}/${rawRefsMatch[3]}/${rawRefsMatch[4]}`;
+        return ['https:/', 'https://githubusercontent.com', rawRefsMatch[1], rawRefsMatch[2], rawRefsMatch[3], rawRefsMatch[4]].join('/');
+      }
+
+      const jsdMatch = trimmed.match(/^https?:\/\/cdn\.jsdelivr\.net\/gh\/([^\/]+)\/([^@\/]+)@([^\/]+)\/([^?#]+)(?:\?.*)?$/i);
+      if (jsdMatch) {
+        return ['https:/', 'https://githubusercontent.com', jsdMatch[1], jsdMatch[2], jsdMatch[3], jsdMatch[4]].join('/');
       }
 
       return trimmed;
     }
+
+
 
     function saveOptions() {
       try {

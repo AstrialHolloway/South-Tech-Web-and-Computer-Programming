@@ -107,9 +107,15 @@ function ensureSongStrumLines(song) {
   return song.strumLines;
 }
 
+function countNonGfStrumLines(lines) {
+  return (Array.isArray(lines) ? lines : []).filter(l => l && l.id !== 'gf' && !l.isGfStrum).length;
+}
+
 function validateStrumLines(lines) {
-  if (!Array.isArray(lines) || lines.length < 1 || lines.length > MAX_STRUMLINES) {
-    throw new Error(`Strumlines must contain between 1 and ${MAX_STRUMLINES} lines.`);
+  const nonGfCount = countNonGfStrumLines(lines);
+  const gfCount = Array.isArray(lines) ? lines.filter(l => l && (l.id === 'gf' || l.isGfStrum)).length : 0;
+  if (!Array.isArray(lines) || lines.length < 1 || nonGfCount > MAX_STRUMLINES || gfCount > 1) {
+    throw new Error(`Strumlines must contain between 1 and ${MAX_STRUMLINES} character lines (plus at most 1 GF Strum).`);
   }
   const ids = new Set();
   lines.forEach((line, index) => {
@@ -133,7 +139,7 @@ function validateStrumLines(lines) {
 
 function addCustomStrumLine(song) {
   const lines = ensureSongStrumLines(song);
-  if (lines.length >= MAX_STRUMLINES) throw new Error(`A song can have at most ${MAX_STRUMLINES} strumlines.`);
+  if (countNonGfStrumLines(lines) >= MAX_STRUMLINES) throw new Error(`A song can have at most ${MAX_STRUMLINES} character strumlines.`);
   let number = lines.length + 1;
   while (lines.some(line => line.id === `strumline-${number}`)) number++;
   const id = `strumline-${number}`;
@@ -145,6 +151,7 @@ function addCustomStrumLine(song) {
 function getStrumLineDisplayName(line, index) {
   if (line && line.id === 'opponent') return 'Opponent';
   if (line && line.id === 'player') return 'Player';
+  if (line && (line.id === 'gf' || line.isGfStrum)) return 'GF';
   return `Strumline ${index + 1}`;
 }
 
@@ -391,6 +398,26 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     if (typeof StageCoverSlideController !== 'undefined') {
       StageCoverSlideController.trigger(event);
       return true;
+    }
+    return false;
+  }
+  if (event.type === 'change-shader') {
+    if (typeof StageShaderTweenController !== 'undefined') {
+      const targetId = String(event.stageItemId || '');
+      if (targetId.startsWith('group:')) {
+        const groups =
+          (song && song.customStage && Array.isArray(song.customStage.groups) && song.customStage.groups) ||
+          (typeof AppState !== 'undefined' && AppState.activeSong?.customStage?.groups) ||
+          new Array();
+        const group = groups.find(g => g && `group:${g.id}` === targetId);
+        if (!group || !Array.isArray(group.itemIds) || !group.itemIds.length) return false;
+        let ok = false;
+        group.itemIds.forEach(itemId => {
+          if (StageShaderTweenController.trigger({ ...event, stageItemId: itemId }, song)) ok = true;
+        });
+        return ok;
+      }
+      return StageShaderTweenController.trigger(event, song);
     }
     return false;
   }

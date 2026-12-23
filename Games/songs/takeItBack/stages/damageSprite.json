@@ -15,7 +15,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-shape-1796965886646-792",
@@ -41,7 +42,8 @@
       "cropDir": "top",
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-video-1797111176493-95",
@@ -63,7 +65,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-video-1797112348776-917",
@@ -85,7 +88,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-opponent",
@@ -101,7 +105,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-player",
@@ -117,7 +122,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "char-strumline-3",
@@ -135,6 +141,7 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
+      "blend": "normal",
       "strumlineIndex": 3
     },
     {
@@ -151,7 +158,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-image-1797114228968-987",
@@ -167,7 +175,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-image-1797114329184-394",
@@ -183,7 +192,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     },
     {
       "id": "st-image-1797114291583-617",
@@ -199,7 +209,8 @@
       "cornerRadius": 0,
       "scrollX": 1,
       "scrollY": 1,
-      "coordinateSpace": "vslice"
+      "coordinateSpace": "vslice",
+      "blend": "normal"
     }
   ],
   "cameraZoom": 0.25,
@@ -218,5 +229,7 @@
       "y": 360
     }
   },
-  "cameraSpeed": 2
+  "cameraSpeed": 2,
+  "stageName": "damage (Sprites)",
+  "sectionName": "Take It Back"
 }

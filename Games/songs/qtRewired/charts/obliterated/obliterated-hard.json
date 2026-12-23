@@ -8,8 +8,8 @@
   "bpm": 245,
   "duration": 197,
   "mediaType": "audio",
-  "audioUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/obliterated/Inst.ogg",
-  "voicesUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/obliterated/Voices-bf-qt.ogg",
+  "audioUrl": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/audio/obliterated/Inst.ogg",
+  "voicesUrl": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/audio/obliterated/Voices-bf-qt.ogg",
   "youtubeId": null,
   "style": "dad",
   "n": [
@@ -2076,6 +2076,19 @@
       "gapBeats": 1.25
     },
     {
+      "time": 99918.367,
+      "type": "cover-slide",
+      "lineId": "opponent",
+      "direction": "top",
+      "color": "#000000",
+      "blur": 40,
+      "duration": 0.9,
+      "speed": 1,
+      "ease": "expoOut",
+      "aboveVideoEvents": false,
+      "disableAfter": false
+    },
+    {
       "time": 101966.87,
       "type": "play-video",
       "lineId": "opponent",
@@ -2084,7 +2097,22 @@
       "loop": false,
       "muteAudio": false,
       "fit": "cover",
-      "fitBetweenBlackBars": true
+      "fitBetweenBlackBars": true,
+      "removeVideo": false
+    },
+    {
+      "time": 101966.87,
+      "type": "cover-slide",
+      "lineId": "opponent",
+      "direction": "top",
+      "color": "#000000",
+      "blur": 40,
+      "duration": 0.4,
+      "speed": 1,
+      "ease": "expoOut",
+      "aboveVideoEvents": false,
+      "disableAfter": true,
+      "reverse": true
     },
     {
       "time": 102122.449,
@@ -2319,21 +2347,21 @@
     {
       "id": "track-inst",
       "name": "Inst",
-      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/obliterated/Inst.ogg",
+      "url": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/audio/obliterated/Inst.ogg",
       "fileName": "",
       "strumLineId": ""
     },
     {
       "id": "track-vocals",
       "name": "BF",
-      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/obliterated/Voices-bf-qt.ogg",
+      "url": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/audio/obliterated/Voices-bf-qt.ogg",
       "fileName": "",
       "strumLineId": "player"
     },
     {
       "id": "track-mxw5sdfr-w31",
       "name": "KB",
-      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/audio/obliterated/Voices-kb.ogg",
+      "url": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/audio/obliterated/Voices-kb.ogg",
       "fileName": "",
       "strumLineId": "opponent"
     }
@@ -2344,7 +2372,7 @@
     "library": [
       {
         "name": "KB",
-        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-KB.png",
+        "image": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/images/icons/icon-KB.png",
         "flip": false,
         "healthColor": "#7f7f7f",
         "noAntialias": false,
@@ -2372,7 +2400,8 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "st-layer-1797812680962",
@@ -2438,7 +2467,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 3366.5435,
+        "_startedAt": 14.98,
         "scrollX": 0.99,
         "scrollY": 0.99,
         "coordinateSpace": "vslice",
@@ -2544,7 +2573,8 @@
             }
           ]
         },
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "st-sprite-1797812600485-292",
@@ -2610,7 +2640,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 3366.5435,
+        "_startedAt": 14.98,
         "scrollX": 0.99,
         "scrollY": 0.99,
         "coordinateSpace": "vslice",
@@ -2716,7 +2746,8 @@
             }
           ]
         },
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "st-image-1797813515792-282",
@@ -2732,7 +2763,8 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "st-image-1797813403683-55",
@@ -2748,7 +2780,8 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "st-image-1797444567123-93",
@@ -2765,7 +2798,29 @@
         "scrollX": 0.99,
         "scrollY": 0.99,
         "coordinateSpace": "vslice",
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -35,
+          "contrast": 25,
+          "saturation": -55,
+          "hue": 25,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-image-1797727237182-694",
@@ -2782,7 +2837,8 @@
         "coordinateSpace": "vslice",
         "rotation": 0,
         "cornerRadius": 0,
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal"
       },
       {
         "id": "char-player",
@@ -2799,7 +2855,29 @@
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
-        "originTopLeft": false
+        "originTopLeft": false,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -30,
+          "contrast": 25,
+          "saturation": -60,
+          "hue": -20,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-shape-1797807583012-225",
@@ -2825,7 +2903,8 @@
         "antialias": true,
         "cropped": false,
         "cropDir": "top",
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-layer-1797808779160",
@@ -2851,7 +2930,8 @@
         "antialias": true,
         "cropped": false,
         "cropDir": "top",
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1797807732945-345",
@@ -2867,7 +2947,8 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "rotation": 0,
-        "cornerRadius": 0
+        "cornerRadius": 0,
+        "blend": "normal"
       },
       {
         "id": "char-opponent",
@@ -2884,7 +2965,29 @@
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -30,
+          "contrast": 25,
+          "saturation": -60,
+          "hue": -20,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-sprite-1797812751104-160",
@@ -3031,7 +3134,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 1,
-        "_startedAt": 3366.5435,
+        "_startedAt": 14.98,
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
@@ -3300,7 +3403,8 @@
           ]
         },
         "cornerRadius": 0,
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "add"
       },
       {
         "id": "st-image-1797444610521-522",
@@ -3317,7 +3421,29 @@
         "scrollX": 1.35,
         "scrollY": 1.35,
         "coordinateSpace": "vslice",
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -30,
+          "contrast": 20,
+          "saturation": -45,
+          "hue": 35,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-image-1797727070287-826",
@@ -3334,7 +3460,29 @@
         "coordinateSpace": "vslice",
         "rotation": 0,
         "cornerRadius": 0,
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": true,
+          "tintColor": "#b09ab1",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-shape-1797817137114-853",
@@ -3349,7 +3497,7 @@
         "scrollY": 1,
         "rotation": 0,
         "cornerRadius": 0,
-        "opacity": 0.25,
+        "opacity": 0,
         "fillColor": "#4d0021",
         "strokeColor": "#0b0814",
         "hasOutline": false,
@@ -3360,7 +3508,8 @@
         "antialias": true,
         "cropped": false,
         "cropDir": "top",
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1797817400560-459",
@@ -3377,7 +3526,29 @@
         "coordinateSpace": "vslice",
         "rotation": 0,
         "cornerRadius": 0,
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -20,
+          "contrast": 10,
+          "saturation": -20,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "st-image-1797817456940-185",
@@ -3394,7 +3565,29 @@
         "coordinateSpace": "vslice",
         "rotation": 0,
         "cornerRadius": 0,
-        "originTopLeft": true
+        "originTopLeft": true,
+        "blend": "normal",
+        "shader": {
+          "deltaScale": true,
+          "brightness": -25,
+          "contrast": 10,
+          "saturation": -20,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
       }
     ],
     "cameraPositions": {
@@ -3412,7 +3605,10 @@
       }
     },
     "groups": [],
-    "cameraSpeed": 2
+    "cameraSpeed": 2,
+    "stageName": "qtStageKiller",
+    "sectionName": "QT Rewired",
+    "subCategory": "Obliterated"
   },
   "customCharacters": {
     "opponent": [
@@ -643183,7 +643379,7 @@
     "characterIcons": {
       "player": {
         "preset": "bf",
-        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/bf-icon.png",
+        "image": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/baseGame/images/Icons/bf-icon.png",
         "flip": true,
         "healthColor": "#31b0d1",
         "scale": 2,
@@ -643197,7 +643393,7 @@
       },
       "opponent": {
         "preset": "custom",
-        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-KB.png",
+        "image": "https://cdn.jsdelivr.net/gh/AstrialHolloway/South-Tech-Web-and-Computer-Programming@main/Games/songs/qtRewired/images/icons/icon-KB.png",
         "flip": false,
         "healthColor": "#7f7f7f",
         "noAntialias": false,

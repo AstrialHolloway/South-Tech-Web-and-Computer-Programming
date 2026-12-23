@@ -1325,20 +1325,24 @@ const _animateMaskPool = [];
         return;
       }
 
-      if (_fxMain.width !== w || _fxMain.height !== h) {
-        _fxMain.width = _fxMask.width = _fxRimBlur.width = w;
-        _fxMain.height = _fxMask.height = _fxRimBlur.height = h;
+      const pad = 120;
+      const bw = w + pad * 2;
+      const bh = h + pad * 2;
+      if (_fxMain.width !== bw || _fxMain.height !== bh) {
+        _fxMain.width = _fxMask.width = _fxRimBlur.width = bw;
+        _fxMain.height = _fxMask.height = _fxRimBlur.height = bh;
       }
 
       const baseTransform = targetCtx.getTransform();
 
-      // 1. Draw flattened layer cleanly first (so nested FlxAnimate mask buffers don't bypass ctx.filter)
+      // 1. Draw flattened layer with off-screen bleed padding so viewport edges never create fake rim bars
       _fxMainCtx.save();
       _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
       _fxMainCtx.globalCompositeOperation = 'source-over';
       _fxMainCtx.globalAlpha = 1;
-      _fxMainCtx.clearRect(0, 0, w, h);
-      _fxMainCtx.setTransform(baseTransform);
+      _fxMainCtx.clearRect(0, 0, bw, bh);
+      _fxMainCtx.translate(pad, pad);
+      _fxMainCtx.transform(baseTransform.a, baseTransform.b, baseTransform.c, baseTransform.d, baseTransform.e, baseTransform.f);
       drawFn(_fxMainCtx);
       _fxMainCtx.restore();
 
@@ -1348,7 +1352,7 @@ const _animateMaskPool = [];
         _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
         _fxRimBlurCtx.globalCompositeOperation = 'source-over';
         _fxRimBlurCtx.globalAlpha = 1;
-        _fxRimBlurCtx.clearRect(0, 0, w, h);
+        _fxRimBlurCtx.clearRect(0, 0, bw, bh);
         _fxRimBlurCtx.filter = filterStr;
         _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
         _fxRimBlurCtx.restore();
@@ -1357,7 +1361,7 @@ const _animateMaskPool = [];
         _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
         _fxMainCtx.globalCompositeOperation = 'source-over';
         _fxMainCtx.globalAlpha = 1;
-        _fxMainCtx.clearRect(0, 0, w, h);
+        _fxMainCtx.clearRect(0, 0, bw, bh);
         _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
         _fxMainCtx.restore();
       }
@@ -1370,7 +1374,7 @@ const _animateMaskPool = [];
         _fxMainCtx.globalCompositeOperation = shader.tintBlend || 'source-atop';
         _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, tintAlpha));
         _fxMainCtx.fillStyle = shader.tintColor;
-        _fxMainCtx.fillRect(0, 0, w, h);
+        _fxMainCtx.fillRect(0, 0, bw, bh);
         _fxMainCtx.restore();
       }
 
@@ -1380,7 +1384,7 @@ const _animateMaskPool = [];
         const bloomRadius = Math.max(4, Number(shader.bloomRadius) || 16);
         _fxRimBlurCtx.save();
         _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxRimBlurCtx.clearRect(0, 0, w, h);
+        _fxRimBlurCtx.clearRect(0, 0, bw, bh);
         _fxRimBlurCtx.filter = `blur(${bloomRadius}px) brightness(135%)`;
         _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
         _fxRimBlurCtx.restore();
@@ -1393,24 +1397,24 @@ const _animateMaskPool = [];
         _fxMainCtx.restore();
       }
 
-      // 4. Directional inner rim light (scales proportionally with camera, editor, and character zoom)
+      // 4. Directional inner rim light (scales proportionally without bleeding across interior fills)
       const rimDist = Number(shader.rimDistance ?? 3);
       const rimInt = Number(shader.rimIntensity ?? 0.65);
       if (shader.rimEnabled && Number.isFinite(rimDist) && rimDist > 0 && Number.isFinite(rimInt) && rimInt > 0) {
-        const transformScale = Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280);
+        const transformScale = Math.min(2.5, Math.max(0.25, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
         const scaledDist = Math.max(0.5, rimDist * transformScale);
         const rad = (Number(shader.rimAngle ?? -90) * Math.PI) / 180;
         const dx = Math.cos(rad) * scaledDist;
         const dy = Math.sin(rad) * scaledDist;
         const rawFeather = Math.max(0, Number(shader.rimFeather ?? 1));
-        const feather = rawFeather > 0 ? Math.max(0.25, rawFeather * transformScale) : 0;
+        const feather = rawFeather > 0 ? Math.min(6, Math.max(0.25, rawFeather * transformScale)) : 0;
 
         // Build clean silhouette alpha first (before darkening)
         _fxMaskCtx.save();
         _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
         _fxMaskCtx.globalCompositeOperation = 'source-over';
         _fxMaskCtx.globalAlpha = 1;
-        _fxMaskCtx.clearRect(0, 0, w, h);
+        _fxMaskCtx.clearRect(0, 0, bw, bh);
         _fxMaskCtx.drawImage(_fxMain, 0, 0);
 
         // Punch out shifted silhouette to isolate ONLY the thin edge facing rimAngle
@@ -1420,23 +1424,20 @@ const _animateMaskPool = [];
         // Fill isolated edge with rim light color
         _fxMaskCtx.globalCompositeOperation = 'source-in';
         _fxMaskCtx.fillStyle = shader.rimColor || '#ffffff';
-        _fxMaskCtx.fillRect(0, 0, w, h);
+        _fxMaskCtx.fillRect(0, 0, bw, bh);
         _fxMaskCtx.restore();
 
-        // Optional subtle feathering
+        // Optional subtle feathering clipped strictly to the unblurred rim band
         if (feather > 0) {
           _fxRimBlurCtx.save();
           _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxRimBlurCtx.clearRect(0, 0, w, h);
+          _fxRimBlurCtx.clearRect(0, 0, bw, bh);
           _fxRimBlurCtx.filter = 'blur(' + feather + 'px)';
           _fxRimBlurCtx.drawImage(_fxMask, 0, 0);
           _fxRimBlurCtx.restore();
 
           _fxMaskCtx.save();
           _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxMaskCtx.globalCompositeOperation = 'source-over';
-          _fxMaskCtx.clearRect(0, 0, w, h);
-          _fxMaskCtx.drawImage(_fxMain, 0, 0);
           _fxMaskCtx.globalCompositeOperation = 'source-in';
           _fxMaskCtx.drawImage(_fxRimBlur, 0, 0);
           _fxMaskCtx.restore();
@@ -1455,7 +1456,7 @@ const _animateMaskPool = [];
           _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
           _fxRimBlurCtx.globalCompositeOperation = 'source-over';
           _fxRimBlurCtx.globalAlpha = 1;
-          _fxRimBlurCtx.clearRect(0, 0, w, h);
+          _fxRimBlurCtx.clearRect(0, 0, bw, bh);
           _fxRimBlurCtx.filter = 'url(#fnf-nonblack-alpha-filter)';
           _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
           _fxRimBlurCtx.restore();
@@ -1477,7 +1478,7 @@ const _animateMaskPool = [];
           _fxMainCtx.globalCompositeOperation = 'source-atop';
           _fxMainCtx.globalAlpha = Math.min(0.75, Math.max(0, shadowDarken));
           _fxMainCtx.fillStyle = '#0d091a';
-          _fxMainCtx.fillRect(0, 0, w, h);
+          _fxMainCtx.fillRect(0, 0, bw, bh);
           _fxMainCtx.restore();
         }
 
@@ -1490,10 +1491,10 @@ const _animateMaskPool = [];
         _fxMainCtx.restore();
       }
 
-      // Stamp finished result back onto targetCtx using identity matrix (transform already baked in)
+      // Stamp finished result back onto targetCtx (cropping out the off-screen bleed padding)
       targetCtx.save();
       targetCtx.setTransform(1, 0, 0, 1, 0, 0);
-      targetCtx.drawImage(_fxMain, 0, 0);
+      targetCtx.drawImage(_fxMain, pad, pad, w, h, 0, 0, w, h);
       targetCtx.restore();
     }
 

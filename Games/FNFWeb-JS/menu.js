@@ -272,10 +272,43 @@
         : (song.difficultyName || fallback);
     }
 
+    function warmSongAssetsInBackground(song) {
+      if (!song || typeof getImageAsset !== 'function') return;
+      const resolved = typeof resolvePlayableSong === 'function' ? resolvePlayableSong(song) : song;
+      if (!resolved) return;
+
+      const urls = new Set();
+      if (Array.isArray(resolved.customStage?.items)) {
+        resolved.customStage.items.forEach(item => {
+          if (!item) return;
+          if (typeof item.url === 'string' && item.url) urls.add(item.url);
+          if (typeof item.imageUrl === 'string' && item.imageUrl) urls.add(item.imageUrl);
+          if (typeof item.pngUrl === 'string' && item.pngUrl) urls.add(item.pngUrl);
+        });
+      }
+      const sheets = resolved.customCharacters?.spriteSheets;
+      if (sheets && typeof sheets === 'object') {
+        Object.values(sheets).forEach(sheet => {
+          if (!sheet) return;
+          if (typeof sheet.pngUrl === 'string' && sheet.pngUrl) urls.add(sheet.pngUrl);
+          if (Array.isArray(sheet.linkedSheets)) {
+            sheet.linkedSheets.forEach(ls => {
+              if (ls && typeof ls.pngUrl === 'string' && ls.pngUrl) urls.add(ls.pngUrl);
+            });
+          }
+          if (sheet.coverSheet && typeof sheet.coverSheet.pngUrl === 'string' && sheet.coverSheet.pngUrl) {
+            urls.add(sheet.coverSheet.pngUrl);
+          }
+        });
+      }
+      urls.forEach(u => getImageAsset(u));
+    }
+
     function updateActiveSongHeader() {
       const s = AppState.activeSong;
       if (!s) return;
       prepareActiveSongWaveform();
+      warmSongAssetsInBackground(s);
       const diffNumStr = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15))).padStart(2, '0');
       const diffLabel = getSongDifficultyLabel(s, AppState.difficulty.toUpperCase());
       const hasAdv = Boolean(s.advancedVariant || (s.githubVariants && Object.values(s.githubVariants).some(v => v && v.advancedVariant)));

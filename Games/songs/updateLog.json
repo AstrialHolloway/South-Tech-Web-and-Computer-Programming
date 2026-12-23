@@ -10,6 +10,7 @@
       "[New] Added mask layer support",
       "[New] Added a beta build warning popup and improved mobile detection",
       "[New] Added many new shader/blending types to stage editor",
+      "[New] Added new cover slide event",
       "[Editor] Converted subtitle event fonts into a dropdown menu (and added a bunch of new fonts)",
       "[Songs] Blissful (Erect Mix): Fixed stage offsets and updated Erect & Nightmare events",
       "[Songs] Recontainment: Fixed stage offsets, added camera movements to events, and made less laggy",

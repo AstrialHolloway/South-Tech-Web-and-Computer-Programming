@@ -476,7 +476,8 @@
       'subtitle',
       'stage-event',
       'saw-attack',
-      'cover-slide'
+      'cover-slide',
+      'change-shader'
     ]);
 
 
@@ -1543,6 +1544,77 @@
       });
     }
 
+    let stageMetaEditInProgress = false;
+    function ensureStageOrganizationControls() {
+      const presetSel = document.getElementById('select-stage-preset');
+      const lightningPanel = document.getElementById('st-lightning-panel');
+      const targetAnchor = lightningPanel || presetSel;
+      if (!targetAnchor || document.getElementById('st-organization-panel')) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'st-organization-panel';
+      wrap.className = 'mt-2 space-y-2 rounded-xl border border-cyan-500/40 bg-cyan-950/20 p-2.5 text-xs';
+      wrap.innerHTML = [
+        '<div class="font-bold text-cyan-300 text-[11px] uppercase tracking-wide">Stage Organization</div>',
+        '<div class="grid grid-cols-2 gap-2">',
+        '  <label class="block text-[10px] font-bold text-slate-300">Stage Name',
+        '    <input id="st-meta-stage-name" type="text" placeholder="e.g. Spooky Mansion" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] font-bold text-slate-300">Section Name',
+        '    <input id="st-meta-section-name" type="text" placeholder="e.g. Week 2" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] font-bold text-slate-300 col-span-2">Sub-Category (Optional)',
+        '    <input id="st-meta-sub-category" type="text" placeholder="e.g. Erect / Nightmare" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>'
+      ].join('');
+
+      targetAnchor.insertAdjacentElement('afterend', wrap);
+
+      [
+        ['st-meta-stage-name', 'stageName'],
+        ['st-meta-section-name', 'sectionName'],
+        ['st-meta-sub-category', 'subCategory']
+      ].forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener('input', () => {
+          const song = AppState.activeSong;
+          if (!song) return;
+          if (!song.customStage) song.customStage = createDefaultStageData(song);
+          if (!stageMetaEditInProgress) {
+            recordStudioHistory();
+            stageMetaEditInProgress = true;
+          }
+          const val = input.value;
+          if (val.trim()) song.customStage[key] = val;
+          else delete song.customStage[key];
+          song.customStage.modified = true;
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+        });
+        input.addEventListener('change', () => { stageMetaEditInProgress = false; });
+        input.addEventListener('blur', () => { stageMetaEditInProgress = false; });
+      });
+    }
+
+    function syncStageOrganizationControls() {
+      ensureStageOrganizationControls();
+      const st = AppState.activeSong?.customStage;
+      const stageNameInput = document.getElementById('st-meta-stage-name');
+      const sectionNameInput = document.getElementById('st-meta-section-name');
+      const subCategoryInput = document.getElementById('st-meta-sub-category');
+      if (stageNameInput && document.activeElement !== stageNameInput) {
+        stageNameInput.value = typeof st?.stageName === 'string' ? st.stageName : '';
+      }
+      if (sectionNameInput && document.activeElement !== sectionNameInput) {
+        sectionNameInput.value = typeof st?.sectionName === 'string' ? st.sectionName : '';
+      }
+      if (subCategoryInput && document.activeElement !== subCategoryInput) {
+        subCategoryInput.value = typeof st?.subCategory === 'string' ? st.subCategory : '';
+      }
+    }
+
     function syncStageLightningControls() {
       ensureStageLightningControls();
       const st = AppState.activeSong?.customStage;
@@ -1554,6 +1626,7 @@
       if (chk) chk.checked = enabled;
       if (modeSel) modeSel.value = mode;
       if (modeWrap) modeWrap.classList.toggle('hidden', !enabled);
+      syncStageOrganizationControls();
     }
 
     function ensureSongStageInitialized() {
@@ -2197,9 +2270,178 @@
       if (startBlackoutEl) startBlackoutEl.checked = Boolean(song.startBlackout);
       const spritesOnlyEl = document.getElementById('ed-sprites-only');
       if (spritesOnlyEl) spritesOnlyEl.checked = Boolean(song.spritesOnly);
-      document.getElementById('ed-add-strumline').disabled = lines.length >= MAX_STRUMLINES;
+
+      const nonGfCount = typeof countNonGfStrumLines === 'function'
+        ? countNonGfStrumLines(lines)
+        : lines.filter(l => l && l.id !== 'gf' && !l.isGfStrum).length;
+      const addStrumBtn = document.getElementById('ed-add-strumline');
+      if (addStrumBtn) addStrumBtn.disabled = nonGfCount >= MAX_STRUMLINES;
       document.getElementById('ed-remove-strumline').disabled = lines.length <= 1;
+
+      if (addStrumBtn && !document.getElementById('ed-add-gf-strum')) {
+        const gfBtn = document.createElement('button');
+        gfBtn.type = 'button';
+        gfBtn.id = 'ed-add-gf-strum';
+        gfBtn.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 text-white font-mono-code font-bold text-xs disabled:opacity-40';
+        gfBtn.textContent = '+ GF STRUM';
+        gfBtn.addEventListener('click', openGfStrumModal);
+        addStrumBtn.insertAdjacentElement('afterend', gfBtn);
+      }
+      const gfBtnEl = document.getElementById('ed-add-gf-strum');
+      if (gfBtnEl) {
+        const hasGf = lines.some(l => l && (l.id === 'gf' || l.isGfStrum));
+        gfBtnEl.disabled = hasGf;
+        gfBtnEl.textContent = hasGf ? 'GF STRUM ADDED' : '+ GF STRUM';
+      }
+
+      let gfVisWrap = document.getElementById('ed-gf-visible-wrap');
+      const isGfSelected = Boolean(line && (line.id === 'gf' || line.isGfStrum));
+      if (!gfVisWrap && midScrollEl && midScrollEl.parentElement) {
+        gfVisWrap = document.createElement('label');
+        gfVisWrap.id = 'ed-gf-visible-wrap';
+        gfVisWrap.className = 'hidden flex items-center gap-1.5 text-xs text-pink-200 cursor-pointer';
+        const gfVisChk = document.createElement('input');
+        gfVisChk.type = 'checkbox';
+        gfVisChk.id = 'ed-gf-visible';
+        gfVisChk.className = midScrollEl.className;
+        gfVisChk.addEventListener('change', e => {
+          const activeLine = getSelectedStrumLine();
+          if (!activeLine) return;
+          recordStudioHistory();
+          activeLine.visible = e.target.checked;
+          scheduleStudioDraftSave();
+        });
+        gfVisWrap.append(gfVisChk, document.createTextNode('GF Strum Visible'));
+        midScrollEl.parentElement.insertAdjacentElement('afterend', gfVisWrap);
+      }
+      if (gfVisWrap) {
+        gfVisWrap.classList.toggle('hidden', !isGfSelected);
+        const gfVisChk = document.getElementById('ed-gf-visible');
+        if (gfVisChk) gfVisChk.checked = line.visible !== false;
+      }
+
       syncEventControls();
+    }
+
+    function addGfStrumLineToSong(visibleInGame = false) {
+      const song = AppState.activeSong;
+      if (!song) return;
+      const lines = ensureSongStrumLines(song);
+      if (lines.some(l => l && (l.id === 'gf' || l.isGfStrum))) {
+        showToast('Only one GF Strum is allowed per song.', '#ffe600');
+        return;
+      }
+
+      recordStudioHistory();
+      const gfLine = {
+        id: 'gf',
+        isGfStrum: true,
+        attachment: 'custom',
+        x: 0.5,
+        playable: false,
+        visible: Boolean(visibleInGame),
+        preset: 'dad',
+        characterName: 'gf'
+      };
+      const playerIdx = lines.findIndex(l => l && l.id === 'player');
+      if (playerIdx > 0) lines.splice(playerIdx, 0, gfLine);
+      else lines.push(gfLine);
+
+      if (!song.customCharacters) song.customCharacters = {};
+      if (!song.customCharacters.lines) song.customCharacters.lines = {};
+      song.customCharacters.lines.gf = createDefaultCharacterParts('dad', song);
+      song.customCharacters.linesModified = true;
+
+      if (!song.customStage || !Array.isArray(song.customStage.items)) {
+        song.customStage = createDefaultStageData(song);
+      }
+      if (!song.customStage.items.some(item => item && item.lineId === 'gf')) {
+        const oppIdx = song.customStage.items.findIndex(it => it && it.type === 'character');
+        const gfStageItem = {
+          id: 'char-gf',
+          type: 'character',
+          role: 'custom',
+          lineId: 'gf',
+          name: 'GF Character',
+          x: 640,
+          y: 500,
+          scaleX: 1,
+          scaleY: 1,
+          scrollX: 0.95,
+          scrollY: 0.95,
+          opacity: 1,
+          coordinateSpace: 'vslice'
+        };
+        if (oppIdx >= 0) song.customStage.items.splice(oppIdx, 0, gfStageItem);
+        else song.customStage.items.push(gfStageItem);
+      }
+      song.customStage.modified = true;
+
+      EditorState.selectedStrumLineId = 'gf';
+      syncStrumLineControls();
+      if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+      updateStudioCustomBadge();
+      SoundEngine.playEditorSFX('strumUnlock');
+      showToast(
+        `Added GF Strum (${visibleInGame ? 'Visible' : 'Hidden'} in gameplay)! Edit GF in the Character tab.`,
+        '#ff2a85'
+      );
+    }
+
+    function openGfStrumModal() {
+      const song = AppState.activeSong;
+      if (!song) return;
+      const lines = getSongStrumLines(song);
+      if (lines.some(l => l && (l.id === 'gf' || l.isGfStrum))) {
+        showToast('Only one GF Strum is allowed per song.', '#ffe600');
+        return;
+      }
+
+      let modal = document.getElementById('modal-gf-strum-setup');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'modal-gf-strum-setup';
+        modal.className = 'fixed inset-0 z-[130] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm';
+        modal.innerHTML = `
+          <div class="w-full max-w-sm rounded-2xl border-2 border-pink-500 bg-[#120e24] p-5 text-white shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h3 class="font-display text-base text-pink-400">ADD GF STRUM</h3>
+              <button type="button" id="btn-gf-modal-close" class="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300 hover:bg-rose-600 hover:text-white">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Should the <strong class="text-pink-300">GF Strumline</strong> receptors and notes be visible on screen during gameplay?
+              <span class="block mt-1 text-[11px] text-slate-400">(Hidden GF strums still play GF's animations in the background without showing arrows.)</span>
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" id="btn-gf-strum-visible" class="btn-fnf py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-display text-xs">
+                VISIBLE
+              </button>
+              <button type="button" id="btn-gf-strum-hidden" class="btn-fnf py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-pink-500/60 text-pink-200 font-display text-xs">
+                HIDDEN
+              </button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+
+        const closeModal = () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        };
+        document.getElementById('btn-gf-modal-close').addEventListener('click', closeModal);
+        document.getElementById('btn-gf-strum-visible').addEventListener('click', () => {
+          closeModal();
+          addGfStrumLineToSong(true);
+        });
+        document.getElementById('btn-gf-strum-hidden').addEventListener('click', () => {
+          closeModal();
+          addGfStrumLineToSong(false);
+        });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      SoundEngine.playEditorSFX('scroll');
     }
 
     function getSelectedStrumLine() {
@@ -2320,6 +2562,11 @@
         color: '#a855f7',
         colorName: 'Purple',
         label: 'Cover Slide Duration (Time ÷ Speed)'
+      },
+      'change-shader': {
+        color: '#e879f9',
+        colorName: 'Magenta',
+        label: 'Shader Tween Duration'
       }
     };
 
@@ -2422,6 +2669,11 @@
         const effectiveSec = rawSec / speed;
         if (Number.isFinite(effectiveSec) && effectiveSec > 0) {
           segments.push({ ...EVENT_TIMELINE_META['cover-slide'], durationMs: effectiveSec * 1000 });
+        }
+      } else if (ev.type === 'change-shader') {
+        const durSec = Number(ev.duration);
+        if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant') {
+          segments.push({ ...EVENT_TIMELINE_META['change-shader'], durationMs: durSec * 1000 });
         }
 
       } else if (ev.type === 'subtitle') {
@@ -2964,7 +3216,11 @@
                             ? 'Camera Zoom'
                             : currentEvent.type === 'saw-attack'
                               ? 'Sawblade Attack (QT)'
-                              : 'Play Animation';
+                              : currentEvent.type === 'cover-slide'
+                                ? 'Cover Slide'
+                                : currentEvent.type === 'change-shader'
+                                  ? 'Change Shader'
+                                  : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -2975,6 +3231,7 @@
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
         <option value="cover-slide">Cover Slide</option>
+        <option value="change-shader">Change Shader</option>
         <option value="camera-flash">Camera Flash</option>
         <option value="camera-position">Camera Position</option>
         <option value="camera-zoom">Camera Zoom</option>
@@ -3057,6 +3314,29 @@
         delete currentEvent.speed;
         delete currentEvent.aboveVideoEvents;
         delete currentEvent.disableAfter;
+        delete currentEvent.reverse;
+        delete currentEvent.changeColorFx;
+        delete currentEvent.blur;
+        delete currentEvent.hue;
+        delete currentEvent.saturation;
+        delete currentEvent.brightness;
+        delete currentEvent.contrast;
+        delete currentEvent.changeBloom;
+        delete currentEvent.bloomEnabled;
+        delete currentEvent.bloomIntensity;
+        delete currentEvent.bloomRadius;
+        delete currentEvent.changeTint;
+        delete currentEvent.tintEnabled;
+        delete currentEvent.tintColor;
+        delete currentEvent.tintAlpha;
+        delete currentEvent.changeRim;
+        delete currentEvent.rimEnabled;
+        delete currentEvent.rimColor;
+        delete currentEvent.rimAngle;
+        delete currentEvent.rimDistance;
+        delete currentEvent.rimFeather;
+        delete currentEvent.rimIntensity;
+        delete currentEvent.ignoreBlack;
         if (currentEvent.type === 'toggle-alt-idle') {
 
           currentEvent.enableSing = true;
@@ -5067,13 +5347,215 @@
           makeCoverNum('Time (seconds, 0 = instant)', 'duration', 0.6, { min: '0', max: '60', step: '0.05' }),
           makeCoverNum('Speed Multiplier (1.0 = normal)', 'speed', 1.0, { min: '0.1', max: '20', step: '0.1' }),
           easeWrap,
+          makeCoverCheck('Reverse? (Reveal Screen Instead of Covering)', 'reverse'),
           makeCoverCheck('Cover Video Events?', 'aboveVideoEvents'),
           makeCoverCheck('Disable / Remove Cover After Slide Completes', 'disableAfter')
         );
-      }
+      } else if (currentEvent.type === 'change-shader') {
+        const shaderContainer = document.createElement('div');
+        shaderContainer.className = 'max-h-[260px] space-y-2 overflow-y-auto pr-1';
 
-      scheduleStudioDraftSave();
+        if (!song.customStage || !Array.isArray(song.customStage.items)) {
+          song.customStage = createDefaultStageData(song);
+        }
+        const stageItems = song.customStage.items;
+        const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
 
+        const isValidGroup = stageGroups.some(g => `group:${g.id}` === currentEvent.stageItemId);
+        const isValidItem = stageItems.some(it => it.id === currentEvent.stageItemId);
+        if (!isValidGroup && !isValidItem) {
+          currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+        }
+
+        const itemWrap = document.createElement('label');
+        itemWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+        itemWrap.appendChild(document.createTextNode('Target Stage Item / Group'));
+        const itemSel = document.createElement('select');
+        itemSel.className = 'w-full rounded-md border border-purple-500/70 bg-black px-2 py-1 text-xs text-white';
+
+        if (stageGroups.length > 0) {
+          const grpOg = document.createElement('optgroup');
+          grpOg.label = 'Groups (Multi-Edit)';
+          stageGroups.forEach(grp => {
+            const opt = document.createElement('option');
+            opt.value = `group:${grp.id}`;
+            opt.textContent = `📁 ${grp.name || 'Unnamed Group'}`;
+            grpOg.appendChild(opt);
+          });
+          itemSel.appendChild(grpOg);
+        }
+
+        const itemsOg = document.createElement('optgroup');
+        itemsOg.label = 'Stage Items';
+        stageItems.forEach((it, idx) => {
+          const opt = document.createElement('option');
+          opt.value = it.id;
+          opt.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
+          itemsOg.appendChild(opt);
+        });
+        itemSel.appendChild(itemsOg);
+        itemSel.value = currentEvent.stageItemId;
+        itemSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.stageItemId = itemSel.value;
+          scheduleStudioDraftSave();
+        });
+        itemWrap.appendChild(itemSel);
+        shaderContainer.appendChild(itemWrap);
+
+        const makeNum = (labelText, key, defaultVal, attrs = {}) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-0.5 text-[10px] text-slate-300';
+          wrap.appendChild(document.createTextNode(labelText));
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.value = Number.isFinite(Number(currentEvent[key])) ? currentEvent[key] : defaultVal;
+          input.className = 'w-full rounded border border-slate-600 bg-black px-1.5 py-1 text-xs text-white';
+          Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+          input.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          input.addEventListener('input', () => {
+            const parsed = parseFloat(input.value);
+            if (Number.isFinite(parsed)) currentEvent[key] = parsed;
+          });
+          input.addEventListener('change', () => {
+            const parsed = parseFloat(input.value);
+            currentEvent[key] = Number.isFinite(parsed) ? parsed : defaultVal;
+            input.value = currentEvent[key];
+            scheduleStudioDraftSave();
+          });
+          wrap.appendChild(input);
+          return wrap;
+        };
+
+        const makeColor = (key, defaultHex) => {
+          const inp = document.createElement('input');
+          inp.type = 'color';
+          inp.value = currentEvent[key] || defaultHex;
+          inp.className = 'h-6 w-12 cursor-pointer rounded border border-slate-600 bg-black';
+          inp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          inp.addEventListener('input', () => { currentEvent[key] = inp.value; });
+          inp.addEventListener('change', () => scheduleStudioDraftSave());
+          return inp;
+        };
+
+        const makeCheck = (labelText, key, defaultVal = false) => {
+          if (currentEvent[key] === undefined) currentEvent[key] = defaultVal;
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-3.5 w-3.5 accent-purple-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+            scheduleStudioDraftSave();
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const timingGrid = document.createElement('div');
+        timingGrid.className = 'grid grid-cols-2 gap-1.5 rounded-md border border-slate-700 bg-black/60 p-2';
+        const easeWrap = document.createElement('label');
+        easeWrap.className = 'block space-y-0.5 text-[10px] text-slate-300';
+        easeWrap.appendChild(document.createTextNode('Ease'));
+        const easeSel = document.createElement('select');
+        easeSel.className = 'w-full rounded border border-slate-600 bg-black px-1.5 py-1 text-xs text-white';
+        easeSel.innerHTML = `
+          <option value="linear">Linear</option>
+          <option value="instant">Instant</option>
+          <option value="quadInOut">Quad In/Out</option>
+          <option value="cubeInOut">Cube In/Out</option>
+          <option value="sineInOut">Sine In/Out</option>
+        `;
+        easeSel.value = currentEvent.ease || 'linear';
+        easeSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.ease = easeSel.value;
+          scheduleStudioDraftSave();
+        });
+        easeWrap.appendChild(easeSel);
+        timingGrid.append(
+          makeNum('Time (0–99s, 0 = instant)', 'duration', 0.5, { min: '0', max: '99', step: '0.1' }),
+          easeWrap
+        );
+        shaderContainer.appendChild(timingGrid);
+
+        const buildShaderSection = (toggleLabel, toggleKey, accentClass, buildBodyFn) => {
+          const box = document.createElement('div');
+          box.className = `space-y-1.5 rounded-md border ${accentClass} bg-black/65 p-2`;
+
+          const headLbl = document.createElement('label');
+          headLbl.className = 'flex items-center gap-2 text-xs font-bold text-white cursor-pointer';
+          const headChk = document.createElement('input');
+          headChk.type = 'checkbox';
+          headChk.checked = Boolean(currentEvent[toggleKey]);
+          headChk.className = 'h-4 w-4 accent-purple-400';
+          headLbl.append(headChk, document.createTextNode(toggleLabel));
+
+          const body = document.createElement('div');
+          body.className = `space-y-1.5 pt-1 border-t border-slate-800${headChk.checked ? '' : ' hidden'}`;
+          buildBodyFn(body);
+
+          headChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[toggleKey] = headChk.checked;
+            body.classList.toggle('hidden', !headChk.checked);
+            scheduleStudioDraftSave();
+          });
+
+          box.append(headLbl, body);
+          return box;
+        };
+
+        shaderContainer.appendChild(buildShaderSection('Change Color Grading / Blur?', 'changeColorFx', 'border-purple-500/40', body => {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-2 gap-1.5';
+          grid.append(
+            makeNum('DOF / Blur (px)', 'blur', 0, { min: '0', max: '40', step: '0.5' }),
+            makeNum('Hue (°)', 'hue', 0, { min: '-180', max: '180', step: '1' }),
+            makeNum('Saturation (%)', 'saturation', 0, { min: '-100', max: '100', step: '1' }),
+            makeNum('Brightness (%)', 'brightness', 0, { min: '-100', max: '100', step: '1' }),
+            makeNum('Contrast (%)', 'contrast', 0, { min: '-100', max: '100', step: '1' })
+          );
+          body.appendChild(grid);
+        }));
+
+        shaderContainer.appendChild(buildShaderSection('Change Bloom Glow?', 'changeBloom', 'border-cyan-500/40', body => {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-2 gap-1.5';
+          grid.append(
+            makeNum('Bloom Glow (0–1)', 'bloomIntensity', 0.45, { min: '0', max: '1', step: '0.05' }),
+            makeNum('Bloom Radius (px)', 'bloomRadius', 16, { min: '2', max: '60', step: '1' })
+          );
+          body.append(makeCheck('Enable Bloom Glow', 'bloomEnabled', true), grid);
+        }));
+
+        shaderContainer.appendChild(buildShaderSection('Change Color Tint?', 'changeTint', 'border-pink-500/40', body => {
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+          topRow.append(makeCheck('Enable Color Tint', 'tintEnabled', true), makeColor('tintColor', '#2e1a47'));
+          body.append(topRow, makeNum('Tint Strength (0–1)', 'tintAlpha', 0.25, { min: '0', max: '1', step: '0.05' }));
+        }));
+
+shaderContainer.appendChild(buildShaderSection('Change Rim Light?', 'changeRim', 'border-amber-500/40', body => {
+const topRow = document.createElement('div');
+topRow.className = 'flex items-center justify-between gap-2';
+topRow.append(makeCheck('Enable Rim Light', 'rimEnabled', true), makeColor('rimColor', '#e2e8f0'));
+const grid = document.createElement('div');
+grid.className = 'grid grid-cols-2 gap-1.5';
+grid.append(
+makeNum('Angle (°)', 'rimAngle', -90, { min: '-180', max: '180', step: '5' }),
+makeNum('Width (px)', 'rimDistance', 4, { min: '1', max: '40', step: '1' }),
+makeNum('Rim Blur (px)', 'rimFeather', 1.5, { min: '0', max: '20', step: '0.5' }),
+makeNum('Glow (0–1)', 'rimIntensity', 0.75, { min: '0', max: '1', step: '0.05' })
+);
+body.append(topRow, grid, makeCheck('Keep Black Lineart Dark', 'ignoreBlack', true));
+}));
+formBody.appendChild(shaderContainer);
+}
+scheduleStudioDraftSave();
     }
 
     function syncEventControls() {
@@ -6408,21 +6890,22 @@
             }
           }
 
-          // Account for character/animation X/Y offsets so off-center sprites stay framed
-          const animSettings = (spriteSheet.animationSettings && spriteSheet.animationSettings[animName]) ||
-            (activeSheet?.animationSettings && activeSheet.animationSettings[animName]);
-          const baseOffX = Number.isFinite(activeSheet?.offsetX) ? activeSheet.offsetX : (spriteSheet.offsetX || 0);
-          const baseOffY = Number.isFinite(activeSheet?.offsetY) ? activeSheet.offsetY : (spriteSheet.offsetY || 0);
-          const offX = Number.isFinite(animSettings?.offsetX) ? animSettings.offsetX : baseOffX;
-          const offY = Number.isFinite(animSettings?.offsetY) ? animSettings.offsetY : baseOffY;
+          // Measure offset from idle so animations keep their relative X/Y movement while staying framed
+          const idleSettings = (spriteSheet.animationSettings && spriteSheet.animationSettings[idleAnimName]) ||
+            (refSheet?.animationSettings && refSheet.animationSettings[idleAnimName]);
+          const baseOffX = Number.isFinite(refSheet?.offsetX) ? refSheet.offsetX : (spriteSheet.offsetX || 0);
+          const baseOffY = Number.isFinite(refSheet?.offsetY) ? refSheet.offsetY : (spriteSheet.offsetY || 0);
+          const idleOffX = Number.isFinite(idleSettings?.offsetX) ? idleSettings.offsetX : baseOffX;
+          const idleOffY = Number.isFinite(idleSettings?.offsetY) ? idleSettings.offsetY : baseOffY;
 
           const effectiveW = Math.max(80, fw * sx);
           const effectiveH = Math.max(80, fh * sy);
-          const fitScale = Math.min(1.6, Math.min((w * 0.82) / effectiveW, (h * 0.84) / effectiveH));
+          const fitScale = Math.min(1.6, Math.min((w * 0.78) / effectiveW, (h * 0.80) / effectiveH));
 
-          // Anchor feet near the bottom (92% height) so tall characters fit head-to-toe without clipping
-          const footY = h * 0.92 - offY * fitScale;
-          const centerX = w * 0.5 - offX * fitScale + centerShiftX;
+          // Anchor idle feet near the bottom (90% height) while allowing per-animation offsets to shift naturally
+          const footY = h * 0.90 - idleOffY * fitScale;
+          const centerX = w * 0.5 - idleOffX * fitScale + centerShiftX;
+          const previewShader = stageTransform?.shader || null;
 
           ctx.save();
           ctx.translate(centerX, footY);
@@ -6440,8 +6923,36 @@
             state.linePose,
             state.altIdle,
             false,
-            line.id
+            line.id,
+            previewShader
           );
+
+          // Draw Erect Spooky "Cover Character" (Cov Char) overlay if enabled on the stage
+          const isErectLightningStage = Boolean(
+            song?.customStage?.lightningEnabled && song?.customStage?.lightningMode === 'erect'
+          );
+          const covTargetKey = `cov-${line.id}`;
+          const covSheet = isErectLightningStage
+            ? (song?.customCharacters?.spriteSheets?.[covTargetKey] || spriteSheet?.coverSheet || null)
+            : null;
+          if (covSheet) {
+            drawSpriteSheetCharacter(
+              ctx,
+              covSheet,
+              0,
+              0,
+              state.pose,
+              itemScaleX,
+              itemScaleY,
+              1,
+              Math.max(0, curMs / 1000),
+              state.linePose,
+              state.altIdle,
+              false,
+              covTargetKey,
+              previewShader
+            );
+          }
           ctx.restore();
         } else {
           const isPlayer = isPlayerStrumLine(line);
