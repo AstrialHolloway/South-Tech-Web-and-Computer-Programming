@@ -1,0 +1,1058 @@
+{
+  "version": 1,
+  "characterName": "Girlfriend",
+  "sectionName": "Base Game",
+  "parts": [],
+  "icon": {
+    "preset": "gf",
+    "label": "gf",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
+    "flip": false,
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "healthColor": "#a5004d"
+  },
+  "spriteSheet": {
+    "format": "atlas",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.png",
+    "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+    "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.json",
+    "isTextureAtlas": true,
+    "animations": {
+      "idle": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        }
+      ],
+      "singUP": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        }
+      ],
+      "singDOWN": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        }
+      ],
+      "singLEFT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        }
+      ],
+      "singRIGHT": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        }
+      ],
+      "Cheer": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        }
+      ],
+      "Crying": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        }
+      ],
+      "Fear": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        }
+      ],
+      "Idle (Hair blowing)": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        }
+      ],
+      "Hair landing": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        },
+        {
+          "frameIndex": 8
+        },
+        {
+          "frameIndex": 9
+        },
+        {
+          "frameIndex": 10
+        },
+        {
+          "frameIndex": 11
+        },
+        {
+          "frameIndex": 12
+        },
+        {
+          "frameIndex": 13
+        },
+        {
+          "frameIndex": 14
+        },
+        {
+          "frameIndex": 15
+        },
+        {
+          "frameIndex": 16
+        },
+        {
+          "frameIndex": 17
+        },
+        {
+          "frameIndex": 18
+        },
+        {
+          "frameIndex": 19
+        },
+        {
+          "frameIndex": 20
+        },
+        {
+          "frameIndex": 21
+        },
+        {
+          "frameIndex": 22
+        },
+        {
+          "frameIndex": 23
+        },
+        {
+          "frameIndex": 24
+        },
+        {
+          "frameIndex": 25
+        },
+        {
+          "frameIndex": 26
+        },
+        {
+          "frameIndex": 27
+        },
+        {
+          "frameIndex": 28
+        },
+        {
+          "frameIndex": 29
+        }
+      ],
+      "Crying-loop": [
+        {
+          "frameIndex": 0
+        },
+        {
+          "frameIndex": 1
+        },
+        {
+          "frameIndex": 2
+        },
+        {
+          "frameIndex": 3
+        },
+        {
+          "frameIndex": 4
+        },
+        {
+          "frameIndex": 5
+        },
+        {
+          "frameIndex": 6
+        },
+        {
+          "frameIndex": 7
+        }
+      ]
+    },
+    "animationPrefixes": {
+      "Cheer": "Cheer",
+      "Crying": "Crying",
+      "Fear": "Fear",
+      "Idle (Hair blowing)": "Idle (Hair blowing)",
+      "Hair landing": "Hair landing",
+      "idle": "Idle",
+      "singUP": "Up",
+      "singDOWN": "Down",
+      "singLEFT": "Left",
+      "singRIGHT": "Right",
+      "Crying-loop": "Crying"
+    },
+    "atlasFrames": [],
+    "animationSettings": {
+      "Cheer": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Cheer",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "Crying": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Crying",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "Fear": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Fear",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "Idle (Hair blowing)": {
+        "fps": 24,
+        "looped": true,
+        "prefix": "Idle (Hair blowing)",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "Hair landing": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Hair landing",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "idle": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Idle",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singUP": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Up",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singDOWN": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Down",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singLEFT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Left",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "singRIGHT": {
+        "fps": 24,
+        "looped": false,
+        "prefix": "Right",
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "Crying-loop": {
+        "prefix": "Crying",
+        "offsetX": 0,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    },
+    "previewAnimation": "idle",
+    "offsetX": 0,
+    "offsetY": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "flipX": false,
+    "singTime": 4,
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "frameRate": 24,
+    "_cachedBottomCenterAnchor": {
+      "x": -202.25,
+      "y": -341
+    },
+    "characterName": "Girlfriend",
+    "sectionName": "Base Game",
+    "animationOrder": [
+      "idle",
+      "singUP",
+      "singDOWN",
+      "singLEFT",
+      "singRIGHT",
+      "Cheer",
+      "Crying",
+      "Crying-loop",
+      "Fear",
+      "Idle (Hair blowing)",
+      "Hair landing"
+    ],
+    "coverSheet": {
+      "format": "atlas",
+      "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+      "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.png",
+      "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+      "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.json",
+      "isTextureAtlas": true,
+      "animations": {
+        "idle": [
+          {
+            "frameIndex": 0
+          },
+          {
+            "frameIndex": 1
+          },
+          {
+            "frameIndex": 2
+          },
+          {
+            "frameIndex": 3
+          },
+          {
+            "frameIndex": 4
+          },
+          {
+            "frameIndex": 5
+          },
+          {
+            "frameIndex": 6
+          },
+          {
+            "frameIndex": 7
+          },
+          {
+            "frameIndex": 8
+          },
+          {
+            "frameIndex": 9
+          },
+          {
+            "frameIndex": 10
+          },
+          {
+            "frameIndex": 11
+          },
+          {
+            "frameIndex": 12
+          },
+          {
+            "frameIndex": 13
+          },
+          {
+            "frameIndex": 14
+          },
+          {
+            "frameIndex": 15
+          },
+          {
+            "frameIndex": 16
+          },
+          {
+            "frameIndex": 17
+          },
+          {
+            "frameIndex": 18
+          },
+          {
+            "frameIndex": 19
+          },
+          {
+            "frameIndex": 20
+          },
+          {
+            "frameIndex": 21
+          },
+          {
+            "frameIndex": 22
+          },
+          {
+            "frameIndex": 23
+          },
+          {
+            "frameIndex": 24
+          },
+          {
+            "frameIndex": 25
+          },
+          {
+            "frameIndex": 26
+          },
+          {
+            "frameIndex": 27
+          },
+          {
+            "frameIndex": 28
+          },
+          {
+            "frameIndex": 29
+          }
+        ],
+        "Cheer": [
+          {
+            "frameIndex": 0
+          },
+          {
+            "frameIndex": 1
+          },
+          {
+            "frameIndex": 2
+          },
+          {
+            "frameIndex": 3
+          },
+          {
+            "frameIndex": 4
+          },
+          {
+            "frameIndex": 5
+          },
+          {
+            "frameIndex": 6
+          },
+          {
+            "frameIndex": 7
+          },
+          {
+            "frameIndex": 8
+          },
+          {
+            "frameIndex": 9
+          },
+          {
+            "frameIndex": 10
+          },
+          {
+            "frameIndex": 11
+          },
+          {
+            "frameIndex": 12
+          },
+          {
+            "frameIndex": 13
+          },
+          {
+            "frameIndex": 14
+          },
+          {
+            "frameIndex": 15
+          },
+          {
+            "frameIndex": 16
+          },
+          {
+            "frameIndex": 17
+          },
+          {
+            "frameIndex": 18
+          },
+          {
+            "frameIndex": 19
+          },
+          {
+            "frameIndex": 20
+          }
+        ],
+        "Crying": [
+          {
+            "frameIndex": 0
+          },
+          {
+            "frameIndex": 1
+          },
+          {
+            "frameIndex": 2
+          },
+          {
+            "frameIndex": 3
+          },
+          {
+            "frameIndex": 4
+          },
+          {
+            "frameIndex": 5
+          },
+          {
+            "frameIndex": 6
+          },
+          {
+            "frameIndex": 7
+          },
+          {
+            "frameIndex": 8
+          },
+          {
+            "frameIndex": 9
+          },
+          {
+            "frameIndex": 10
+          },
+          {
+            "frameIndex": 11
+          }
+        ],
+        "Fear": [
+          {
+            "frameIndex": 0
+          },
+          {
+            "frameIndex": 1
+          },
+          {
+            "frameIndex": 2
+          },
+          {
+            "frameIndex": 3
+          }
+        ]
+      },
+      "animationPrefixes": {
+        "Cheer": "Cheer",
+        "Crying": "Crying",
+        "Fear": "Fear",
+        "idle": "Idle"
+      },
+      "atlasFrames": [],
+      "animationSettings": {
+        "Cheer": {
+          "fps": 24,
+          "looped": false,
+          "prefix": "Cheer",
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Crying": {
+          "fps": 24,
+          "looped": false,
+          "prefix": "Crying",
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Fear": {
+          "fps": 24,
+          "looped": false,
+          "prefix": "Fear",
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "idle": {
+          "fps": 24,
+          "looped": false,
+          "prefix": "Idle",
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      },
+      "previewAnimation": "idle",
+      "offsetX": 0,
+      "offsetY": 0,
+      "scaleX": 1,
+      "scaleY": 1,
+      "flipX": false,
+      "singTime": 4,
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.2,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 6,
+        "rimFeather": 2.5,
+        "rimAngle": -90,
+        "ignoreBlack": true
+      },
+      "frameRate": 24,
+      "_cachedBottomCenterAnchor": {
+        "x": -202.25,
+        "y": -341
+      }
+    }
+  }
+}

@@ -1863,48 +1863,53 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       return githubPresetCatalog.promise;
     }
 
-    function populateGroupedSelectOptions(selectEl, builtInOptions, entries) {
+    function populateGroupedSelectOptions(selectEl, builtInOptions, entries, mixBuiltInIntoUncategorized = false) {
       if (!selectEl) return;
       const prevVal = selectEl.value;
       selectEl.replaceChildren();
 
-      const builtInGroup = document.createElement('optgroup');
-      builtInGroup.label = 'Built-In Presets';
-      builtInOptions.forEach(([val, label]) => {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = label;
-        builtInGroup.appendChild(opt);
-      });
-      selectEl.appendChild(builtInGroup);
+      const bySection = new Map();
+
+      if (!mixBuiltInIntoUncategorized && Array.isArray(builtInOptions) && builtInOptions.length > 0) {
+        const builtInGroup = document.createElement('optgroup');
+        builtInGroup.label = 'Built-In Presets';
+        builtInOptions.forEach(([val, label]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = label;
+          builtInGroup.appendChild(opt);
+        });
+        selectEl.appendChild(builtInGroup);
+      } else if (mixBuiltInIntoUncategorized && Array.isArray(builtInOptions) && builtInOptions.length > 0) {
+        bySection.set('Uncategorized', builtInOptions.map(([id, name]) => ({ id, name })));
+      }
 
       if (Array.isArray(entries) && entries.length > 0) {
-        const bySection = new Map();
         entries.forEach(entry => {
           const sec = entry.section || 'Uncategorized';
           if (!bySection.has(sec)) bySection.set(sec, []);
           bySection.get(sec).push(entry);
         });
-
-        const sortedSections = Array.from(bySection.keys()).sort((a, b) => {
-          if (a === 'Uncategorized') return 1;
-          if (b === 'Uncategorized') return -1;
-          return a.localeCompare(b);
-        });
-
-        sortedSections.forEach(secName => {
-          const og = document.createElement('optgroup');
-          og.label = secName;
-          const items = bySection.get(secName).slice().sort((a, b) => a.name.localeCompare(b.name));
-          items.forEach(item => {
-            const opt = document.createElement('option');
-            opt.value = item.id;
-            opt.textContent = item.name;
-            og.appendChild(opt);
-          });
-          selectEl.appendChild(og);
-        });
       }
+
+      const sortedSections = Array.from(bySection.keys()).sort((a, b) => {
+        if (a === 'Uncategorized') return 1;
+        if (b === 'Uncategorized') return -1;
+        return a.localeCompare(b);
+      });
+
+      sortedSections.forEach(secName => {
+        const og = document.createElement('optgroup');
+        og.label = secName;
+        const items = bySection.get(secName).slice().sort((a, b) => a.name.localeCompare(b.name));
+        items.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name;
+          og.appendChild(opt);
+        });
+        selectEl.appendChild(og);
+      });
 
       if (Array.from(selectEl.options).some(o => o.value === prevVal)) {
         selectEl.value = prevVal;
@@ -1929,7 +1934,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         ['bf', 'Boyfriend'],
         ['spooky', 'Skid & Pump'],
         ['custom', 'Custom / Imported']
-      ], githubPresetCatalog.characters);
+      ], githubPresetCatalog.characters, true);
     }
 
     if (document.readyState === 'loading') {

@@ -7,8 +7,8 @@
       "id": "bg-sky",
       "type": "builtInBg",
       "name": "Main Stage Backdrop",
-      "x": 640,
-      "y": 360,
+      "x": 0,
+      "y": 0,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 0,
@@ -56,6 +56,42 @@
       "blend": "normal"
     },
     {
+      "id": "char-gf",
+      "type": "character",
+      "role": "custom",
+      "lineId": "strumline-2",
+      "name": "GF Character",
+      "x": 751.5,
+      "y": 787,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "strumlineIndex": 2
+    },
+    {
+      "id": "char-player",
+      "type": "character",
+      "role": "player",
+      "name": "Player Character (BF)",
+      "x": 989.5,
+      "y": 885,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal"
+    },
+    {
       "id": "char-opponent",
       "type": "character",
       "role": "opponent",
@@ -94,23 +130,6 @@
       }
     },
     {
-      "id": "char-player",
-      "type": "character",
-      "role": "player",
-      "name": "Player Character (BF)",
-      "x": 989.5,
-      "y": 885,
-      "scaleX": 1,
-      "scaleY": 1,
-      "opacity": 1,
-      "rotation": 0,
-      "cornerRadius": 0,
-      "scrollX": 1,
-      "scrollY": 1,
-      "coordinateSpace": "vslice",
-      "blend": "normal"
-    },
-    {
       "id": "st-image-1796919617672-15",
       "type": "image",
       "name": "stageCurtains",
@@ -146,5 +165,7 @@
   "cameraSpeed": 2,
   "sectionName": "Base Game",
   "stageName": "mainStage (Sprites)",
-  "subCategory": "Week 1/Tutorial"
+  "subCategory": "Week 1/Tutorial",
+  "lightningEnabled": false,
+  "lightningMode": "normal"
 }

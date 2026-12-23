@@ -248,6 +248,9 @@
       if (nowSec >= SpookyStageState.nextStrikeTime) {
         SpookyStageState.flashAlpha = 1.0;
         SpookyStageState.nextStrikeTime = nowSec + 4.5 + Math.random() * 5.5;
+        if (typeof AppState !== 'undefined' && AppState.activeSong && typeof GameState !== 'undefined' && GameState.linePoses && typeof triggerGfReactionAnimation === 'function') {
+          triggerGfReactionAnimation(AppState.activeSong, 'Fear', GameState.linePoses, 1.4);
+        }
       } else if (SpookyStageState.flashAlpha > 0) {
         SpookyStageState.flashAlpha = Math.max(0, SpookyStageState.flashAlpha - 0.035);
       }
@@ -1517,13 +1520,12 @@ const _animateMaskPool = [];
 
 
     function findLoopAnimationName(sheet, animName) {
-      if (!animName || /-loop$/i.test(animName)) return '';
+      if (!animName || /[-_ ]loop$/i.test(animName)) return '';
       const merged = getMergedSheetAnimations(sheet);
-      const candidate = `${animName}-loop`;
-      if (Array.isArray(merged[candidate]) && merged[candidate].length) return candidate;
-      const lower = candidate.toLowerCase();
+      const base = animName.trim().toLowerCase();
+      const targets = [`${base}-loop`, `${base}_loop`, `${base} loop`];
       const match = Object.keys(merged).find(
-        key => key.toLowerCase() === lower && Array.isArray(merged[key]) && merged[key].length
+        key => targets.includes(key.trim().toLowerCase()) && Array.isArray(merged[key]) && merged[key].length
       );
       return match || '';
     }

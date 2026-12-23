@@ -586,12 +586,18 @@
             if (!dodged && GameState.running && !GameState.paused) {
               const currentSawMode = AppState?.options?.qtSawMode || 'damage';
               if (currentSawMode === 'insta-kill') {
+                if (typeof GfComboState !== 'undefined') {
+                  GfComboState.onComboBreak(GameState.combo, song, GameState.linePoses);
+                }
                 GameState.health = 0;
                 GameState.combo = 0;
                 GameState.hits.miss = (GameState.hits.miss || 0) + 1;
               } else if (currentSawMode !== 'disabled') {
                 // Matches QT Rewired SawbladeAndDodgeModule damage scaling (0.7 on 0-2 scale = 35 HP for single, 0.5 = 25 HP per hit in multi-saw)
                 const dmg = amntSaws === 1 ? 35 : 25;
+                if (typeof GfComboState !== 'undefined') {
+                  GfComboState.onComboBreak(GameState.combo, song, GameState.linePoses);
+                }
                 GameState.health = Math.max(0, GameState.health - dmg);
                 GameState.combo = 0;
                 GameState.hits.miss = (GameState.hits.miss || 0) + 1;
@@ -939,6 +945,9 @@
 
       triggerFearAnimations(song) {
         if (!song || !GameState?.linePoses) return;
+        if (typeof triggerGfReactionAnimation === 'function') {
+          triggerGfReactionAnimation(song, 'Fear', GameState.linePoses, 1.35);
+        }
         const nowSec = performance.now() / 1000;
         const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
         const targets = ['player', 'gf', ...lines.map(l => l.id)];
@@ -1994,6 +2003,7 @@
         GameState.health = 50;
         GameState.combo = 0;
         GameState.maxCombo = 0;
+        if (typeof GfComboState !== 'undefined') GfComboState.reset();
         GameState.hits = { sick: 0, good: 0, bad: 0, miss: 0 };
         heldLaneKeys.clear();
         GameState.receptorsPressed = [false, false, false, false];
@@ -2393,6 +2403,9 @@
 
       GameState.combo++;
       if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
+      if (typeof GfComboState !== 'undefined') {
+        GfComboState.onComboHit(GameState.combo, AppState.activeSong, GameState.linePoses);
+      }
 
       let label = 'SICK!';
       let color = '#00f0ff';
@@ -2462,6 +2475,9 @@
         triggerPlayerNoteHit(target, lane, minDiff, playbackRate, false);
       } else if (!AppState.options.ghostTap) {
         // Ghost tap penalty if disabled
+        if (typeof GfComboState !== 'undefined') {
+          GfComboState.onComboBreak(GameState.combo, AppState.activeSong, GameState.linePoses);
+        }
         GameState.combo = 0;
         GameState.health = Math.max(0, GameState.health - 3.5);
         GameState.score = Math.max(0, GameState.score - 50);
@@ -2793,6 +2809,9 @@
 
             if (!n.hit && !n.missed && (songTimeMs - n.time) / playbackRate > MISS_WINDOW) {
               n.missed = true;
+              if (typeof GfComboState !== 'undefined') {
+                GfComboState.onComboBreak(GameState.combo, song, GameState.linePoses);
+              }
               GameState.combo = 0;
               GameState.hits.miss++;
               GameState.health = Math.max(0, GameState.health - 5.5);

@@ -5,7 +5,8 @@
   "parts": [],
   "icon": {
     "preset": "dad",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/dad-icon.png",
+    "label": "dad",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
     "flip": false,
     "scale": 2,
     "offsetX": -7,
@@ -157,7 +158,7 @@
       },
       "idle": {
         "fps": 24,
-        "looped": true,
+        "looped": false,
         "prefix": "Idle",
         "offsetX": 0,
         "offsetY": 0

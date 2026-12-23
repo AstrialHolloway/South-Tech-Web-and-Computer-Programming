@@ -5,7 +5,8 @@
   "parts": [],
   "icon": {
     "preset": "bf",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/bf-icon.png",
+    "label": "bf",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
     "flip": true,
     "scale": 2,
     "offsetX": 13,
@@ -755,7 +756,7 @@
       },
       "idle": {
         "fps": 24,
-        "looped": true,
+        "looped": false,
         "prefix": "Idle",
         "offsetX": 0,
         "offsetY": 0

@@ -248,7 +248,71 @@ function getRenderableNoteGroups(notes, song, middleScroll) {
   return Array.from(groups.values());
 }
 
+function getGfStrumLine(song) {
+  const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+  return lines.find(l => l && (l.id === 'gf' || l.isGfStrum)) || null;
+}
+
+function findCharacterAnimationCaseInsensitive(sheet, targetName) {
+  if (!sheet || !targetName) return '';
+  const merged = typeof getMergedSheetAnimations === 'function'
+    ? getMergedSheetAnimations(sheet)
+    : (sheet.animations || {});
+  const lower = String(targetName).trim().toLowerCase();
+  return Object.keys(merged).find(
+    k => k.trim().toLowerCase() === lower && Array.isArray(merged[k]) && merged[k].length > 0
+  ) || '';
+}
+
+function triggerGfReactionAnimation(song, animName, linePoses, durationSec = 1.2) {
+  if (!song || !linePoses) return false;
+  const gfLine = getGfStrumLine(song);
+  if (!gfLine) return false;
+  const sheet = typeof getCharacterSpriteSheet === 'function'
+    ? getCharacterSpriteSheet(song, gfLine.id)
+    : null;
+  if (!sheet) return false;
+  const exactAnim = findCharacterAnimationCaseInsensitive(sheet, animName);
+  if (!exactAnim) return false;
+
+  const nowSec = typeof performance !== 'undefined' ? performance.now() / 1000 : 0;
+  linePoses[gfLine.id] = {
+    pose: -1,
+    timer: durationSec,
+    endTime: durationSec,
+    endTimeSec: durationSec,
+    endSec: nowSec + durationSec,
+    revertToIdle: true,
+    animation: exactAnim,
+    startedAt: nowSec
+  };
+  return true;
+}
+
+const GfComboState = {
+  lastCheerMilestone: 0,
+  reset() {
+    this.lastCheerMilestone = 0;
+  },
+  onComboHit(newCombo, song, linePoses) {
+    if (newCombo === 50 && this.lastCheerMilestone < 50) {
+      this.lastCheerMilestone = 50;
+      triggerGfReactionAnimation(song, 'Cheer', linePoses, 1.3);
+    } else if (newCombo === 200 && this.lastCheerMilestone < 200) {
+      this.lastCheerMilestone = 200;
+      triggerGfReactionAnimation(song, 'Cheer', linePoses, 1.5);
+    }
+  },
+  onComboBreak(brokenCombo, song, linePoses) {
+    this.lastCheerMilestone = 0;
+    if (brokenCombo >= 50) {
+      triggerGfReactionAnimation(song, 'Crying', linePoses, 1.8);
+    }
+  }
+};
+
 function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
+
   const targets = new Set();
   notes.forEach(note => {
     if (note.type === 'no-animation') return;
