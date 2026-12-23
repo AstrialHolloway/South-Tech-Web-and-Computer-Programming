@@ -632,6 +632,76 @@
       return `https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/${encodedPath}`;
     }
 
+    const GH_CHART_CACHE_DB = 'fnf_gh_chart_cache_v1';
+    const GH_CHART_CACHE_STORE = 'charts';
+
+    function openGhChartCacheDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(GH_CHART_CACHE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(GH_CHART_CACHE_STORE)) {
+            db.createObjectStore(GH_CHART_CACHE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function readGhChartCacheMap() {
+      try {
+        const db = await openGhChartCacheDB();
+        return await new Promise(resolve => {
+          const tx = db.transaction(GH_CHART_CACHE_STORE, 'readonly');
+          const store = tx.objectStore(GH_CHART_CACHE_STORE);
+          const map = new Map();
+          const req = store.openCursor();
+          req.onsuccess = e => {
+            const cursor = e.target.result;
+            if (cursor) {
+              map.set(cursor.key, cursor.value);
+              cursor.continue();
+            } else {
+              resolve(map);
+            }
+          };
+          req.onerror = () => resolve(map);
+        });
+      } catch (_) {
+        return new Map();
+      }
+    }
+
+    async function writeGhChartCacheEntries(entries) {
+      if (!entries.length) return;
+      try {
+        const db = await openGhChartCacheDB();
+        await new Promise(resolve => {
+          const tx = db.transaction(GH_CHART_CACHE_STORE, 'readwrite');
+          const store = tx.objectStore(GH_CHART_CACHE_STORE);
+          entries.forEach(([k, v]) => store.put(v, k));
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (_) {}
+    }
+
+    function isPotentialChartJsonPath(filePath) {
+      const lower = String(filePath || '').toLowerCase();
+      if (!lower.endsWith('.json')) return false;
+      const fileName = lower.split('/').pop() || '';
+      if (fileName === 'updatelog.json' || fileName === 'animation.json' || /^spritemap\d*\.json$/.test(fileName)) {
+        return false;
+      }
+      const dirs = lower.split('/').slice(0, -1);
+      if (dirs.some(d => d === 'images' || d === 'stages' || d === 'characters' || d === 'icons')) {
+        return false;
+      }
+      return true;
+    }
+
     async function fetchGithubSongs(manualRefresh = false) {
       const btn = document.getElementById('btn-refresh-github-songs');
       if (btn) {
@@ -640,7 +710,10 @@
       }
 
       try {
-        const files = await getGithubSongFiles();
+        const [files, cachedChartMap] = await Promise.all([
+          getGithubSongFiles(),
+          manualRefresh ? Promise.resolve(new Map()) : readGhChartCacheMap()
+        ]);
 
         // Match audio and all vocal tracks within the chart's directory.
         const audioMap = new Map();
@@ -671,16 +744,34 @@
           }
         });
 
-        const jsonFiles = files.filter(f => /\.json$/i.test(f.path));
+        const jsonFiles = files.filter(f => isPotentialChartJsonPath(f.path));
         const loadedCharts = [];
+        const newCacheEntries = [];
         let failedCharts = 0;
 
-        for (const jf of jsonFiles) {
+        const filePayloads = await Promise.all(jsonFiles.map(async jf => {
+          const githubKey = `${jf.path}:${jf.sha || jf.size || ''}`;
+          if (cachedChartMap.has(githubKey)) {
+            return { jf, githubKey, rawText: cachedChartMap.get(githubKey), fromCache: true };
+          }
           try {
-            const rawUrl = githubSongRawUrl(jf.path);
-            const chartRes = await fetch(rawUrl);
+            const chartRes = await fetch(githubSongRawUrl(jf.path));
             if (!chartRes.ok) throw new Error(`HTTP ${chartRes.status}`);
             const rawText = await chartRes.text();
+            return { jf, githubKey, rawText, fromCache: false };
+          } catch (err) {
+            return { jf, githubKey, error: err };
+          }
+        }));
+
+        for (const item of filePayloads) {
+          const { jf, githubKey, rawText, fromCache, error } = item;
+          if (error) {
+            failedCharts++;
+            console.warn('Skipped invalid GitHub JSON:', jf.path, error);
+            continue;
+          }
+          try {
             const slash = jf.path.lastIndexOf('/');
             const directory = slash < 0 ? '' : jf.path.slice(0, slash);
             const prefix = directory ? `${directory}/` : '';
@@ -688,7 +779,6 @@
             const sharedBase = baseName.replace(/[-_.](easy|normal|hard|erect|nightmare)$/i, '').toLowerCase();
             const matchedAudio = audioMap.get(prefix + baseName.toLowerCase()) || audioMap.get(prefix + sharedBase) || null;
             const matchedVoices = voicesMap.get(prefix + baseName.toLowerCase()) || voicesMap.get(prefix + sharedBase) || null;
-            const githubKey = `${jf.path}:${jf.sha || jf.size || ''}`;
 
             let parsedSong = null;
             if (isCodenameEngineChartText(rawText)) {
@@ -899,10 +989,17 @@
               ]);
               loadedCharts.push({ baseName, directory, song: parsedSong });
             }
+            if (!fromCache && typeof rawText === 'string') {
+              newCacheEntries.push([githubKey, rawText]);
+            }
           } catch (fileErr) {
             failedCharts++;
             console.warn('Skipped invalid GitHub JSON:', jf.path, fileErr);
           }
+        }
+
+        if (newCacheEntries.length) {
+          writeGhChartCacheEntries(newCacheEntries);
         }
 
         AppState.githubSongs = groupGithubCharts(loadedCharts);

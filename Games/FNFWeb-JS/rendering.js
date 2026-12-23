@@ -1506,7 +1506,8 @@ const _animateMaskPool = [];
       // 3. Optional Bloom Glow (for glowing TV screens / highlights)
       const bloomInt = Number(shader.bloomIntensity ?? 0.45);
       if (shader.bloomEnabled && Number.isFinite(bloomInt) && bloomInt > 0) {
-        const bloomRadius = Math.max(4, Number(shader.bloomRadius) || 16);
+        const zoomScale = Math.min(2.5, Math.max(0.05, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
+        const bloomRadius = Math.max(0.5, (Number(shader.bloomRadius) || 16) * zoomScale);
         _fxRimBlurCtx.save();
         _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
         _fxRimBlurCtx.clearRect(0, 0, bw, bh);
@@ -1526,13 +1527,14 @@ const _animateMaskPool = [];
       const rimDist = Number(shader.rimDistance ?? 3);
       const rimInt = Number(shader.rimIntensity ?? 0.65);
       if (shader.rimEnabled && Number.isFinite(rimDist) && rimDist > 0 && Number.isFinite(rimInt) && rimInt > 0) {
-        const transformScale = Math.min(2.5, Math.max(0.45, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
-        const scaledDist = Math.max(1.5, rimDist * transformScale);
+        const rawTransformScale = Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280);
+        const transformScale = Math.min(2.5, Math.max(0.05, rawTransformScale));
+        const scaledDist = Math.max(0.15, rimDist * transformScale);
         const rad = (Number(shader.rimAngle ?? -90) * Math.PI) / 180;
         const dx = Math.cos(rad) * scaledDist;
         const dy = -Math.sin(rad) * scaledDist;
         const rawFeather = Math.max(0, Number(shader.rimFeather ?? 1));
-        const feather = rawFeather > 0 ? Math.min(6, Math.max(0.25, rawFeather * transformScale)) : 0;
+        const feather = rawFeather > 0 ? Math.min(6, rawFeather * transformScale) : 0;
 
         // Build clean silhouette alpha first (before darkening)
         _fxMaskCtx.save();
