@@ -1094,6 +1094,7 @@
           rimDistance: 4,
           rimFeather: 1.5,
           rimAngle: -90,
+          rimThreshold: 0.1,
           ignoreBlack: true
         };
       },
@@ -1207,6 +1208,7 @@
           addNum('rimDistance', ev.rimDistance ?? 4);
           addNum('rimFeather', ev.rimFeather ?? 1.5);
           addNum('rimIntensity', targetInt);
+          if (ev.rimThreshold !== undefined) addNum('rimThreshold', ev.rimThreshold);
           if (ev.rimColor) {
             if (dur <= 0) fx.rimColor = ev.rimColor;
             else colorTweens.push({ key: 'rimColor', start: fx.rimColor || ev.rimColor, end: ev.rimColor });

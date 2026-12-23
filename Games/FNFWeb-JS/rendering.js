@@ -555,7 +555,7 @@
       return jobs.length ? Promise.all(jobs) : Promise.resolve();
     }
 
-    function drawCharacterSpriteAttachments(ctx, sheet, x, y, scaleX, scaleY, opacity, nowSec, charId, shader, aboveCharacter) {
+    function drawCharacterSpriteAttachments(ctx, sheet, x, y, scaleX, scaleY, opacity, nowSec, charId, shader, aboveCharacter, skipShader = false) {
       if (!sheet || !Array.isArray(sheet.attachments) || !sheet.attachments.length) return;
       const safeNow = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const isEditingChar = typeof AppState !== 'undefined' && AppState.screen === 'editor' &&
@@ -605,13 +605,19 @@
           frameIndex,
           revertToIdle: false
         };
+        const resolvedAttShader = skipShader
+          ? null
+          : ((hasActiveShader(shader) ? shader : null) ||
+             (att && hasActiveShader(att.shader) ? att.shader : null) ||
+             (sheet && hasActiveShader(sheet.shader) ? sheet.shader : null));
 
         drawSpriteSheetCharacter(
           ctx, att, attX, attY, -1,
           scaleX || 1, scaleY || 1,
           opacity, safeNow, attLinePose, false, false,
           `${charId}:att:${att.id || att.name}`,
-          shader
+          resolvedAttShader,
+          skipShader
         );
       });
     }
@@ -1520,11 +1526,11 @@ const _animateMaskPool = [];
       const rimDist = Number(shader.rimDistance ?? 3);
       const rimInt = Number(shader.rimIntensity ?? 0.65);
       if (shader.rimEnabled && Number.isFinite(rimDist) && rimDist > 0 && Number.isFinite(rimInt) && rimInt > 0) {
-        const transformScale = Math.min(2.5, Math.max(0.25, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
-        const scaledDist = Math.max(0.5, rimDist * transformScale);
+        const transformScale = Math.min(2.5, Math.max(0.45, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
+        const scaledDist = Math.max(1.5, rimDist * transformScale);
         const rad = (Number(shader.rimAngle ?? -90) * Math.PI) / 180;
         const dx = Math.cos(rad) * scaledDist;
-        const dy = Math.sin(rad) * scaledDist;
+        const dy = -Math.sin(rad) * scaledDist;
         const rawFeather = Math.max(0, Number(shader.rimFeather ?? 1));
         const feather = rawFeather > 0 ? Math.min(6, Math.max(0.25, rawFeather * transformScale)) : 0;
 
@@ -1536,9 +1542,9 @@ const _animateMaskPool = [];
         _fxMaskCtx.clearRect(0, 0, bw, bh);
         _fxMaskCtx.drawImage(_fxMain, 0, 0);
 
-        // Punch out shifted silhouette to isolate ONLY the thin edge facing rimAngle
+        // Punch out shifted silhouette to isolate the rim edge facing the light source
         _fxMaskCtx.globalCompositeOperation = 'destination-out';
-        _fxMaskCtx.drawImage(_fxMain, -dx, -dy);
+        _fxMaskCtx.drawImage(_fxMain, dx, dy);
 
         // Fill isolated edge with rim light color
         _fxMaskCtx.globalCompositeOperation = 'source-in';
@@ -1562,52 +1568,47 @@ const _animateMaskPool = [];
           _fxMaskCtx.restore();
         }
 
-        // Exclude black lineart on GPU using an SVG luminance-to-alpha filter (zero lag, zero blowout)
         if (shader.ignoreBlack !== false) {
-          if (!document.getElementById('fnf-nonblack-alpha-filter')) {
-            const holder = document.createElement('div');
-            holder.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none');
-            holder.innerHTML = '<svg xmlns="http://w3.org" width="0" height="0"><defs><filter id="fnf-nonblack-alpha-filter" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  6 6 6 0 -2.4"/></filter></defs></svg>';
-            document.body.appendChild(holder);
-          }
-
+          // Map V-Slice threshold (0.0–1.0, default 0.1 for GF, 0.25 for KB) to GPU brightness/contrast curve
+          const thresh = Number.isFinite(Number(shader.rimThreshold))
+            ? Math.max(0, Math.min(1, Number(shader.rimThreshold)))
+            : 0.1;
+          const boostPct = Math.round(Math.max(120, Math.min(2500, 180 / Math.max(0.03, thresh))));
           _fxRimBlurCtx.save();
           _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
           _fxRimBlurCtx.globalCompositeOperation = 'source-over';
           _fxRimBlurCtx.globalAlpha = 1;
           _fxRimBlurCtx.clearRect(0, 0, bw, bh);
-          _fxRimBlurCtx.filter = 'url(#fnf-nonblack-alpha-filter)';
+          _fxRimBlurCtx.filter = `brightness(${boostPct}%) contrast(300%) grayscale(100%)`;
           _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
+          _fxRimBlurCtx.filter = 'none';
           _fxRimBlurCtx.restore();
 
-          // Keep rim light ONLY where _fxRimBlur has non-black alpha
-          _fxMaskCtx.save();
-          _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxMaskCtx.globalCompositeOperation = 'destination-in';
-          _fxMaskCtx.globalAlpha = 1;
-          _fxMaskCtx.drawImage(_fxRimBlur, 0, 0);
-          _fxMaskCtx.restore();
-        }
+          // 2. Tint by rimColor and clip strictly to the thin rim band (_fxMask)
+          _fxRimBlurCtx.save();
+          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxRimBlurCtx.globalCompositeOperation = 'multiply';
+          _fxRimBlurCtx.fillStyle = shader.rimColor || '#ffffff';
+          _fxRimBlurCtx.fillRect(0, 0, bw, bh);
+          _fxRimBlurCtx.globalCompositeOperation = 'destination-in';
+          _fxRimBlurCtx.drawImage(_fxMask, 0, 0);
+          _fxRimBlurCtx.restore();
 
-        // Darken the unlit body slightly so the rim light contrasts like the VS. QT stage
-        const shadowDarken = Number.isFinite(Number(shader.rimShadow)) ? Number(shader.rimShadow) : 0.22;
-        if (shadowDarken > 0) {
+          // 3. Composite onto character via 'screen' + 'lighter' so dark hair gets crisp white rim highlights
+          _fxMainCtx.save();
+          _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
+          _fxMainCtx.globalCompositeOperation = 'lighter';
+          _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
+          _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
+          _fxMainCtx.restore();
+        } else {
           _fxMainCtx.save();
           _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
           _fxMainCtx.globalCompositeOperation = 'source-atop';
-          _fxMainCtx.globalAlpha = Math.min(0.75, Math.max(0, shadowDarken));
-          _fxMainCtx.fillStyle = '#0d091a';
-          _fxMainCtx.fillRect(0, 0, bw, bh);
+          _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
+          _fxMainCtx.drawImage(_fxMask, 0, 0);
           _fxMainCtx.restore();
         }
-
-        // Composite crisp rim edge using 'source-atop' so it never blows out into solid white
-        _fxMainCtx.save();
-        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxMainCtx.globalCompositeOperation = 'source-atop';
-        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
-        _fxMainCtx.drawImage(_fxMask, 0, 0);
-        _fxMainCtx.restore();
       }
 
       // Stamp finished result back onto targetCtx (cropping out the off-screen bleed padding)
@@ -1628,7 +1629,7 @@ const _animateMaskPool = [];
       );
       return match || '';
     }
-    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '', shader = null) {
+    function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '', shader = null, skipShader = false) {
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
 
@@ -1784,9 +1785,11 @@ const _animateMaskPool = [];
       }
 
 
-      const activeShader = (hasActiveShader(shader) ? shader : null) ||
-        (activeSheet && hasActiveShader(activeSheet.shader) ? activeSheet.shader : null) ||
-        (sheet && hasActiveShader(sheet.shader) ? sheet.shader : null);
+      const activeShader = skipShader
+        ? null
+        : ((hasActiveShader(shader) ? shader : null) ||
+           (activeSheet && hasActiveShader(activeSheet.shader) ? activeSheet.shader : null) ||
+           (sheet && hasActiveShader(sheet.shader) ? sheet.shader : null));
 
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
         const timelineFrame = Number.isFinite(frame) ? frame : 0;
@@ -2690,27 +2693,57 @@ const _animateMaskPool = [];
             ));
             const effectiveLinePose = activeLinePose || (pose === -1 && isAltIdle ? { pose: -1, alt: true } : null);
             const baseCharOpacity = item.opacity !== undefined ? item.opacity : 1;
-            drawCharacterSpriteAttachments(
-              ctx, spriteSheet, item.x, item.y,
-              item.scaleX || 1, item.scaleY || 1,
-              baseCharOpacity, nowSec, spriteTarget,
-              item.shader || null, false
-            );
-            drawSpriteSheetCharacter(
-              ctx, spriteSheet, item.x, item.y, pose,
-              item.scaleX || 1, item.scaleY || 1,
-              baseCharOpacity,
-              nowSec, effectiveLinePose, isAltIdle,
-              false,
-              spriteTarget,
-              item.shader || null
-            );
-            drawCharacterSpriteAttachments(
-              ctx, spriteSheet, item.x, item.y,
-              item.scaleX || 1, item.scaleY || 1,
-              baseCharOpacity, nowSec, spriteTarget,
-              item.shader || null, true
-            );
+            const combinedShader = (hasActiveShader(item.shader) ? item.shader : null) ||
+              (hasActiveShader(spriteSheet.shader) ? spriteSheet.shader : null);
+            const hasAttachments = Array.isArray(spriteSheet.attachments) && spriteSheet.attachments.length > 0;
+
+            if (combinedShader && hasAttachments) {
+              drawCharacterWithShader(ctx, combinedShader, targetCtx => {
+                drawCharacterSpriteAttachments(
+                  targetCtx, spriteSheet, item.x, item.y,
+                  item.scaleX || 1, item.scaleY || 1,
+                  baseCharOpacity, nowSec, spriteTarget,
+                  null, false, true
+                );
+                drawSpriteSheetCharacter(
+                  targetCtx, spriteSheet, item.x, item.y, pose,
+                  item.scaleX || 1, item.scaleY || 1,
+                  baseCharOpacity,
+                  nowSec, effectiveLinePose, isAltIdle,
+                  false,
+                  spriteTarget,
+                  null, true
+                );
+                drawCharacterSpriteAttachments(
+                  targetCtx, spriteSheet, item.x, item.y,
+                  item.scaleX || 1, item.scaleY || 1,
+                  baseCharOpacity, nowSec, spriteTarget,
+                  null, true, true
+                );
+              });
+            } else {
+              drawCharacterSpriteAttachments(
+                ctx, spriteSheet, item.x, item.y,
+                item.scaleX || 1, item.scaleY || 1,
+                baseCharOpacity, nowSec, spriteTarget,
+                item.shader || null, false
+              );
+              drawSpriteSheetCharacter(
+                ctx, spriteSheet, item.x, item.y, pose,
+                item.scaleX || 1, item.scaleY || 1,
+                baseCharOpacity,
+                nowSec, effectiveLinePose, isAltIdle,
+                false,
+                spriteTarget,
+                item.shader || null
+              );
+              drawCharacterSpriteAttachments(
+                ctx, spriteSheet, item.x, item.y,
+                item.scaleX || 1, item.scaleY || 1,
+                baseCharOpacity, nowSec, spriteTarget,
+                item.shader || null, true
+              );
+            }
 
             // Render Erect Spooky "Cover Character" (Cov Char) overlay ONLY when stage lightning is enabled in Erect mode
             const isErectLightningStage = Boolean(

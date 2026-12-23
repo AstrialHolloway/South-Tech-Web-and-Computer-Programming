@@ -2939,7 +2939,7 @@
       "id": "char-gf",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-2",
+      "lineId": "gf",
       "name": "GF Character",
       "x": 820,
       "y": 1164,
@@ -2973,7 +2973,7 @@
         "rimAngle": -90,
         "ignoreBlack": true
       },
-      "strumlineIndex": 2
+      "isGfCharacter": true
     },
     {
       "id": "char-opponent",
@@ -3010,7 +3010,8 @@
         "rimIntensity": 0.75,
         "rimDistance": 13,
         "rimFeather": 0,
-        "rimAngle": 180,
+        "rimAngle": 0,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       }
     },
@@ -3049,7 +3050,8 @@
         "rimIntensity": 0.75,
         "rimDistance": 13,
         "rimFeather": 0,
-        "rimAngle": -45,
+        "rimAngle": 180,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       }
     },

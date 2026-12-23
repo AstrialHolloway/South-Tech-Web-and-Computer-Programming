@@ -2797,7 +2797,7 @@
       "id": "char-gf",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-2",
+      "lineId": "gf",
       "name": "GF Character",
       "x": 820,
       "y": 1164,
@@ -2812,26 +2812,27 @@
       "cornerRadius": 0,
       "shader": {
         "deltaScale": true,
-        "brightness": -60,
+        "brightness": -25,
         "contrast": 10,
-        "saturation": -65,
+        "saturation": -25,
         "hue": -30,
         "blur": 0,
         "tintEnabled": false,
-        "tintColor": "#2e1a47",
+        "tintColor": "#000000",
         "tintAlpha": 0,
         "bloomEnabled": false,
         "bloomIntensity": 0.45,
         "bloomRadius": 16,
         "rimEnabled": true,
         "rimColor": "#ffffff",
-        "rimIntensity": 0.75,
+        "rimIntensity": 1,
         "rimDistance": 13,
         "rimFeather": 0,
-        "rimAngle": 135,
+        "rimAngle": -50,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       },
-      "strumlineIndex": 2
+      "isGfCharacter": true
     },
     {
       "id": "char-player",
@@ -2868,6 +2869,7 @@
         "rimDistance": 6,
         "rimFeather": 2.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       }
     },
@@ -2906,6 +2908,7 @@
         "rimDistance": 13,
         "rimFeather": 0,
         "rimAngle": -90,
+        "rimThreshold": 0.6,
         "ignoreBlack": true
       }
     },
@@ -5217,8 +5220,8 @@
       "type": "image",
       "name": "overlayAdd",
       "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliteratedErect/overlayAdd.png",
-      "x": -1275,
-      "y": -854,
+      "x": -1242,
+      "y": -1060,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 0.15,
@@ -5228,32 +5231,11 @@
       "rotation": 0,
       "cornerRadius": 0,
       "originTopLeft": true,
-      "blend": "add",
-      "shader": {
-        "deltaScale": true,
-        "brightness": 0,
-        "contrast": 0,
-        "saturation": 0,
-        "hue": 0,
-        "blur": 0,
-        "tintEnabled": false,
-        "tintColor": "#2e1a47",
-        "tintAlpha": 0,
-        "bloomEnabled": false,
-        "bloomIntensity": 0.45,
-        "bloomRadius": 16,
-        "rimEnabled": false,
-        "rimColor": "#e2e8f0",
-        "rimIntensity": 0.75,
-        "rimDistance": 4,
-        "rimFeather": 1.5,
-        "rimAngle": -90,
-        "ignoreBlack": true
-      }
+      "blend": "add"
     }
   ],
   "cameraSpeed": 2,
   "stageName": "qtStageObliteratedErect",
-  "sectionName": "QT Rewired",
-  "subCategory": "Obliterated"
+  "subCategory": "Obliterated",
+  "sectionName": "QT Rewired"
 }

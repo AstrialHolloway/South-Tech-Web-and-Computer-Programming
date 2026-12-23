@@ -387,6 +387,7 @@ function getDefaultStageItemShader() {
         rimDistance: 4,
         rimFeather: 1.5,
         rimAngle: -90,
+        rimThreshold: 0.1,
         ignoreBlack: true
       };
     }
@@ -436,6 +437,7 @@ function getDefaultStageItemShader() {
       setVal('st-fx-rim-distance', fx.rimDistance ?? 4);
       setVal('st-fx-rim-feather', fx.rimFeather ?? 1.5);
       setVal('st-fx-rim-intensity', fx.rimIntensity ?? 0.75);
+      setVal('st-fx-rim-threshold', fx.rimThreshold ?? 0.1);
       setChk('st-fx-ignore-black', fx.ignoreBlack !== false);
     }
 
@@ -517,6 +519,9 @@ function getDefaultStageItemShader() {
         '    <label class="block text-[10px] text-slate-300">Glow (0–1)',
         '      <input id="st-fx-rim-intensity" type="number" min="0" max="1" step="0.05" value="0.75" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
         '    </label>',
+        '    <label class="block text-[10px] text-slate-300 col-span-2">Threshold (0–1, GF: 0.1, KB: 0.25)',
+        '      <input id="st-fx-rim-threshold" type="number" min="0" max="1" step="0.01" value="0.1" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '    </label>',
         '  </div>',
         '  <label class="flex items-center gap-2 pt-1 text-[11px] text-slate-200 cursor-pointer">',
         '    <input id="st-fx-ignore-black" type="checkbox" checked class="h-3.5 w-3.5 accent-amber-400" />',
@@ -557,6 +562,7 @@ function getDefaultStageItemShader() {
 ['st-fx-rim-distance', 'rimDistance', 'num'],
 ['st-fx-rim-feather', 'rimFeather', 'num'],
 ['st-fx-rim-intensity', 'rimIntensity', 'num'],
+['st-fx-rim-threshold', 'rimThreshold', 'num'],
 ['st-fx-ignore-black', 'ignoreBlack', 'bool']
 ];
 bindings.forEach(([id, key, type]) => {
@@ -1658,7 +1664,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         if (item.gradientColor !== undefined && (typeof item.gradientColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.gradientColor))) invalid('gradientColor must be a hex color.');
         if (item.gradientAngle !== undefined && (!Number.isFinite(item.gradientAngle) || item.gradientAngle < 0 || item.gradientAngle > 359)) invalid('gradientAngle must be between 0 and 359 degrees.');
         if (item.antialias !== undefined && typeof item.antialias !== 'boolean') invalid('antialias must be true or false.');
-        ['hasOutline', 'cropped', 'originTopLeft', 'aboveVideoEvents'].forEach(key => {
+        ['hasOutline', 'cropped', 'originTopLeft', 'aboveVideoEvents', 'isGfCharacter'].forEach(key => {
           if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
         if (item.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(item.cropDir)) invalid('unknown crop direction.');
@@ -1686,7 +1692,24 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const lines = getSongStrumLines(song);
       portable.items.forEach(item => {
         delete item._startedAt;
-        if (item.type !== 'character' || item.role !== 'custom') return;
+        if (item.type !== 'character') return;
+        const isGfItem = Boolean(
+          item.isGfCharacter ||
+          item.lineId === 'gf' ||
+          item.id === 'char-gf' ||
+          /^gf(?:\s+character)?$/i.test(String(item.name || '').trim())
+        );
+        if (isGfItem) {
+          item.isGfCharacter = true;
+          item.role = 'custom';
+          item.lineId = 'gf';
+          if (!item.name || /^strumline-\d+\s+character$/i.test(item.name.trim())) {
+            item.name = 'GF Character';
+          }
+          delete item.strumlineIndex;
+          return;
+        }
+        if (item.role !== 'custom') return;
         const index = lines.findIndex(line => line.id === item.lineId);
         if (index === -1) return;
         if (item.name === `${lines[index].id} Character`) {
@@ -1700,14 +1723,47 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
     function remapStageStrumLineReferences(stage, song) {
       if (!stage || !Array.isArray(stage.items)) return 0;
-      const lines = getSongStrumLines(song);
+      let lines = getSongStrumLines(song);
       const customLineIndexes = lines
         .map((line, index) => line.id === 'opponent' || line.id === 'player' ? -1 : index)
         .filter(index => index !== -1);
       let nextFallbackLine = 0;
       let skipped = 0;
       stage.items = stage.items.filter(item => {
-        if (!item || item.type !== 'character' || item.role !== 'custom') return true;
+        if (!item || item.type !== 'character') return true;
+        const isGfItem = Boolean(
+          item.isGfCharacter ||
+          item.lineId === 'gf' ||
+          item.id === 'char-gf' ||
+          /^gf(?:\s+character)?$/i.test(String(item.name || '').trim())
+        );
+        if (isGfItem) {
+          let gfLine = lines.find(l => l && (l.id === 'gf' || l.isGfStrum));
+          if (!gfLine && song && typeof ensureSongStrumLines === 'function') {
+            const mutableLines = ensureSongStrumLines(song);
+            gfLine = {
+              id: 'gf',
+              isGfStrum: true,
+              attachment: 'custom',
+              x: 0.5,
+              playable: false,
+              visible: false,
+              preset: 'dad',
+              characterName: 'gf'
+            };
+            const playerIdx = mutableLines.findIndex(l => l && l.id === 'player');
+            if (playerIdx > 0) mutableLines.splice(playerIdx, 0, gfLine);
+            else mutableLines.push(gfLine);
+            lines = mutableLines;
+          }
+          item.isGfCharacter = true;
+          item.role = 'custom';
+          item.lineId = gfLine ? gfLine.id : 'gf';
+          delete item.strumlineIndex;
+          return true;
+        }
+
+        if (item.role !== 'custom') return true;
         if (item.strumlineIndex !== undefined &&
             (!Number.isInteger(item.strumlineIndex) || item.strumlineIndex < 1 || item.strumlineIndex > MAX_STRUMLINES)) {
           throw new Error('Custom character strumlineIndex must be a whole number from 1 to 5.');

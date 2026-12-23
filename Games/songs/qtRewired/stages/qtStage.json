@@ -59,7 +59,7 @@
       "id": "char-gf",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-2",
+      "lineId": "gf",
       "name": "GF Character",
       "x": 727,
       "y": 795,
@@ -70,27 +70,31 @@
       "opacity": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 3,
+        "hue": -10,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.25,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      },
       "rotation": 0,
       "cornerRadius": 0,
-      "strumlineIndex": 2
-    },
-    {
-      "id": "char-opponent",
-      "type": "character",
-      "role": "opponent",
-      "name": "QT",
-      "x": 380,
-      "y": 920,
-      "scaleX": 1,
-      "scaleY": 1,
-      "opacity": 1,
-      "rotation": 0,
-      "cornerRadius": 0,
-      "scrollX": 1,
-      "scrollY": 1,
-      "coordinateSpace": "vslice",
-      "originTopLeft": true,
-      "blend": "normal"
+      "isGfCharacter": true
     },
     {
       "id": "char-player",
@@ -108,7 +112,69 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "originTopLeft": false,
-      "blend": "normal"
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 3,
+        "hue": -10,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.25,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      }
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "QT",
+      "x": 380,
+      "y": 920,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "originTopLeft": true,
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 3,
+        "hue": -10,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.25,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      }
     },
     {
       "id": "st-image-1797444610521-522",
@@ -144,7 +210,182 @@
       "rotation": 0,
       "cornerRadius": 0,
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": true,
+        "tintColor": "#c986bd",
+        "tintAlpha": 1,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      }
+    },
+    {
+      "id": "st-sprite-1798059731035-634",
+      "type": "spritesheet",
+      "name": "overlay",
+      "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/common/gradientManager.xml",
+      "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/common/gradientManager.png",
+      "animations": {
+        "overlay-Killer": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Killer"
+          }
+        ],
+        "overlay-Normal": [
+          {
+            "x": 2600,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Normal"
+          }
+        ]
+      },
+      "defaultAnimation": "overlay-Normal",
+      "looping": true,
+      "frameRate": 24,
+      "flipX": false,
+      "x": -654,
+      "y": -60,
+      "scaleX": 1,
+      "scaleY": 1,
+      "rotation": 0,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "add",
+      "cornerRadius": 0,
+      "animationPrefixes": {
+        "overlay-Killer": "overlay-Killer",
+        "overlay-Normal": "overlay-Normal"
+      },
+      "atlasFrames": [
+        {
+          "x": 1,
+          "y": 1,
+          "width": 2596,
+          "height": 1176,
+          "rawWidth": 2596,
+          "rawHeight": 1176,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": 0,
+          "frameWidth": 2600,
+          "frameHeight": 1197,
+          "name": "overlay-Killer"
+        },
+        {
+          "x": 2600,
+          "y": 1,
+          "width": 2596,
+          "height": 1176,
+          "rawWidth": 2596,
+          "rawHeight": 1176,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": 0,
+          "frameWidth": 2600,
+          "frameHeight": 1197,
+          "name": "overlay-Normal"
+        }
+      ],
+      "isTextureAtlas": false,
+      "atlasData": null,
+      "_animKeys": [
+        "overlay-Killer",
+        "overlay-Normal"
+      ],
+      "_animKeysRef": {
+        "overlay-Killer": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Killer"
+          }
+        ],
+        "overlay-Normal": [
+          {
+            "x": 2600,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Normal"
+          }
+        ]
+      },
+      "originTopLeft": true,
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0.25,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      }
     }
   ],
   "cameraPositions": {
@@ -162,7 +403,7 @@
     }
   },
   "cameraSpeed": 2,
-  "sectionName": "QT Rewired",
+  "stageName": "qtStage",
   "subCategory": "Blissful",
-  "stageName": "qtStage"
+  "sectionName": "QT Rewired"
 }

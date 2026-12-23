@@ -5601,7 +5601,8 @@ grid.append(
 makeNum('Angle (°)', 'rimAngle', -90, { min: '-180', max: '180', step: '5' }),
 makeNum('Width (px)', 'rimDistance', 4, { min: '1', max: '40', step: '1' }),
 makeNum('Rim Blur (px)', 'rimFeather', 1.5, { min: '0', max: '20', step: '0.5' }),
-makeNum('Glow (0–1)', 'rimIntensity', 0.75, { min: '0', max: '1', step: '0.05' })
+makeNum('Glow (0–1)', 'rimIntensity', 0.75, { min: '0', max: '1', step: '0.05' }),
+makeNum('Threshold (0–1)', 'rimThreshold', 0.1, { min: '0', max: '1', step: '0.01' })
 );
 body.append(topRow, grid, makeCheck('Keep Black Lineart Dark', 'ignoreBlack', true));
 }));

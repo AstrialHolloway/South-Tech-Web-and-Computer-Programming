@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Obliterated",
   "bpm": 245,
-  "exportedAt": "2026-12-23T05:18:45.390Z",
+  "exportedAt": "2026-12-23T20:49:37.537Z",
   "events": [
     {
       "time": 0,
@@ -439,7 +439,7 @@
       "duration": 0.9,
       "speed": 1,
       "ease": "expoOut",
-      "aboveVideoEvents": false,
+      "aboveVideoEvents": true,
       "disableAfter": false
     },
     {
@@ -455,16 +455,16 @@
       "removeVideo": false
     },
     {
-      "time": 101966.87,
+      "time": 102061.224,
       "type": "cover-slide",
       "lineId": "opponent",
       "direction": "top",
       "color": "#000000",
       "blur": 40,
-      "duration": 0.4,
+      "duration": 0.15,
       "speed": 1,
       "ease": "expoOut",
-      "aboveVideoEvents": false,
+      "aboveVideoEvents": true,
       "disableAfter": true,
       "reverse": true
     },

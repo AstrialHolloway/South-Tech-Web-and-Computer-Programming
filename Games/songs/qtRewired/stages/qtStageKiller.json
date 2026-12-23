@@ -137,6 +137,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "cornerRadius": 0,
+      "blend": "normal",
       "_animKeys": [
         "static anim"
       ],
@@ -187,9 +189,7 @@
             "name": "static anim0003"
           }
         ]
-      },
-      "cornerRadius": 0,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-sprite-1797812600485-292",
@@ -309,6 +309,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "cornerRadius": 0,
+      "blend": "normal",
       "_animKeys": [
         "static anim"
       ],
@@ -359,9 +361,7 @@
             "name": "static anim0003"
           }
         ]
-      },
-      "cornerRadius": 0,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-image-1797813515792-282",
@@ -458,7 +458,7 @@
       "id": "char-gf",
       "type": "character",
       "role": "custom",
-      "lineId": "strumline-2",
+      "lineId": "gf",
       "name": "GF Character",
       "x": 727,
       "y": 795,
@@ -492,7 +492,7 @@
         "rimAngle": -90,
         "ignoreBlack": true
       },
-      "strumlineIndex": 2
+      "isGfCharacter": true
     },
     {
       "id": "char-player",
@@ -921,6 +921,9 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "cornerRadius": 0,
+      "originTopLeft": true,
+      "blend": "add",
       "_animKeys": [
         "tv lights animated",
         "blue",
@@ -1054,10 +1057,7 @@
             "name": "red"
           }
         ]
-      },
-      "cornerRadius": 0,
-      "originTopLeft": true,
-      "blend": "add"
+      }
     },
     {
       "id": "st-image-1797444610521-522",
@@ -1212,35 +1212,140 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       }
     },
     {
-      "id": "st-shape-1797817137114-853",
-      "type": "shape",
-      "shape": "square",
-      "name": "Overlay (Temp till shaders are supported if possible)",
-      "x": 637,
-      "y": 596,
-      "scaleX": 20,
-      "scaleY": 12.3,
+      "id": "st-sprite-1798058134155-180",
+      "type": "spritesheet",
+      "name": "overlay",
+      "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/common/gradientManager.xml",
+      "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/common/gradientManager.png",
+      "animations": {
+        "overlay-Killer": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Killer"
+          }
+        ],
+        "overlay-Normal": [
+          {
+            "x": 2600,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Normal"
+          }
+        ]
+      },
+      "defaultAnimation": "overlay-Killer",
+      "looping": true,
+      "frameRate": 24,
+      "flipX": false,
+      "x": -654,
+      "y": -60,
+      "scaleX": 1,
+      "scaleY": 1,
+      "rotation": 0,
+      "opacity": 1,
       "scrollX": 1,
       "scrollY": 1,
-      "rotation": 0,
-      "cornerRadius": 0,
-      "opacity": 0,
-      "fillColor": "#4d0021",
-      "strokeColor": "#0b0814",
-      "hasOutline": false,
-      "strokeWidth": 4,
-      "gradientEnabled": true,
-      "gradientColor": "#4d0013",
-      "gradientAngle": 0,
-      "antialias": true,
-      "cropped": false,
-      "cropDir": "top",
       "coordinateSpace": "vslice",
-      "blend": "normal"
+      "blend": "add",
+      "cornerRadius": 0,
+      "animationPrefixes": {
+        "overlay-Killer": "overlay-Killer",
+        "overlay-Normal": "overlay-Normal"
+      },
+      "atlasFrames": [
+        {
+          "x": 1,
+          "y": 1,
+          "width": 2596,
+          "height": 1176,
+          "rawWidth": 2596,
+          "rawHeight": 1176,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": 0,
+          "frameWidth": 2600,
+          "frameHeight": 1197,
+          "name": "overlay-Killer"
+        },
+        {
+          "x": 2600,
+          "y": 1,
+          "width": 2596,
+          "height": 1176,
+          "rawWidth": 2596,
+          "rawHeight": 1176,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": 0,
+          "frameWidth": 2600,
+          "frameHeight": 1197,
+          "name": "overlay-Normal"
+        }
+      ],
+      "isTextureAtlas": false,
+      "atlasData": null,
+      "_animKeys": [
+        "overlay-Killer",
+        "overlay-Normal"
+      ],
+      "_animKeysRef": {
+        "overlay-Killer": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Killer"
+          }
+        ],
+        "overlay-Normal": [
+          {
+            "x": 2600,
+            "y": 1,
+            "width": 2596,
+            "height": 1176,
+            "rawWidth": 2596,
+            "rawHeight": 1176,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2600,
+            "frameHeight": 1197,
+            "name": "overlay-Normal"
+          }
+        ]
+      },
+      "originTopLeft": true
     }
   ],
   "cameraPositions": {

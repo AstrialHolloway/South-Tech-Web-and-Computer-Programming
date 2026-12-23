@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blissful",
   "bpm": 138,
-  "exportedAt": "2026-12-20T02:41:35.912Z",
+  "exportedAt": "2026-12-23T21:17:38.482Z",
   "events": [
     {
       "time": -4000,
@@ -24,6 +24,16 @@
       "stopSounds": false
     },
     {
+      "time": -4000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "dance right",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE",
+      "holdFirstFrameBefore": false
+    },
+    {
       "time": -3478.261,
       "type": "play-sound",
       "lineId": "opponent",
@@ -38,6 +48,15 @@
       "time": 51,
       "type": "character-focus",
       "lineId": "opponent"
+    },
+    {
+      "time": 51,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "dance left",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
     },
     {
       "time": 6957,
@@ -194,6 +213,24 @@
       "camSpeed": 1
     },
     {
+      "time": 143369.565,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "pre dance",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 145452.898,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "caramelldansen",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 153043.478,
       "type": "play-animation",
       "lineId": "player",
@@ -207,6 +244,15 @@
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 153043.478,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
     },
     {
       "time": 154783,
