@@ -3183,6 +3183,8 @@ function findLoopAnimationName(sheet, animName) {
       const validColor = color => color == null || (typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color));
       const pickIconFields = icon => {
         const fields = {};
+        if (typeof icon.iconName === 'string' && icon.iconName.trim()) fields.iconName = icon.iconName.trim();
+        if (typeof icon.category === 'string' && icon.category.trim()) fields.category = icon.category.trim();
         if (typeof icon.flip === 'boolean') fields.flip = icon.flip;
         if (validColor(icon.healthColor) && icon.healthColor) fields.healthColor = icon.healthColor;
         if (typeof icon.noAntialias === 'boolean') fields.noAntialias = icon.noAntialias;
@@ -3219,10 +3221,11 @@ function findLoopAnimationName(sheet, animName) {
         const icon = icons[side];
         if (icon == null) return;
         const image = normalizeImageUrl(icon.image);
-        const validPreset = icon.preset === 'custom' || Object.prototype.hasOwnProperty.call(healthIconPresets, icon.preset);
+        const isGhIcon = typeof icon.preset === 'string' && icon.preset.startsWith('gh-icon:');
+        const validPreset = icon.preset === 'custom' || isGhIcon || Object.prototype.hasOwnProperty.call(healthIconPresets, icon.preset);
         if (typeof icon !== 'object' || !validPreset ||
             (image != null && !isValidHealthIconImage(image)) ||
-            (icon.preset === 'custom' && !image) ||
+            ((icon.preset === 'custom' || isGhIcon) && !image) ||
             !validColor(icon.healthColor)) {
           console.warn(`Invalid ${side} health icon`);
           return;
