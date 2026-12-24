@@ -1125,7 +1125,10 @@
       },
 
       parseHex(hex) {
-        const clean = String(hex || '#000000').replace(/^#/, '');
+        const normalized = typeof window.normalizeAnyColorToHex === 'function'
+          ? window.normalizeAnyColorToHex(hex, '#000000')
+          : String(hex || '#000000');
+        const clean = normalized.replace(/^#/, '');
         if (!/^[0-9a-f]{6}$/i.test(clean)) return;
         return [
           parseInt(clean.slice(0, 2), 16),
@@ -1159,92 +1162,180 @@
         this.lastTickPerf = null;
       },
 
-      trigger(ev, song) {
-        if (!ev || !song) return false;
+      resolveTargetItems(ev, song) {
         const items = song?.customStage?.items;
-        if (!Array.isArray(items)) return false;
-        const item = items.find(it => it && it.id === ev.stageItemId);
-        if (!item) return false;
+        if (!Array.isArray(items)) return [];
 
-        if (!this.initialShaders.has(item.id)) {
-          this.initialShaders.set(item.id, {
-            item,
-            shader: item.shader ? JSON.parse(JSON.stringify(item.shader)) : null
+        const targetIds = new Set();
+        if (Array.isArray(ev.stageItemIds)) {
+          ev.stageItemIds.forEach(id => {
+            if (typeof id === 'string' && id) targetIds.add(id);
           });
         }
+        if (typeof ev.stageItemId === 'string' && ev.stageItemId) {
+          targetIds.add(ev.stageItemId);
+        }
 
-        const fx = this.ensureItemShader(item);
+        const shaderCapable = items.filter(it => it && ['image', 'spritesheet', 'character'].includes(it.type));
+        if (targetIds.has('__all__')) return shaderCapable;
+        if (targetIds.has('__all_chars__')) return shaderCapable.filter(it => it.type === 'character');
+        if (targetIds.has('__all_props__')) return shaderCapable.filter(it => it.type !== 'character');
+
+        return shaderCapable.filter(it => targetIds.has(it.id));
+      },
+
+      trigger(ev, song) {
+        if (!ev || !song) return false;
+
         const ease = ev.ease || 'linear';
         const rawDur = parseFloat(ev.duration);
         const dur = ease === 'instant' ? 0 : (Number.isFinite(rawDur) ? Math.max(0, Math.min(99, rawDur)) : 0);
 
-        const numTweens = [];
-        const colorTweens = [];
-        const addNum = (key, targetVal) => {
-          const tVal = Number(targetVal);
-          if (!Number.isFinite(tVal)) return;
-          const sVal = Number.isFinite(Number(fx[key])) ? Number(fx[key]) : 0;
-          if (dur <= 0) fx[key] = tVal;
-          else numTweens.push({ key, start: sVal, end: tVal });
-        };
-
-        if (ev.changeColorFx) {
-          addNum('blur', ev.blur ?? 0);
-          addNum('hue', ev.hue ?? 0);
-          addNum('saturation', ev.saturation ?? 0);
-          addNum('brightness', ev.brightness ?? 0);
-          addNum('contrast', ev.contrast ?? 0);
-        }
-
-        if (ev.changeBloom) {
-          const enabled = Boolean(ev.bloomEnabled);
-          fx.bloomEnabled = enabled;
-          addNum('bloomIntensity', enabled ? (ev.bloomIntensity ?? 0.45) : 0);
-          addNum('bloomRadius', ev.bloomRadius ?? 16);
-        }
-
-        if (ev.changeTint) {
-          const enabled = Boolean(ev.tintEnabled);
-          const targetAlpha = enabled ? (Number(ev.tintAlpha) || 0.25) : 0;
-          if (enabled) fx.tintEnabled = true;
-          addNum('tintAlpha', targetAlpha);
-          if (ev.tintColor) {
-            if (dur <= 0) fx.tintColor = ev.tintColor;
-            else colorTweens.push({ key: 'tintColor', start: fx.tintColor || ev.tintColor, end: ev.tintColor });
+        if (ev.revertAllShaders) {
+          if (!this.initialShaders.size) {
+            this.tweens.clear();
+            return true;
           }
-          if (dur <= 0 && !enabled) fx.tintEnabled = false;
-        }
+          const defaults = this.getDefaultShader();
+          for (const [id, entry] of this.initialShaders.entries()) {
+            const item = entry.item;
+            if (!item) continue;
+            this.tweens.delete(id);
 
-        if (ev.changeRim) {
-          const enabled = Boolean(ev.rimEnabled);
-          const targetInt = enabled ? (Number(ev.rimIntensity) ?? 0.75) : 0;
-          if (enabled) fx.rimEnabled = true;
-          fx.ignoreBlack = ev.ignoreBlack !== false;
-          addNum('rimAngle', ev.rimAngle ?? -90);
-          addNum('rimDistance', ev.rimDistance ?? 4);
-          addNum('rimFeather', ev.rimFeather ?? 1.5);
-          addNum('rimIntensity', targetInt);
-          if (ev.rimThreshold !== undefined) addNum('rimThreshold', ev.rimThreshold);
-          if (ev.rimColor) {
-            if (dur <= 0) fx.rimColor = ev.rimColor;
-            else colorTweens.push({ key: 'rimColor', start: fx.rimColor || ev.rimColor, end: ev.rimColor });
+            if (dur <= 0) {
+              if (entry.shader === null) delete item.shader;
+              else item.shader = JSON.parse(JSON.stringify(entry.shader));
+              continue;
+            }
+
+            const orig = entry.shader ? { ...defaults, ...entry.shader } : { ...defaults, tintAlpha: 0, bloomIntensity: 0, rimIntensity: 0 };
+            const fx = this.ensureItemShader(item);
+            const numTweens = [];
+            const colorTweens = [];
+
+            if (orig.tintEnabled) fx.tintEnabled = true;
+            if (orig.bloomEnabled) fx.bloomEnabled = true;
+            if (orig.rimEnabled) fx.rimEnabled = true;
+            fx.ignoreBlack = orig.ignoreBlack !== false;
+
+            ['blur', 'hue', 'saturation', 'brightness', 'contrast', 'bloomIntensity', 'bloomRadius', 'tintAlpha', 'rimAngle', 'rimDistance', 'rimFeather', 'rimIntensity', 'rimThreshold'].forEach(key => {
+              const sVal = Number.isFinite(Number(fx[key])) ? Number(fx[key]) : 0;
+              const eVal = Number.isFinite(Number(orig[key])) ? Number(orig[key]) : 0;
+              if (Math.abs(eVal - sVal) > 0.0001) {
+                numTweens.push({ key, start: sVal, end: eVal });
+              } else {
+                fx[key] = eVal;
+              }
+            });
+
+            ['tintColor', 'rimColor'].forEach(key => {
+              if (orig[key] && fx[key] && orig[key].toLowerCase() !== fx[key].toLowerCase()) {
+                colorTweens.push({ key, start: fx[key], end: orig[key] });
+              } else if (orig[key]) {
+                fx[key] = orig[key];
+              }
+            });
+
+            if (numTweens.length || colorTweens.length) {
+              this.tweens.set(id, {
+                item,
+                fx,
+                numTweens,
+                colorTweens,
+                duration: dur,
+                elapsed: 0,
+                ease,
+                disableTintOnEnd: !orig.tintEnabled,
+                disableRimOnEnd: !orig.rimEnabled
+              });
+              if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+            } else if (entry.shader === null) {
+              delete item.shader;
+            }
           }
-          if (dur <= 0 && !enabled) fx.rimEnabled = false;
+          return true;
         }
 
-        if (dur > 0 && (numTweens.length || colorTweens.length)) {
-          this.tweens.set(item.id, {
-            item,
-            fx,
-            numTweens,
-            colorTweens,
-            duration: dur,
-            elapsed: 0,
-            ease,
-            disableTintOnEnd: Boolean(ev.changeTint && !ev.tintEnabled),
-            disableRimOnEnd: Boolean(ev.changeRim && !ev.rimEnabled)
-          });
-          if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+        const targetItems = this.resolveTargetItems(ev, song);
+        if (!targetItems.length) return false;
+
+        for (const item of targetItems) {
+          if (!this.initialShaders.has(item.id)) {
+            this.initialShaders.set(item.id, {
+              item,
+              shader: item.shader ? JSON.parse(JSON.stringify(item.shader)) : null
+            });
+          }
+
+          const fx = this.ensureItemShader(item);
+          const numTweens = [];
+          const colorTweens = [];
+          const addNum = (key, targetVal) => {
+            const tVal = Number(targetVal);
+            if (!Number.isFinite(tVal)) return;
+            const sVal = Number.isFinite(Number(fx[key])) ? Number(fx[key]) : 0;
+            if (dur <= 0) fx[key] = tVal;
+            else numTweens.push({ key, start: sVal, end: tVal });
+          };
+
+          if (ev.changeColorFx) {
+            addNum('blur', ev.blur ?? 0);
+            addNum('hue', ev.hue ?? 0);
+            addNum('saturation', ev.saturation ?? 0);
+            addNum('brightness', ev.brightness ?? 0);
+            addNum('contrast', ev.contrast ?? 0);
+          }
+
+          if (ev.changeBloom) {
+            const enabled = Boolean(ev.bloomEnabled);
+            fx.bloomEnabled = enabled;
+            addNum('bloomIntensity', enabled ? (ev.bloomIntensity ?? 0.45) : 0);
+            addNum('bloomRadius', ev.bloomRadius ?? 16);
+          }
+
+          if (ev.changeTint) {
+            const enabled = Boolean(ev.tintEnabled);
+            const targetAlpha = enabled ? (Number(ev.tintAlpha) || 0.25) : 0;
+            if (enabled) fx.tintEnabled = true;
+            addNum('tintAlpha', targetAlpha);
+            if (ev.tintColor) {
+              if (dur <= 0) fx.tintColor = ev.tintColor;
+              else colorTweens.push({ key: 'tintColor', start: fx.tintColor || ev.tintColor, end: ev.tintColor });
+            }
+            if (dur <= 0 && !enabled) fx.tintEnabled = false;
+          }
+
+          if (ev.changeRim) {
+            const enabled = Boolean(ev.rimEnabled);
+            const targetInt = enabled ? (Number(ev.rimIntensity) ?? 0.75) : 0;
+            if (enabled) fx.rimEnabled = true;
+            fx.ignoreBlack = ev.ignoreBlack !== false;
+            addNum('rimAngle', ev.rimAngle ?? -90);
+            addNum('rimDistance', ev.rimDistance ?? 4);
+            addNum('rimFeather', ev.rimFeather ?? 1.5);
+            addNum('rimIntensity', targetInt);
+            if (ev.rimThreshold !== undefined) addNum('rimThreshold', ev.rimThreshold);
+            if (ev.rimColor) {
+              if (dur <= 0) fx.rimColor = ev.rimColor;
+              else colorTweens.push({ key: 'rimColor', start: fx.rimColor || ev.rimColor, end: ev.rimColor });
+            }
+            if (dur <= 0 && !enabled) fx.rimEnabled = false;
+          }
+
+          if (dur > 0 && (numTweens.length || colorTweens.length)) {
+            this.tweens.set(item.id, {
+              item,
+              fx,
+              numTweens,
+              colorTweens,
+              duration: dur,
+              elapsed: 0,
+              ease,
+              disableTintOnEnd: Boolean(ev.changeTint && !ev.tintEnabled),
+              disableRimOnEnd: Boolean(ev.changeRim && !ev.rimEnabled)
+            });
+            if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+          }
         }
         return true;
       },
@@ -2305,6 +2396,7 @@
       MediaController.stopAll();
       EventVideoController.stop();
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
 
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
       const playerNotes = GameState.notes.filter(note => isPlayerNote(note, AppState.activeSong)).length;
@@ -3384,6 +3476,7 @@
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
@@ -3396,6 +3489,7 @@
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
@@ -3405,6 +3499,7 @@
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
@@ -3415,21 +3510,28 @@
       MediaController.stopAll();
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
       switchScreen('menu');
     });
 
-    document.getElementById('btn-res-retry').addEventListener('click', startGameplay);
+    document.getElementById('btn-res-retry').addEventListener('click', () => {
+      StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      startGameplay();
+    });
     document.getElementById('btn-res-share').addEventListener('click', () => {
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       switchScreen('menu');
       generateShareExportCode();
       showMenuPanel('panel-share');
     });
     document.getElementById('btn-res-menu').addEventListener('click', () => {
       StageElementTweenController.reset();
+      if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       switchScreen('menu');
     });
 

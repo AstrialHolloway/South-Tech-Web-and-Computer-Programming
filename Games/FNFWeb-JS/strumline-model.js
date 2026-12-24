@@ -493,18 +493,14 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
   if (event.type === 'change-shader') {
     if (typeof StageShaderTweenController !== 'undefined') {
       const targetId = String(event.stageItemId || '');
-      if (targetId.startsWith('group:')) {
+      if (targetId.startsWith('group:') && (!Array.isArray(event.stageItemIds) || !event.stageItemIds.length)) {
         const groups =
           (song && song.customStage && Array.isArray(song.customStage.groups) && song.customStage.groups) ||
           (typeof AppState !== 'undefined' && AppState.activeSong?.customStage?.groups) ||
           new Array();
         const group = groups.find(g => g && `group:${g.id}` === targetId);
         if (!group || !Array.isArray(group.itemIds) || !group.itemIds.length) return false;
-        let ok = false;
-        group.itemIds.forEach(itemId => {
-          if (StageShaderTweenController.trigger({ ...event, stageItemId: itemId }, song)) ok = true;
-        });
-        return ok;
+        return StageShaderTweenController.trigger({ ...event, stageItemIds: group.itemIds }, song);
       }
       return StageShaderTweenController.trigger(event, song);
     }

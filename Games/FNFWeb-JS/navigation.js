@@ -4,7 +4,10 @@
     function switchScreen(screenName) {
       if (screenName === 'editor' && promptToRestoreStudioDraft()) return;
       const previousScreen = AppState.screen;
-      if (screenName !== 'game') stopGameplayVisualizer();
+      if (screenName !== 'game') {
+        stopGameplayVisualizer();
+        if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      }
       if (screenName !== 'menu') listeningBind = null;
       AppState.screen = screenName;
       ['splash', 'title', 'menu', 'game', 'editor'].forEach(name => {

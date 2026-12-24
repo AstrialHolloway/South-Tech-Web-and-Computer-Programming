@@ -1586,8 +1586,45 @@ const _animateMaskPool = [];
       }
     })();
 
-     function parseHexRgb01(hex, fallback) {
-      const clean = String(hex || '').replace(/^#/, '');
+    function normalizeAnyColorToHex(raw, fallbackHex = '#ffffff') {
+      if (typeof raw !== 'string') return fallbackHex;
+      const s = raw.trim();
+      if (!s) return fallbackHex;
+
+      // 1. 0xAARRGGBB (HaxeFlixel / OpenFL format, e.g. 0xFFB09AB1) or 0xRRGGBB
+      const oxMatch = /^0x([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(s);
+      if (oxMatch) {
+        const hex = oxMatch[1].length === 8 ? oxMatch[1].slice(2) : oxMatch[1];
+        return '#' + hex.toLowerCase();
+      }
+
+      // 2. #RRGGBB, #AARRGGBB, #RGB, or bare 6-digit hex (B09AB1)
+      const hashMatch = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(s);
+      if (hashMatch) {
+        let hex = hashMatch[1];
+        if (hex.length === 3) {
+          hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        } else if (hex.length === 8) {
+          // Support #AARRGGBB if pasted with # instead of 0x
+          hex = hex.slice(2);
+        }
+        return '#' + hex.toLowerCase();
+      }
+
+      // 3. rgb(r, g, b) or rgba(r, g, b, a)
+      const rgbMatch = /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)/i.exec(s);
+      if (rgbMatch) {
+        const toByte = n => Math.max(0, Math.min(255, Math.round(Number(n) || 0))).toString(16).padStart(2, '0');
+        return '#' + toByte(rgbMatch[1]) + toByte(rgbMatch[2]) + toByte(rgbMatch[3]);
+      }
+
+      return fallbackHex;
+    }
+    window.normalizeAnyColorToHex = normalizeAnyColorToHex;
+
+    function parseHexRgb01(hex, fallback) {
+      const normalized = normalizeAnyColorToHex(hex, '');
+      const clean = normalized.replace(/^#/, '');
       if (!/^[0-9a-f]{6}$/i.test(clean)) return fallback || new Array(0, 0, 0);
       return new Array(
         parseInt(clean.slice(0, 2), 16) / 255,
@@ -3311,7 +3348,7 @@ function findLoopAnimationName(sheet, animName) {
 
     async function loadGithubHealthIconPresets() {
       try {
-        const apiUrl = ['https:/', 'https://github.com', 'repos', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'contents', 'Games', 'songs', 'baseGame', 'images', 'Icons'].join('/');
+        const apiUrl = ['https:/', 'api' + '.github.com', 'repos', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'contents', 'Games', 'songs', 'baseGame', 'images', 'Icons'].join('/');
         const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
         if (!res.ok) return;
         const entries = await res.json();

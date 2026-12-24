@@ -17,7 +17,8 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 1
     },
     {
       "id": "st-layer-1797812680962",
@@ -189,7 +190,8 @@
             "name": "static anim0003"
           }
         ]
-      }
+      },
+      "zIndex": 2
     },
     {
       "id": "st-sprite-1797812600485-292",
@@ -361,7 +363,8 @@
             "name": "static anim0003"
           }
         ]
-      }
+      },
+      "zIndex": 3
     },
     {
       "id": "st-image-1797813515792-282",
@@ -378,7 +381,8 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 4
     },
     {
       "id": "st-image-1797813403683-55",
@@ -395,7 +399,8 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 5
     },
     {
       "id": "st-image-1797444567123-93",
@@ -433,6 +438,49 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      },
+      "zIndex": 6
+    },
+    {
+      "id": "st-image-1798143396420-579",
+      "type": "image",
+      "name": "tvShine",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/obliterated/tv_shine.png",
+      "x": -306,
+      "y": 572,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 0.99,
+      "scrollY": 0.99,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "originTopLeft": true,
+      "zIndex": 7,
+      "shader": {
+        "deltaScale": true,
+        "brightness": 0,
+        "contrast": 0,
+        "saturation": 0,
+        "hue": 0,
+        "blur": 0,
+        "tintEnabled": true,
+        "tintColor": "#b09ab1",
+        "tintAlpha": 1,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": false,
+        "rimColor": "#e2e8f0",
+        "rimIntensity": 0.75,
+        "rimDistance": 4,
+        "rimFeather": 1.5,
+        "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       }
     },
@@ -452,7 +500,8 @@
       "rotation": 0,
       "cornerRadius": 0,
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 8
     },
     {
       "id": "char-gf",
@@ -474,7 +523,7 @@
       "shader": {
         "deltaScale": true,
         "brightness": -30,
-        "contrast": 35,
+        "contrast": 25,
         "saturation": -60,
         "hue": -20,
         "blur": 0,
@@ -490,9 +539,11 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
       },
-      "isGfCharacter": true
+      "isGfCharacter": true,
+      "zIndex": 9
     },
     {
       "id": "char-player",
@@ -530,8 +581,10 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 10
     },
     {
       "id": "st-shape-1797807583012-225",
@@ -558,7 +611,8 @@
       "cropped": false,
       "cropDir": "top",
       "coordinateSpace": "vslice",
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 11
     },
     {
       "id": "st-layer-1797808779160",
@@ -585,7 +639,8 @@
       "cropped": false,
       "cropDir": "top",
       "coordinateSpace": "vslice",
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 12
     },
     {
       "id": "st-image-1797807732945-345",
@@ -602,7 +657,8 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 13
     },
     {
       "id": "char-opponent",
@@ -640,8 +696,10 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 14
     },
     {
       "id": "st-sprite-1797812751104-160",
@@ -1057,7 +1115,8 @@
             "name": "red"
           }
         ]
-      }
+      },
+      "zIndex": 15
     },
     {
       "id": "st-image-1797444610521-522",
@@ -1095,8 +1154,10 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 16
     },
     {
       "id": "st-image-1797727070287-826",
@@ -1124,7 +1185,7 @@
         "blur": 0,
         "tintEnabled": true,
         "tintColor": "#b09ab1",
-        "tintAlpha": 0.25,
+        "tintAlpha": 1,
         "bloomEnabled": false,
         "bloomIntensity": 0.45,
         "bloomRadius": 16,
@@ -1134,8 +1195,10 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 17
     },
     {
       "id": "st-image-1797817400560-459",
@@ -1173,8 +1236,10 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
+        "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 18
     },
     {
       "id": "st-image-1797817456940-185",
@@ -1214,7 +1279,8 @@
         "rimAngle": -90,
         "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 19
     },
     {
       "id": "st-sprite-1798058134155-180",
@@ -1307,6 +1373,7 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
       "_animKeys": [
         "overlay-Killer",
         "overlay-Normal"
@@ -1345,7 +1412,7 @@
           }
         ]
       },
-      "originTopLeft": true
+      "zIndex": 20
     }
   ],
   "cameraPositions": {

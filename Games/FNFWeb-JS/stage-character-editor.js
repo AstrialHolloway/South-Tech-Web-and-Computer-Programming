@@ -389,18 +389,56 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
             : 'bg-[#0b0717] border-[#291e47] text-slate-300 hover:border-[#ff2a85]'
         }`;
 
+        const moveStageLayerTo = (fromItemId, toItemId) => {
+          if (!fromItemId || !toItemId || fromItemId === toItemId) return;
+          const realItems = AppState.activeSong.customStage.items;
+          const fromRealIdx = realItems.findIndex(it => it && it.id === fromItemId);
+          const toRealIdx = realItems.findIndex(it => it && it.id === toItemId);
+          if (fromRealIdx === -1 || toRealIdx === -1 || fromRealIdx === toRealIdx) return;
+
+          recordStudioHistory();
+          const [moved] = realItems.splice(fromRealIdx, 1);
+          realItems.splice(toRealIdx, 0, moved);
+          realItems.forEach((it, i) => {
+            if (it && typeof it === 'object') it.zIndex = i + 1;
+          });
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageLayerList();
+          renderStageEditorCanvas();
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+        };
+
         const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.type === 'image' ? 'IMG' : item.type === 'video' ? 'VID' : item.type === 'spritesheet' ? 'XML' : (item.shape || 'SHAPE').toUpperCase();
         row.innerHTML = `
-          <div class="flex items-center gap-1.5 truncate">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
             <span class="cursor-grab text-slate-500">☰</span>
-            <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300">${badge}</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/60 font-mono-code text-[9px] text-cyan-300 shrink-0">${badge}</span>
             <span class="truncate stage-layer-name"></span>
           </div>
-          <span class="text-[10px] font-mono-code text-slate-500">Z:${idx + 1}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="btn-z-up px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-500 hover:text-black text-[10px] font-bold text-slate-300 disabled:opacity-30" title="Move Back (Lower Z-Index)">▲</button>
+            <button type="button" class="btn-z-down px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-500 hover:text-black text-[10px] font-bold text-slate-300 disabled:opacity-30" title="Move Forward (Higher Z-Index)">▼</button>
+            <span class="text-[10px] font-mono-code text-slate-400 ml-0.5">Z:${idx + 1}</span>
+          </div>
         `;
         row.querySelector('.stage-layer-name').textContent = item.name;
 
-        row.addEventListener('click', () => {
+        const upBtn = row.querySelector('.btn-z-up');
+        const downBtn = row.querySelector('.btn-z-down');
+        upBtn.disabled = idx === 0;
+        downBtn.disabled = idx === items.length - 1;
+        upBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (idx > 0) moveStageLayerTo(item.id, items[idx - 1].id);
+        });
+        downBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (idx < items.length - 1) moveStageLayerTo(item.id, items[idx + 1].id);
+        });
+
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
           EditorState.selectedStageId = item.id;
           if (item.type === 'character' && (item.role === 'opponent' || item.role === 'player')) {
             editorCamPreview.stageTarget = item.role;
@@ -413,28 +451,31 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
           renderStageEditorCanvas();
         });
 
-        row.addEventListener('dragstart', () => {
-          EditorState.draggedLayerIdx = idx;
+        row.addEventListener('dragstart', (e) => {
+          EditorState.draggedLayerId = item.id;
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', item.id);
+          }
           row.classList.add('opacity-50');
         });
         row.addEventListener('dragend', () => {
-          row.classList.remove('opacity-50');
+          EditorState.draggedLayerId = null;
+          row.classList.remove('opacity-50', 'border-amber-400');
         });
         row.addEventListener('dragover', (e) => {
           e.preventDefault();
+          row.classList.add('border-amber-400');
+        });
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('border-amber-400');
         });
         row.addEventListener('drop', (e) => {
           e.preventDefault();
-          const fromIdx = EditorState.draggedLayerIdx;
-          const toIdx = idx;
-          if (fromIdx === null || fromIdx === toIdx) return;
-          recordStudioHistory();
-          const moved = items.splice(fromIdx, 1)[0];
-          items.splice(toIdx, 0, moved);
-          AppState.activeSong.customStage.modified = true;
-          EditorState.draggedLayerIdx = null;
-          updateStudioCustomBadge();
-          renderStageLayerList();
+          row.classList.remove('border-amber-400');
+          const fromId = EditorState.draggedLayerId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+          EditorState.draggedLayerId = null;
+          moveStageLayerTo(fromId, item.id);
         });
 
         container.appendChild(row);
@@ -7483,4 +7524,100 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
   } else {
     setupFormatToggles();
   }
+})();
+(function enableUniversalFlexibleColorInputs() {
+  function toHex6(raw, fallback = '#ffffff') {
+    if (typeof window.normalizeAnyColorToHex === 'function') {
+      return window.normalizeAnyColorToHex(raw, fallback);
+    }
+    if (typeof raw !== 'string') return fallback;
+    const s = raw.trim();
+    const ox = /^0x([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(s);
+    if (ox) return '#' + (ox[1].length === 8 ? ox[1].slice(2) : ox[1]).toLowerCase();
+    const hx = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(s);
+    if (hx) {
+      let h = hx[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      else if (h.length === 8) h = h.slice(2);
+      return '#' + h.toLowerCase();
+    }
+    const rgb = /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)/i.exec(s);
+    if (rgb) {
+      const b = n => Math.max(0, Math.min(255, Math.round(Number(n) || 0))).toString(16).padStart(2, '0');
+      return '#' + b(rgb[1]) + b(rgb[2]) + b(rgb[3]);
+    }
+    return fallback;
+  }
+
+  function enhanceColorInput(colorEl) {
+    if (!colorEl || colorEl.tagName !== 'INPUT' || colorEl.type !== 'color') return;
+    if (colorEl.dataset.flexColorEnhanced === '1') return;
+    // Skip if already wrapped by createFlexibleColorControl
+    if (colorEl.nextElementSibling && colorEl.nextElementSibling.tagName === 'INPUT' && colorEl.nextElementSibling.type === 'text') {
+      colorEl.dataset.flexColorEnhanced = '1';
+      return;
+    }
+    colorEl.dataset.flexColorEnhanced = '1';
+
+    const txt = document.createElement('input');
+    txt.type = 'text';
+    txt.value = (colorEl.value || '#ffffff').toUpperCase();
+    txt.placeholder = '#Hex / 0xFF... / rgb()';
+    txt.title = 'Paste #B09AB1, 0xFFB09AB1, or rgb(176, 154, 177)';
+    txt.className = 'w-24 shrink-0 rounded border border-slate-600 bg-black px-1.5 py-0.5 font-mono text-[11px] text-white focus:border-cyan-400 focus:outline-none';
+
+    colorEl.style.width = '32px';
+    colorEl.style.minWidth = '32px';
+    colorEl.style.flexShrink = '0';
+
+    const syncFromPicker = () => {
+      if (document.activeElement !== txt) {
+        txt.value = (colorEl.value || '#ffffff').toUpperCase();
+      }
+    };
+    colorEl.addEventListener('input', syncFromPicker);
+    colorEl.addEventListener('change', syncFromPicker);
+
+    const applyTextColor = (commitChange) => {
+      const parsed = toHex6(txt.value, '');
+      if (!parsed) return;
+      if (colorEl.value.toLowerCase() !== parsed) {
+        colorEl.value = parsed;
+        colorEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (commitChange) {
+        txt.value = parsed.toUpperCase();
+        colorEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    };
+
+    txt.addEventListener('input', () => applyTextColor(false));
+    txt.addEventListener('change', () => applyTextColor(true));
+    txt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyTextColor(true);
+        txt.blur();
+      }
+    });
+
+    colorEl.insertAdjacentElement('afterend', txt);
+  }
+
+  function scanAllColorInputs(root = document) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('input[type="color"]').forEach(enhanceColorInput);
+  }
+
+  scanAllColorInputs();
+  const obs = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      m.addedNodes.forEach(node => {
+        if (node.nodeType !== 1) return;
+        if (node.matches && node.matches('input[type="color"]')) enhanceColorInput(node);
+        else scanAllColorInputs(node);
+      });
+    }
+  });
+  obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
 })();

@@ -2476,7 +2476,8 @@
       'camera-movement': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Movement.png',
       'camera-position': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Position.png',
       'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png',
-      'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png'
+      'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png',
+      'change-shader': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/shader.png'
     };
 
     const loadedEventIconCache = {};
@@ -3064,10 +3065,10 @@
             <button id="cne-close-btn" type="button" class="rounded bg-slate-800/90 px-2 py-0.5 text-xs text-slate-300 hover:bg-rose-700 hover:text-white">✕</button>
           </div>
         </div>
-        <div class="grid grid-cols-[64px_1fr] gap-3 rounded-b-xl rounded-tr-xl border border-slate-600 bg-[#141418]/95 p-3">
-          <div class="flex flex-col gap-1.5">
-            <div id="cne-stack-list" class="flex max-h-[210px] flex-col gap-1.5 overflow-y-auto"></div>
-            <button id="cne-add-btn" type="button" title="Add event at this timestamp" class="flex h-8 w-full items-center justify-center rounded-md border border-emerald-500 bg-emerald-950/90 text-lg font-bold text-emerald-400 hover:bg-emerald-800/70">+</button>
+        <div class="grid grid-cols-[64px_1fr] items-stretch gap-3 rounded-b-xl rounded-tr-xl border border-slate-600 bg-[#141418]/95 p-3">
+          <div class="flex min-h-0 flex-col gap-1.5">
+            <div id="cne-stack-list" class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto"></div>
+            <button id="cne-add-btn" type="button" title="Add event at this timestamp" class="flex h-8 shrink-0 w-full items-center justify-center rounded-md border border-emerald-500 bg-emerald-950/90 text-lg font-bold text-emerald-400 hover:bg-emerald-800/70">+</button>
           </div>
           <div id="cne-form-body" class="min-w-0 space-y-2.5"></div>
         </div>
@@ -3209,6 +3210,81 @@
       // Right inspector form matching Codename Engine
       const formBody = document.getElementById('cne-form-body');
       formBody.replaceChildren();
+
+      const createFlexibleColorControl = (initialVal, fallbackHex, onCommit, compact = false) => {
+        const normalizeHex = (raw, fb) => {
+          if (typeof window.normalizeAnyColorToHex === 'function') {
+            return window.normalizeAnyColorToHex(raw, fb);
+          }
+          const clean = String(raw || '').trim();
+          const ox = /^0x([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(clean);
+          if (ox) return '#' + (ox[1].length === 8 ? ox[1].slice(2) : ox[1]).toLowerCase();
+          const hx = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(clean);
+          if (hx) {
+            let h = hx[1];
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            else if (h.length === 8) h = h.slice(2);
+            return '#' + h.toLowerCase();
+          }
+          const rgb = /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)/i.exec(clean);
+          if (rgb) {
+            const b = n => Math.max(0, Math.min(255, Math.round(Number(n) || 0))).toString(16).padStart(2, '0');
+            return '#' + b(rgb[1]) + b(rgb[2]) + b(rgb[3]);
+          }
+          return fb;
+        };
+
+        const startHex = normalizeHex(initialVal, fallbackHex);
+        const wrap = document.createElement('div');
+        wrap.className = compact ? 'flex items-center gap-1' : 'flex items-center gap-1.5 w-full';
+
+        const picker = document.createElement('input');
+        picker.type = 'color';
+        picker.dataset.flexColorEnhanced = '1';
+        picker.value = startHex;
+        picker.className = compact
+          ? 'h-6 w-8 shrink-0 cursor-pointer rounded border border-slate-600 bg-black'
+          : 'h-8 w-10 shrink-0 cursor-pointer rounded border border-slate-500 bg-black px-0.5';
+
+        const textInp = document.createElement('input');
+        textInp.type = 'text';
+        textInp.value = startHex.toUpperCase();
+        textInp.placeholder = '#B09AB1 / 0xFFB09AB1 / rgb(...)';
+        textInp.title = 'Accepts #RRGGBB, 0xAARRGGBB, or rgb(r, g, b)';
+        textInp.className = compact
+          ? 'w-24 rounded border border-slate-600 bg-black px-1.5 py-0.5 font-mono text-[11px] text-white'
+          : 'min-w-0 flex-1 rounded-md border border-slate-500 bg-black px-2 py-1 font-mono text-xs text-white';
+
+        picker.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        picker.addEventListener('input', () => {
+          textInp.value = picker.value.toUpperCase();
+          onCommit(picker.value);
+        });
+        picker.addEventListener('change', () => {
+          textInp.value = picker.value.toUpperCase();
+          onCommit(picker.value);
+          scheduleStudioDraftSave();
+        });
+
+        textInp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        textInp.addEventListener('input', () => {
+          const parsed = normalizeHex(textInp.value, '');
+          if (parsed) {
+            picker.value = parsed;
+            onCommit(parsed);
+          }
+        });
+        textInp.addEventListener('change', () => {
+          const parsed = normalizeHex(textInp.value, picker.value);
+          picker.value = parsed;
+          textInp.value = parsed.toUpperCase();
+          onCommit(parsed);
+          scheduleStudioDraftSave();
+        });
+
+        wrap.append(picker, textInp);
+        return wrap;
+      };
 
       const headerRow = document.createElement('div');
       headerRow.className = 'flex items-center justify-between gap-2';
@@ -4304,20 +4380,13 @@
           formBody.append(volWrap, pitchWrap, loopLabel);
         }
       } else if (currentEvent.type === 'camera-flash') {
-        const colorWrap = document.createElement('label');
-        colorWrap.className = 'block space-y-1 text-xs text-slate-200';
-        colorWrap.appendChild(document.createTextNode('Flash Color'));
-        const colorInput = document.createElement('input');
-        colorInput.type = 'color';
-        colorInput.value = currentEvent.color || '#ffffff';
-        colorInput.className = 'h-8 w-full cursor-pointer rounded border border-slate-500 bg-black px-1';
-        colorInput.addEventListener('focus', () => {
-          recordStudioHistory();
-        }, { once: true });
-        colorInput.addEventListener('input', () => {
-          currentEvent.color = colorInput.value;
-        });
-        colorWrap.appendChild(colorInput);
+        const colorWrap = document.createElement('div');
+        colorWrap.className = 'space-y-1 text-xs text-slate-200';
+        const colorLbl = document.createElement('div');
+        colorLbl.textContent = 'Flash Color (#Hex / 0xFF... / rgb)';
+        colorWrap.append(colorLbl, createFlexibleColorControl(currentEvent.color, '#ffffff', val => {
+          currentEvent.color = val;
+        }));
 
         const durWrap = document.createElement('label');
         durWrap.className = 'block space-y-1 text-xs text-slate-200';
@@ -4557,15 +4626,23 @@
         subContainer.className = 'max-h-[250px] space-y-2 overflow-y-auto pr-1';
 
         const makeSubInput = (labelText, type, key, defaultVal, attrs = {}) => {
+          if (type === 'color') {
+            const wrap = document.createElement('div');
+            wrap.className = 'space-y-1 text-[11px] text-slate-200';
+            const lbl = document.createElement('div');
+            lbl.textContent = labelText;
+            wrap.append(lbl, createFlexibleColorControl(currentEvent[key], defaultVal, val => {
+              currentEvent[key] = val;
+            }));
+            return wrap;
+          }
           const wrap = document.createElement('label');
           wrap.className = 'block space-y-1 text-[11px] text-slate-200';
           wrap.appendChild(document.createTextNode(labelText));
           const input = document.createElement('input');
           input.type = type;
           input.value = currentEvent[key] !== undefined ? currentEvent[key] : defaultVal;
-          input.className = type === 'color'
-            ? 'h-7 w-full cursor-pointer rounded border border-slate-500 bg-black px-1'
-            : 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          input.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
           Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
           input.addEventListener('focus', () => {
             recordStudioHistory();
@@ -5329,17 +5406,13 @@
         });
         dirWrap.appendChild(dirSel);
 
-        const colorWrap = document.createElement('label');
-        colorWrap.className = 'block space-y-1 text-xs text-slate-200';
-        colorWrap.appendChild(document.createTextNode('Cover Color'));
-        const colorInput = document.createElement('input');
-        colorInput.type = 'color';
-        colorInput.value = currentEvent.color || '#000000';
-        colorInput.className = 'h-8 w-full cursor-pointer rounded border border-slate-500 bg-black px-1';
-        colorInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
-        colorInput.addEventListener('input', () => { currentEvent.color = colorInput.value; });
-        colorInput.addEventListener('change', () => scheduleStudioDraftSave());
-        colorWrap.appendChild(colorInput);
+        const colorWrap = document.createElement('div');
+        colorWrap.className = 'space-y-1 text-xs text-slate-200';
+        const colorLbl = document.createElement('div');
+        colorLbl.textContent = 'Cover Color (#Hex / 0xFF... / rgb)';
+        colorWrap.append(colorLbl, createFlexibleColorControl(currentEvent.color, '#000000', val => {
+          currentEvent.color = val;
+        }));
 
         const makeCoverNum = (labelText, key, defaultVal, attrs = {}) => {
           const wrap = document.createElement('label');
@@ -5424,50 +5497,124 @@
         if (!song.customStage || !Array.isArray(song.customStage.items)) {
           song.customStage = createDefaultStageData(song);
         }
-        const stageItems = song.customStage.items;
+        const stageItems = song.customStage.items.filter(
+          it => it && ['image', 'spritesheet', 'character'].includes(it.type)
+        );
         const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
 
-        const isValidGroup = stageGroups.some(g => `group:${g.id}` === currentEvent.stageItemId);
-        const isValidItem = stageItems.some(it => it.id === currentEvent.stageItemId);
-        if (!isValidGroup && !isValidItem) {
-          currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
-        }
-
-        const itemWrap = document.createElement('label');
-        itemWrap.className = 'block space-y-1 text-[11px] text-slate-200';
-        itemWrap.appendChild(document.createTextNode('Target Stage Item / Group'));
-        const itemSel = document.createElement('select');
-        itemSel.className = 'w-full rounded-md border border-purple-500/70 bg-black px-2 py-1 text-xs text-white';
-
-        if (stageGroups.length > 0) {
-          const grpOg = document.createElement('optgroup');
-          grpOg.label = 'Groups (Multi-Edit)';
-          stageGroups.forEach(grp => {
-            const opt = document.createElement('option');
-            opt.value = `group:${grp.id}`;
-            opt.textContent = `📁 ${grp.name || 'Unnamed Group'}`;
-            grpOg.appendChild(opt);
+        // Hydrate multi-select IDs (supports legacy single stageItemId, group:id, and stageItemIds[])
+        const selectedIds = new Set();
+        if (Array.isArray(currentEvent.stageItemIds)) {
+          currentEvent.stageItemIds.forEach(id => {
+            if (typeof id === 'string' && id) selectedIds.add(id);
           });
-          itemSel.appendChild(grpOg);
+        }
+        if (typeof currentEvent.stageItemId === 'string' && currentEvent.stageItemId) {
+          if (currentEvent.stageItemId.startsWith('group:')) {
+            const grp = stageGroups.find(g => `group:${g.id}` === currentEvent.stageItemId);
+            if (grp && Array.isArray(grp.itemIds)) {
+              grp.itemIds.forEach(id => selectedIds.add(id));
+            }
+          } else {
+            selectedIds.add(currentEvent.stageItemId);
+          }
+        }
+        if (!selectedIds.size && stageItems[0]) {
+          selectedIds.add(stageItems[0].id);
         }
 
-        const itemsOg = document.createElement('optgroup');
-        itemsOg.label = 'Stage Items';
-        stageItems.forEach((it, idx) => {
-          const opt = document.createElement('option');
-          opt.value = it.id;
-          opt.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
-          itemsOg.appendChild(opt);
-        });
-        itemSel.appendChild(itemsOg);
-        itemSel.value = currentEvent.stageItemId;
-        itemSel.addEventListener('change', () => {
+        const syncSelectedTargets = () => {
+          const arr = Array.from(selectedIds);
+          currentEvent.stageItemIds = arr;
+          currentEvent.stageItemId = arr[0] || '';
+        };
+        syncSelectedTargets();
+
+        const revertAllBox = document.createElement('div');
+        revertAllBox.className = 'rounded-md border border-emerald-500/50 bg-emerald-950/30 p-2';
+        const revertAllLbl = document.createElement('label');
+        revertAllLbl.className = 'flex items-center gap-2 text-xs font-bold text-emerald-200 cursor-pointer';
+        const revertAllChk = document.createElement('input');
+        revertAllChk.type = 'checkbox';
+        revertAllChk.checked = Boolean(currentEvent.revertAllShaders);
+        revertAllChk.className = 'h-4 w-4 accent-emerald-400';
+        revertAllLbl.append(revertAllChk, document.createTextNode('Revert all elements to original shaders'));
+        revertAllBox.appendChild(revertAllLbl);
+        shaderContainer.appendChild(revertAllBox);
+
+        const targetWrap = document.createElement('div');
+        targetWrap.className = 'space-y-1.5 rounded-md border border-purple-500/50 bg-black/65 p-2';
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-1 text-[10px]';
+        const topTitle = document.createElement('span');
+        topTitle.className = 'font-bold text-purple-300';
+        topTitle.textContent = `Targets (${selectedIds.size})`;
+
+        const quickRow = document.createElement('div');
+        quickRow.className = 'flex gap-1';
+        const checkboxes = [];
+
+        const applyQuickSet = (ids) => {
           recordStudioHistory();
-          currentEvent.stageItemId = itemSel.value;
+          selectedIds.clear();
+          ids.forEach(id => selectedIds.add(id));
+          checkboxes.forEach(({ id, chk }) => { chk.checked = selectedIds.has(id); });
+          topTitle.textContent = `Targets (${selectedIds.size})`;
+          syncSelectedTargets();
           scheduleStudioDraftSave();
+        };
+
+        const quickPresets = [
+          ['All', () => stageItems.map(i => i.id)],
+          ['Chars', () => stageItems.filter(i => i.type === 'character').map(i => i.id)],
+          ['Props', () => stageItems.filter(i => i.type !== 'character').map(i => i.id)],
+          ['None', () => []]
+        ];
+        stageGroups.forEach(grp => {
+          if (grp && Array.isArray(grp.itemIds) && grp.itemIds.length) {
+            quickPresets.push([`📁 ${grp.name || 'Group'}`, () => grp.itemIds.slice()]);
+          }
         });
-        itemWrap.appendChild(itemSel);
-        shaderContainer.appendChild(itemWrap);
+        quickPresets.forEach(([lbl, fn]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'rounded bg-slate-800 hover:bg-purple-700 px-1.5 py-0.5 text-[9px] font-bold text-slate-200';
+          b.textContent = lbl;
+          b.addEventListener('click', () => applyQuickSet(fn()));
+          quickRow.appendChild(b);
+        });
+        topBar.append(topTitle, quickRow);
+
+        const listBox = document.createElement('div');
+        listBox.className = 'max-h-24 overflow-y-auto space-y-1 pr-1';
+
+        stageItems.forEach((it, idx) => {
+          const row = document.createElement('label');
+          row.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer hover:text-white';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = selectedIds.has(it.id);
+          chk.className = 'h-3.5 w-3.5 accent-purple-400';
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            if (chk.checked) selectedIds.add(it.id);
+            else selectedIds.delete(it.id);
+            topTitle.textContent = `Targets (${selectedIds.size})`;
+            syncSelectedTargets();
+            scheduleStudioDraftSave();
+          });
+          const tag = it.type === 'character' ? '[CHAR]' : it.type === 'spritesheet' ? '[XML]' : '[IMG]';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'truncate';
+          nameSpan.textContent = `${tag} ${it.name || `${it.type || 'Element'} #${idx + 1}`}`;
+          row.append(chk, nameSpan);
+          listBox.appendChild(row);
+          checkboxes.push({ id: it.id, chk });
+        });
+
+        targetWrap.append(topBar, listBox);
+        shaderContainer.appendChild(targetWrap);
 
         const makeNum = (labelText, key, defaultVal, attrs = {}) => {
           const wrap = document.createElement('label');
@@ -5493,16 +5640,12 @@
           return wrap;
         };
 
-        const makeColor = (key, defaultHex) => {
-          const inp = document.createElement('input');
-          inp.type = 'color';
-          inp.value = currentEvent[key] || defaultHex;
-          inp.className = 'h-6 w-12 cursor-pointer rounded border border-slate-600 bg-black';
-          inp.addEventListener('focus', () => recordStudioHistory(), { once: true });
-          inp.addEventListener('input', () => { currentEvent[key] = inp.value; });
-          inp.addEventListener('change', () => scheduleStudioDraftSave());
-          return inp;
-        };
+        const makeColor = (key, defaultHex) => createFlexibleColorControl(
+          currentEvent[key],
+          defaultHex,
+          val => { currentEvent[key] = val; },
+          true
+        );
 
         const makeCheck = (labelText, key, defaultVal = false) => {
           if (currentEvent[key] === undefined) currentEvent[key] = defaultVal;
@@ -5620,6 +5763,24 @@ makeNum('Threshold (0–1)', 'rimThreshold', 0.1, { min: '0', max: '1', step: '0
 );
 body.append(topRow, grid, makeCheck('Keep Black Lineart Dark', 'ignoreBlack', true));
 }));
+
+const syncRevertAllVisibility = () => {
+  const isRevert = Boolean(currentEvent.revertAllShaders);
+  targetWrap.classList.toggle('hidden', isRevert);
+  Array.from(shaderContainer.children).forEach(child => {
+    if (child !== revertAllBox && child !== timingGrid && child !== targetWrap) {
+      child.classList.toggle('hidden', isRevert);
+    }
+  });
+};
+syncRevertAllVisibility();
+revertAllChk.addEventListener('change', () => {
+  recordStudioHistory();
+  currentEvent.revertAllShaders = revertAllChk.checked;
+  syncRevertAllVisibility();
+  scheduleStudioDraftSave();
+});
+
 formBody.appendChild(shaderContainer);
 }
 scheduleStudioDraftSave();
