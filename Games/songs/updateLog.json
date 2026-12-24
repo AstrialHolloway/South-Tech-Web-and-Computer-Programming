@@ -12,6 +12,7 @@
       "[New] Added many new shader/blending types to stage editor",
       "[New] Added new cover slide event",
       "[Editor] Converted subtitle event fonts into a dropdown menu (and added a bunch of new fonts)",
+      "[Editor] Revamped the entierty of editor menues",
       "[Songs] Blissful (Erect Mix): Fixed stage offsets and updated Erect & Nightmare events",
       "[Songs] Recontainment: Fixed stage offsets, added camera movements to events, and made less laggy",
       "[Songs] Week 1: Fixed stage offsets, added camera movements to events",

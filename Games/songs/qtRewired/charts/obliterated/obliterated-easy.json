@@ -562391,13 +562391,12 @@
       },
       "gf": {
         "preset": "gf",
-        "label": "gf",
         "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
         "flip": false,
+        "healthColor": "#a5004d",
         "scale": 2,
         "offsetX": 0,
-        "offsetY": 0,
-        "healthColor": "#a5004d"
+        "offsetY": 0
       }
     }
   }

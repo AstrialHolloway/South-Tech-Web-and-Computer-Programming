@@ -1,17 +1,16 @@
 {
   "version": 1,
-  "characterName": "GF QT",
-  "sectionName": "QT Rewired",
   "parts": [],
   "icon": {
-    "preset": "gf",
-    "label": "gf",
+    "preset": "gh-icon:baseGame/images/Icons/gf.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
     "flip": false,
+    "healthColor": "#a5004d",
     "scale": 2,
     "offsetX": 0,
     "offsetY": 0,
-    "healthColor": "#a5004d"
+    "iconName": "GF",
+    "category": "Base Game"
   },
   "spriteSheet": {
     "format": "atlas",
@@ -708,7 +707,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "characterName": "GF QT"
+    }
   }
 }

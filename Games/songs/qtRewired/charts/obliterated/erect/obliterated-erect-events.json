@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Obliterated (Erect Mix)",
   "bpm": 160,
-  "exportedAt": "2026-12-22T20:01:04.391Z",
+  "exportedAt": "2026-12-24T22:58:17.922Z",
   "events": [
     {
       "time": 0,
@@ -56,19 +56,23 @@
       "lineId": "player"
     },
     {
-      "time": 15789,
+      "time": 13875,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 16125,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 17368.421,
       "type": "saw-attack",
       "numSawblades": 2
-    },
-    {
-      "time": 18158,
-      "type": "character-focus",
-      "lineId": "opponent"
     },
     {
       "time": 18750,
@@ -78,7 +82,7 @@
     {
       "time": 20107,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center"
     },
     {
       "time": 22105,
@@ -88,7 +92,14 @@
     {
       "time": 23265,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center"
+    },
+    {
+      "time": 24468.75,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 25263.158,
@@ -101,6 +112,20 @@
       "lineId": "opponent"
     },
     {
+      "time": 26812.5,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28125,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 28815.789,
       "type": "saw-attack",
       "numSawblades": 1
@@ -111,14 +136,44 @@
       "lineId": "opponent"
     },
     {
-      "time": 30567,
+      "time": 30000,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
-      "time": 31579,
+      "time": 30750,
       "type": "character-focus",
       "lineId": "player"
+    },
+    {
+      "time": 32343.75,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 33000,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 34500,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 35531.25,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 36315.789,
@@ -128,17 +183,14 @@
     {
       "time": 36316,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "center"
     },
     {
-      "time": 37401,
+      "time": 39000,
       "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 37870,
-      "type": "character-focus",
-      "lineId": "player"
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 43421.053,
@@ -181,9 +233,18 @@
       "numSawblades": 1
     },
     {
-      "time": 55263,
+      "time": 55125,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 56250,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 57631.579,
@@ -191,9 +252,11 @@
       "numSawblades": 1
     },
     {
-      "time": 61554,
+      "time": 58406.25,
       "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 62664,
@@ -211,14 +274,11 @@
       "numSawblades": 2
     },
     {
-      "time": 64737,
+      "time": 64500,
       "type": "character-focus",
-      "lineId": "opponent"
-    },
-    {
-      "time": 66316,
-      "type": "character-focus",
-      "lineId": "opponent"
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 67105,
@@ -238,7 +298,7 @@
     {
       "time": 69178,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "center"
     },
     {
       "time": 71052.263,
@@ -281,9 +341,16 @@
       "lineId": "opponent"
     },
     {
-      "time": 80526,
+      "time": 79688,
       "type": "character-focus",
       "lineId": "player"
+    },
+    {
+      "time": 84000,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 84473.737,
@@ -308,10 +375,10 @@
     {
       "time": 90000,
       "type": "character-focus",
-      "lineId": "player"
+      "lineId": "center"
     },
     {
-      "time": 96315,
+      "time": 95906,
       "type": "character-focus",
       "lineId": "player"
     },
@@ -366,24 +433,16 @@
       "numSawblades": 2
     },
     {
+      "time": 110531.25,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 112105,
       "type": "character-focus",
       "lineId": "player"
-    },
-    {
-      "time": 116250,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 116842,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 118421,
-      "type": "character-focus",
-      "lineId": "opponent"
     },
     {
       "time": 119210.263,
@@ -391,14 +450,14 @@
       "numSawblades": 2
     },
     {
+      "time": 119625,
+      "type": "character-focus",
+      "lineId": "opponent"
+    },
+    {
       "time": 121578.947,
       "type": "saw-attack",
       "numSawblades": 1
-    },
-    {
-      "time": 124736,
-      "type": "character-focus",
-      "lineId": "player"
     },
     {
       "time": 125526.316,
@@ -416,22 +475,33 @@
       "numSawblades": 2
     },
     {
+      "time": 131437.5,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 133218.75,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 134428,
       "type": "character-focus",
       "lineId": "player"
     },
     {
+      "time": 136312.5,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 141553,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 143053,
-      "type": "character-focus",
-      "lineId": "player"
-    },
-    {
-      "time": 146803,
       "type": "character-focus",
       "lineId": "player"
     },
@@ -449,6 +519,13 @@
       "disableAfter": false
     },
     {
+      "time": 147562.5,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
       "time": 150000,
       "type": "play-video",
       "lineId": "opponent",
@@ -460,7 +537,7 @@
       "fitBetweenBlackBars": true
     },
     {
-      "time": 154166.667,
+      "time": 154875,
       "type": "play-video",
       "lineId": "opponent",
       "videoUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/videos/obliteratedErectEdit.mp4",
@@ -471,7 +548,7 @@
       "fitBetweenBlackBars": true
     },
     {
-      "time": 178781.25,
+      "time": 179490,
       "type": "play-sound",
       "lineId": "opponent",
       "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/sounds/endingObliteratedErect.ogg",
@@ -482,7 +559,7 @@
       "stopSounds": false
     },
     {
-      "time": 179052.63,
+      "time": 179761,
       "type": "play-animation",
       "lineId": "opponent",
       "animation": "erect End",
@@ -491,7 +568,7 @@
       "context": "NONE"
     },
     {
-      "time": 179062.5,
+      "time": 179771,
       "type": "blackout",
       "lineId": "opponent",
       "fadeIn": true,
@@ -499,7 +576,7 @@
       "fadeTime": 0
     },
     {
-      "time": 179062.5,
+      "time": 179771,
       "type": "cover-slide",
       "lineId": "opponent",
       "direction": "left",
@@ -512,7 +589,7 @@
       "disableAfter": true
     },
     {
-      "time": 179156.25,
+      "time": 179865,
       "type": "blackout",
       "lineId": "opponent",
       "fadeIn": false,
@@ -520,7 +597,7 @@
       "fadeTime": 5
     },
     {
-      "time": 179531.25,
+      "time": 180240,
       "type": "play-animation",
       "lineId": "player",
       "animation": "exhale",
@@ -529,12 +606,12 @@
       "context": "NONE"
     },
     {
-      "time": 184021,
+      "time": 183000,
       "type": "character-focus",
       "lineId": "player"
     },
     {
-      "time": 188052.632,
+      "time": 188761,
       "type": "saw-attack",
       "numSawblades": 1,
       "gapBeats": 2,

@@ -561014,12 +561014,12 @@
         }
       },
       "gf": {
-        "preset": "dad",
-        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+        "preset": "gf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
         "flip": false,
-        "healthColor": "#af66ce",
+        "healthColor": "#a5004d",
         "scale": 2,
-        "offsetX": -7,
+        "offsetX": 0,
         "offsetY": 0
       }
     }
