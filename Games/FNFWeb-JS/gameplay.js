@@ -563,7 +563,8 @@
             executeSawAttack();
           }
 
-          const earlyDodged = Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
+          const isBotplay = Boolean(AppState?.options?.botplay);
+          const earlyDodged = !isBotplay && Math.abs(this.dodgePressedAtMs - strikeAtMs) <= hitWindowMs;
           if (earlyDodged) {
             this.dodgePressedAtMs = -Infinity; // consume early tap
             if (!isErectFinal) {
@@ -581,9 +582,23 @@
             strikeAtMs,
             hitWindowMs,
             resolved: false,
-            dodged: earlyDodged
+            dodged: earlyDodged || isBotplay
           };
           this.pendingAttacks.push(attackRecord);
+
+          // Botplay automatically dodges right as the saw strikes
+          if (isBotplay) {
+            this.schedule(attackDelaySec, () => {
+              if (!GameState.running || GameState.paused) return;
+              attackRecord.dodged = true;
+              if (!isErectFinal) {
+                const botDodgeAnim = behindPlayer
+                  ? (this.dodgeBackAnims[sawNumber] || 'dodge back')
+                  : (this.dodgeAnims[sawNumber] || 'dodge');
+                this.playPlayerAnim(botDodgeAnim, 0.45, sawNumber);
+              }
+            });
+          }
 
           this.schedule((attackDelayMs + hitWindowMs) / 1000, () => {
             attackRecord.resolved = true;
@@ -664,6 +679,7 @@
       }
     };
     window.addEventListener('keydown', (e) => {
+      if (AppState?.options?.botplay) return;
       if (e.code === 'Space' && GameState.running && !GameState.paused && !e.repeat) {
         SawAttackController.registerDodge();
       }

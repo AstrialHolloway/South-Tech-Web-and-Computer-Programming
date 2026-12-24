@@ -2245,10 +2245,28 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         });
       }
 
+      const getSectionSortRank = (sec) => {
+        const clean = String(sec || '').trim();
+        if (/^base\s*game\b/i.test(clean)) {
+          const subPart = clean.replace(/^base\s*game\s*(?:[—–-]\s*)?/i, '').trim();
+          if (!subPart) return { group: 0, sub: 0, label: clean };
+          const weekMatch = /^week\s*(\d+)\b/i.exec(subPart);
+          if (weekMatch) return { group: 0, sub: 10 + parseInt(weekMatch[1], 10), label: clean };
+          const weekendMatch = /^weekend\s*(\d+)\b/i.exec(subPart);
+          if (weekendMatch) return { group: 0, sub: 100 + parseInt(weekendMatch[1], 10), label: clean };
+          if (/^extra\b/i.test(subPart)) return { group: 0, sub: 200, label: clean };
+          return { group: 0, sub: 300, label: clean };
+        }
+        if (clean === 'Uncategorized') return { group: 2, sub: 0, label: clean };
+        return { group: 1, sub: 0, label: clean };
+      };
+
       const sortedSections = Array.from(bySection.keys()).sort((a, b) => {
-        if (a === 'Uncategorized') return 1;
-        if (b === 'Uncategorized') return -1;
-        return a.localeCompare(b);
+        const ra = getSectionSortRank(a);
+        const rb = getSectionSortRank(b);
+        if (ra.group !== rb.group) return ra.group - rb.group;
+        if (ra.sub !== rb.sub) return ra.sub - rb.sub;
+        return ra.label.localeCompare(rb.label);
       });
 
       sortedSections.forEach(secName => {
@@ -2288,6 +2306,24 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         ['spooky', 'Skid & Pump'],
         ['custom', 'Custom / Imported']
       ], githubPresetCatalog.characters, true);
+
+      if (!sel.dataset.topScrollBound) {
+        sel.dataset.topScrollBound = '1';
+        sel.addEventListener('pointerdown', () => {
+          const prevVal = sel.value;
+          const isBuiltIn = ['dad', 'bf', 'spooky', 'custom'].includes(prevVal);
+          if (isBuiltIn) {
+            sel.dataset.restoreBuiltInVal = prevVal;
+            sel.selectedIndex = -1;
+          }
+          sel.scrollTop = 0;
+        });
+        sel.addEventListener('blur', () => {
+          if (sel.selectedIndex === -1 && sel.dataset.restoreBuiltInVal) {
+            sel.value = sel.dataset.restoreBuiltInVal;
+          }
+        });
+      }
     }
 
     if (document.readyState === 'loading') {
@@ -6860,19 +6896,63 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       if (e.button === 0 && point.x >= eventColumnLeft) {
         const hitEventGroup = findEditorEventGroupAtPoint(point, song, eventColumnLeft);
         if (hitEventGroup) {
-          setSelectedEditorEvents(hitEventGroup.events, hitEventGroup.time);
+          const rawExisting = typeof getSelectedEditorEvents === 'function'
+            ? getSelectedEditorEvents()
+            : (Array.isArray(EditorState.selectedEvents) ? EditorState.selectedEvents : (Array.isArray(EditorState.selectedEditorEvents) ? EditorState.selectedEditorEvents : []));
+          const existingSelected = Array.isArray(rawExisting) ? rawExisting : [];
+          const alreadyInSelection = existingSelected.some(ev =>
+            hitEventGroup.events.includes(ev) || Math.abs((Number(ev?.time) || 0) - hitEventGroup.time) < 1
+          );
+
+          const isMultiMod = Boolean(e.shiftKey || e.ctrlKey || e.metaKey);
+          let nextSelected;
+          let toggleOffOnRelease = false;
+          if (isMultiMod) {
+            if (alreadyInSelection) {
+              nextSelected = existingSelected.slice();
+              toggleOffOnRelease = true;
+            } else {
+              nextSelected = Array.from(new Set([...existingSelected, ...hitEventGroup.events]));
+            }
+          } else if (alreadyInSelection && existingSelected.length > hitEventGroup.events.length) {
+            nextSelected = existingSelected.slice();
+          } else {
+            nextSelected = hitEventGroup.events.slice();
+          }
+
+          setSelectedEditorEvents(nextSelected, hitEventGroup.time);
+          const syncedSelection = typeof getSelectedEditorEvents === 'function'
+            ? getSelectedEditorEvents()
+            : nextSelected;
+          const finalSelection = (Array.isArray(syncedSelection) && syncedSelection.length >= nextSelected.length)
+            ? syncedSelection
+            : nextSelected;
+
           EditorState.eventPointerState = {
             startY: point.y,
             startClientX: e.clientX,
             startClientY: e.clientY,
-            originalTime: hitEventGroup.time,
-            currentTime: hitEventGroup.time,
+            anchorOriginalTime: hitEventGroup.time,
+            anchorCurrentTime: hitEventGroup.time,
+            hitGroupEvents: hitEventGroup.events.slice(),
+            toggleOffOnRelease,
+            isMultiMod,
+            totalSelectedCount: finalSelection.length,
+            originals: finalSelection.map(ev => ({ ev, origTime: ev.time })),
             preSnapshot: createStudioSnapshot(),
             moved: false
           };
           return;
         }
-        addEditorEventAtPoint(point);
+        // Dragging on empty space in the event column starts a marquee box; clicking adds a new event
+        EditorState.notePointerState = {
+          kind: 'pending-empty-event',
+          startX: point.x,
+          startY: point.y,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          additive: e.shiftKey
+        };
         return;
       }
       const hitNote = findEditorNoteAtPoint(point, song, colW, playheadY, curMs);
@@ -6922,10 +7002,22 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           const beatMs = 60000 / song.bpm;
           const snapDiv = parseInt(document.getElementById('ed-snap').value, 10) || 16;
           const stepMs = beatMs / (snapDiv / 4);
-          const deltaMs = (point.y - evState.startY) / 0.24;
-          const nextTime = snapEditorNoteTime(evState.originalTime + deltaMs, stepMs, e.shiftKey || e.altKey);
-          if (moveEventGroupToTime(evState.currentTime, nextTime)) {
-            evState.currentTime = nextTime;
+          const rawDeltaMs = (point.y - evState.startY) / 0.24;
+          const snappedAnchor = snapEditorNoteTime(evState.anchorOriginalTime + rawDeltaMs, stepMs, e.shiftKey || e.altKey);
+          const earliestOrig = Math.min(...evState.originals.map(o => o.origTime));
+          const clampedDelta = Math.max(-earliestOrig, snappedAnchor - evState.anchorOriginalTime);
+          const nextAnchorTime = Math.round(evState.anchorOriginalTime + clampedDelta);
+
+          if (nextAnchorTime !== evState.anchorCurrentTime) {
+            evState.originals.forEach(entry => {
+              entry.ev.time = Math.max(0, Math.round(entry.origTime + clampedDelta));
+            });
+            if (Array.isArray(song.events)) {
+              song.events.sort((a, b) => a.time - b.time);
+            }
+            evState.anchorCurrentTime = nextAnchorTime;
+            EditorState.selectedEventTime = nextAnchorTime;
+            if (typeof syncEventControls === 'function') syncEventControls();
           }
         }
         return;
@@ -6990,13 +7082,22 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         const evState = EditorState.eventPointerState;
         EditorState.eventPointerState = null;
         if (evState.moved) {
-          if (evState.currentTime !== evState.originalTime) {
+          if (evState.anchorCurrentTime !== evState.anchorOriginalTime) {
             recordStudioHistory(evState.preSnapshot);
             scheduleStudioDraftSave();
             SoundEngine.playEditorSFX('notePlace');
           }
+        } else if (evState.toggleOffOnRelease) {
+          const curSel = typeof getSelectedEditorEvents === 'function'
+            ? getSelectedEditorEvents()
+            : (EditorState.selectedEvents || EditorState.selectedEditorEvents || []);
+          const remaining = curSel.filter(ev => !evState.hitGroupEvents.includes(ev));
+          setSelectedEditorEvents(remaining, remaining.length ? remaining[remaining.length - 1].time : null);
+        } else if (evState.isMultiMod || evState.totalSelectedCount > evState.hitGroupEvents.length) {
+          // Keep all multi-selected events highlighted without opening the single-event popover
+          closeCodenameEventPopover();
         } else {
-          openCodenameEventPopover(evState.originalTime, evState.startClientX, evState.startClientY);
+          openCodenameEventPopover(evState.anchorOriginalTime, evState.startClientX, evState.startClientY);
         }
         return;
       }
@@ -7008,7 +7109,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       }
       EditorState.notePointerState = null;
 
-      if (state.kind === 'pending-empty') {
+      if (state.kind === 'pending-empty-event') {
+        addEditorEventAtPoint({ x: state.startX, y: state.startY });
+      } else if (state.kind === 'pending-empty') {
         addEditorNoteAtPoint({ x: state.startX, y: state.startY }, state.additive);
       } else if (state.kind === 'marquee') {
         const box = EditorState.noteSelectionBox;

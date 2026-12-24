@@ -279,6 +279,9 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "cornerRadius": 0,
+      "originTopLeft": true,
+      "blend": "normal",
       "_animKeys": [
         "tvStatic"
       ],
@@ -329,10 +332,7 @@
             "name": "tvStatic0003"
           }
         ]
-      },
-      "cornerRadius": 0,
-      "originTopLeft": true,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-image-1797897327289-112",
@@ -823,6 +823,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
+      "blend": "normal",
       "_animKeys": [
         "flower wind instancia "
       ],
@@ -1049,9 +1051,7 @@
             "name": "flower wind instancia 10019"
           }
         ]
-      },
-      "originTopLeft": true,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-sprite-1797897535050-2",
@@ -1524,6 +1524,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
+      "blend": "normal",
       "_animKeys": [
         "grass wind instancia "
       ],
@@ -1750,9 +1752,7 @@
             "name": "grass wind instancia 10019"
           }
         ]
-      },
-      "originTopLeft": true,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-sprite-1797897583812-138",
@@ -2226,6 +2226,7 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "blend": "normal",
       "_animKeys": [
         "poster instancia "
       ],
@@ -2452,8 +2453,7 @@
             "name": "poster instancia 10019"
           }
         ]
-      },
-      "blend": "normal"
+      }
     },
     {
       "id": "st-sprite-1797897684012-588",
@@ -2684,6 +2684,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
+      "blend": "add",
       "_animKeys": [
         "tvLights"
       ],
@@ -2789,9 +2791,7 @@
             "name": "tvLights0008"
           }
         ]
-      },
-      "originTopLeft": true,
-      "blend": "add"
+      }
     },
     {
       "id": "char-gf",
@@ -4457,6 +4457,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
+      "blend": "normal",
       "_animKeys": [
         "wind"
       ],
@@ -5211,9 +5213,7 @@
             "name": "wind0067"
           }
         ]
-      },
-      "originTopLeft": true,
-      "blend": "normal"
+      }
     },
     {
       "id": "st-image-1797898015093-56",
