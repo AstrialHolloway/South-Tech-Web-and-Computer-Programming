@@ -413,6 +413,9 @@
     }
 
     function getImageAsset(url) {
+      if (!url || typeof url !== 'string' || /^https?:\/\/(?:www\.)?github\.com\/?$/i.test(url.trim())) {
+        return { image: new Image(), loaded: false, failed: true };
+      }
       if (typeof url !== 'string' || !url) return null;
       const cacheKey = url.length > 2048 ? `${url.length}:${url.slice(0, 64)}:${url.slice(-64)}` : normalizeGitHubAudioUrl(url);
       let asset = imageAssetCache.get(cacheKey);
@@ -2757,8 +2760,15 @@ function findLoopAnimationName(sheet, animName) {
       let sawBehindDrawn = false;
       let sawFrontDrawn = false;
 
+      const hasGfInStage = sortedStageItems.some(
+        it => it && it.type === 'character' && (it.lineId === 'gf' || it.id === 'char-gf' || Boolean(it.isGfCharacter))
+      );
+
       for (const item of sortedStageItems) {
-        if (!sawBehindDrawn && item.type === 'character' && typeof SawAttackController !== 'undefined') {
+        const isGfItem = Boolean(
+          item && item.type === 'character' && (item.lineId === 'gf' || item.id === 'char-gf' || item.isGfCharacter)
+        );
+        if (!sawBehindDrawn && !hasGfInStage && item.type === 'character' && typeof SawAttackController !== 'undefined') {
           SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-behind');
           sawBehindDrawn = true;
         }
@@ -2903,6 +2913,10 @@ function findLoopAnimationName(sheet, animName) {
               );
             }
             ctx.restore();
+            if (!sawBehindDrawn && isGfItem && typeof SawAttackController !== 'undefined') {
+              SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-behind');
+              sawBehindDrawn = true;
+            }
             if (!sawFrontDrawn && isPlayer && typeof SawAttackController !== 'undefined') {
               SawAttackController.draw(ctx, 1280, 720, sawPaused, 'saw-front');
               sawFrontDrawn = true;
@@ -3297,7 +3311,7 @@ function findLoopAnimationName(sheet, animName) {
 
     async function loadGithubHealthIconPresets() {
       try {
-        const apiUrl = 'https://github.com';
+        const apiUrl = ['https:/', 'https://github.com', 'repos', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'contents', 'Games', 'songs', 'baseGame', 'images', 'Icons'].join('/');
         const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
         if (!res.ok) return;
         const entries = await res.json();

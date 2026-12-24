@@ -200,24 +200,37 @@ let warningClosedAt = 0;
 
       let warningDismissedAt = 0;
 
-      // Block Enter/Space and stray clicks from skipping the splash intro while warning is visible
+      // Block Enter/Space and stray clicks ONLY while the beta warning modal is actually open
+      const cleanupWarningGuards = () => {
+        isClosingWarning = false;
+        window.removeEventListener('keydown', blockIntroKeys, true);
+        window.removeEventListener('pointerdown', blockIntroPointer, true);
+        window.removeEventListener('click', blockIntroPointer, true);
+        modal.removeEventListener('pointerdown', unlockSound, true);
+        window.removeEventListener('keydown', unlockSound, true);
+      };
+
       const blockIntroKeys = (e) => {
+        if (modal.classList.contains('hidden')) {
+          cleanupWarningGuards();
+          return;
+        }
         if (e.key === 'Enter' || e.key === ' ') {
-          if (!modal.classList.contains('hidden') || isClosingWarning) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-          }
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          if (!isClosingWarning) btnContinue.click();
         }
       };
       const blockIntroPointer = (e) => {
-        const stillClosing = warningDismissedAt > 0 && (performance.now() - warningDismissedAt) < 1000;
-        if (!modal.classList.contains('hidden') || isClosingWarning || stillClosing) {
-          if (!btnContinue.contains(e.target) || isClosingWarning) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-          }
+        if (modal.classList.contains('hidden')) {
+          cleanupWarningGuards();
+          return;
+        }
+        if (!btnContinue.contains(e.target) || isClosingWarning) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
         }
       };
       window.addEventListener('keydown', blockIntroKeys, true);
@@ -252,14 +265,7 @@ let warningClosedAt = 0;
           modal.style.opacity = '';
           modal.style.pointerEvents = '';
           box.classList.remove('beta-popup-close');
-
-          // Only unblock clicks and keys AFTER the fade is completely done
-          setTimeout(() => {
-            isClosingWarning = false;
-            window.removeEventListener('keydown', blockIntroKeys, true);
-            window.removeEventListener('pointerdown', blockIntroPointer, true);
-            window.removeEventListener('click', blockIntroPointer, true);
-          }, 150);
+          cleanupWarningGuards();
 
           const splash = document.getElementById('screen-splash');
           if (splash) {

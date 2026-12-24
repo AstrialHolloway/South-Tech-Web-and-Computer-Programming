@@ -3262,6 +3262,18 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       }
       select.value = EditorState.selectedCharTarget;
 
+      const resolveTargetButtonLabel = (targetId, fallbackLabel) => {
+        const metaName = song?.customCharacters?.meta?.[targetId]?.characterName;
+        if (typeof metaName === 'string' && metaName.trim()) {
+          return metaName.trim().toUpperCase();
+        }
+        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, targetId) : null;
+        if (sheet && typeof sheet.characterName === 'string' && sheet.characterName.trim()) {
+          return sheet.characterName.trim().toUpperCase();
+        }
+        return fallbackLabel;
+      };
+
       // Render one-click buttons for EVERY strumline (Opponent, Player, GF, Custom, and Cov Char)
       const oppBtn = document.getElementById('btn-char-target-opponent');
       const plyBtn = document.getElementById('btn-char-target-player');
@@ -3272,13 +3284,19 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
         if (oppBtn) {
           const isOpp = EditorState.selectedCharTarget === 'opponent';
-          oppBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] ${
+          const oppLabel = resolveTargetButtonLabel('opponent', 'OPPONENT');
+          oppBtn.textContent = oppLabel;
+          oppBtn.title = oppLabel;
+          oppBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] truncate ${
             isOpp ? 'bg-[#c24bff] text-white shadow-[2px_2px_0_#000]' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
           }`;
         }
         if (plyBtn) {
           const isPly = EditorState.selectedCharTarget === 'player';
-          plyBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] ${
+          const plyLabel = resolveTargetButtonLabel('player', 'PLAYER (BF)');
+          plyBtn.textContent = plyLabel;
+          plyBtn.title = plyLabel;
+          plyBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] truncate ${
             isPly ? 'bg-[#00f0ff] text-black shadow-[2px_2px_0_#000]' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
           }`;
         }
@@ -3321,7 +3339,8 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         lines.forEach((line, index) => {
           if (line.id === 'opponent' || line.id === 'player') return;
           const isGf = Boolean(line.id === 'gf' || line.isGfStrum);
-          const shortLabel = isGf ? 'GF' : getStrumLineDisplayName(line, index).toUpperCase();
+          const fallback = isGf ? 'GF' : getStrumLineDisplayName(line, index).toUpperCase();
+          const shortLabel = resolveTargetButtonLabel(line.id, fallback);
           const activeStyle = isGf
             ? 'bg-[#ff2a85] text-white shadow-[2px_2px_0_#000]'
             : 'bg-emerald-400 text-black shadow-[2px_2px_0_#000]';
@@ -3331,7 +3350,8 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         if (hasErectLightning) {
           lines.forEach((line, index) => {
             const covId = `cov-${line.id}`;
-            const covLabel = `COV: ${getStrumLineDisplayName(line, index).toUpperCase()}`;
+            const baseName = resolveTargetButtonLabel(line.id, getStrumLineDisplayName(line, index).toUpperCase());
+            const covLabel = resolveTargetButtonLabel(covId, `COV: ${baseName}`);
             makeQuickBtn(covId, covLabel, 'bg-amber-400 text-black shadow-[2px_2px_0_#000]');
           });
         }
@@ -3401,6 +3421,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
             else delete sheet[key];
           }
           markActiveCharacterModified();
+          if (key === 'characterName') syncCharTargetOptions();
           scheduleStudioDraftSave();
         });
         input.addEventListener('change', () => { charMetaEditInProgress = false; });

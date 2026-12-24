@@ -1825,11 +1825,19 @@
           });
           await Promise.all(audioChecks);
 
-          if (song.audioUrl && typeof getDecodedSongAudio === 'function') {
+                    if (typeof ensureDecodedAudioBuffer === 'function') {
+            const allTrackUrls = tracks
+              .map(t => t && t.url)
+              .filter(Boolean);
+            await Promise.all(
+              allTrackUrls.map(u => ensureDecodedAudioBuffer(u).catch(() => null))
+            );
+          } else if (song.audioUrl && typeof getDecodedSongAudio === 'function') {
             try {
               await getDecodedSongAudio(song.audioUrl);
             } catch (_) {}
           }
+
         }
 
         // 4. Pre-crop all sprite sheet frames & upload textures to GPU VRAM (chunked so UI never freezes)

@@ -2445,6 +2445,17 @@
       if (advEl) advEl.checked = Boolean(AppState.options.advancedStages);
       const hideDefaultsEl = document.getElementById('opt-hide-default-songs');
       if (hideDefaultsEl) hideDefaultsEl.checked = Boolean(AppState.options.hideDefaultSongs);
+      const funkinStyledEl = typeof resolveFunkinStyledCheckbox === 'function' ? resolveFunkinStyledCheckbox() : null;
+      if (funkinStyledEl) {
+        if (funkinStyledEl.checked && !AppState.options.funkinStyleMenus) {
+          AppState.options.funkinStyleMenus = true;
+        } else {
+          funkinStyledEl.checked = Boolean(AppState.options.funkinStyleMenus);
+        }
+        if (typeof window.syncFunkinStyleEditorUI === 'function') {
+          window.syncFunkinStyleEditorUI();
+        }
+      }
       document.getElementById('opt-visualizer-position').value = AppState.options.visualizerPosition;
       document.getElementById('opt-visualizer-controls').disabled = AppState.options.visualizerPosition === 'off';
       document.getElementById('opt-visualizer-opacity').value = AppState.options.visualizerOpacity;
@@ -2602,6 +2613,41 @@
       saveOptions();
     });
 
+    function resolveFunkinStyledCheckbox() {
+      const panel = document.getElementById('panel-options');
+      if (!panel) return null;
+      const byKnownId = document.getElementById('opt-funkin-styled-menus') ||
+        document.getElementById('opt-funkin-style-menus');
+      if (byKnownId) return byKnownId;
+      const inputs = Array.from(panel.querySelectorAll('input[type="checkbox"]'));
+      for (const inp of inputs) {
+        const box = inp.closest('label, div');
+        if (box && /funkin['’]?\s*styled?\s*menus/i.test(box.textContent || '')) {
+          if (!inp.id) inp.id = 'opt-funkin-styled-menus';
+          return inp;
+        }
+      }
+      return null;
+    }
+
+    (function bindFunkinStyledMenusOption() {
+      const chk = resolveFunkinStyledCheckbox();
+      if (!chk) return;
+      // Sync initial AppState.options.funkinStyleMenus from the existing checkbox or saved state
+      if (chk.checked) {
+        AppState.options.funkinStyleMenus = true;
+      } else if (AppState.options.funkinStyleMenus) {
+        chk.checked = true;
+      }
+      chk.addEventListener('change', () => {
+        AppState.options.funkinStyleMenus = chk.checked;
+        saveOptions();
+        if (typeof window.syncFunkinStyleEditorUI === 'function') {
+          window.syncFunkinStyleEditorUI();
+        }
+      });
+    })();
+
     [['opt-middlescroll', 'middleScroll'], ['opt-circlenotes', 'circleNotes'],
       ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent'],
       ['opt-advanced-stages', 'advancedStages'], ['opt-hide-default-songs', 'hideDefaultSongs']].forEach(([id, option]) => {
@@ -2631,6 +2677,9 @@
             }
           }
           refreshMenuSongList();
+        }
+        if (option === 'funkinStyleMenus' && typeof syncFunkinStyleEditorUI === 'function') {
+          syncFunkinStyleEditorUI();
         }
       });
     });

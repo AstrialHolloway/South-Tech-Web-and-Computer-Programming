@@ -848,6 +848,20 @@
         }
       });
 
+      if (typeof window.syncFunkinStyleEditorUI === 'function') {
+        window.syncFunkinStyleEditorUI();
+      }
+      const cornerLbl = document.getElementById('fnf-vslice-status-readout');
+      if (cornerLbl) {
+        const titles = {
+          stage: 'W-Slice | Stage Editor',
+          char: 'W-Slice | Character Editor',
+          chart: 'W-Slice | Chart Editor',
+          icon: 'W-Slice | Icon Editor'
+        };
+        cornerLbl.textContent = titles[tab] || 'W-Slice | Stage Editor';
+      }
+
       if (tab === 'stage') {
         ensureSongStageInitialized();
         renderStageLayerList();
