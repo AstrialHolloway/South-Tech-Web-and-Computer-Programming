@@ -1381,14 +1381,217 @@ const _animateMaskPool = [];
       }
     }
 
-    // Reusable offscreen buffers for Canvas 2D shaders (Rim Light + Tint + AdjustColor)
+    // Reusable offscreen buffers & WebGL V-Slice Shader Engine (AdjustColorShader + DropShadowShader)
     const _fxMain = document.createElement('canvas');
-    const _fxMainCtx = _fxMain.getContext('2d');
+    const _fxMainCtx = _fxMain.getContext('2d', { willReadFrequently: false });
     const _fxMask = document.createElement('canvas');
-    const _fxMaskCtx = _fxMask.getContext('2d');
-
+    const _fxMaskCtx = _fxMask.getContext('2d', { willReadFrequently: false });
     const _fxRimBlur = document.createElement('canvas');
-    const _fxRimBlurCtx = _fxRimBlur.getContext('2d');
+    const _fxRimBlurCtx = _fxRimBlur.getContext('2d', { willReadFrequently: false });
+
+    const _fnfGl = (() => {
+      try {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false }) ||
+                   canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+        if (!gl) return null;
+
+        const vsSrc = `
+          attribute vec2 a_pos;
+          varying vec2 v_uv;
+          void main() {
+            v_uv = a_pos * 0.5 + 0.5;
+            gl_Position = vec4(a_pos, 0.0, 1.0);
+          }
+        `;
+
+        // Exact FNF V-Slice AdjustColorShader + DropShadowShader + Bloom/Tint in 1 GPU pass
+        const fsSrc = `
+          precision mediump float;
+          varying vec2 v_uv;
+          uniform sampler2D u_tex;
+          uniform vec2 u_texel;
+
+          // AdjustColorShader uniforms (-100..100 for B/C/S, -180..180 for Hue)
+          uniform float u_hue;
+          uniform float u_saturation;
+          uniform float u_brightness;
+          uniform float u_contrast;
+
+          // Tint & Bloom
+          uniform vec3 u_tintColor;
+          uniform float u_tintAlpha;
+          uniform float u_bloomIntensity;
+          uniform float u_bloomRadius;
+
+          // DropShadowShader (Rim Light)
+          uniform float u_rimEnabled;
+          uniform vec3 u_rimColor;
+          uniform float u_rimIntensity;
+          uniform vec2 u_rimOffset;
+          uniform float u_rimFeather;
+          uniform float u_rimThreshold;
+          uniform float u_ignoreBlack;
+
+          vec3 rgb2hsv(vec3 c) {
+            vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+            vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+            vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+            float d = q.x - min(q.w, q.y);
+            float e = 1.0e-10;
+            return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
+          }
+
+          vec3 hsv2rgb(vec3 c) {
+            vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+            vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+            return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+          }
+
+          // Exact FNF AdjustColorShader.hx math
+          vec3 applyAdjustColor(vec3 col) {
+            // 1. Hue & Saturation in HSV space
+            if (u_hue != 0.0 || u_saturation != 0.0) {
+              vec3 hsv = rgb2hsv(col);
+              hsv.x = fract(hsv.x + u_hue / 360.0);
+              hsv.y = clamp(hsv.y * (1.0 + u_saturation / 100.0), 0.0, 1.0);
+              col = hsv2rgb(hsv);
+            }
+            // 2. Brightness (-100..100 -> -1..1 additive offset matching FlxAnimate/V-Slice)
+            col += (u_brightness / 255.0) * 2.55;
+            // 3. Contrast (-100..100 -> scale factor around 0.5)
+            float c = 1.0 + (u_contrast / 100.0);
+            col = (col - 0.5) * max(0.0, c) + 0.5;
+            return clamp(col, 0.0, 1.0);
+          }
+
+          float sampleShiftedAlpha(vec2 uv) {
+            if (u_rimFeather <= 0.05) {
+              return texture2D(u_tex, uv + u_rimOffset).a;
+            }
+            // Fast 5-tap feathered alpha sample for smooth rim edge
+            vec2 f = u_texel * u_rimFeather;
+            vec2 base = uv + u_rimOffset;
+            float a = texture2D(u_tex, base).a * 0.4;
+            a += texture2D(u_tex, base + vec2(f.x, 0.0)).a * 0.15;
+            a += texture2D(u_tex, base - vec2(f.x, 0.0)).a * 0.15;
+            a += texture2D(u_tex, base + vec2(0.0, f.y)).a * 0.15;
+            a += texture2D(u_tex, base - vec2(0.0, f.y)).a * 0.15;
+            return a;
+          }
+
+          void main() {
+            vec4 raw = texture2D(u_tex, v_uv);
+            float alpha = raw.a;
+
+            // Optional Bloom even slightly outside silhouette
+            vec3 bloomAdd = vec3(0.0);
+            if (u_bloomIntensity > 0.001) {
+              vec2 b = u_texel * u_bloomRadius;
+              vec4 s1 = texture2D(u_tex, v_uv + vec2(b.x, 0.0));
+              vec4 s2 = texture2D(u_tex, v_uv - vec2(b.x, 0.0));
+              vec4 s3 = texture2D(u_tex, v_uv + vec2(0.0, b.y));
+              vec4 s4 = texture2D(u_tex, v_uv - vec2(0.0, b.y));
+              vec4 s5 = texture2D(u_tex, v_uv + b * 0.7);
+              vec4 s6 = texture2D(u_tex, v_uv - b * 0.7);
+              vec4 s7 = texture2D(u_tex, v_uv + vec2(b.x, -b.y) * 0.7);
+              vec4 s8 = texture2D(u_tex, v_uv + vec2(-b.x, b.y) * 0.7);
+              vec4 avg = (s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8) * 0.125;
+              vec3 bCol = avg.a > 0.001 ? (avg.rgb / avg.a) : vec3(0.0);
+              bloomAdd = applyAdjustColor(bCol) * avg.a * u_bloomIntensity * 1.35;
+            }
+
+            if (alpha <= 0.001 && length(bloomAdd) <= 0.001) {
+              gl_FragColor = vec4(0.0);
+              return;
+            }
+
+            // Unpremultiply RGB for exact color math
+            vec3 rgb = alpha > 0.001 ? clamp(raw.rgb / alpha, 0.0, 1.0) : vec3(0.0);
+            float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+
+            // 1. Base game AdjustColorShader
+            rgb = applyAdjustColor(rgb);
+
+            // 2. Color Tint
+            if (u_tintAlpha > 0.001) {
+              rgb = mix(rgb, u_tintColor, clamp(u_tintAlpha, 0.0, 1.0));
+            }
+
+            // 3. Base game DropShadowShader (Directional inner rim light with luma threshold)
+            if (u_rimEnabled > 0.5 && alpha > 0.01) {
+              float shiftedA = sampleShiftedAlpha(v_uv);
+              float edgeMask = clamp(alpha - shiftedA, 0.0, 1.0);
+              // Base game DropShadowShader.hx: checks brightness > threshold so black lineart stays dark
+              float threshPass = (u_ignoreBlack > 0.5)
+                ? smoothstep(u_rimThreshold - 0.04, u_rimThreshold + 0.04, luma)
+                : 1.0;
+              float rimFactor = edgeMask * threshPass * clamp(u_rimIntensity, 0.0, 1.0);
+              // Screen/Add blend matching Flixel DropShadowShader rim highlight
+              rgb = clamp(rgb + u_rimColor * rimFactor, 0.0, 1.0);
+            }
+
+            vec3 outRgb = clamp(rgb * alpha + bloomAdd, 0.0, 1.0);
+            float outA = clamp(alpha + max(bloomAdd.r, max(bloomAdd.g, bloomAdd.b)), 0.0, 1.0);
+            gl_FragColor = vec4(outRgb, outA);
+          }
+        `;
+
+        const compile = (type, src) => {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            console.warn('FNF WebGL Shader compile error:', gl.getShaderInfoLog(s));
+            return null;
+          }
+          return s;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, vsSrc);
+        const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return null;
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        const loc = {};
+        [
+          'u_tex', 'u_texel', 'u_hue', 'u_saturation', 'u_brightness', 'u_contrast',
+          'u_tintColor', 'u_tintAlpha', 'u_bloomIntensity', 'u_bloomRadius',
+          'u_rimEnabled', 'u_rimColor', 'u_rimIntensity', 'u_rimOffset',
+          'u_rimFeather', 'u_rimThreshold', 'u_ignoreBlack'
+        ].forEach(name => { loc[name] = gl.getUniformLocation(prog, name); });
+
+        return { canvas, gl, prog, buf, tex, loc, aPos: gl.getAttribLocation(prog, 'a_pos') };
+      } catch (_) {
+        return null;
+      }
+    })();
+
+     function parseHexRgb01(hex, fallback) {
+      const clean = String(hex || '').replace(/^#/, '');
+      if (!/^[0-9a-f]{6}$/i.test(clean)) return fallback || new Array(0, 0, 0);
+      return new Array(
+        parseInt(clean.slice(0, 2), 16) / 255,
+        parseInt(clean.slice(2, 4), 16) / 255,
+        parseInt(clean.slice(4, 6), 16) / 255
+      );
+    }
 
     function normalizeShaderPct(val, isDelta = true) {
       const n = Number(val);
@@ -1423,19 +1626,17 @@ const _animateMaskPool = [];
       const s = toPct(shader.saturation);
       const h = Number(shader.hue) || 0;
       const blur = Number(shader.blur) || 0;
-      const parts = [];
-      if (b !== 100) parts.push(`brightness(${b}%)`);
-      if (c !== 100) parts.push(`contrast(${c}%)`);
-      if (s !== 100) parts.push(`saturate(${s}%)`);
-      if (h !== 0) parts.push(`hue-rotate(${h}deg)`);
-      if (blur > 0) parts.push(`blur(${blur}px)`);
+      const parts = new Array();
+      if (b !== 100) parts.push('brightness(' + b + '%)');
+      if (c !== 100) parts.push('contrast(' + c + '%)');
+      if (s !== 100) parts.push('saturate(' + s + '%)');
+      if (h !== 0) parts.push('hue-rotate(' + h + 'deg)');
+      if (blur > 0) parts.push('blur(' + blur + 'px)');
       return parts.length ? parts.join(' ') : 'none';
     }
 
     /**
-     * Atlas-safe & Sparrow-safe shader pass (AdjustColor, Tint, Bloom, and Black-Safe Rim Light).
-     * Matches target canvas dimensions so renderAnimateTimelineFrame's
-     * mask/clipper layers (Clpb) keep identical pixel coordinates.
+     * Single-pass GPU WebGL shader renderer replicating FNF V-Slice AdjustColorShader + DropShadowShader.
      */
     function drawCharacterWithShader(targetCtx, shader, drawFn) {
       if (!hasActiveShader(shader)) {
@@ -1450,178 +1651,101 @@ const _animateMaskPool = [];
         return;
       }
 
-      const pad = 120;
+      const pad = 48;
       const bw = w + pad * 2;
       const bh = h + pad * 2;
       if (_fxMain.width !== bw || _fxMain.height !== bh) {
-        _fxMain.width = _fxMask.width = _fxRimBlur.width = bw;
-        _fxMain.height = _fxMask.height = _fxRimBlur.height = bh;
+        _fxMain.width = bw;
+        _fxMain.height = bh;
       }
 
       const baseTransform = targetCtx.getTransform();
 
-      // 1. Draw flattened layer with off-screen bleed padding so viewport edges never create fake rim bars
+      // 1. Capture sprite/character into _fxMain
       _fxMainCtx.save();
       _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
       _fxMainCtx.globalCompositeOperation = 'source-over';
       _fxMainCtx.globalAlpha = 1;
       _fxMainCtx.clearRect(0, 0, bw, bh);
+      const blurPx = Number(shader.blur) || 0;
+      if (blurPx > 0) _fxMainCtx.filter = 'blur(' + blurPx + 'px)';
       _fxMainCtx.translate(pad, pad);
       _fxMainCtx.transform(baseTransform.a, baseTransform.b, baseTransform.c, baseTransform.d, baseTransform.e, baseTransform.f);
       drawFn(_fxMainCtx);
       _fxMainCtx.restore();
 
-      const filterStr = getCanvasFilterString(shader);
-      if (filterStr && filterStr !== 'none') {
-        _fxRimBlurCtx.save();
-        _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxRimBlurCtx.globalCompositeOperation = 'source-over';
-        _fxRimBlurCtx.globalAlpha = 1;
-        _fxRimBlurCtx.clearRect(0, 0, bw, bh);
-        _fxRimBlurCtx.filter = filterStr;
-        _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
-        _fxRimBlurCtx.restore();
+      // 2. Fast single-pass WebGL execution (AdjustColor + Rim Light + Tint + Bloom)
+      if (_fnfGl) {
+        const { canvas: glCanvas, gl, prog, buf, tex, loc, aPos } = _fnfGl;
+        if (glCanvas.width !== bw || glCanvas.height !== bh) {
+          glCanvas.width = bw;
+          glCanvas.height = bh;
+        }
 
-        _fxMainCtx.save();
-        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxMainCtx.globalCompositeOperation = 'source-over';
-        _fxMainCtx.globalAlpha = 1;
-        _fxMainCtx.clearRect(0, 0, bw, bh);
-        _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
-        _fxMainCtx.restore();
-      }
+        gl.viewport(0, 0, bw, bh);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
 
-      // 2. Optional atmospheric color grading / tint clipped to silhouette (keeps black lineart dark)
-      const tintAlpha = shader.tintEnabled ? (Number(shader.tintAlpha) || 0.25) : 0;
-      if (shader.tintEnabled && shader.tintColor && Number.isFinite(tintAlpha) && tintAlpha > 0) {
-        _fxMainCtx.save();
-        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxMainCtx.globalCompositeOperation = shader.tintBlend || 'source-atop';
-        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, tintAlpha));
-        _fxMainCtx.fillStyle = shader.tintColor;
-        _fxMainCtx.fillRect(0, 0, bw, bh);
-        _fxMainCtx.restore();
-      }
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-      // 3. Optional Bloom Glow (for glowing TV screens / highlights)
-      const bloomInt = Number(shader.bloomIntensity ?? 0.45);
-      if (shader.bloomEnabled && Number.isFinite(bloomInt) && bloomInt > 0) {
-        const zoomScale = Math.min(2.5, Math.max(0.05, Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280)));
-        const bloomRadius = Math.max(0.5, (Number(shader.bloomRadius) || 16) * zoomScale);
-        _fxRimBlurCtx.save();
-        _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxRimBlurCtx.clearRect(0, 0, bw, bh);
-        _fxRimBlurCtx.filter = `blur(${bloomRadius}px) brightness(135%)`;
-        _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
-        _fxRimBlurCtx.restore();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, _fxMain);
 
-        _fxMainCtx.save();
-        _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxMainCtx.globalCompositeOperation = 'lighter';
-        _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, bloomInt));
-        _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
-        _fxMainCtx.restore();
-      }
-
-      // 4. Directional inner rim light (scales proportionally without bleeding across interior fills)
-      const rimDist = Number(shader.rimDistance ?? 3);
-      const rimInt = Number(shader.rimIntensity ?? 0.65);
-      if (shader.rimEnabled && Number.isFinite(rimDist) && rimDist > 0 && Number.isFinite(rimInt) && rimInt > 0) {
         const rawTransformScale = Math.hypot(baseTransform.a, baseTransform.b) || (w / 1280);
         const transformScale = Math.min(2.5, Math.max(0.05, rawTransformScale));
-        const scaledDist = Math.max(0.15, rimDist * transformScale);
+
+        const rimEnabled = Boolean(shader.rimEnabled && Number(shader.rimIntensity ?? 0.75) > 0 && Number(shader.rimDistance ?? 4) > 0);
+        const scaledDist = rimEnabled ? Math.max(0.15, Number(shader.rimDistance ?? 4) * transformScale) : 0;
         const rad = (Number(shader.rimAngle ?? -90) * Math.PI) / 180;
-        const dx = Math.cos(rad) * scaledDist;
-        const dy = -Math.sin(rad) * scaledDist;
-        const rawFeather = Math.max(0, Number(shader.rimFeather ?? 1));
-        const feather = rawFeather > 0 ? Math.min(6, rawFeather * transformScale) : 0;
+        const offU = (Math.cos(rad) * scaledDist) / bw;
+        const offV = (Math.sin(rad) * scaledDist) / bh;
 
-        // Build clean silhouette alpha first (before darkening)
-        _fxMaskCtx.save();
-        _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
-        _fxMaskCtx.globalCompositeOperation = 'source-over';
-        _fxMaskCtx.globalAlpha = 1;
-        _fxMaskCtx.clearRect(0, 0, bw, bh);
-        _fxMaskCtx.drawImage(_fxMain, 0, 0);
+        const tintRgb = parseHexRgb01(shader.tintColor, new Array(0.18, 0.1, 0.28));
+        const rimRgb = parseHexRgb01(shader.rimColor, new Array(1, 1, 1));
 
-        // Punch out shifted silhouette to isolate the rim edge facing the light source
-        _fxMaskCtx.globalCompositeOperation = 'destination-out';
-        _fxMaskCtx.drawImage(_fxMain, dx, dy);
+        gl.uniform1i(loc.u_tex, 0);
+        gl.uniform2f(loc.u_texel, 1 / bw, 1 / bh);
+        gl.uniform1f(loc.u_hue, Number(shader.hue) || 0);
+        gl.uniform1f(loc.u_saturation, Number(shader.saturation) || 0);
+        gl.uniform1f(loc.u_brightness, Number(shader.brightness) || 0);
+        gl.uniform1f(loc.u_contrast, Number(shader.contrast) || 0);
 
-        // Fill isolated edge with rim light color
-        _fxMaskCtx.globalCompositeOperation = 'source-in';
-        _fxMaskCtx.fillStyle = shader.rimColor || '#ffffff';
-        _fxMaskCtx.fillRect(0, 0, bw, bh);
-        _fxMaskCtx.restore();
+        gl.uniform3f(loc.u_tintColor, tintRgb.at(0), tintRgb.at(1), tintRgb.at(2));
+        gl.uniform1f(loc.u_tintAlpha, shader.tintEnabled ? Math.min(1, Math.max(0, Number(shader.tintAlpha ?? 0.25))) : 0);
 
-        // Optional subtle feathering clipped strictly to the unblurred rim band
-        if (feather > 0) {
-          _fxRimBlurCtx.save();
-          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxRimBlurCtx.clearRect(0, 0, bw, bh);
-          _fxRimBlurCtx.filter = 'blur(' + feather + 'px)';
-          _fxRimBlurCtx.drawImage(_fxMask, 0, 0);
-          _fxRimBlurCtx.restore();
+        gl.uniform1f(loc.u_bloomIntensity, shader.bloomEnabled ? Math.min(1, Math.max(0, Number(shader.bloomIntensity ?? 0.45))) : 0);
+        gl.uniform1f(loc.u_bloomRadius, Math.max(1, (Number(shader.bloomRadius) || 16) * transformScale));
 
-          _fxMaskCtx.save();
-          _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxMaskCtx.globalCompositeOperation = 'source-in';
-          _fxMaskCtx.drawImage(_fxRimBlur, 0, 0);
-          _fxMaskCtx.restore();
-        }
+        gl.uniform1f(loc.u_rimEnabled, rimEnabled ? 1 : 0);
+        gl.uniform3f(loc.u_rimColor, rimRgb.at(0), rimRgb.at(1), rimRgb.at(2));
+        gl.uniform1f(loc.u_rimIntensity, Math.min(1, Math.max(0, Number(shader.rimIntensity ?? 0.75))));
+        gl.uniform2f(loc.u_rimOffset, offU, offV);
+        gl.uniform1f(loc.u_rimFeather, Math.max(0, Number(shader.rimFeather ?? 1.5)) * transformScale);
+        gl.uniform1f(loc.u_rimThreshold, Number.isFinite(Number(shader.rimThreshold)) ? Math.max(0, Math.min(1, Number(shader.rimThreshold))) : 0.1);
+        gl.uniform1f(loc.u_ignoreBlack, shader.ignoreBlack !== false ? 1 : 0);
 
-        if (shader.ignoreBlack !== false) {
-          // Map V-Slice threshold (0.0–1.0, default 0.1 for GF, 0.25 for KB) to GPU brightness/contrast curve
-          const thresh = Number.isFinite(Number(shader.rimThreshold))
-            ? Math.max(0, Math.min(1, Number(shader.rimThreshold)))
-            : 0.1;
-          const boostPct = Math.round(Math.max(120, Math.min(2500, 180 / Math.max(0.03, thresh))));
-          _fxRimBlurCtx.save();
-          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxRimBlurCtx.globalCompositeOperation = 'source-over';
-          _fxRimBlurCtx.globalAlpha = 1;
-          _fxRimBlurCtx.clearRect(0, 0, bw, bh);
-          _fxRimBlurCtx.filter = `brightness(${boostPct}%) contrast(300%) grayscale(100%)`;
-          _fxRimBlurCtx.drawImage(_fxMain, 0, 0);
-          _fxRimBlurCtx.filter = 'none';
-          _fxRimBlurCtx.restore();
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-          // 2. Tint by rimColor and clip strictly to the thin rim band (_fxMask)
-          _fxRimBlurCtx.save();
-          _fxRimBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxRimBlurCtx.globalCompositeOperation = 'multiply';
-          _fxRimBlurCtx.fillStyle = shader.rimColor || '#ffffff';
-          _fxRimBlurCtx.fillRect(0, 0, bw, bh);
-          _fxRimBlurCtx.globalCompositeOperation = 'destination-in';
-          _fxRimBlurCtx.drawImage(_fxMask, 0, 0);
-          _fxRimBlurCtx.restore();
-
-          // 3. Composite onto character via 'screen' + 'lighter' so dark hair gets crisp white rim highlights
-          _fxMainCtx.save();
-          _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxMainCtx.globalCompositeOperation = 'lighter';
-          _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
-          _fxMainCtx.drawImage(_fxRimBlur, 0, 0);
-          _fxMainCtx.restore();
-        } else {
-          _fxMainCtx.save();
-          _fxMainCtx.setTransform(1, 0, 0, 1, 0, 0);
-          _fxMainCtx.globalCompositeOperation = 'source-atop';
-          _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, rimInt));
-          _fxMainCtx.drawImage(_fxMask, 0, 0);
-          _fxMainCtx.restore();
-        }
+        targetCtx.save();
+        targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+        targetCtx.drawImage(glCanvas, pad, pad, w, h, 0, 0, w, h);
+        targetCtx.restore();
+        return;
       }
 
-      // Stamp finished result back onto targetCtx (cropping out the off-screen bleed padding)
+      // Fallback if WebGL context is unavailable
       targetCtx.save();
       targetCtx.setTransform(1, 0, 0, 1, 0, 0);
       targetCtx.drawImage(_fxMain, pad, pad, w, h, 0, 0, w, h);
       targetCtx.restore();
     }
 
-
-    function findLoopAnimationName(sheet, animName) {
+function findLoopAnimationName(sheet, animName) {
       if (!animName || /[-_ ]loop$/i.test(animName)) return '';
       const merged = getMergedSheetAnimations(sheet);
       const base = animName.trim().toLowerCase();
@@ -2555,11 +2679,18 @@ const _animateMaskPool = [];
         }
       });
 
+      const hasCustomStageProps = stageItems.some(
+        it => it && it.type !== 'builtInBg' && it.type !== 'character'
+      );
+      const filteredStageItems = hasCustomStageProps
+        ? stageItems.filter(it => it && it.type !== 'builtInBg')
+        : stageItems;
+
       const visibleStageItems = layerMode === 'belowVideo'
-        ? stageItems.filter(it => !it.aboveVideoEvents)
+        ? filteredStageItems.filter(it => !it.aboveVideoEvents)
         : layerMode === 'aboveVideo'
-          ? stageItems.filter(it => Boolean(it.aboveVideoEvents))
-          : stageItems;
+          ? filteredStageItems.filter(it => Boolean(it.aboveVideoEvents))
+          : filteredStageItems;
 
       if (!visibleStageItems.length) return;
 

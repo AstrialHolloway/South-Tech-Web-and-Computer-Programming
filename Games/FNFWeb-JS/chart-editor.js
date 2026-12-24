@@ -2367,8 +2367,8 @@
           y: 500,
           scaleX: 1,
           scaleY: 1,
-          scrollX: 0.95,
-          scrollY: 0.95,
+          scrollX: 1,
+          scrollY: 1,
           opacity: 1,
           coordinateSpace: 'vslice'
         };

@@ -6,65 +6,10 @@
     // are loaded from the shared rendering script.
 
 /**
- * Draws a pre-rendered sprite/frame onto targetCtx with optional rim light + tint.
- * `drawFn(ctx)` should draw the sprite centered/positioned inside (0, 0, width, height).
+ * Draws a pre-rendered sprite/frame onto targetCtx with optional rim light + tint via the GPU shader pass.
  */
 function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
-  const w = Math.max(1, Math.ceil(width));
-  const h = Math.max(1, Math.ceil(height));
-
-  if (_fxMain.width !== w || _fxMain.height !== h) {
-    _fxMain.width = _fxMask.width = w;
-    _fxMain.height = _fxMask.height = h;
-  }
-
-  // 1. Draw base sprite with AdjustColor filters
-  _fxMainCtx.clearRect(0, 0, w, h);
-  _fxMainCtx.save();
-  _fxMainCtx.filter = getCanvasFilterString(shader);
-  drawFn(_fxMainCtx);
-  _fxMainCtx.restore();
-
-  // 2. Optional color tint inside the sprite silhouette
-  if (shader?.tintAlpha > 0 && shader?.tintColor) {
-    _fxMainCtx.save();
-    _fxMainCtx.globalCompositeOperation = 'source-atop';
-    _fxMainCtx.globalAlpha = shader.tintAlpha;
-    _fxMainCtx.fillStyle = shader.tintColor;
-    _fxMainCtx.fillRect(0, 0, w, h);
-    _fxMainCtx.restore();
-  }
-
-  // 3. Directional inner rim highlight
-  if (shader?.rimEnabled && shader.rimIntensity > 0 && shader.rimDistance > 0) {
-    const rad = (Number(shader.rimAngle || 0) * Math.PI) / 180;
-    const dx = Math.cos(rad) * shader.rimDistance;
-    const dy = Math.sin(rad) * shader.rimDistance;
-
-    _fxMaskCtx.clearRect(0, 0, w, h);
-    _fxMaskCtx.save();
-    // Start with the silhouette
-    drawFn(_fxMaskCtx);
-    // Punch out the shifted silhouette -> leaves only the inner edge facing `rimAngle`
-    _fxMaskCtx.globalCompositeOperation = 'destination-out';
-    _fxMaskCtx.translate(dx, dy);
-    drawFn(_fxMaskCtx);
-    _fxMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
-    // Color the remaining rim edge
-    _fxMaskCtx.globalCompositeOperation = 'source-in';
-    _fxMaskCtx.fillStyle = shader.rimColor || '#ffffff';
-    _fxMaskCtx.fillRect(0, 0, w, h);
-    _fxMaskCtx.restore();
-
-    // Composite rim onto the base sprite
-    _fxMainCtx.save();
-    _fxMainCtx.globalCompositeOperation = 'source-atop';
-    _fxMainCtx.globalAlpha = Math.min(1, Math.max(0, shader.rimIntensity));
-    _fxMainCtx.drawImage(_fxMask, 0, 0);
-    _fxMainCtx.restore();
-  }
-
-  targetCtx.drawImage(_fxMain, 0, 0);
+  drawCharacterWithShader(targetCtx, shader, drawFn);
 }
 
     const STAGE_BLEND_MODES = [
@@ -98,12 +43,339 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
       const match = STAGE_BLEND_MODES.find(m => m.value === key);
       return match ? match.canvasOp : 'source-over';
     }
+        (function upgradeStageEditorToFnfStyle() {
+      function applyFnfStageEditorLayout() {
+        const stageView = document.getElementById('studio-view-stage');
+        const canvas = document.getElementById('stage-editor-canvas');
+        const layerList = document.getElementById('stage-layer-list');
+        const propForm = document.getElementById('stage-prop-form');
+        const propEmpty = document.getElementById('stage-prop-empty');
+        if (!stageView || !canvas || !layerList || stageView.dataset.fnfUpgraded === '1') return;
+        stageView.dataset.fnfUpgraded = '1';
 
+        // Inject crisp FNF arcade scrollbar & input styles scoped to #studio-view-stage
+        if (!document.getElementById('fnf-stage-editor-styles')) {
+          const style = document.createElement('style');
+          style.id = 'fnf-stage-editor-styles';
+          style.textContent = `
+            #studio-view-stage {
+              display: grid !important;
+              grid-template-columns: minmax(0, 1fr) 370px !important;
+              gap: 12px !important;
+              padding: 10px !important;
+              background: radial-gradient(circle at 20% 20%, #190d2e 0%, #090612 75%) !important;
+            }
+            #studio-view-stage.hidden {
+              display: none !important;
+            }
+            @media (max-width: 1024px) {
+              #studio-view-stage {
+                grid-template-columns: 1fr !important;
+                grid-template-rows: minmax(360px, 1fr) auto !important;
+              }
+            }
+            #studio-view-stage .fnf-dock-scroll::-webkit-scrollbar {
+              width: 6px;
+            }
+            #studio-view-stage .fnf-dock-scroll::-webkit-scrollbar-track {
+              background: #090612;
+            }
+            #studio-view-stage .fnf-dock-scroll::-webkit-scrollbar-thumb {
+              background: #ff2a85;
+              border-radius: 3px;
+            }
+            #studio-view-stage input[type="text"],
+            #studio-view-stage input[type="number"],
+            #studio-view-stage select {
+              background: #07050f !important;
+              border: 2px solid #2e244d !important;
+              border-radius: 8px !important;
+              padding: 6px 9px !important;
+              font-family: "JetBrains Mono", monospace !important;
+              font-size: 12px !important;
+              color: #ffffff !important;
+              transition: border-color 120ms ease, box-shadow 120ms ease;
+            }
+            #studio-view-stage input[type="text"]:focus,
+            #studio-view-stage input[type="number"]:focus,
+            #studio-view-stage select:focus {
+              outline: none !important;
+              border-color: #00f0ff !important;
+              box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2) !important;
+            }
+            #studio-view-stage label {
+              font-family: "JetBrains Mono", monospace;
+              font-size: 11px;
+              font-weight: 700;
+              color: #cbd5e1;
+            }
+          `;
+          document.head.appendChild(style);
+        }
+
+        // Gather existing panels & controls without destroying event listeners
+        const oldCols = Array.from(stageView.children);
+        const canvasParent = canvas.parentElement;
+        const leftCol = oldCols.find(c => c.contains(layerList) && !c.contains(canvas));
+        const rightCol = oldCols.find(c => (propForm && c.contains(propForm)) && !c.contains(canvas));
+
+        // 1. Build Wide FNF Stage Viewport (Left / Main Area)
+        const viewportWrap = document.createElement('div');
+        viewportWrap.id = 'fnf-stage-viewport-wrap';
+        viewportWrap.className = 'relative flex flex-col min-h-0 min-w-0 rounded-2xl border-2 border-[#00f0ff]/70 bg-[#06040c] shadow-[0_0_28px_rgba(0,240,255,0.14)] overflow-hidden';
+
+        // Floating FNF Arcade Top HUD over the Stage Canvas
+        const hudBar = document.createElement('div');
+        hudBar.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#110b22]/95 border-b-2 border-[#2b1e4a] z-10';
+
+        const titleBadge = document.createElement('div');
+        titleBadge.className = 'flex items-center gap-2';
+        titleBadge.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-[#ff2a85] text-white font-display text-[10px] tracking-wider shadow-[2px_2px_0_#000]">STAGE</span>
+          <span class="font-display text-xs text-cyan-300 tracking-wide">DRAG ELEMENTS · SCROLL TO ZOOM · RIGHT-DRAG PAN</span>
+        `;
+
+        const viewControlsGroup = document.createElement('div');
+        viewControlsGroup.className = 'flex items-center gap-1.5 font-mono-code text-xs';
+
+        const camFrameChk = document.getElementById('chk-stage-cam-frame');
+        const camFrameLabel = camFrameChk ? camFrameChk.closest('label') : null;
+        if (camFrameLabel) {
+          camFrameLabel.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 cursor-pointer hover:bg-amber-950/50';
+          viewControlsGroup.appendChild(camFrameLabel);
+        }
+
+        ['btn-stage-view-zoom-out', 'btn-stage-view-reset', 'btn-stage-view-zoom-in'].forEach(btnId => {
+          const b = document.getElementById(btnId);
+          if (b) {
+            b.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-[#1c1336] hover:bg-[#00f0ff] hover:text-black border-2 border-[#00f0ff]/60 text-cyan-200 font-bold text-[11px]';
+            viewControlsGroup.appendChild(b);
+          }
+        });
+
+        hudBar.append(titleBadge, viewControlsGroup);
+
+        // Make canvas fill 100% of remaining viewport height
+        const canvasHolder = document.createElement('div');
+        canvasHolder.className = 'relative flex-1 min-h-0 w-full bg-[#07050e]';
+        canvas.className = 'block w-full h-full';
+        canvasHolder.appendChild(canvas);
+
+        viewportWrap.append(hudBar, canvasHolder);
+
+        // 2. Build Single Tabbed FNF Inspector Dock (Right 370px)
+        const dock = document.createElement('aside');
+        dock.id = 'fnf-stage-inspector-dock';
+        dock.className = 'flex flex-col min-h-0 rounded-2xl border-2 border-[#ff2a85] bg-[#120b24] shadow-[4px_4px_0_#070410] overflow-hidden';
+
+        const tabHeader = document.createElement('div');
+        tabHeader.className = 'grid grid-cols-3 gap-1.5 p-2 bg-[#0b0617] border-b-2 border-[#ff2a85]/60';
+
+        const tabs = [
+          { id: 'layers', label: 'LAYERS' },
+          { id: 'props', label: 'PROPS & FX' },
+          { id: 'world', label: 'STAGE & CAM' }
+        ];
+
+        const panes = {};
+        const tabButtons = {};
+
+        tabs.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.fnfStageTab = t.id;
+          btn.textContent = t.label;
+          tabButtons[t.id] = btn;
+          tabHeader.appendChild(btn);
+
+          const pane = document.createElement('div');
+          pane.id = `fnf-stage-pane-${t.id}`;
+          pane.className = 'fnf-dock-scroll flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3.5';
+          panes[t.id] = pane;
+        });
+
+        const setActiveDockTab = (tabId) => {
+          tabs.forEach(t => {
+            const active = t.id === tabId;
+            tabButtons[t.id].className = active
+              ? 'btn-fnf py-2 px-2 rounded-xl bg-[#ff2a85] text-white font-display text-[11px] tracking-wide shadow-[2px_2px_0_#000]'
+              : 'btn-fnf py-2 px-2 rounded-xl bg-[#1b1233] hover:bg-[#271a47] text-slate-300 font-display text-[11px] tracking-wide border border-slate-700';
+            panes[t.id].classList.toggle('hidden', !active);
+          });
+        };
+
+        tabs.forEach(t => {
+          tabButtons[t.id].addEventListener('click', () => {
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            setActiveDockTab(t.id);
+          });
+        });
+
+        // Populate PANE 1: LAYERS + ADD ELEMENT TOOLS
+        const layersHeader = document.createElement('div');
+        layersHeader.className = 'flex items-center justify-between';
+        layersHeader.innerHTML = `
+          <span class="font-display text-xs text-cyan-300">STAGE LAYERS</span>
+          <span class="text-[10px] font-mono-code text-slate-400">DRAG ☰ TO REORDER</span>
+        `;
+        layerList.className = 'space-y-2 max-h-[300px] overflow-y-auto pr-1 fnf-dock-scroll';
+        panes.layers.append(layersHeader, layerList);
+
+        // Move "Add Shape / Image / Spritesheet / Video" buttons into Layers pane
+        const addBox = document.createElement('div');
+        addBox.className = 'space-y-2.5 rounded-xl border-2 border-cyan-500/40 bg-[#0b0717] p-3';
+        addBox.innerHTML = `<div class="font-display text-[11px] text-[#00f0ff]">+ ADD STAGE ELEMENT</div>`;
+
+        const shapeBtns = Array.from(stageView.querySelectorAll('.btn-add-stage-shape'));
+        if (shapeBtns.length) {
+          const shapeGrid = document.createElement('div');
+          shapeGrid.className = 'grid grid-cols-3 gap-1.5';
+          shapeBtns.forEach(b => {
+            b.className = 'btn-add-stage-shape btn-fnf py-1.5 px-2 rounded-lg bg-[#1d1438] hover:bg-[#ff2a85] border border-slate-700 text-[11px] font-bold text-white';
+            shapeGrid.appendChild(b);
+          });
+          addBox.appendChild(shapeGrid);
+        }
+
+        const imgUrlInput = document.getElementById('stage-image-url');
+        const addImgBtn = document.getElementById('btn-stage-add-image');
+        if (imgUrlInput && addImgBtn) {
+          const imgRow = document.createElement('div');
+          imgRow.className = 'space-y-1.5 pt-1.5 border-t border-slate-800';
+          imgUrlInput.className = 'w-full';
+          addImgBtn.className = 'btn-fnf w-full py-1.5 rounded-lg bg-[#00f0ff] hover:bg-cyan-300 text-black font-display text-[11px]';
+          imgRow.append(imgUrlInput, addImgBtn);
+          addBox.appendChild(imgRow);
+        }
+        const addSpriteBtn = document.getElementById('btn-stage-add-spritesheet');
+        const addVideoBtn = document.getElementById('btn-stage-add-video');
+        if (addSpriteBtn || addVideoBtn) {
+        const mediaGrid = document.createElement('div');
+        mediaGrid.className = 'grid grid-cols-2 gap-1.5 pt-1';
+        if (addSpriteBtn) {
+        addSpriteBtn.className = 'btn-fnf py-2 px-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-display text-[10px]';
+        mediaGrid.appendChild(addSpriteBtn);
+        }
+        if (addVideoBtn) {
+        addVideoBtn.className = 'btn-fnf py-2 px-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-display text-[10px]';
+        mediaGrid.appendChild(addVideoBtn);
+        }
+        addBox.appendChild(mediaGrid);
+        }
+        panes.layers.appendChild(addBox);
+        // Populate PANE 2: PROPS & FX
+        if (propEmpty) {
+        propEmpty.className = 'rounded-xl border-2 border-dashed border-slate-700 bg-[#0b0717] p-5 text-center font-mono-code text-xs text-slate-400';
+        panes.props.appendChild(propEmpty);
+        }
+        if (propForm) {
+        propForm.classList.add('space-y-3');
+        panes.props.appendChild(propForm);
+        }
+        // Populate PANE 3: STAGE & CAMERA SETTINGS (Preset, Lightning, Organization, Cam Zoom/Speed/Pos, Import/Export/Reset)
+        const moveControlGroup = (elId) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const wrap = el.closest('div.rounded-xl, div.space-y-2, div.space-y-1') || el.parentElement;
+        if (wrap && wrap !== leftCol && wrap !== rightCol && wrap !== stageView) {
+        panes.world.appendChild(wrap);
+        }
+        };
+        const presetSel = document.getElementById('select-stage-preset');
+        if (presetSel) {
+          const presetBox = document.createElement('div');
+          presetBox.className = 'space-y-1.5 rounded-xl border-2 border-[#ff2a85]/50 bg-[#0b0717] p-3';
+          presetBox.innerHTML = '<div class="font-display text-[11px] text-[#ff2a85]">STAGE PRESET</div>';
+          presetSel.className = 'w-full';
+          presetBox.appendChild(presetSel);
+          panes.world.appendChild(presetBox);
+        }
+        ['st-lightning-panel', 'st-organization-panel'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) panes.world.appendChild(el);
+        });
+        // Camera Zoom & Speed Card
+        const camZoomInput = document.getElementById('stage-camera-zoom');
+        const camSpeedInput = document.getElementById('stage-camera-speed');
+        if (camZoomInput || camSpeedInput) {
+          const camBox = document.createElement('div');
+          camBox.className = 'space-y-2.5 rounded-xl border-2 border-amber-400/50 bg-[#0b0717] p-3';
+          camBox.innerHTML = '<div class="font-display text-[11px] text-amber-300">CAMERA ZOOM &amp; SPEED</div>';
+          [camZoomInput, camSpeedInput].forEach(inp => {
+            if (!inp) return;
+            const row = inp.closest('div');
+            if (row) camBox.appendChild(row);
+          });
+          panes.world.appendChild(camBox);
+        }
+        // Camera Focus Targets (Opponent / Center / Player) Card
+        const camPosX = document.getElementById('stage-cam-pos-x');
+        if (camPosX) {
+          const focusBox = camPosX.closest('div.space-y-2, div.rounded-xl') || camPosX.parentElement?.parentElement;
+          if (focusBox) {
+            focusBox.className = 'space-y-2 rounded-xl border-2 border-purple-500/50 bg-[#0b0717] p-3';
+            panes.world.appendChild(focusBox);
+          }
+        }
+        // Export / Import / Reset Stage Footer Card
+        const exportBtn = document.getElementById('btn-stage-export');
+        const importBtn = document.getElementById('btn-stage-import');
+        const resetBtn = document.getElementById('btn-stage-reset');
+        if (exportBtn || importBtn || resetBtn) {
+          const ioBox = document.createElement('div');
+          ioBox.className = 'space-y-2 rounded-xl border-2 border-slate-700 bg-[#0b0717] p-3';
+          ioBox.innerHTML = '<div class="font-display text-[11px] text-slate-300">STAGE FILE</div>';
+        const ioGrid = document.createElement('div');
+        ioGrid.className = 'grid grid-cols-2 gap-2';
+        if (exportBtn) {
+        exportBtn.className = 'btn-fnf py-2 rounded-lg bg-[#00f0ff] text-black font-display text-[10px]';
+        ioGrid.appendChild(exportBtn);
+        }
+        if (importBtn) {
+        importBtn.className = 'btn-fnf py-2 rounded-lg bg-emerald-400 text-black font-display text-[10px]';
+        ioGrid.appendChild(importBtn);
+        }
+        ioBox.appendChild(ioGrid);
+        if (resetBtn) {
+        resetBtn.className = 'btn-fnf w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display text-[10px]';
+        ioBox.appendChild(resetBtn);
+        }
+        panes.world.appendChild(ioBox);
+        }
+        dock.append(tabHeader, panes.layers, panes.props, panes.world);
+        // Replace old 3-column cramped layout with the 2-column FNF Stage Studio
+        stageView.replaceChildren(viewportWrap, dock);
+        setActiveDockTab('layers');
+
+        // =====================================================================
+        // TODO: "Funkin' Style Menus"
+        // - Top bar (File | Windows | Tools | View | Converters | Help)
+        // - Floating draggable "Stage Data" window (Props list, Create/Delete/Edit Prop, Characters list)
+        // - Full-bleed stage viewport with VCR OSD Mono ("vcr") font styling
+        // =====================================================================
+        /*
+        function applyFunkinStyleEditorUI() {
+          // Will be implemented when AppState.options.funkinStyleMenus is enabled
+        }
+        */
+        }
+        if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyFnfStageEditorLayout);
+        } else {
+        applyFnfStageEditorLayout();
+        }
+        })();
     function renderStageLayerList() {
       const container = document.getElementById('stage-layer-list');
       if (!container) return; 
       ensureSongStageInitialized();
-      const items = AppState.activeSong.customStage.items;
+      const allItems = AppState.activeSong.customStage.items;
+      const hasOtherProps = allItems.some(
+        it => it && it.type !== 'builtInBg' && it.type !== 'character'
+      );
+      const items = hasOtherProps
+        ? allItems.filter(it => it && it.type !== 'builtInBg')
+        : allItems;
       container.innerHTML = '';
 
       items.forEach((item, idx) => {
@@ -111,8 +383,10 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
         const row = document.createElement('div');
         row.draggable = true;
         row.dataset.idx = idx;
-        row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border-2 cursor-pointer text-xs font-bold transition-all ${
-          isSel ? 'bg-cyan-950/90 border-[#00f0ff] text-white' : 'bg-slate-900/90 border-slate-700 text-slate-300 hover:border-slate-500'
+        row.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 cursor-pointer font-mono-code text-xs font-bold transition-all ${
+          isSel
+            ? 'bg-[#1e1038] border-[#00f0ff] text-white shadow-[2px_2px_0_#00f0ff]'
+            : 'bg-[#0b0717] border-[#291e47] text-slate-300 hover:border-[#ff2a85]'
         }`;
 
         const badge = item.type === 'builtInBg' ? 'BG' : item.type === 'character' ? 'CHAR' : item.type === 'image' ? 'IMG' : item.type === 'video' ? 'VID' : item.type === 'spritesheet' ? 'XML' : (item.shape || 'SHAPE').toUpperCase();
@@ -301,7 +575,7 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
       syncStageFogControls(item);
 
       document.getElementById('st-prop-url').value = item.type === 'image' ? item.url : '';
-      document.getElementById('btn-st-delete').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
+      document.getElementById('btn-st-delete').classList.toggle('hidden', !['builtInBg', 'shape', 'image', 'spritesheet', 'video'].includes(item.type));
       document.getElementById('btn-st-duplicate').classList.toggle('hidden', !['shape', 'image', 'spritesheet', 'video'].includes(item.type));
 
       if (isVideo) {
@@ -1281,7 +1555,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
     document.getElementById('btn-st-delete').addEventListener('click', () => {
       const item = getSelectedStageItem();
-      if (!item || !['shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
+      if (!item || !['builtInBg', 'shape', 'image', 'spritesheet', 'video'].includes(item.type)) return;
       recordStudioHistory();
       const items = AppState.activeSong.customStage.items;
       const idx = items.indexOf(item);
@@ -1291,6 +1565,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       updateStudioCustomBadge();
       renderStageLayerList();
       syncStagePropPanel();
+      renderStageEditorCanvas();
     });
 
     document.getElementById('btn-stage-reset').addEventListener('click', () => {
@@ -2154,9 +2429,11 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       stageX: 640,
       stageY: 360,
       stageLastTs: 0,
+      stageRafId: 0,
       charX: 640,
       charY: 360,
-      charLastTs: 0
+      charLastTs: 0,
+      charRafId: 0
     };
 
     function getStageCameraSpeed(song) {
@@ -2358,13 +2635,18 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     }
 
     function getEditorCameraOffset(tab, canvas) {
-      const xKey = tab === 'char' ? 'charX' : 'stageX';
-      const yKey = tab === 'char' ? 'charY' : 'stageY';
-      const camX = Number.isFinite(editorCamPreview[xKey]) ? editorCamPreview[xKey] : 640;
-      const camY = Number.isFinite(editorCamPreview[yKey]) ? editorCamPreview[yKey] : 360;
+      const view = getEditorViewportState(tab);
+      const fitMult = tab === 'char'
+        ? (Boolean(document.getElementById('chk-char-cam-frame')?.checked) ? 0.86 : 1)
+        : (Boolean(document.getElementById('chk-stage-cam-frame')?.checked) ? 0.86 : 1);
+      const cw = (canvas && canvas.width) || 1280;
+      const ch = (canvas && canvas.height) || 720;
+      const { scale } = computeCanvasViewportTransform(cw, ch, fitMult, view);
+      const cameraZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(AppState.activeSong) : 1;
+      const totalScale = (scale * cameraZoom) || 1;
       return {
-        x: camX - 640,
-        y: camY - 360
+        x: -(Number(view.panX) || 0) / totalScale,
+        y: -(Number(view.panY) || 0) / totalScale
       };
     }
 
@@ -2659,7 +2941,14 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       if (showCamFrame && camBox) {
         drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
         if (camBox.moving && typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => renderStageEditorCanvas());
+          if (!editorCamPreview.stageRafId) {
+            editorCamPreview.stageRafId = requestAnimationFrame(() => {
+              editorCamPreview.stageRafId = 0;
+              renderStageEditorCanvas();
+            });
+          }
+        } else {
+          editorCamPreview.stageLastTs = 0;
         }
       }
 
@@ -2972,6 +3261,82 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         EditorState.selectedCharTarget = EditorState.selectedCharTarget.slice(4) || 'opponent';
       }
       select.value = EditorState.selectedCharTarget;
+
+      // Render one-click buttons for EVERY strumline (Opponent, Player, GF, Custom, and Cov Char)
+      const oppBtn = document.getElementById('btn-char-target-opponent');
+      const plyBtn = document.getElementById('btn-char-target-player');
+      const btnRow = oppBtn ? oppBtn.parentElement : null;
+      if (btnRow) {
+        btnRow.className = 'flex flex-wrap gap-1.5';
+        Array.from(btnRow.querySelectorAll('.btn-char-dynamic-target')).forEach(el => el.remove());
+
+        if (oppBtn) {
+          const isOpp = EditorState.selectedCharTarget === 'opponent';
+          oppBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] ${
+            isOpp ? 'bg-[#c24bff] text-white shadow-[2px_2px_0_#000]' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+          }`;
+        }
+        if (plyBtn) {
+          const isPly = EditorState.selectedCharTarget === 'player';
+          plyBtn.className = `btn-fnf flex-1 min-w-[96px] py-1.5 px-2 rounded-lg font-display text-[11px] ${
+            isPly ? 'bg-[#00f0ff] text-black shadow-[2px_2px_0_#000]' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+          }`;
+        }
+
+        if (!btnRow.dataset.dynamicTargetBound) {
+          btnRow.dataset.dynamicTargetBound = '1';
+          btnRow.addEventListener('click', (e) => {
+            const dynBtn = e.target.closest('.btn-char-dynamic-target');
+            if (!dynBtn || !dynBtn.dataset.charTargetId) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            setCharEditorTarget(dynBtn.dataset.charTargetId);
+          });
+        }
+
+        const makeQuickBtn = (targetId, labelText, activeClasses) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.charTargetId = targetId;
+          const isActive = EditorState.selectedCharTarget === targetId;
+          btn.className = `btn-char-dynamic-target btn-fnf flex-1 min-w-[84px] py-1.5 px-2 rounded-lg font-display text-[11px] truncate cursor-pointer relative z-20 ${
+            isActive ? activeClasses : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+          }`;
+          btn.textContent = labelText;
+          btn.title = labelText;
+          const activateTarget = (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            const sel = document.getElementById('char-target-line');
+            if (sel) sel.value = targetId;
+            setCharEditorTarget(targetId);
+          };
+          btn.addEventListener('pointerdown', activateTarget);
+          btn.addEventListener('click', activateTarget);
+          btnRow.appendChild(btn);
+        };
+
+        lines.forEach((line, index) => {
+          if (line.id === 'opponent' || line.id === 'player') return;
+          const isGf = Boolean(line.id === 'gf' || line.isGfStrum);
+          const shortLabel = isGf ? 'GF' : getStrumLineDisplayName(line, index).toUpperCase();
+          const activeStyle = isGf
+            ? 'bg-[#ff2a85] text-white shadow-[2px_2px_0_#000]'
+            : 'bg-emerald-400 text-black shadow-[2px_2px_0_#000]';
+          makeQuickBtn(line.id, shortLabel, activeStyle);
+        });
+
+        if (hasErectLightning) {
+          lines.forEach((line, index) => {
+            const covId = `cov-${line.id}`;
+            const covLabel = `COV: ${getStrumLineDisplayName(line, index).toUpperCase()}`;
+            makeQuickBtn(covId, covLabel, 'bg-amber-400 text-black shadow-[2px_2px_0_#000]');
+          });
+        }
+      }
+
       syncCharOrganizationControls();
     }
 
@@ -3837,88 +4202,14 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     }
 
     function ensureExtraCharShaderInputs() {
-      const rimAngleEl = document.getElementById('char-fx-rim-angle');
-      const tintEnabledEl = document.getElementById('char-fx-tint-enabled');
-      if (!rimAngleEl) return;
-
-      let panel = rimAngleEl.parentElement;
-      while (panel && panel !== document.body && !Array.from(panel.querySelectorAll('button')).some(b => /reset/i.test(b.textContent))) {
-        panel = panel.parentElement;
+      const charView = document.getElementById('studio-view-char');
+      if (!charView) return;
+      const byId = document.getElementById('char-fx-hue') || document.getElementById('char-fx-rim-angle');
+      let node = byId ? byId.parentElement : null;
+      while (node && node !== charView && !/shader\s*\/\s*color\s*fx/i.test(node.textContent || '')) {
+        node = node.parentElement;
       }
-
-      if (panel && panel !== document.body) {
-        const resetBtn = Array.from(panel.querySelectorAll('button')).find(b => /reset/i.test(b.textContent));
-        if (resetBtn && !resetBtn.dataset.shaderResetBound) {
-          resetBtn.dataset.shaderResetBound = '1';
-          resetBtn.addEventListener('click', () => {
-            const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
-            if (!sheet) return;
-            recordStudioHistory();
-            sheet.shader = getDefaultCharShader();
-            markActiveCharacterModified();
-            syncCharShaderControls(sheet);
-            renderCharEditorCanvas();
-          });
-        }
-      }
-
-      if (!document.getElementById('char-fx-rim-distance')) {
-        const extraRimBox = document.createElement('div');
-        extraRimBox.className = 'space-y-2 pt-1.5';
-        extraRimBox.innerHTML = [
-          '<div class="grid grid-cols-3 gap-1.5">',
-          '  <label class="block text-[10px] text-slate-300">Rim Width (px)',
-          '    <input id="char-fx-rim-distance" type="number" min="1" max="40" step="1" value="6" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
-          '  </label>',
-          '  <label class="block text-[10px] text-slate-300">Rim Blur (px)',
-          '    <input id="char-fx-rim-feather" type="number" min="0" max="20" step="0.5" value="2.5" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
-          '  </label>',
-          '  <label class="block text-[10px] text-slate-300">Rim Glow (0–1)',
-          '    <input id="char-fx-rim-intensity" type="number" min="0" max="1" step="0.05" value="0.75" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
-          '  </label>',
-          '</div>',
-          '<label class="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer">',
-          '  <input id="char-fx-ignore-black" type="checkbox" checked class="h-3.5 w-3.5 accent-amber-400" />',
-          '  <span>Keep Black Lineart Dark (Exclude Black)</span>',
-          '</label>'
-        ].join('');
-        rimAngleEl.parentElement.insertAdjacentElement('afterend', extraRimBox);
-      }
-
-      if (!document.getElementById('char-fx-blur') && tintEnabledEl) {
-        const tintRow = tintEnabledEl.closest('div') || tintEnabledEl.parentElement;
-        const extraTintBlurBox = document.createElement('div');
-        extraTintBlurBox.className = 'grid grid-cols-2 gap-2 pt-1.5';
-        extraTintBlurBox.innerHTML = [
-          '<label class="block text-[10px] text-slate-300">Tint Strength (0–1)',
-          '  <input id="char-fx-tint-alpha" type="number" min="0" max="1" step="0.05" value="0.2" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
-          '</label>',
-          '<label class="block text-[10px] text-slate-300">Sprite Blur (px)',
-          '  <input id="char-fx-blur" type="number" min="0" max="30" step="0.5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
-          '</label>'
-        ].join('');
-        if (tintRow) tintRow.insertAdjacentElement('afterend', extraTintBlurBox);
-      }
-
-      [
-        ['char-fx-rim-feather', 'rimFeather', 'num'],
-        ['char-fx-ignore-black', 'ignoreBlack', 'bool']
-      ].forEach(([id, key, type]) => {
-        const el = document.getElementById(id);
-        if (!el || el.dataset.shaderBound) return;
-        el.dataset.shaderBound = '1';
-        el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
-          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
-          if (!sheet) return;
-          recordStudioHistory();
-          const fx = ensureCharShader(sheet);
-          fx[key] = type === 'bool' ? el.checked : Number(el.value);
-          markActiveCharacterModified();
-          renderCharEditorCanvas();
-        });
-      });
-
-      bindCharShaderControls();
+      if (node && node !== charView) node.remove();
     }
 
         function migrateLegacyCharacterShadersToStage() {
@@ -3945,13 +4236,14 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
     function syncCharShaderControls(sheet) {
       migrateLegacyCharacterShadersToStage();
+      if (sheet && sheet.shader) delete sheet.shader;
       const hueEl = document.getElementById('char-fx-hue');
       let charShaderPanel = hueEl ? hueEl.parentElement : null;
       while (charShaderPanel && charShaderPanel !== document.body && !/shader\s*\/\s*color\s*fx/i.test(charShaderPanel.textContent || '')) {
         charShaderPanel = charShaderPanel.parentElement;
       }
       if (charShaderPanel && charShaderPanel !== document.body) {
-        charShaderPanel.classList.add('hidden');
+        charShaderPanel.remove();
       }
       const fx = sheet ? ensureCharShader(sheet) : getDefaultCharShader();
 
@@ -4367,9 +4659,13 @@ function syncSpriteSheetControls() {      const sheet = getCharacterSpriteSheet(
       document.getElementById('char-part-properties').classList.toggle('hidden', hasSpriteSheet);
       document.getElementById('char-sprite-animation-panel').classList.toggle('hidden', !hasSpriteSheet);
       document.getElementById('char-pose-test-controls').classList.toggle('hidden', hasSpriteSheet);
+      const animShapeNote = document.getElementById('fnf-char-anim-shape-note');
+      if (animShapeNote) animShapeNote.classList.toggle('hidden', hasSpriteSheet);
       const canvasPanel = document.getElementById('char-canvas-panel');
-      canvasPanel.classList.add('lg:col-span-6');
-      canvasPanel.classList.remove('lg:col-span-9');
+      if (canvasPanel) {
+        canvasPanel.classList.add('lg:col-span-6');
+        canvasPanel.classList.remove('lg:col-span-9');
+      }
       const formatSelect = document.getElementById('char-sprite-format');
       const atlasAnimInput = document.getElementById('char-atlas-anim-url');
       const atlasMapInput = document.getElementById('char-atlas-map-url');
@@ -5125,14 +5421,23 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         if (EditorState.activeTab === 'icon') syncIconEditor();
       }
 
-      document.getElementById('btn-char-target-opponent').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
-        target === 'opponent' ? 'bg-[#c24bff] text-white' : 'bg-slate-800 text-slate-300'
-      }`;
-      document.getElementById('btn-char-target-player').className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
-        target === 'player' ? 'bg-[#00f0ff] text-black' : 'bg-slate-800 text-slate-300'
-      }`;
-      document.getElementById('char-preview-label').textContent =
-        `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
+      const oppBtn = document.getElementById('btn-char-target-opponent');
+      if (oppBtn) {
+        oppBtn.className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
+          target === 'opponent' ? 'bg-[#c24bff] text-white' : 'bg-slate-800 text-slate-300'
+        }`;
+      }
+      const plyBtn = document.getElementById('btn-char-target-player');
+      if (plyBtn) {
+        plyBtn.className = `btn-fnf py-1.5 rounded-lg font-display text-xs ${
+          target === 'player' ? 'bg-[#00f0ff] text-black' : 'bg-slate-800 text-slate-300'
+        }`;
+      }
+      const previewLbl = document.getElementById('char-preview-label');
+      if (previewLbl) {
+        previewLbl.textContent =
+          `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
+      }
       syncCharTargetOptions();
       syncSpriteSheetControls();
       fitEditorViewToStageCamera('char');
@@ -5145,6 +5450,15 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
     document.getElementById('btn-char-target-opponent').addEventListener('click', () => setCharEditorTarget('opponent'));
     document.getElementById('btn-char-target-player').addEventListener('click', () => setCharEditorTarget('player'));
     document.getElementById('char-target-line').addEventListener('change', event => setCharEditorTarget(event.target.value));
+
+    document.addEventListener('click', (e) => {
+      const dynBtn = e.target.closest('.btn-char-dynamic-target');
+      if (!dynBtn || !dynBtn.dataset.charTargetId) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+      setCharEditorTarget(dynBtn.dataset.charTargetId);
+    }, true);
 
     document.getElementById('select-char-preset').addEventListener('change', async (e) => {
       const preset = e.target.value;
@@ -5231,7 +5545,302 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         });
       });
     });
+        (function upgradeCharEditorToFnfStyle() {
+      function applyFnfCharEditorLayout() {
+        const charView = document.getElementById('studio-view-char');
+        const canvas = document.getElementById('char-editor-canvas');
+        const layerList = document.getElementById('char-layer-list');
+        const animList = document.getElementById('char-sprite-animation-list');
+        if (!charView || !canvas || charView.dataset.fnfUpgraded === '1') return;
+        charView.dataset.fnfUpgraded = '1';
 
+        if (!document.getElementById('fnf-char-editor-styles')) {
+          const style = document.createElement('style');
+          style.id = 'fnf-char-editor-styles';
+          style.textContent = `
+            #studio-view-char {
+              display: grid !important;
+              grid-template-columns: 385px minmax(0, 1fr) !important;
+              gap: 12px !important;
+              padding: 10px !important;
+              background: radial-gradient(circle at 80% 20%, #0d2238 0%, #070612 75%) !important;
+            }
+            #studio-view-char.hidden {
+              display: none !important;
+            }
+            @media (max-width: 1024px) {
+              #studio-view-char {
+                grid-template-columns: 1fr !important;
+                grid-template-rows: auto minmax(380px, 1fr) !important;
+              }
+            }
+            #studio-view-char .fnf-char-scroll::-webkit-scrollbar {
+              width: 6px;
+            }
+            #studio-view-char .fnf-char-scroll::-webkit-scrollbar-track {
+              background: #070612;
+            }
+            #studio-view-char .fnf-char-scroll::-webkit-scrollbar-thumb {
+              background: #00f0ff;
+              border-radius: 3px;
+            }
+            #studio-view-char input[type="text"],
+            #studio-view-char input[type="number"],
+            #studio-view-char input[type="search"],
+            #studio-view-char select {
+              background: #060812 !important;
+              border: 2px solid #233554 !important;
+              border-radius: 8px !important;
+              padding: 6px 9px !important;
+              font-family: "JetBrains Mono", monospace !important;
+              font-size: 12px !important;
+              color: #ffffff !important;
+              transition: border-color 120ms ease, box-shadow 120ms ease;
+            }
+            #studio-view-char input[type="text"]:focus,
+            #studio-view-char input[type="number"]:focus,
+            #studio-view-char input[type="search"]:focus,
+            #studio-view-char select:focus {
+              outline: none !important;
+              border-color: #ff2a85 !important;
+              box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.22) !important;
+            }
+            #studio-view-char label {
+              font-family: "JetBrains Mono", monospace;
+              font-size: 11px;
+              font-weight: 700;
+              color: #cbd5e1;
+            }
+          `;
+          document.head.appendChild(style);
+        }
+
+        // 1. Build Left Character Inspector Dock (385px)
+        const dock = document.createElement('aside');
+        dock.id = 'fnf-char-inspector-dock';
+        dock.className = 'flex flex-col min-h-0 rounded-2xl border-2 border-[#00f0ff] bg-[#0c1124] shadow-[4px_4px_0_#050712] overflow-hidden';
+
+        // Persistent Target Switcher Header (Opponent / BF / Custom Strumlines)
+        const targetBar = document.createElement('div');
+        targetBar.className = 'p-2.5 bg-[#070b18] border-b-2 border-[#00f0ff]/50 space-y-2';
+        const quickTargetGrid = document.createElement('div');
+        quickTargetGrid.className = 'grid grid-cols-2 gap-1.5';
+        const btnOpp = document.getElementById('btn-char-target-opponent');
+        const btnPly = document.getElementById('btn-char-target-player');
+        if (btnOpp) quickTargetGrid.appendChild(btnOpp);
+        if (btnPly) quickTargetGrid.appendChild(btnPly);
+        if (quickTargetGrid.children.length) targetBar.appendChild(quickTargetGrid);
+
+        const targetLineSel = document.getElementById('char-target-line');
+        if (targetLineSel) {
+          targetLineSel.className = 'w-full';
+          targetBar.appendChild(targetLineSel);
+        }
+
+        // 3 Character-Tailored Tabs
+        const tabHeader = document.createElement('div');
+        tabHeader.className = 'grid grid-cols-3 gap-1.5 p-2 bg-[#090e1f] border-b-2 border-slate-800';
+
+        const tabs = [
+          { id: 'sprite', label: 'SPRITE / RIG' },
+          { id: 'anims', label: 'ANIMATIONS' },
+          { id: 'preset', label: 'PRESET & IO' }
+        ];
+
+        const panes = {};
+        const tabButtons = {};
+
+        tabs.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.fnfCharTab = t.id;
+          btn.textContent = t.label;
+          tabButtons[t.id] = btn;
+          tabHeader.appendChild(btn);
+
+          const pane = document.createElement('div');
+          pane.id = `fnf-char-pane-${t.id}`;
+          pane.className = 'fnf-char-scroll flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3.5';
+          panes[t.id] = pane;
+        });
+
+        const setActiveCharDockTab = (tabId) => {
+          tabs.forEach(t => {
+            const active = t.id === tabId;
+            tabButtons[t.id].className = active
+              ? 'btn-fnf py-2 px-1.5 rounded-xl bg-[#00f0ff] text-black font-display text-[10px] tracking-wide shadow-[2px_2px_0_#000]'
+              : 'btn-fnf py-2 px-1.5 rounded-xl bg-[#141d38] hover:bg-[#1e2b52] text-slate-300 font-display text-[10px] tracking-wide border border-slate-700';
+            panes[t.id].classList.toggle('hidden', !active);
+          });
+        };
+
+        tabs.forEach(t => {
+          tabButtons[t.id].addEventListener('click', () => {
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            setActiveCharDockTab(t.id);
+            if (t.id === 'anims') {
+              if (typeof syncSpriteSheetControls === 'function') syncSpriteSheetControls();
+              if (typeof renderSpriteAnimationList === 'function') renderSpriteAnimationList();
+            }
+          });
+        });
+
+        // Populate PANE 1: SPRITE / RIG (Atlas Loader + Properties + Shape Rig Parts)
+        const spriteFormatSel = document.getElementById('char-sprite-format');
+        const loadSpriteBtn = document.getElementById('btn-char-load-sprite');
+        const loaderAnchor = (spriteFormatSel && spriteFormatSel.closest('div.space-y-2, div.rounded-xl, div.space-y-3')) ||
+          (loadSpriteBtn && loadSpriteBtn.parentElement);
+        if (loaderAnchor) {
+          loaderAnchor.className = 'space-y-2.5 rounded-xl border-2 border-[#00f0ff]/40 bg-[#070b18] p-3';
+          panes.sprite.appendChild(loaderAnchor);
+        }
+
+        // Remove any legacy Character Editor Shader / Color FX box (all shaders live in Stage Editor)
+        const removeCharShaderBox = () => {
+          const byId = document.getElementById('char-fx-hue') || document.getElementById('char-fx-rim-angle');
+          let node = byId ? byId.parentElement : null;
+          while (node && node !== charView && !/shader\s*\/\s*color\s*fx/i.test(node.textContent || '')) {
+            node = node.parentElement;
+          }
+          if (node && node !== charView) {
+            node.remove();
+            return;
+          }
+          Array.from(charView.querySelectorAll('div, section, fieldset')).forEach(el => {
+            const firstText = el.firstElementChild?.textContent || '';
+            if (/^\s*shader\s*\/\s*color\s*fx/i.test(firstText)) {
+              el.remove();
+            }
+          });
+        };
+        removeCharShaderBox();
+
+        const spriteProps = document.getElementById('char-sprite-properties');
+        if (spriteProps) {
+          spriteProps.classList.add('space-y-2.5');
+          panes.sprite.appendChild(spriteProps);
+        }
+
+        // Remove the SHADER / COLOR FX block wherever it sits inside panes.sprite
+        Array.from(panes.sprite.querySelectorAll('div, span')).forEach(el => {
+          if (el.children.length === 0 && /^\s*shader\s*\/\s*color\s*fx\s*$/i.test(el.textContent || '')) {
+            const card = el.parentElement?.parentElement || el.parentElement;
+            if (card && card !== panes.sprite && card !== loaderAnchor) {
+              card.remove();
+            }
+          }
+        });
+
+        const partsEditor = document.getElementById('char-parts-editor');
+        if (partsEditor) {
+          if (layerList) layerList.className = 'space-y-2 max-h-[240px] overflow-y-auto pr-1 fnf-char-scroll';
+          panes.sprite.appendChild(partsEditor);
+        }
+
+        const partProps = document.getElementById('char-part-properties');
+        if (partProps) {
+          panes.sprite.appendChild(partProps);
+        }
+
+        // Populate PANE 2: ANIMATIONS (Full-height Offset / FPS / Frame Index / Ghost drawer)
+        const animPanel = document.getElementById('char-sprite-animation-panel');
+        if (animPanel) {
+          animPanel.classList.add('space-y-2.5');
+          if (animList) {
+            animList.className = 'space-y-2 max-h-[calc(100vh-280px)] overflow-y-auto pr-1 fnf-char-scroll';
+          }
+          panes.anims.appendChild(animPanel);
+        }
+
+        const animFallbackNote = document.createElement('div');
+        animFallbackNote.id = 'fnf-char-anim-shape-note';
+        animFallbackNote.className = 'rounded-xl border-2 border-dashed border-slate-700 bg-[#070b18] p-4 text-center font-mono-code text-xs text-slate-400';
+        animFallbackNote.textContent = 'Shape-rig characters use the Pose Test bar above the stage. Load a Sparrow XML or Texture Atlas in SPRITE / RIG to edit animation offsets & frame indices.';
+        panes.anims.appendChild(animFallbackNote);
+
+        // Populate PANE 3: PRESET & IO
+        const presetSel = document.getElementById('select-char-preset');
+        if (presetSel) {
+          const presetBox = document.createElement('div');
+          presetBox.className = 'space-y-2 rounded-xl border-2 border-purple-500/50 bg-[#070b18] p-3';
+          presetBox.innerHTML = '<div class="font-display text-[11px] text-purple-300">CHARACTER PRESET</div>';
+          presetSel.className = 'w-full';
+          presetBox.appendChild(presetSel);
+          const orgPanel = document.getElementById('ch-organization-panel');
+          if (orgPanel) presetBox.appendChild(orgPanel);
+          panes.preset.appendChild(presetBox);
+        }
+
+        const exportBtn = document.getElementById('btn-char-export');
+        const importBtn = document.getElementById('btn-char-import');
+        const resetBtn = document.getElementById('btn-char-reset');
+        if (exportBtn || importBtn || resetBtn) {
+          const ioBox = document.createElement('div');
+          ioBox.className = 'space-y-2 rounded-xl border-2 border-slate-700 bg-[#070b18] p-3';
+          ioBox.innerHTML = '<div class="font-display text-[11px] text-slate-300">CHARACTER JSON</div>';
+          const ioGrid = document.createElement('div');
+          ioGrid.className = 'grid grid-cols-2 gap-2';
+          if (exportBtn) {
+            exportBtn.className = 'btn-fnf py-2 rounded-lg bg-[#00f0ff] text-black font-display text-[10px]';
+            ioGrid.appendChild(exportBtn);
+          }
+          if (importBtn) {
+            importBtn.className = 'btn-fnf py-2 rounded-lg bg-emerald-400 text-black font-display text-[10px]';
+            ioGrid.appendChild(importBtn);
+          }
+          ioBox.appendChild(ioGrid);
+          if (resetBtn) {
+          resetBtn.className = 'btn-fnf w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display text-[10px]';
+          ioBox.appendChild(resetBtn);
+          }
+          panes.preset.appendChild(ioBox);
+          }
+          dock.append(targetBar, tabHeader, panes.sprite, panes.anims, panes.preset);
+          // 2. Build Wide Right Stage Preview Viewport
+          const viewportWrap = document.createElement('div');
+          viewportWrap.id = 'fnf-char-viewport-wrap';
+          viewportWrap.className = 'relative flex flex-col min-h-0 min-w-0 rounded-2xl border-2 border-[#ff2a85]/75 bg-[#06040c] shadow-[0_0_28px_rgba(255,42,133,0.14)] overflow-hidden';
+          const hudBar = document.createElement('div');
+          hudBar.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#110b22]/95 border-b-2 border-[#2b1e4a] z-10';
+          const previewLbl = document.getElementById('char-preview-label') || document.createElement('span');
+          previewLbl.className = 'font-display text-xs text-pink-300 tracking-wide';
+          const rightHud = document.createElement('div');
+          rightHud.className = 'flex flex-wrap items-center gap-1.5 font-mono-code text-xs';
+          const poseControls = document.getElementById('char-pose-test-controls');
+          if (poseControls) {
+          poseControls.className = 'flex items-center gap-1 px-2 py-1 rounded-lg bg-[#1b1233] border border-pink-500/40';
+          rightHud.appendChild(poseControls);
+          }
+          const camChk = document.getElementById('chk-char-cam-frame');
+          const camLbl = camChk ? camChk.closest('label') : null;
+          if (camLbl) {
+          camLbl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 cursor-pointer hover:bg-amber-950/50';
+          rightHud.appendChild(camLbl);
+          }
+          ['btn-char-view-zoom-out', 'btn-char-view-reset', 'btn-char-view-zoom-in'].forEach(btnId => {
+          const b = document.getElementById(btnId);
+          if (b) {
+          b.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-[#1c1336] hover:bg-[#ff2a85] hover:text-white border-2 border-[#ff2a85]/60 text-pink-200 font-bold text-[11px]';
+          rightHud.appendChild(b);
+          }
+          });
+          hudBar.append(previewLbl, rightHud);
+          const canvasHolder = document.createElement('div');
+          canvasHolder.className = 'relative flex-1 min-h-0 w-full bg-[#07050e]';
+          canvas.className = 'block w-full h-full';
+          canvasHolder.appendChild(canvas);
+          viewportWrap.append(hudBar, canvasHolder);
+          // Replace cramped 3-column Character Editor with Left Dock + Wide Right Viewport
+          charView.replaceChildren(dock, viewportWrap);
+          setActiveCharDockTab('sprite');
+          if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+          }
+          if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', applyFnfCharEditorLayout);
+          } else {
+          applyFnfCharEditorLayout();
+          }
+          })();
     function renderCharLayerList() {
       const container = document.getElementById('char-layer-list');
       if (!container) return;
@@ -6066,7 +6675,14 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       if (showCamFrame && camBox) {
         drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, camBox.boxX, camBox.boxY, camBox.boxW, camBox.boxH);
         if (camBox.moving && typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => renderCharEditorCanvas());
+          if (!editorCamPreview.charRafId) {
+            editorCamPreview.charRafId = requestAnimationFrame(() => {
+              editorCamPreview.charRafId = 0;
+              renderCharEditorCanvas();
+            });
+          }
+        } else {
+          editorCamPreview.charLastTs = 0;
         }
       }
 
