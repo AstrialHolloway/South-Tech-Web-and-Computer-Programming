@@ -3319,26 +3319,40 @@ function findLoopAnimationName(sheet, animName) {
             Array.from(sel.options).some(opt => /custom drawing/i.test(opt.textContent))
           );
 
+      const builtInEntries = Object.keys(healthIconPresets)
+        .sort((a, b) => formatHealthIconDisplayName(a).localeCompare(formatHealthIconDisplayName(b)))
+        .map(key => [key, formatHealthIconDisplayName(healthIconPresets[key].label || key)]);
+
+      const ghIcons = (typeof githubPresetCatalog !== 'undefined' && Array.isArray(githubPresetCatalog.icons))
+        ? githubPresetCatalog.icons
+        : [];
+
       optionSources.forEach(select => {
         const currentVal = select.value;
         const customOpt = Array.from(select.options).find(opt => opt.value === 'custom' || /custom drawing/i.test(opt.textContent));
         const customValue = customOpt ? customOpt.value : 'custom';
         const customLabel = customOpt ? customOpt.textContent : 'Custom drawing / upload';
 
-        select.replaceChildren();
-        Object.keys(healthIconPresets)
-          .sort((a, b) => formatHealthIconDisplayName(a).localeCompare(formatHealthIconDisplayName(b)))
-          .forEach(key => {
+        if (typeof populateGroupedSelectOptions === 'function' && ghIcons.length > 0) {
+          populateGroupedSelectOptions(
+            select,
+            [...builtInEntries, [customValue, customLabel]],
+            ghIcons,
+            true
+          );
+        } else {
+          select.replaceChildren();
+          builtInEntries.forEach(([key, label]) => {
             const opt = document.createElement('option');
             opt.value = key;
-            opt.textContent = formatHealthIconDisplayName(healthIconPresets[key].label || key);
+            opt.textContent = label;
             select.appendChild(opt);
           });
-
-        const endOpt = document.createElement('option');
-        endOpt.value = customValue;
-        endOpt.textContent = customLabel;
-        select.appendChild(endOpt);
+          const endOpt = document.createElement('option');
+          endOpt.value = customValue;
+          endOpt.textContent = customLabel;
+          select.appendChild(endOpt);
+        }
 
         if (Array.from(select.options).some(opt => opt.value === currentVal)) {
           select.value = currentVal;
@@ -3399,7 +3413,7 @@ function findLoopAnimationName(sheet, animName) {
       const baseSide = side === 'player' || (line && (line.attachment === 'player' ||
         (line.attachment === 'custom' && line.playable))) ? 'player' : 'opponent';
       const assigned = song?.customCharacters?.characterIcons?.[side] || song?.healthIcons?.[side];
-      if (assigned?.preset === 'custom') return assigned;
+      if (assigned?.preset === 'custom' || String(assigned?.preset || '').startsWith('gh-icon:')) return assigned;
       const characterPreset = line?.preset || song?.customCharacters?.[baseSide + 'Preset'];
       const preset = assigned?.preset || (Object.hasOwn(healthIconPresets, characterPreset) ? characterPreset
         : baseSide === 'player' ? 'bf' : (isSkidAndPumpSong(song) ? 'spooky' : 'dad'));

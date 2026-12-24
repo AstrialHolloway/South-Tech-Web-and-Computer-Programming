@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "characterName": "Girlfriend QT",
+  "characterName": "GF QT",
   "sectionName": "QT Rewired",
   "parts": [],
   "icon": {
-    "preset": "dad",
-    "label": "dad",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+    "preset": "gf",
+    "label": "gf",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
     "flip": false,
     "scale": 2,
-    "offsetX": -7,
+    "offsetX": 0,
     "offsetY": 0,
-    "healthColor": "#af66ce"
+    "healthColor": "#a5004d"
   },
   "spriteSheet": {
     "format": "atlas",
@@ -600,24 +600,6 @@
     "scaleY": 1,
     "flipX": false,
     "singTime": 4,
-    "shader": {
-      "deltaScale": true,
-      "brightness": 0,
-      "contrast": 0,
-      "saturation": 0,
-      "hue": 0,
-      "blur": 0,
-      "tintEnabled": false,
-      "tintColor": "#2e1a47",
-      "tintAlpha": 0.2,
-      "rimEnabled": false,
-      "rimColor": "#e2e8f0",
-      "rimIntensity": 0.75,
-      "rimDistance": 6,
-      "rimFeather": 2.5,
-      "rimAngle": -90,
-      "ignoreBlack": true
-    },
     "frameRate": 24,
     "_cachedBottomCenterAnchor": {
       "x": 0.14999999999997726,
@@ -708,6 +690,25 @@
     "_previewAtlasBounds": {
       "w": 703,
       "h": 670.5609843052923
-    }
+    },
+    "shader": {
+      "deltaScale": true,
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "hue": 0,
+      "blur": 0,
+      "tintEnabled": false,
+      "tintColor": "#2e1a47",
+      "tintAlpha": 0.2,
+      "rimEnabled": false,
+      "rimColor": "#e2e8f0",
+      "rimIntensity": 0.75,
+      "rimDistance": 6,
+      "rimFeather": 2.5,
+      "rimAngle": -90,
+      "ignoreBlack": true
+    },
+    "characterName": "GF QT"
   }
 }

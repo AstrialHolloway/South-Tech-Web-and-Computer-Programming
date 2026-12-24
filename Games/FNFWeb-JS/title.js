@@ -35,6 +35,10 @@
       }
 
       function frame() {
+        if (window.__betaWarningActive) {
+          requestAnimationFrame(frame);
+          return;
+        }
         updateSplashVisualizer();
 
         if (AppState.screen === 'title') {
@@ -170,6 +174,19 @@
 
       silenceMenuMusic();
 
+      // Keep splash/title screens paused & hidden behind the beta popup until dismissed
+      window.__betaWarningActive = true;
+      const splashScreen = document.getElementById('screen-splash');
+      const titleScreen = document.getElementById('screen-title');
+      if (splashScreen) {
+        splashScreen.classList.add('hidden');
+        splashScreen.classList.remove('flex');
+      }
+      if (titleScreen) {
+        titleScreen.classList.add('hidden');
+        titleScreen.classList.remove('flex');
+      }
+
       // Show modal on top of everything with zoom-out animation
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -215,11 +232,11 @@ let warningClosedAt = 0;
           cleanupWarningGuards();
           return;
         }
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-          if (!isClosingWarning) btnContinue.click();
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if ((e.key === 'Enter' || e.key === ' ') && !isClosingWarning) {
+          btnContinue.click();
         }
       };
       const blockIntroPointer = (e) => {
@@ -260,6 +277,7 @@ let warningClosedAt = 0;
         const finishClose = () => {
           if (finishedBackdropFade) return;
           finishedBackdropFade = true;
+          window.__betaWarningActive = false;
           modal.classList.add('hidden');
           modal.classList.remove('flex', 'beta-backdrop-fade-out');
           modal.style.opacity = '';

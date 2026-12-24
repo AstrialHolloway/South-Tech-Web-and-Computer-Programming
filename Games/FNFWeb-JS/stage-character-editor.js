@@ -2169,6 +2169,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     const githubPresetCatalog = {
       stages: [],
       characters: [],
+      icons: [],
       loaded: false,
       promise: null
     };
@@ -2177,8 +2178,17 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const parts = String(path || '').split('/').filter(Boolean);
       if (parts.length < 2) return false;
       const dirs = parts.slice(0, -1).map(p => p.toLowerCase());
-      if (dirs.includes('images')) return false;
+      if (dirs.includes('images') || dirs.includes('image')) return false;
       return dirs.includes(targetFolderName.toLowerCase());
+    }
+
+    function isValidGithubIconPresetPath(path) {
+      const parts = String(path || '').split('/').filter(Boolean);
+      if (parts.length < 3) return false;
+      const parentDir = parts[parts.length - 2].toLowerCase();
+      const grandParentDir = parts[parts.length - 3].toLowerCase();
+      return (parentDir === 'icons' || parentDir === 'icon') &&
+             (grandParentDir === 'images' || grandParentDir === 'image');
     }
 
     async function loadGithubStageAndCharacterPresets(forceRefresh = false) {
@@ -2194,6 +2204,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
           const stageFiles = jsonFiles.filter(f => isValidGithubPresetPath(f.path, 'stages'));
           const charFiles = jsonFiles.filter(f => isValidGithubPresetPath(f.path, 'characters'));
+          const iconFiles = jsonFiles.filter(f => isValidGithubIconPresetPath(f.path));
 
           const fetchEntryMeta = async (fileObj, kind) => {
             const rawUrl = typeof githubSongRawUrl === 'function'
@@ -2220,6 +2231,23 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
                 : '';
               const sectionName = subCat ? `${baseSection} — ${subCat}` : baseSection;
               return { id: `gh-stage:${fileObj.path}`, path: fileObj.path, url: fetchUrl, name: displayName, section: sectionName, data };
+            } else if (kind === 'icon') {
+              if (!data || typeof data !== 'object') return null;
+              const iconObj = (data.icon && typeof data.icon === 'object' && !Array.isArray(data.icon)) ? data.icon : data;
+              if (!iconObj || (typeof iconObj.image !== 'string' && typeof iconObj.preset !== 'string')) return null;
+              const rawName = (typeof data.iconName === 'string' && data.iconName.trim())
+                ? data.iconName.trim()
+                : (typeof iconObj.iconName === 'string' && iconObj.iconName.trim())
+                  ? iconObj.iconName.trim()
+                  : formatHealthIconDisplayName(fileNameBase);
+              const rawSec = (typeof data.category === 'string' && data.category.trim())
+                ? data.category.trim()
+                : (typeof data.sectionName === 'string' && data.sectionName.trim())
+                  ? data.sectionName.trim()
+                  : (typeof iconObj.category === 'string' && iconObj.category.trim())
+                    ? iconObj.category.trim()
+                    : 'Uncategorized';
+              return { id: `gh-icon:${fileObj.path}`, path: fileObj.path, url: fetchUrl, name: rawName, section: rawSec, data };
             } else {
               if (!data || typeof data !== 'object' || (data.version !== 1 && !data.spriteSheet && !Array.isArray(data.parts))) return null;
               const rawName = (typeof data.characterName === 'string' && data.characterName.trim())
@@ -2236,16 +2264,19 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
             }
           };
 
-          const [stageResults, charResults] = await Promise.all([
+          const [stageResults, charResults, iconResults] = await Promise.all([
             Promise.all(stageFiles.map(f => fetchEntryMeta(f, 'stage').catch(() => null))),
-            Promise.all(charFiles.map(f => fetchEntryMeta(f, 'char').catch(() => null)))
+            Promise.all(charFiles.map(f => fetchEntryMeta(f, 'char').catch(() => null))),
+            Promise.all(iconFiles.map(f => fetchEntryMeta(f, 'icon').catch(() => null)))
           ]);
 
           githubPresetCatalog.stages = stageResults.filter(Boolean);
           githubPresetCatalog.characters = charResults.filter(Boolean);
+          githubPresetCatalog.icons = iconResults.filter(Boolean);
           githubPresetCatalog.loaded = true;
           populateStagePresetDropdown();
           populateCharPresetDropdown();
+          if (typeof populateHealthIconPresetSelects === 'function') populateHealthIconPresetSelects();
         } catch (err) {
           console.warn('Could not load GitHub stage/character presets:', err);
         } finally {

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "iconName": "BF",
+  "category": "Base Game",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+    "scale": 2,
+    "offsetX": 13,
+    "offsetY": 0,
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    },
+    "flip": true,
+    "healthColor": "#31b0d1"
+  }
+}

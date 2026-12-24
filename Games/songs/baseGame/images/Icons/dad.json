@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "Dad",
+  "category": "Base Game",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#af66ce"
+  }
+}

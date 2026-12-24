@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "Boyfriend QT",
+  "characterName": "BF QT",
   "sectionName": "QT Rewired",
   "parts": [],
   "icon": {
@@ -850,7 +850,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "singDOWN-alt-miss",
+    "previewAnimation": "pre dance",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -882,6 +882,8 @@
       "x": -204.4931486927904,
       "y": -412.65269775390624
     },
+    "characterName": "BF QT",
+    "sectionName": "QT Rewired",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -900,8 +902,6 @@
       "rimAngle": -90,
       "ignoreBlack": true
     },
-    "characterName": "Boyfriend QT",
-    "sectionName": "QT Rewired",
     "linkedSheets": [
       {
         "format": "atlas",

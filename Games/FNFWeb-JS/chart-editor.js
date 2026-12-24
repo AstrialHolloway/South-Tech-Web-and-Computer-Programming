@@ -862,7 +862,9 @@
         cornerLbl.textContent = titles[tab] || 'W-Slice | Stage Editor';
       }
 
-      if (tab === 'stage') {
+      if (tab === 'chart') {
+        if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+      } else if (tab === 'stage') {
         ensureSongStageInitialized();
         renderStageLayerList();
         syncStagePropPanel();
@@ -1062,6 +1064,134 @@
       iconGhostCanvas.style.transform = transformForVariant(variant === 'losing' ? 'neutral' : 'losing');
     }
 
+        let iconMetaEditInProgress = false;
+    function ensureIconOrganizationAndJsonControls() {
+      const presetSel = document.getElementById('icon-preset');
+      const anchor = presetSel ? (presetSel.closest('div, label') || presetSel) : null;
+      if (!anchor || document.getElementById('icon-organization-panel')) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'icon-organization-panel';
+      wrap.className = 'mt-2 space-y-2 rounded-xl border border-pink-500/40 bg-pink-950/20 p-2.5 text-xs';
+      wrap.innerHTML = [
+        '<div class="font-bold text-pink-300 text-[11px] uppercase tracking-wide">Icon Organization &amp; JSON</div>',
+        '<div class="grid grid-cols-2 gap-2">',
+        '  <label class="block text-[10px] font-bold text-slate-300">Icon Name',
+        '    <input id="icon-meta-name" type="text" placeholder="e.g. Boyfriend" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] font-bold text-slate-300">Category',
+        '    <input id="icon-meta-category" type="text" placeholder="e.g. Base Game" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '</div>',
+        '<div class="grid grid-cols-2 gap-2 pt-1">',
+        '  <button type="button" id="btn-icon-export-json" class="btn-fnf py-1.5 rounded-lg bg-[#00f0ff] text-black font-display text-[10px]">EXPORT JSON</button>',
+        '  <button type="button" id="btn-icon-import-json" class="btn-fnf py-1.5 rounded-lg bg-emerald-400 text-black font-display text-[10px]">IMPORT JSON</button>',
+        '  <input type="file" id="input-icon-import-json" accept=".json,application/json" class="hidden" />',
+        '</div>'
+      ].join('');
+
+      anchor.insertAdjacentElement('afterend', wrap);
+
+      [
+        ['icon-meta-name', 'iconName'],
+        ['icon-meta-category', 'category']
+      ].forEach(([id, key]) => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener('input', () => {
+          const song = AppState.activeSong;
+          const side = document.getElementById('icon-target').value;
+          if (!song || !side) return;
+          if (!iconMetaEditInProgress) {
+            recordStudioHistory();
+            iconMetaEditInProgress = true;
+          }
+          const cur = { ...getHealthIcon(song, side) };
+          if (input.value.trim()) cur[key] = input.value;
+          else delete cur[key];
+          setSongHealthIcon(song, side, cur);
+          scheduleStudioDraftSave();
+        });
+        input.addEventListener('change', () => { iconMetaEditInProgress = false; });
+        input.addEventListener('blur', () => { iconMetaEditInProgress = false; });
+      });
+
+      document.getElementById('btn-icon-export-json').addEventListener('click', () => {
+        const song = AppState.activeSong;
+        const side = document.getElementById('icon-target').value;
+        const icon = getHealthIcon(song, side);
+        const iconName = (document.getElementById('icon-meta-name')?.value || icon.iconName || side).trim();
+        const category = (document.getElementById('icon-meta-category')?.value || icon.category || '').trim();
+        const payload = {
+          version: 1,
+          ...(iconName ? { iconName } : {}),
+          ...(category ? { category } : {}),
+          icon: {
+            preset: icon.preset || 'custom',
+            image: icon.image || iconCanvas.toDataURL('image/png'),
+            scale: icon.scale ?? 1,
+            offsetX: icon.offsetX ?? 0,
+            offsetY: icon.offsetY ?? 0,
+            ...(icon.variantOffsets ? { variantOffsets: icon.variantOffsets } : {}),
+            flip: Boolean(icon.flip),
+            ...(icon.healthColor ? { healthColor: icon.healthColor } : {}),
+            ...(icon.noAntialias !== undefined ? { noAntialias: Boolean(icon.noAntialias) } : {})
+          }
+        };
+        const safeFile = (iconName || side).replace(/[^a-z0-9_-]/gi, '_').toLowerCase() || 'icon';
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeFile}_icon.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded icon JSON!', '#00f0ff');
+      });
+
+      const importInput = document.getElementById('input-icon-import-json');
+      document.getElementById('btn-icon-import-json').addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', async () => {
+        const file = importInput.files[0];
+        importInput.value = '';
+        if (!file) return;
+        const song = AppState.activeSong;
+        const side = document.getElementById('icon-target').value;
+        try {
+          const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+          const iconObj = (raw && typeof raw.icon === 'object' && !Array.isArray(raw.icon)) ? raw.icon : raw;
+          const normalized = normalizeCharacterIcons({ [side]: iconObj })[side];
+          if (!normalized) throw new Error('Invalid icon JSON format or image URL.');
+          const iconName = (raw.iconName || iconObj.iconName || file.name.replace(/\.json$/i, '')).trim();
+          const category = (raw.category || raw.sectionName || iconObj.category || '').trim();
+          recordStudioHistory();
+          setSongHealthIcon(song, side, {
+            ...normalized,
+            ...(iconName ? { iconName } : {}),
+            ...(category ? { category } : {})
+          });
+          syncIconEditor();
+          SoundEngine.playMenuSFX('confirm');
+          showToast(`Imported icon "${iconName}"!`, '#26ff6b');
+        } catch (err) {
+          console.warn('Could not import icon JSON:', err);
+          showToast(`Could not import icon: ${err.message}`, '#ff3355');
+        }
+      });
+    }
+
+    function syncIconOrganizationControls(icon) {
+      ensureIconOrganizationAndJsonControls();
+      const nameInput = document.getElementById('icon-meta-name');
+      const catInput = document.getElementById('icon-meta-category');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = typeof icon?.iconName === 'string' ? icon.iconName : '';
+      }
+      if (catInput && document.activeElement !== catInput) {
+        catInput.value = typeof icon?.category === 'string' ? icon.category : '';
+      }
+    }
+
     function syncIconEditor() {
       iconDrawing = null;
       iconPositionEditInProgress = false;
@@ -1071,7 +1201,9 @@
       const side = document.getElementById('icon-target').value;
       const icon = getHealthIcon(song, side);
       const variant = document.getElementById('icon-variant').value;
-      document.getElementById('icon-preset').value = icon.preset;
+      syncIconOrganizationControls(icon);
+      const presetSel = document.getElementById('icon-preset');
+      presetSel.value = Array.from(presetSel.options).some(o => o.value === icon.preset) ? icon.preset : 'custom';
       document.getElementById('icon-link').value = icon.preset === 'custom' && icon.image && isHttpsUrl(icon.image)
         ? normalizeGitHubAudioUrl(icon.image) : '';
       document.getElementById('icon-flip').textContent = `FLIP: ${icon.flip ? 'ON' : 'OFF'}`;
@@ -1128,6 +1260,439 @@
       renderIconPreview();
     }
 
+    (function upgradeIconEditorToFnfStyle() {
+      if (!document.getElementById('fnf-icon-editor-styles')) {
+        const style = document.createElement('style');
+        style.id = 'fnf-icon-editor-styles';
+        style.textContent = `
+          @font-face {
+            font-family: "VCR OSD Mono";
+            src: url("./fonts/vcr.ttf") format("truetype"),
+                 url("https://githubusercontent.com") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+          }
+          #screen-editor,
+          #screen-editor *,
+          #codename-event-popover,
+          #codename-event-popover * {
+            font-family: "VCR OSD Mono", "JetBrains Mono", monospace !important;
+          }
+          #screen-editor input[type="text"],
+          #screen-editor input[type="number"],
+          #screen-editor input[type="url"],
+          #screen-editor input[type="search"],
+          #screen-editor textarea,
+          #screen-editor select,
+          #codename-event-popover input[type="text"],
+          #codename-event-popover input[type="number"],
+          #codename-event-popover input[type="search"],
+          #codename-event-popover select {
+            background-color: #060812 !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #00f0ff !important;
+            border: 2px solid #233554 !important;
+            border-radius: 8px !important;
+            padding: 6px 9px !important;
+            font-size: 12px !important;
+            color-scheme: dark;
+          }
+          #screen-editor input::placeholder,
+          #screen-editor textarea::placeholder,
+          #codename-event-popover input::placeholder {
+            color: #64748b !important;
+            -webkit-text-fill-color: #64748b !important;
+            opacity: 1 !important;
+          }
+          #screen-editor input[type="text"]:focus,
+          #screen-editor input[type="number"]:focus,
+          #screen-editor input[type="url"]:focus,
+          #screen-editor input[type="search"]:focus,
+          #screen-editor textarea:focus,
+          #screen-editor select:focus,
+          #codename-event-popover input:focus,
+          #codename-event-popover select:focus {
+            outline: none !important;
+            background-color: #090d1f !important;
+            border-color: #ff2a85 !important;
+            box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.28) !important;
+          }
+          #screen-editor select option,
+          #codename-event-popover select option {
+            background-color: #060812 !important;
+            color: #ffffff !important;
+          }
+          #studio-view-icon {
+            display: grid !important;
+            grid-template-columns: 385px minmax(0, 1fr) !important;
+            gap: 12px !important;
+            padding: 10px !important;
+            background: radial-gradient(circle at 80% 20%, #0d2238 0%, #070612 75%) !important;
+          }
+          #studio-view-icon.hidden {
+            display: none !important;
+          }
+          @media (max-width: 1024px) {
+            #studio-view-icon {
+              grid-template-columns: 1fr !important;
+              grid-template-rows: auto minmax(380px, 1fr) !important;
+            }
+          }
+          #studio-view-icon .fnf-icon-scroll::-webkit-scrollbar {
+            width: 6px;
+          }
+          #studio-view-icon .fnf-icon-scroll::-webkit-scrollbar-track {
+            background: #070612;
+          }
+          #studio-view-icon .fnf-icon-scroll::-webkit-scrollbar-thumb {
+            background: #00f0ff;
+            border-radius: 3px;
+          }
+        `;
+        document.head.appendChild(style);
+      }
+
+      function applyFnfIconEditorLayout() {
+        const iconView = document.getElementById('studio-view-icon');
+        const drawCanvas = document.getElementById('icon-editor-canvas');
+        const ghostCanvas = document.getElementById('icon-ghost-canvas');
+        const previewCanvas = document.getElementById('icon-preview-canvas');
+        if (!iconView || !drawCanvas || iconView.dataset.fnfUpgraded === '1') return;
+        iconView.dataset.fnfUpgraded = '1';
+
+        if (typeof ensureIconOrganizationAndJsonControls === 'function') {
+          ensureIconOrganizationAndJsonControls();
+        }
+
+        // Capture existing elements & canvas wrapper before restructuring
+        const canvasStageParent = ghostCanvas ? ghostCanvas.parentElement : drawCanvas.parentElement;
+
+        // 1. Build Left 385px Inspector Dock
+        const dock = document.createElement('aside');
+        dock.id = 'fnf-icon-inspector-dock';
+        dock.className = 'flex flex-col min-h-0 rounded-2xl border-2 border-[#00f0ff] bg-[#0c1124] shadow-[4px_4px_0_#050712] overflow-hidden';
+
+        // Persistent Target & Variant Header
+        const targetBar = document.createElement('div');
+        targetBar.className = 'p-2.5 bg-[#070b18] border-b-2 border-[#00f0ff]/50 space-y-2';
+
+        const targetSel = document.getElementById('icon-target');
+        const variantSel = document.getElementById('icon-variant');
+        if (targetSel) {
+          targetSel.className = 'w-full';
+          targetBar.appendChild(targetSel);
+        }
+
+        const variantRow = document.createElement('div');
+        variantRow.className = 'grid grid-cols-2 gap-1.5 items-center';
+        if (variantSel) {
+          variantSel.className = 'w-full';
+          variantRow.appendChild(variantSel);
+        }
+        const flipBtn = document.getElementById('icon-flip');
+        if (flipBtn) {
+          flipBtn.className = 'btn-fnf py-1.5 px-2 rounded-lg bg-[#141d38] hover:bg-[#ff2a85] border-2 border-[#ff2a85]/60 text-pink-200 hover:text-white font-display text-[10px]';
+          variantRow.appendChild(flipBtn);
+        }
+        if (variantRow.children.length) targetBar.appendChild(variantRow);
+
+        // 3 Tabs matching Character Editor
+        const tabHeader = document.createElement('div');
+        tabHeader.className = 'grid grid-cols-3 gap-1.5 p-2 bg-[#090e1f] border-b-2 border-slate-800';
+
+        const tabs = [
+          { id: 'draw', label: 'DRAW & STYLE' },
+          { id: 'offsets', label: 'OFFSETS & BAR' },
+          { id: 'preset', label: 'PRESET & IO' }
+        ];
+
+        const panes = {};
+        const tabButtons = {};
+
+        tabs.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.fnfIconTab = t.id;
+          btn.textContent = t.label;
+          tabButtons[t.id] = btn;
+          tabHeader.appendChild(btn);
+
+          const pane = document.createElement('div');
+          pane.id = `fnf-icon-pane-${t.id}`;
+          pane.className = 'fnf-icon-scroll flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3.5';
+          panes[t.id] = pane;
+        });
+
+        const setActiveIconDockTab = (tabId) => {
+          tabs.forEach(t => {
+            const active = t.id === tabId;
+            tabButtons[t.id].className = active
+              ? 'btn-fnf py-2 px-1.5 rounded-xl bg-[#00f0ff] text-black font-display text-[10px] tracking-wide shadow-[2px_2px_0_#000]'
+              : 'btn-fnf py-2 px-1.5 rounded-xl bg-[#141d38] hover:bg-[#1e2b52] text-slate-300 font-display text-[10px] tracking-wide border border-slate-700';
+            panes[t.id].classList.toggle('hidden', !active);
+          });
+        };
+
+        tabs.forEach(t => {
+          tabButtons[t.id].addEventListener('click', () => {
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            setActiveIconDockTab(t.id);
+          });
+        });
+
+        // --- PANE 1: DRAW & STYLE ---
+        const brushBox = document.createElement('div');
+        brushBox.className = 'space-y-2.5 rounded-xl border-2 border-[#00f0ff]/40 bg-[#070b18] p-3';
+        brushBox.innerHTML = '<div class="font-display text-[11px] text-[#00f0ff]">PIXEL &amp; SHAPE TOOLS</div>';
+
+        const toolSel = document.getElementById('icon-tool');
+        if (toolSel) {
+          toolSel.className = 'w-full';
+          brushBox.appendChild(toolSel);
+        }
+
+        const colorAndSizeRow = document.createElement('div');
+        colorAndSizeRow.className = 'flex items-center justify-between gap-2 pt-1';
+        const brushColor = document.getElementById('icon-color');
+        if (brushColor) {
+          brushColor.className = 'h-8 w-10 rounded cursor-pointer border-2 border-slate-600 bg-black';
+          colorAndSizeRow.appendChild(brushColor);
+        }
+        const brushSlider = document.getElementById('icon-brush');
+        const brushVal = document.getElementById('icon-brush-value');
+        if (brushSlider) {
+          const sliderWrap = document.createElement('div');
+          sliderWrap.className = 'flex-1 space-y-1';
+          const lblRow = document.createElement('div');
+          lblRow.className = 'flex justify-between text-[10px] font-mono-code text-slate-300';
+          lblRow.innerHTML = '<span>BRUSH SIZE</span>';
+          if (brushVal) lblRow.appendChild(brushVal);
+          brushSlider.className = 'w-full accent-[#00f0ff]';
+          sliderWrap.append(lblRow, brushSlider);
+          colorAndSizeRow.appendChild(sliderWrap);
+        }
+        if (colorAndSizeRow.children.length) brushBox.appendChild(colorAndSizeRow);
+
+        const eraseChk = document.getElementById('icon-erase');
+        const noAaChk = document.getElementById('icon-no-antialias');
+        const checksCol = document.createElement('div');
+        checksCol.className = 'space-y-1.5 pt-1 border-t border-slate-800';
+        [
+          [eraseChk, 'Eraser Mode'],
+          [noAaChk, 'Pixel / Crisp (No Antialiasing)']
+        ].forEach(([chk, labelText]) => {
+          if (!chk) return;
+          const lbl = chk.closest('label') || document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          if (!lbl.contains(chk)) lbl.append(chk, document.createTextNode(labelText));
+          checksCol.appendChild(lbl);
+        });
+        if (checksCol.children.length) brushBox.appendChild(checksCol);
+
+        const newBlankBtn = document.getElementById('icon-new');
+        if (newBlankBtn) {
+          newBlankBtn.className = 'btn-fnf w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-display text-[10px]';
+          brushBox.appendChild(newBlankBtn);
+        }
+        panes.draw.appendChild(brushBox);
+
+        // Onion-Skin Ghost Card
+        const ghostEnabled = document.getElementById('icon-ghost-enabled');
+        const ghostOpacity = document.getElementById('icon-ghost-opacity');
+        const ghostVal = document.getElementById('icon-ghost-opacity-val');
+        if (ghostEnabled || ghostOpacity) {
+          const ghostBox = document.createElement('div');
+          ghostBox.className = 'space-y-2 rounded-xl border-2 border-purple-500/40 bg-[#070b18] p-3';
+ghostBox.innerHTML = 'ONION-SKIN GHOST';
+if (ghostEnabled) {
+const gLbl = ghostEnabled.closest('label') || document.createElement('label');
+gLbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+if (!gLbl.contains(ghostEnabled)) gLbl.append(ghostEnabled, document.createTextNode('Show Opposite Variant Ghost'));
+ghostBox.appendChild(gLbl);
+}
+if (ghostOpacity) {
+const row = document.createElement('div');
+row.className = 'space-y-1';
+const top = document.createElement('div');
+top.className = 'flex justify-between text-[10px] font-mono-code text-slate-300';
+top.innerHTML = 'GHOST OPACITY';
+if (ghostVal) top.appendChild(ghostVal);
+ghostOpacity.className = 'w-full accent-purple-400';
+row.append(top, ghostOpacity);
+ghostBox.appendChild(row);
+}
+panes.draw.appendChild(ghostBox);
+}
+// --- PANE 2: OFFSETS & BAR ---
+const healthColorInput = document.getElementById('icon-health-color');
+if (healthColorInput) {
+const barColorBox = document.createElement('div');
+barColorBox.className = 'space-y-2 rounded-xl border-2 border-emerald-500/40 bg-[#070b18] p-3';
+barColorBox.innerHTML = 'HEALTH BAR COLOR';
+const row = document.createElement('div');
+row.className = 'flex items-center gap-2';
+healthColorInput.className = 'h-8 w-10 rounded cursor-pointer border-2 border-slate-600 bg-black';
+row.appendChild(healthColorInput);
+barColorBox.appendChild(row);
+panes.offsets.appendChild(barColorBox);
+}
+const buildSliderCard = (title, accentBorder, titleColor, items) => {
+const box = document.createElement('div');
+box.className = 'space-y-2.5 rounded-xl border-2 ' + accentBorder + ' bg-[#070b18] p-3';
+box.innerHTML = '<div class="font-display text-[11px] ' + titleColor + '">' + title + '</div>';
+items.forEach(([inputId, valId, label]) => {
+const inp = document.getElementById(inputId);
+const val = document.getElementById(valId);
+if (!inp) return;
+const wrap = document.createElement('div');
+wrap.className = 'space-y-1';
+const head = document.createElement('div');
+head.className = 'flex justify-between text-[10px] font-mono-code text-slate-300';
+head.innerHTML = '<span>' + label + '</span>';
+if (val) head.appendChild(val);
+inp.className = 'w-full accent-[#00f0ff]';
+wrap.append(head, inp);
+box.appendChild(wrap);
+});
+return box;
+};
+panes.offsets.appendChild(
+buildSliderCard('GLOBAL SCALE & POSITION', 'border-[#00f0ff]/40', 'text-[#00f0ff]', [
+['icon-global-scale', 'icon-global-scale-val', 'ICON SCALE'],
+['icon-global-offset-x', 'icon-global-offset-x-val', 'GLOBAL OFFSET X'],
+['icon-global-offset-y', 'icon-global-offset-y-val', 'GLOBAL OFFSET Y']
+])
+);
+panes.offsets.appendChild(
+buildSliderCard('VARIANT-SPECIFIC OFFSET', 'border-amber-400/40', 'text-amber-300', [
+['icon-variant-offset-x', 'icon-variant-offset-x-val', 'VARIANT OFFSET X'],
+['icon-variant-offset-y', 'icon-variant-offset-y-val', 'VARIANT OFFSET Y']
+])
+);
+// --- PANE 3: PRESET & IO ---
+const presetSel = document.getElementById('icon-preset');
+if (presetSel) {
+const presetBox = document.createElement('div');
+presetBox.className = 'space-y-2 rounded-xl border-2 border-purple-500/50 bg-[#070b18] p-3';
+presetBox.innerHTML = 'ICON PRESET';
+presetSel.className = 'w-full';
+presetBox.appendChild(presetSel);
+const orgPanel = document.getElementById('icon-organization-panel');
+if (orgPanel) presetBox.appendChild(orgPanel);
+panes.preset.appendChild(presetBox);
+}
+// Image Link / Upload / PNG Export Card
+const linkInput = document.getElementById('icon-link');
+const linkLoadBtn = document.getElementById('icon-link-load');
+const uploadInput = document.getElementById('icon-upload');
+const exportPngBtn = document.getElementById('icon-export-png');
+if (linkInput || uploadInput || exportPngBtn) {
+const imgIoBox = document.createElement('div');
+imgIoBox.className = 'space-y-2 rounded-xl border-2 border-cyan-500/40 bg-[#070b18] p-3';
+imgIoBox.innerHTML = 'IMAGE SOURCE & PNG';
+if (linkInput && linkLoadBtn) {
+linkInput.className = 'w-full';
+linkLoadBtn.className = 'btn-fnf w-full py-1.5 rounded-lg bg-[#00f0ff] hover:bg-cyan-300 text-black font-display text-[10px]';
+imgIoBox.append(linkInput, linkLoadBtn);
+}
+if (uploadInput) {
+const upLbl = uploadInput.closest('label') || document.createElement('label');
+upLbl.className = 'btn-fnf block w-full py-2 px-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-display text-[10px] text-center cursor-pointer';
+if (!upLbl.contains(uploadInput)) {
+upLbl.textContent = 'UPLOAD PNG / GIF';
+upLbl.appendChild(uploadInput);
+}
+imgIoBox.appendChild(upLbl);
+}
+if (exportPngBtn) {
+exportPngBtn.className = 'btn-fnf w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-display text-[10px]';
+imgIoBox.appendChild(exportPngBtn);
+}
+panes.preset.appendChild(imgIoBox);
+}
+// Chart Saved Icon Library Card
+const libName = document.getElementById('icon-name');
+const libSave = document.getElementById('icon-save');
+const libSel = document.getElementById('icon-library');
+const libUse = document.getElementById('icon-use-saved');
+const libDel = document.getElementById('icon-delete-saved');
+if (libSel && libSave) {
+const libBox = document.createElement('div');
+libBox.className = 'space-y-2 rounded-xl border-2 border-slate-700 bg-[#070b18] p-3';
+libBox.innerHTML = 'CHART ICON LIBRARY';
+if (libName) {
+libName.className = 'w-full';
+libBox.appendChild(libName);
+}
+libSave.className = 'btn-fnf w-full py-1.5 rounded-lg bg-[#ff2a85] hover:bg-pink-500 text-white font-display text-[10px]';
+libBox.appendChild(libSave);
+libSel.className = 'w-full';
+libBox.appendChild(libSel);
+const libBtns = document.createElement('div');
+libBtns.className = 'grid grid-cols-2 gap-2';
+if (libUse) {
+libUse.className = 'btn-fnf py-1.5 rounded-lg bg-cyan-400 text-black font-display text-[10px]';
+libBtns.appendChild(libUse);
+}
+if (libDel) {
+libDel.className = 'btn-fnf py-1.5 rounded-lg bg-rose-700 text-white font-display text-[10px]';
+libBtns.appendChild(libDel);
+}
+libBox.appendChild(libBtns);
+panes.preset.appendChild(libBox);
+}
+dock.append(targetBar, tabHeader, panes.draw, panes.offsets, panes.preset);
+// 2. Build Wide Right Viewport (Pixel Canvas + Live Health Bar Preview)
+const viewportWrap = document.createElement('div');
+viewportWrap.id = 'fnf-icon-viewport-wrap';
+viewportWrap.className = 'relative flex flex-col min-h-0 min-w-0 rounded-2xl border-2 border-[#ff2a85]/75 bg-[#06040c] shadow-[0_0_28px_rgba(255,42,133,0.14)] overflow-hidden';
+const hudBar = document.createElement('div');
+hudBar.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#110b22]/95 border-b-2 border-[#2b1e4a] z-10';
+hudBar.innerHTML = '<div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded bg-[#ff2a85] text-white font-display text-[10px] tracking-wider shadow-[2px_2px_0_#000]">ICON</span><span class="font-display text-xs text-pink-300 tracking-wide">ICON PIXEL CANVAS &amp; LIVE HEALTH BAR PREVIEW</span></div><span class="font-mono-code text-[11px] text-cyan-300">LEFT-CLICK TO DRAW · 150×150 / 300×150 SHEET</span>';
+const stageArea = document.createElement('div');
+stageArea.className = 'flex-1 min-h-0 flex flex-col items-center justify-center gap-5 p-6 bg-[radial-gradient(circle_at_center,#140e29_0%,#06040c_75%)] overflow-y-auto';
+// Crisp checkerboard canvas frame
+const canvasFrame = document.createElement('div');
+canvasFrame.className = 'relative flex items-center justify-center rounded-2xl border-2 border-[#00f0ff]/80 bg-[#0b0816] p-4 shadow-[0_0_30px_rgba(0,240,255,0.18)]';
+canvasFrame.style.backgroundImage = 'linear-gradient(45deg, #130f26 25%, transparent 25%), linear-gradient(-45deg, #130f26 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #130f26 75%), linear-gradient(-45deg, transparent 75%, #130f26 75%)';
+canvasFrame.style.backgroundSize = '24px 24px';
+canvasFrame.style.backgroundPosition = '0 0, 0 12px, 12px -12px, -12px 0';
+if (canvasStageParent && canvasStageParent !== iconView) {
+canvasStageParent.classList.add('relative', 'flex', 'items-center', 'justify-center');
+canvasFrame.appendChild(canvasStageParent);
+} else {
+const stack = document.createElement('div');
+stack.className = 'relative w-64 h-64 flex items-center justify-center';
+if (ghostCanvas) {
+ghostCanvas.className = 'absolute inset-0 w-full h-full pointer-events-none';
+stack.appendChild(ghostCanvas);
+}
+drawCanvas.className = 'relative w-full h-full cursor-crosshair';
+stack.appendChild(drawCanvas);
+canvasFrame.appendChild(stack);
+}
+stageArea.appendChild(canvasFrame);
+// Live Health Bar Preview Card at Bottom of Viewport
+if (previewCanvas) {
+const previewCard = document.createElement('div');
+previewCard.className = 'w-full max-w-2xl rounded-2xl border-2 border-amber-400/60 bg-[#0b0817]/95 p-3 shadow-xl space-y-1.5';
+previewCard.innerHTML = '<div class="flex items-center justify-between text-[11px] font-display text-amber-300"><span>IN-GAME HEALTH BAR PREVIEW</span><span class="font-mono-code text-cyan-300">50% HEALTH</span></div>';
+previewCanvas.className = 'w-full h-auto rounded-xl bg-[#06040c] border border-slate-800 block';
+previewCard.appendChild(previewCanvas);
+stageArea.appendChild(previewCard);
+}
+viewportWrap.append(hudBar, stageArea);
+iconView.replaceChildren(dock, viewportWrap);
+setActiveIconDockTab('draw');
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', applyFnfIconEditorLayout);
+} else {
+applyFnfIconEditorLayout();
+}
+})();
     function renderIconGhost() {
       iconGhostContext.clearRect(0, 0, iconGhostCanvas.width, iconGhostCanvas.height);
       if (!document.getElementById('icon-ghost-enabled').checked || !iconGhostSource ||
@@ -1221,9 +1786,33 @@
       const song = AppState.activeSong;
       const side = document.getElementById('icon-target').value;
       const current = getHealthIcon(song, side);
+      const val = e.target.value;
+      if (val.startsWith('gh-icon:')) {
+        const entry = typeof githubPresetCatalog !== 'undefined'
+          ? githubPresetCatalog.icons?.find(i => i.id === val)
+          : null;
+        if (!entry) return;
+        const iconObj = (entry.data && typeof entry.data.icon === 'object') ? entry.data.icon : entry.data;
+        const normalized = normalizeCharacterIcons({ [side]: iconObj })[side];
+        if (!normalized) {
+          showToast(`Could not load icon "${entry.name}".`, '#ff3355');
+          return;
+        }
+        recordStudioHistory();
+        setSongHealthIcon(song, side, {
+          ...normalized,
+          preset: val,
+          iconName: entry.name,
+          ...(entry.section && entry.section !== 'Uncategorized' ? { category: entry.section } : {})
+        });
+        syncIconEditor();
+        SoundEngine.playMenuSFX('confirm');
+        showToast(`Loaded icon "${entry.name}"!`, '#26ff6b');
+        return;
+      }
       recordStudioHistory();
-      if (e.target.value !== 'custom') {
-        setSongHealthIcon(song, side, { ...healthIconPresets[e.target.value] });
+      if (val !== 'custom') {
+        setSongHealthIcon(song, side, { ...healthIconPresets[val] });
         syncIconEditor();
         return;
       }
@@ -2187,7 +2776,7 @@
         headers.appendChild(header);
       });
       const eventHeader = document.createElement('div');
-      eventHeader.className = 'flex-[1] min-w-[56px] text-center border-l-2 border-amber-400/70 text-amber-300';
+      eventHeader.className = 'w-[56px] min-w-[56px] max-w-[56px] shrink-0 text-center border-l-2 border-amber-400/70 text-amber-300';
       eventHeader.innerHTML = '<div class="px-1 pt-1.5 font-bold">EVENTS</div><div class="py-1 text-[10px]">●</div>';
       headers.appendChild(eventHeader);
       syncIconTargetOptions();
@@ -6159,8 +6748,174 @@ scheduleStudioDraftSave();
         badge.className = 'ml-auto text-[11px] font-mono-code text-slate-400';
       }
     }
+        function initChartSidebarTabs() {
+      const chartView = document.getElementById('studio-view-chart');
+      const strumSelect = document.getElementById('ed-strumline-select');
+      const susPlus = document.getElementById('btn-ed-sus-plus');
+      const autoBtn = document.getElementById('btn-ed-autochart');
+      if (!chartView || !strumSelect || chartView.dataset.tabsInitialized === '1') return;
+
+      // Locate the right-hand sidebar container holding the chart tool cards
+      let sidebar = strumSelect.parentElement;
+      while (sidebar && sidebar !== chartView && (!sidebar.contains(susPlus) || !sidebar.contains(autoBtn))) {
+        sidebar = sidebar.parentElement;
+      }
+      if (!sidebar || sidebar === chartView) return;
+      chartView.dataset.tabsInitialized = '1';
+
+      const cards = Array.from(sidebar.children).filter(el => el.tagName === 'DIV' || el.tagName === 'SECTION');
+      if (cards.length < 2) return;
+
+      // Tab bar header
+      const tabBar = document.createElement('div');
+      tabBar.className = 'grid grid-cols-3 gap-1.5 rounded-xl border-2 border-[#00f0ff]/60 bg-[#0b0717] p-1.5 mb-2 shrink-0';
+
+      const tabs = [
+        { id: 'strums', label: 'STRUMS', accent: 'bg-[#c24bff] text-white shadow-[2px_2px_0_#000]' },
+        { id: 'notes', label: 'NOTES', accent: 'bg-[#00f0ff] text-black shadow-[2px_2px_0_#000]' },
+        { id: 'chart', label: 'CHART', accent: 'bg-[#ff2a85] text-white shadow-[2px_2px_0_#000]' }
+      ];
+
+      const panes = {};
+      const buttons = {};
+
+      tabs.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = t.label;
+        buttons[t.id] = btn;
+        tabBar.appendChild(btn);
+
+        const pane = document.createElement('div');
+        pane.className = 'space-y-2.5 overflow-y-auto pr-0.5';
+        panes[t.id] = pane;
+      });
+
+      const activateTab = (tabId) => {
+        tabs.forEach(t => {
+          const active = t.id === tabId;
+          buttons[t.id].className = active
+            ? `btn-fnf py-1.5 rounded-lg font-display text-[11px] tracking-wide ${t.accent}`
+            : 'btn-fnf py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 font-display text-[11px] tracking-wide';
+          panes[t.id].classList.toggle('hidden', !active);
+        });
+      };
+
+      tabs.forEach(t => {
+        btn = buttons[t.id];
+        btn.addEventListener('click', () => {
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+          activateTab(t.id);
+        });
+      });
+
+      // Find the exact section block inside `card` for any element ID
+      const findSectionBlock = (anchorId, cardRoot) => {
+        const el = document.getElementById(anchorId);
+        if (!el || !cardRoot.contains(el)) return null;
+        let node = el;
+        while (node && node.parentElement !== cardRoot) {
+          node = node.parentElement;
+        }
+        return node && node !== cardRoot ? node : null;
+      };
+
+      const cardStyle = 'rounded-xl border-2 border-slate-700/80 bg-[#100b21]/95 p-3 shadow-md space-y-2';
+      const wrapAsCard = (el, headingText = '') => {
+        if (!el) return null;
+        const box = document.createElement('div');
+        box.className = cardStyle;
+        if (headingText) {
+          const h = document.createElement('div');
+          h.className = 'font-display text-[11px] text-cyan-300';
+          h.textContent = headingText;
+          box.appendChild(h);
+        }
+        box.appendChild(el);
+        return box;
+      };
+
+      const bigCard = cards.find(c => c.contains(strumSelect));
+      if (bigCard) {
+        const gridBlock = findSectionBlock('ed-bpm', bigCard);
+        const strumBlock = findSectionBlock('ed-strumline-select', bigCard);
+        const copyBlock = findSectionBlock('ed-copy-notes', bigCard);
+        const noteTypeBlock = findSectionBlock('ed-note-type', bigCard);
+        const audioEventBlock = findSectionBlock('ed-metronome', bigCard) || findSectionBlock('btn-ed-export-events', bigCard);
+
+        // 1. STRUMS tab gets Grid & Timing, Strumline Layout, and Audio/Event Tools
+        [gridBlock, strumBlock, audioEventBlock].forEach(blk => {
+          if (blk) panes.strums.appendChild(wrapAsCard(blk));
+        });
+
+        // 2. NOTES tab gets Quick Copy & Editor Note Type
+        if (copyBlock) panes.notes.appendChild(wrapAsCard(copyBlock));
+        if (noteTypeBlock) panes.notes.appendChild(wrapAsCard(noteTypeBlock, 'EDITOR NOTE TYPE'));
+
+        // Move any leftover visible children from bigCard into STRUMS (skip hidden legacy event box)
+        Array.from(bigCard.children).forEach(rem => {
+          if (rem.classList.contains('hidden') || rem.querySelector('#ed-event-type')) return;
+          if (rem.textContent.trim() || rem.querySelector('input, select, button')) {
+            panes.strums.appendChild(wrapAsCard(rem));
+          }
+        });
+        bigCard.remove();
+      }
+
+      // Locate the "HOW TO CHART:" help card so it stays pinned at the bottom across all tabs
+      let howToChartCard = null;
+
+      // Route remaining standalone cards (Sustain -> NOTES, Quick Chart Tools -> CHART)
+      cards.forEach(card => {
+        if (!card.parentElement) return;
+        card.className = `${card.className} ${cardStyle}`;
+        if (/how\s*to\s*chart/i.test(card.textContent || '')) {
+          howToChartCard = card;
+        } else if (card.contains(susPlus)) {
+          panes.notes.appendChild(card);
+        } else {
+          panes.chart.appendChild(card);
+        }
+      });
+
+      // Also check if HOW TO CHART was nested inside one of the panes
+      if (!howToChartCard) {
+        const candidate = Array.from(sidebar.querySelectorAll('div')).find(
+          el => el.children.length > 0 && /^\s*how\s*to\s*chart/i.test(el.textContent || '') && !el.querySelector('button, input, select')
+        );
+        if (candidate) {
+          howToChartCard = candidate.parentElement && candidate.parentElement !== sidebar && !candidate.parentElement.querySelector('button, input, select')
+            ? candidate.parentElement
+            : candidate;
+          howToChartCard.className = `${howToChartCard.className} ${cardStyle}`;
+        }
+      }
+
+      const clearNotesBtn = document.getElementById('btn-ed-clear');
+      if (clearNotesBtn) {
+        clearNotesBtn.classList.add('col-span-2', 'w-full');
+      }
+
+      // Make Quick Copy top buttons (COPY / PASTE / DUPLICATE) span full width evenly
+      const copyBtn = document.getElementById('ed-copy-notes');
+      if (copyBtn && copyBtn.parentElement) {
+        copyBtn.parentElement.classList.add('grid', 'grid-cols-3', 'gap-1.5', 'w-full');
+        ['ed-copy-notes', 'ed-paste-notes', 'ed-duplicate-notes'].forEach(id => {
+          const b = document.getElementById(id);
+          if (b) b.classList.add('w-full', 'text-center');
+        });
+      }
+
+      sidebar.prepend(tabBar, panes.strums, panes.notes, panes.chart);
+      if (howToChartCard) {
+        howToChartCard.classList.add('mt-2.5', 'shrink-0');
+        sidebar.appendChild(howToChartCard);
+      }
+      activateTab('strums');
+    }
 
     function initEditorScreen() {
+      initChartSidebarTabs();
       closeCodenameEventPopover();
       MediaController.stopAll();
       const song = AppState.activeSong;
