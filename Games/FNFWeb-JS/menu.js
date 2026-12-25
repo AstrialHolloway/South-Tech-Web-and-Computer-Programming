@@ -449,6 +449,56 @@
       return JSON.parse(JSON.stringify(copy));
     }
 
+    async function fetchDirectGithubPresetByPath(ref) {
+      if (!ref || typeof ref !== 'string') return null;
+      const stripped = ref.trim().replace(/^gh-(?:stage|char|icon):/i, '');
+      if (!stripped.includes('/') || !/\.json$/i.test(stripped)) return null;
+      const encodedPath = stripped.split('/').map(encodeURIComponent).join('/');
+      const repoApi = [
+        'https:/',
+        'api.' + 'github.com',
+        'repos',
+        'AstrialHolloway',
+        'South-Tech-Web-and-Computer-Programming',
+        'contents',
+        'Games',
+        'songs',
+        encodedPath
+      ].join('/');
+      try {
+        const res = await fetch(`${repoApi}?ref=main&_t=${Date.now()}`, {
+          headers: { 'Accept': 'application/vnd.github.v3.raw' },
+          cache: 'no-store'
+        });
+        if (res.ok) {
+          const data = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+          const name = decodeURIComponent(stripped.split('/').pop() || '').replace(/\.json$/i, '');
+          return { id: ref.trim(), path: stripped, name, data };
+        }
+      } catch (_) {}
+
+      const rawBase = [
+        'https:/',
+        'raw.' + 'githubusercontent.com',
+        'AstrialHolloway',
+        'South-Tech-Web-and-Computer-Programming',
+        'main',
+        'Games',
+        'songs',
+        encodedPath
+      ].join('/');
+      try {
+        const res = await fetch(`${rawBase}?_t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+          const name = decodeURIComponent(stripped.split('/').pop() || '').replace(/\.json$/i, '');
+          return { id: ref.trim(), path: stripped, name, data };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+
     function findGithubCatalogMatch(list, ref) {
       if (!Array.isArray(list) || !list.length || !ref || typeof ref !== 'string') return null;
       const clean = ref.trim().replace(/\.json$/i, '');
@@ -462,6 +512,53 @@
 
     async function resolveLinkedStageAndCharacters(song, forceRefresh = true) {
       if (!song || typeof song !== 'object') return song;
+
+      // Normalize & hydrate any embedded customStage items (images, XML spritesheets, Texture Atlases)
+      if (song.customStage && Array.isArray(song.customStage.items)) {
+        for (const item of song.customStage.items) {
+          if (!item || typeof item !== 'object') continue;
+          if (item.url && typeof normalizeGitHubAudioUrl === 'function') {
+            item.url = normalizeGitHubAudioUrl(item.url);
+          }
+          if (item.imageUrl && typeof normalizeGitHubAudioUrl === 'function') {
+            item.imageUrl = normalizeGitHubAudioUrl(item.imageUrl);
+          }
+          if (item.pngUrl && typeof normalizeGitHubAudioUrl === 'function') {
+            item.pngUrl = normalizeGitHubAudioUrl(item.pngUrl);
+            if (typeof getImageAsset === 'function') getImageAsset(item.pngUrl);
+          }
+          if (item.xmlUrl && typeof normalizeGitHubAudioUrl === 'function') {
+            item.xmlUrl = normalizeGitHubAudioUrl(item.xmlUrl);
+          }
+          if (item.type === 'image' && (item.url || item.imageUrl) && typeof getImageAsset === 'function') {
+            getImageAsset(item.url || item.imageUrl);
+          }
+          if (item.type === 'spritesheet' && item.xmlUrl && item.pngUrl) {
+            const isAtlas = Boolean(item.isTextureAtlas || /Animation\.json(?:[?#]|$)/i.test(item.xmlUrl));
+            if (isAtlas && !item.atlasData && typeof parseAnimateTextureAtlas === 'function') {
+              try {
+                const mapUrl = normalizeGitHubAudioUrl(item.pngUrl.replace(/\.png([?#].*)?$/i, '.json$1'));
+                const [animRes, mapRes] = await Promise.all([fetch(item.xmlUrl), fetch(mapUrl)]);
+                if (animRes.ok && mapRes.ok) {
+                  const parsed = parseAnimateTextureAtlas(
+                    JSON.parse((await animRes.text()).replace(/^\uFEFF/, '')),
+                    JSON.parse((await mapRes.text()).replace(/^\uFEFF/, '')),
+                    item.pngUrl
+                  );
+                  item.isTextureAtlas = true;
+                  item.atlasData = parsed.atlasData;
+                  if (!item.animations || !Object.keys(item.animations).length) {
+                    item.animations = parsed.animations;
+                  }
+                }
+              } catch (err) {
+                console.warn('Could not hydrate stage spritesheet atlas:', err);
+              }
+            }
+          }
+        }
+      }
+
       const embeddedSheets = song.customCharacters?.spriteSheets;
       if (embeddedSheets && typeof embeddedSheets === 'object' && typeof hydrateImportedSpriteSheet === 'function') {
         for (const sheet of Object.values(embeddedSheets)) {
@@ -501,7 +598,8 @@
 
       // 1. Resolve linked stage JSON (and update automatically if GitHub JSON changed)
       if (hasLinkedStage) {
-        const stageEntry = findGithubCatalogMatch(githubPresetCatalog.stages, song.stagePreset);
+        const stageEntry = findGithubCatalogMatch(githubPresetCatalog.stages, song.stagePreset) ||
+          await fetchDirectGithubPresetByPath(song.stagePreset);
         if (stageEntry && stageEntry.data) {
           const latestStageHash = JSON.stringify(stageEntry.data);
           const needsStageUpdate = !song.customStage ||
@@ -545,7 +643,8 @@
             continue;
           }
           if (typeof ref !== 'string' || !ref.trim()) continue;
-          const charEntry = findGithubCatalogMatch(githubPresetCatalog.characters, ref);
+          const charEntry = findGithubCatalogMatch(githubPresetCatalog.characters, ref) ||
+            await fetchDirectGithubPresetByPath(ref);
           if (!charEntry || !charEntry.data) continue;
 
           const latestCharHash = JSON.stringify(charEntry.data);

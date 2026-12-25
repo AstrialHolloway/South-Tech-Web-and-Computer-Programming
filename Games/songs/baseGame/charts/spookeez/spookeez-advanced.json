@@ -1,0 +1,6999 @@
+{
+  "v": 1,
+  "title": "Spookeez",
+  "opponent": "Spooky Kids",
+  "category": "Week 2",
+  "difficultyNum": 1,
+  "difficultyName": "Normal",
+  "bpm": 150,
+  "duration": 100,
+  "mediaType": "audio",
+  "audioUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/spookeez/Inst.ogg",
+  "voicesUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/spookeez/Voices.ogg",
+  "youtubeId": null,
+  "style": "dad",
+  "n": [
+    {
+      "time": 6400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 6800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 8000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 8400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 8800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 9200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 9400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 9600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 10000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 10400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 10800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 11000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 11200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 11600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 12000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 12400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 12600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 12800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "type": "no-animation",
+      "lineId": "opponent"
+    },
+    {
+      "time": 16000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 16200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 16400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 16600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 16800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 18800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "no-animation",
+      "lineId": "player"
+    },
+    {
+      "time": 19000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 19200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 19400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 19600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 20000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 20300,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 20600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 20800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 21000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 21200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 21600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 21900,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 22200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 22400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 22600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 22800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 23200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 23500,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 23800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 25200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 25200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 25400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 25400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 25600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 25800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 26000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 26400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 26700,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 27000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 27200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 27400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 27600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 28000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 28300,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 28600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 28800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 29000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 29200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 29600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 29900,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 30200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 30400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 30600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 30800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 31200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 31600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 31600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 31800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 31800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 32000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 32400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 32800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 35600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 37200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 37600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 38000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 38200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 38400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 38600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 38800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 41000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 41200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "type": "no-animation",
+      "lineId": "opponent"
+    },
+    {
+      "time": 41600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 41800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 42000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 42200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 42400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 42600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 42800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 43200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 43400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 43600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 43800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 44000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 44200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 44400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "type": "no-animation",
+      "lineId": "player"
+    },
+    {
+      "time": 44600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45500,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45900,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 47100,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 47200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 47600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 47800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 49100,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 49400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 49600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 49800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 50000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 50400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 50800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 51000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 51200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 51400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 51600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 51900,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 52000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 52300,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 52600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 52800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 53000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 53200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 53500,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 53600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 54000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 54200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 54400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 54600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 54800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 55200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 55500,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 55800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 56000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 56200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 56400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 56800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 57600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 58000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 58400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 58800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 59200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 100,
+      "lineId": "opponent"
+    },
+    {
+      "time": 59400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 100,
+      "lineId": "opponent"
+    },
+    {
+      "time": 59600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 60000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 60400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 60800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 61200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 61400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 61800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 64400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 64800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 65200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 65600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 100,
+      "lineId": "player"
+    },
+    {
+      "time": 65800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 100,
+      "lineId": "player"
+    },
+    {
+      "time": 66000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 66400,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 66800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 67200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 68800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 69200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 69200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 69400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 69600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 69800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 70000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 70600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 70800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 71000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 71400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 71600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 71800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 75200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 75600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 76000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 76200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 76400,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 76400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 76800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 77000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 77200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 77400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 77800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 81000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 81200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 81400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 81600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 81600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 81800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 82000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 82000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 82200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 82400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 82600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 82800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 82800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 83200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 83400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 83600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 83800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 84200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 84400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 84600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 84800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 85000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 85200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 85400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 85800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 86000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 86400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 86600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 86800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 88000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88400,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 88400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 89000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 89200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 89200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 89600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 89800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 90000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 90200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 90600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 90800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 91000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 91200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 91400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 91600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 91800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 92200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 92400,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 92800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 93000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 93200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 93400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 93800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 94000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 94200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 94400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 94600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 94800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 95000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 95400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 95600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    }
+  ],
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 6400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 12800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 15600,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 16000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 18800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 19200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 25600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 32000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 35200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 38400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 41200,
+      "type": "play-animation",
+      "lineId": "opponent",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 41600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 44400,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 44800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 51200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 57600,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 64000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 70400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 76800,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 83200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 89600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ],
+  "strumLines": [
+    {
+      "id": "opponent",
+      "attachment": "opponent",
+      "x": 0.24,
+      "playable": false,
+      "preset": "custom",
+      "characterName": "custom"
+    },
+    {
+      "id": "gf",
+      "isGfStrum": true,
+      "attachment": "custom",
+      "x": 0.5,
+      "playable": false,
+      "visible": false,
+      "preset": "custom",
+      "characterName": "custom"
+    },
+    {
+      "id": "player",
+      "attachment": "player",
+      "x": 0.76,
+      "playable": true,
+      "preset": "custom",
+      "characterName": "custom"
+    }
+  ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/spookeez/Inst.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/spookeez/Voices.ogg",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
+  "stagePreset": "gh-stage:baseGame/stages/spookyMansion.json",
+  "characterPresets": {
+    "opponent": "gh-char:baseGame/characters/spookyKidsSprite.json",
+    "player": "gh-char:baseGame/characters/bfSprite.json",
+    "gf": "gh-char:baseGame/characters/gfSprite.json"
+  },
+  "customCharacters": {
+    "linesOutline": {
+      "gf": {
+        "enabled": false,
+        "color": "#00f0ff",
+        "width": 6
+      }
+    },
+    "spriteSheets": {
+      "cov-opponent": {
+        "format": "sparrow",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Spooky-Kids/spooky_dark.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Spooky-Kids/spooky_dark.png",
+        "animations": {
+          "singLEFT": [
+            {
+              "x": 1301,
+              "y": 20,
+              "width": 556,
+              "height": 527,
+              "rawWidth": 527,
+              "rawHeight": 556,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0000"
+            },
+            {
+              "x": 1301,
+              "y": 20,
+              "width": 556,
+              "height": 527,
+              "rawWidth": 527,
+              "rawHeight": 556,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": -2,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0001"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0002"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0003"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0004"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0005"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0006"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0007"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0008"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0009"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0010"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0011"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0012"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0013"
+            },
+            {
+              "x": 690,
+              "y": 1117,
+              "width": 558,
+              "height": 531,
+              "rawWidth": 558,
+              "rawHeight": 531,
+              "rotated": false,
+              "frameX": -5,
+              "frameY": 0,
+              "frameWidth": 564,
+              "frameHeight": 531,
+              "name": "note sing left0014"
+            }
+          ],
+          "Cheer": [
+            {
+              "x": 20,
+              "y": 20,
+              "width": 644,
+              "height": 578,
+              "rawWidth": 644,
+              "rawHeight": 578,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0000"
+            },
+            {
+              "x": 20,
+              "y": 20,
+              "width": 644,
+              "height": 578,
+              "rawWidth": 644,
+              "rawHeight": 578,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0001"
+            },
+            {
+              "x": 704,
+              "y": 20,
+              "width": 618,
+              "height": 557,
+              "rawWidth": 557,
+              "rawHeight": 618,
+              "rotated": true,
+              "frameX": -14,
+              "frameY": -20,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0002"
+            },
+            {
+              "x": 704,
+              "y": 20,
+              "width": 618,
+              "height": 557,
+              "rawWidth": 557,
+              "rawHeight": 618,
+              "rotated": true,
+              "frameX": -14,
+              "frameY": -20,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0003"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0004"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0005"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0006"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0007"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0008"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0009"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0010"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0011"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0012"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0013"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0014"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0015"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0016"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0017"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0018"
+            },
+            {
+              "x": 20,
+              "y": 638,
+              "width": 630,
+              "height": 564,
+              "rawWidth": 630,
+              "rawHeight": 564,
+              "rotated": false,
+              "frameX": -6,
+              "frameY": -12,
+              "frameWidth": 644,
+              "frameHeight": 578,
+              "name": "Spookiez YEAH cheer0019"
+            }
+          ],
+          "idle": [
+            {
+              "x": 1301,
+              "y": 616,
+              "width": 381,
+              "height": 549,
+              "rawWidth": 381,
+              "rawHeight": 549,
+              "rotated": false,
+              "frameX": -50,
+              "frameY": 0,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0000"
+            },
+            {
+              "x": 1301,
+              "y": 616,
+              "width": 381,
+              "height": 549,
+              "rawWidth": 381,
+              "rawHeight": 549,
+              "rotated": false,
+              "frameX": -50,
+              "frameY": 0,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0001"
+            },
+            {
+              "x": 20,
+              "y": 1688,
+              "width": 379,
+              "height": 541,
+              "rawWidth": 541,
+              "rawHeight": 379,
+              "rotated": true,
+              "frameX": -55,
+              "frameY": -8,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0002"
+            },
+            {
+              "x": 20,
+              "y": 1688,
+              "width": 379,
+              "height": 541,
+              "rawWidth": 541,
+              "rawHeight": 379,
+              "rotated": true,
+              "frameX": -55,
+              "frameY": -8,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0003"
+            },
+            {
+              "x": 1135,
+              "y": 1688,
+              "width": 357,
+              "height": 484,
+              "rawWidth": 484,
+              "rawHeight": 357,
+              "rotated": true,
+              "frameX": -79,
+              "frameY": -61,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0004"
+            },
+            {
+              "x": 1135,
+              "y": 1688,
+              "width": 357,
+              "height": 484,
+              "rawWidth": 484,
+              "rawHeight": 357,
+              "rotated": true,
+              "frameX": -79,
+              "frameY": -61,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0005"
+            },
+            {
+              "x": 601,
+              "y": 1688,
+              "width": 354,
+              "height": 494,
+              "rawWidth": 494,
+              "rawHeight": 354,
+              "rotated": true,
+              "frameX": -78,
+              "frameY": -52,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0006"
+            },
+            {
+              "x": 601,
+              "y": 1688,
+              "width": 354,
+              "height": 494,
+              "rawWidth": 494,
+              "rawHeight": 354,
+              "rotated": true,
+              "frameX": -78,
+              "frameY": -52,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0007"
+            },
+            {
+              "x": 1868,
+              "y": 20,
+              "width": 492,
+              "height": 532,
+              "rawWidth": 492,
+              "rawHeight": 532,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -16,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0008"
+            },
+            {
+              "x": 1868,
+              "y": 20,
+              "width": 492,
+              "height": 532,
+              "rawWidth": 492,
+              "rawHeight": 532,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -16,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0009"
+            },
+            {
+              "x": 1868,
+              "y": 592,
+              "width": 481,
+              "height": 524,
+              "rawWidth": 481,
+              "rawHeight": 524,
+              "rotated": false,
+              "frameX": -7,
+              "frameY": -20,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0010"
+            },
+            {
+              "x": 1868,
+              "y": 592,
+              "width": 481,
+              "height": 524,
+              "rawWidth": 481,
+              "rawHeight": 524,
+              "rotated": false,
+              "frameX": -7,
+              "frameY": -20,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0011"
+            },
+            {
+              "x": 1135,
+              "y": 1688,
+              "width": 357,
+              "height": 484,
+              "rawWidth": 484,
+              "rawHeight": 357,
+              "rotated": true,
+              "frameX": -79,
+              "frameY": -61,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0012"
+            },
+            {
+              "x": 1135,
+              "y": 1688,
+              "width": 357,
+              "height": 484,
+              "rawWidth": 484,
+              "rawHeight": 357,
+              "rotated": true,
+              "frameX": -79,
+              "frameY": -61,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0013"
+            },
+            {
+              "x": 601,
+              "y": 1688,
+              "width": 354,
+              "height": 494,
+              "rawWidth": 494,
+              "rawHeight": 354,
+              "rotated": true,
+              "frameX": -78,
+              "frameY": -52,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0014"
+            },
+            {
+              "x": 601,
+              "y": 1688,
+              "width": 354,
+              "height": 494,
+              "rawWidth": 494,
+              "rawHeight": 354,
+              "rotated": true,
+              "frameX": -78,
+              "frameY": -52,
+              "frameWidth": 492,
+              "frameHeight": 549,
+              "name": "spooky dance idle0015"
+            }
+          ],
+          "singDOWN": [
+            {
+              "x": 20,
+              "y": 2107,
+              "width": 463,
+              "height": 408,
+              "rawWidth": 463,
+              "rawHeight": 408,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -4,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0000"
+            },
+            {
+              "x": 20,
+              "y": 2107,
+              "width": 463,
+              "height": 408,
+              "rawWidth": 463,
+              "rawHeight": 408,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -4,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0001"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0002"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0003"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0004"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0005"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0006"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0007"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0008"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0009"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0010"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0011"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0012"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0013"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0014"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0015"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0016"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0017"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0018"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0019"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0020"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0021"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0022"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0023"
+            },
+            {
+              "x": 601,
+              "y": 2085,
+              "width": 448,
+              "height": 409,
+              "rawWidth": 448,
+              "rawHeight": 409,
+              "rotated": false,
+              "frameX": -8,
+              "frameY": 0,
+              "frameWidth": 463,
+              "frameHeight": 412,
+              "name": "spooky DOWN note0024"
+            }
+          ],
+          "singRIGHT": [
+            {
+              "x": 1861,
+              "y": 1156,
+              "width": 442,
+              "height": 524,
+              "rawWidth": 442,
+              "rawHeight": 524,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -9,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0000"
+            },
+            {
+              "x": 1861,
+              "y": 1156,
+              "width": 442,
+              "height": 524,
+              "rawWidth": 442,
+              "rawHeight": 524,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": -9,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0001"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0002"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0003"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0004"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0005"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0006"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0007"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0008"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0009"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0010"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0011"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0012"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0013"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0014"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0015"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0016"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0017"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0018"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0019"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0020"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0021"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0022"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0023"
+            },
+            {
+              "x": 1288,
+              "y": 1205,
+              "width": 437,
+              "height": 533,
+              "rawWidth": 533,
+              "rawHeight": 437,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 442,
+              "frameHeight": 533,
+              "name": "spooky sing right0024"
+            }
+          ],
+          "singUP": [
+            {
+              "x": 690,
+              "y": 678,
+              "width": 399,
+              "height": 571,
+              "rawWidth": 571,
+              "rawHeight": 399,
+              "rotated": true,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 406,
+              "frameHeight": 571,
+              "name": "spooky UP NOTE0000"
+            },
+            {
+              "x": 690,
+              "y": 678,
+              "width": 399,
+              "height": 571,
+              "rawWidth": 571,
+              "rawHeight": 399,
+              "rotated": true,
+              "frameX": -1,
+              "frameY": 0,
+              "frameWidth": 406,
+              "frameHeight": 571,
+              "name": "spooky UP NOTE0001"
+            },
+            {
+              "x": 20,
+              "y": 1242,
+              "width": 406,
+              "height": 566,
+              "rawWidth": 566,
+              "rawHeight": 406,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": -5,
+              "frameWidth": 406,
+              "frameHeight": 571,
+              "name": "spooky UP NOTE0002"
+            },
+            {
+              "x": 20,
+              "y": 1242,
+              "width": 406,
+              "height": 566,
+              "rawWidth": 566,
+              "rawHeight": 406,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": -5,
+              "frameWidth": 406,
+              "frameHeight": 571,
+              "name": "spooky UP NOTE0003"
+            },
+            {
+              "x": 20,
+              "y": 1242,
+              "width": 406,
+              "height": 566,
+              "rawWidth": 566,
+              "rawHeight": 406,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": -5,
+              "frameWidth": 406,
+              "frameHeight": 571,
+              "name": "spooky UP NOTE0004"
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "singLEFT": "note sing left",
+          "Cheer": "Spookiez YEAH cheer",
+          "idle": "spooky dance idle",
+          "singDOWN": "spooky DOWN note",
+          "singRIGHT": "spooky sing right",
+          "singUP": "spooky UP NOTE"
+        },
+        "atlasFrames": [
+          {
+            "x": 1301,
+            "y": 20,
+            "width": 556,
+            "height": 527,
+            "rawWidth": 527,
+            "rawHeight": 556,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0000"
+          },
+          {
+            "x": 1301,
+            "y": 20,
+            "width": 556,
+            "height": 527,
+            "rawWidth": 527,
+            "rawHeight": 556,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": -2,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0001"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0002"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0003"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0004"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0005"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0006"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0007"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0008"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0009"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0010"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0011"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0012"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0013"
+          },
+          {
+            "x": 690,
+            "y": 1117,
+            "width": 558,
+            "height": 531,
+            "rawWidth": 558,
+            "rawHeight": 531,
+            "rotated": false,
+            "frameX": -5,
+            "frameY": 0,
+            "frameWidth": 564,
+            "frameHeight": 531,
+            "name": "note sing left0014"
+          },
+          {
+            "x": 20,
+            "y": 20,
+            "width": 644,
+            "height": 578,
+            "rawWidth": 644,
+            "rawHeight": 578,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0000"
+          },
+          {
+            "x": 20,
+            "y": 20,
+            "width": 644,
+            "height": 578,
+            "rawWidth": 644,
+            "rawHeight": 578,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0001"
+          },
+          {
+            "x": 704,
+            "y": 20,
+            "width": 618,
+            "height": 557,
+            "rawWidth": 557,
+            "rawHeight": 618,
+            "rotated": true,
+            "frameX": -14,
+            "frameY": -20,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0002"
+          },
+          {
+            "x": 704,
+            "y": 20,
+            "width": 618,
+            "height": 557,
+            "rawWidth": 557,
+            "rawHeight": 618,
+            "rotated": true,
+            "frameX": -14,
+            "frameY": -20,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0003"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0004"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0005"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0006"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0007"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0008"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0009"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0010"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0011"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0012"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0013"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0014"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0015"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0016"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0017"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0018"
+          },
+          {
+            "x": 20,
+            "y": 638,
+            "width": 630,
+            "height": 564,
+            "rawWidth": 630,
+            "rawHeight": 564,
+            "rotated": false,
+            "frameX": -6,
+            "frameY": -12,
+            "frameWidth": 644,
+            "frameHeight": 578,
+            "name": "Spookiez YEAH cheer0019"
+          },
+          {
+            "x": 1301,
+            "y": 616,
+            "width": 381,
+            "height": 549,
+            "rawWidth": 381,
+            "rawHeight": 549,
+            "rotated": false,
+            "frameX": -50,
+            "frameY": 0,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0000"
+          },
+          {
+            "x": 1301,
+            "y": 616,
+            "width": 381,
+            "height": 549,
+            "rawWidth": 381,
+            "rawHeight": 549,
+            "rotated": false,
+            "frameX": -50,
+            "frameY": 0,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0001"
+          },
+          {
+            "x": 20,
+            "y": 1688,
+            "width": 379,
+            "height": 541,
+            "rawWidth": 541,
+            "rawHeight": 379,
+            "rotated": true,
+            "frameX": -55,
+            "frameY": -8,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0002"
+          },
+          {
+            "x": 20,
+            "y": 1688,
+            "width": 379,
+            "height": 541,
+            "rawWidth": 541,
+            "rawHeight": 379,
+            "rotated": true,
+            "frameX": -55,
+            "frameY": -8,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0003"
+          },
+          {
+            "x": 1135,
+            "y": 1688,
+            "width": 357,
+            "height": 484,
+            "rawWidth": 484,
+            "rawHeight": 357,
+            "rotated": true,
+            "frameX": -79,
+            "frameY": -61,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0004"
+          },
+          {
+            "x": 1135,
+            "y": 1688,
+            "width": 357,
+            "height": 484,
+            "rawWidth": 484,
+            "rawHeight": 357,
+            "rotated": true,
+            "frameX": -79,
+            "frameY": -61,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0005"
+          },
+          {
+            "x": 601,
+            "y": 1688,
+            "width": 354,
+            "height": 494,
+            "rawWidth": 494,
+            "rawHeight": 354,
+            "rotated": true,
+            "frameX": -78,
+            "frameY": -52,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0006"
+          },
+          {
+            "x": 601,
+            "y": 1688,
+            "width": 354,
+            "height": 494,
+            "rawWidth": 494,
+            "rawHeight": 354,
+            "rotated": true,
+            "frameX": -78,
+            "frameY": -52,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0007"
+          },
+          {
+            "x": 1868,
+            "y": 20,
+            "width": 492,
+            "height": 532,
+            "rawWidth": 492,
+            "rawHeight": 532,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -16,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0008"
+          },
+          {
+            "x": 1868,
+            "y": 20,
+            "width": 492,
+            "height": 532,
+            "rawWidth": 492,
+            "rawHeight": 532,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -16,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0009"
+          },
+          {
+            "x": 1868,
+            "y": 592,
+            "width": 481,
+            "height": 524,
+            "rawWidth": 481,
+            "rawHeight": 524,
+            "rotated": false,
+            "frameX": -7,
+            "frameY": -20,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0010"
+          },
+          {
+            "x": 1868,
+            "y": 592,
+            "width": 481,
+            "height": 524,
+            "rawWidth": 481,
+            "rawHeight": 524,
+            "rotated": false,
+            "frameX": -7,
+            "frameY": -20,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0011"
+          },
+          {
+            "x": 1135,
+            "y": 1688,
+            "width": 357,
+            "height": 484,
+            "rawWidth": 484,
+            "rawHeight": 357,
+            "rotated": true,
+            "frameX": -79,
+            "frameY": -61,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0012"
+          },
+          {
+            "x": 1135,
+            "y": 1688,
+            "width": 357,
+            "height": 484,
+            "rawWidth": 484,
+            "rawHeight": 357,
+            "rotated": true,
+            "frameX": -79,
+            "frameY": -61,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0013"
+          },
+          {
+            "x": 601,
+            "y": 1688,
+            "width": 354,
+            "height": 494,
+            "rawWidth": 494,
+            "rawHeight": 354,
+            "rotated": true,
+            "frameX": -78,
+            "frameY": -52,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0014"
+          },
+          {
+            "x": 601,
+            "y": 1688,
+            "width": 354,
+            "height": 494,
+            "rawWidth": 494,
+            "rawHeight": 354,
+            "rotated": true,
+            "frameX": -78,
+            "frameY": -52,
+            "frameWidth": 492,
+            "frameHeight": 549,
+            "name": "spooky dance idle0015"
+          },
+          {
+            "x": 20,
+            "y": 2107,
+            "width": 463,
+            "height": 408,
+            "rawWidth": 463,
+            "rawHeight": 408,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -4,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0000"
+          },
+          {
+            "x": 20,
+            "y": 2107,
+            "width": 463,
+            "height": 408,
+            "rawWidth": 463,
+            "rawHeight": 408,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -4,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0001"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0002"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0003"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0004"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0005"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0006"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0007"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0008"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0009"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0010"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0011"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0012"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0013"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0014"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0015"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0016"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0017"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0018"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0019"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0020"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0021"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0022"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0023"
+          },
+          {
+            "x": 601,
+            "y": 2085,
+            "width": 448,
+            "height": 409,
+            "rawWidth": 448,
+            "rawHeight": 409,
+            "rotated": false,
+            "frameX": -8,
+            "frameY": 0,
+            "frameWidth": 463,
+            "frameHeight": 412,
+            "name": "spooky DOWN note0024"
+          },
+          {
+            "x": 1861,
+            "y": 1156,
+            "width": 442,
+            "height": 524,
+            "rawWidth": 442,
+            "rawHeight": 524,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -9,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0000"
+          },
+          {
+            "x": 1861,
+            "y": 1156,
+            "width": 442,
+            "height": 524,
+            "rawWidth": 442,
+            "rawHeight": 524,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": -9,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0001"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0002"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0003"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0004"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0005"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0006"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0007"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0008"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0009"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0010"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0011"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0012"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0013"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0014"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0015"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0016"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0017"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0018"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0019"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0020"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0021"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0022"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0023"
+          },
+          {
+            "x": 1288,
+            "y": 1205,
+            "width": 437,
+            "height": 533,
+            "rawWidth": 533,
+            "rawHeight": 437,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 442,
+            "frameHeight": 533,
+            "name": "spooky sing right0024"
+          },
+          {
+            "x": 690,
+            "y": 678,
+            "width": 399,
+            "height": 571,
+            "rawWidth": 571,
+            "rawHeight": 399,
+            "rotated": true,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 406,
+            "frameHeight": 571,
+            "name": "spooky UP NOTE0000"
+          },
+          {
+            "x": 690,
+            "y": 678,
+            "width": 399,
+            "height": 571,
+            "rawWidth": 571,
+            "rawHeight": 399,
+            "rotated": true,
+            "frameX": -1,
+            "frameY": 0,
+            "frameWidth": 406,
+            "frameHeight": 571,
+            "name": "spooky UP NOTE0001"
+          },
+          {
+            "x": 20,
+            "y": 1242,
+            "width": 406,
+            "height": 566,
+            "rawWidth": 566,
+            "rawHeight": 406,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": -5,
+            "frameWidth": 406,
+            "frameHeight": 571,
+            "name": "spooky UP NOTE0002"
+          },
+          {
+            "x": 20,
+            "y": 1242,
+            "width": 406,
+            "height": 566,
+            "rawWidth": 566,
+            "rawHeight": 406,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": -5,
+            "frameWidth": 406,
+            "frameHeight": 571,
+            "name": "spooky UP NOTE0003"
+          },
+          {
+            "x": 20,
+            "y": 1242,
+            "width": 406,
+            "height": 566,
+            "rawWidth": 566,
+            "rawHeight": 406,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": -5,
+            "frameWidth": 406,
+            "frameHeight": 571,
+            "name": "spooky UP NOTE0004"
+          }
+        ],
+        "animationSettings": {
+          "singLEFT": {
+            "prefix": "note sing left",
+            "offsetX": -95,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "Cheer": {
+            "prefix": "Spookiez YEAH cheer",
+            "offsetX": 25,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "idle": {
+            "prefix": "spooky dance idle",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "singDOWN": {
+            "prefix": "spooky DOWN note",
+            "offsetX": 0,
+            "offsetY": 15,
+            "fps": 24,
+            "looped": false
+          },
+          "singRIGHT": {
+            "prefix": "spooky sing right",
+            "offsetX": 85,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          },
+          "singUP": {
+            "prefix": "spooky UP NOTE",
+            "offsetX": -25,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": false
+          }
+        },
+        "previewAnimation": "singLEFT",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        },
+        "frameRate": 24,
+        "animationOrder": [
+          "idle",
+          "singLEFT",
+          "singUP",
+          "singDOWN",
+          "singRIGHT",
+          "Cheer"
+        ]
+      },
+      "cov-player": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf-dark/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singLEFT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singRIGHT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singUP-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            }
+          ],
+          "Hey": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            }
+          ],
+          "Scared": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Hey": "Hey",
+          "Scared": "Scared",
+          "idle": "Idle",
+          "singLEFT": "Left",
+          "singLEFT-miss": "Left Miss",
+          "singRIGHT": "Right",
+          "singRIGHT-miss": "Right Miss",
+          "singUP": "Up",
+          "singUP-miss": "Up Miss",
+          "singDOWN": "Down",
+          "singDOWN-miss": "Down Miss"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Hey": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hey",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Scared": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Scared",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "singRIGHT-miss",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -0.6710000000000207,
+          "y": -213.18736199999998
+        },
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "cov-gf": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            }
+          ],
+          "Crying": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "Fear": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Cheer": "Cheer",
+          "Crying": "Crying",
+          "Fear": "Fear",
+          "idle": "Idle"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Fear": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Fear",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "Fear",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -202.25,
+          "y": -341
+        },
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      }
+    },
+    "characterIcons": {
+      "opponent": {
+        "preset": "spooky",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-spooky.png",
+        "flip": false,
+        "healthColor": "#d57e00",
+        "scale": 2,
+        "offsetX": -9,
+        "offsetY": 0,
+        "variantOffsets": {
+          "losing": {
+            "x": -15,
+            "y": 5
+          }
+        }
+      },
+      "player": {
+        "preset": "bf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+        "flip": true,
+        "healthColor": "#31b0d1",
+        "scale": 2,
+        "offsetX": 13,
+        "offsetY": 0,
+        "variantOffsets": {
+          "losing": {
+            "y": 15
+          }
+        }
+      },
+      "gf": {
+        "preset": "gf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
+        "flip": false,
+        "healthColor": "#a5004d",
+        "scale": 2,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    }
+  }
+}

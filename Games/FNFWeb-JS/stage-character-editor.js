@@ -2212,7 +2212,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           const fetchEntryMeta = async (fileObj, kind) => {
             const rawUrl = typeof githubSongRawUrl === 'function'
               ? githubSongRawUrl(fileObj.path)
-              : ['https:/', 'https://githubusercontent.com', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'main', 'Games', 'songs', fileObj.path.split('/').map(encodeURIComponent).join('/')].join('/');
+              : ['https:/', 'raw.' + 'githubusercontent.com', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'main', 'Games', 'songs', fileObj.path.split('/').map(encodeURIComponent).join('/')].join('/');
             const fetchUrl = typeof normalizeGitHubAudioUrl === 'function'
               ? normalizeGitHubAudioUrl(rawUrl)
               : rawUrl;
