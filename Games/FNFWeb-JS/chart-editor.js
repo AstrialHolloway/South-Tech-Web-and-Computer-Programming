@@ -1789,11 +1789,35 @@
               ? { ...splashSkin, atlas: SplashTestState.loadedSplashAtlas, resolvedPngUrl: SplashTestState.loadedSplashPng }
               : (typeof FunkinNoteSprites !== 'undefined' ? FunkinNoteSprites.getActiveSplashSkin() : null);
 
+            const laneKeys = ['left', 'down', 'up', 'right'];
+            const splashScaleMult = Number(splashSkin?.scale) > 0 ? Number(splashSkin.scale) : 1.0;
+            const splashSpriteScale = (arrowSize / 156) * 1.15 * splashScaleMult;
+
             for (let lane = 0; lane < 4; lane++) {
               const cx = centerX + (lane - 1.5) * laneGap;
               if (!FunkinNoteSprites.drawNoteOrReceptor(ctx, cx, receptorY, arrowSize, lane, 0.85, true, 'static', 0, noteOverride)) {
                 drawArrowShape(ctx, cx, receptorY, arrowSize, lane, 'rgba(20,16,38,0.8)', '#ffffff', 0.85);
               }
+
+              // Cyan center dot + crosshair on the receptor note
+              ctx.save();
+              ctx.strokeStyle = 'rgba(0, 240, 255, 0.65)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(cx - 10, receptorY);
+              ctx.lineTo(cx + 10, receptorY);
+              ctx.moveTo(cx, receptorY - 10);
+              ctx.lineTo(cx, receptorY + 10);
+              ctx.stroke();
+
+              ctx.fillStyle = '#00f0ff';
+              ctx.strokeStyle = '#000000';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(cx, receptorY, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
             }
 
             for (let i = SplashTestState.splashes.length - 1; i >= 0; i--) {
@@ -1805,6 +1829,24 @@
               if (!FunkinNoteSprites.drawSplash(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, splashOverride)) {
                 drawNoteSplashEffect(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, 0);
               }
+
+              // Bright pink/yellow dot showing the splash's shifted center point
+              const laneKey = laneKeys[sp.lane % 4];
+              const customOff = splashSkin?.offsets?.[laneKey];
+              const offX = Array.isArray(customOff) ? (Number(customOff[0]) || 0) : 0;
+              const offY = Array.isArray(customOff) ? (Number(customOff[1]) || 0) : 0;
+              const dotX = sx + offX * splashSpriteScale;
+              const dotY = receptorY + offY * splashSpriteScale;
+
+              ctx.save();
+              ctx.fillStyle = '#ff2a85';
+              ctx.strokeStyle = '#ffe600';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
             }
           }
 

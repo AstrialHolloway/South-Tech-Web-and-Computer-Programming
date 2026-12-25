@@ -2869,36 +2869,45 @@ function findLoopAnimationName(sheet, animName) {
         ctx.restore();
         return true;
         },
-        drawSplash(ctx, x, y, arrowSize, lane, progress, variant = 0, skinOverride = null) {
+      drawSplash(ctx, x, y, arrowSize, lane, progress, variant = 0, skinOverride = null) {
         if (!skinOverride && !this.isEnabled()) return false;
-        const customSkin = skinOverride || this.getActiveSplashSkin();
-        if (!customSkin) {
-        this.ensureLoaded();
-        if (!this.loaded || !this.splashesAtlas) return false;
+        const song = typeof AppState !== 'undefined' ? AppState.activeSong : null;
+        const rawConfig = skinOverride || (song && typeof song.customSplashSkin === 'object' ? song.customSplashSkin : null);
+        const loadedCustom = (skinOverride && skinOverride.atlas) ? skinOverride : this.getActiveSplashSkin(song);
+        if (!loadedCustom) {
+          this.ensureLoaded();
+          if (!this.loaded || !this.splashesAtlas) return false;
         }
-        const atlas = customSkin ? customSkin.atlas : this.splashesAtlas;
-        const pngUrl = customSkin ? customSkin.resolvedPngUrl : FUNKIN_NOTE_ASSETS.splashesPng;
+        const atlas = loadedCustom ? loadedCustom.atlas : this.splashesAtlas;
+        const pngUrl = loadedCustom ? loadedCustom.resolvedPngUrl : FUNKIN_NOTE_ASSETS.splashesPng;
+        const activeConfig = loadedCustom || rawConfig;
         const laneKeys = ['left', 'down', 'up', 'right'];
         const colorNames = ['purple', 'blue', 'green', 'red'];
         const idx = ((lane % 4) + 4) % 4;
         const laneKey = laneKeys[idx];
         const impactNum = variant === 1 ? 2 : 1;
-        const customPrefix = customSkin?.prefixes?.[laneKey];
+        const customPrefix = (activeConfig?.prefixes?.[laneKey] || '').trim();
         const animKey = customPrefix || `note impact ${impactNum} ${colorNames[idx]}`;
-        const frames = atlas.animations[animKey] ||
+        const animKeys = Object.keys(atlas.animations || {});
+        const matchedKey = atlas.animations[animKey]
+          ? animKey
+          : animKeys.find(k => k.trim().toLowerCase() === animKey.toLowerCase()) ||
+            (customPrefix ? animKeys.find(k => k.toLowerCase().startsWith(customPrefix.toLowerCase())) : null);
+        const frames = (matchedKey && atlas.animations[matchedKey]) ||
+          atlas.animations[`note impact ${impactNum} ${colorNames[idx]}`] ||
           atlas.animations[`note impact 1 ${colorNames[idx]}`] ||
           Object.values(atlas.animations)[0];
         if (!Array.isArray(frames) || !frames.length) return false;
         const frameIdx = Math.min(frames.length - 1, Math.floor(progress * frames.length));
         const frame = frames[frameIdx];
-        const scaleMult = Number(customSkin?.scale) > 0 ? Number(customSkin.scale) : 1.0;
+        const scaleMult = Number(activeConfig?.scale) > 0 ? Number(activeConfig.scale) : 1.0;
         const scale = (arrowSize / 156) * 1.15 * scaleMult;
-        const customOff = customSkin?.offsets?.[laneKey];
+        const customOff = activeConfig?.offsets?.[laneKey];
         const offX = Array.isArray(customOff) ? (Number(customOff[0]) || 0) : 0;
         const offY = Array.isArray(customOff) ? (Number(customOff[1]) || 0) : 0;
-        const alphaMult = Number.isFinite(Number(customSkin?.alpha)) ? Number(customSkin.alpha) : 0.92;
-        return this.drawSubTexture(ctx, pngUrl, frame, x, y, scale, alphaMult, false, offX, offY, Boolean(customSkin?.noAntialias));
-        }
+        const alphaMult = Number.isFinite(Number(activeConfig?.alpha)) ? Number(activeConfig.alpha) : 0.92;
+        return this.drawSubTexture(ctx, pngUrl, frame, x, y, scale, alphaMult, false, offX, offY, Boolean(activeConfig?.noAntialias));
+      }
         };
 
     function drawGameplayNote(ctx, x, y, size, lane, fillColor, strokeColor, alpha, isReceptor = false, receptorState = 'static', animTimeSec = 0) {

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "type": "noteSplashSkin",
+  "name": "DamageSplash",
+  "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_splashes.xml",
+  "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_splashes.png",
+  "scale": 1,
+  "fps": 24,
+  "alpha": 0.92,
+  "noAntialias": false,
+  "prefixes": {
+    "left": "note impact 1 purple",
+    "down": "note impact 1 blue",
+    "up": "note impact 1 green",
+    "right": "note impact 1 red"
+  },
+  "offsets": {
+    "left": [
+      0,
+      0
+    ],
+    "down": [
+      0,
+      0
+    ],
+    "up": [
+      0,
+      0
+    ],
+    "right": [
+      0,
+      0
+    ]
+  }
+}

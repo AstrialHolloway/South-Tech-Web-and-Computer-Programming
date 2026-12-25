@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "type": "noteSplashSkin",
+  "name": "BoBoSplash",
+  "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_splashes.xml",
+  "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_splashes.png",
+  "scale": 1,
+  "fps": 24,
+  "alpha": 0.92,
+  "noAntialias": false,
+  "prefixes": {
+    "left": "note splash purple",
+    "down": "note splash blue",
+    "up": "note splash green",
+    "right": "note splash red"
+  },
+  "offsets": {
+    "left": [
+      20,
+      -12
+    ],
+    "down": [
+      20,
+      -12
+    ],
+    "up": [
+      20,
+      -12
+    ],
+    "right": [
+      20,
+      -12
+    ]
+  }
+}

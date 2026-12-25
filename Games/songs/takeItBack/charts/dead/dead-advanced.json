@@ -8703,6 +8703,75 @@
       "camSpeed": 1
     },
     {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-3",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-4",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
       "time": 1385,
       "type": "play-video",
       "lineId": "opponent",
@@ -8742,6 +8811,33 @@
       "videoRestart": false,
       "videoSetTime": false,
       "videoTime": 0
+    },
+    {
+      "time": 23885,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.5
+    },
+    {
+      "time": 23885,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 24577,
@@ -8784,6 +8880,20 @@
       "fit": "cover",
       "fitBetweenBlackBars": true,
       "removeVideo": true
+    },
+    {
+      "time": 30461.538,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.5
     },
     {
       "time": 30923.077,
@@ -10247,6 +10357,47 @@
       "videoTime": 0
     },
     {
+      "time": 196962,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 196962,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 196962,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
       "time": 199038,
       "type": "stage-event",
       "lineId": "opponent",
@@ -10326,6 +10477,47 @@
       "videoRestart": false,
       "videoSetTime": false,
       "videoTime": 0
+    },
+    {
+      "time": 199962,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-3",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 199962,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-4",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 199962,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0
     },
     {
       "time": 227538,
@@ -10434,6 +10626,202 @@
       "offsetY": 0
     }
   },
+  "noteSkin": "BoBo",
+  "splashSkin": "BoBoSplash",
+  "customNoteSkin": {
+    "version": 1,
+    "type": "noteSkin",
+    "name": "BoBo",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_notes.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_notes.png",
+    "scale": 1,
+    "fps": 24,
+    "noAntialias": false,
+    "prefixes": {
+      "note": {
+        "left": "purple",
+        "down": "blue",
+        "up": "green",
+        "right": "red"
+      },
+      "static": {
+        "left": "arrowLEFT",
+        "down": "arrowDOWN",
+        "up": "arrowUP",
+        "right": "arrowRIGHT"
+      },
+      "press": {
+        "left": "left press",
+        "down": "down press",
+        "up": "up press",
+        "right": "right press"
+      },
+      "confirm": {
+        "left": "left confirm",
+        "down": "down confirm",
+        "up": "up confirm",
+        "right": "right confirm"
+      },
+      "holdPiece": {
+        "left": "purple hold piece",
+        "down": "blue hold piece",
+        "up": "green hold piece",
+        "right": "red hold piece"
+      },
+      "holdEnd": {
+        "left": "pruple end hold",
+        "down": "blue hold end",
+        "up": "green hold end",
+        "right": "red hold end"
+      }
+    },
+    "offsets": {
+      "note": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "static": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "press": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          -1
+        ]
+      },
+      "confirm": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdPiece": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdEnd": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    },
+    "holdOverlap": 2
+  },
+  "customSplashSkin": {
+    "version": 1,
+    "type": "noteSplashSkin",
+    "name": "BoBoSplash",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_splashes.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/bobo_splashes.png",
+    "scale": 1,
+    "fps": 24,
+    "alpha": 0.92,
+    "noAntialias": false,
+    "prefixes": {
+      "left": "note splash purple",
+      "down": "note splash blue",
+      "up": "note splash green",
+      "right": "note splash red"
+    },
+    "offsets": {
+      "left": [
+        20,
+        -12
+      ],
+      "down": [
+        20,
+        -12
+      ],
+      "up": [
+        20,
+        -12
+      ],
+      "right": [
+        20,
+        -12
+      ]
+    }
+  },
   "customStage": {
     "modified": true,
     "items": [
@@ -10450,7 +10838,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1796967257782-238",
@@ -10466,7 +10855,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1796967310954-448",
@@ -10482,7 +10872,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1796967123643-636",
@@ -10498,7 +10889,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1796967084521-782",
@@ -10514,7 +10906,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1796967057157-775",
@@ -10530,7 +10923,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "char-player",
@@ -10546,7 +10940,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "char-opponent",
@@ -10562,7 +10957,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-shape-1797145242027",
@@ -10588,7 +10984,8 @@
         "cropDir": "top",
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1797178185304-144",
@@ -10604,7 +11001,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "char-strumline-4",
@@ -10621,7 +11019,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "char-strumline-3",
@@ -10638,7 +11037,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-image-1797144911162-907",
@@ -10654,7 +11054,8 @@
         "cornerRadius": 0,
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-shape-1797145052845-979",
@@ -10680,7 +11081,8 @@
         "cropDir": "top",
         "scrollX": 1,
         "scrollY": 1,
-        "coordinateSpace": "vslice"
+        "coordinateSpace": "vslice",
+        "blend": "normal"
       },
       {
         "id": "st-sprite-1797144696937-32",
@@ -11748,7 +12150,8 @@
               "name": "Break0046"
             }
           ]
-        }
+        },
+        "blend": "normal"
       }
     ],
     "theme": "auto",

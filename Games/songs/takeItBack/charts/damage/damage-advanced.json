@@ -8409,7 +8409,62 @@
   ],
   "events": [
     {
-      "time": 9230.769,
+      "time": 0,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0,
+      "posEase": "expoOut",
+      "posSpeed": 0,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-3",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 9462,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
@@ -8422,6 +8477,47 @@
       "fadeIn": false,
       "fadeOut": true,
       "fadeTime": 2.4
+    },
+    {
+      "time": 9462,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 2.4
+    },
+    {
+      "time": 14307.692,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.5
+    },
+    {
+      "time": 14307.692,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 14769.231,
@@ -9474,6 +9570,88 @@
       "camSpeed": 1
     },
     {
+      "time": 118154,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 118154,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 118154,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
+      "time": 136615.385,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.5
+    },
+    {
+      "time": 156923.077,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-3",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.5
+    },
+    {
+      "time": 156923.077,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "player",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 157500,
       "type": "stage-event",
       "lineId": "opponent",
@@ -9560,6 +9738,34 @@
       "videoRestart": false,
       "videoSetTime": false,
       "videoTime": 0
+    },
+    {
+      "time": 177231,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "strumline-3",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 177231,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
     },
     {
       "time": 177462,
@@ -9850,7 +10056,8 @@
       "attachment": "opponent",
       "x": 0.24,
       "playable": false,
-      "preset": "dad"
+      "preset": "dad",
+      "opacity": 1
     },
     {
       "id": "player",
@@ -9858,7 +10065,8 @@
       "x": 0.76,
       "playable": true,
       "preset": "bf",
-      "audioTrackId": ""
+      "audioTrackId": "",
+      "opacity": 1
     },
     {
       "id": "strumline-3",
@@ -9866,7 +10074,8 @@
       "x": 0.5,
       "playable": true,
       "preset": "custom",
-      "characterName": "custom"
+      "characterName": "custom",
+      "opacity": 1
     }
   ],
   "audioTracks": [
@@ -9916,6 +10125,202 @@
           "x": 0
         }
       }
+    }
+  },
+  "noteSkin": "Damage",
+  "splashSkin": "DamageSplash",
+  "customNoteSkin": {
+    "version": 1,
+    "type": "noteSkin",
+    "name": "Damage",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_notes.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_notes.png",
+    "scale": 1,
+    "fps": 24,
+    "noAntialias": false,
+    "prefixes": {
+      "note": {
+        "left": "purple",
+        "down": "blue",
+        "up": "green",
+        "right": "red"
+      },
+      "static": {
+        "left": "arrowLEFT",
+        "down": "arrowDOWN",
+        "up": "arrowUP",
+        "right": "arrowRIGHT"
+      },
+      "press": {
+        "left": "left press",
+        "down": "down press",
+        "up": "up press",
+        "right": "right press"
+      },
+      "confirm": {
+        "left": "left confirm",
+        "down": "down confirm",
+        "up": "up confirm",
+        "right": "right confirm"
+      },
+      "holdPiece": {
+        "left": "purple hold piece",
+        "down": "blue hold piece",
+        "up": "green hold piece",
+        "right": "red hold piece"
+      },
+      "holdEnd": {
+        "left": "pruple end hold",
+        "down": "blue hold end",
+        "up": "green hold end",
+        "right": "red hold end"
+      }
+    },
+    "offsets": {
+      "note": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "static": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "press": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          -1
+        ]
+      },
+      "confirm": {
+        "left": [
+          -1,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          -1,
+          0
+        ]
+      },
+      "holdPiece": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdEnd": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    },
+    "holdOverlap": 2
+  },
+  "customSplashSkin": {
+    "version": 1,
+    "type": "noteSplashSkin",
+    "name": "DamageSplash",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_splashes.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/gui/damage_splashes.png",
+    "scale": 1,
+    "fps": 24,
+    "alpha": 0.92,
+    "noAntialias": false,
+    "prefixes": {
+      "left": "note impact 1 purple",
+      "down": "note impact 1 blue",
+      "up": "note impact 1 green",
+      "right": "note impact 1 red"
+    },
+    "offsets": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
     }
   },
   "customStage": {
