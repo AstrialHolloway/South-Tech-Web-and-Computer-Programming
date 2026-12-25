@@ -1425,6 +1425,16 @@
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
       if (s.healthIcons) payload.healthIcons = s.healthIcons;
+      const noteSkinName = typeof s.customNoteSkin === 'string'
+        ? s.customNoteSkin
+        : (s.customNoteSkin && s.customNoteSkin.name ? s.customNoteSkin.name : (s.noteSkin || ''));
+      const splashSkinName = typeof s.customSplashSkin === 'string'
+        ? s.customSplashSkin
+        : (s.customSplashSkin && s.customSplashSkin.name ? s.customSplashSkin.name : (s.splashSkin || ''));
+      if (noteSkinName && noteSkinName !== 'Custom Note Skin') payload.noteSkin = noteSkinName;
+      if (splashSkinName && splashSkinName !== 'Custom Note Splash') payload.splashSkin = splashSkinName;
+      if (s.customNoteSkin) payload.customNoteSkin = s.customNoteSkin;
+      if (s.customSplashSkin) payload.customSplashSkin = s.customSplashSkin;
       // Only include customStage / customCharacters if modified from default!
       if (s.customStage && s.customStage.modified) {
         payload.customStage = s.customStage;
@@ -2308,6 +2318,12 @@
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
         healthIcons: normalizeHealthIcons(data.healthIcons),
+        noteSkin: typeof data.noteSkin === 'string' ? data.noteSkin : '',
+        splashSkin: typeof data.splashSkin === 'string' ? data.splashSkin : '',
+        customNoteSkin: data.customNoteSkin || (typeof data.noteSkin === 'string' ? data.noteSkin : null),
+        customSplashSkin: data.customSplashSkin || (typeof data.splashSkin === 'string' ? data.splashSkin : null),
+        customNoteSkin: data.customNoteSkin && typeof data.customNoteSkin === 'object' ? data.customNoteSkin : null,
+        customSplashSkin: data.customSplashSkin && typeof data.customSplashSkin === 'object' ? data.customSplashSkin : null,
         customCharacters: data.customCharacters
           ? {
               opponent: data.customCharacters.opponent || null,

@@ -2031,6 +2031,9 @@
         if (typeof preloadAllCharacterSheets === 'function') {
           await preloadAllCharacterSheets(song);
         }
+        if (typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled()) {
+          FunkinNoteSprites.ensureLoaded();
+        }
         if (typeof SawAttackController !== 'undefined') {
           await SawAttackController.preload();
         }
@@ -2548,13 +2551,21 @@
         };
       }
 
-      if (isBot) {
-        const holdFlashSec = target.sustain > 0
-          ? Math.max(0.14, (target.sustain / 1000) / playbackRate)
-          : 0.14;
-        GameState.botReceptorsFlash = GameState.botReceptorsFlash || [0, 0, 0, 0];
-        GameState.botReceptorsFlash[lane] = Math.max(GameState.botReceptorsFlash[lane] || 0, holdFlashSec);
+            const confirmSec = target.sustain > 0
+        ? Math.max(0.16, (target.sustain / 1000) / playbackRate)
+        : 0.16;
+      if (!Array.isArray(GameState.playerConfirmTimers)) {
+        GameState.playerConfirmTimers = new Array(4).fill(0);
       }
+      GameState.playerConfirmTimers[lane] = Math.max(GameState.playerConfirmTimers[lane] || 0, confirmSec);
+
+      if (isBot) {
+        if (!Array.isArray(GameState.botReceptorsFlash)) {
+          GameState.botReceptorsFlash = new Array(4).fill(0);
+        }
+        GameState.botReceptorsFlash[lane] = Math.max(GameState.botReceptorsFlash[lane] || 0, confirmSec);
+      }
+
 
       GameState.combo++;
       if (GameState.combo > GameState.maxCombo) GameState.maxCombo = GameState.combo;
@@ -3209,22 +3220,36 @@
       if (Array.from(lineReceivers.values()).some(receiver => !receiver.player)) {
         GameState.cpuReceptorsFlash = GameState.cpuReceptorsFlash.map(timer => Math.max(0, timer - dt));
       }
+      GameState.playerConfirmTimers = (GameState.playerConfirmTimers || [0, 0, 0, 0]).map(t => Math.max(0, t - dt));
+      GameState.playerPressElapsed = (GameState.playerPressElapsed || [0, 0, 0, 0]).map((t, i) =>
+        GameState.receptorsPressed[i] ? t + dt : 0
+      );
+      const useFunkinNotes = typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled();
       for (const receiver of lineReceivers.values()) {
         if (hideOpponent && !receiver.player) continue;
         const lineFlashTimers = GameState.lineReceptorsFlash[receiver.key];
         for (let lane = 0; lane < 4; lane++) {
           const cx = viewW * receiver.x + (lane - 1.5) * laneGap;
           if (receiver.player) {
-            const pressed = GameState.receptorsPressed[lane] || (AppState.options.botplay && GameState.botReceptorsFlash[lane] > 0);
-            drawGameplayNote(ctx, cx, receptorY, pressed ? arrowSize * 1.12 : arrowSize, lane,
+            const isConfirming = GameState.playerConfirmTimers[lane] > 0 || (AppState.options.botplay && GameState.botReceptorsFlash[lane] > 0);
+            const pressed = GameState.receptorsPressed[lane] || isConfirming;
+            const recState = isConfirming ? 'confirm' : (GameState.receptorsPressed[lane] ? 'press' : 'static');
+            const recAnimSec = isConfirming
+              ? Math.max(0, 0.16 - GameState.playerConfirmTimers[lane])
+              : (GameState.receptorsPressed[lane] ? GameState.playerPressElapsed[lane] : 0);
+            const drawSize = useFunkinNotes ? arrowSize : (pressed ? arrowSize * 1.12 : arrowSize);
+            const recAlpha = (useFunkinNotes ? 1.0 : 0.95) * hudAlpha;
+            drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
               pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
-              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', 0.95 * hudAlpha, true);
+              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', recAlpha, true, recState, recAnimSec);
           } else {
             const lineFlashing = lineFlashTimers ? lineFlashTimers[lane] > 0 : false;
             const flashing = lineFlashing || (receiver.isMainOpponent && GameState.cpuReceptorsFlash[lane] > 0);
-            drawGameplayNote(ctx, cx, receptorY, flashing ? arrowSize * 1.12 : arrowSize, lane,
+            const recState = flashing ? 'confirm' : 'static';
+            const drawSize = useFunkinNotes ? arrowSize : (flashing ? arrowSize * 1.12 : arrowSize);
+            drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
               flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
-              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha, true);
+              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha, true, recState, 0);
           }
         }
       }
@@ -3257,24 +3282,27 @@
             const yEnd = receptorY + (tailEndMs - songTimeMs) * pxPerMs * scrollDir;
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
-              ctx.save();
-              ctx.globalAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha;
-              ctx.strokeStyle = color;
-              ctx.lineWidth = arrowSize * 0.36;
-              ctx.lineCap = 'round';
-              ctx.beginPath();
-              ctx.moveTo(baseX, yStart);
-              ctx.lineTo(baseX, yEnd);
-              ctx.stroke();
+              const holdAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha;
+              if (typeof FunkinNoteSprites === 'undefined' || !FunkinNoteSprites.drawHoldTrail(ctx, baseX, yStart, yEnd, arrowSize, n.lane, holdAlpha, downscroll)) {
+                ctx.save();
+                ctx.globalAlpha = holdAlpha;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = arrowSize * 0.36;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(baseX, yStart);
+                ctx.lineTo(baseX, yEnd);
+                ctx.stroke();
 
-              // Bright inner core for sustain trail
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-              ctx.lineWidth = arrowSize * 0.14;
-              ctx.beginPath();
-              ctx.moveTo(baseX, yStart);
-              ctx.lineTo(baseX, yEnd);
-              ctx.stroke();
-              ctx.restore();
+                // Bright inner core for sustain trail
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = arrowSize * 0.14;
+                ctx.beginPath();
+                ctx.moveTo(baseX, yStart);
+                ctx.lineTo(baseX, yEnd);
+                ctx.stroke();
+                ctx.restore();
+              }
             }
           }
         }
@@ -3394,6 +3422,9 @@
 
     // Classic Friday Night Funkin' Multi-Stage Note Splash Renderer
     function drawNoteSplashEffect(ctx, x, y, arrowSize, lane, progress, variant = 0, baseRotation = 0) {
+      if (typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.drawSplash(ctx, x, y, arrowSize, lane, progress, variant)) {
+        return;
+      }
       const color = LANE_COLORS[lane % 4];
       // 4 animation frames matching classic FNF splash progression
       const frame = Math.min(3, Math.floor(progress * 4));

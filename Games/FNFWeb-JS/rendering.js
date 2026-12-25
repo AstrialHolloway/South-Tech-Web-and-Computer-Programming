@@ -2442,7 +2442,388 @@ function findLoopAnimationName(sheet, animName) {
       ctx.restore();
     }
 
-    function drawGameplayNote(ctx, x, y, size, lane, fillColor, strokeColor, alpha, isReceptor = false) {
+    const FUNKIN_NOTE_ASSETS = (() => {
+      const base = [
+        'https:/',
+        'raw.' + 'githubusercontent.com',
+        'AstrialHolloway',
+        'South-Tech-Web-and-Computer-Programming',
+        'main',
+        'Games',
+        'songs',
+        'images',
+        'gui',
+        'regular',
+        ''
+      ].join('/');
+      return {
+        repoRoot: base,
+        notesPng: base + 'default.png',
+        notesXml: base + 'default.xml',
+        splashesPng: base + 'noteSplashes.png',
+        splashesXml: base + 'noteSplashes.xml'
+      };
+    })();
+
+    const FunkinNoteSprites = {
+      notesAtlas: null,
+      splashesAtlas: null,
+      loading: false,
+      loaded: false,
+      customNoteCache: new Map(),
+      customSplashCache: new Map(),
+      guiJsonCatalog: null,
+      guiJsonPromise: null,
+      namedSkinCache: new Map(),
+
+      async loadGuiSkinCatalog() {
+        if (this.guiJsonCatalog) return this.guiJsonCatalog;
+        if (this.guiJsonPromise) return this.guiJsonPromise;
+        this.guiJsonPromise = (async () => {
+          const list = new Array();
+          if (typeof getGithubSongFiles === 'function') {
+            try {
+              const files = await getGithubSongFiles();
+              files.forEach(f => {
+                const p = f && f.path ? String(f.path) : '';
+                if (!/\.json$/i.test(p)) return;
+                const parts = p.split('/');
+                const guiIdx = parts.findIndex(seg => seg.toLowerCase() === 'gui');
+                if (guiIdx === -1 || guiIdx === parts.length - 1) return;
+                if (guiIdx > 0 && parts[guiIdx - 1].toLowerCase() === 'images') return;
+                const fileName = parts[parts.length - 1].replace(/\.json$/i, '');
+                const rawUrl = typeof githubSongRawUrl === 'function'
+                  ? normalizeGitHubAudioUrl(githubSongRawUrl(p))
+                  : FUNKIN_NOTE_ASSETS.repoRoot.replace(/images\/gui\/regular\/$/, '') + p.split('/').map(encodeURIComponent).join('/');
+                list.push({ name: fileName, path: p, url: rawUrl });
+              });
+            } catch (_) {}
+          }
+          this.guiJsonCatalog = list;
+          return list;
+        })();
+        return this.guiJsonPromise;
+      },
+
+      resolveNamedSkin(skinRef, kind) {
+        if (!skinRef) return null;
+        if (typeof skinRef === 'object' && skinRef.xmlUrl && skinRef.pngUrl) return skinRef;
+        const targetName = (typeof skinRef === 'string' ? skinRef : (skinRef.name || '')).trim().replace(/\.json$/i, '');
+        if (!targetName) return null;
+        const cacheKey = kind + ':' + targetName.toLowerCase();
+        if (this.namedSkinCache.has(cacheKey)) {
+          return this.namedSkinCache.get(cacheKey);
+        }
+        this.namedSkinCache.set(cacheKey, null);
+        this.loadGuiSkinCatalog().then(async catalog => {
+          const match = catalog.find(entry => entry.name.toLowerCase() === targetName.toLowerCase());
+          if (!match) return;
+          const res = await fetch(match.url);
+          if (!res.ok) return;
+          const parsed = await res.json();
+          if (parsed && parsed.xmlUrl && parsed.pngUrl) {
+            parsed.name = parsed.name || match.name;
+            this.namedSkinCache.set(cacheKey, parsed);
+          }
+        }).catch(() => {});
+        return null;
+      },
+
+      isEnabled() {
+        return Boolean(typeof AppState !== 'undefined' && AppState.options && AppState.options.funkinStyleMenus);
+      },
+
+      getActiveNoteSkin(song = typeof AppState !== 'undefined' ? AppState.activeSong : null) {
+        const rawRef = song && (song.customNoteSkin || song.noteSkin);
+        const skin = this.resolveNamedSkin(rawRef, 'note');
+        if (!skin || !skin.xmlUrl || !skin.pngUrl) return null;
+        const key = skin.xmlUrl + '|' + skin.pngUrl;
+        let entry = this.customNoteCache.get(key);
+        if (!entry) {
+          entry = { atlas: null, loading: true, failed: false, pngUrl: normalizeGitHubAudioUrl(skin.pngUrl) };
+          this.customNoteCache.set(key, entry);
+          getImageAsset(entry.pngUrl);
+          fetch(normalizeGitHubAudioUrl(skin.xmlUrl))
+            .then(r => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.text();
+            })
+            .then(txt => {
+              entry.atlas = parseSparrowAtlas(txt);
+            })
+            .catch(() => {
+              entry.failed = true;
+            })
+            .finally(() => {
+              entry.loading = false;
+            });
+        }
+        return entry.atlas ? { ...skin, atlas: entry.atlas, resolvedPngUrl: entry.pngUrl } : null;
+      },
+
+      getActiveSplashSkin(song = typeof AppState !== 'undefined' ? AppState.activeSong : null) {
+        const rawRef = song && (song.customSplashSkin || song.splashSkin);
+        const skin = this.resolveNamedSkin(rawRef, 'splash');
+        if (!skin || !skin.xmlUrl || !skin.pngUrl) return null;
+        const key = `${skin.xmlUrl}|${skin.pngUrl}`;
+        let entry = this.customSplashCache.get(key);
+        if (!entry) {
+          entry = { atlas: null, loading: true, failed: false, pngUrl: normalizeGitHubAudioUrl(skin.pngUrl) };
+          this.customSplashCache.set(key, entry);
+          getImageAsset(entry.pngUrl);
+          fetch(normalizeGitHubAudioUrl(skin.xmlUrl))
+            .then(r => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.text();
+            })
+            .then(txt => {
+              entry.atlas = parseSparrowAtlas(txt);
+            })
+            .catch(() => {
+              entry.failed = true;
+            })
+            .finally(() => {
+              entry.loading = false;
+            });
+        }
+        return entry.atlas ? { ...skin, atlas: entry.atlas, resolvedPngUrl: entry.pngUrl } : null;
+      },
+
+
+      async resolveAssetUrls() {
+        if (typeof getGithubSongFiles !== 'function') return;
+        try {
+          const files = await getGithubSongFiles();
+          const nonEditorFiles = files.filter(
+            f => f && f.path && !/(?:^|\/)editor(?:\/|$)/i.test(f.path)
+          );
+          const toRaw = (p) => typeof githubSongRawUrl === 'function'
+            ? normalizeGitHubAudioUrl(githubSongRawUrl(p))
+            : FUNKIN_NOTE_ASSETS.repoRoot + 'songs/' + p.split('/').map(encodeURIComponent).join('/');
+
+          const noteXml = nonEditorFiles.find(f => /(?:^|\/)default\.xml$/i.test(f.path));
+          if (noteXml) {
+            const noteDir = noteXml.path.replace(/\/default\.xml$/i, '');
+            const notePng = nonEditorFiles.find(f => f.path.toLowerCase() === `${noteDir}/default.png`.toLowerCase());
+            FUNKIN_NOTE_ASSETS.notesXml = toRaw(noteXml.path);
+            if (notePng) FUNKIN_NOTE_ASSETS.notesPng = toRaw(notePng.path);
+          }
+
+          const splashXml = nonEditorFiles.find(f => /(?:^|\/)noteSplashes\.xml$/i.test(f.path));
+          if (splashXml) {
+            const splashDir = splashXml.path.replace(/\/noteSplashes\.xml$/i, '');
+            const splashPng = nonEditorFiles.find(f => f.path.toLowerCase() === `${splashDir}/noteSplashes.png`.toLowerCase());
+            FUNKIN_NOTE_ASSETS.splashesXml = toRaw(splashXml.path);
+            if (splashPng) FUNKIN_NOTE_ASSETS.splashesPng = toRaw(splashPng.path);
+          }
+        } catch (_) {}
+      },
+
+      async ensureLoaded() {
+        if (this.loaded || this.loading) return;
+        this.loading = true;
+        try {
+          await this.resolveAssetUrls();
+          getImageAsset(FUNKIN_NOTE_ASSETS.notesPng);
+          getImageAsset(FUNKIN_NOTE_ASSETS.splashesPng);
+          const [notesXmlText, splashesXmlText] = await Promise.all([
+            fetch(FUNKIN_NOTE_ASSETS.notesXml).then(r => {
+              if (!r.ok) throw new Error(`notesXml HTTP ${r.status}`);
+              return r.text();
+            }),
+            fetch(FUNKIN_NOTE_ASSETS.splashesXml).then(r => {
+              if (!r.ok) throw new Error(`splashesXml HTTP ${r.status}`);
+              return r.text();
+            })
+          ]);
+          this.notesAtlas = parseSparrowAtlas(notesXmlText);
+          this.splashesAtlas = parseSparrowAtlas(splashesXmlText);
+          this.loaded = true;
+        } catch (err) {
+          console.error('[FunkinNoteSprites] Failed to load:', err);
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      drawSubTexture(ctx, pngUrl, frame, x, y, scale, alpha = 1, alignTop = false, offsetX = 0, offsetY = 0, noAntialias = false) {
+        const asset = getImageAsset(pngUrl);
+        if (!asset || !asset.loaded || !frame) return false;
+        const src = getCachedSpriteFrame(asset, frame);
+        const fw = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : src.width;
+        const fh = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : src.height;
+        const fx = Number.isFinite(frame.frameX) ? frame.frameX : 0;
+        const fy = Number.isFinite(frame.frameY) ? frame.frameY : 0;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.imageSmoothingEnabled = !noAntialias;
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        const ax = -fw / 2 + offsetX;
+        const ay = alignTop ? offsetY : (-fh / 2 + offsetY);
+        ctx.drawImage(src, ax - fx, ay - fy, src.width, src.height);
+        ctx.restore();
+        return true;
+      },
+
+      drawNoteOrReceptor(ctx, x, y, size, lane, alpha, isReceptor, receptorState = 'static', animTimeSec = 0, skinOverride = null) {
+        if (!skinOverride && !this.isEnabled()) return false;
+        const customSkin = skinOverride || this.getActiveNoteSkin();
+        if (!customSkin) {
+          this.ensureLoaded();
+          if (!this.loaded || !this.notesAtlas) return false;
+        }
+
+        const atlas = customSkin ? customSkin.atlas : this.notesAtlas;
+        const pngUrl = customSkin ? customSkin.resolvedPngUrl : FUNKIN_NOTE_ASSETS.notesPng;
+        const laneKeys = ['left', 'down', 'up', 'right'];
+        const dirNames = ['left', 'down', 'up', 'right'];
+        const arrowDirs = ['arrowLEFT', 'arrowDOWN', 'arrowUP', 'arrowRIGHT'];
+        const noteColors = ['purple', 'blue', 'green', 'red'];
+        const idx = ((lane % 4) + 4) % 4;
+        const laneKey = laneKeys[idx];
+
+        let animKey;
+        if (!isReceptor) {
+          animKey = (customSkin?.prefixes?.note?.[laneKey]) || noteColors[idx];
+        } else if (receptorState === 'confirm') {
+          animKey = (customSkin?.prefixes?.confirm?.[laneKey]) || `${dirNames[idx]} confirm`;
+        } else if (receptorState === 'press') {
+          animKey = (customSkin?.prefixes?.press?.[laneKey]) || `${dirNames[idx]} press`;
+        } else {
+          animKey = (customSkin?.prefixes?.static?.[laneKey]) || arrowDirs[idx];
+        }
+
+        const staticKey = (customSkin?.prefixes?.static?.[laneKey]) || arrowDirs[idx];
+        const staticFrames = atlas.animations[staticKey] || atlas.animations[arrowDirs[idx]];
+        const frames = atlas.animations[animKey] || staticFrames;
+        if (!Array.isArray(frames) || !frames.length) return false;
+
+        const fps = Number(customSkin?.fps) > 0 ? Number(customSkin.fps) : 24;
+        const frameIdx = (receptorState === 'confirm' || receptorState === 'press')
+          ? Math.min(frames.length - 1, Math.floor(animTimeSec * fps))
+          : 0;
+        const frame = frames[frameIdx];
+
+        let offX = 0;
+        let offY = 0;
+        if (customSkin && customSkin.offsets) {
+          const stateKey = !isReceptor ? 'note' : receptorState;
+          const customOff = customSkin.offsets[stateKey]?.[laneKey];
+          if (Array.isArray(customOff)) {
+            offX = Number(customOff[0]) || 0;
+            offY = Number(customOff[1]) || 0;
+          }
+        } else if (isReceptor && receptorState === 'confirm') {
+          if (idx === 0) { offX = -1; offY = 0; }
+          else if (idx === 1) { offX = -4; offY = -5; }
+          else if (idx === 2) { offX = 0; offY = 0; }
+          else if (idx === 3) { offX = -1; offY = 0; }
+        } else if (isReceptor && receptorState === 'press') {
+          if (idx === 3) { offX = 0; offY = -1; }
+        }
+
+        const scaleMult = Number(customSkin?.scale) > 0 ? Number(customSkin.scale) : 1.0;
+        const spriteScale = (size / 156) * 1.12 * scaleMult;
+        const finalAlpha = (isReceptor && receptorState !== 'static' && alpha >= 0.8) ? Math.min(1, alpha / 0.95) : alpha;
+        return this.drawSubTexture(ctx, pngUrl, frame, x, y, spriteScale, finalAlpha, false, offX, offY, Boolean(customSkin?.noAntialias));
+      },
+
+      drawHoldTrail(ctx, x, yStart, yEnd, arrowSize, lane, alpha, downscroll = false, skinOverride = null) {
+        if (!skinOverride && !this.isEnabled()) return false;
+        const customSkin = skinOverride || this.getActiveNoteSkin();
+        if (!customSkin) {
+          this.ensureLoaded();
+          if (!this.loaded || !this.notesAtlas) return false;
+        }
+
+        const atlas = customSkin ? customSkin.atlas : this.notesAtlas;
+        const pngUrl = customSkin ? customSkin.resolvedPngUrl : FUNKIN_NOTE_ASSETS.notesPng;
+        const laneKeys = ['left', 'down', 'up', 'right'];
+        const holdPieces = ['purple hold piece', 'blue hold piece', 'green hold piece', 'red hold piece'];
+        const holdEnds = ['pruple end hold', 'blue hold end', 'green hold end', 'red hold end'];
+        const idx = ((lane % 4) + 4) % 4;
+        const laneKey = laneKeys[idx];
+        const pieceKey = (customSkin?.prefixes?.holdPiece?.[laneKey]) || holdPieces[idx];
+        const endKey = (customSkin?.prefixes?.holdEnd?.[laneKey]) || holdEnds[idx];
+        const pieceFrames = atlas.animations[pieceKey] || atlas.animations[holdPieces[idx]];
+        const endFrames = atlas.animations[endKey] || atlas.animations[holdEnds[idx]];
+        const piece = pieceFrames && pieceFrames[0];
+        const endCap = endFrames && endFrames[0];
+        if (!piece || !endCap) return false;
+        const scaleMult = Number(customSkin?.scale) > 0 ? Number(customSkin.scale) : 1.0;
+        const scale = (arrowSize / 156) * 1.12 * scaleMult;
+        const totalSpan = Math.abs(yEnd - yStart);
+        if (totalSpan <= 1) return true;
+        const capH = endCap.height * scale;
+        const pieceH = Math.max(1, piece.height * scale);
+        const dir = yEnd >= yStart ? 1 : -1;
+        const bodySpan = Math.max(0, totalSpan - capH * 0.85);
+        const noAA = Boolean(customSkin?.noAntialias);
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.85;
+        if (bodySpan > 0) {
+        ctx.save();
+        ctx.beginPath();
+        if (dir > 0) {
+        ctx.rect(x - arrowSize, yStart, arrowSize * 2, bodySpan);
+        } else {
+        ctx.rect(x - arrowSize, yStart - bodySpan, arrowSize * 2, bodySpan);
+        }
+        ctx.clip();
+        const steps = Math.ceil(bodySpan / pieceH) + 1;
+        for (let i = 0; i < steps; i++) {
+        const py = dir > 0 ? (yStart + i * pieceH) : (yStart - (i + 1) * pieceH);
+        this.drawSubTexture(ctx, pngUrl, piece, x, py, scale, 1, true, 0, 0, noAA);
+        }
+        ctx.restore();
+        }
+        const capTipY = yStart + dir * totalSpan;
+        ctx.save();
+        ctx.translate(x, capTipY);
+        if (dir < 0 || downscroll) ctx.scale(1, -1);
+        this.drawSubTexture(ctx, pngUrl, endCap, 0, -capH, scale, 1, true, 0, 0, noAA);
+        ctx.restore();
+        ctx.restore();
+        return true;
+        },
+        drawSplash(ctx, x, y, arrowSize, lane, progress, variant = 0, skinOverride = null) {
+        if (!skinOverride && !this.isEnabled()) return false;
+        const customSkin = skinOverride || this.getActiveSplashSkin();
+        if (!customSkin) {
+        this.ensureLoaded();
+        if (!this.loaded || !this.splashesAtlas) return false;
+        }
+        const atlas = customSkin ? customSkin.atlas : this.splashesAtlas;
+        const pngUrl = customSkin ? customSkin.resolvedPngUrl : FUNKIN_NOTE_ASSETS.splashesPng;
+        const laneKeys = ['left', 'down', 'up', 'right'];
+        const colorNames = ['purple', 'blue', 'green', 'red'];
+        const idx = ((lane % 4) + 4) % 4;
+        const laneKey = laneKeys[idx];
+        const impactNum = variant === 1 ? 2 : 1;
+        const customPrefix = customSkin?.prefixes?.[laneKey];
+        const animKey = customPrefix || `note impact ${impactNum} ${colorNames[idx]}`;
+        const frames = atlas.animations[animKey] ||
+          atlas.animations[`note impact 1 ${colorNames[idx]}`] ||
+          Object.values(atlas.animations)[0];
+        if (!Array.isArray(frames) || !frames.length) return false;
+        const frameIdx = Math.min(frames.length - 1, Math.floor(progress * frames.length));
+        const frame = frames[frameIdx];
+        const scaleMult = Number(customSkin?.scale) > 0 ? Number(customSkin.scale) : 1.0;
+        const scale = (arrowSize / 156) * 1.15 * scaleMult;
+        const customOff = customSkin?.offsets?.[laneKey];
+        const offX = Array.isArray(customOff) ? (Number(customOff[0]) || 0) : 0;
+        const offY = Array.isArray(customOff) ? (Number(customOff[1]) || 0) : 0;
+        const alphaMult = Number.isFinite(Number(customSkin?.alpha)) ? Number(customSkin.alpha) : 0.92;
+        return this.drawSubTexture(ctx, pngUrl, frame, x, y, scale, alphaMult, false, offX, offY, Boolean(customSkin?.noAntialias));
+        }
+        };
+
+    function drawGameplayNote(ctx, x, y, size, lane, fillColor, strokeColor, alpha, isReceptor = false, receptorState = 'static', animTimeSec = 0) {
+      if (FunkinNoteSprites.drawNoteOrReceptor(ctx, x, y, size, lane, alpha, isReceptor, receptorState, animTimeSec)) {
+        return;
+      }
       if (!AppState.options.circleNotes) {
         drawArrowShape(ctx, x, y, size, lane, fillColor, strokeColor, alpha);
         return;

@@ -329,7 +329,9 @@
         spritesOnly: Boolean(s.spritesOnly),
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null,
-        healthIcons: s.healthIcons || null
+        healthIcons: s.healthIcons || null,
+        customNoteSkin: s.customNoteSkin || null,
+        customSplashSkin: s.customSplashSkin || null
       });
     }
 
@@ -768,6 +770,8 @@
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       s.healthIcons = parsed.healthIcons || null;
+      s.customNoteSkin = parsed.customNoteSkin || null;
+      s.customSplashSkin = parsed.customSplashSkin || null;
       if (typeof getSongStrumLines === 'function') {
         const lines = getSongStrumLines(s);
         if (!lines.some(line => line.id === EditorState.selectedStrumLineId)) {
@@ -895,6 +899,915 @@
       switchStudioTab('icon');
     });
 
+    (function initFunkinNoteAndSplashEditors() {
+      const LANE_META = new Array(
+        { key: 'left', color: '#c24bff' },
+        { key: 'down', color: '#00f0ff' },
+        { key: 'up', color: '#26ff6b' },
+        { key: 'right', color: '#ff3355' }
+      );
+      const FOUR_LANES = new Array(0, 1, 2, 3);
+
+      function zeroOffsets() {
+        return {
+          left: new Array(0, 0),
+          down: new Array(0, 0),
+          up: new Array(0, 0),
+          right: new Array(0, 0)
+        };
+      }
+
+      function createDefaultNoteSkin() {
+        return {
+          version: 1,
+          type: 'noteSkin',
+          name: 'Custom Note Skin',
+          xmlUrl: (typeof FUNKIN_NOTE_ASSETS !== 'undefined' && FUNKIN_NOTE_ASSETS.notesXml) || '',
+          pngUrl: (typeof FUNKIN_NOTE_ASSETS !== 'undefined' && FUNKIN_NOTE_ASSETS.notesPng) || '',
+          scale: 1.0,
+          fps: 24,
+          noAntialias: false,
+          prefixes: {
+            note:      { left: 'purple', down: 'blue', up: 'green', right: 'red' },
+            static:    { left: 'arrowLEFT', down: 'arrowDOWN', up: 'arrowUP', right: 'arrowRIGHT' },
+            press:     { left: 'left press', down: 'down press', up: 'up press', right: 'right press' },
+            confirm:   { left: 'left confirm', down: 'down confirm', up: 'up confirm', right: 'right confirm' },
+            holdPiece: { left: 'purple hold piece', down: 'blue hold piece', up: 'green hold piece', right: 'red hold piece' },
+            holdEnd:   { left: 'pruple end hold', down: 'blue hold end', up: 'green hold end', right: 'red hold end' }
+          },
+          offsets: {
+            note: zeroOffsets(),
+            static: zeroOffsets(),
+            press: { left: new Array(0, 0), down: new Array(0, 0), up: new Array(0, 0), right: new Array(0, -1) },
+            confirm: { left: new Array(-1, 0), down: new Array(-4, -5), up: new Array(0, 0), right: new Array(-1, 0) }
+          }
+        };
+      }
+      function createDefaultSplashSkin() {
+        return {
+          version: 1,
+          type: 'noteSplashSkin',
+          name: 'Custom Note Splash',
+          xmlUrl: (typeof FUNKIN_NOTE_ASSETS !== 'undefined' && FUNKIN_NOTE_ASSETS.splashesXml) || '',
+          pngUrl: (typeof FUNKIN_NOTE_ASSETS !== 'undefined' && FUNKIN_NOTE_ASSETS.splashesPng) || '',
+          scale: 1.0,
+          fps: 24,
+          alpha: 0.92,
+          noAntialias: false,
+          prefixes: {
+            left: 'note impact 1 purple',
+            down: 'note impact 1 blue',
+            up: 'note impact 1 green',
+            right: 'note impact 1 red'
+          },
+          offsets: zeroOffsets()
+        };
+      }
+
+      function ensureSongNoteSkin(song = AppState.activeSong) {
+        if (!song) return createDefaultNoteSkin();
+        const linkedName = typeof song.customNoteSkin === 'string'
+          ? song.customNoteSkin
+          : (typeof song.noteSkin === 'string' ? song.noteSkin : '');
+        if (!song.customNoteSkin || typeof song.customNoteSkin !== 'object') {
+          const resolved = linkedName && typeof FunkinNoteSprites !== 'undefined'
+            ? FunkinNoteSprites.resolveNamedSkin(linkedName, 'note')
+            : null;
+          song.customNoteSkin = resolved ? { ...createDefaultNoteSkin(), ...resolved } : createDefaultNoteSkin();
+          if (linkedName && !resolved) song.customNoteSkin.name = linkedName;
+        }
+        return song.customNoteSkin;
+      }
+
+      function ensureSongSplashSkin(song = AppState.activeSong) {
+        if (!song) return createDefaultSplashSkin();
+        const linkedName = typeof song.customSplashSkin === 'string'
+          ? song.customSplashSkin
+          : (typeof song.splashSkin === 'string' ? song.splashSkin : '');
+        if (!song.customSplashSkin || typeof song.customSplashSkin !== 'object') {
+          const resolved = linkedName && typeof FunkinNoteSprites !== 'undefined'
+            ? FunkinNoteSprites.resolveNamedSkin(linkedName, 'splash')
+            : null;
+          song.customSplashSkin = resolved ? { ...createDefaultSplashSkin(), ...resolved } : createDefaultSplashSkin();
+          if (linkedName && !resolved) song.customSplashSkin.name = linkedName;
+        }
+        return song.customSplashSkin;
+      }
+      const NoteTestState = {
+        selectedLane: 'left',
+        pressBehavior: 'hit',
+        showFallingNotes: true,
+        laneStates: new Array('static', 'static', 'static', 'static'),
+        laneTimers: new Array(0, 0, 0, 0),
+        laneElapsed: new Array(0, 0, 0, 0),
+        heldLanes: new Array(false, false, false, false),
+        splashes: new Array(),
+        lastTime: performance.now(),
+        loadedNoteAtlas: null,
+        loadedNotePng: ''
+      };
+
+      const SplashTestState = {
+        selectedLane: 'left',
+        autoLoop: false,
+        loopTimer: 0,
+        splashes: new Array(),
+        lastTime: performance.now(),
+        loadedSplashAtlas: null,
+        loadedSplashPng: ''
+      };
+
+      function triggerTestLane(laneIdx) {
+        NoteTestState.heldLanes[laneIdx] = true;
+        NoteTestState.laneElapsed[laneIdx] = 0;
+        if (NoteTestState.pressBehavior === 'hit') {
+          NoteTestState.laneStates[laneIdx] = 'confirm';
+          NoteTestState.laneTimers[laneIdx] = 0.22;
+          NoteTestState.splashes.push({ lane: laneIdx, timer: 0.28, duration: 0.28, variant: Math.random() < 0.5 ? 0 : 1 });
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playMenuSFX('hit');
+        } else {
+          NoteTestState.laneStates[laneIdx] = 'press';
+          NoteTestState.laneTimers[laneIdx] = 0;
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+        }
+      }
+      function releaseTestLane(laneIdx) {
+        NoteTestState.heldLanes[laneIdx] = false;
+        if (NoteTestState.laneStates[laneIdx] === 'press') {
+          NoteTestState.laneStates[laneIdx] = 'static';
+          NoteTestState.laneElapsed[laneIdx] = 0;
+        }
+      }
+
+      function triggerSplashTest(laneIdx) {
+        SplashTestState.splashes.push({ lane: laneIdx, timer: 0.30, duration: 0.30, variant: Math.random() < 0.5 ? 0 : 1 });
+        if (typeof SoundEngine !== 'undefined') SoundEngine.playMenuSFX('hit');
+      }
+
+      async function loadSparrowSkinFromUrls(xmlUrlRaw, pngUrlRaw) {
+        const xmlUrl = normalizeGitHubAudioUrl(xmlUrlRaw.trim());
+        const pngUrl = normalizeGitHubAudioUrl(pngUrlRaw.trim());
+        if (!xmlUrl || !pngUrl) throw new Error('Enter both XML and PNG URLs.');
+        const res = await fetch(xmlUrl);
+        if (!res.ok) throw new Error('XML HTTP ' + res.status);
+        const atlas = parseSparrowAtlas(await res.text());
+        const asset = getImageAsset(pngUrl);
+        if (!asset) throw new Error('Invalid PNG URL.');
+        if (!asset.loaded) {
+          await new Promise((resolve, reject) => {
+            asset.image.addEventListener('load', resolve, { once: true });
+            asset.image.addEventListener('error', () => reject(new Error('Failed to load PNG image.')), { once: true });
+          });
+        }
+        return { atlas, xmlUrl, pngUrl };
+      }
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function makeInputField(labelText, id, type, placeholder, attrs) {
+        const lbl = el('label', 'block space-y-1 text-[10px] text-slate-300', labelText);
+        const inp = el('input', 'w-full');
+        inp.id = id;
+        inp.type = type;
+        if (placeholder) inp.placeholder = placeholder;
+        if (attrs) Object.entries(attrs).forEach(([k, v]) => inp.setAttribute(k, v));
+        lbl.appendChild(inp);
+        return lbl;
+      }
+
+      function makeCheckField(labelText, id) {
+        const lbl = el('label', 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer');
+        const chk = el('input', 'accent-[#00f0ff]');
+        chk.type = 'checkbox';
+        chk.id = id;
+        lbl.append(chk, document.createTextNode(labelText));
+        return lbl;
+      }
+
+      function setupStudioTabsAndViews() {
+        const iconTabBtn = document.getElementById('tab-studio-icon');
+        const iconView = document.getElementById('studio-view-icon');
+        if (!iconTabBtn || !iconView || document.getElementById('tab-studio-note')) return;
+
+        const noteTabBtn = el('button', 'btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs', 'NOTE EDITOR');
+        noteTabBtn.type = 'button';
+        noteTabBtn.id = 'tab-studio-note';
+
+        const splashTabBtn = el('button', 'btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs', 'SPLASH EDITOR');
+        splashTabBtn.type = 'button';
+        splashTabBtn.id = 'tab-studio-splash';
+
+        iconTabBtn.insertAdjacentElement('afterend', noteTabBtn);
+        noteTabBtn.insertAdjacentElement('afterend', splashTabBtn);
+        const noteView = el('div', 'hidden flex-1 min-h-0 grid-cols-1 lg:grid-cols-[395px_minmax(0,1fr)] gap-3 p-2.5 bg-[radial-gradient(circle_at_80%_20%,#0d2238_0%,#070612_75%)] overflow-hidden');
+        noteView.id = 'studio-view-note';
+
+        const noteDock = el('aside', 'flex flex-col min-h-0 rounded-2xl border-2 border-[#00f0ff] bg-[#0c1124] shadow-[4px_4px_0_#050712] overflow-hidden');
+        const noteHead = el('div', 'p-2.5 bg-[#070b18] border-b-2 border-[#00f0ff]/50 flex items-center justify-between gap-2');
+        noteHead.append(
+          el('span', 'font-display text-xs text-[#00f0ff]', 'CUSTOM NOTE SKIN'),
+          el('span', 'px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/50 text-[10px] text-cyan-200', "FUNKIN' UI")
+        );
+
+        const noteScroll = el('div', 'flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-xs');
+
+        const noteLinksCard = el('div', 'space-y-2 rounded-xl border-2 border-[#00f0ff]/40 bg-[#070b18] p-3');
+        const loadNoteBtn = el('button', 'btn-fnf w-full py-2 rounded-lg bg-[#00f0ff] hover:bg-cyan-300 text-black font-display text-[11px]', 'LOAD NOTE SPRITESHEET');
+        loadNoteBtn.type = 'button';
+        loadNoteBtn.id = 'btn-ne-load-sheet';
+        const noteStatus = el('div', 'text-[10px] text-slate-400', "Uses Funkin' UI default.xml unless custom URLs are loaded.");
+        noteStatus.id = 'ne-status';
+        noteLinksCard.append(
+          el('div', 'font-display text-[11px] text-[#00f0ff]', 'SPRITE SHEET LINKS (XML + PNG)'),
+          makeInputField('Skin Name', 'ne-skin-name', 'text', 'e.g. Pixel / Custom Arrows'),
+          makeInputField('Notes XML URL', 'ne-xml-url', 'text', 'https://.../NOTE_assets.xml'),
+          makeInputField('Notes PNG URL', 'ne-png-url', 'text', 'https://.../NOTE_assets.png'),
+          loadNoteBtn,
+          noteStatus
+        );
+
+        const noteScaleCard = el('div', 'space-y-2 rounded-xl border-2 border-purple-500/40 bg-[#070b18] p-3');
+        const noteScaleGrid = el('div', 'grid grid-cols-2 gap-2');
+        noteScaleGrid.append(
+          makeInputField('Scale Multiplier', 'ne-scale', 'number', '1.0', { step: '0.05', min: '0.2', max: '4' }),
+          makeInputField('Animation FPS', 'ne-fps', 'number', '24', { step: '1', min: '1', max: '120' })
+        );
+        noteScaleCard.append(
+          el('div', 'font-display text-[11px] text-purple-300', 'GLOBAL SCALE, FPS & PIXEL MODE'),
+          noteScaleGrid,
+          makeCheckField('Crisp Pixel Art (No Antialiasing)', 'ne-no-antialias')
+        );
+        const noteLaneCard = el('div', 'space-y-2 rounded-xl border-2 border-amber-400/40 bg-[#070b18] p-3');
+        const noteLaneRow = el('div', 'grid grid-cols-4 gap-1.5');
+        LANE_META.forEach(m => {
+          const b = el('button', 'ne-lane-btn btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]', m.key.toUpperCase());
+          b.type = 'button';
+          b.dataset.neLane = m.key;
+          noteLaneRow.appendChild(b);
+        });
+        const offGrid = el('div', 'grid grid-cols-3 gap-1.5 items-end');
+        const stateLbl = el('label', 'block space-y-1 text-[10px] text-slate-300', 'Offset State');
+        const stateSel = el('select', 'w-full');
+        stateSel.id = 'ne-offset-state';
+        new Array(
+          new Array('confirm', 'Confirm'),
+          new Array('press', 'Press'),
+          new Array('static', 'Static'),
+          new Array('note', 'Note')
+        ).forEach(pair => {
+          const o = el('option', '', pair[1]);
+          o.value = pair[0];
+          stateSel.appendChild(o);
+        });
+        stateLbl.appendChild(stateSel);
+        offGrid.append(
+          stateLbl,
+          makeInputField('Offset X', 'ne-off-x', 'number', '0', { step: '1' }),
+          makeInputField('Offset Y', 'ne-off-y', 'number', '0', { step: '1' })
+        );
+        const prefGrid = el('div', 'grid grid-cols-2 gap-1.5');
+        prefGrid.append(
+          makeInputField('Note Prefix', 'ne-pref-note', 'text', 'purple'),
+          makeInputField('Static Prefix', 'ne-pref-static', 'text', 'arrowLEFT'),
+          makeInputField('Press Prefix', 'ne-pref-press', 'text', 'left press'),
+          makeInputField('Confirm Prefix', 'ne-pref-confirm', 'text', 'left confirm'),
+          makeInputField('Hold Piece Prefix', 'ne-pref-hold', 'text', 'purple hold piece'),
+          makeInputField('Hold End Prefix', 'ne-pref-end', 'text', 'pruple end hold')
+        );
+        noteLaneCard.append(el('div', 'font-display text-[11px] text-amber-300', 'LANE PREFIXES & OFFSETS'), noteLaneRow, offGrid, prefGrid);
+
+        const noteJsonCard = el('div', 'space-y-2 rounded-xl border-2 border-emerald-500/40 bg-[#070b18] p-3');
+        const noteJsonRow = el('div', 'grid grid-cols-2 gap-2');
+        const neExportBtn = el('button', 'btn-fnf py-2 rounded-lg bg-[#00f0ff] text-black font-display text-[10px]', 'EXPORT JSON');
+        neExportBtn.type = 'button';
+        neExportBtn.id = 'btn-ne-export';
+        const neImportBtn = el('button', 'btn-fnf py-2 rounded-lg bg-emerald-400 text-black font-display text-[10px]', 'IMPORT JSON');
+        neImportBtn.type = 'button';
+        neImportBtn.id = 'btn-ne-import';
+        const neImportInp = el('input', 'hidden');
+        neImportInp.type = 'file';
+        neImportInp.id = 'input-ne-import';
+        neImportInp.accept = '.json,application/json';
+        const neResetBtn = el('button', 'btn-fnf w-full py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-display text-[10px]', "RESET TO DEFAULT FUNKIN' NOTES");
+        neResetBtn.type = 'button';
+        neResetBtn.id = 'btn-ne-reset';
+        noteJsonRow.append(neExportBtn, neImportBtn, neImportInp);
+        noteJsonCard.append(el('div', 'font-display text-[11px] text-emerald-300', 'NOTE SKIN JSON'), noteJsonRow, neResetBtn);
+
+        noteScroll.append(noteLinksCard, noteScaleCard, noteLaneCard, noteJsonCard);
+        noteDock.append(noteHead, noteScroll);
+        const noteStage = el('div', 'relative flex flex-col min-h-0 min-w-0 rounded-2xl border-2 border-[#00f0ff]/75 bg-[#06040c] overflow-hidden');
+        const noteHud = el('div', 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#110b22]/95 border-b-2 border-[#2b1e4a]');
+        const noteHudLeft = el('div', 'flex items-center gap-2');
+        noteHudLeft.append(
+          el('span', 'px-2 py-0.5 rounded bg-[#00f0ff] text-black font-display text-[10px]', 'STRUMLINE TEST'),
+          el('span', 'text-[11px] text-slate-300', 'PRESS D/F/J/K, ARROWS, OR CLICK RECEPTORS')
+        );
+        const noteHudRight = el('div', 'flex flex-wrap items-center gap-2 text-[11px]');
+        const btnHitMode = el('button', 'btn-fnf px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold', 'NOTE HIT (CONFIRM + SPLASH)');
+        btnHitMode.type = 'button';
+        btnHitMode.id = 'btn-ne-mode-hit';
+        const btnEmptyMode = el('button', 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold', 'EMPTY PRESS');
+        btnEmptyMode.type = 'button';
+        btnEmptyMode.id = 'btn-ne-mode-empty';
+        const showNotesChkWrap = makeCheckField('Show Sample Notes & Holds', 'chk-ne-show-notes');
+        showNotesChkWrap.querySelector('input').checked = true;
+        noteHudRight.append(el('span', 'text-amber-300 font-bold', 'KEY PRESS ACTION:'), btnHitMode, btnEmptyMode, showNotesChkWrap);
+        noteHud.append(noteHudLeft, noteHudRight);
+
+        const noteCanvasWrap = el('div', 'relative flex-1 min-h-0 bg-[radial-gradient(circle_at_center,#140e29_0%,#06040c_75%)]');
+        const noteCanvas = el('canvas', 'w-full h-full block cursor-pointer');
+        noteCanvas.id = 'note-editor-canvas';
+        noteCanvasWrap.appendChild(noteCanvas);
+        noteStage.append(noteHud, noteCanvasWrap);
+        noteView.append(noteDock, noteStage);
+
+        const splashView = el('div', 'hidden flex-1 min-h-0 grid-cols-1 lg:grid-cols-[395px_minmax(0,1fr)] gap-3 p-2.5 bg-[radial-gradient(circle_at_80%_20%,#1b0d2e_0%,#070612_75%)] overflow-hidden');
+        splashView.id = 'studio-view-splash';
+
+        const splashDock = el('aside', 'flex flex-col min-h-0 rounded-2xl border-2 border-[#ff2a85] bg-[#0c1124] shadow-[4px_4px_0_#050712] overflow-hidden');
+        const splashHead = el('div', 'p-2.5 bg-[#070b18] border-b-2 border-[#ff2a85]/50 flex items-center justify-between gap-2');
+        splashHead.append(
+          el('span', 'font-display text-xs text-[#ff2a85]', 'CUSTOM NOTE SPLASHES'),
+          el('span', 'px-2 py-0.5 rounded bg-pink-950 border border-pink-500/50 text-[10px] text-pink-200', "FUNKIN' UI")
+        );
+
+        const splashScroll = el('div', 'flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-xs');
+
+        const splashLinksCard = el('div', 'space-y-2 rounded-xl border-2 border-[#ff2a85]/40 bg-[#070b18] p-3');
+        const loadSplashBtn = el('button', 'btn-fnf w-full py-2 rounded-lg bg-[#ff2a85] hover:bg-pink-500 text-white font-display text-[11px]', 'LOAD SPLASH SPRITESHEET');
+        loadSplashBtn.type = 'button';
+        loadSplashBtn.id = 'btn-se-load-sheet';
+        const splashStatus = el('div', 'text-[10px] text-slate-400', "Uses Funkin' UI noteSplashes.xml unless custom URLs are loaded.");
+        splashStatus.id = 'se-status';
+        splashLinksCard.append(
+          el('div', 'font-display text-[11px] text-[#ff2a85]', 'SPLASH SPRITESHEET LINKS (XML + PNG)'),
+          makeInputField('Splash Skin Name', 'se-skin-name', 'text', 'e.g. Pixel Splashes'),
+          makeInputField('Splashes XML URL', 'se-xml-url', 'text', 'https://.../noteSplashes.xml'),
+          makeInputField('Splashes PNG URL', 'se-png-url', 'text', 'https://.../noteSplashes.png'),
+          loadSplashBtn,
+          splashStatus
+        );
+        const splashScaleCard = el('div', 'space-y-2 rounded-xl border-2 border-purple-500/40 bg-[#070b18] p-3');
+        const splashScaleGrid = el('div', 'grid grid-cols-3 gap-2');
+        splashScaleGrid.append(
+          makeInputField('Scale', 'se-scale', 'number', '1.0', { step: '0.05', min: '0.2', max: '4' }),
+          makeInputField('Opacity', 'se-alpha', 'number', '0.92', { step: '0.05', min: '0.1', max: '1' }),
+          makeInputField('FPS', 'se-fps', 'number', '24', { step: '1', min: '1', max: '120' })
+        );
+        splashScaleCard.append(
+          el('div', 'font-display text-[11px] text-purple-300', 'SPLASH SCALE, OPACITY & FPS'),
+          splashScaleGrid,
+          makeCheckField('Crisp Pixel Art (No Antialiasing)', 'se-no-antialias')
+        );
+
+        const splashLaneCard = el('div', 'space-y-2 rounded-xl border-2 border-cyan-400/40 bg-[#070b18] p-3');
+        const splashLaneRow = el('div', 'grid grid-cols-4 gap-1.5');
+        LANE_META.forEach(m => {
+          const b = el('button', 'se-lane-btn btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]', m.key.toUpperCase());
+          b.type = 'button';
+          b.dataset.seLane = m.key;
+          splashLaneRow.appendChild(b);
+        });
+        const splashOffGrid = el('div', 'grid grid-cols-2 gap-2');
+        splashOffGrid.append(
+          makeInputField('Offset X', 'se-off-x', 'number', '0', { step: '1' }),
+          makeInputField('Offset Y', 'se-off-y', 'number', '0', { step: '1' })
+        );
+        const burstBtn = el('button', 'btn-fnf w-full py-2 rounded-lg bg-[#00f0ff] hover:bg-cyan-300 text-black font-display text-[11px]', 'BURST ALL 4 SPLASHES');
+        burstBtn.type = 'button';
+        burstBtn.id = 'btn-se-trigger-all';
+        splashLaneCard.append(
+          el('div', 'font-display text-[11px] text-cyan-300', 'PER-LANE SPLASH PREFIX & OFFSET'),
+          splashLaneRow,
+          makeInputField('Splash XML Animation Prefix', 'se-pref-lane', 'text', 'note impact 1 purple'),
+          splashOffGrid,
+          burstBtn
+        );
+
+        const splashJsonCard = el('div', 'space-y-2 rounded-xl border-2 border-emerald-500/40 bg-[#070b18] p-3');
+        const splashJsonRow = el('div', 'grid grid-cols-2 gap-2');
+        const seExportBtn = el('button', 'btn-fnf py-2 rounded-lg bg-[#00f0ff] text-black font-display text-[10px]', 'EXPORT JSON');
+        seExportBtn.type = 'button';
+        seExportBtn.id = 'btn-se-export';
+        const seImportBtn = el('button', 'btn-fnf py-2 rounded-lg bg-emerald-400 text-black font-display text-[10px]', 'IMPORT JSON');
+        seImportBtn.type = 'button';
+        seImportBtn.id = 'btn-se-import';
+        const seImportInp = el('input', 'hidden');
+        seImportInp.type = 'file';
+        seImportInp.id = 'input-se-import';
+        seImportInp.accept = '.json,application/json';
+        const seResetBtn = el('button', 'btn-fnf w-full py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-display text-[10px]', 'RESET TO DEFAULT SPLASHES');
+        seResetBtn.type = 'button';
+        seResetBtn.id = 'btn-se-reset';
+        splashJsonRow.append(seExportBtn, seImportBtn, seImportInp);
+        splashJsonCard.append(el('div', 'font-display text-[11px] text-emerald-300', 'SPLASH SKIN JSON'), splashJsonRow, seResetBtn);
+
+        splashScroll.append(splashLinksCard, splashScaleCard, splashLaneCard, splashJsonCard);
+        splashDock.append(splashHead, splashScroll);
+
+        const splashStage = el('div', 'relative flex flex-col min-h-0 min-w-0 rounded-2xl border-2 border-[#ff2a85]/75 bg-[#06040c] overflow-hidden');
+        const splashHud = el('div', 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#110b22]/95 border-b-2 border-[#2b1e4a]');
+        const splashHudLeft = el('div', 'flex items-center gap-2');
+        splashHudLeft.append(
+          el('span', 'px-2 py-0.5 rounded bg-[#ff2a85] text-white font-display text-[10px]', 'SPLASH TEST'),
+          el('span', 'text-[11px] text-slate-300', 'PRESS D/F/J/K, ARROWS, OR CLICK RECEPTORS TO TRIGGER SPLASH')
+        );
+        splashHud.append(splashHudLeft, makeCheckField('Auto-Loop Splashes', 'chk-se-auto-loop'));
+
+        const splashCanvasWrap = el('div', 'relative flex-1 min-h-0 bg-[radial-gradient(circle_at_center,#1d0d2e_0%,#06040c_75%)]');
+        const splashCanvas = el('canvas', 'w-full h-full block cursor-pointer');
+        splashCanvas.id = 'note-splash-editor-canvas';
+        splashCanvasWrap.appendChild(splashCanvas);
+        splashStage.append(splashHud, splashCanvasWrap);
+        splashView.append(splashDock, splashStage);
+
+        iconView.insertAdjacentElement('afterend', noteView);
+        noteView.insertAdjacentElement('afterend', splashView);
+        const ALL_STUDIO_TABS = new Array('chart', 'stage', 'char', 'icon', 'note', 'splash');
+        window.switchStudioTab = function(tab) {
+          if (tab !== 'chart') {
+            if (typeof closeCodenameEventPopover === 'function') closeCodenameEventPopover();
+            if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
+          }
+          EditorState.activeTab = tab;
+          if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
+
+          ALL_STUDIO_TABS.forEach(t => {
+            const view = document.getElementById('studio-view-' + t);
+            const btn = document.getElementById('tab-studio-' + t);
+            if (!view || !btn) return;
+            if (t === tab) {
+              view.classList.remove('hidden');
+              view.classList.add('grid');
+              btn.className = 'btn-fnf px-3.5 py-1 rounded-lg bg-[#ff2a85] text-white font-display text-xs';
+            } else {
+              view.classList.add('hidden');
+              view.classList.remove('grid');
+              btn.className = 'btn-fnf px-3.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-display text-xs';
+            }
+          });
+
+          if (typeof window.syncFunkinStyleEditorUI === 'function') window.syncFunkinStyleEditorUI();
+          const cornerLbl = document.getElementById('fnf-vslice-status-readout');
+          if (cornerLbl) {
+            const titles = {
+              stage: 'W-Slice | Stage Editor',
+              char: 'W-Slice | Character Editor',
+              chart: 'W-Slice | Chart Editor',
+              icon: 'W-Slice | Icon Editor',
+              note: 'W-Slice | Note Editor',
+              splash: 'W-Slice | Note Splash Editor'
+            };
+            cornerLbl.textContent = titles[tab] || 'W-Slice | Chart Editor';
+          }
+
+          if (tab === 'chart' && typeof syncStrumLineControls === 'function') syncStrumLineControls();
+          else if (tab === 'stage') { ensureSongStageInitialized(); renderStageLayerList(); syncStagePropPanel(); }
+          else if (tab === 'char') { ensureSongCharactersInitialized(); syncSpriteSheetControls(); renderCharLayerList(); syncCharPropPanel(); }
+          else if (tab === 'icon') syncIconEditor();
+          else if (tab === 'note') syncNoteEditorUI();
+          else if (tab === 'splash') syncSplashEditorUI();
+        };
+
+        noteTabBtn.addEventListener('click', () => { SoundEngine.playEditorSFX('scroll'); window.switchStudioTab('note'); });
+        splashTabBtn.addEventListener('click', () => { SoundEngine.playEditorSFX('scroll'); window.switchStudioTab('splash'); });
+
+        function syncNoteEditorUI() {
+          const skin = ensureSongNoteSkin();
+          if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.ensureLoaded();
+          document.getElementById('ne-skin-name').value = skin.name || '';
+          document.getElementById('ne-xml-url').value = skin.xmlUrl || '';
+          document.getElementById('ne-png-url').value = skin.pngUrl || '';
+          document.getElementById('ne-scale').value = skin.scale ?? 1;
+          document.getElementById('ne-fps').value = skin.fps ?? 24;
+          document.getElementById('ne-no-antialias').checked = Boolean(skin.noAntialias);
+
+          const lane = NoteTestState.selectedLane;
+          const state = document.getElementById('ne-offset-state').value || 'confirm';
+          document.querySelectorAll('.ne-lane-btn').forEach(btn => {
+            const active = btn.dataset.neLane === lane;
+            const meta = LANE_META.find(m => m.key === btn.dataset.neLane);
+            btn.style.backgroundColor = active ? (meta ? meta.color : '#00f0ff') : '';
+            btn.className = active
+              ? 'ne-lane-btn btn-fnf py-1.5 rounded-lg text-black font-display text-[10px]'
+              : 'ne-lane-btn btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+          });
+
+          const off = (skin.offsets && skin.offsets[state] && skin.offsets[state][lane]) || new Array(0, 0);
+          document.getElementById('ne-off-x').value = off[0] || 0;
+          document.getElementById('ne-off-y').value = off[1] || 0;
+          document.getElementById('ne-pref-note').value = (skin.prefixes && skin.prefixes.note && skin.prefixes.note[lane]) || '';
+          document.getElementById('ne-pref-static').value = (skin.prefixes && skin.prefixes.static && skin.prefixes.static[lane]) || '';
+          document.getElementById('ne-pref-press').value = (skin.prefixes && skin.prefixes.press && skin.prefixes.press[lane]) || '';
+          document.getElementById('ne-pref-confirm').value = (skin.prefixes && skin.prefixes.confirm && skin.prefixes.confirm[lane]) || '';
+          document.getElementById('ne-pref-hold').value = (skin.prefixes && skin.prefixes.holdPiece && skin.prefixes.holdPiece[lane]) || '';
+          document.getElementById('ne-pref-end').value = (skin.prefixes && skin.prefixes.holdEnd && skin.prefixes.holdEnd[lane]) || '';
+        }
+        document.querySelectorAll('.ne-lane-btn').forEach(btn => {
+          btn.addEventListener('click', () => { NoteTestState.selectedLane = btn.dataset.neLane; syncNoteEditorUI(); });
+        });
+        document.getElementById('ne-offset-state').addEventListener('change', syncNoteEditorUI);
+
+        new Array('ne-off-x', 'ne-off-y').forEach((id, axis) => {
+          document.getElementById(id).addEventListener('input', e => {
+            const skin = ensureSongNoteSkin();
+            const state = document.getElementById('ne-offset-state').value || 'confirm';
+            const lane = NoteTestState.selectedLane;
+            if (!skin.offsets) skin.offsets = {};
+            if (!skin.offsets[state]) skin.offsets[state] = zeroOffsets();
+            if (!Array.isArray(skin.offsets[state][lane])) skin.offsets[state][lane] = new Array(0, 0);
+            skin.offsets[state][lane][axis] = Number(e.target.value) || 0;
+            updateStudioCustomBadge();
+            scheduleStudioDraftSave();
+          });
+        });
+
+        new Array(
+          new Array('ne-pref-note', 'note'), new Array('ne-pref-static', 'static'), new Array('ne-pref-press', 'press'),
+          new Array('ne-pref-confirm', 'confirm'), new Array('ne-pref-hold', 'holdPiece'), new Array('ne-pref-end', 'holdEnd')
+        ).forEach(pair => {
+          document.getElementById(pair[0]).addEventListener('input', e => {
+            const skin = ensureSongNoteSkin();
+            if (!skin.prefixes) skin.prefixes = {};
+            if (!skin.prefixes[pair[1]]) skin.prefixes[pair[1]] = {};
+            skin.prefixes[pair[1]][NoteTestState.selectedLane] = e.target.value;
+            updateStudioCustomBadge();
+            scheduleStudioDraftSave();
+          });
+        });
+
+        document.getElementById('ne-skin-name').addEventListener('input', e => { ensureSongNoteSkin().name = e.target.value; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('ne-scale').addEventListener('input', e => { ensureSongNoteSkin().scale = Math.max(0.2, Number(e.target.value) || 1); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('ne-fps').addEventListener('input', e => { ensureSongNoteSkin().fps = Math.max(1, Number(e.target.value) || 24); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('ne-no-antialias').addEventListener('change', e => { ensureSongNoteSkin().noAntialias = e.target.checked; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+
+        loadNoteBtn.addEventListener('click', async () => {
+          const skin = ensureSongNoteSkin();
+          try {
+            noteStatus.textContent = 'Loading Note XML & PNG...';
+            const { atlas, xmlUrl, pngUrl } = await loadSparrowSkinFromUrls(
+              document.getElementById('ne-xml-url').value,
+              document.getElementById('ne-png-url').value
+            );
+            skin.xmlUrl = xmlUrl;
+            skin.pngUrl = pngUrl;
+            NoteTestState.loadedNoteAtlas = atlas;
+            NoteTestState.loadedNotePng = pngUrl;
+            if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.customNoteCache.clear();
+            noteStatus.textContent = 'Loaded ' + Object.keys(atlas.animations).length + ' animations!';
+            updateStudioCustomBadge();
+            showToast('Custom Note Spritesheet loaded!', '#26ff6b');
+            scheduleStudioDraftSave();
+          } catch (err) {
+            noteStatus.textContent = 'Error: ' + err.message;
+            showToast('Note sheet error: ' + err.message, '#ff3355');
+          }
+        });
+
+        btnHitMode.addEventListener('click', () => {
+          NoteTestState.pressBehavior = 'hit';
+          btnHitMode.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold';
+          btnEmptyMode.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+        });
+        btnEmptyMode.addEventListener('click', () => {
+          NoteTestState.pressBehavior = 'empty';
+          btnEmptyMode.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-amber-400 text-black font-bold';
+          btnHitMode.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-bold';
+        });
+        document.getElementById('chk-ne-show-notes').addEventListener('change', e => { NoteTestState.showFallingNotes = e.target.checked; });
+
+        neExportBtn.addEventListener('click', () => {
+          const skin = ensureSongNoteSkin();
+          const blob = new Blob([JSON.stringify(skin, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (skin.name || 'custom_notes').replace(/[^a-z0-9_-]/gi, '_').toLowerCase() + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported Note Skin JSON!', '#00f0ff');
+        });
+
+        neImportBtn.addEventListener('click', () => neImportInp.click());
+        neImportInp.addEventListener('change', async () => {
+          const file = neImportInp.files[0];
+          neImportInp.value = '';
+          if (!file) return;
+          try {
+            const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.xmlUrl || !parsed.pngUrl) {
+              throw new Error('JSON must include xmlUrl and pngUrl.');
+            }
+            AppState.activeSong.customNoteSkin = { ...createDefaultNoteSkin(), ...parsed };
+            syncNoteEditorUI();
+            loadNoteBtn.click();
+          } catch (err) {
+            showToast('Import failed: ' + err.message, '#ff3355');
+          }
+        });
+
+        neResetBtn.addEventListener('click', () => {
+          delete AppState.activeSong.customNoteSkin;
+          NoteTestState.loadedNoteAtlas = null;
+          if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.customNoteCache.clear();
+          syncNoteEditorUI();
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+          showToast('Reset Note Skin to default.', '#00f0ff');
+        });
+        function syncSplashEditorUI() {
+          const skin = ensureSongSplashSkin();
+          if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.ensureLoaded();
+          document.getElementById('se-skin-name').value = skin.name || '';
+          document.getElementById('se-xml-url').value = skin.xmlUrl || '';
+          document.getElementById('se-png-url').value = skin.pngUrl || '';
+          document.getElementById('se-scale').value = skin.scale ?? 1;
+          document.getElementById('se-alpha').value = skin.alpha ?? 0.92;
+          document.getElementById('se-fps').value = skin.fps ?? 24;
+          document.getElementById('se-no-antialias').checked = Boolean(skin.noAntialias);
+
+          const lane = SplashTestState.selectedLane;
+          document.querySelectorAll('.se-lane-btn').forEach(btn => {
+            const active = btn.dataset.seLane === lane;
+            const meta = LANE_META.find(m => m.key === btn.dataset.seLane);
+            btn.style.backgroundColor = active ? (meta ? meta.color : '#ff2a85') : '';
+            btn.className = active
+              ? 'se-lane-btn btn-fnf py-1.5 rounded-lg text-black font-display text-[10px]'
+              : 'se-lane-btn btn-fnf py-1.5 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+          });
+
+          document.getElementById('se-pref-lane').value = (skin.prefixes && skin.prefixes[lane]) || '';
+          const off = (skin.offsets && skin.offsets[lane]) || new Array(0, 0);
+          document.getElementById('se-off-x').value = off[0] || 0;
+          document.getElementById('se-off-y').value = off[1] || 0;
+        }
+
+        document.querySelectorAll('.se-lane-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SplashTestState.selectedLane = btn.dataset.seLane;
+            syncSplashEditorUI();
+            const idx = LANE_META.findIndex(m => m.key === SplashTestState.selectedLane);
+            if (idx >= 0) triggerSplashTest(idx);
+          });
+        });
+
+        new Array('se-off-x', 'se-off-y').forEach((id, axis) => {
+          document.getElementById(id).addEventListener('input', e => {
+            const skin = ensureSongSplashSkin();
+            const lane = SplashTestState.selectedLane;
+            if (!skin.offsets) skin.offsets = zeroOffsets();
+            if (!Array.isArray(skin.offsets[lane])) skin.offsets[lane] = new Array(0, 0);
+            skin.offsets[lane][axis] = Number(e.target.value) || 0;
+            updateStudioCustomBadge();
+            scheduleStudioDraftSave();
+          });
+        });
+
+        document.getElementById('se-pref-lane').addEventListener('input', e => {
+          const skin = ensureSongSplashSkin();
+          if (!skin.prefixes) skin.prefixes = {};
+          skin.prefixes[SplashTestState.selectedLane] = e.target.value;
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+        });
+
+        document.getElementById('se-skin-name').addEventListener('input', e => { ensureSongSplashSkin().name = e.target.value; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('se-scale').addEventListener('input', e => { ensureSongSplashSkin().scale = Math.max(0.2, Number(e.target.value) || 1); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('se-alpha').addEventListener('input', e => { ensureSongSplashSkin().alpha = Math.max(0.1, Math.min(1, Number(e.target.value) || 0.92)); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('se-fps').addEventListener('input', e => { ensureSongSplashSkin().fps = Math.max(1, Number(e.target.value) || 24); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('se-no-antialias').addEventListener('change', e => { ensureSongSplashSkin().noAntialias = e.target.checked; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+
+        loadSplashBtn.addEventListener('click', async () => {
+          const skin = ensureSongSplashSkin();
+          try {
+            splashStatus.textContent = 'Loading Splash XML & PNG...';
+            const { atlas, xmlUrl, pngUrl } = await loadSparrowSkinFromUrls(
+              document.getElementById('se-xml-url').value,
+              document.getElementById('se-png-url').value
+            );
+            skin.xmlUrl = xmlUrl;
+            skin.pngUrl = pngUrl;
+            SplashTestState.loadedSplashAtlas = atlas;
+            SplashTestState.loadedSplashPng = pngUrl;
+            if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.customSplashCache.clear();
+            splashStatus.textContent = 'Loaded ' + Object.keys(atlas.animations).length + ' splash animations!';
+            updateStudioCustomBadge();
+            showToast('Custom Note Splash Spritesheet loaded!', '#26ff6b');
+            FOUR_LANES.forEach(i => triggerSplashTest(i));
+            scheduleStudioDraftSave();
+          } catch (err) {
+            splashStatus.textContent = 'Error: ' + err.message;
+            showToast('Splash sheet error: ' + err.message, '#ff3355');
+          }
+        });
+
+        burstBtn.addEventListener('click', () => FOUR_LANES.forEach(i => triggerSplashTest(i)));
+        document.getElementById('chk-se-auto-loop').addEventListener('change', e => { SplashTestState.autoLoop = e.target.checked; });
+
+        seExportBtn.addEventListener('click', () => {
+          const skin = ensureSongSplashSkin();
+          const blob = new Blob([JSON.stringify(skin, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = (skin.name || 'custom_splashes').replace(/[^a-z0-9_-]/gi, '_').toLowerCase() + '.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported Splash Skin JSON!', '#ff2a85');
+        });
+
+        seImportBtn.addEventListener('click', () => seImportInp.click());
+        seImportInp.addEventListener('change', async () => {
+          const file = seImportInp.files[0];
+          seImportInp.value = '';
+          if (!file) return;
+          try {
+            const parsed = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+            if (!parsed || typeof parsed !== 'object' || !parsed.xmlUrl || !parsed.pngUrl) {
+              throw new Error('JSON must include xmlUrl and pngUrl.');
+            }
+            AppState.activeSong.customSplashSkin = { ...createDefaultSplashSkin(), ...parsed };
+            syncSplashEditorUI();
+            loadSplashBtn.click();
+          } catch (err) {
+            showToast('Import failed: ' + err.message, '#ff3355');
+          }
+        });
+
+        seResetBtn.addEventListener('click', () => {
+          delete AppState.activeSong.customSplashSkin;
+          SplashTestState.loadedSplashAtlas = null;
+          if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.customSplashCache.clear();
+          syncSplashEditorUI();
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+          showToast('Reset Splash Skin to default.', '#ff2a85');
+        });
+        function getStrumGeometry(canvas) {
+          const w = canvas.width;
+          const h = canvas.height;
+          const laneGap = Math.min(130, w * 0.16);
+          const arrowSize = laneGap * 0.88;
+          return { w, h, laneGap, arrowSize, centerX: w * 0.5, receptorY: h * 0.25 };
+        }
+
+        function bindStrumCanvasClicks(canvas, onDown, onUp) {
+          canvas.addEventListener('pointerdown', e => {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left) * (canvas.width / Math.max(1, rect.width));
+            const { laneGap, centerX } = getStrumGeometry(canvas);
+            for (let lane = 0; lane < 4; lane++) {
+              if (Math.abs(px - (centerX + (lane - 1.5) * laneGap)) <= laneGap * 0.5) {
+                onDown(lane);
+                break;
+              }
+            }
+          });
+          window.addEventListener('pointerup', () => { if (onUp) FOUR_LANES.forEach(onUp); });
+        }
+
+        bindStrumCanvasClicks(noteCanvas, lane => triggerTestLane(lane), lane => releaseTestLane(lane));
+        bindStrumCanvasClicks(splashCanvas, lane => triggerSplashTest(lane), null);
+
+        const KEY_MAP = { KeyD: 0, ArrowLeft: 0, KeyF: 1, ArrowDown: 1, KeyJ: 2, ArrowUp: 2, KeyK: 3, ArrowRight: 3 };
+        window.addEventListener('keydown', e => {
+          if (AppState.screen !== 'editor' || e.repeat) return;
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+          if (EditorState.activeTab !== 'note' && EditorState.activeTab !== 'splash') return;
+          const lane = KEY_MAP[e.code];
+          if (lane === undefined) return;
+          e.preventDefault();
+          if (EditorState.activeTab === 'note') triggerTestLane(lane);
+          else triggerSplashTest(lane);
+        });
+        window.addEventListener('keyup', e => {
+          if (AppState.screen !== 'editor' || EditorState.activeTab !== 'note') return;
+          const lane = KEY_MAP[e.code];
+          if (lane !== undefined) releaseTestLane(lane);
+        });
+
+        function renderNoteAndSplashLoop(now) {
+          if (AppState.screen === 'editor' && EditorState.activeTab === 'note') {
+            const dt = Math.min(0.05, Math.max(0, (now - NoteTestState.lastTime) / 1000));
+            NoteTestState.lastTime = now;
+            if (noteCanvas.width !== noteCanvas.parentElement.clientWidth || noteCanvas.height !== noteCanvas.parentElement.clientHeight) {
+              noteCanvas.width = noteCanvas.parentElement.clientWidth;
+              noteCanvas.height = noteCanvas.parentElement.clientHeight;
+            }
+            const ctx = noteCanvas.getContext('2d');
+            const { w, h, laneGap, arrowSize, centerX, receptorY } = getStrumGeometry(noteCanvas);
+            ctx.clearRect(0, 0, w, h);
+
+            const bgW = laneGap * 4.4;
+            ctx.fillStyle = 'rgba(10, 8, 22, 0.72)';
+            ctx.fillRect(centerX - bgW / 2, 0, bgW, h);
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(centerX - bgW / 2, 0, bgW, h);
+
+            const skin = ensureSongNoteSkin();
+            const skinOverride = NoteTestState.loadedNoteAtlas
+              ? { ...skin, atlas: NoteTestState.loadedNoteAtlas, resolvedPngUrl: NoteTestState.loadedNotePng }
+              : (typeof FunkinNoteSprites !== 'undefined' ? FunkinNoteSprites.getActiveNoteSkin() : null);
+            const splashOverride = typeof FunkinNoteSprites !== 'undefined' ? FunkinNoteSprites.getActiveSplashSkin() : null;
+
+            for (let lane = 0; lane < 4; lane++) {
+              const cx = centerX + (lane - 1.5) * laneGap;
+              if (NoteTestState.laneTimers[lane] > 0) {
+                NoteTestState.laneTimers[lane] = Math.max(0, NoteTestState.laneTimers[lane] - dt);
+                NoteTestState.laneElapsed[lane] += dt;
+                if (NoteTestState.laneTimers[lane] <= 0) {
+                  NoteTestState.laneStates[lane] = NoteTestState.heldLanes[lane] ? 'press' : 'static';
+                  NoteTestState.laneElapsed[lane] = 0;
+                }
+              } else if (NoteTestState.laneStates[lane] === 'press') {
+                NoteTestState.laneElapsed[lane] += dt;
+              }
+              const state = NoteTestState.laneStates[lane];
+              if (!FunkinNoteSprites.drawNoteOrReceptor(ctx, cx, receptorY, arrowSize, lane, 1.0, true, state, NoteTestState.laneElapsed[lane], skinOverride)) {
+                drawArrowShape(ctx, cx, receptorY, arrowSize, lane, state === 'static' ? 'rgba(20,16,38,0.8)' : LANE_COLORS[lane], '#ffffff', 1);
+              }
+              if (NoteTestState.showFallingNotes) {
+                const sampleY = receptorY + laneGap * 1.45;
+                const holdY = sampleY + laneGap * 1.15;
+                const endY = holdY + laneGap * 1.5;
+                FunkinNoteSprites.drawHoldTrail(ctx, cx, holdY, endY, arrowSize, lane, 1.0, false, skinOverride);
+                FunkinNoteSprites.drawNoteOrReceptor(ctx, cx, sampleY, arrowSize, lane, 1.0, false, 'static', 0, skinOverride);
+                FunkinNoteSprites.drawNoteOrReceptor(ctx, cx, holdY, arrowSize, lane, 1.0, false, 'static', 0, skinOverride);
+              }
+            }
+
+            for (let i = NoteTestState.splashes.length - 1; i >= 0; i--) {
+              const sp = NoteTestState.splashes[i];
+              sp.timer -= dt;
+              if (sp.timer <= 0) { NoteTestState.splashes.splice(i, 1); continue; }
+              const sx = centerX + (sp.lane - 1.5) * laneGap;
+              const prog = Math.min(1, Math.max(0, 1 - sp.timer / sp.duration));
+              if (!FunkinNoteSprites.drawSplash(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, splashOverride)) {
+                drawNoteSplashEffect(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, 0);
+              }
+            }
+          }
+
+          if (AppState.screen === 'editor' && EditorState.activeTab === 'splash') {
+            const dt = Math.min(0.05, Math.max(0, (now - SplashTestState.lastTime) / 1000));
+            SplashTestState.lastTime = now;
+            if (splashCanvas.width !== splashCanvas.parentElement.clientWidth || splashCanvas.height !== splashCanvas.parentElement.clientHeight) {
+              splashCanvas.width = splashCanvas.parentElement.clientWidth;
+              splashCanvas.height = splashCanvas.parentElement.clientHeight;
+            }
+            const ctx = splashCanvas.getContext('2d');
+            const { w, h, laneGap, arrowSize, centerX } = getStrumGeometry(splashCanvas);
+            const receptorY = h * 0.48;
+            ctx.clearRect(0, 0, w, h);
+
+            if (SplashTestState.autoLoop) {
+              SplashTestState.loopTimer -= dt;
+              if (SplashTestState.loopTimer <= 0) {
+                SplashTestState.loopTimer = 0.55;
+                FOUR_LANES.forEach(i => triggerSplashTest(i));
+              }
+            }
+
+            const noteOverride = typeof FunkinNoteSprites !== 'undefined' ? FunkinNoteSprites.getActiveNoteSkin() : null;
+            const splashSkin = ensureSongSplashSkin();
+            const splashOverride = SplashTestState.loadedSplashAtlas
+              ? { ...splashSkin, atlas: SplashTestState.loadedSplashAtlas, resolvedPngUrl: SplashTestState.loadedSplashPng }
+              : (typeof FunkinNoteSprites !== 'undefined' ? FunkinNoteSprites.getActiveSplashSkin() : null);
+
+            for (let lane = 0; lane < 4; lane++) {
+              const cx = centerX + (lane - 1.5) * laneGap;
+              if (!FunkinNoteSprites.drawNoteOrReceptor(ctx, cx, receptorY, arrowSize, lane, 0.85, true, 'static', 0, noteOverride)) {
+                drawArrowShape(ctx, cx, receptorY, arrowSize, lane, 'rgba(20,16,38,0.8)', '#ffffff', 0.85);
+              }
+            }
+
+            for (let i = SplashTestState.splashes.length - 1; i >= 0; i--) {
+              const sp = SplashTestState.splashes[i];
+              sp.timer -= dt;
+              if (sp.timer <= 0) { SplashTestState.splashes.splice(i, 1); continue; }
+              const sx = centerX + (sp.lane - 1.5) * laneGap;
+              const prog = Math.min(1, Math.max(0, 1 - sp.timer / sp.duration));
+              if (!FunkinNoteSprites.drawSplash(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, splashOverride)) {
+                drawNoteSplashEffect(ctx, sx, receptorY, arrowSize, sp.lane, prog, sp.variant, 0);
+              }
+            }
+          }
+
+          requestAnimationFrame(renderNoteAndSplashLoop);
+        }
+        requestAnimationFrame(renderNoteAndSplashLoop);
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupStudioTabsAndViews);
+      else setupStudioTabsAndViews();
+
+    })();
     const iconCanvas = document.getElementById('icon-editor-canvas');
     const iconContext = iconCanvas.getContext('2d');
     const iconGhostCanvas = document.getElementById('icon-ghost-canvas');
@@ -6742,6 +7655,8 @@ scheduleStudioDraftSave();
       if (hasLineChars) tags.push('Custom Strumline Characters');
       if (song.healthIcons) tags.push('Health Icons');
       if (song.customCharacters?.characterIcons && Object.keys(song.customCharacters.characterIcons).length) tags.push('Character Icons');
+      if (song.customNoteSkin) tags.push('Custom Note Skin');
+      if (song.customSplashSkin) tags.push('Custom Splash Skin');
       if (tags.length > 0) {
         badge.textContent = `Embedded in Export: ${tags.join(' + ')}`;
         badge.className = 'ml-auto text-[11px] font-mono-code text-emerald-400 font-bold';
