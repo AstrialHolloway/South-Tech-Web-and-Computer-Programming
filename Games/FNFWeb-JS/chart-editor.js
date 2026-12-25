@@ -327,6 +327,8 @@
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
         startBlackout: Boolean(s.startBlackout),
         spritesOnly: Boolean(s.spritesOnly),
+        stagePreset: s.stagePreset || null,
+        characterPresets: s.characterPresets || null,
         customStage: s.customStage || null,
         customCharacters: s.customCharacters || null,
         healthIcons: s.healthIcons || null,
@@ -769,6 +771,8 @@
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
       s.startBlackout = Boolean(parsed.startBlackout);
       s.spritesOnly = Boolean(parsed.spritesOnly);
+      s.stagePreset = parsed.stagePreset || null;
+      s.characterPresets = parsed.characterPresets || null;
       s.customStage = parsed.customStage;
       s.customCharacters = parsed.customCharacters;
       s.healthIcons = parsed.healthIcons || null;
@@ -3256,7 +3260,13 @@ applyFnfIconEditorLayout();
         });
       }
 
-      document.getElementById('select-stage-preset').value = song.customStage.theme;
+      const stagePresetSel = document.getElementById('select-stage-preset');
+      if (stagePresetSel) {
+        const desiredPresetVal = song.customStage.presetId || song.customStage.theme;
+        stagePresetSel.value = Array.from(stagePresetSel.options).some(o => o.value === desiredPresetVal)
+          ? desiredPresetVal
+          : song.customStage.theme;
+      }
       if (typeof syncStageCameraZoomControls === 'function') syncStageCameraZoomControls();
       if (typeof syncStageCameraPositionControls === 'function') syncStageCameraPositionControls();
       if (!EditorState.selectedStageId && song.customStage.items.length > 0) {
@@ -3303,7 +3313,15 @@ applyFnfIconEditorLayout();
         ? null : (Array.isArray(currentLines) ? currentLines.find(line => line.id === baseTarget) : null);
       const preset = selectedLine ? selectedLine.preset
         : song.customCharacters[baseTarget + 'Preset'];
-      document.getElementById('select-char-preset').value = preset || 'custom';
+      const charPresetSel = document.getElementById('select-char-preset');
+      if (charPresetSel) {
+        const storedPresetId = song.customCharacters?.meta?.[rawTarget]?.presetId ||
+          song.customCharacters?.spriteSheets?.[rawTarget]?.presetId ||
+          preset || 'custom';
+        charPresetSel.value = Array.from(charPresetSel.options).some(o => o.value === storedPresetId)
+          ? storedPresetId
+          : (preset || 'custom');
+      }
       const list = selectedLine
         ? (song.customCharacters.lines[selectedLine.id] || (song.customCharacters.lines[selectedLine.id] = createDefaultCharacterParts(selectedLine.preset || 'dad', song)))
         : (song.customCharacters[baseTarget] || (song.customCharacters[baseTarget] = createDefaultCharacterParts(baseTarget, song)));

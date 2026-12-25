@@ -1946,6 +1946,11 @@
         // Yield a frame so the loading overlay renders immediately
         await new Promise(resolve => requestAnimationFrame(resolve));
 
+        if (typeof resolveLinkedStageAndCharacters === 'function') {
+          setProgress(10, 'Resolving linked stage & characters...');
+          await resolveLinkedStageAndCharacters(song);
+        }
+
         // 1. Collect all image URLs & sprite sheets (custom characters, strumline presets, icons, stage items)
         const imageUrls = new Set();
         const resolvedSheets = [];
@@ -3408,14 +3413,14 @@
         StrumlineTweenController.update(Boolean(GameState.paused || countdownMode));
       }
       const getEffectiveLineX = (line, fallbackX) => {
-        if (typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
+        if (line && line.id && typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
           const st = StrumlineTweenController.overrides.get(line.id);
           if (st.moved) return st.x;
         }
         return getStrumLineX(line, middleScroll, fallbackX);
       };
       const getEffectiveLineOpacity = (line) => {
-        if (typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
+        if (line && line.id && typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
           return StrumlineTweenController.overrides.get(line.id).opacity;
         }
         return Number.isFinite(Number(line?.opacity)) ? Number(line.opacity) : 1;

@@ -2420,8 +2420,11 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           validateStageImport(cloned);
           recordStudioHistory();
           cloned.modified = true;
+          cloned.presetId = entry.id;
+          cloned.stageName = cloned.stageName || entry.name;
           cloned.cameraZoom = cloned.cameraZoom !== undefined ? clampStageCameraZoom(cloned.cameraZoom) : DEFAULT_STAGE_CAMERA_ZOOM;
           AppState.activeSong.customStage = cloned;
+          AppState.activeSong.stagePreset = entry.name;
           EditorState.selectedStageId = cloned.items.length ? cloned.items[0].id : null;
           syncStageCameraZoomControls();
           syncStageOrganizationControls();
@@ -2443,6 +2446,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const theme = val;
       recordStudioHistory();
       const stage = AppState.activeSong.customStage;
+      delete stage.presetId;
+      delete stage._fromPreset;
+      delete AppState.activeSong.stagePreset;
       stage.theme = theme;
       stage.modified = true;
       const bgItem = stage.items.find(i => i.type === 'builtInBg');
@@ -5582,6 +5588,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           `EDITING: ${target === 'player' ? 'PLAYER (BF)' : target === 'opponent' ? 'OPPONENT' : target.toUpperCase()} (ON ACTIVE STAGE)`;
       }
       syncCharTargetOptions();
+      ensureSongCharactersInitialized();
       syncSpriteSheetControls();
       fitEditorViewToStageCamera('char');
 
@@ -5641,9 +5648,14 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
             delete song.customCharacters.spriteSheets[target];
           }
           const meta = getCharMetaBucket(song, target);
+          meta.presetId = entry.id;
           if (entry.name) meta.characterName = entry.name;
           if (entry.section && entry.section !== 'Uncategorized') meta.sectionName = entry.section;
           else delete meta.sectionName;
+          if (song.customCharacters.spriteSheets[target]) {
+            song.customCharacters.spriteSheets[target].presetId = entry.id;
+            song.customCharacters.spriteSheets[target].characterName = entry.name;
+          }
 
           if (importedIcon) setSongHealthIcon(song, target, importedIcon);
           EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
@@ -5665,7 +5677,13 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
       recordStudioHistory();
       const parts = createDefaultCharacterParts(preset, song);
-      if (preset === 'custom') return;
+      if (preset === 'custom') {
+        if (song.customCharacters?.meta?.[target]) delete song.customCharacters.meta[target].presetId;
+        if (song.characterPresets) delete song.characterPresets[target];
+        return;
+      }
+      if (song.customCharacters?.meta?.[target]) delete song.customCharacters.meta[target].presetId;
+      if (song.characterPresets) delete song.characterPresets[target];
       setCharTargetParts(target, parts, preset);
       delete song.customCharacters.spriteSheets[target];
       EditorState.selectedCharShapeId = parts.length ? parts[parts.length - 1].id : null;

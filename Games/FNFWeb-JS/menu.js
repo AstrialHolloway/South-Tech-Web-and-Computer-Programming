@@ -449,6 +449,134 @@
       return JSON.parse(JSON.stringify(copy));
     }
 
+    function findGithubCatalogMatch(list, ref) {
+      if (!Array.isArray(list) || !list.length || !ref || typeof ref !== 'string') return null;
+      const clean = ref.trim().replace(/\.json$/i, '');
+      if (!clean) return null;
+      const lower = clean.toLowerCase();
+      return list.find(e => e.id === clean || e.id.toLowerCase() === lower) ||
+        list.find(e => e.name.toLowerCase() === lower) ||
+        list.find(e => e.path.toLowerCase().endsWith('/' + lower + '.json')) ||
+        null;
+    }
+
+    async function resolveLinkedStageAndCharacters(song) {
+      if (!song || typeof song !== 'object') return song;
+      const embeddedSheets = song.customCharacters?.spriteSheets;
+      if (embeddedSheets && typeof embeddedSheets === 'object' && typeof hydrateImportedSpriteSheet === 'function') {
+        for (const sheet of Object.values(embeddedSheets)) {
+          if (sheet && (sheet.format === 'atlas' || sheet.isTextureAtlas || (sheet.atlasAnimUrl && sheet.atlasMapUrl)) && !sheet.atlasData) {
+            try {
+              await hydrateImportedSpriteSheet(sheet);
+            } catch (err) {
+              console.warn('Could not hydrate embedded Texture Atlas:', err);
+            }
+          }
+        }
+      }
+
+      const hasLinkedStage = typeof song.stagePreset === 'string' && song.stagePreset.trim().length > 0;
+      const charRefs = (song.characterPresets && typeof song.characterPresets === 'object') ? song.characterPresets : null;
+      const hasLinkedChars = Boolean(charRefs && Object.values(charRefs).some(v => typeof v === 'string' && v.trim()));
+      if (!hasLinkedStage && !hasLinkedChars) return song;
+
+      if (typeof loadGithubStageAndCharacterPresets === 'function' &&
+          typeof githubPresetCatalog !== 'undefined' && !githubPresetCatalog.loaded) {
+        await loadGithubStageAndCharacterPresets();
+      }
+      if (typeof githubPresetCatalog === 'undefined') return song;
+
+      // 1. Resolve linked stage JSON if not already hydrated
+      if (hasLinkedStage && (!song.customStage || !Array.isArray(song.customStage.items) || song.customStage._fromPreset !== song.stagePreset)) {
+        const stageEntry = findGithubCatalogMatch(githubPresetCatalog.stages, song.stagePreset);
+        if (stageEntry && stageEntry.data) {
+          try {
+            const clonedStage = JSON.parse(JSON.stringify(stageEntry.data));
+            if (typeof remapStageStrumLineReferences === 'function') {
+              remapStageStrumLineReferences(clonedStage, song);
+            }
+            if (typeof validateStageImport === 'function') {
+              validateStageImport(clonedStage);
+            }
+            clonedStage.modified = true;
+            clonedStage.presetId = stageEntry.id;
+            clonedStage.stageName = clonedStage.stageName || stageEntry.name;
+            clonedStage._fromPreset = song.stagePreset;
+            clonedStage.cameraZoom = clonedStage.cameraZoom !== undefined && typeof clampStageCameraZoom === 'function'
+              ? clampStageCameraZoom(clonedStage.cameraZoom)
+              : (clonedStage.cameraZoom || 1);
+            song.customStage = clonedStage;
+          } catch (err) {
+            console.warn('Could not resolve linked stage preset:', song.stagePreset, err);
+          }
+        }
+      }
+
+      // 2. Resolve linked character JSONs per strumline/target
+      if (hasLinkedChars) {
+        if (!song.customCharacters) song.customCharacters = {};
+        if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
+        if (!song.customCharacters.meta) song.customCharacters.meta = {};
+
+        for (const [target, ref] of Object.entries(charRefs)) {
+          if (typeof ref !== 'string' || !ref.trim()) continue;
+          const existingSheet = song.customCharacters.spriteSheets[target];
+          if (existingSheet && existingSheet._fromPreset === ref) continue;
+
+          const charEntry = findGithubCatalogMatch(githubPresetCatalog.characters, ref);
+          if (!charEntry || !charEntry.data) continue;
+          try {
+            const data = JSON.parse(JSON.stringify(charEntry.data));
+            if (typeof validateCharacterImport === 'function') {
+              validateCharacterImport(data);
+            }
+            if (typeof setCharTargetParts === 'function' && AppState.activeSong === song) {
+              setCharTargetParts(target, Array.isArray(data.parts) ? data.parts : [], 'custom');
+            } else if (target === 'opponent' || target === 'player') {
+              song.customCharacters[target] = Array.isArray(data.parts) ? data.parts : [];
+              song.customCharacters[target + 'Preset'] = 'custom';
+              song.customCharacters[target + 'Modified'] = true;
+            } else {
+              if (!song.customCharacters.lines) song.customCharacters.lines = {};
+              song.customCharacters.lines[target] = Array.isArray(data.parts) ? data.parts : [];
+              song.customCharacters.linesModified = true;
+            }
+
+            if (data.spriteSheet) {
+              const embeddedCover = data.spriteSheet.coverSheet && typeof data.spriteSheet.coverSheet === 'object'
+                ? data.spriteSheet.coverSheet
+                : null;
+              delete data.spriteSheet.coverSheet;
+              if (typeof hydrateImportedSpriteSheet === 'function') {
+                await hydrateImportedSpriteSheet(data.spriteSheet);
+              }
+              data.spriteSheet.presetId = charEntry.id;
+              data.spriteSheet.characterName = charEntry.name;
+              data.spriteSheet._fromPreset = ref;
+              song.customCharacters.spriteSheets[target] = data.spriteSheet;
+
+              const baseTarget = String(target).startsWith('cov-') ? String(target).slice(4) : target;
+              if (!String(target).startsWith('cov-') && embeddedCover) {
+                if (typeof hydrateImportedSpriteSheet === 'function') {
+                  await hydrateImportedSpriteSheet(embeddedCover);
+                }
+                song.customCharacters.spriteSheets[`cov-${baseTarget}`] = embeddedCover;
+              }
+            }
+            song.customCharacters.meta[target] = {
+              ...(song.customCharacters.meta[target] || {}),
+              presetId: charEntry.id,
+              characterName: charEntry.name
+            };
+          } catch (err) {
+            console.warn(`Could not resolve linked character preset "${ref}" for ${target}:`, err);
+          }
+        }
+      }
+
+      return song;
+    }
+
     function resolvePlayableSong(song) {
       if (!song) return song;
       const base = song.baseVariant
@@ -913,6 +1041,8 @@
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   startBlackout: Boolean(data.startBlackout),
                   spritesOnly: Boolean(data.spritesOnly),
+                  stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
+                  characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,
                   customStage: data.customStage || null,
                   healthIcons: normalizeHealthIcons(data.healthIcons),
                   noteSkin: typeof data.noteSkin === 'string' ? data.noteSkin : '',
@@ -1439,31 +1569,77 @@
       if (splashSkinName && splashSkinName !== 'Custom Note Splash') payload.splashSkin = splashSkinName;
       if (s.customNoteSkin) payload.customNoteSkin = s.customNoteSkin;
       if (s.customSplashSkin) payload.customSplashSkin = s.customSplashSkin;
-      // Only include customStage / customCharacters if modified from default!
-      if (s.customStage && s.customStage.modified) {
+      // Link to external stage JSON if matched in GitHub catalog; otherwise embed customStage
+      let linkedStageName = typeof s.stagePreset === 'string' ? s.stagePreset.trim() : '';
+      if (!linkedStageName && s.customStage && typeof githubPresetCatalog !== 'undefined') {
+        const stageMatch = findGithubCatalogMatch(githubPresetCatalog.stages, s.customStage.presetId || s.customStage.stageName || '');
+        if (stageMatch) linkedStageName = stageMatch.name;
+      }
+      if (linkedStageName) {
+        payload.stagePreset = linkedStageName;
+      } else if (s.customStage && s.customStage.modified) {
         payload.customStage = s.customStage;
       }
+
+      // Link each character slot to its GitHub character JSON if matched; only embed unlinked custom slots
+      const linkedChars = { ...(s.characterPresets && typeof s.characterPresets === 'object' ? s.characterPresets : {}) };
+      const allTargets = new Set([
+        'opponent',
+        'player',
+        ...Object.keys(s.customCharacters?.spriteSheets || {}),
+        ...Object.keys(s.customCharacters?.meta || {}),
+        ...Object.keys(s.customCharacters?.lines || {})
+      ]);
+      allTargets.forEach(target => {
+        if (linkedChars[target]) return;
+        const meta = s.customCharacters?.meta?.[target];
+        const sheet = s.customCharacters?.spriteSheets?.[target];
+        const candidateRef = meta?.presetId || sheet?.presetId || meta?.characterName || sheet?.characterName || '';
+        if (candidateRef && typeof githubPresetCatalog !== 'undefined') {
+          const charMatch = findGithubCatalogMatch(githubPresetCatalog.characters, candidateRef);
+          if (charMatch) linkedChars[target] = charMatch.name;
+        }
+      });
+
+      if (Object.keys(linkedChars).length > 0) {
+        payload.characterPresets = linkedChars;
+      }
+
       if (s.customCharacters) {
         const cc = {};
-        if (s.customCharacters.opponent && s.customCharacters.opponent.length > 0 && s.customCharacters.opponentModified) {
+        if (!linkedChars.opponent && s.customCharacters.opponent && s.customCharacters.opponent.length > 0 && s.customCharacters.opponentModified) {
           cc.opponent = s.customCharacters.opponent;
           cc.opponentPreset = s.customCharacters.opponentPreset;
         }
-        if (s.customCharacters.player && s.customCharacters.player.length > 0 && s.customCharacters.playerModified) {
+        if (!linkedChars.player && s.customCharacters.player && s.customCharacters.player.length > 0 && s.customCharacters.playerModified) {
           cc.player = s.customCharacters.player;
           cc.playerPreset = s.customCharacters.playerPreset;
         }
         if (hasCharacterOutlineSettings(s.customCharacters.opponentOutline)) cc.opponentOutline = s.customCharacters.opponentOutline;
         if (hasCharacterOutlineSettings(s.customCharacters.playerOutline)) cc.playerOutline = s.customCharacters.playerOutline;
         if (s.customCharacters.lines && Object.keys(s.customCharacters.lines).length) {
-          cc.lines = s.customCharacters.lines;
-          cc.linesModified = Boolean(s.customCharacters.linesModified);
+          const unlinkedLines = {};
+          Object.entries(s.customCharacters.lines).forEach(([k, v]) => {
+            if (!linkedChars[k]) unlinkedLines[k] = v;
+          });
+          if (Object.keys(unlinkedLines).length) {
+            cc.lines = unlinkedLines;
+            cc.linesModified = Boolean(s.customCharacters.linesModified);
+          }
         }
         if (s.customCharacters.linesOutline && Object.keys(s.customCharacters.linesOutline).length) {
           cc.linesOutline = s.customCharacters.linesOutline;
         }
         if (s.customCharacters.spriteSheets && Object.keys(s.customCharacters.spriteSheets).length) {
-          cc.spriteSheets = s.customCharacters.spriteSheets;
+          const unlinkedSheets = {};
+          Object.entries(s.customCharacters.spriteSheets).forEach(([k, v]) => {
+            if (!linkedChars[k] && v) {
+              unlinkedSheets[k] = typeof sanitizeSpriteSheetForExport === 'function'
+                ? sanitizeSpriteSheetForExport(v)
+                : v;
+            }
+          });
+          if (Object.keys(unlinkedSheets).length) cc.spriteSheets = unlinkedSheets;
         }
         if (s.customCharacters.characterIcons && Object.keys(s.customCharacters.characterIcons).length) {
           cc.characterIcons = s.customCharacters.characterIcons;
@@ -2319,6 +2495,8 @@
         startBlackout: Boolean(data.startBlackout),
         spritesOnly: Boolean(data.spritesOnly),
         codenameData: data.codenameData,
+        stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
+        characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,
         // Load custom stage/characters if present in the imported chart; otherwise default
         customStage: data.customStage || null,
         healthIcons: normalizeHealthIcons(data.healthIcons),
@@ -2351,6 +2529,7 @@
       if (resolvedAudioTracks && typeof syncLegacySongAudioFields === 'function') {
         syncLegacySongAudioFields(AppState.activeSong);
       }
+      await resolveLinkedStageAndCharacters(AppState.activeSong);
       updateActiveSongHeader();
       refreshMenuSongList();
       return true;

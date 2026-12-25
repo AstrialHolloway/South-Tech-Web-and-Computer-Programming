@@ -15,7 +15,8 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 1
     },
     {
       "id": "st-sprite-1797255247316-221",
@@ -296,6 +297,8 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
+      "originTopLeft": true,
+      "blend": "normal",
       "_animKeys": [
         "halloweem bg",
         "halloweem bg lightning strike"
@@ -559,8 +562,27 @@
           }
         ]
       },
-      "originTopLeft": true,
-      "blend": "normal"
+      "zIndex": 2
+    },
+    {
+      "id": "char-gf",
+      "type": "character",
+      "role": "custom",
+      "lineId": "gf",
+      "name": "GF Character",
+      "x": 751.5,
+      "y": 787,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "zIndex": 3,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "isGfCharacter": true
     },
     {
       "id": "char-opponent",
@@ -577,7 +599,8 @@
       "scrollX": 1,
       "scrollY": 1,
       "coordinateSpace": "vslice",
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 4
     },
     {
       "id": "char-player",
@@ -594,7 +617,8 @@
       "coordinateSpace": "vslice",
       "rotation": 0,
       "cornerRadius": 0,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 5
     }
   ],
   "groups": [],
@@ -617,5 +641,7 @@
   "lightningMode": "normal",
   "stageName": "spookyMansion",
   "sectionName": "Base Game",
-  "subCategory": "Week 2"
+  "subCategory": "Week 2",
+  "presetId": "gh-stage:baseGame/stages/spookyMansion.json",
+  "_fromPreset": "spookyMansion"
 }

@@ -39,6 +39,13 @@
         if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
           StageVideoController.resetForSong(AppState.activeSong);
         }
+        if (typeof resolveLinkedStageAndCharacters === 'function' && AppState.activeSong) {
+          resolveLinkedStageAndCharacters(AppState.activeSong).then(() => {
+            if (AppState.screen === 'editor') {
+              initEditorScreen();
+            }
+          });
+        }
         initEditorScreen();
       }
     }

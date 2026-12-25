@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Bopeebo",
   "bpm": 100,
-  "exportedAt": "2026-12-21T21:21:07.608Z",
+  "exportedAt": "2026-12-25T18:01:23.782Z",
   "events": [
     {
       "time": 0,
@@ -37,6 +37,15 @@
       "context": "NONE"
     },
     {
+      "time": 4200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 4800,
       "type": "character-focus",
       "lineId": "opponent",
@@ -55,6 +64,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 9000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -83,6 +101,15 @@
       "context": "NONE"
     },
     {
+      "time": 13800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 14400,
       "type": "character-focus",
       "lineId": "opponent",
@@ -101,6 +128,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 18600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -129,6 +165,15 @@
       "context": "NONE"
     },
     {
+      "time": 23400,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 24000,
       "type": "character-focus",
       "lineId": "opponent",
@@ -152,10 +197,28 @@
       "context": "NONE"
     },
     {
+      "time": 28200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 28500,
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28500,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -184,6 +247,15 @@
       "context": "NONE"
     },
     {
+      "time": 33000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 33300,
       "type": "character-focus",
       "lineId": "opponent",
@@ -202,6 +274,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 37800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -230,6 +311,15 @@
       "context": "NONE"
     },
     {
+      "time": 42600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 43200,
       "type": "character-focus",
       "lineId": "opponent",
@@ -248,6 +338,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 47700,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -276,6 +375,15 @@
       "context": "NONE"
     },
     {
+      "time": 52200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 52800,
       "type": "character-focus",
       "lineId": "opponent",
@@ -294,6 +402,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 57000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -322,6 +439,15 @@
       "context": "NONE"
     },
     {
+      "time": 61800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 62100,
       "type": "character-focus",
       "lineId": "opponent",
@@ -345,10 +471,28 @@
       "context": "NONE"
     },
     {
+      "time": 66600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 66900,
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 66900,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
@@ -377,6 +521,15 @@
       "context": "NONE"
     },
     {
+      "time": 71400,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
       "time": 71700,
       "type": "character-focus",
       "lineId": "opponent",
@@ -395,6 +548,15 @@
       "type": "play-animation",
       "lineId": "player",
       "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 76200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
       "forced": true,
       "revertToIdle": true,
       "context": "NONE"
