@@ -6,32 +6,32 @@
 	<SubTexture name="note splash blue 10001" x="183" y="5" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash blue 10002" x="411" y="5" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash blue 10003" x="691" y="5" width="302" height="288"/>
-	<SubTexture name="note splash blue 20000" x="5" y="5" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
+	<!-- <SubTexture name="note splash blue 20000" x="5" y="5" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash blue 20001" x="183" y="5" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash blue 20002" x="411" y="5" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
-	<SubTexture name="note splash blue 20003" x="691" y="5" width="302" height="288"/>
+	<SubTexture name="note splash blue 20003" x="691" y="5" width="302" height="288"/> -->
 	<SubTexture name="note splash green 10000" x="998" y="5" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash green 10001" x="1176" y="5" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash green 10002" x="1404" y="5" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash green 10003" x="1684" y="5" width="302" height="288"/>
-	<SubTexture name="note splash green 20000" x="998" y="5" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
+	<!-- <SubTexture name="note splash green 20000" x="998" y="5" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash green 20001" x="1176" y="5" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash green 20002" x="1404" y="5" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
-	<SubTexture name="note splash green 20003" x="1684" y="5" width="302" height="288"/>
+	<SubTexture name="note splash green 20003" x="1684" y="5" width="302" height="288"/> -->
 	<SubTexture name="note splash purple 10000" x="5" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash purple 10001" x="183" y="298" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash purple 10002" x="411" y="298" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash purple 10003" x="691" y="298" width="302" height="288"/>
-	<SubTexture name="note splash purple 20000" x="5" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
+	<!-- <SubTexture name="note splash purple 20000" x="5" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash purple 20001" x="183" y="298" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash purple 20002" x="411" y="298" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
-	<SubTexture name="note splash purple 20003" x="691" y="298" width="302" height="288"/>
+	<SubTexture name="note splash purple 20003" x="691" y="298" width="302" height="288"/> -->
 	<SubTexture name="note splash red 10000" x="998" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash red 10001" x="1176" y="298" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash red 10002" x="1404" y="298" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash red 10003" x="691" y="298" width="302" height="288"/>
-	<SubTexture name="note splash red 20000" x="998" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
+	<!-- <SubTexture name="note splash red 20000" x="998" y="298" width="173" height="171" frameX="-49" frameY="-64" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash red 20001" x="1176" y="298" width="223" height="209" frameX="-35" frameY="-42" frameWidth="302" frameHeight="288"/>
 	<SubTexture name="note splash red 20002" x="1404" y="298" width="275" height="260" frameX="-11" frameY="-12" frameWidth="302" frameHeight="288"/>
-	<SubTexture name="note splash red 20003" x="691" y="298" width="302" height="288"/>
+	<SubTexture name="note splash red 20003" x="691" y="298" width="302" height="288"/> -->
 </TextureAtlas>
