@@ -2217,7 +2217,10 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
               ? normalizeGitHubAudioUrl(rawUrl)
               : rawUrl;
             const fileNameBase = decodeURIComponent(fileObj.path.split('/').pop() || '').replace(/\.json$/i, '');
-            const res = await fetch(fetchUrl);
+            const reqUrl = forceRefresh
+              ? `${fetchUrl}${fetchUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`
+              : fetchUrl;
+            const res = await fetch(reqUrl, { cache: 'no-store' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
 
@@ -6502,7 +6505,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
     function sanitizeSpriteSheetForExport(sheet) {
       if (!sheet || typeof sheet !== 'object') return null;
-      const { _cachedAsset, _cachedAssetUrl, _baseAnimations, atlasData, linkedSheets, coverSheet, ...rest } = sheet;
+      const { _cachedAsset, _cachedAssetUrl, _baseAnimations, _fromPreset, _fromPresetJson, atlasData, linkedSheets, coverSheet, ...rest } = sheet;
       const isAtlas = Boolean(
         rest.format === 'atlas' ||
         rest.isTextureAtlas ||

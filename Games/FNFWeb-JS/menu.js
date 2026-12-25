@@ -460,7 +460,7 @@
         null;
     }
 
-    async function resolveLinkedStageAndCharacters(song) {
+    async function resolveLinkedStageAndCharacters(song, forceRefresh = true) {
       if (!song || typeof song !== 'object') return song;
       const embeddedSheets = song.customCharacters?.spriteSheets;
       if (embeddedSheets && typeof embeddedSheets === 'object' && typeof hydrateImportedSpriteSheet === 'function') {
@@ -481,38 +481,46 @@
       if (!hasLinkedStage && !hasLinkedChars) return song;
 
       if (typeof loadGithubStageAndCharacterPresets === 'function' &&
-          typeof githubPresetCatalog !== 'undefined' && !githubPresetCatalog.loaded) {
-        await loadGithubStageAndCharacterPresets();
+          typeof githubPresetCatalog !== 'undefined' && (forceRefresh || !githubPresetCatalog.loaded)) {
+        await loadGithubStageAndCharacterPresets(forceRefresh);
       }
       if (typeof githubPresetCatalog === 'undefined') return song;
 
-      // 1. Resolve linked stage JSON if not already hydrated
-      if (hasLinkedStage && (!song.customStage || !Array.isArray(song.customStage.items) || song.customStage._fromPreset !== song.stagePreset)) {
+      // 1. Resolve linked stage JSON (and update automatically if GitHub JSON changed)
+      if (hasLinkedStage) {
         const stageEntry = findGithubCatalogMatch(githubPresetCatalog.stages, song.stagePreset);
         if (stageEntry && stageEntry.data) {
-          try {
-            const clonedStage = JSON.parse(JSON.stringify(stageEntry.data));
-            if (typeof remapStageStrumLineReferences === 'function') {
-              remapStageStrumLineReferences(clonedStage, song);
+          const latestStageHash = JSON.stringify(stageEntry.data);
+          const needsStageUpdate = !song.customStage ||
+            !Array.isArray(song.customStage.items) ||
+            song.customStage._fromPreset !== song.stagePreset ||
+            song.customStage._fromPresetJson !== latestStageHash;
+          if (needsStageUpdate) {
+            try {
+              const clonedStage = JSON.parse(latestStageHash);
+              if (typeof remapStageStrumLineReferences === 'function') {
+                remapStageStrumLineReferences(clonedStage, song);
+              }
+              if (typeof validateStageImport === 'function') {
+                validateStageImport(clonedStage);
+              }
+              clonedStage.modified = true;
+              clonedStage.presetId = stageEntry.id;
+              clonedStage.stageName = clonedStage.stageName || stageEntry.name;
+              clonedStage._fromPreset = song.stagePreset;
+              clonedStage._fromPresetJson = latestStageHash;
+              clonedStage.cameraZoom = clonedStage.cameraZoom !== undefined && typeof clampStageCameraZoom === 'function'
+                ? clampStageCameraZoom(clonedStage.cameraZoom)
+                : (clonedStage.cameraZoom || 1);
+              song.customStage = clonedStage;
+            } catch (err) {
+              console.warn('Could not resolve linked stage preset:', song.stagePreset, err);
             }
-            if (typeof validateStageImport === 'function') {
-              validateStageImport(clonedStage);
-            }
-            clonedStage.modified = true;
-            clonedStage.presetId = stageEntry.id;
-            clonedStage.stageName = clonedStage.stageName || stageEntry.name;
-            clonedStage._fromPreset = song.stagePreset;
-            clonedStage.cameraZoom = clonedStage.cameraZoom !== undefined && typeof clampStageCameraZoom === 'function'
-              ? clampStageCameraZoom(clonedStage.cameraZoom)
-              : (clonedStage.cameraZoom || 1);
-            song.customStage = clonedStage;
-          } catch (err) {
-            console.warn('Could not resolve linked stage preset:', song.stagePreset, err);
           }
         }
       }
 
-      // 2. Resolve linked character JSONs per strumline/target
+      // 2. Resolve linked character JSONs per strumline/target (and update if GitHub JSON changed)
       if (hasLinkedChars) {
         if (!song.customCharacters) song.customCharacters = {};
         if (!song.customCharacters.spriteSheets) song.customCharacters.spriteSheets = {};
@@ -520,11 +528,15 @@
 
         for (const [target, ref] of Object.entries(charRefs)) {
           if (typeof ref !== 'string' || !ref.trim()) continue;
-          const existingSheet = song.customCharacters.spriteSheets[target];
-          if (existingSheet && existingSheet._fromPreset === ref) continue;
-
           const charEntry = findGithubCatalogMatch(githubPresetCatalog.characters, ref);
           if (!charEntry || !charEntry.data) continue;
+
+          const latestCharHash = JSON.stringify(charEntry.data);
+          const existingSheet = song.customCharacters.spriteSheets[target];
+          const existingMeta = song.customCharacters.meta[target];
+          const alreadyUpToDate = (existingSheet && existingSheet._fromPreset === ref && existingSheet._fromPresetJson === latestCharHash) ||
+            (!existingSheet && existingMeta && existingMeta._fromPreset === ref && existingMeta._fromPresetJson === latestCharHash);
+          if (alreadyUpToDate) continue;
           try {
             const data = JSON.parse(JSON.stringify(charEntry.data));
             if (typeof validateCharacterImport === 'function') {
@@ -553,6 +565,7 @@
               data.spriteSheet.presetId = charEntry.id;
               data.spriteSheet.characterName = charEntry.name;
               data.spriteSheet._fromPreset = ref;
+              data.spriteSheet._fromPresetJson = latestCharHash;
               song.customCharacters.spriteSheets[target] = data.spriteSheet;
 
               const baseTarget = String(target).startsWith('cov-') ? String(target).slice(4) : target;
@@ -566,7 +579,9 @@
             song.customCharacters.meta[target] = {
               ...(song.customCharacters.meta[target] || {}),
               presetId: charEntry.id,
-              characterName: charEntry.name
+              characterName: charEntry.name,
+              _fromPreset: ref,
+              _fromPresetJson: latestCharHash
             };
           } catch (err) {
             console.warn(`Could not resolve linked character preset "${ref}" for ${target}:`, err);

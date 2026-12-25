@@ -749,7 +749,7 @@
       },
       "Scared": {
         "fps": 24,
-        "looped": true,
+        "looped": false,
         "prefix": "Scared",
         "offsetX": 0,
         "offsetY": 0
@@ -818,7 +818,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "Scared",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -1525,6 +1525,8 @@
         ]
       },
       "animationPrefixes": {
+        "Hey": "Hey",
+        "Scared": "Scared",
         "idle": "Idle",
         "singLEFT": "Left",
         "singLEFT-miss": "Left Miss",
@@ -1615,7 +1617,7 @@
           "offsetY": 0
         }
       },
-      "previewAnimation": "idle",
+      "previewAnimation": "Scared",
       "offsetX": 0,
       "offsetY": 0,
       "scaleX": 1,
@@ -1627,8 +1629,6 @@
         "x": -0.6710000000000207,
         "y": -213.18736199999998
       },
-      "characterName": "Boyfriend",
-      "sectionName": "Base Game",
       "shader": {
         "deltaScale": true,
         "brightness": 0,
