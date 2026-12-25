@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "iconName": "Senpai Angry",
+  "category": "Base Game",
+  "icon": {
+    "preset": "senpai-angry",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-senpai-angry.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#ffaa6f",
+    "noAntialias": true
+  }
+}

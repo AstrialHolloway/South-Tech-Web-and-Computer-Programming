@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "BF SFG",
+  "category": "SFG",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/superFunkinGalaxy/images/icons/bfSFG-icon.png",
+    "scale": 2,
+    "offsetX": 13,
+    "offsetY": 0,
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    },
+    "flip": true,
+    "healthColor": "#31b0d1",
+    "noAntialias": false
+  }
+}

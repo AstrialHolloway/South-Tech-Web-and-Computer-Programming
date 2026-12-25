@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "Arson",
+  "category": "Take It Back",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/icons/arson.png",
+    "scale": 2,
+    "offsetX": -11,
+    "offsetY": 0,
+    "variantOffsets": {
+      "neutral": {
+        "x": 0
+      }
+    },
+    "flip": false,
+    "healthColor": "#c4c4c4",
+    "noAntialias": false
+  }
+}

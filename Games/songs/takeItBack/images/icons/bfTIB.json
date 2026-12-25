@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "BF TIB",
+  "category": "Take It Back",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/takeItBack/images/icons/scene-bf.png",
+    "scale": 2,
+    "offsetX": 22,
+    "offsetY": 0,
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    },
+    "flip": true,
+    "healthColor": "#7a6b66",
+    "noAntialias": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "iconName": "BF Pixel",
+  "category": "Base Game",
+  "icon": {
+    "preset": "bf-pixel",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf-pixel.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": true,
+    "healthColor": "#7bd6f6",
+    "noAntialias": true
+  }
+}

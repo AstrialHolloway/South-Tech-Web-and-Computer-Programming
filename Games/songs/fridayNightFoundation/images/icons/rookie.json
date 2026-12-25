@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "Rookie",
+  "category": "FNFoundation",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/rookie-icon.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#6694ae"
+  }
+}

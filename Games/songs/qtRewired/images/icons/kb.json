@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "iconName": "KB",
+  "category": "QT Rewired",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-KB.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#7f7f7f",
+    "noAntialias": false
+  }
+}

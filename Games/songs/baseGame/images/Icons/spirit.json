@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "iconName": "Spirit",
+  "category": "Base Game",
+  "icon": {
+    "preset": "spirit",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-spirit.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#ff3c6e",
+    "noAntialias": true
+  }
+}

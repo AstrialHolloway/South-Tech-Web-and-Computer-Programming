@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "Kazuha",
+  "category": "Base Game",
+  "icon": {
+    "preset": "kazuha",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-kazuha.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#ce1e78"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "Spooky Kids",
+  "category": "Base Game",
+  "icon": {
+    "preset": "spooky",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-spooky.png",
+    "scale": 2,
+    "offsetX": -9,
+    "offsetY": 0,
+    "variantOffsets": {
+      "losing": {
+        "x": -15,
+        "y": 5
+      }
+    },
+    "flip": false,
+    "healthColor": "#d57e00"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "DBF Recontainment",
+  "category": "FNFoundation",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/bf-recon.gif",
+    "scale": 2,
+    "offsetX": 12,
+    "offsetY": 2,
+    "variantOffsets": {
+      "losing": {
+        "x": -3,
+        "y": 6
+      }
+    },
+    "flip": false,
+    "healthColor": "#00d1cf"
+  }
+}

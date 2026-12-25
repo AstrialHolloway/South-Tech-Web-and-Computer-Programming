@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "BF Old",
+  "category": "Base Game",
+  "icon": {
+    "preset": "bf-old",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf-old.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#e9ff48"
+  }
+}

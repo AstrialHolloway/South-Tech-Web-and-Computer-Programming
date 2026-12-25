@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "QT",
+  "category": "QT Rewired",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/icons/icon-QT.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#ff8cb5"
+  }
+}

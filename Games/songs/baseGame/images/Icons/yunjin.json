@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "Yunjin",
+  "category": "Base Game",
+  "icon": {
+    "preset": "yunjin",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-yunjin.png",
+    "scale": 2,
+    "offsetX": 0,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#bd0d66"
+  }
+}
