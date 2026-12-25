@@ -12136,6 +12136,33 @@
       "fit": "cover"
     },
     {
+      "time": 0,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacitySpeed": 0
+    },
+    {
+      "time": 0,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "gf",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
       "time": 57.052,
       "type": "blackout",
       "lineId": "opponent",
@@ -12187,6 +12214,47 @@
       "fontName": "courierNew",
       "fontExt": "ttf",
       "textSize": 24
+    },
+    {
+      "time": 18923,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 1
+    },
+    {
+      "time": 18923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "gf",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 1
+    },
+    {
+      "time": 18923,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 1
     },
     {
       "time": 20307.692,
@@ -12326,6 +12394,19 @@
       "textSize": 24
     },
     {
+      "time": 74423,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 77884.615,
       "type": "character-focus",
       "lineId": "player",
@@ -12370,6 +12451,19 @@
       "textSize": 24
     },
     {
+      "time": 83538,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 84346,
       "type": "subtitle",
       "lineId": "opponent",
@@ -12390,6 +12484,19 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 85615.385,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 88154,
@@ -12443,6 +12550,19 @@
       "camSpeed": 1
     },
     {
+      "time": 95307.692,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 96000,
       "type": "play-animation",
       "lineId": "custom-1796738604571-edr9k2",
@@ -12463,6 +12583,19 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 106384.615,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 108923.077,
@@ -12509,6 +12642,19 @@
       "textSize": 24
     },
     {
+      "time": 114923.077,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 116307.692,
       "type": "character-focus",
       "lineId": "opponent",
@@ -12536,6 +12682,19 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 126807.692,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 132346,
@@ -12605,6 +12764,19 @@
       "camSpeed": 1
     },
     {
+      "time": 133615.385,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 135462,
       "type": "subtitle",
       "lineId": "opponent",
@@ -12633,6 +12805,19 @@
       "fontName": "courierNew",
       "fontExt": "ttf",
       "textSize": 24
+    },
+    {
+      "time": 136500,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738609517-1p6btu",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 137538,
@@ -12678,6 +12863,19 @@
       "camSpeed": 1
     },
     {
+      "time": 158307.692,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 158308,
       "type": "play-animation",
       "lineId": "custom-1796738604571-edr9k2",
@@ -12700,12 +12898,38 @@
       "camSpeed": 1
     },
     {
+      "time": 168576.923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738609517-1p6btu",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 168692,
       "type": "play-animation",
       "lineId": "custom-1796738604571-edr9k2",
       "animation": "cheer",
       "forced": true,
       "context": "NONE"
+    },
+    {
+      "time": 170076.923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 171230.769,
@@ -12720,6 +12944,19 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 173884.615,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 176423,
@@ -12737,11 +12974,37 @@
       "camSpeed": 1
     },
     {
+      "time": 176423.077,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738609517-1p6btu",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 179076.923,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 179076.923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 181615.385,
@@ -12766,11 +13029,37 @@
       "camSpeed": 1
     },
     {
+      "time": 184269.231,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738609517-1p6btu",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 186807.692,
       "type": "character-focus",
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 188076.923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 189461.538,
@@ -12810,12 +13099,64 @@
       "camSpeed": 1
     },
     {
+      "time": 199269.231,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738609517-1p6btu",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
+      "time": 202384.615,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
       "time": 202385,
       "type": "play-animation",
       "lineId": "custom-1796738604571-edr9k2",
       "animation": "cheer",
       "forced": true,
       "context": "NONE"
+    },
+    {
+      "time": 204923.077,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "custom-1796738604571-edr9k2",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
+    },
+    {
+      "time": 207576.923,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": true,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "opponent",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": false,
+      "hbOpacity": 1,
+      "hbEase": "linear",
+      "hbDuration": 0.5
     },
     {
       "time": 212769.231,
@@ -12833,7 +13174,8 @@
       "x": 0.24,
       "playable": false,
       "preset": "custom",
-      "characterName": "custom"
+      "characterName": "custom",
+      "opacity": 1
     },
     {
       "id": "gf",
@@ -12843,14 +13185,16 @@
       "playable": false,
       "visible": false,
       "preset": "dad",
-      "characterName": "gf"
+      "characterName": "gf",
+      "opacity": 1
     },
     {
       "id": "player",
       "attachment": "player",
       "x": 0.76,
       "playable": true,
-      "preset": "bf"
+      "preset": "bf",
+      "opacity": 1
     },
     {
       "id": "custom-1796738604571-edr9k2",
@@ -12858,7 +13202,8 @@
       "x": 0.5,
       "playable": false,
       "preset": "custom",
-      "characterName": "custom"
+      "characterName": "custom",
+      "opacity": 1
     },
     {
       "id": "custom-1796738609517-1p6btu",
@@ -12866,7 +13211,8 @@
       "x": 0.5,
       "playable": false,
       "preset": "custom",
-      "characterName": "custom"
+      "characterName": "custom",
+      "opacity": 1
     }
   ],
   "audioTracks": [
@@ -16428,24 +16774,6 @@
           "ur going",
           "Visor_unequip"
         ],
-        "shader": {
-          "deltaScale": true,
-          "brightness": 0,
-          "contrast": 0,
-          "saturation": 0,
-          "hue": 0,
-          "blur": 0,
-          "tintEnabled": false,
-          "tintColor": "#2e1a47",
-          "tintAlpha": 0.2,
-          "rimEnabled": false,
-          "rimColor": "#e2e8f0",
-          "rimIntensity": 0.75,
-          "rimDistance": 6,
-          "rimFeather": 2.5,
-          "rimAngle": -90,
-          "ignoreBlack": true
-        },
         "characterName": "Ryan",
         "sectionName": "FNFoundation",
         "linkedSheets": [
@@ -28685,6 +29013,24 @@
               "name": "up0009"
             }
           ]
+        },
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
         }
       },
       "player": {
@@ -52610,18 +52956,31 @@
         "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/rookie-icon.png",
         "flip": false,
         "healthColor": "#6694ae",
-        "scale": 2,
-        "offsetX": -7,
-        "offsetY": 0
+        "scale": 1.65,
+        "offsetX": -19,
+        "offsetY": 6,
+        "variantOffsets": {
+          "losing": {
+            "x": -3
+          },
+          "neutral": {
+            "x": 7
+          }
+        }
       },
       "custom-1796738609517-1p6btu": {
         "preset": "custom",
         "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/dutch-icon.png",
         "flip": false,
         "healthColor": "#3c3552",
-        "scale": 2,
-        "offsetX": -7,
-        "offsetY": 0
+        "scale": 1.65,
+        "offsetX": -19,
+        "offsetY": 6,
+        "variantOffsets": {
+          "neutral": {
+            "x": 9
+          }
+        }
       },
       "player": {
         "preset": "custom",
@@ -52639,7 +52998,7 @@
         }
       },
       "opponent": {
-        "preset": "custom",
+        "preset": "gh-icon:fridayNightFoundation/images/icons/ryan.json",
         "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/icons/ryan-icon.png",
         "flip": false,
         "healthColor": "#333f72",
@@ -52649,13 +53008,15 @@
         "offsetY": 6,
         "variantOffsets": {
           "neutral": {
-            "x": 13
+            "x": 7
           },
           "losing": {
-            "x": -20,
-            "y": -11
+            "x": -9,
+            "y": -2
           }
-        }
+        },
+        "iconName": "Ryan",
+        "category": "FNFoundation"
       },
       "gf": {
         "preset": "gf",

@@ -273,36 +273,54 @@ let warningClosedAt = 0;
 
         let finishedBackdropFade = false;
         let startedBackdropFade = false;
+        let boxTimer = null;
+        let backdropTimer = null;
 
         const finishClose = () => {
           if (finishedBackdropFade) return;
           finishedBackdropFade = true;
+          clearTimeout(boxTimer);
+          clearTimeout(backdropTimer);
           window.__betaWarningActive = false;
+
           modal.classList.add('hidden');
           modal.classList.remove('flex', 'beta-backdrop-fade-out');
           modal.style.opacity = '';
           modal.style.pointerEvents = '';
           box.classList.remove('beta-popup-close');
           cleanupWarningGuards();
+          //My cat says:
+          //p;llloooooooooooooooooooooooooooooooooooooooooooooooooooooooooo
 
+          // Reset to splash screen cleanly so the intro always starts from frame 1
+          AppState.screen = 'splash';
+          const titleEl = document.getElementById('screen-title');
+          if (titleEl) {
+            titleEl.classList.add('hidden');
+            titleEl.classList.remove('flex');
+          }
           const splash = document.getElementById('screen-splash');
           if (splash) {
             splash.classList.remove('hidden');
             splash.classList.add('flex');
+            splash.style.opacity = '1';
             splash.style.pointerEvents = 'auto';
-            if (typeof startTitleIntro === 'function') {
-              startTitleIntro();
-            } else if (typeof enterTitleIntro === 'function') {
-              enterTitleIntro();
-            } else if (typeof showSplashScreen === 'function') {
-              showSplashScreen();
-            }
+          }
+          if (typeof startTitleIntro === 'function') {
+            startTitleIntro();
+          } else if (typeof enterTitleIntro === 'function') {
+            enterTitleIntro();
+          } else if (typeof showSplashScreen === 'function') {
+            showSplashScreen();
+          } else if (typeof switchScreen === 'function') {
+            switchScreen('splash');
           }
         };
 
         const startBackdropFade = () => {
           if (startedBackdropFade) return;
           startedBackdropFade = true;
+          clearTimeout(boxTimer);
 
           modal.classList.add('beta-backdrop-fade-out');
           if (typeof SoundEngine !== 'undefined' && typeof SoundEngine.setMenuMusicLocked === 'function') {
@@ -317,7 +335,7 @@ let warningClosedAt = 0;
             finishClose();
           };
           modal.addEventListener('transitionend', onBackdropEnd);
-          setTimeout(finishClose, 520);
+          backdropTimer = setTimeout(finishClose, 480);
         };
 
         box.classList.remove('beta-popup-zoom');
@@ -329,8 +347,7 @@ let warningClosedAt = 0;
           startBackdropFade();
         }, { once: true });
 
-        // Fallback if beta-popup-close is missing or never fires animationend
-        setTimeout(startBackdropFade, 300);
+        boxTimer = setTimeout(startBackdropFade, 280);
       });
     })();
 

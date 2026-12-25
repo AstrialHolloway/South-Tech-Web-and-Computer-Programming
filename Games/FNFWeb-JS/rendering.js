@@ -2533,6 +2533,72 @@ function findLoopAnimationName(sheet, animName) {
         return Boolean(typeof AppState !== 'undefined' && AppState.options && AppState.options.funkinStyleMenus);
       },
 
+      async preloadSkinSheet(skinObj, cacheMap) {
+        if (!skinObj || !skinObj.xmlUrl || !skinObj.pngUrl) return;
+        const key = skinObj.xmlUrl + '|' + skinObj.pngUrl;
+        let entry = cacheMap.get(key);
+        if (!entry) {
+          entry = { atlas: null, loading: true, failed: false, pngUrl: normalizeGitHubAudioUrl(skinObj.pngUrl) };
+          cacheMap.set(key, entry);
+        }
+        const imgAsset = getImageAsset(entry.pngUrl);
+        const imgPromise = (!imgAsset || imgAsset.loaded || imgAsset.failed)
+          ? Promise.resolve()
+          : new Promise(resolve => {
+              const t = setTimeout(resolve, 10000);
+              imgAsset.image.addEventListener('load', () => { clearTimeout(t); resolve(); }, { once: true });
+              imgAsset.image.addEventListener('error', () => { clearTimeout(t); resolve(); }, { once: true });
+            });
+        const xmlPromise = entry.atlas
+          ? Promise.resolve()
+          : fetch(normalizeGitHubAudioUrl(skinObj.xmlUrl))
+              .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+              })
+              .then(txt => {
+                entry.atlas = parseSparrowAtlas(txt);
+              })
+              .catch(() => {
+                entry.failed = true;
+              })
+              .finally(() => {
+                entry.loading = false;
+              });
+        await Promise.all([imgPromise, xmlPromise]);
+      },
+
+      async preloadForSong(song) {
+        if (!song || !this.isEnabled()) return;
+        const noteRef = song.customNoteSkin || song.noteSkin;
+        const splashRef = song.customSplashSkin || song.splashSkin;
+        if (typeof noteRef === 'string' || typeof splashRef === 'string') {
+          const catalog = await this.loadGuiSkinCatalog();
+          const loadByName = async (ref, kind) => {
+            if (typeof ref !== 'string' || !ref.trim()) return;
+            const target = ref.trim().replace(/\.json$/i, '').toLowerCase();
+            const key = kind + ':' + target;
+            if (this.namedSkinCache.get(key)) return;
+            const match = catalog.find(e => e.name.toLowerCase() === target);
+            if (!match) return;
+            const res = await fetch(match.url);
+            if (!res.ok) return;
+            const parsed = await res.json();
+            if (parsed && parsed.xmlUrl && parsed.pngUrl) {
+              parsed.name = parsed.name || match.name;
+              this.namedSkinCache.set(key, parsed);
+            }
+          };
+          await Promise.all([loadByName(noteRef, 'note'), loadByName(splashRef, 'splash')]);
+        }
+        const resolvedNote = this.resolveNamedSkin(noteRef, 'note');
+        const resolvedSplash = this.resolveNamedSkin(splashRef, 'splash');
+        await Promise.all([
+          this.preloadSkinSheet(resolvedNote, this.customNoteCache),
+          this.preloadSkinSheet(resolvedSplash, this.customSplashCache)
+        ]);
+      },
+
       getActiveNoteSkin(song = typeof AppState !== 'undefined' ? AppState.activeSong : null) {
         const rawRef = song && (song.customNoteSkin || song.noteSkin);
         const skin = this.resolveNamedSkin(rawRef, 'note');
@@ -2669,8 +2735,11 @@ function findLoopAnimationName(sheet, animName) {
 
       drawNoteOrReceptor(ctx, x, y, size, lane, alpha, isReceptor, receptorState = 'static', animTimeSec = 0, skinOverride = null) {
         if (!skinOverride && !this.isEnabled()) return false;
-        const customSkin = skinOverride || this.getActiveNoteSkin();
+        const song = typeof AppState !== 'undefined' ? AppState.activeSong : null;
+        const hasPendingCustom = !skinOverride && Boolean(song && (song.customNoteSkin || song.noteSkin));
+        const customSkin = skinOverride || this.getActiveNoteSkin(song);
         if (!customSkin) {
+          if (hasPendingCustom) return true;
           this.ensureLoaded();
           if (!this.loaded || !this.notesAtlas) return false;
         }
@@ -2732,8 +2801,11 @@ function findLoopAnimationName(sheet, animName) {
 
       drawHoldTrail(ctx, x, yStart, yEnd, arrowSize, lane, alpha, downscroll = false, skinOverride = null) {
         if (!skinOverride && !this.isEnabled()) return false;
-        const customSkin = skinOverride || this.getActiveNoteSkin();
+        const song = typeof AppState !== 'undefined' ? AppState.activeSong : null;
+        const hasPendingCustom = !skinOverride && Boolean(song && (song.customNoteSkin || song.noteSkin));
+        const customSkin = skinOverride || this.getActiveNoteSkin(song);
         if (!customSkin) {
+          if (hasPendingCustom) return true;
           this.ensureLoaded();
           if (!this.loaded || !this.notesAtlas) return false;
         }
@@ -3787,7 +3859,18 @@ function findLoopAnimationName(sheet, animName) {
     }
 
 
-    function getHealthIcon(song, side) {
+    function getHealthIcon(song, side, skipOverride = false) {
+      const inGameScreen = typeof AppState !== 'undefined' && AppState.screen === 'game';
+      if (!skipOverride && inGameScreen && typeof GameState !== 'undefined' && GameState.runtimeIconOverrides && GameState.runtimeIconOverrides[side]) {
+        const ov = GameState.runtimeIconOverrides[side];
+        if (!ov.sourceSide || ov.sourceSide === side) {
+          return getHealthIcon(song, side, true);
+        }
+        const sourceIcon = getHealthIcon(song, ov.sourceSide, true);
+        if (ov.updateColor) return sourceIcon;
+        const origIcon = getHealthIcon(song, side, true);
+        return { ...sourceIcon, healthColor: origIcon.healthColor };
+      }
       const line = song && Array.isArray(song.strumLines)
         ? song.strumLines.find(entry => entry.id === side) : null;
       const baseSide = side === 'player' || (line && (line.attachment === 'player' ||
@@ -3813,10 +3896,13 @@ function findLoopAnimationName(sheet, animName) {
         pulseScale * scale, isPlayer, song, isDanger);
     }
 
-    function drawHealthBar(ctx, song, { x, y, width, height, hudScale, health, iconPulse, opponentLosing, playerLosing }) {
+    function drawHealthBar(ctx, song, { x, y, width, height, hudScale, health, iconPulse, opponentLosing, playerLosing, opacity = 1 }) {
+      const alpha = Math.max(0, Math.min(1, Number.isFinite(Number(opacity)) ? Number(opacity) : 1));
+      if (alpha <= 0.001) return;
       const ratio = Math.max(0, Math.min(100, health)) / 100;
       const splitX = x + width * (1 - ratio);
       ctx.save();
+      ctx.globalAlpha *= alpha;
       ctx.fillStyle = getHealthIcon(song, 'opponent').healthColor || '#a855f7';
       ctx.fillRect(x, y, splitX - x, height);
       ctx.fillStyle = getHealthIcon(song, 'player').healthColor || '#26ff6b';

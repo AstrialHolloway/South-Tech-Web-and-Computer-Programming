@@ -1372,6 +1372,177 @@
       }
     };
 
+    const StrumlineTweenController = {
+      tweens: new Map(),
+      overrides: new Map(),
+      initialStates: new Map(),
+      lastTickPerf: null,
+
+      getDefaultX(line) {
+        return line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5;
+      },
+
+      reset(song = AppState?.activeSong) {
+        for (const [id, init] of this.initialStates.entries()) {
+          if (init.line) {
+            init.line.x = init.x;
+            init.line.opacity = init.opacity;
+          }
+        }
+        this.initialStates.clear();
+        this.tweens.clear();
+        this.overrides.clear();
+        this.lastTickPerf = null;
+        if (song && typeof getSongStrumLines === 'function') {
+          getSongStrumLines(song).forEach(line => {
+            if (!line || !line.id) return;
+            const x = Number.isFinite(Number(line.x)) ? Number(line.x) : this.getDefaultX(line);
+            const opacity = Number.isFinite(Number(line.opacity)) ? Number(line.opacity) : 1;
+            this.initialStates.set(line.id, { line, x, opacity });
+            this.overrides.set(line.id, { x, opacity, moved: false });
+          });
+        }
+      },
+
+      getLineState(line) {
+        if (!line || !line.id) return { x: 0.5, opacity: 1, moved: false };
+        if (!this.overrides.has(line.id)) {
+          const x = Number.isFinite(Number(line.x)) ? Number(line.x) : this.getDefaultX(line);
+          const opacity = Number.isFinite(Number(line.opacity)) ? Number(line.opacity) : 1;
+          this.initialStates.set(line.id, { line, x, opacity });
+          this.overrides.set(line.id, { x, opacity, moved: false });
+        }
+        return this.overrides.get(line.id);
+      },
+
+      trigger(ev, song = AppState?.activeSong) {
+        if (!ev || !song || typeof getSongStrumLines !== 'function') return;
+        const lines = getSongStrumLines(song);
+        const line = lines.find(l => l && l.id === ev.strumLineId) || lines[0];
+        if (!line) return;
+
+        const state = this.getLineState(line);
+        let entry = this.tweens.get(line.id);
+        if (!entry) {
+          entry = { state, posTween: null, opacityTween: null };
+          this.tweens.set(line.id, entry);
+        }
+
+        if (ev.editPos) {
+          if (!state.moved && AppState?.options?.middleScroll && !song.disableMiddleScroll) {
+            state.x = 0.5;
+          }
+          state.moved = true;
+          const targetX = Math.max(0, Math.min(1, Number.isFinite(Number(ev.posX)) ? Number(ev.posX) : 0.5));
+          const ease = ev.posEase || 'expoOut';
+          const dur = ease === 'instant' ? 0 : Math.max(0, Math.min(99, Number(ev.posSpeed) || 0));
+          if (dur <= 0) {
+            state.x = targetX;
+            entry.posTween = null;
+          } else {
+            entry.posTween = { start: state.x, end: targetX, duration: dur, elapsed: 0, ease };
+          }
+        }
+
+        if (ev.editOpacity) {
+          const targetOp = Math.max(0, Math.min(1, Number.isFinite(Number(ev.opacity)) ? Number(ev.opacity) : 1));
+          const ease = ev.opacityEase || 'linear';
+          const dur = ease === 'instant' ? 0 : Math.max(0, Math.min(99, Number(ev.opacitySpeed) || 0));
+          if (dur <= 0) {
+            state.opacity = targetOp;
+            entry.opacityTween = null;
+          } else {
+            entry.opacityTween = { start: state.opacity, end: targetOp, duration: dur, elapsed: 0, ease };
+          }
+        }
+
+        if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+      },
+
+      update(isPaused = false) {
+        const now = performance.now();
+        if (isPaused || !this.tweens.size) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+
+        for (const [id, entry] of this.tweens.entries()) {
+          const { state, posTween, opacityTween } = entry;
+          if (posTween) {
+            posTween.elapsed += dt;
+            const rawT = Math.min(1, posTween.elapsed / posTween.duration);
+            const eased = StageElementTweenController.evalEase(posTween.ease, rawT);
+            state.x = posTween.start + (posTween.end - posTween.start) * eased;
+            if (rawT >= 1) { state.x = posTween.end; entry.posTween = null; }
+          }
+          if (opacityTween) {
+            opacityTween.elapsed += dt;
+            const rawT = Math.min(1, opacityTween.elapsed / opacityTween.duration);
+            const eased = StageElementTweenController.evalEase(opacityTween.ease, rawT);
+            state.opacity = opacityTween.start + (opacityTween.end - opacityTween.start) * eased;
+            if (rawT >= 1) { state.opacity = opacityTween.end; entry.opacityTween = null; }
+          }
+          if (!entry.posTween && !entry.opacityTween) {
+            this.tweens.delete(id);
+          }
+        }
+      }
+    };
+
+    const HealthbarTweenController = {
+      opacity: 1,
+      tween: null,
+      lastTickPerf: null,
+
+      reset() {
+        this.opacity = 1;
+        this.tween = null;
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev) {
+        if (!ev) return;
+        const target = Math.max(0, Math.min(1, Number.isFinite(Number(ev.hbOpacity)) ? Number(ev.hbOpacity) : 1));
+        const ease = ev.hbEase || 'linear';
+        const dur = ease === 'instant' ? 0 : Math.max(0, Math.min(99, Number(ev.hbDuration) || 0));
+        if (dur <= 0) {
+          this.opacity = target;
+          this.tween = null;
+        } else {
+          this.tween = { start: this.opacity, end: target, duration: dur, elapsed: 0, ease };
+          if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+        }
+      },
+
+      update(isPaused = false) {
+        const now = performance.now();
+        if (isPaused || !this.tween) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+        this.tween.elapsed += dt;
+        const rawT = Math.min(1, this.tween.elapsed / this.tween.duration);
+        const eased = StageElementTweenController.evalEase(this.tween.ease, rawT);
+        this.opacity = this.tween.start + (this.tween.end - this.tween.start) * eased;
+        if (rawT >= 1) {
+          this.opacity = this.tween.end;
+          this.tween = null;
+        }
+      }
+    };
+
     const GameState = {
 
 
@@ -2033,6 +2204,9 @@
         }
         if (typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled()) {
           FunkinNoteSprites.ensureLoaded();
+          if (typeof FunkinNoteSprites.preloadForSong === 'function') {
+            await FunkinNoteSprites.preloadForSong(song);
+          }
         }
         if (typeof SawAttackController !== 'undefined') {
           await SawAttackController.preload();
@@ -2242,6 +2416,9 @@
         StageSubtitleController.reset();
         StageElementTweenController.reset();
         StageShaderTweenController.reset();
+        GameState.runtimeIconOverrides = {};
+        if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(song);
+        if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
         if (typeof StageElementTweenController.captureInitialStates === 'function') {
           StageElementTweenController.captureInitialStates(song);
         }
@@ -2418,6 +2595,9 @@
       EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
 
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
       const playerNotes = GameState.notes.filter(note => isPlayerNote(note, AppState.activeSong)).length;
@@ -2749,6 +2929,27 @@
                   CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
                 }
               }
+            }
+          } else if (chartEv.type === 'icon-change') {
+            if (chartEv.changeIcon !== false) {
+              GameState.runtimeIconOverrides = GameState.runtimeIconOverrides || {};
+              const targetId = chartEv.targetIconLineId || 'opponent';
+              const sourceId = chartEv.sourceIconLineId || 'player';
+              if (targetId === sourceId) {
+                delete GameState.runtimeIconOverrides[targetId];
+              } else {
+                GameState.runtimeIconOverrides[targetId] = {
+                  sourceSide: sourceId,
+                  updateColor: chartEv.updateIconColor !== false
+                };
+              }
+            }
+            if (chartEv.changeHealthbarOpacity && typeof HealthbarTweenController !== 'undefined') {
+              HealthbarTweenController.trigger(chartEv);
+            }
+          } else if (chartEv.type === 'strumline-editor') {
+            if (typeof StrumlineTweenController !== 'undefined') {
+              StrumlineTweenController.trigger(chartEv, song);
             }
           } else {
             dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
@@ -3203,14 +3404,33 @@
         ctx.restore();
       }
 
+      if (typeof StrumlineTweenController !== 'undefined') {
+        StrumlineTweenController.update(Boolean(GameState.paused || countdownMode));
+      }
+      const getEffectiveLineX = (line, fallbackX) => {
+        if (typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
+          const st = StrumlineTweenController.overrides.get(line.id);
+          if (st.moved) return st.x;
+        }
+        return getStrumLineX(line, middleScroll, fallbackX);
+      };
+      const getEffectiveLineOpacity = (line) => {
+        if (typeof StrumlineTweenController !== 'undefined' && StrumlineTweenController.overrides.has(line.id)) {
+          return StrumlineTweenController.overrides.get(line.id).opacity;
+        }
+        return Number.isFinite(Number(line?.opacity)) ? Number(line.opacity) : 1;
+      };
+
       const lineReceivers = new Map();
       getSongStrumLines(song).forEach(line => {
         if (line.visible === false) return;
-        const x = getStrumLineX(line, middleScroll, line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5);
+        const defaultX = line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5;
+        const x = getEffectiveLineX(line, defaultX);
+        const opacity = getEffectiveLineOpacity(line);
         const player = isPlayerStrumLine(line);
         const isMainOpponent = isMainStrumLine(line, 'opponent');
-        const key = `${x}|${player}`;
-        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, player, key, isMainOpponent });
+        const key = `${line.id}|${x}|${player}`;
+        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, opacity, player, key, isMainOpponent });
       });
       GameState.botReceptorsFlash = (GameState.botReceptorsFlash || [0, 0, 0, 0]).map(timer => Math.max(0, timer - dt));
       GameState.lineReceptorsFlash = GameState.lineReceptorsFlash || {};
@@ -3238,18 +3458,23 @@
               ? Math.max(0, 0.16 - GameState.playerConfirmTimers[lane])
               : (GameState.receptorsPressed[lane] ? GameState.playerPressElapsed[lane] : 0);
             const drawSize = useFunkinNotes ? arrowSize : (pressed ? arrowSize * 1.12 : arrowSize);
-            const recAlpha = (useFunkinNotes ? 1.0 : 0.95) * hudAlpha;
-            drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
-              pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
-              pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', recAlpha, true, recState, recAnimSec);
+            const recAlpha = (useFunkinNotes ? 1.0 : 0.95) * hudAlpha * (receiver.opacity ?? 1);
+            if (recAlpha > 0.001) {
+              drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
+                pressed ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
+                pressed ? '#ffffff' : 'rgba(255,255,255,0.65)', recAlpha, true, recState, recAnimSec);
+            }
           } else {
             const lineFlashing = lineFlashTimers ? lineFlashTimers[lane] > 0 : false;
             const flashing = lineFlashing || (receiver.isMainOpponent && GameState.cpuReceptorsFlash[lane] > 0);
             const recState = flashing ? 'confirm' : 'static';
             const drawSize = useFunkinNotes ? arrowSize : (flashing ? arrowSize * 1.12 : arrowSize);
-            drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
-              flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
-              flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha, true, recState, 0);
+            const oppAlpha = (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha * (receiver.opacity ?? 1);
+            if (oppAlpha > 0.001) {
+              drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
+                flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
+                flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', oppAlpha, true, recState, 0);
+            }
           }
         }
       }
@@ -3263,7 +3488,9 @@
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
-        const lineX = middleScroll ? 0.5 : getStrumLineX(line, middleScroll, isPlayerNote(n, song) ? 0.76 : 0.24);
+        const lineX = getEffectiveLineX(line, isPlayerNote(n, song) ? 0.76 : 0.24);
+        const lineOpacity = getEffectiveLineOpacity(line);
+        if (lineOpacity <= 0.001) continue;
         const baseX = viewW * lineX + (n.lane - 1.5) * laneGap;
         const timeDiff = n.time - songTimeMs;
         const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
@@ -3282,7 +3509,7 @@
             const yEnd = receptorY + (tailEndMs - songTimeMs) * pxPerMs * scrollDir;
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
-              const holdAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha;
+              const holdAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha * lineOpacity;
               if (typeof FunkinNoteSprites === 'undefined' || !FunkinNoteSprites.drawHoldTrail(ctx, baseX, yStart, yEnd, arrowSize, n.lane, holdAlpha, downscroll)) {
                 ctx.save();
                 ctx.globalAlpha = holdAlpha;
@@ -3318,10 +3545,12 @@
         const yPos = receptorY + (group.time - songTimeMs) * pxPerMs * scrollDir;
         if (yPos < -250 || yPos > viewH + 250) continue;
         const missed = group.notes.every(item => item.missed);
-        const groupX = middleScroll ? 0.5 : group.x;
+        const groupX = getEffectiveLineX(groupLine, group.x);
+        const groupOpacity = getEffectiveLineOpacity(groupLine);
+        if (groupOpacity <= 0.001) continue;
         const x = viewW * groupX + (group.lane - 1.5) * laneGap;
         drawGameplayNote(ctx, x, yPos, arrowSize, group.lane, LANE_COLORS[group.lane], '#0b0814',
-          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1) * hudAlpha);
+          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1) * hudAlpha * groupOpacity);
       }
 
       // Note Hit Splashes (Classic FNF Radial Burst with Neon Outline & White Core)
@@ -3373,32 +3602,43 @@
       const baseCameraZoom = getStageCameraZoom(song);
       const zoomPulse = baseCameraZoom > 0 ? GameState.cameraZoom / baseCameraZoom - 1 : 0;
       const iconPulse = (1 + zoomPulse * 4) * hudScale;
-      drawHealthBar(ctx, song, {
-        x: hbX, y: hbY, width: hbWidth, height: hbHeight, hudScale,
-        health: GameState.health, iconPulse,
-        opponentLosing: GameState.health > 80, playerLosing: GameState.health < 20
-      });
-
-      // Score & Time Text
-      const accuracy = getRunAccuracy(GameState.hits);
-      const acc = formatRunAccuracy(accuracy);
-
-      if (typeof ObliteratedErectWarningOverlay !== 'undefined' && typeof ObliteratedErectWarningOverlay.ensureVcrFont === 'function') {
-        ObliteratedErectWarningOverlay.ensureVcrFont();
+      if (typeof HealthbarTweenController !== 'undefined') {
+        HealthbarTweenController.update(Boolean(GameState.paused || countdownMode));
       }
-      ctx.font = `${Math.max(12, Math.round(17 * hudScale))}px "VCR_OSD_Mono_Warn", "VCR OSD Mono", monospace`;
-      ctx.textAlign = 'center';
-      ctx.lineJoin = 'round';
-      ctx.miterLimit = 2;
-      ctx.lineWidth = Math.max(2.5, 4 * hudScale);
-      ctx.strokeStyle = '#0b0814';
-      const botTag = AppState.options.botplay
-        ? `BOTPLAY (${AppState.options.botplayOffsetMs >= 0 ? '+' : ''}${AppState.options.botplayOffsetMs}ms)  |  `
-        : '';
-      const hudText = `${botTag}SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
-      ctx.strokeText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
+      const optHbOpacity = Math.max(0, Math.min(100, Number(AppState.options.healthBarOpacity ?? 100))) / 100;
+      const eventHbOpacity = typeof HealthbarTweenController !== 'undefined' ? HealthbarTweenController.opacity : 1;
+      const combinedHbOpacity = optHbOpacity * eventHbOpacity;
+
+      if (combinedHbOpacity > 0.001) {
+        ctx.globalAlpha *= combinedHbOpacity;
+        drawHealthBar(ctx, song, {
+          x: hbX, y: hbY, width: hbWidth, height: hbHeight, hudScale,
+          health: GameState.health, iconPulse,
+          opponentLosing: GameState.health > 80, playerLosing: GameState.health < 20,
+          opacity: 1
+        });
+
+        // Score & Time Text
+        const accuracy = getRunAccuracy(GameState.hits);
+        const acc = formatRunAccuracy(accuracy);
+
+        if (typeof ObliteratedErectWarningOverlay !== 'undefined' && typeof ObliteratedErectWarningOverlay.ensureVcrFont === 'function') {
+          ObliteratedErectWarningOverlay.ensureVcrFont();
+        }
+        ctx.font = `${Math.max(12, Math.round(17 * hudScale))}px "VCR_OSD_Mono_Warn", "VCR OSD Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+        ctx.lineWidth = Math.max(2.5, 4 * hudScale);
+        ctx.strokeStyle = '#0b0814';
+        const botTag = AppState.options.botplay
+          ? `BOTPLAY (${AppState.options.botplayOffsetMs >= 0 ? '+' : ''}${AppState.options.botplayOffsetMs}ms)  |  `
+          : '';
+        const hudText = `${botTag}SCORE: ${GameState.score.toLocaleString()}  |  MISSES: ${GameState.hits.miss}  |  ACCURACY: ${acc}  |  ${formatTime(songTimeSec)} / ${formatTime(durationSec)}`;
+        ctx.strokeText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(hudText, viewW / 2, hbY + hbHeight + Math.round(22 * hudScale));
+      }
       ctx.restore();
       }
 
@@ -3538,6 +3778,9 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
@@ -3551,6 +3794,9 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
@@ -3561,6 +3807,9 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
@@ -3572,6 +3821,9 @@
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.stop === 'function') EventVideoController.stop();
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
@@ -3581,11 +3833,17 @@
     document.getElementById('btn-res-retry').addEventListener('click', () => {
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       startGameplay();
     });
     document.getElementById('btn-res-share').addEventListener('click', () => {
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       switchScreen('menu');
       generateShareExportCode();
       showMenuPanel('panel-share');
@@ -3593,6 +3851,9 @@
     document.getElementById('btn-res-menu').addEventListener('click', () => {
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
+      GameState.runtimeIconOverrides = {};
+      if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
+      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
       switchScreen('menu');
     });
 
@@ -3710,6 +3971,30 @@
           saveOptions();
         });
         targetList.appendChild(shaderRow);
+
+        const hbOpVal = Math.max(0, Math.min(100, Math.round(Number(AppState.options.healthBarOpacity ?? 100))));
+        const hbOpRow = document.createElement('div');
+        hbOpRow.className = 'p-3 rounded-xl bg-slate-900/90 border border-slate-700 space-y-1.5';
+        hbOpRow.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-white">Change healthbar opacity</div>
+              <div class="text-xs text-slate-400">Adjust visibility of the health bar and character icons (0%–100%)</div>
+            </div>
+            <span id="opt-healthbar-opacity-val" class="text-xs font-mono-code font-bold text-cyan-300">${hbOpVal}%</span>
+          </div>
+          <input id="opt-healthbar-opacity-slider" type="range" min="0" max="100" step="5" value="${hbOpVal}"
+            class="w-full accent-cyan-400 cursor-pointer">
+        `;
+        const hbSlider = hbOpRow.querySelector('#opt-healthbar-opacity-slider');
+        const hbLabel = hbOpRow.querySelector('#opt-healthbar-opacity-val');
+        hbSlider.addEventListener('input', (e) => {
+          const val = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
+          AppState.options.healthBarOpacity = val;
+          hbLabel.textContent = `${val}%`;
+          saveOptions();
+        });
+        targetList.appendChild(hbOpRow);
       }
 
       if (optionsPanel && !document.getElementById('opt-botplay')) {

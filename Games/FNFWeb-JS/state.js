@@ -38,6 +38,7 @@
         offsetMs: 0,
         strumBgOpacity: 0,
         strumScale: 1.0,
+        healthBarOpacity: 100,
         hitsounds: true,
         ghostTap: true,
         middleScroll: false,
@@ -102,6 +103,8 @@
     if (!['off', 'top', 'bottom', 'both'].includes(AppState.options.visualizerPosition)) AppState.options.visualizerPosition = 'off';
     if (!Number.isFinite(AppState.options.visualizerOpacity)) AppState.options.visualizerOpacity = 70;
     AppState.options.visualizerOpacity = Math.max(0, Math.min(100, AppState.options.visualizerOpacity));
+    if (!Number.isFinite(AppState.options.healthBarOpacity)) AppState.options.healthBarOpacity = 100;
+    AppState.options.healthBarOpacity = Math.max(0, Math.min(100, Math.round(AppState.options.healthBarOpacity)));
     ['visualizerColorStart', 'visualizerColorEnd'].forEach(key => {
       if (typeof AppState.options[key] !== 'string' || !/^#[0-9a-f]{6}$/i.test(AppState.options[key])) {
         AppState.options[key] = key === 'visualizerColorStart' ? '#ff2a85' : '#00f0ff';

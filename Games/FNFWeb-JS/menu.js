@@ -915,6 +915,10 @@
                   spritesOnly: Boolean(data.spritesOnly),
                   customStage: data.customStage || null,
                   healthIcons: normalizeHealthIcons(data.healthIcons),
+                  noteSkin: typeof data.noteSkin === 'string' ? data.noteSkin : '',
+                  splashSkin: typeof data.splashSkin === 'string' ? data.splashSkin : '',
+                  customNoteSkin: data.customNoteSkin || (typeof data.noteSkin === 'string' ? data.noteSkin : null),
+                  customSplashSkin: data.customSplashSkin || (typeof data.splashSkin === 'string' ? data.splashSkin : null),
                   customCharacters: data.customCharacters
                     ? {
                         opponent: data.customCharacters.opponent || null,
@@ -2320,10 +2324,12 @@
         healthIcons: normalizeHealthIcons(data.healthIcons),
         noteSkin: typeof data.noteSkin === 'string' ? data.noteSkin : '',
         splashSkin: typeof data.splashSkin === 'string' ? data.splashSkin : '',
-        customNoteSkin: data.customNoteSkin || (typeof data.noteSkin === 'string' ? data.noteSkin : null),
-        customSplashSkin: data.customSplashSkin || (typeof data.splashSkin === 'string' ? data.splashSkin : null),
-        customNoteSkin: data.customNoteSkin && typeof data.customNoteSkin === 'object' ? data.customNoteSkin : null,
-        customSplashSkin: data.customSplashSkin && typeof data.customSplashSkin === 'object' ? data.customSplashSkin : null,
+        customNoteSkin: (data.customNoteSkin && typeof data.customNoteSkin === 'object')
+          ? data.customNoteSkin
+          : (typeof data.noteSkin === 'string' ? data.noteSkin : null),
+        customSplashSkin: (data.customSplashSkin && typeof data.customSplashSkin === 'object')
+          ? data.customSplashSkin
+          : (typeof data.splashSkin === 'string' ? data.splashSkin : null),
         customCharacters: data.customCharacters
           ? {
               opponent: data.customCharacters.opponent || null,

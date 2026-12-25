@@ -479,7 +479,9 @@
       'stage-event',
       'saw-attack',
       'cover-slide',
-      'change-shader'
+      'change-shader',
+      'icon-change',
+      'strumline-editor'
     ]);
 
 
@@ -3988,7 +3990,9 @@ applyFnfIconEditorLayout();
       'camera-position': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Position.png',
       'camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Zoom.png',
       'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png',
-      'change-shader': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/shader.png'
+      'change-shader': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/shader.png',
+      'strumline-editor': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Strumline%20Editor.png',
+      'icon-change': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Change%20defaultCamZoom.png'
     };
 
     const loadedEventIconCache = {};
@@ -4093,6 +4097,16 @@ applyFnfIconEditorLayout();
         color: '#e879f9',
         colorName: 'Magenta',
         label: 'Shader Tween Duration'
+      },
+      'icon-change': {
+        color: '#38bdf8',
+        colorName: 'Sky Blue',
+        label: 'Health Bar Icon Swap'
+      },
+      'strumline-editor': {
+        color: '#fb923c',
+        colorName: 'Orange',
+        label: 'Strumline Position / Opacity Tween'
       }
     };
 
@@ -4208,6 +4222,18 @@ applyFnfIconEditorLayout();
         const durSec = Number(ev.duration);
         if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant') {
           segments.push({ ...EVENT_TIMELINE_META['change-shader'], durationMs: durSec * 1000 });
+        }
+      } else if (ev.type === 'strumline-editor') {
+        if (ev.editPos && Number(ev.posSpeed) > 0 && ev.posEase !== 'instant') {
+          segments.push({ color: '#fb923c', colorName: 'Orange', label: 'Strumline Move Time', durationMs: Number(ev.posSpeed) * 1000 });
+        }
+        if (ev.editOpacity && Number(ev.opacitySpeed) > 0 && ev.opacityEase !== 'instant') {
+          segments.push({ color: '#00f0ff', colorName: 'Cyan', label: 'Strumline Opacity Time', durationMs: Number(ev.opacitySpeed) * 1000 });
+        }
+      } else if (ev.type === 'icon-change' && ev.changeHealthbarOpacity) {
+        const durSec = Number(ev.hbDuration);
+        if (Number.isFinite(durSec) && durSec > 0 && ev.hbEase !== 'instant') {
+          segments.push({ color: '#38bdf8', colorName: 'Sky Blue', label: 'Healthbar & Text Opacity Time', durationMs: durSec * 1000 });
         }
 
       } else if (ev.type === 'subtitle') {
@@ -4829,7 +4855,11 @@ applyFnfIconEditorLayout();
                                 ? 'Cover Slide'
                                 : currentEvent.type === 'change-shader'
                                   ? 'Change Shader'
-                                  : 'Play Animation';
+                                  : currentEvent.type === 'icon-change'
+                                    ? 'Icon Change'
+                                    : currentEvent.type === 'strumline-editor'
+                                      ? 'Strumline Editor'
+                                      : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -4848,6 +4878,8 @@ applyFnfIconEditorLayout();
         <option value="subtitle">Subtitle</option>
         <option value="stage-event">Stage Event</option>
         <option value="saw-attack">Sawblade Attack (QT)</option>
+        <option value="icon-change">Icon Change</option>
+        <option value="strumline-editor">Strumline Editor</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
@@ -4946,7 +4978,45 @@ applyFnfIconEditorLayout();
         delete currentEvent.rimFeather;
         delete currentEvent.rimIntensity;
         delete currentEvent.ignoreBlack;
-        if (currentEvent.type === 'toggle-alt-idle') {
+        delete currentEvent.changeIcon;
+        delete currentEvent.targetIconLineId;
+        delete currentEvent.sourceIconLineId;
+        delete currentEvent.updateIconColor;
+        delete currentEvent.changeHealthbarOpacity;
+        delete currentEvent.hbOpacity;
+        delete currentEvent.hbEase;
+        delete currentEvent.hbDuration;
+        delete currentEvent.strumLineId;
+        delete currentEvent.editPos;
+        delete currentEvent.posX;
+        delete currentEvent.posEase;
+        delete currentEvent.posSpeed;
+        delete currentEvent.editOpacity;
+        delete currentEvent.opacity;
+        delete currentEvent.opacityEase;
+        delete currentEvent.opacitySpeed;
+        if (currentEvent.type === 'icon-change') {
+          const allLines = getSongStrumLines(song);
+          currentEvent.changeIcon = true;
+          currentEvent.targetIconLineId = allLines[0]?.id || 'opponent';
+          currentEvent.sourceIconLineId = allLines[1]?.id || allLines[0]?.id || 'player';
+          currentEvent.updateIconColor = true;
+          currentEvent.changeHealthbarOpacity = false;
+          currentEvent.hbOpacity = 1;
+          currentEvent.hbEase = 'linear';
+          currentEvent.hbDuration = 0.5;
+        } else if (currentEvent.type === 'strumline-editor') {
+          const allLines = getSongStrumLines(song);
+          currentEvent.strumLineId = allLines[0]?.id || 'opponent';
+          currentEvent.editPos = true;
+          currentEvent.posX = 0.5;
+          currentEvent.posEase = 'expoOut';
+          currentEvent.posSpeed = 0.5;
+          currentEvent.editOpacity = false;
+          currentEvent.opacity = 1;
+          currentEvent.opacityEase = 'linear';
+          currentEvent.opacitySpeed = 0.5;
+        } else if (currentEvent.type === 'toggle-alt-idle') {
 
           currentEvent.enableSing = true;
           currentEvent.enableIdle = true;
@@ -7293,6 +7363,286 @@ revertAllChk.addEventListener('change', () => {
 });
 
 formBody.appendChild(shaderContainer);
+} else if (currentEvent.type === 'icon-change') {
+  const container = document.createElement('div');
+  container.className = 'max-h-[260px] space-y-2.5 overflow-y-auto pr-1';
+
+  const buildLineSelect = (labelText, key, fallbackIdx) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+    wrap.appendChild(document.createTextNode(labelText));
+    const sel = document.createElement('select');
+    sel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+    lines.forEach((line, index) => {
+      const opt = document.createElement('option');
+      opt.value = line.id;
+      opt.textContent = formatStrumLineLabel(line, index);
+      sel.appendChild(opt);
+    });
+    const fallbackId = lines[fallbackIdx]?.id || lines[0]?.id || 'opponent';
+    sel.value = lines.some(l => l.id === currentEvent[key]) ? currentEvent[key] : fallbackId;
+    currentEvent[key] = sel.value;
+    sel.addEventListener('change', () => {
+      recordStudioHistory();
+      currentEvent[key] = sel.value;
+      scheduleStudioDraftSave();
+    });
+    wrap.appendChild(sel);
+    return wrap;
+  };
+
+  // Section 1: Swap Icon
+  const iconCard = document.createElement('div');
+  iconCard.className = 'space-y-2 rounded-md border border-sky-500/40 bg-black/65 p-2';
+  const swapChkLbl = document.createElement('label');
+  swapChkLbl.className = 'flex items-center gap-2 text-xs font-bold text-white cursor-pointer';
+  const swapChk = document.createElement('input');
+  swapChk.type = 'checkbox';
+  swapChk.checked = currentEvent.changeIcon !== false;
+  swapChk.className = 'h-4 w-4 accent-sky-400';
+  const swapBody = document.createElement('div');
+  swapBody.className = `space-y-1.5 pt-1 border-t border-slate-800${swapChk.checked ? '' : ' hidden'}`;
+
+  const colorChkLbl = document.createElement('label');
+  colorChkLbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer pt-0.5';
+  const colorChk = document.createElement('input');
+  colorChk.type = 'checkbox';
+  colorChk.checked = currentEvent.updateIconColor !== false;
+  colorChk.className = 'h-3.5 w-3.5 accent-sky-400';
+  colorChk.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.updateIconColor = colorChk.checked;
+    scheduleStudioDraftSave();
+  });
+  colorChkLbl.append(colorChk, document.createTextNode('Update Icon Color?'));
+
+  swapBody.append(
+    buildLineSelect('What icon to change:', 'targetIconLineId', 0),
+    buildLineSelect('What to change it to:', 'sourceIconLineId', 1),
+    colorChkLbl
+  );
+  swapChk.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.changeIcon = swapChk.checked;
+    swapBody.classList.toggle('hidden', !swapChk.checked);
+    scheduleStudioDraftSave();
+  });
+  swapChkLbl.append(swapChk, document.createTextNode('Swap Character Icon?'));
+  iconCard.append(swapChkLbl, swapBody);
+
+  // Section 2: Change Healthbar Opacity (including text)
+  const hbCard = document.createElement('div');
+  hbCard.className = 'space-y-2 rounded-md border border-emerald-500/40 bg-black/65 p-2';
+  const hbChkLbl = document.createElement('label');
+  hbChkLbl.className = 'flex items-center gap-2 text-xs font-bold text-white cursor-pointer';
+  const hbChk = document.createElement('input');
+  hbChk.type = 'checkbox';
+  hbChk.checked = Boolean(currentEvent.changeHealthbarOpacity);
+  hbChk.className = 'h-4 w-4 accent-emerald-400';
+  const hbBody = document.createElement('div');
+  hbBody.className = `space-y-1.5 pt-1 border-t border-slate-800${hbChk.checked ? '' : ' hidden'}`;
+
+  const opWrap = document.createElement('label');
+  opWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+  opWrap.appendChild(document.createTextNode('Healthbar & Text Opacity (0–1)'));
+  const opInp = document.createElement('input');
+  opInp.type = 'number';
+  opInp.min = '0';
+  opInp.max = '1';
+  opInp.step = '0.05';
+  opInp.value = Number.isFinite(Number(currentEvent.hbOpacity)) ? currentEvent.hbOpacity : 1;
+  opInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+  opInp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+  opInp.addEventListener('input', () => {
+    const v = parseFloat(opInp.value);
+    if (Number.isFinite(v)) currentEvent.hbOpacity = Math.max(0, Math.min(1, v));
+  });
+  opInp.addEventListener('change', () => {
+    const v = parseFloat(opInp.value);
+    currentEvent.hbOpacity = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+    opInp.value = currentEvent.hbOpacity;
+    scheduleStudioDraftSave();
+  });
+  opWrap.appendChild(opInp);
+
+  const easeWrap = document.createElement('label');
+  easeWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+  easeWrap.appendChild(document.createTextNode('Movement Type (Ease)'));
+  const easeSel = document.createElement('select');
+  easeSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+  [
+    ['linear', 'Linear'], ['instant', 'Instant'],
+    ['quadIn', 'Quad In'], ['quadOut', 'Quad Out'], ['quadInOut', 'Quad In/Out'],
+    ['cubeIn', 'Cube In'], ['cubeOut', 'Cube Out'], ['cubeInOut', 'Cube In/Out'],
+    ['sineIn', 'Sine In'], ['sineOut', 'Sine Out'], ['sineInOut', 'Sine In/Out'],
+    ['expoIn', 'Expo In'], ['expoOut', 'Expo Out'], ['expoInOut', 'Expo In/Out']
+  ].forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = t;
+    easeSel.appendChild(o);
+  });
+  easeSel.value = currentEvent.hbEase || 'linear';
+  easeSel.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.hbEase = easeSel.value;
+    scheduleStudioDraftSave();
+  });
+  easeWrap.appendChild(easeSel);
+
+  const durWrap = document.createElement('label');
+  durWrap.className = 'block space-y-1 text-[11px] text-slate-200';
+  durWrap.appendChild(document.createTextNode('Tween Duration (0–99s, 0 = instant)'));
+  const durInp = document.createElement('input');
+  durInp.type = 'number';
+  durInp.min = '0';
+  durInp.max = '99';
+  durInp.step = '0.05';
+  durInp.value = Number.isFinite(Number(currentEvent.hbDuration)) ? currentEvent.hbDuration : 0.5;
+  durInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+  durInp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+  durInp.addEventListener('input', () => {
+    const v = parseFloat(durInp.value);
+    if (Number.isFinite(v)) currentEvent.hbDuration = Math.max(0, Math.min(99, v));
+  });
+  durInp.addEventListener('change', () => {
+    const v = parseFloat(durInp.value);
+    currentEvent.hbDuration = Number.isFinite(v) ? Math.max(0, Math.min(99, v)) : 0.5;
+    durInp.value = currentEvent.hbDuration;
+    scheduleStudioDraftSave();
+  });
+  durWrap.appendChild(durInp);
+
+  hbBody.append(opWrap, easeWrap, durWrap);
+  hbChk.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.changeHealthbarOpacity = hbChk.checked;
+    hbBody.classList.toggle('hidden', !hbChk.checked);
+    scheduleStudioDraftSave();
+  });
+  hbChkLbl.append(hbChk, document.createTextNode('Change Healthbar Opacity? (Incl. Text)'));
+  hbCard.append(hbChkLbl, hbBody);
+
+  container.append(iconCard, hbCard);
+  formBody.appendChild(container);
+} else if (currentEvent.type === 'strumline-editor') {
+  const box = document.createElement('div');
+  box.className = 'max-h-[260px] space-y-2.5 overflow-y-auto pr-1';
+
+  const lineWrap = document.createElement('label');
+  lineWrap.className = 'block space-y-1 text-xs text-slate-200';
+  lineWrap.appendChild(document.createTextNode('Target Strumline'));
+  const lineSel = document.createElement('select');
+  lineSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+  lines.forEach((line, index) => {
+    const opt = document.createElement('option');
+    opt.value = line.id;
+    opt.textContent = formatStrumLineLabel(line, index);
+    lineSel.appendChild(opt);
+  });
+  lineSel.value = lines.some(l => l.id === currentEvent.strumLineId) ? currentEvent.strumLineId : (lines[0]?.id || 'opponent');
+  currentEvent.strumLineId = lineSel.value;
+  lineSel.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.strumLineId = lineSel.value;
+    scheduleStudioDraftSave();
+  });
+  lineWrap.appendChild(lineSel);
+  box.appendChild(lineWrap);
+
+  const EASE_LIST = [
+    ['linear', 'Linear'], ['instant', 'Instant'],
+    ['quadIn', 'Quad In'], ['quadOut', 'Quad Out'], ['quadInOut', 'Quad In/Out'],
+    ['cubeIn', 'Cube In'], ['cubeOut', 'Cube Out'], ['cubeInOut', 'Cube In/Out'],
+    ['sineIn', 'Sine In'], ['sineOut', 'Sine Out'], ['sineInOut', 'Sine In/Out'],
+    ['expoIn', 'Expo In'], ['expoOut', 'Expo Out'], ['expoInOut', 'Expo In/Out'],
+    ['backOut', 'Back Out'], ['bounceOut', 'Bounce Out']
+  ];
+
+  const makeEase = (labelText, key, defVal) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+    wrap.appendChild(document.createTextNode(labelText));
+    const sel = document.createElement('select');
+    sel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+    EASE_LIST.forEach(([v, t]) => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = t;
+      sel.appendChild(o);
+    });
+    sel.value = currentEvent[key] || defVal;
+    sel.addEventListener('change', () => {
+      recordStudioHistory();
+      currentEvent[key] = sel.value;
+      scheduleStudioDraftSave();
+    });
+    wrap.appendChild(sel);
+    return wrap;
+  };
+
+  const makeNum = (labelText, key, defVal, min, max, step) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'block space-y-1 text-[11px] text-slate-200';
+    wrap.appendChild(document.createTextNode(labelText));
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = String(min);
+    inp.max = String(max);
+    inp.step = String(step);
+    inp.value = Number.isFinite(Number(currentEvent[key])) ? currentEvent[key] : defVal;
+    inp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+    inp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+    inp.addEventListener('input', () => {
+      const v = parseFloat(inp.value);
+      if (Number.isFinite(v)) currentEvent[key] = Math.max(min, Math.min(max, v));
+    });
+    inp.addEventListener('change', () => {
+      const v = parseFloat(inp.value);
+      currentEvent[key] = Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : defVal;
+      inp.value = currentEvent[key];
+      scheduleStudioDraftSave();
+    });
+    wrap.appendChild(inp);
+    return wrap;
+  };
+
+  const buildToggleSection = (title, chkKey, accentClass, children) => {
+    const card = document.createElement('div');
+    card.className = `space-y-2 rounded-md border ${accentClass} bg-black/65 p-2`;
+    const lbl = document.createElement('label');
+    lbl.className = 'flex items-center gap-2 text-xs font-bold text-white cursor-pointer';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = Boolean(currentEvent[chkKey]);
+    chk.className = 'h-4 w-4 accent-amber-400';
+    const body = document.createElement('div');
+    body.className = `space-y-1.5 pt-1 border-t border-slate-800${chk.checked ? '' : ' hidden'}`;
+    children.forEach(c => body.appendChild(c));
+    chk.addEventListener('change', () => {
+      recordStudioHistory();
+      currentEvent[chkKey] = chk.checked;
+      body.classList.toggle('hidden', !chk.checked);
+      scheduleStudioDraftSave();
+    });
+    lbl.append(chk, document.createTextNode(title));
+    card.append(lbl, body);
+    return card;
+  };
+
+  box.append(
+    buildToggleSection('Edit Strumline Pos?', 'editPos', 'border-amber-500/40', [
+      makeNum('X Pos (0–1, 0.5 = middle)', 'posX', 0.5, 0, 1, 0.01),
+      makeEase('Movement Type', 'posEase', 'expoOut'),
+      makeNum('Movement Speed (0–99s)', 'posSpeed', 0.5, 0, 99, 0.05)
+    ]),
+    buildToggleSection('Edit Opacity?', 'editOpacity', 'border-cyan-500/40', [
+      makeNum('New opacity (0–1)', 'opacity', 1, 0, 1, 0.05),
+      makeEase('Movement Type', 'opacityEase', 'linear'),
+      makeNum('Movement Speed (0–99s)', 'opacitySpeed', 0.5, 0, 99, 0.05)
+    ])
+  );
+  formBody.appendChild(box);
 }
 scheduleStudioDraftSave();
     }
