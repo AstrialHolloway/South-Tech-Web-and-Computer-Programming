@@ -2382,27 +2382,32 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const sel = document.getElementById('select-char-preset');
       if (!sel) return;
       populateGroupedSelectOptions(sel, [
-        ['dad', 'Daddy Dearest'],
-        ['bf', 'Boyfriend'],
-        ['spooky', 'Skid & Pump'],
+        ['dad', 'Daddy Dearest (Shape)'],
+        ['bf', 'Boyfriend (Shape)'],
+        ['spooky', 'Skid & Pump (Shape)'],
         ['custom', 'Custom / Imported']
       ], githubPresetCatalog.characters, true);
 
       if (!sel.dataset.topScrollBound) {
         sel.dataset.topScrollBound = '1';
-        sel.addEventListener('pointerdown', () => {
+        const prepareReSelect = () => {
           const prevVal = sel.value;
-          const isBuiltIn = ['dad', 'bf', 'spooky', 'custom'].includes(prevVal);
-          if (isBuiltIn) {
-            sel.dataset.restoreBuiltInVal = prevVal;
+          if (prevVal && prevVal !== 'custom') {
+            sel.dataset.restorePrevVal = prevVal;
             sel.selectedIndex = -1;
           }
           sel.scrollTop = 0;
+        };
+        sel.addEventListener('pointerdown', prepareReSelect);
+        sel.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') prepareReSelect();
         });
         sel.addEventListener('blur', () => {
-          if (sel.selectedIndex === -1 && sel.dataset.restoreBuiltInVal) {
-            sel.value = sel.dataset.restoreBuiltInVal;
-          }
+          setTimeout(() => {
+            if (sel.selectedIndex === -1 && sel.dataset.restorePrevVal) {
+              sel.value = sel.dataset.restorePrevVal;
+            }
+          }, 0);
         });
       }
     }
@@ -2430,7 +2435,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           cloned.stageName = cloned.stageName || entry.name;
           cloned.cameraZoom = cloned.cameraZoom !== undefined ? clampStageCameraZoom(cloned.cameraZoom) : DEFAULT_STAGE_CAMERA_ZOOM;
           AppState.activeSong.customStage = cloned;
-          AppState.activeSong.stagePreset = entry.name;
+          AppState.activeSong.stagePreset = entry.id;
           EditorState.selectedStageId = cloned.items.length ? cloned.items[0].id : null;
           syncStageCameraZoomControls();
           syncStageOrganizationControls();
@@ -5625,8 +5630,25 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       if (preset.startsWith('gh-char:')) {
         const entry = githubPresetCatalog.characters.find(c => c.id === preset);
         if (!entry) return;
+        const selEl = document.getElementById('select-char-preset');
+        if (selEl) selEl.dataset.restorePrevVal = preset;
         try {
-          const data = JSON.parse(JSON.stringify(entry.data));
+          let freshData = entry.data;
+          if (entry.path) {
+            try {
+              const encodedPath = entry.path.split('/').map(encodeURIComponent).join('/');
+              const apiUrl = `https://github.com{encodedPath}?ref=main&_t=${Date.now()}`;
+              const res = await fetch(apiUrl, {
+                headers: { 'Accept': 'application/vnd.github.v3.raw' },
+                cache: 'no-store'
+              });
+              if (res.ok) {
+                freshData = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+                entry.data = freshData;
+              }
+            } catch (_) {}
+          }
+          const data = JSON.parse(JSON.stringify(freshData));
           validateCharacterImport(data);
           const importedIcon = data.icon === undefined
             ? null : normalizeCharacterIcons({ [target]: data.icon })[target];
@@ -5665,7 +5687,12 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
 
           if (importedIcon) setSongHealthIcon(song, target, importedIcon);
           EditorState.selectedCharShapeId = data.parts.length ? data.parts[data.parts.length - 1].id : null;
+          if (!song.characterPresets || typeof song.characterPresets !== 'object') song.characterPresets = {};
+          if (!String(target).startsWith('cov-')) {
+            song.characterPresets[target] = entry.id;
+          }
           updateStudioCustomBadge();
+          syncCharTargetOptions();
           syncCharOrganizationControls();
           syncSpriteSheetControls();
           fitEditorViewToStageCamera('char');
@@ -5673,7 +5700,11 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           syncCharPropPanel();
           renderCharEditorCanvas();
           SoundEngine.playMenuSFX('confirm');
-          showToast(`Loaded "${entry.name}" onto ${target.toUpperCase()}!`, '#26ff6b');
+          const hasCover = Boolean(song.customCharacters?.spriteSheets?.[`cov-${String(target).replace(/^cov-/, '')}`]);
+          showToast(
+            `Loaded "${entry.name}" onto ${target.toUpperCase()}${hasCover ? ' (+ Dark Cover)' : ''}!`,
+            '#26ff6b'
+          );
         } catch (err) {
           console.warn('Failed to apply GitHub character preset:', err);
           showToast(`Could not load character "${entry.name}": ${err.message}`, '#ff3355');

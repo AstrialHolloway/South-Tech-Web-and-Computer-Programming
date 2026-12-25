@@ -749,7 +749,7 @@
       },
       "Scared": {
         "fps": 24,
-        "looped": false,
+        "looped": true,
         "prefix": "Scared",
         "offsetX": 0,
         "offsetY": 0

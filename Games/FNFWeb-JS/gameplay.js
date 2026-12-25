@@ -984,11 +984,14 @@
           const fearAnim = Object.keys(merged).find(k => /^scared$/i.test(k))
             || Object.keys(merged).find(k => /scared|fear/i.test(k));
           if (fearAnim) {
+            const fearDurationSec = 1.35;
             GameState.linePoses[lineId] = {
               pose: -1,
               animation: fearAnim,
               revertToIdle: true,
-              timer: 1.35,
+              timer: fearDurationSec,
+              endTimeSec: fearDurationSec,
+              endSec: nowSec + fearDurationSec,
               startedAt: nowSec
             };
           }

@@ -540,6 +540,10 @@
         if (!song.customCharacters.meta) song.customCharacters.meta = {};
 
         for (const [target, ref] of Object.entries(charRefs)) {
+          if (String(target).startsWith('cov-')) {
+            if (song.characterPresets) delete song.characterPresets[target];
+            continue;
+          }
           if (typeof ref !== 'string' || !ref.trim()) continue;
           const charEntry = findGithubCatalogMatch(githubPresetCatalog.characters, ref);
           if (!charEntry || !charEntry.data) continue;
@@ -1603,19 +1607,22 @@
       if (splashSkinName && splashSkinName !== 'Custom Note Splash') payload.splashSkin = splashSkinName;
       if (s.customNoteSkin) payload.customNoteSkin = s.customNoteSkin;
       if (s.customSplashSkin) payload.customSplashSkin = s.customSplashSkin;
-      // Link to external stage JSON if matched in GitHub catalog; otherwise embed customStage
-      let linkedStageName = typeof s.stagePreset === 'string' ? s.stagePreset.trim() : '';
-      if (!linkedStageName && s.customStage && typeof githubPresetCatalog !== 'undefined') {
-        const stageMatch = findGithubCatalogMatch(githubPresetCatalog.stages, s.customStage.presetId || s.customStage.stageName || '');
-        if (stageMatch) linkedStageName = stageMatch.name;
+      // Link to external stage JSON by unique presetId/path if matched in GitHub catalog; otherwise embed customStage
+      let linkedStageRef = typeof s.stagePreset === 'string' ? s.stagePreset.trim() : '';
+      if (s.customStage && typeof githubPresetCatalog !== 'undefined') {
+        const stageMatch = findGithubCatalogMatch(
+          githubPresetCatalog.stages,
+          s.customStage.presetId || linkedStageRef || s.customStage.stageName || ''
+        );
+        if (stageMatch) linkedStageRef = stageMatch.id;
       }
-      if (linkedStageName) {
-        payload.stagePreset = linkedStageName;
+      if (linkedStageRef) {
+        payload.stagePreset = linkedStageRef;
       } else if (s.customStage && s.customStage.modified) {
         payload.customStage = s.customStage;
       }
 
-      // Link each character slot to its GitHub character JSON if matched; only embed unlinked custom slots
+      // Link each character slot to its exact GitHub character presetId/path; only embed unlinked custom slots
       const linkedChars = { ...(s.characterPresets && typeof s.characterPresets === 'object' ? s.characterPresets : {}) };
       const allTargets = new Set([
         'opponent',
@@ -1629,13 +1636,12 @@
           delete linkedChars[target];
           return;
         }
-        if (linkedChars[target]) return;
         const meta = s.customCharacters?.meta?.[target];
         const sheet = s.customCharacters?.spriteSheets?.[target];
-        const candidateRef = meta?.presetId || sheet?.presetId || meta?.characterName || sheet?.characterName || '';
+        const candidateRef = meta?.presetId || sheet?.presetId || linkedChars[target] || meta?.characterName || sheet?.characterName || '';
         if (candidateRef && typeof githubPresetCatalog !== 'undefined') {
           const charMatch = findGithubCatalogMatch(githubPresetCatalog.characters, candidateRef);
-          if (charMatch) linkedChars[target] = charMatch.name;
+          if (charMatch) linkedChars[target] = charMatch.id;
         }
       });
 
