@@ -2185,10 +2185,13 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     function isValidGithubIconPresetPath(path) {
       const parts = String(path || '').split('/').filter(Boolean);
       if (parts.length < 3) return false;
-      const parentDir = parts[parts.length - 2].toLowerCase();
-      const grandParentDir = parts[parts.length - 3].toLowerCase();
-      return (parentDir === 'icons' || parentDir === 'icon') &&
-             (grandParentDir === 'images' || grandParentDir === 'image');
+      const dirs = parts.slice(0, -1).map(p => p.toLowerCase());
+      for (let i = 0; i < dirs.length - 1; i++) {
+        if ((dirs[i] === 'images' || dirs[i] === 'image') && (dirs[i + 1] === 'icons' || dirs[i + 1] === 'icon')) {
+          return true;
+        }
+      }
+      return false;
     }
 
     async function loadGithubStageAndCharacterPresets(forceRefresh = false) {
@@ -2742,7 +2745,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       return getShapeBounds(part, getCharacterPartMatrix(part, character, rig));
     }
 
-    function getEditorCameraOffset(tab, canvas) {
+    function getEditorCameraOffset(tab, canvas, camBox = null) {
       const view = getEditorViewportState(tab);
       const fitMult = tab === 'char'
         ? (Boolean(document.getElementById('chk-char-cam-frame')?.checked) ? 0.86 : 1)
@@ -2752,9 +2755,16 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const { scale } = computeCanvasViewportTransform(cw, ch, fitMult, view);
       const cameraZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(AppState.activeSong) : 1;
       const totalScale = (scale * cameraZoom) || 1;
+
+      const panCamX = -(Number(view.panX) || 0) / totalScale;
+      const panCamY = -(Number(view.panY) || 0) / totalScale;
+
+      const targetCamX = camBox && Number.isFinite(camBox.cx) ? (camBox.cx - 640) : 0;
+      const targetCamY = camBox && Number.isFinite(camBox.cy) ? (camBox.cy - 360) : 0;
+
       return {
-        x: -(Number(view.panX) || 0) / totalScale,
-        y: -(Number(view.panY) || 0) / totalScale
+        x: panCamX + targetCamX,
+        y: panCamY + targetCamY
       };
     }
 
@@ -3028,7 +3038,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
       const camBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
       const nowSec = performance.now() / 1000;
-      const camOffset = getEditorCameraOffset('stage', canvas);
+      const camOffset = getEditorCameraOffset('stage', canvas, camBox);
       window._editorCamOffset = camOffset;
       stagePreviewRig = getCharacterRigTransform(-1, nowSec, AppState.activeSong.bpm || 120);
       renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
@@ -3137,7 +3147,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const items = AppState.activeSong.customStage.items;
       let hitItem = false;
       // Pick topmost item near cursor
-      const camOffset = getEditorCameraOffset('stage', stageCanvasEl);
+      const showCamFrame = Boolean(document.getElementById('chk-stage-cam-frame')?.checked);
+      const activeCamBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
+      const camOffset = getEditorCameraOffset('stage', stageCanvasEl, activeCamBox);
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         const b = getStageItemBounds(it, camOffset.x, camOffset.y);
@@ -3175,7 +3187,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       if (!EditorState.draggingItem) return;
       if (EditorState.activeTab === 'stage') {
         const { lx, ly } = getStageCanvasLogicalCoords(e);
-        const camOffset = getEditorCameraOffset('stage', stageCanvasEl);
+        const showCamFrame = Boolean(document.getElementById('chk-stage-cam-frame')?.checked);
+        const activeCamBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
+        const camOffset = getEditorCameraOffset('stage', stageCanvasEl, activeCamBox);
         const { dx, dy } = getItemScrollOffset(EditorState.draggingItem, camOffset.x, camOffset.y);
         const x = Math.round((lx - dx) - EditorState.dragOffsetX);
         const y = Math.round((ly - dy) - EditorState.dragOffsetY);

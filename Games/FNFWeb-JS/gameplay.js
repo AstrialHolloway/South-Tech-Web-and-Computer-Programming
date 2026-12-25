@@ -2153,19 +2153,37 @@
         GameState.lineAltIdle = {};
         const introOffsetMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
         const startSongMs = -introOffsetMs;
+        const heldTargets = new Set();
         for (const ev of GameState.chartEvents) {
-          if (ev.time < startSongMs) continue;
+          const evTime = Number(ev?.time);
+          if (!Number.isFinite(evTime) || evTime < startSongMs) continue;
           if (ev.type === 'play-animation' && ev.holdFirstFrameBefore &&
               typeof ev.lineId === 'string' && typeof ev.animation === 'string' && ev.animation &&
-              !GameState.linePoses[ev.lineId]) {
-            GameState.linePoses[ev.lineId] = {
-              pose: -1,
-              timer: Infinity,
-              revertToIdle: false,
-              isHoldFirstFrame: true,
-              animation: ev.animation,
-              frameIndex: 0
-            };
+              !heldTargets.has(ev.lineId)) {
+            heldTargets.add(ev.lineId);
+            if (ev.lineId.startsWith('att:')) {
+              const parts = ev.lineId.split(':');
+              const ownerSheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, parts[1]) : null;
+              const attId = parts.slice(2).join(':');
+              const att = Array.isArray(ownerSheet?.attachments)
+                ? ownerSheet.attachments.find(a => a && (a.id === attId || a.name === attId))
+                : null;
+              if (att) {
+                att._activeAnimation = ev.animation;
+                att._holdFirstFrame = true;
+                att._revertToIdle = false;
+                att._startedAt = 0;
+              }
+            } else {
+              GameState.linePoses[ev.lineId] = {
+                pose: -1,
+                timer: Infinity,
+                revertToIdle: false,
+                isHoldFirstFrame: true,
+                animation: ev.animation,
+                frameIndex: 0
+              };
+            }
           }
         }
         GameState.judgementPopup = null;
@@ -3008,7 +3026,17 @@
       const effectiveCamSpeed = baseStageCamSpeed * (Number(GameState.camSpeedMult) > 0 ? Number(GameState.camSpeedMult) : 1) * centerSpeedMult;
       const camLerp = Math.min(1, Math.max(0, 1 - Math.exp(-effectiveCamSpeed * dt)));
 
-      if (Number.isFinite(GameState.targetCamX) && Number.isFinite(GameState.targetCamY)) {
+      const hasPosTween = typeof CameraController !== 'undefined' &&
+        Array.isArray(CameraController.tweens) &&
+        CameraController.tweens.some(tw => tw.prop === 'x' || tw.prop === 'y');
+
+      if (hasPosTween) {
+        CameraController.update(stageNowSec, Boolean(GameState.paused || countdownMode));
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+        GameState.targetCamX = CameraController.x;
+        GameState.targetCamY = CameraController.y;
+      } else if (Number.isFinite(GameState.targetCamX) && Number.isFinite(GameState.targetCamY)) {
         GameState.camX += (GameState.targetCamX - GameState.camX) * camLerp;
         GameState.camY += (GameState.targetCamY - GameState.camY) * camLerp;
         if (typeof CameraController !== 'undefined') {
@@ -3016,7 +3044,9 @@
           CameraController.y = GameState.camY;
         }
       } else if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
-        CameraController.update(dt);
+        CameraController.update(stageNowSec, Boolean(GameState.paused || countdownMode));
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
       }
 
       const camX = Number.isFinite(GameState.camX) ? GameState.camX : 640;

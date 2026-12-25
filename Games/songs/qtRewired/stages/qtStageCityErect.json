@@ -18,7 +18,8 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "originTopLeft": false,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 1
     },
     {
       "id": "st-image-1797353135156-864",
@@ -36,7 +37,30 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 2
+    },
+    {
+      "id": "st-image-1798168544199-530",
+      "type": "image",
+      "name": "clouds",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/qtRewired/images/stages/erectCity/clouds.png",
+      "x": -829,
+      "y": -716,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 0.4,
+      "scrollY": 0.4,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "zIndex": 3,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "originTopLeft": true,
+      "tileX": true,
+      "velocityX": 50,
+      "bobSpeed": 1
     },
     {
       "id": "st-sprite-1797353514055-558",
@@ -686,7 +710,8 @@
             "name": "stars instancia 10027"
           }
         ]
-      }
+      },
+      "zIndex": 4
     },
     {
       "id": "st-image-1797558524996-404",
@@ -704,7 +729,8 @@
       "cornerRadius": 0,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 5
     },
     {
       "id": "st-image-1797558607859-956",
@@ -722,7 +748,8 @@
       "cornerRadius": 0,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 6
     },
     {
       "id": "st-image-1797558704003-37",
@@ -740,7 +767,8 @@
       "cornerRadius": 0,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 7
     },
     {
       "id": "st-image-1797353404196-577",
@@ -758,7 +786,8 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 8
     },
     {
       "id": "st-image-1797558809324-169",
@@ -776,7 +805,8 @@
       "cornerRadius": 0,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 9
     },
     {
       "id": "st-image-1797353257120-185",
@@ -794,7 +824,8 @@
       "scrollY": 0.8,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 10
     },
     {
       "id": "st-image-1797353185693-295",
@@ -812,7 +843,8 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 11
     },
     {
       "id": "st-image-1797997951752-788",
@@ -830,7 +862,8 @@
       "blend": "add",
       "rotation": 0,
       "cornerRadius": 0,
-      "originTopLeft": true
+      "originTopLeft": true,
+      "zIndex": 12
     },
     {
       "id": "st-sprite-1797562200828-664",
@@ -1531,7 +1564,8 @@
             "name": "flower wind instancia 10019"
           }
         ]
-      }
+      },
+      "zIndex": 13
     },
     {
       "id": "st-sprite-1797562019893-852",
@@ -2232,7 +2266,8 @@
             "name": "grass wind instancia 10019"
           }
         ]
-      }
+      },
+      "zIndex": 14
     },
     {
       "id": "st-sprite-1797562512036-101",
@@ -2933,7 +2968,8 @@
             "name": "poster instancia 10019"
           }
         ]
-      }
+      },
+      "zIndex": 15
     },
     {
       "id": "char-gf",
@@ -2971,49 +3007,11 @@
         "rimDistance": 4,
         "rimFeather": 1.5,
         "rimAngle": -90,
-        "ignoreBlack": true
-      },
-      "isGfCharacter": true
-    },
-    {
-      "id": "char-opponent",
-      "type": "character",
-      "role": "opponent",
-      "name": "Opponent Character",
-      "x": 305,
-      "y": 1289,
-      "scaleX": 1,
-      "scaleY": 1,
-      "opacity": 1,
-      "rotation": 0,
-      "cornerRadius": 0,
-      "scrollX": 1,
-      "scrollY": 1,
-      "coordinateSpace": "vslice",
-      "originTopLeft": false,
-      "blend": "normal",
-      "shader": {
-        "deltaScale": true,
-        "brightness": -40,
-        "contrast": 0,
-        "saturation": -20,
-        "hue": -25,
-        "blur": 0,
-        "tintEnabled": false,
-        "tintColor": "#2e1a47",
-        "tintAlpha": 0,
-        "bloomEnabled": false,
-        "bloomIntensity": 0.45,
-        "bloomRadius": 16,
-        "rimEnabled": true,
-        "rimColor": "#c863b9",
-        "rimIntensity": 0.75,
-        "rimDistance": 13,
-        "rimFeather": 0,
-        "rimAngle": 0,
         "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "isGfCharacter": true,
+      "zIndex": 16
     },
     {
       "id": "char-player",
@@ -3050,10 +3048,52 @@
         "rimIntensity": 0.75,
         "rimDistance": 13,
         "rimFeather": 0,
+        "rimAngle": 45,
+        "rimThreshold": 0.1,
+        "ignoreBlack": true
+      },
+      "zIndex": 17
+    },
+    {
+      "id": "char-opponent",
+      "type": "character",
+      "role": "opponent",
+      "name": "Opponent Character",
+      "x": 305,
+      "y": 1289,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "originTopLeft": false,
+      "blend": "normal",
+      "shader": {
+        "deltaScale": true,
+        "brightness": -40,
+        "contrast": 0,
+        "saturation": -20,
+        "hue": -25,
+        "blur": 0,
+        "tintEnabled": false,
+        "tintColor": "#2e1a47",
+        "tintAlpha": 0,
+        "bloomEnabled": false,
+        "bloomIntensity": 0.45,
+        "bloomRadius": 16,
+        "rimEnabled": true,
+        "rimColor": "#c863b9",
+        "rimIntensity": 0.75,
+        "rimDistance": 13,
+        "rimFeather": 0,
         "rimAngle": 180,
         "rimThreshold": 0.1,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 18
     },
     {
       "id": "st-image-1797353450662-27",
@@ -3071,7 +3111,8 @@
       "scrollY": 1.03,
       "coordinateSpace": "vslice",
       "originTopLeft": true,
-      "blend": "normal"
+      "blend": "normal",
+      "zIndex": 19
     },
     {
       "id": "st-image-1797997868094-178",
@@ -3089,7 +3130,8 @@
       "blend": "overlay",
       "rotation": 0,
       "cornerRadius": 0,
-      "originTopLeft": true
+      "originTopLeft": true,
+      "zIndex": 20
     },
     {
       "id": "st-image-1797997734801-938",
@@ -3107,7 +3149,8 @@
       "blend": "add",
       "rotation": 0,
       "cornerRadius": 0,
-      "originTopLeft": true
+      "originTopLeft": true,
+      "zIndex": 21
     }
   ],
   "cameraPositions": {

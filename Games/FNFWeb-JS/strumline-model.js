@@ -545,24 +545,8 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
   if (event.type === 'character-focus' || event.type === 'camera-movement') {
     if (event.allowCameraMovement === false) return true;
     if (typeof CameraController !== 'undefined') {
-      const targetId = event.target || event.lineId || 'opponent';
-      const targetPos = CameraController.getCharacterTarget(song, targetId);
-      const baseStageSpeed = typeof getStageCamSpeed === 'function'
-        ? Math.max(0.1, Number(getStageCamSpeed(song)) || 8)
-        : 8;
-      const speedMult = Number.isFinite(Number(event.camSpeed)) && Number(event.camSpeed) > 0
-        ? Number(event.camSpeed)
-        : 1;
-      const effectiveSpeed = baseStageSpeed * speedMult;
-      const dur = Number.isFinite(Number(event.duration)) && Number(event.duration) >= 0
-        ? Number(event.duration)
-        : (3.2 / effectiveSpeed);
-      const ease = event.ease || 'quadOut';
-      const offX = Number.isFinite(Number(event.offsetX)) ? Number(event.offsetX) : 0;
-      const offY = Number.isFinite(Number(event.offsetY)) ? Number(event.offsetY) : 0;
       CameraController.locked = false;
-      CameraController.tweenTo('x', targetPos.x + offX, dur, ease, nowSec);
-      CameraController.tweenTo('y', targetPos.y + offY, dur, ease, nowSec);
+      CameraController.tweens = CameraController.tweens.filter(tw => tw.prop !== 'x' && tw.prop !== 'y');
       return true;
     }
     return false;
@@ -608,6 +592,7 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
       ? ownerSheet.attachments.find(a => a && (a.id === attId || a.name === attId))
       : null;
     if (!att) return false;
+    delete att._holdFirstFrame;
     att._activeAnimation = event.animation;
     att._activeLooping = event.looping !== undefined ? Boolean(event.looping) : (att.looping !== false);
     att._revertToIdle = event.revertToIdle !== false;

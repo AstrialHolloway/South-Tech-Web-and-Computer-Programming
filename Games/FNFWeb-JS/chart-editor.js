@@ -2261,8 +2261,10 @@ applyFnfIconEditorLayout();
       if (Array.isArray(song.customStage.items)) {
         song.customStage.items.forEach(item => {
           if (!item || typeof item !== 'object') return;
-          if (!Number.isFinite(Number(item.scrollX))) item.scrollX = 1;
-          if (!Number.isFinite(Number(item.scrollY))) item.scrollY = 1;
+          const sx = (item.scrollX !== undefined && item.scrollX !== null && String(item.scrollX).trim() !== '') ? Number(item.scrollX) : NaN;
+          const sy = (item.scrollY !== undefined && item.scrollY !== null && String(item.scrollY).trim() !== '') ? Number(item.scrollY) : NaN;
+          item.scrollX = Number.isFinite(sx) ? sx : 1;
+          item.scrollY = Number.isFinite(sy) ? sy : 1;
           if (!Number.isFinite(Number(item.scaleX))) item.scaleX = 1;
           if (!Number.isFinite(Number(item.scaleY))) item.scaleY = 1;
           if (!Number.isFinite(Number(item.x))) item.x = 0;
@@ -7774,10 +7776,14 @@ scheduleStudioDraftSave();
         }
       }
 
-      if (!latestPlayAnim && !latestNote && Array.isArray(song?.events)) {
+      const isPausedAtZeroHold = !MediaController.isPlaying && curMs <= 0 &&
+        latestPlayAnim && latestPlayAnim.holdFirstFrameBefore && Number(latestPlayAnim.time) === 0;
+      if ((!latestPlayAnim || isPausedAtZeroHold) && !latestNote && Array.isArray(song?.events)) {
         const lineId = typeof line === 'object' ? line?.id : line;
         const upcomingHoldStart = song.events
-          .filter(ev => ev && ev.type === 'play-animation' && ev.holdFirstFrameBefore && ev.time > curMs && ev.lineId === lineId && typeof ev.animation === 'string' && ev.animation)
+          .filter(ev => ev && ev.type === 'play-animation' && ev.holdFirstFrameBefore &&
+            (ev.time > curMs || (!MediaController.isPlaying && curMs <= 0 && Number(ev.time) === 0)) &&
+            ev.lineId === lineId && typeof ev.animation === 'string' && ev.animation)
           .sort((a, b) => a.time - b.time)[0];
         if (upcomingHoldStart) {
           return {

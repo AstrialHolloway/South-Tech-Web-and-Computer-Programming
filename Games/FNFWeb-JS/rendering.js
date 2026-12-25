@@ -596,9 +596,11 @@
           rawIndex = 0;
         }
 
-        const frameIndex = isLooped
-          ? ((rawIndex % frames.length) + frames.length) % frames.length
-          : Math.min(frames.length - 1, Math.max(0, rawIndex));
+        const frameIndex = att._holdFirstFrame
+          ? 0
+          : isLooped
+            ? ((rawIndex % frames.length) + frames.length) % frames.length
+            : Math.min(frames.length - 1, Math.max(0, rawIndex));
 
         const attX = x + (Number(att.offsetX) || 0) * (scaleX || 1);
         const attY = y + (Number(att.offsetY) || 0) * (scaleY || 1);
@@ -2791,8 +2793,23 @@ function findLoopAnimationName(sheet, animName) {
         return za - zb;
       });
 
-      const camOffsetX = camX - 640;
-      const camOffsetY = camY - 360;
+      const livePanX = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
+        ? (Number(ChartEventController.camera && ChartEventController.camera.panX) || 0)
+        : 0;
+      const livePanY = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
+        ? (Number(ChartEventController.camera && ChartEventController.camera.panY) || 0)
+        : 0;
+      const liveZoom = cameraApplied && typeof GameState !== 'undefined' && Number.isFinite(GameState.cameraZoom)
+        ? Math.max(0.2, GameState.cameraZoom + (typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.zoomOffset) || 0) : 0))
+        : effectiveZoom;
+      const liveCamX = cameraApplied && typeof GameState !== 'undefined' && Number.isFinite(GameState.camX)
+        ? GameState.camX - livePanX / liveZoom
+        : camX;
+      const liveCamY = cameraApplied && typeof GameState !== 'undefined' && Number.isFinite(GameState.camY)
+        ? GameState.camY - livePanY / liveZoom
+        : camY;
+      const camOffsetX = liveCamX - 640;
+      const camOffsetY = liveCamY - 360;
       const sawPaused = typeof GameState !== 'undefined' && Boolean(GameState.paused);
       let sawBehindDrawn = false;
       let sawFrontDrawn = false;
@@ -2984,8 +3001,9 @@ function findLoopAnimationName(sheet, animName) {
             sawFrontDrawn = true;
           }
         } else if (item.type === 'image') {
-          const asset = getImageAsset(item.url);
+          const asset = getImageAsset(item.url || item.imageUrl);
           if (asset && asset.loaded) {
+            const drawImg = asset.stageBitmap || asset.bitmap || asset.image;
             const safeTime = (Number.isFinite(nowSec) ? nowSec : performance.now() / 1000) + (Number(item.bobPhase) || 0);
             const velX = Number(item.velocityX) || 0;
             const velY = Number(item.velocityY) || 0;
@@ -3017,13 +3035,13 @@ function findLoopAnimationName(sheet, animName) {
                 const endY = item.tileY ? (imgAnchorY + spanH) : (imgAnchorY + 1);
                 for (let tx = startX; tx < endX; tx += nw) {
                   for (let ty = startY; ty < endY; ty += nh) {
-                    targetCtx.drawImage(asset.image, tx, ty);
+                    targetCtx.drawImage(drawImg, tx, ty, nw, nh);
                   }
                 }
               } else {
                 const driftX = velX !== 0 ? (safeTime * velX) : 0;
                 const driftY = velY !== 0 ? (safeTime * velY) : 0;
-                targetCtx.drawImage(asset.image, imgAnchorX + driftX, imgAnchorY + driftY);
+                targetCtx.drawImage(drawImg, imgAnchorX + driftX, imgAnchorY + driftY, nw, nh);
               }
             });
             ctx.restore();
@@ -3322,9 +3340,7 @@ function findLoopAnimationName(sheet, animName) {
             Array.from(sel.options).some(opt => /custom drawing/i.test(opt.textContent))
           );
 
-      const builtInEntries = Object.keys(healthIconPresets)
-        .sort((a, b) => formatHealthIconDisplayName(a).localeCompare(formatHealthIconDisplayName(b)))
-        .map(key => [key, formatHealthIconDisplayName(healthIconPresets[key].label || key)]);
+      const builtInEntries = [];
 
       const ghIcons = (typeof githubPresetCatalog !== 'undefined' && Array.isArray(githubPresetCatalog.icons))
         ? githubPresetCatalog.icons
@@ -3364,39 +3380,10 @@ function findLoopAnimationName(sheet, animName) {
     }
 
     async function loadGithubHealthIconPresets() {
-      try {
-        const apiUrl = ['https:/', 'api' + '.github.com', 'repos', 'AstrialHolloway', 'South-Tech-Web-and-Computer-Programming', 'contents', 'Games', 'songs', 'baseGame', 'images', 'Icons'].join('/');
-        const res = await fetch(apiUrl, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
-        if (!res.ok) return;
-        const entries = await res.json();
-        if (!Array.isArray(entries)) return;
-
-        entries.forEach(item => {
-          if (!item || item.type !== 'file' || !/\.(png|gif|webp)$/i.test(item.name)) return;
-          const cleanKey = formatHealthIconDisplayName(item.name).toLowerCase();
-          if (!cleanKey) return;
-          const rawUrl = healthIconPresetBaseUrl + encodeURIComponent(item.name);
-          if (!Object.prototype.hasOwnProperty.call(healthIconPresets, cleanKey)) {
-            const isPixel = /pixel|senpai|spirit/i.test(cleanKey);
-            healthIconPresets[cleanKey] = {
-              preset: cleanKey,
-              label: formatHealthIconDisplayName(item.name),
-              image: rawUrl,
-              flip: /^bf(?:$|[-_])/i.test(cleanKey),
-              scale: 2,
-              offsetX: 0,
-              offsetY: 0,
-              ...(isPixel ? { noAntialias: true } : {}),
-              healthColor: '#a1a1a1'
-            };
-          } else {
-            healthIconPresets[cleanKey].image = rawUrl;
-          }
-        });
-        populateHealthIconPresetSelects();
-      } catch (err) {
-        console.warn('Could not scan GitHub Icons folder:', err);
+      if (typeof loadGithubStageAndCharacterPresets === 'function') {
+        await loadGithubStageAndCharacterPresets();
       }
+      populateHealthIconPresetSelects();
     }
 
     if (document.readyState === 'loading') {
