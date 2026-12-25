@@ -6634,26 +6634,29 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       const target = EditorState.selectedCharTarget;
       const baseTarget = String(target || 'opponent').startsWith('cov-') ? String(target).slice(4) : target;
       try {
-        const spriteSheet = getCharacterSpriteSheet(AppState.activeSong, target);
-        const cleanSpriteSheet = sanitizeSpriteSheetForExport(spriteSheet);
-        // If exporting a base character (not already a cov- target), attach its paired cover character if one exists
-        if (cleanSpriteSheet && !String(target).startsWith('cov-')) {
-          const covSheet = getCharacterSpriteSheet(AppState.activeSong, `cov-${baseTarget}`);
-          const cleanCovSheet = sanitizeSpriteSheetForExport(covSheet);
-          if (cleanCovSheet) {
-            cleanSpriteSheet.coverSheet = cleanCovSheet;
-          }
-        }
-        const meta = AppState.activeSong?.customCharacters?.meta?.[target] || {};
-        const charName = (meta.characterName || spriteSheet?.characterName || '').trim();
-        const secName = (meta.sectionName || spriteSheet?.sectionName || '').trim();
+        const isCoverTarget = String(target || '').startsWith('cov-');
+        const mainSheet = getCharacterSpriteSheet(AppState.activeSong, baseTarget);
+        const covSheet = getCharacterSpriteSheet(AppState.activeSong, `cov-${baseTarget}`);
+        const cleanMainSheet = sanitizeSpriteSheetForExport(mainSheet);
+        const cleanCovSheet = sanitizeSpriteSheetForExport(covSheet);
+        const exportedSpriteSheet = cleanMainSheet || cleanCovSheet
+          ? {
+              ...(cleanMainSheet || { format: 'sparrow', pngUrl: '', xmlUrl: '', animations: {} }),
+              ...(cleanCovSheet ? { coverSheet: cleanCovSheet } : {})
+            }
+          : null;
+
+        const meta = AppState.activeSong?.customCharacters?.meta?.[baseTarget] ||
+          AppState.activeSong?.customCharacters?.meta?.[target] || {};
+        const charName = (meta.characterName || mainSheet?.characterName || covSheet?.characterName || '').trim();
+        const secName = (meta.sectionName || mainSheet?.sectionName || covSheet?.sectionName || '').trim();
         const characterJson = {
           version: 1,
           ...(charName ? { characterName: charName } : {}),
           ...(secName ? { sectionName: secName } : {}),
-          parts: cleanSpriteSheet ? [] : getActiveCharacterShapes(),
-          icon: getHealthIcon(AppState.activeSong, target),
-          ...(cleanSpriteSheet ? { spriteSheet: cleanSpriteSheet } : {})
+          parts: exportedSpriteSheet ? [] : getCharTargetParts(baseTarget),
+          icon: getHealthIcon(AppState.activeSong, baseTarget),
+          ...(exportedSpriteSheet ? { spriteSheet: exportedSpriteSheet } : {})
         };
         const blob = new Blob([JSON.stringify(characterJson, null, 2)], {
           type: 'application/json'

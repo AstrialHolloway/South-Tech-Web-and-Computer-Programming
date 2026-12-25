@@ -1606,6 +1606,10 @@
         ...Object.keys(s.customCharacters?.lines || {})
       ]);
       allTargets.forEach(target => {
+        if (String(target).startsWith('cov-')) {
+          delete linkedChars[target];
+          return;
+        }
         if (linkedChars[target]) return;
         const meta = s.customCharacters?.meta?.[target];
         const sheet = s.customCharacters?.spriteSheets?.[target];
