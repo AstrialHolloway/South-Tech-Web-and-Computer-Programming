@@ -7,8 +7,8 @@
       "id": "bg-sky",
       "type": "builtInBg",
       "name": "Stage Backdrop & Spotlights",
-      "x": 640,
-      "y": 360,
+      "x": 821.5,
+      "y": 800,
       "scaleX": 1,
       "scaleY": 1,
       "opacity": 0,
@@ -17,7 +17,8 @@
       "coordinateSpace": "vslice",
       "blend": "normal",
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "zIndex": 1
     },
     {
       "id": "st-shape-1797974230015-892",
@@ -45,7 +46,8 @@
       "cropDir": "top",
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "originTopLeft": true
+      "originTopLeft": true,
+      "zIndex": 2
     },
     {
       "id": "st-sprite-1797974126832-443",
@@ -342,6 +344,8 @@
       ],
       "isTextureAtlas": false,
       "atlasData": null,
+      "originTopLeft": true,
+      "cornerRadius": 0,
       "_animKeys": [
         "bgtrees"
       ],
@@ -481,8 +485,7 @@
           }
         ]
       },
-      "originTopLeft": true,
-      "cornerRadius": 0
+      "zIndex": 3
     },
     {
       "id": "st-image-1797974073572-598",
@@ -500,7 +503,8 @@
       "blend": "normal",
       "originTopLeft": true,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "zIndex": 4
     },
     {
       "id": "st-image-1797974011521-688",
@@ -518,7 +522,28 @@
       "blend": "normal",
       "originTopLeft": true,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "zIndex": 5
+    },
+    {
+      "id": "char-gf",
+      "type": "character",
+      "role": "custom",
+      "lineId": "gf",
+      "name": "GF Character",
+      "x": 821.5,
+      "y": 800,
+      "scaleX": 1,
+      "scaleY": 1,
+      "opacity": 1,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "zIndex": 6,
+      "isGfCharacter": true
     },
     {
       "id": "char-player",
@@ -556,7 +581,8 @@
         "rimFeather": 2.5,
         "rimAngle": -90,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 7
     },
     {
       "id": "char-opponent",
@@ -594,7 +620,8 @@
         "rimFeather": 2.5,
         "rimAngle": -90,
         "ignoreBlack": true
-      }
+      },
+      "zIndex": 8
     },
     {
       "id": "st-image-1797973964284-915",
@@ -612,7 +639,8 @@
       "blend": "normal",
       "rotation": 0,
       "cornerRadius": 0,
-      "originTopLeft": true
+      "originTopLeft": true,
+      "zIndex": 9
     },
     {
       "id": "st-image-1797973910719-64",
@@ -630,7 +658,8 @@
       "blend": "normal",
       "originTopLeft": true,
       "rotation": 0,
-      "cornerRadius": 0
+      "cornerRadius": 0,
+      "zIndex": 10
     }
   ],
   "groups": [],
@@ -653,5 +682,7 @@
   "lightningMode": "erect",
   "stageName": "spookyMansionErect (Sprites)",
   "subCategory": "Week 2",
-  "sectionName": "Base Game"
+  "sectionName": "Base Game",
+  "presetId": "gh-stage:baseGame/stages/spookyMansionErect.json",
+  "_fromPreset": "spookyMansionErect (Sprites)"
 }

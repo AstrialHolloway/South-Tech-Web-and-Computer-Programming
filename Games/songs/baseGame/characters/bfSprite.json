@@ -749,7 +749,7 @@
       },
       "Scared": {
         "fps": 24,
-        "looped": false,
+        "looped": true,
         "prefix": "Scared",
         "offsetX": 0,
         "offsetY": 0
@@ -818,7 +818,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "idle",
+    "previewAnimation": "Scared",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -832,6 +832,7 @@
     },
     "characterName": "Boyfriend",
     "sectionName": "Base Game",
+    "presetId": "gh-char:baseGame/characters/bfSprite.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -1545,7 +1546,7 @@
         },
         "Scared": {
           "fps": 24,
-          "looped": false,
+          "looped": true,
           "prefix": "Scared",
           "offsetX": 0,
           "offsetY": 0
@@ -1621,6 +1622,13 @@
       "scaleY": 1,
       "flipX": false,
       "singTime": 4,
+      "frameRate": 24,
+      "_cachedBottomCenterAnchor": {
+        "x": -0.6710000000000207,
+        "y": -213.18736199999998
+      },
+      "characterName": "Boyfriend",
+      "sectionName": "Base Game",
       "shader": {
         "deltaScale": true,
         "brightness": 0,
@@ -1638,14 +1646,7 @@
         "rimFeather": 2.5,
         "rimAngle": -90,
         "ignoreBlack": true
-      },
-      "frameRate": 24,
-      "_cachedBottomCenterAnchor": {
-        "x": -0.6710000000000207,
-        "y": -213.18736199999998
-      },
-      "characterName": "Boyfriend",
-      "sectionName": "Base Game"
+      }
     }
   }
 }
