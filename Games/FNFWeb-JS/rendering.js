@@ -2761,29 +2761,38 @@ function findLoopAnimationName(sheet, animName) {
         const dir = yEnd >= yStart ? 1 : -1;
         const bodySpan = Math.max(0, totalSpan - capH * 0.85);
         const noAA = Boolean(customSkin?.noAntialias);
+        const pOff = customSkin?.offsets?.holdPiece?.[laneKey] || new Array(0, 0);
+        const eOff = customSkin?.offsets?.holdEnd?.[laneKey] || new Array(0, 0);
+        const pieceOffX = Number(pOff[0]) || 0;
+        const pieceOffY = Number(pOff[1]) || 0;
+        const endOffX = Number(eOff[0]) || 0;
+        const endOffY = Number(eOff[1]) || 0;
+        const overlapPx = Number.isFinite(Number(customSkin?.holdOverlap)) ? Number(customSkin.holdOverlap) : 4;
+        const stepH = Math.max(1, pieceH - overlapPx * scale);
+
         ctx.save();
         ctx.globalAlpha = alpha * 0.85;
         if (bodySpan > 0) {
-        ctx.save();
-        ctx.beginPath();
-        if (dir > 0) {
-        ctx.rect(x - arrowSize, yStart, arrowSize * 2, bodySpan);
-        } else {
-        ctx.rect(x - arrowSize, yStart - bodySpan, arrowSize * 2, bodySpan);
-        }
-        ctx.clip();
-        const steps = Math.ceil(bodySpan / pieceH) + 1;
-        for (let i = 0; i < steps; i++) {
-        const py = dir > 0 ? (yStart + i * pieceH) : (yStart - (i + 1) * pieceH);
-        this.drawSubTexture(ctx, pngUrl, piece, x, py, scale, 1, true, 0, 0, noAA);
-        }
-        ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          if (dir > 0) {
+            ctx.rect(x - arrowSize, yStart, arrowSize * 2, bodySpan);
+          } else {
+            ctx.rect(x - arrowSize, yStart - bodySpan, arrowSize * 2, bodySpan);
+          }
+          ctx.clip();
+          const steps = Math.ceil(bodySpan / stepH) + 3;
+          for (let i = 0; i < steps; i++) {
+            const py = dir > 0 ? (yStart + i * stepH) : (yStart - (i + 1) * stepH);
+            this.drawSubTexture(ctx, pngUrl, piece, x, py, scale, 1, true, pieceOffX, pieceOffY, noAA);
+          }
+          ctx.restore();
         }
         const capTipY = yStart + dir * totalSpan;
         ctx.save();
         ctx.translate(x, capTipY);
         if (dir < 0 || downscroll) ctx.scale(1, -1);
-        this.drawSubTexture(ctx, pngUrl, endCap, 0, -capH, scale, 1, true, 0, 0, noAA);
+        this.drawSubTexture(ctx, pngUrl, endCap, 0, -capH, scale, 1, true, endOffX, endOffY, noAA);
         ctx.restore();
         ctx.restore();
         return true;

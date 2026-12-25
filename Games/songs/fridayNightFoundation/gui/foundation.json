@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "type": "noteSkin",
+  "name": "Foundation",
+  "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/gui/fnfoundDefNotes.xml",
+  "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/gui/fnfoundDefNotes.png",
+  "scale": 1,
+  "fps": 24,
+  "noAntialias": false,
+  "prefixes": {
+    "note": {
+      "left": "purple",
+      "down": "blue",
+      "up": "green",
+      "right": "red"
+    },
+    "static": {
+      "left": "arrowLEFT",
+      "down": "arrowDOWN",
+      "up": "arrowUP",
+      "right": "arrowRIGHT"
+    },
+    "press": {
+      "left": "left press",
+      "down": "down press",
+      "up": "up press",
+      "right": "right press"
+    },
+    "confirm": {
+      "left": "left confirm",
+      "down": "down confirm",
+      "up": "up confirm",
+      "right": "right confirm"
+    },
+    "holdPiece": {
+      "left": "purple hold piece",
+      "down": "blue hold piece",
+      "up": "green hold piece",
+      "right": "red hold piece"
+    },
+    "holdEnd": {
+      "left": "pruple end hold",
+      "down": "blue hold end",
+      "up": "green hold end",
+      "right": "red hold end"
+    }
+  },
+  "offsets": {
+    "note": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
+    },
+    "static": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
+    },
+    "press": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        -1
+      ]
+    },
+    "confirm": {
+      "left": [
+        -5,
+        3
+      ],
+      "down": [
+        3,
+        3
+      ],
+      "up": [
+        2,
+        -5
+      ],
+      "right": [
+        2,
+        2
+      ]
+    },
+    "holdPiece": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
+    },
+    "holdEnd": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
+    }
+  },
+  "holdOverlap": 18
+}

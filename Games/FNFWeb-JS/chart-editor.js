@@ -939,7 +939,9 @@
             note: zeroOffsets(),
             static: zeroOffsets(),
             press: { left: new Array(0, 0), down: new Array(0, 0), up: new Array(0, 0), right: new Array(0, -1) },
-            confirm: { left: new Array(-1, 0), down: new Array(-4, -5), up: new Array(0, 0), right: new Array(-1, 0) }
+            confirm: { left: new Array(-1, 0), down: new Array(-4, -5), up: new Array(0, 0), right: new Array(-1, 0) },
+            holdPiece: zeroOffsets(),
+            holdEnd: zeroOffsets()
           }
         };
       }
@@ -1131,10 +1133,11 @@
         );
 
         const noteScaleCard = el('div', 'space-y-2 rounded-xl border-2 border-purple-500/40 bg-[#070b18] p-3');
-        const noteScaleGrid = el('div', 'grid grid-cols-2 gap-2');
+        const noteScaleGrid = el('div', 'grid grid-cols-3 gap-2');
         noteScaleGrid.append(
-          makeInputField('Scale Multiplier', 'ne-scale', 'number', '1.0', { step: '0.05', min: '0.2', max: '4' }),
-          makeInputField('Animation FPS', 'ne-fps', 'number', '24', { step: '1', min: '1', max: '120' })
+          makeInputField('Scale', 'ne-scale', 'number', '1.0', { step: '0.05', min: '0.2', max: '4' }),
+          makeInputField('FPS', 'ne-fps', 'number', '24', { step: '1', min: '1', max: '120' }),
+          makeInputField('Hold Overlap', 'ne-hold-overlap', 'number', '4', { step: '1', min: '-40', max: '120' })
         );
         noteScaleCard.append(
           el('div', 'font-display text-[11px] text-purple-300', 'GLOBAL SCALE, FPS & PIXEL MODE'),
@@ -1157,7 +1160,9 @@
           new Array('confirm', 'Confirm'),
           new Array('press', 'Press'),
           new Array('static', 'Static'),
-          new Array('note', 'Note')
+          new Array('note', 'Note'),
+          new Array('holdPiece', 'Hold Piece'),
+          new Array('holdEnd', 'Hold End')
         ).forEach(pair => {
           const o = el('option', '', pair[1]);
           o.value = pair[0];
@@ -1385,6 +1390,7 @@
           document.getElementById('ne-png-url').value = skin.pngUrl || '';
           document.getElementById('ne-scale').value = skin.scale ?? 1;
           document.getElementById('ne-fps').value = skin.fps ?? 24;
+          document.getElementById('ne-hold-overlap').value = skin.holdOverlap ?? 4;
           document.getElementById('ne-no-antialias').checked = Boolean(skin.noAntialias);
 
           const lane = NoteTestState.selectedLane;
@@ -1444,6 +1450,7 @@
         document.getElementById('ne-skin-name').addEventListener('input', e => { ensureSongNoteSkin().name = e.target.value; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
         document.getElementById('ne-scale').addEventListener('input', e => { ensureSongNoteSkin().scale = Math.max(0.2, Number(e.target.value) || 1); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
         document.getElementById('ne-fps').addEventListener('input', e => { ensureSongNoteSkin().fps = Math.max(1, Number(e.target.value) || 24); updateStudioCustomBadge(); scheduleStudioDraftSave(); });
+        document.getElementById('ne-hold-overlap').addEventListener('input', e => { ensureSongNoteSkin().holdOverlap = Number(e.target.value) || 0; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
         document.getElementById('ne-no-antialias').addEventListener('change', e => { ensureSongNoteSkin().noAntialias = e.target.checked; updateStudioCustomBadge(); scheduleStudioDraftSave(); });
 
         loadNoteBtn.addEventListener('click', async () => {

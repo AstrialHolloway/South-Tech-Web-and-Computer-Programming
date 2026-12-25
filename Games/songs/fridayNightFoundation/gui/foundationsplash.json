@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "type": "noteSplashSkin",
+  "name": "foundationSplash",
+  "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/gui/fnfoundDefSplashes.xml",
+  "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/fridayNightFoundation/images/gui/fnfoundDefSplashes.png",
+  "scale": 1,
+  "fps": 24,
+  "alpha": 0.92,
+  "noAntialias": false,
+  "prefixes": {
+    "left": "LEFTsplash",
+    "down": "DOWNsplash",
+    "up": "UPsplash",
+    "right": "RIGHTsplash"
+  },
+  "offsets": {
+    "left": [
+      0,
+      5
+    ],
+    "down": [
+      15,
+      15
+    ],
+    "up": [
+      10,
+      0
+    ],
+    "right": [
+      20,
+      3
+    ]
+  }
+}

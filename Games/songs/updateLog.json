@@ -2,7 +2,7 @@
   {
     "version": "v1.10 (Beta)",
     "date": "2026-12-??",
-    "title": "Obliterated, Shaders, Mask Layers & Stage/Hitbox Fixes",
+    "title": "Obliterated, Shaders, Custom Notes, Mask Layers & Stage/Hitbox Fixes",
     "major": true,
     "changes": [
       "[New] Added Obliterated (Easy–Nightmare) and the Obliterated saw event",
@@ -11,8 +11,11 @@
       "[New] Added a beta build warning popup and improved mobile detection",
       "[New] Added many new shader/blending types to stage editor",
       "[New] Added new cover slide event",
+      "[New] Added note sprites to funkin style menus & gui",
+      "[New] Added the ability to have custom notes",
       "[Editor] Converted subtitle event fonts into a dropdown menu (and added a bunch of new fonts)",
       "[Editor] Revamped the entierty of editor menues",
+      "[Editor] New note type and note splash editor",
       "[Songs] Blissful (Erect Mix): Fixed stage offsets and updated Erect & Nightmare events",
       "[Songs] Recontainment: Fixed stage offsets, added camera movements to events, and made less laggy",
       "[Songs] Week 1: Fixed stage offsets, added camera movements to events",
@@ -22,6 +25,7 @@
       "[Fix] Fixed subtitle event font loading issues",
       "[Fix] Fixed lag spike when an animation plays for the first time",
       "[Fix] Fixed audio never loading on mobile devices",
+      "[Fix] Made botplay auto dodge on saw attacks",
       "[WIP] More coming soon..."
     ]
   },
