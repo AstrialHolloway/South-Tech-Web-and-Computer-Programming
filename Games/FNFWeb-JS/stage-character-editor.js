@@ -2198,10 +2198,10 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       if (githubPresetCatalog.loaded && !forceRefresh) return githubPresetCatalog;
       if (githubPresetCatalog.promise && !forceRefresh) return githubPresetCatalog.promise;
 
-      githubPresetCatalog.promise = (async () => {
+      const runPromise = (async () => {
         try {
           const files = typeof getGithubSongFiles === 'function'
-            ? await getGithubSongFiles()
+            ? await getGithubSongFiles(forceRefresh)
             : [];
           const jsonFiles = files.filter(f => f && /\.json$/i.test(f.path));
 
@@ -2286,12 +2286,15 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         } catch (err) {
           console.warn('Could not load GitHub stage/character presets:', err);
         } finally {
-          githubPresetCatalog.promise = null;
+          if (githubPresetCatalog.promise === runPromise) {
+            githubPresetCatalog.promise = null;
+          }
         }
         return githubPresetCatalog;
       })();
 
-      return githubPresetCatalog.promise;
+      githubPresetCatalog.promise = runPromise;
+      return runPromise;
     }
 
     function populateGroupedSelectOptions(selectEl, builtInOptions, entries, mixBuiltInIntoUncategorized = false) {

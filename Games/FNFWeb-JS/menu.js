@@ -476,7 +476,20 @@
       }
 
       const hasLinkedStage = typeof song.stagePreset === 'string' && song.stagePreset.trim().length > 0;
-      const charRefs = (song.characterPresets && typeof song.characterPresets === 'object') ? song.characterPresets : null;
+      const mergedCharRefs = { ...(song.characterPresets && typeof song.characterPresets === 'object' ? song.characterPresets : {}) };
+      if (song.customCharacters?.spriteSheets && typeof song.customCharacters.spriteSheets === 'object') {
+        Object.entries(song.customCharacters.spriteSheets).forEach(([target, sheet]) => {
+          if (String(target).startsWith('cov-')) {
+            delete mergedCharRefs[target];
+            return;
+          }
+          if (!mergedCharRefs[target] && sheet && typeof sheet === 'object') {
+            const ref = sheet.presetId || sheet.characterName || '';
+            if (ref) mergedCharRefs[target] = ref;
+          }
+        });
+      }
+      const charRefs = Object.keys(mergedCharRefs).length > 0 ? mergedCharRefs : null;
       const hasLinkedChars = Boolean(charRefs && Object.values(charRefs).some(v => typeof v === 'string' && v.trim()));
       if (!hasLinkedStage && !hasLinkedChars) return song;
 
@@ -562,11 +575,13 @@
               if (typeof hydrateImportedSpriteSheet === 'function') {
                 await hydrateImportedSpriteSheet(data.spriteSheet);
               }
+              delete data.spriteSheet._cachedBottomCenterAnchor;
               data.spriteSheet.presetId = charEntry.id;
               data.spriteSheet.characterName = charEntry.name;
               data.spriteSheet._fromPreset = ref;
               data.spriteSheet._fromPresetJson = latestCharHash;
               song.customCharacters.spriteSheets[target] = data.spriteSheet;
+              if (typeof spriteFrameCache !== 'undefined') spriteFrameCache.clear();
 
               const baseTarget = String(target).startsWith('cov-') ? String(target).slice(4) : target;
               if (!String(target).startsWith('cov-') && embeddedCover) {
@@ -729,11 +744,14 @@
       return songs;
     }
 
-    async function getGithubSongFiles() {
+        async function getGithubSongFiles(forceRefresh = false) {
       const apiBase = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/git/trees/';
+      const cacheBust = forceRefresh ? `_t=${Date.now()}` : '';
       const getTree = async (ref, recursive = false) => {
-        const res = await fetch(`${apiBase}${encodeURIComponent(ref)}${recursive ? '?recursive=1' : ''}`, {
-          headers: { 'Accept': 'application/vnd.github.v3+json' }
+        const params = [recursive ? 'recursive=1' : '', cacheBust].filter(Boolean).join('&');
+        const res = await fetch(`${apiBase}${encodeURIComponent(ref)}${params ? `?${params}` : ''}`, {
+          headers: { 'Accept': 'application/vnd.github.v3+json' },
+          ...(forceRefresh ? { cache: 'no-store' } : {})
         });
         if (!res.ok) throw new Error(`GitHub tree API ${res.status}`);
         const data = await res.json();
@@ -769,6 +787,7 @@
       }
       return files;
     }
+
 
     function githubSongRawUrl(path) {
       const encodedPath = path.split('/').map(encodeURIComponent).join('/');

@@ -6351,8 +6351,11 @@
   },
   "stagePreset": "spookyMansionErect (Sprites)",
   "characterPresets": {
-    "cov-player": "Boyfriend"
+    "opponent": "Skid & Pump",
+    "player": "Boyfriend",
+    "gf": "Girlfriend"
   },
+
   "customCharacters": {
     "opponent": [
       {
