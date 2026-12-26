@@ -1,29 +1,32 @@
 [
   {
-    "version": "v1.10 (Beta)",
-    "date": "2026-12-??",
+    "version": "v1.10",
+    "date": "2026-12-25",
     "title": "Obliterated, Shaders, Custom Notes, Mask Layers & Editor Overhaul",
     "major": true,
     "changes": [
       "[New] Added Obliterated (Easy–Nightmare) and the sawblade attack event",
       "[New] Added Pigeon (99% chance of being removed after the first week back from winter break)",
-      "[New] Added custom note skins, note splashes, and Funkin'-style note sprites",
+      "[New] Added custom note skins, note splashes, and Funkin'-style note sprites with loading-screen preloading",
       "[New] Added mask layer support and a stage layer visibility toggle",
       "[New] Added new shaders and blend modes to the Stage Editor",
-      "[New] Added Icon Change (with healthbar/HUD fade), Strumline Editor, and Cover Slide events",
-      "[New] Added external preset linking for stages, characters, and notes to keep chart JSONs compact and auto-updating",
+      "[New] Added Icon Change (with healthbar & HUD text fade), Strumline Editor, and Cover Slide events",
+      "[New] Added external preset linking for stages, characters, and note/splash skins to keep chart JSONs compact and auto-updating",
       "[New] Added a beta build warning popup and improved mobile detection",
       "[Editor] Revamped all Creator Studio editor menus",
-      "[Editor] Added Note Editor and Note Splash Editor tabs with live strumline testing",
+      "[Editor] Added Note Editor and Note Splash Editor tabs with live strumline testing, hold-tile overlap controls, and splash alignment dots",
+      "[Editor] Added one-click preset dropdowns, reload buttons, and automatic Dark Cover bundling for characters",
+      "[Editor] Added an Unlisted option in Song Metadata to hide tracks from Freeplay",
       "[Editor] Converted subtitle event fonts into a dropdown menu with new font options",
       "[Songs] Blissful (Erect Mix): Fixed stage offsets and updated Erect & Nightmare events",
       "[Songs] Recontainment: Fixed stage offsets, added camera movement events, and improved performance",
       "[Songs] Week 1 & Take It Back: Fixed stage offsets, added camera movement events, and more",
       "[Fix] Aligned stage characters to the bottom-center of their hitboxes and refined hitbox sizing",
       "[Fix] Fixed lag spikes on first-time animation playback via sprite pre-baking",
+      "[Fix] Fixed spooky lightning Scared animation loop duration and Dark Cover preset reloading",
+      "[Fix] Fixed Middle Scroll positioning, Icon Change resets on exit/restart, and GitHub API rate-limit caching",
       "[Fix] Fixed subtitle event font loading and mobile audio loading issues",
-      "[Fix] Made Botplay automatically dodge sawblade attacks",
-      "[WIP] More coming soon..."
+      "[Fix] Made Botplay automatically dodge sawblade attacks"
     ]
   },
   {

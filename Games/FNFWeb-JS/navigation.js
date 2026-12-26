@@ -39,14 +39,29 @@
         if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
           StageVideoController.resetForSong(AppState.activeSong);
         }
-        if (typeof resolveLinkedStageAndCharacters === 'function' && AppState.activeSong) {
-          resolveLinkedStageAndCharacters(AppState.activeSong).then(() => {
-            if (AppState.screen === 'editor') {
-              initEditorScreen();
+        const targetSong = AppState.activeSong;
+        initEditorScreen();
+        if (typeof resolveLinkedStageAndCharacters === 'function' && targetSong) {
+          resolveLinkedStageAndCharacters(targetSong, true).then(() => {
+            if (AppState.screen !== 'editor' || AppState.activeSong !== targetSong) return;
+            if (typeof ensureSongStageInitialized === 'function') ensureSongStageInitialized();
+            if (typeof ensureSongCharactersInitialized === 'function') ensureSongCharactersInitialized();
+            if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+            if (typeof syncCharTargetOptions === 'function') syncCharTargetOptions();
+            if (typeof syncSpriteSheetControls === 'function') syncSpriteSheetControls();
+            if (typeof renderStageLayerList === 'function') renderStageLayerList();
+            if (typeof syncStagePropPanel === 'function') syncStagePropPanel();
+            if (typeof renderCharLayerList === 'function') renderCharLayerList();
+            if (typeof syncCharPropPanel === 'function') syncCharPropPanel();
+            if (typeof syncIconEditor === 'function') syncIconEditor();
+            if (typeof updateStudioCustomBadge === 'function') updateStudioCustomBadge();
+            if (typeof fitEditorViewToStageCamera === 'function') {
+              fitEditorViewToStageCamera('stage');
+              fitEditorViewToStageCamera('char');
             }
+            markStudioChartSaved(targetSong);
           });
         }
-        initEditorScreen();
       }
     }
 

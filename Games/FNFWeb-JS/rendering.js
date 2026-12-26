@@ -2476,14 +2476,14 @@ function findLoopAnimationName(sheet, animName) {
       guiJsonPromise: null,
       namedSkinCache: new Map(),
 
-      async loadGuiSkinCatalog() {
-        if (this.guiJsonCatalog) return this.guiJsonCatalog;
-        if (this.guiJsonPromise) return this.guiJsonPromise;
-        this.guiJsonPromise = (async () => {
+      async loadGuiSkinCatalog(forceRefresh = false) {
+        if (this.guiJsonCatalog && !forceRefresh) return this.guiJsonCatalog;
+        if (this.guiJsonPromise && !forceRefresh) return this.guiJsonPromise;
+        const runPromise = (async () => {
           const list = new Array();
           if (typeof getGithubSongFiles === 'function') {
             try {
-              const files = await getGithubSongFiles();
+              const files = await getGithubSongFiles(forceRefresh);
               files.forEach(f => {
                 const p = f && f.path ? String(f.path) : '';
                 if (!/\.json$/i.test(p)) return;
@@ -2492,17 +2492,28 @@ function findLoopAnimationName(sheet, animName) {
                 if (guiIdx === -1 || guiIdx === parts.length - 1) return;
                 if (guiIdx > 0 && parts[guiIdx - 1].toLowerCase() === 'images') return;
                 const fileName = parts[parts.length - 1].replace(/\.json$/i, '');
+                const isSplash = /splash$/i.test(fileName);
                 const rawUrl = typeof githubSongRawUrl === 'function'
                   ? normalizeGitHubAudioUrl(githubSongRawUrl(p))
                   : FUNKIN_NOTE_ASSETS.repoRoot.replace(/images\/gui\/regular\/$/, '') + p.split('/').map(encodeURIComponent).join('/');
-                list.push({ name: fileName, path: p, url: rawUrl });
+                list.push({
+                  name: fileName,
+                  baseName: isSplash ? fileName.replace(/splash$/i, '') : fileName,
+                  kind: isSplash ? 'splash' : 'note',
+                  path: p,
+                  url: rawUrl
+                });
               });
             } catch (_) {}
           }
           this.guiJsonCatalog = list;
+          if (this.guiJsonPromise === runPromise) {
+            this.guiJsonPromise = null;
+          }
           return list;
         })();
-        return this.guiJsonPromise;
+        this.guiJsonPromise = runPromise;
+        return runPromise;
       },
 
       resolveNamedSkin(skinRef, kind) {
@@ -2570,29 +2581,49 @@ function findLoopAnimationName(sheet, animName) {
 
       async preloadForSong(song) {
         if (!song || !this.isEnabled()) return;
-        const noteRef = song.customNoteSkin || song.noteSkin;
-        const splashRef = song.customSplashSkin || song.splashSkin;
-        if (typeof noteRef === 'string' || typeof splashRef === 'string') {
-          const catalog = await this.loadGuiSkinCatalog();
-          const loadByName = async (ref, kind) => {
-            if (typeof ref !== 'string' || !ref.trim()) return;
+        const rawNoteRef = song.noteSkin || (typeof song.customNoteSkin === 'string' ? song.customNoteSkin : song.customNoteSkin?.name || '');
+        const rawSplashRef = song.splashSkin || (typeof song.customSplashSkin === 'string' ? song.customSplashSkin : song.customSplashSkin?.name || '');
+
+        if (rawNoteRef || rawSplashRef) {
+          const catalog = await this.loadGuiSkinCatalog(true);
+          const fetchFreshSkin = async (ref, kind) => {
+            if (!ref || typeof ref !== 'string' || !ref.trim()) return null;
             const target = ref.trim().replace(/\.json$/i, '').toLowerCase();
             const key = kind + ':' + target;
-            if (this.namedSkinCache.get(key)) return;
-            const match = catalog.find(e => e.name.toLowerCase() === target);
-            if (!match) return;
-            const res = await fetch(match.url);
-            if (!res.ok) return;
-            const parsed = await res.json();
-            if (parsed && parsed.xmlUrl && parsed.pngUrl) {
-              parsed.name = parsed.name || match.name;
-              this.namedSkinCache.set(key, parsed);
-            }
+            const match = catalog.find(e => e.name.toLowerCase() === target) ||
+              (kind === 'splash' ? catalog.find(e => e.kind === 'splash' && e.baseName.toLowerCase() === target) : null);
+            if (!match) return null;
+            try {
+              const bustUrl = `${match.url}${match.url.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+              const res = await fetch(bustUrl, { cache: 'no-store' });
+              if (!res.ok) return this.namedSkinCache.get(key) || null;
+              const parsed = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+              if (parsed && parsed.xmlUrl && parsed.pngUrl) {
+                parsed.name = parsed.name || match.name;
+                this.namedSkinCache.set(key, parsed);
+                if (kind === 'note') {
+                  song.noteSkin = match.name;
+                  song.customNoteSkin = parsed;
+                } else {
+                  song.splashSkin = match.name;
+                  song.customSplashSkin = parsed;
+                }
+                return parsed;
+              }
+            } catch (_) {}
+            return this.namedSkinCache.get(key) || null;
           };
-          await Promise.all([loadByName(noteRef, 'note'), loadByName(splashRef, 'splash')]);
+
+          await fetchFreshSkin(rawNoteRef, 'note');
+          // Use explicit splashSkin if provided, otherwise auto-pair [noteNameHere]splash.json
+          const effectiveSplashRef = rawSplashRef || (rawNoteRef ? `${rawNoteRef.replace(/\.json$/i, '')}splash` : '');
+          if (effectiveSplashRef) {
+            await fetchFreshSkin(effectiveSplashRef, 'splash');
+          }
         }
-        const resolvedNote = this.resolveNamedSkin(noteRef, 'note');
-        const resolvedSplash = this.resolveNamedSkin(splashRef, 'splash');
+
+        const resolvedNote = this.resolveNamedSkin(song.customNoteSkin || song.noteSkin, 'note');
+        const resolvedSplash = this.resolveNamedSkin(song.customSplashSkin || song.splashSkin, 'splash');
         await Promise.all([
           this.preloadSkinSheet(resolvedNote, this.customNoteCache),
           this.preloadSkinSheet(resolvedSplash, this.customSplashCache)

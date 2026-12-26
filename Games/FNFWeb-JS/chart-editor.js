@@ -1129,8 +1129,17 @@
         loadNoteBtn.id = 'btn-ne-load-sheet';
         const noteStatus = el('div', 'text-[10px] text-slate-400', "Uses Funkin' UI default.xml unless custom URLs are loaded.");
         noteStatus.id = 'ne-status';
+        const nePresetWrap = el('label', 'block space-y-1 text-[10px] text-cyan-300 font-bold', 'GitHub GUI Note Preset');
+        const nePresetSel = el('select', 'w-full');
+        nePresetSel.id = 'ne-preset-select';
+        const neDefOpt = el('option', '', 'Default / Custom');
+        neDefOpt.value = '';
+        nePresetSel.appendChild(neDefOpt);
+        nePresetWrap.appendChild(nePresetSel);
+
         noteLinksCard.append(
           el('div', 'font-display text-[11px] text-[#00f0ff]', 'SPRITE SHEET LINKS (XML + PNG)'),
+          nePresetWrap,
           makeInputField('Skin Name', 'ne-skin-name', 'text', 'e.g. Pixel / Custom Arrows'),
           makeInputField('Notes XML URL', 'ne-xml-url', 'text', 'https://.../NOTE_assets.xml'),
           makeInputField('Notes PNG URL', 'ne-png-url', 'text', 'https://.../NOTE_assets.png'),
@@ -1255,8 +1264,17 @@
         loadSplashBtn.id = 'btn-se-load-sheet';
         const splashStatus = el('div', 'text-[10px] text-slate-400', "Uses Funkin' UI noteSplashes.xml unless custom URLs are loaded.");
         splashStatus.id = 'se-status';
+        const sePresetWrap = el('label', 'block space-y-1 text-[10px] text-pink-300 font-bold', 'GitHub GUI Splash Preset (*splash.json)');
+        const sePresetSel = el('select', 'w-full');
+        sePresetSel.id = 'se-preset-select';
+        const seDefOpt = el('option', '', 'Default / Custom');
+        seDefOpt.value = '';
+        sePresetSel.appendChild(seDefOpt);
+        sePresetWrap.appendChild(sePresetSel);
+
         splashLinksCard.append(
           el('div', 'font-display text-[11px] text-[#ff2a85]', 'SPLASH SPRITESHEET LINKS (XML + PNG)'),
+          sePresetWrap,
           makeInputField('Splash Skin Name', 'se-skin-name', 'text', 'e.g. Pixel Splashes'),
           makeInputField('Splashes XML URL', 'se-xml-url', 'text', 'https://.../noteSplashes.xml'),
           makeInputField('Splashes PNG URL', 'se-png-url', 'text', 'https://.../noteSplashes.png'),
@@ -1385,8 +1403,110 @@
           else if (tab === 'splash') syncSplashEditorUI();
         };
 
-        noteTabBtn.addEventListener('click', () => { SoundEngine.playEditorSFX('scroll'); window.switchStudioTab('note'); });
-        splashTabBtn.addEventListener('click', () => { SoundEngine.playEditorSFX('scroll'); window.switchStudioTab('splash'); });
+        async function populateGuiSkinPresetDropdowns(forceReload = false) {
+          if (typeof FunkinNoteSprites === 'undefined' || typeof FunkinNoteSprites.loadGuiSkinCatalog !== 'function') return;
+          if (forceReload) {
+            FunkinNoteSprites.guiJsonCatalog = null;
+            FunkinNoteSprites.guiJsonPromise = null;
+          }
+          const catalog = await FunkinNoteSprites.loadGuiSkinCatalog();
+          const noteEntries = catalog.filter(e => e.kind === 'note');
+          const splashEntries = catalog.filter(e => e.kind === 'splash');
+
+          const fillSelect = (sel, entries, currentName) => {
+            if (!sel) return;
+            const prev = sel.value;
+            sel.replaceChildren();
+            const defOpt = el('option', '', 'Default / Custom');
+            defOpt.value = '';
+            sel.appendChild(defOpt);
+            entries.forEach(entry => {
+              const opt = el('option', '', entry.name);
+              opt.value = entry.url;
+              opt.dataset.skinName = entry.name;
+              sel.appendChild(opt);
+            });
+            const matchByName = currentName
+              ? entries.find(e => e.name.toLowerCase() === currentName.toLowerCase())
+              : null;
+            sel.value = matchByName ? matchByName.url : (Array.from(sel.options).some(o => o.value === prev) ? prev : '');
+          };
+
+          fillSelect(nePresetSel, noteEntries, AppState.activeSong?.customNoteSkin?.name || AppState.activeSong?.noteSkin || '');
+          fillSelect(sePresetSel, splashEntries, AppState.activeSong?.customSplashSkin?.name || AppState.activeSong?.splashSkin || '');
+        }
+
+        nePresetSel.addEventListener('change', async () => {
+          const url = nePresetSel.value;
+          if (!url) {
+            neResetBtn.click();
+            return;
+          }
+          const opt = nePresetSel.options[nePresetSel.selectedIndex];
+          const skinName = opt?.dataset?.skinName || opt?.textContent || 'Custom Note Skin';
+          try {
+            noteStatus.textContent = 'Fetching ' + skinName + '.json...';
+            const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const parsed = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+            AppState.activeSong.customNoteSkin = { ...createDefaultNoteSkin(), ...parsed, name: parsed.name || skinName };
+            AppState.activeSong.noteSkin = skinName;
+            syncNoteEditorUI();
+            await loadNoteBtn.click();
+
+            // Auto-pair matching [noteNameHere]splash.json if present in gui/
+            const catalog = await FunkinNoteSprites.loadGuiSkinCatalog();
+            const pairedSplash = catalog.find(e => e.kind === 'splash' && e.baseName.toLowerCase() === skinName.toLowerCase());
+            if (pairedSplash) {
+              const spRes = await fetch(`${pairedSplash.url}${pairedSplash.url.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' });
+              if (spRes.ok) {
+                const spParsed = JSON.parse((await spRes.text()).replace(/^\uFEFF/, ''));
+                AppState.activeSong.customSplashSkin = { ...createDefaultSplashSkin(), ...spParsed, name: spParsed.name || pairedSplash.name };
+                AppState.activeSong.splashSkin = pairedSplash.name;
+                if (typeof FunkinNoteSprites !== 'undefined') FunkinNoteSprites.customSplashCache.clear();
+                showToast(`Loaded "${skinName}" + paired "${pairedSplash.name}"!`, '#26ff6b');
+              }
+            }
+          } catch (err) {
+            noteStatus.textContent = 'Error: ' + err.message;
+            showToast('Could not load preset: ' + err.message, '#ff3355');
+          }
+        });
+
+        sePresetSel.addEventListener('change', async () => {
+          const url = sePresetSel.value;
+          if (!url) {
+            seResetBtn.click();
+            return;
+          }
+          const opt = sePresetSel.options[sePresetSel.selectedIndex];
+          const skinName = opt?.dataset?.skinName || opt?.textContent || 'Custom Note Splash';
+          try {
+            splashStatus.textContent = 'Fetching ' + skinName + '.json...';
+            const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const parsed = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
+            AppState.activeSong.customSplashSkin = { ...createDefaultSplashSkin(), ...parsed, name: parsed.name || skinName };
+            AppState.activeSong.splashSkin = skinName;
+            syncSplashEditorUI();
+            await loadSplashBtn.click();
+          } catch (err) {
+            splashStatus.textContent = 'Error: ' + err.message;
+            showToast('Could not load splash preset: ' + err.message, '#ff3355');
+          }
+        });
+
+        noteTabBtn.addEventListener('click', () => {
+          SoundEngine.playEditorSFX('scroll');
+          window.switchStudioTab('note');
+          populateGuiSkinPresetDropdowns(true);
+        });
+        splashTabBtn.addEventListener('click', () => {
+          SoundEngine.playEditorSFX('scroll');
+          window.switchStudioTab('splash');
+          populateGuiSkinPresetDropdowns(true);
+        });
+        populateGuiSkinPresetDropdowns(false);
 
         function syncNoteEditorUI() {
           const skin = ensureSongNoteSkin();

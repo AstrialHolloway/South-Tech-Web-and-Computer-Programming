@@ -460,29 +460,6 @@
       const stripped = ref.trim().replace(/^gh-(?:stage|char|icon):/i, '');
       if (!stripped.includes('/') || !/\.json$/i.test(stripped)) return null;
       const encodedPath = stripped.split('/').map(encodeURIComponent).join('/');
-      const repoApi = [
-        'https:/',
-        'api.' + 'github.com',
-        'repos',
-        'AstrialHolloway',
-        'South-Tech-Web-and-Computer-Programming',
-        'contents',
-        'Games',
-        'songs',
-        encodedPath
-      ].join('/');
-      try {
-        const res = await fetch(`${repoApi}?ref=main&_t=${Date.now()}`, {
-          headers: { 'Accept': 'application/vnd.github.v3.raw' },
-          cache: 'no-store'
-        });
-        if (res.ok) {
-          const data = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
-          const name = decodeURIComponent(stripped.split('/').pop() || '').replace(/\.json$/i, '');
-          return { id: ref.trim(), path: stripped, name, data };
-        }
-      } catch (_) {}
-
       const rawBase = [
         'https:/',
         'raw.' + 'githubusercontent.com',
@@ -853,49 +830,66 @@
       return songs;
     }
 
-        async function getGithubSongFiles(forceRefresh = false) {
-      const apiBase = 'https://api.github.com/repos/AstrialHolloway/South-Tech-Web-and-Computer-Programming/git/trees/';
-      const cacheBust = forceRefresh ? `_t=${Date.now()}` : '';
-      const getTree = async (ref, recursive = false) => {
-        const params = [recursive ? 'recursive=1' : '', cacheBust].filter(Boolean).join('&');
-        const res = await fetch(`${apiBase}${encodeURIComponent(ref)}${params ? `?${params}` : ''}`, {
-          headers: { 'Accept': 'application/vnd.github.v3+json' },
-          ...(forceRefresh ? { cache: 'no-store' } : {})
-        });
-        if (!res.ok) throw new Error(`GitHub tree API ${res.status}`);
-        const data = await res.json();
-        if (!Array.isArray(data.tree)) throw new Error('Unexpected GitHub tree response');
-        return data;
-      };
-      const findDirectory = async (ref, name) => {
-        const data = await getTree(ref);
-        if (data.truncated) throw new Error(`GitHub tree truncated while finding ${name}`);
-        const directory = data.tree.find(entry => entry.type === 'tree' && entry.path === name);
-        if (!directory) throw new Error(`GitHub directory not found: ${name}`);
-        return directory.sha;
-      };
+    let _ghSongFilesSessionCache = null;
+    let _ghSongFilesInFlight = null;
+    const GH_TREE_BACKUP_KEY = 'fnf_gh_songs_tree_backup_v1';
 
-      const gamesSha = await findDirectory('main', 'Games');
-      const songsSha = await findDirectory(gamesSha, 'songs');
-      const recursiveTree = await getTree(songsSha, true);
-      if (!recursiveTree.truncated) {
-        return recursiveTree.tree.filter(entry => entry.type === 'blob' && entry.mode !== '120000');
-      }
+    async function getGithubSongFiles(forceRefresh = false) {
+      if (_ghSongFilesSessionCache && !forceRefresh) return _ghSongFilesSessionCache;
+      if (_ghSongFilesInFlight) return _ghSongFilesInFlight;
 
-      const files = [];
-      const directories = [{ sha: songsSha, path: '' }];
-      for (let i = 0; i < directories.length; i++) {
-        const directory = directories[i];
-        const data = await getTree(directory.sha);
-        if (data.truncated) throw new Error(`GitHub directory tree truncated: ${directory.path || 'songs'}`);
-        data.tree.forEach(entry => {
-          const path = directory.path ? `${directory.path}/${entry.path}` : entry.path;
-          if (entry.type === 'tree') directories.push({ sha: entry.sha, path });
-          else if (entry.type === 'blob' && entry.mode !== '120000') files.push({ ...entry, path });
-        });
-      }
-      return files;
+      _ghSongFilesInFlight = (async () => {
+        const apiRoot = [
+          'https:/',
+          'api.' + 'github.com',
+          'repos',
+          'AstrialHolloway',
+          'South-Tech-Web-and-Computer-Programming',
+          'git',
+          'trees'
+        ].join('/');
+
+        try {
+          // Single recursive call from 'main' (uses 1 API request instead of 3)
+          const res = await fetch(`${apiRoot}/main?recursive=1`, {
+            headers: { 'Accept': 'application/vnd.github.v3+json' }
+          });
+          if (!res.ok) throw new Error(`GitHub tree API ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data.tree)) throw new Error('Unexpected GitHub tree response');
+
+          const prefix = 'Games/songs/';
+          const files = data.tree
+            .filter(entry => entry && entry.type === 'blob' && entry.mode !== '120000' && String(entry.path || '').startsWith(prefix))
+            .map(entry => ({
+              ...entry,
+              path: entry.path.slice(prefix.length)
+            }));
+
+          _ghSongFilesSessionCache = files;
+          try {
+            localStorage.setItem(GH_TREE_BACKUP_KEY, JSON.stringify(files));
+          } catch (_) {}
+          return files;
+        } catch (err) {
+          if (_ghSongFilesSessionCache) return _ghSongFilesSessionCache;
+          try {
+            const backup = JSON.parse(localStorage.getItem(GH_TREE_BACKUP_KEY) || 'null');
+            if (Array.isArray(backup) && backup.length > 0) {
+              console.warn('Using cached GitHub file list due to API limit:', err.message);
+              _ghSongFilesSessionCache = backup;
+              return backup;
+            }
+          } catch (_) {}
+          throw err;
+        } finally {
+          _ghSongFilesInFlight = null;
+        }
+      })();
+
+      return _ghSongFilesInFlight;
     }
+
 
 
     function githubSongRawUrl(path) {
@@ -1710,10 +1704,32 @@
       const splashSkinName = typeof s.customSplashSkin === 'string'
         ? s.customSplashSkin
         : (s.customSplashSkin && s.customSplashSkin.name ? s.customSplashSkin.name : (s.splashSkin || ''));
-      if (noteSkinName && noteSkinName !== 'Custom Note Skin') payload.noteSkin = noteSkinName;
-      if (splashSkinName && splashSkinName !== 'Custom Note Splash') payload.splashSkin = splashSkinName;
-      if (s.customNoteSkin) payload.customNoteSkin = s.customNoteSkin;
-      if (s.customSplashSkin) payload.customSplashSkin = s.customSplashSkin;
+      const guiCatalog = (typeof FunkinNoteSprites !== 'undefined' && Array.isArray(FunkinNoteSprites.guiJsonCatalog))
+        ? FunkinNoteSprites.guiJsonCatalog
+        : [];
+      const matchedNoteGui = noteSkinName
+        ? guiCatalog.find(e => e.kind === 'note' && e.name.toLowerCase() === noteSkinName.toLowerCase())
+        : null;
+      const matchedSplashGui = splashSkinName
+        ? guiCatalog.find(e => e.kind === 'splash' && (e.name.toLowerCase() === splashSkinName.toLowerCase() || e.baseName.toLowerCase() === splashSkinName.toLowerCase()))
+        : null;
+
+      if (matchedNoteGui) {
+        payload.noteSkin = matchedNoteGui.name;
+      } else if (noteSkinName && noteSkinName !== 'Custom Note Skin') {
+        payload.noteSkin = noteSkinName;
+      } else if (s.customNoteSkin && typeof s.customNoteSkin === 'object') {
+        payload.customNoteSkin = s.customNoteSkin;
+      }
+
+      if (matchedSplashGui) {
+        payload.splashSkin = matchedSplashGui.name;
+      } else if (splashSkinName && splashSkinName !== 'Custom Note Splash') {
+        payload.splashSkin = splashSkinName;
+      } else if (s.customSplashSkin && typeof s.customSplashSkin === 'object') {
+        payload.customSplashSkin = s.customSplashSkin;
+      }
+
       // Link to external stage JSON by unique presetId/path if matched in GitHub catalog; otherwise embed customStage
       let linkedStageRef = typeof s.stagePreset === 'string' ? s.stagePreset.trim() : '';
       if (s.customStage && typeof githubPresetCatalog !== 'undefined') {

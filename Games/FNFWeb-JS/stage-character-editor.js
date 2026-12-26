@@ -2388,6 +2388,31 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         ['custom', 'Custom / Imported']
       ], githubPresetCatalog.characters, true);
 
+      if (!document.getElementById('btn-char-preset-refresh')) {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5';
+        sel.parentElement.insertBefore(row, sel);
+        row.appendChild(sel);
+        sel.classList.add('min-w-0', 'flex-1');
+
+        const reloadBtn = document.createElement('button');
+        reloadBtn.type = 'button';
+        reloadBtn.id = 'btn-char-preset-refresh';
+        reloadBtn.title = 'Re-fetch & reload the currently selected character preset from GitHub';
+        reloadBtn.className = 'btn-fnf shrink-0 px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-display text-xs';
+        reloadBtn.textContent = '↻';
+        reloadBtn.addEventListener('click', () => {
+          const currentVal = sel.value || sel.dataset.restorePrevVal;
+          if (!currentVal || currentVal === 'custom') {
+            showToast('Select a character preset first to reload it.', '#ffe600');
+            return;
+          }
+          sel.value = currentVal;
+          sel.dispatchEvent(new Event('change'));
+        });
+        row.appendChild(reloadBtn);
+      }
+
       if (!sel.dataset.topScrollBound) {
         sel.dataset.topScrollBound = '1';
         const prepareReSelect = () => {
@@ -5637,11 +5662,17 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           if (entry.path) {
             try {
               const encodedPath = entry.path.split('/').map(encodeURIComponent).join('/');
-              const apiUrl = `https://github.com{encodedPath}?ref=main&_t=${Date.now()}`;
-              const res = await fetch(apiUrl, {
-                headers: { 'Accept': 'application/vnd.github.v3.raw' },
-                cache: 'no-store'
-              });
+              const rawUrl = [
+                'https:/',
+                'raw.' + 'githubusercontent.com',
+                'AstrialHolloway',
+                'South-Tech-Web-and-Computer-Programming',
+                'main',
+                'Games',
+                'songs',
+                encodedPath
+              ].join('/') + `?_t=${Date.now()}`;
+              const res = await fetch(rawUrl, { cache: 'no-store' });
               if (res.ok) {
                 freshData = JSON.parse((await res.text()).replace(/^\uFEFF/, ''));
                 entry.data = freshData;
