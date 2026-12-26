@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "CFGRSC",
+  "characterName": "CBFRSC",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -6265,8 +6265,9 @@
       "singUP-alt2",
       "transition "
     ],
-    "characterName": "CFGRSC",
+    "characterName": "CBFRSC",
     "sectionName": "Rescript",
+    "presetId": "gh-char:rescript/characters/cbfrsc.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
