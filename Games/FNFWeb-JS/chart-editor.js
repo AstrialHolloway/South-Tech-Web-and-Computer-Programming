@@ -9477,7 +9477,13 @@ scheduleStudioDraftSave();
         const matchesLine = (noteLine && noteLine.id === line.id) ||
           (!noteLine && ((n.side === 0 && line.id === 'opponent') || (n.side === 1 && line.id === 'player')));
         if (matchesLine) {
-          if (!latestNote || n.time >= latestNote.time) latestNote = n;
+          if (
+            !latestNote ||
+            n.time > latestNote.time + 0.5 ||
+            (Math.abs(n.time - latestNote.time) <= 0.5 && (Number(n.sustain) || 0) >= (Number(latestNote.sustain) || 0))
+          ) {
+            latestNote = n;
+          }
         }
       }
 
@@ -9548,6 +9554,25 @@ scheduleStudioDraftSave();
             label: holdLastFrame ? `HOLD: ${latestPlayAnim.animation}` : `PLAY: ${latestPlayAnim.animation}`
           };
         }
+
+        const endAnimName = typeof findEndAnimationName === 'function'
+          ? findEndAnimationName(spriteSheet, latestPlayAnim.animation)
+          : '';
+        if (endAnimName) {
+          const endStartSec = (info?.looped || Boolean(loopState)) && Number.isFinite(endSec) && endSec > 0
+            ? endSec
+            : (info?.durationSec || 0);
+          const endElapsed = Math.max(0, elapsedSec - endStartSec);
+          const endInfo = resolveAnimFrameIndex(endAnimName, endElapsed, true);
+          if (endInfo && !endInfo.finished) {
+            return {
+              pose: -1,
+              linePose: { pose: -1, animation: endAnimName, frameIndex: endInfo.frameIndex },
+              altIdle,
+              label: `END: ${endAnimName}`
+            };
+          }
+        }
       }
 
       if (latestNote) {
@@ -9583,6 +9608,22 @@ scheduleStudioDraftSave();
               ? `LOOP: ${resolvedAnim}`
               : `SING ${LANE_NAMES[latestNote.lane] || ''}${isAlt ? ' (ALT)' : ''}`
           };
+        }
+
+        const noteEndAnim = typeof findEndAnimationName === 'function'
+          ? findEndAnimationName(spriteSheet, animName)
+          : '';
+        if (noteEndAnim) {
+          const noteEndElapsed = Math.max(0, (curMs - (latestNote.time + poseDurMs)) / 1000);
+          const noteEndInfo = resolveAnimFrameIndex(noteEndAnim, noteEndElapsed, true);
+          if (noteEndInfo && !noteEndInfo.finished) {
+            return {
+              pose: -1,
+              linePose: { pose: -1, animation: noteEndAnim, frameIndex: noteEndInfo.frameIndex },
+              altIdle,
+              label: `END: ${noteEndAnim}`
+            };
+          }
         }
       }
 

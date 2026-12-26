@@ -337,9 +337,12 @@ const GfComboState = {
 };
 
 function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
+  const orderedNotes = (Array.isArray(notes) ? notes : [])
+    .slice()
+    .sort((a, b) => (Number(a?.sustain) || 0) - (Number(b?.sustain) || 0));
 
   const targets = new Set();
-  notes.forEach(note => {
+  orderedNotes.forEach(note => {
     if (note.type === 'no-animation') return;
     const line = getNoteStrumLine(note, song);
     if (!line) return;
@@ -347,8 +350,9 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
     const customSuffix = (typeof note.type === 'string' && note.type.startsWith('suffix:'))
       ? note.type.slice('suffix:'.length)
       : (targets.has(line.id) && linePoses[line.id] ? (linePoses[line.id].suffix || '') : '');
+    const resolvedPose = Number.isInteger(note.lane) ? note.lane : pose;
     linePoses[line.id] = {
-      pose,
+      pose: resolvedPose,
       timer,
       alt: note.type === 'alt-animation' || (targets.has(line.id) && prevAlt),
       ...(customSuffix ? { suffix: customSuffix } : {}),

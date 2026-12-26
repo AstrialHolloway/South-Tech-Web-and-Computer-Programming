@@ -2790,17 +2790,34 @@
         const hitLine = getNoteStrumLine(note, AppState.activeSong);
         const targetId = hitLine ? hitLine.id : 'player';
         if (GameState.linePoses[targetId]?.isSawAnim) return;
-        const poseDuration = getCharacterSingTimeSec(AppState.activeSong, targetId, note.sustain || 0, playbackRate);
-        const noteSuffix = (typeof note.type === 'string' && note.type.startsWith('suffix:'))
-          ? note.type.slice('suffix:'.length)
+
+        // Check for any simultaneous chord note on this same strumline with a longer sustain
+        const chordPeers = GameState.notes.filter(other =>
+          other && other.type !== 'no-animation' && !other.missed &&
+          Math.abs(other.time - note.time) < 1 &&
+          ((getNoteStrumLine(other, AppState.activeSong)?.id || 'player') === targetId)
+        );
+        const winningNote = chordPeers.reduce(
+          (best, other) => ((Number(other.sustain) || 0) > (Number(best.sustain) || 0) ? other : best),
+          note
+        );
+        const winningLane = winningNote.lane;
+        const poseDuration = getCharacterSingTimeSec(AppState.activeSong, targetId, winningNote.sustain || 0, playbackRate);
+        const noteSuffix = (typeof winningNote.type === 'string' && winningNote.type.startsWith('suffix:'))
+          ? winningNote.type.slice('suffix:'.length)
           : '';
         GameState.linePoses[targetId] = {
-          pose: lane,
-          alt: note.type === 'alt-animation',
+          pose: winningLane,
+          alt: winningNote.type === 'alt-animation',
           ...(noteSuffix ? { suffix: noteSuffix } : {}),
           timer: poseDuration,
           startedAt: hitNowSec
         };
+        if (isMainStrumLine(hitLine, 'player')) {
+          GameState.bfPose = winningLane;
+          GameState.bfPoseTimer = poseDuration;
+          GameState.linePoses.player = { ...GameState.linePoses[targetId] };
+        }
       });
       const mainPlayerAnimNote = animatingTargets.find(note =>
         isMainStrumLine(getSongStrumLines(AppState.activeSong)[getChartStrumLineIndex(note, AppState.activeSong)], 'player')
@@ -3149,16 +3166,23 @@
 
               const animatingCpuNotes = simultaneousCpuNotes.filter(note => note.type !== 'no-animation');
               if (animatingCpuNotes.length > 0) {
-                const maxCpuSustain = animatingCpuNotes.reduce((max, note) => Math.max(max, note.sustain || 0), 0);
+                const primaryCpuNote = animatingCpuNotes.reduce(
+                  (best, note) => ((Number(note.sustain) || 0) > (Number(best.sustain) || 0) ? note : best),
+                  animatingCpuNotes[0]
+                );
+                const primaryCpuLane = primaryCpuNote.lane;
+                const maxCpuSustain = Number(primaryCpuNote.sustain) || 0;
                 const poseDuration = getCharacterSingTimeSec(song, cpuLineId, maxCpuSustain, playbackRate);
                 const cpuHitNowSec = performance.now() / 1000;
-                const useAlt = animatingCpuNotes.some(note => note.type === 'alt-animation');
-                const cpuSuffixNote = animatingCpuNotes.find(note => typeof note.type === 'string' && note.type.startsWith('suffix:'));
+                const useAlt = primaryCpuNote.type === 'alt-animation' || animatingCpuNotes.some(note => note.type === 'alt-animation');
+                const cpuSuffixNote = (typeof primaryCpuNote.type === 'string' && primaryCpuNote.type.startsWith('suffix:'))
+                  ? primaryCpuNote
+                  : animatingCpuNotes.find(note => typeof note.type === 'string' && note.type.startsWith('suffix:'));
                 const cpuSuffix = cpuSuffixNote ? cpuSuffixNote.type.slice('suffix:'.length) : '';
-                const animatedLines = dispatchNoteAnimations(animatingCpuNotes, song, n.lane, poseDuration, GameState.linePoses);
+                const animatedLines = dispatchNoteAnimations(animatingCpuNotes, song, primaryCpuLane, poseDuration, GameState.linePoses);
                 if (cpuLine && cpuLine.id) {
                   GameState.linePoses[cpuLine.id] = {
-                    pose: n.lane,
+                    pose: primaryCpuLane,
                     alt: useAlt,
                     ...(cpuSuffix ? { suffix: cpuSuffix } : {}),
                     timer: poseDuration,
@@ -3167,10 +3191,10 @@
                 }
                 if (isMainStrumLine(cpuLine, 'opponent')) {
                   const oppPoseDuration = getCharacterSingTimeSec(song, 'opponent', maxCpuSustain, playbackRate);
-                  GameState.cpuPose = n.lane;
+                  GameState.cpuPose = primaryCpuLane;
                   GameState.cpuPoseTimer = oppPoseDuration;
                   GameState.linePoses.opponent = {
-                    pose: n.lane,
+                    pose: primaryCpuLane,
                     alt: useAlt,
                     ...(cpuSuffix ? { suffix: cpuSuffix } : {}),
                     timer: oppPoseDuration,
@@ -3179,10 +3203,10 @@
                 }
                 if (animatedLines.has('player')) {
                   const playerPoseDuration = getCharacterSingTimeSec(song, 'player', maxCpuSustain, playbackRate);
-                  GameState.bfPose = n.lane;
+                  GameState.bfPose = primaryCpuLane;
                   GameState.bfPoseTimer = playerPoseDuration;
                   GameState.linePoses.player = {
-                    pose: n.lane,
+                    pose: primaryCpuLane,
                     alt: useAlt,
                     timer: playerPoseDuration,
                     startedAt: cpuHitNowSec

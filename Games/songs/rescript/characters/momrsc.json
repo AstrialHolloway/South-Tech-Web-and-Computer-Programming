@@ -6,13 +6,13 @@
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/mom.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-mom.png",
+    "iconName": "Mom",
+    "category": "Base Game",
     "flip": false,
     "healthColor": "#d8558e",
     "scale": 2,
     "offsetX": 0,
-    "offsetY": 0,
-    "iconName": "Mom",
-    "category": "Base Game"
+    "offsetY": 0
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -145,7 +145,109 @@
           "frameWidth": 406,
           "frameHeight": 690,
           "name": "Down0008"
+        }
+      ],
+      "singDOWN-loop": [
+        {
+          "x": 4305,
+          "y": 0,
+          "width": 387,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 387,
+          "rotated": true,
+          "frameX": -18,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0002"
         },
+        {
+          "x": 4917,
+          "y": 0,
+          "width": 387,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 387,
+          "rotated": true,
+          "frameX": -18,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0003"
+        },
+        {
+          "x": 5808,
+          "y": 387,
+          "width": 389,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -17,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0004"
+        },
+        {
+          "x": 856,
+          "y": 773,
+          "width": 389,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -17,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0005"
+        },
+        {
+          "x": 1468,
+          "y": 773,
+          "width": 389,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -17,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0006"
+        },
+        {
+          "x": 2080,
+          "y": 774,
+          "width": 389,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -17,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0007"
+        },
+        {
+          "x": 2692,
+          "y": 774,
+          "width": 389,
+          "height": 612,
+          "rawWidth": 612,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -17,
+          "frameY": -66,
+          "frameWidth": 406,
+          "frameHeight": 690,
+          "name": "Down0008"
+        }
+      ],
+      "singDOWN-end": [
         {
           "x": 691,
           "y": 1162,
@@ -597,7 +699,109 @@
           "frameWidth": 606,
           "frameHeight": 811,
           "name": "Left0008"
+        }
+      ],
+      "singLEFT-loop": [
+        {
+          "x": 4614,
+          "y": 5520,
+          "width": 591,
+          "height": 775,
+          "rawWidth": 775,
+          "rawHeight": 591,
+          "rotated": true,
+          "frameX": -10,
+          "frameY": -16,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0002"
         },
+        {
+          "x": 5389,
+          "y": 5522,
+          "width": 591,
+          "height": 775,
+          "rawWidth": 775,
+          "rawHeight": 591,
+          "rotated": true,
+          "frameX": -10,
+          "frameY": -16,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0003"
+        },
+        {
+          "x": 3148,
+          "y": 4840,
+          "width": 588,
+          "height": 774,
+          "rawWidth": 774,
+          "rawHeight": 588,
+          "rotated": true,
+          "frameX": -13,
+          "frameY": -17,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0004"
+        },
+        {
+          "x": 3922,
+          "y": 4870,
+          "width": 588,
+          "height": 774,
+          "rawWidth": 774,
+          "rawHeight": 588,
+          "rotated": true,
+          "frameX": -13,
+          "frameY": -17,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0005"
+        },
+        {
+          "x": 4696,
+          "y": 4932,
+          "width": 588,
+          "height": 774,
+          "rawWidth": 774,
+          "rawHeight": 588,
+          "rotated": true,
+          "frameX": -13,
+          "frameY": -17,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0006"
+        },
+        {
+          "x": 5470,
+          "y": 4934,
+          "width": 588,
+          "height": 774,
+          "rawWidth": 774,
+          "rawHeight": 588,
+          "rotated": true,
+          "frameX": -13,
+          "frameY": -17,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0007"
+        },
+        {
+          "x": 0,
+          "y": 5333,
+          "width": 588,
+          "height": 774,
+          "rawWidth": 774,
+          "rawHeight": 588,
+          "rotated": true,
+          "frameX": -13,
+          "frameY": -17,
+          "frameWidth": 606,
+          "frameHeight": 811,
+          "name": "Left0008"
+        }
+      ],
+      "singLEFT-end": [
         {
           "x": 0,
           "y": 4761,
@@ -767,7 +971,109 @@
           "frameWidth": 614,
           "frameHeight": 808,
           "name": "Right0008"
+        }
+      ],
+      "singRIGHT-loop": [
+        {
+          "x": 4790,
+          "y": 3808,
+          "width": 556,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 556,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0002"
         },
+        {
+          "x": 5584,
+          "y": 3809,
+          "width": 556,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 556,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0003"
+        },
+        {
+          "x": 1614,
+          "y": 3694,
+          "width": 555,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 555,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0004"
+        },
+        {
+          "x": 2408,
+          "y": 3696,
+          "width": 555,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 555,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0005"
+        },
+        {
+          "x": 3202,
+          "y": 3721,
+          "width": 555,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 555,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0006"
+        },
+        {
+          "x": 3996,
+          "y": 3751,
+          "width": 555,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 555,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0007"
+        },
+        {
+          "x": 0,
+          "y": 4205,
+          "width": 556,
+          "height": 794,
+          "rawWidth": 794,
+          "rawHeight": 556,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -6,
+          "frameWidth": 614,
+          "frameHeight": 808,
+          "name": "Right0008"
+        }
+      ],
+      "singRIGHT-end": [
         {
           "x": 2384,
           "y": 4251,
@@ -937,7 +1243,109 @@
           "frameWidth": 448,
           "frameHeight": 938,
           "name": "Up0008"
+        }
+      ],
+      "singUP-loop": [
+        {
+          "x": 2328,
+          "y": 386,
+          "width": 388,
+          "height": 862,
+          "rawWidth": 862,
+          "rawHeight": 388,
+          "rotated": true,
+          "frameX": -56,
+          "frameY": 0,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0002"
         },
+        {
+          "x": 3190,
+          "y": 386,
+          "width": 388,
+          "height": 862,
+          "rawWidth": 862,
+          "rawHeight": 388,
+          "rotated": true,
+          "frameX": -56,
+          "frameY": 0,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0003"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "width": 386,
+          "height": 861,
+          "rawWidth": 861,
+          "rawHeight": 386,
+          "rotated": true,
+          "frameX": -58,
+          "frameY": -1,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0004"
+        },
+        {
+          "x": 861,
+          "y": 0,
+          "width": 386,
+          "height": 861,
+          "rawWidth": 861,
+          "rawHeight": 386,
+          "rotated": true,
+          "frameX": -58,
+          "frameY": -1,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0005"
+        },
+        {
+          "x": 1722,
+          "y": 0,
+          "width": 386,
+          "height": 861,
+          "rawWidth": 861,
+          "rawHeight": 386,
+          "rotated": true,
+          "frameX": -58,
+          "frameY": -1,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0006"
+        },
+        {
+          "x": 2583,
+          "y": 0,
+          "width": 386,
+          "height": 861,
+          "rawWidth": 861,
+          "rawHeight": 386,
+          "rotated": true,
+          "frameX": -58,
+          "frameY": -1,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0007"
+        },
+        {
+          "x": 3444,
+          "y": 0,
+          "width": 386,
+          "height": 861,
+          "rawWidth": 861,
+          "rawHeight": 386,
+          "rotated": true,
+          "frameX": -58,
+          "frameY": -1,
+          "frameWidth": 448,
+          "frameHeight": 938,
+          "name": "Up0008"
+        }
+      ],
+      "singUP-end": [
         {
           "x": 4052,
           "y": 387,
@@ -1107,7 +1515,9 @@
           "frameWidth": 406,
           "frameHeight": 691,
           "name": "Down alt0008"
-        },
+        }
+      ],
+      "singDOWN-alt-end": [
         {
           "x": 1959,
           "y": 1163,
@@ -1277,7 +1687,9 @@
           "frameWidth": 606,
           "frameHeight": 810,
           "name": "Left alt0008"
-        },
+        }
+      ],
+      "singLEFT-alt-end": [
         {
           "x": 2366,
           "y": 4815,
@@ -1447,7 +1859,9 @@
           "frameWidth": 614,
           "frameHeight": 808,
           "name": "Right alt0008"
-        },
+        }
+      ],
+      "singRIGHT-alt-end": [
         {
           "x": 3974,
           "y": 4306,
@@ -2053,7 +2467,9 @@
           "frameWidth": 449,
           "frameHeight": 939,
           "name": "Up alt0008"
-        },
+        }
+      ],
+      "singUP-alt-end": [
         {
           "x": 4779,
           "y": 775,
@@ -2108,7 +2524,19 @@
       "singLEFT": "Left",
       "singLEFT-alt": "Left alt",
       "singRIGHT": "Right",
-      "singRIGHT-alt": "Right alt"
+      "singRIGHT-alt": "Right alt",
+      "singUP-loop": "Up",
+      "singUP-end": "Up",
+      "singUP-alt-end": "Up alt",
+      "singDOWN-loop": "Down",
+      "singDOWN-end": "Down",
+      "singDOWN-alt-end": "Down alt",
+      "singLEFT-loop": "Left",
+      "singLEFT-end": "Left",
+      "singLEFT-alt-end": "Left alt",
+      "singRIGHT-end": "Right",
+      "singRIGHT-loop": "Right",
+      "singRIGHT-alt-end": "Right alt"
     },
     "atlasFrames": [
       {
@@ -4190,56 +4618,304 @@
         "offsetX": 7,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singUP-alt": {
         "prefix": "Up alt",
         "offsetX": 7,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singDOWN": {
         "prefix": "Down",
         "offsetX": 5,
         "offsetY": -7,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singDOWN-alt": {
         "prefix": "Down alt",
         "offsetX": 5,
         "offsetY": -7,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singLEFT": {
         "prefix": "Left",
         "offsetX": -97,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singLEFT-alt": {
         "prefix": "Left alt",
         "offsetX": -97,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singRIGHT": {
         "prefix": "Right",
         "offsetX": 85,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singRIGHT-alt": {
         "prefix": "Right alt",
         "offsetX": 85,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "singUP-loop": {
+        "prefix": "Up",
+        "offsetX": 7,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "singUP-end": {
+        "prefix": "Up",
+        "offsetX": 7,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singUP-alt-end": {
+        "prefix": "Up alt",
+        "offsetX": 7,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singDOWN-loop": {
+        "prefix": "Down",
+        "offsetX": 5,
+        "offsetY": -7,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "singDOWN-end": {
+        "prefix": "Down",
+        "offsetX": 5,
+        "offsetY": -7,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singDOWN-alt-end": {
+        "prefix": "Down alt",
+        "offsetX": 5,
+        "offsetY": -7,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singLEFT-loop": {
+        "prefix": "Left",
+        "offsetX": -97,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "singLEFT-end": {
+        "prefix": "Left",
+        "offsetX": -97,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singLEFT-alt-end": {
+        "prefix": "Left alt",
+        "offsetX": -97,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singRIGHT-end": {
+        "prefix": "Right",
+        "offsetX": 85,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singRIGHT-loop": {
+        "prefix": "Right",
+        "offsetX": 85,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "singRIGHT-alt-end": {
+        "prefix": "Right alt",
+        "offsetX": 85,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
       }
     },
     "previewAnimation": "idle",
@@ -4253,15 +4929,29 @@
     "animationOrder": [
       "idle",
       "singUP",
+      "singUP-loop",
+      "singUP-end",
       "singUP-alt",
+      "singUP-alt-end",
       "singDOWN",
+      "singDOWN-loop",
+      "singDOWN-end",
       "singDOWN-alt",
+      "singDOWN-alt-end",
       "singLEFT",
+      "singLEFT-loop",
+      "singLEFT-end",
       "singLEFT-alt",
+      "singLEFT-alt-end",
       "singRIGHT",
+      "singRIGHT-loop",
+      "singRIGHT-end",
       "singRIGHT-alt",
+      "singRIGHT-alt-end",
       "Tran"
     ],
+    "presetId": "gh-char:rescript/characters/momrsc.json",
+    "characterName": "MomRSC",
     "shader": {
       "deltaScale": true,
       "brightness": 0,

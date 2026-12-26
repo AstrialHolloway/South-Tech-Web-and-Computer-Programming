@@ -1,17 +1,18 @@
 {
   "version": 1,
-  "characterName": "cbfrsc",
+  "characterName": "CBFRSC",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
-    "preset": "dad",
-    "label": "dad",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+    "preset": "gh-icon:rescript/images/icons/cbfrsc.json",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/icons/icon-pibboyfriend.png",
     "flip": false,
+    "healthColor": "#31b0d1",
     "scale": 2,
     "offsetX": -7,
     "offsetY": 0,
-    "healthColor": "#af66ce"
+    "iconName": "cbfrsc",
+    "category": "Rescript"
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -7284,7 +7285,7 @@
         ]
       }
     },
-    "previewAnimation": "singUP-end",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -7328,7 +7329,7 @@
       "singUP-alt2-end",
       "transition "
     ],
-    "characterName": "cbfrsc",
+    "characterName": "CBFRSC",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/cbfrsc.json",
     "shader": {

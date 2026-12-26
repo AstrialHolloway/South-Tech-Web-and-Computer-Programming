@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "bfDeadRSC",
+  "characterName": "BFDeadRSC",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -3227,6 +3227,9 @@
     "flipX": false,
     "singTime": 4,
     "frameRate": 24,
+    "characterName": "BFDeadRSC",
+    "sectionName": "Rescript",
+    "presetId": "gh-char:rescript/characters/bfdeadrsc.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -3244,8 +3247,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "characterName": "bfDeadRSC",
-    "sectionName": "Rescript"
+    }
   }
 }
