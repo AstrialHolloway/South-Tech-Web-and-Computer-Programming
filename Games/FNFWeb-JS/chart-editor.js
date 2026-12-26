@@ -38,6 +38,7 @@
 
     const savedStudioCharts = new WeakMap();
     const STUDIO_DRAFT_STORAGE_KEY = 'fnf_studio_chart_draft';
+    const STUDIO_BACKUP_STORAGE_KEY = 'fnf_studio_chart_backup_v1';
 
     const STUDIO_DRAFT_DB_NAME = 'fnf_studio_drafts_db';
     const STUDIO_DRAFT_STORE_NAME = 'drafts';
@@ -95,19 +96,22 @@
     }
 
     function readStudioDraft() {
-      try {
-        const stored = localStorage.getItem(STUDIO_DRAFT_STORAGE_KEY);
-        if (!stored) return null;
-        return validateStudioDraft(JSON.parse(stored));
-      } catch (error) {
-        console.warn('Could not load saved chart draft:', error);
+      for (const key of [STUDIO_DRAFT_STORAGE_KEY, STUDIO_BACKUP_STORAGE_KEY]) {
         try {
-          localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
-        } catch (storageError) {
-          console.warn('Could not clear invalid chart draft:', storageError);
+          const stored = localStorage.getItem(key);
+          if (!stored) continue;
+          const parsed = validateStudioDraft(JSON.parse(stored));
+          if (parsed && ((parsed.song.notes && parsed.song.notes.length > 0) || (parsed.song.events && parsed.song.events.length > 0))) {
+            return parsed;
+          }
+        } catch (error) {
+          console.warn(`Could not load saved chart draft from ${key}:`, error);
+          try {
+            localStorage.removeItem(key);
+          } catch (_) {}
         }
-        return null;
       }
+      return null;
     }
 
     let pendingStudioDraft = readStudioDraft();
@@ -123,17 +127,10 @@
     }
 
     function persistStudioDraft(song = AppState.activeSong) {
-      if (!song || !savedStudioCharts.has(song)) return false;
-      const savedChart = savedStudioCharts.get(song);
-      if (savedChart === JSON.stringify(getShareChartPayload(song))) {
-        try {
-          localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
-        } catch (error) {
-          console.warn('Could not clear saved chart draft:', error);
-        }
-        clearStudioDraftIDB();
-        return false;
-      }
+      if (!song) return false;
+      const savedChart = savedStudioCharts.get(song) || JSON.stringify(getShareChartPayload(song));
+      const hasContent = (Array.isArray(song.notes) && song.notes.length > 0) ||
+        (Array.isArray(song.events) && song.events.length > 0);
 
       const songSnapshot = JSON.parse(JSON.stringify(song));
       if (songSnapshot.audioUrl && songSnapshot.audioUrl.startsWith('blob:')) {
@@ -149,9 +146,26 @@
         savedChart,
         savedAt: Date.now()
       };
+      const serialized = JSON.stringify(draftPayload);
+
+      if (hasContent) {
+        try {
+          localStorage.setItem(STUDIO_BACKUP_STORAGE_KEY, serialized);
+        } catch (_) {}
+      }
+
+      if (savedChart === JSON.stringify(getShareChartPayload(song))) {
+        try {
+          localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+        } catch (error) {
+          console.warn('Could not clear saved chart draft:', error);
+        }
+        clearStudioDraftIDB();
+        return false;
+      }
 
       try {
-        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, JSON.stringify(draftPayload));
+        localStorage.setItem(STUDIO_DRAFT_STORAGE_KEY, serialized);
         clearStudioDraftIDB();
         return true;
       } catch (_) {
@@ -285,6 +299,7 @@
       clearStudioDraftIDB();
       try {
         localStorage.removeItem(STUDIO_DRAFT_STORAGE_KEY);
+        localStorage.removeItem(STUDIO_BACKUP_STORAGE_KEY);
       } catch (error) {
         console.warn('Could not discard saved chart draft:', error);
         showToast('Previous chart edits could not be discarded from browser storage.', '#ff3355');
@@ -320,6 +335,9 @@
         difficultyName: s.difficultyName,
         introDuration: Number(s.introDuration) || 0,
         endingDuration: Number(s.endingDuration) || 0,
+        skipCountdownAfterIntro: Boolean(s.skipCountdownAfterIntro),
+        showUiAfterIntro: s.showUiAfterIntro !== false,
+        startIntroNoUi: Boolean(s.startIntroNoUi),
         notes: s.notes,
         events: s.events || [],
         strumLines: s.strumLines || null,
@@ -361,12 +379,121 @@
       return EditorState.selectedNote && song.notes.includes(EditorState.selectedNote) ? [EditorState.selectedNote] : [];
     }
 
+    function normalizeCustomNoteSuffix(raw) {
+      const trimmed = String(raw || '').trim();
+      if (!trimmed) return '';
+      return trimmed.startsWith('-') ? trimmed : `-${trimmed}`;
+    }
+
+    function getSongCustomNoteTypes(song = AppState.activeSong) {
+      if (!song) return [];
+      const set = new Set(Array.isArray(song.customNoteTypes) ? song.customNoteTypes : []);
+      if (Array.isArray(song.notes)) {
+        song.notes.forEach(n => {
+          if (n && typeof n.type === 'string' && n.type.startsWith('suffix:')) {
+            set.add(n.type.slice('suffix:'.length));
+          }
+        });
+      }
+      song.customNoteTypes = Array.from(set).filter(Boolean);
+      return song.customNoteTypes;
+    }
+
+    function ensureCustomNoteSuffixControls() {
+      const noteType = document.getElementById('ed-note-type');
+      if (!noteType) return;
+
+      if (!document.getElementById('ed-custom-suffix-row')) {
+        const row = document.createElement('div');
+        row.id = 'ed-custom-suffix-row';
+        row.className = 'flex items-center gap-1.5 pt-1.5';
+
+        const inp = document.createElement('input');
+        inp.id = 'input-custom-note-suffix';
+        inp.type = 'text';
+        inp.placeholder = 'Add suffix (e.g. -hey, -alt2)';
+        inp.className = 'min-w-0 flex-1 rounded-lg border border-purple-500/60 bg-black px-2 py-1 text-[11px] font-mono-code text-cyan-200';
+
+        const addBtn = document.createElement('button');
+        addBtn.id = 'btn-add-custom-note-suffix';
+        addBtn.type = 'button';
+        addBtn.className = 'btn-fnf shrink-0 rounded-lg bg-purple-600 hover:bg-purple-500 px-2.5 py-1 font-display text-[10px] text-white';
+        addBtn.textContent = '+ ADD';
+
+        addBtn.addEventListener('click', () => {
+          const song = AppState.activeSong;
+          if (!song) return;
+          const suffix = normalizeCustomNoteSuffix(inp.value);
+          if (!suffix) {
+            showToast('Enter a suffix first (e.g. -hey or -alt2).', '#ffe600');
+            return;
+          }
+          const list = getSongCustomNoteTypes(song);
+          if (!list.includes(suffix)) {
+            recordStudioHistory();
+            list.push(suffix);
+          }
+          inp.value = '';
+          ensureCustomNoteSuffixControls();
+          const val = `suffix:${suffix}`;
+          noteType.value = val;
+          noteType.dispatchEvent(new Event('change'));
+          scheduleStudioDraftSave();
+          showToast(`Added "${suffix}" to Note Type list!`, '#26ff6b');
+        });
+
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addBtn.click();
+          }
+        });
+
+        row.append(inp, addBtn);
+        const anchor = noteType.parentElement || noteType;
+        anchor.insertAdjacentElement('afterend', row);
+      }
+
+      const prevVal = noteType.value;
+      const customSuffixes = getSongCustomNoteTypes();
+      noteType.replaceChildren();
+      [
+        ['default', 'Default'],
+        ['no-animation', 'No animation'],
+        ['alt-animation', 'Alt animation']
+      ].forEach(([val, label]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        noteType.appendChild(opt);
+      });
+
+      customSuffixes.forEach(suffix => {
+        const opt = document.createElement('option');
+        opt.value = `suffix:${suffix}`;
+        opt.textContent = `Custom (${suffix})`;
+        noteType.appendChild(opt);
+      });
+
+      if (Array.from(noteType.options).some(o => o.value === prevVal)) {
+        noteType.value = prevVal;
+      }
+    }
+
     function syncSelectedNoteControls() {
+      ensureCustomNoteSuffixControls();
       const note = EditorState.selectedNote;
       const sustain = document.getElementById('ed-sustain-val');
       const noteType = document.getElementById('ed-note-type');
       if (sustain) sustain.textContent = `${note ? note.sustain || 0 : 0} ms`;
-      if (noteType) noteType.value = note && ['no-animation', 'alt-animation'].includes(note.type) ? note.type : 'default';
+      if (noteType) {
+        const t = note?.type;
+        if (t === 'no-animation' || t === 'alt-animation' || (typeof t === 'string' && t.startsWith('suffix:'))) {
+          noteType.value = t;
+        } else {
+          noteType.value = 'default';
+        }
+      }
     }
 
     function setSelectedEditorNotes(notes, primary = notes[0] || null) {
@@ -760,6 +887,9 @@
       s.difficultyName = parsed.difficultyName || s.difficultyName;
       s.introDuration = Math.max(0, Number(parsed.introDuration) || 0);
       s.endingDuration = Math.max(0, Number(parsed.endingDuration) || 0);
+      s.skipCountdownAfterIntro = Boolean(parsed.skipCountdownAfterIntro);
+      s.showUiAfterIntro = parsed.showUiAfterIntro !== false;
+      s.startIntroNoUi = Boolean(parsed.startIntroNoUi);
       s.notes = parsed.notes || [];
       s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
@@ -796,6 +926,12 @@
       const edEndingInput = document.getElementById('ed-ending-duration');
       if (edIntroInput) edIntroInput.value = Math.max(0, Number(s.introDuration) || 0);
       if (edEndingInput) edEndingInput.value = Math.max(0, Number(s.endingDuration) || 0);
+      const edSkipCd = document.getElementById('ed-skip-countdown-after-intro');
+      const edShowUi = document.getElementById('ed-show-ui-after-intro');
+      const edNoUi = document.getElementById('ed-start-intro-no-ui');
+      if (edSkipCd) edSkipCd.checked = Boolean(s.skipCountdownAfterIntro);
+      if (edShowUi) edShowUi.checked = s.showUiAfterIntro !== false;
+      if (edNoUi) edNoUi.checked = Boolean(s.startIntroNoUi);
       updateActiveSongHeader();
       EditorState.selectedNote = null;
       EditorState.selectedNotes = new Set();
@@ -7915,13 +8051,23 @@ scheduleStudioDraftSave();
     }
 
     function drawEditorNoteTypeLabel(ctx, note, x, y, size) {
-      if (!['no-animation', 'alt-animation'].includes(note.type)) return;
+      const isCustomSuffix = typeof note.type === 'string' && note.type.startsWith('suffix:');
+      if (!['no-animation', 'alt-animation'].includes(note.type) && !isCustomSuffix) return;
       ctx.save();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `bold ${Math.max(10, Math.round(size * 0.38))}px "JetBrains Mono", monospace`;
+      ctx.fillStyle = isCustomSuffix ? '#00f0ff' : '#ffffff';
+      ctx.strokeStyle = '#0b0814';
+      ctx.lineWidth = 2.5;
+      const fontSize = isCustomSuffix ? Math.max(8, Math.round(size * 0.28)) : Math.max(10, Math.round(size * 0.38));
+      ctx.font = `bold ${fontSize}px "JetBrains Mono", monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(note.type === 'alt-animation' ? 'A' : '1', x, y);
+      const label = note.type === 'alt-animation'
+        ? 'A'
+        : note.type === 'no-animation'
+          ? '1'
+          : note.type.slice('suffix:'.length).toUpperCase();
+      if (isCustomSuffix) ctx.strokeText(label, x, y);
+      ctx.fillText(label, x, y);
       ctx.restore();
     }
 
@@ -8382,6 +8528,67 @@ scheduleStudioDraftSave();
       const edEndingInput = document.getElementById('ed-ending-duration');
       if (edIntroInput) edIntroInput.value = introSec;
       if (edEndingInput) edEndingInput.value = endingSec;
+
+      if (edEndingInput && !document.getElementById('ed-skip-countdown-after-intro')) {
+        const anchor = edEndingInput.closest('label') || edEndingInput.parentElement;
+        if (anchor) {
+          const skipLbl = document.createElement('label');
+          skipLbl.className = 'flex items-center gap-1.5 text-xs font-mono-code text-cyan-200 cursor-pointer pt-1';
+          skipLbl.title = 'Skip the 3, 2, 1, GO! countdown once the intro finishes';
+          const skipChk = document.createElement('input');
+          skipChk.type = 'checkbox';
+          skipChk.id = 'ed-skip-countdown-after-intro';
+          skipChk.className = 'rounded accent-cyan-400';
+          skipChk.addEventListener('change', e => {
+            if (!AppState.activeSong) return;
+            recordStudioHistory();
+            AppState.activeSong.skipCountdownAfterIntro = Boolean(e.target.checked);
+            scheduleStudioDraftSave();
+          });
+          skipLbl.append(skipChk, document.createTextNode('Skip Countdown After Intro'));
+
+          const uiLbl = document.createElement('label');
+          uiLbl.className = 'flex items-center gap-1.5 text-xs font-mono-code text-cyan-200 cursor-pointer';
+          uiLbl.title = 'Keep HUD hidden during the intro and fade it in once the intro finishes';
+          const uiChk = document.createElement('input');
+          uiChk.type = 'checkbox';
+          uiChk.id = 'ed-show-ui-after-intro';
+          uiChk.className = 'rounded accent-cyan-400';
+          uiChk.addEventListener('change', e => {
+            if (!AppState.activeSong) return;
+            recordStudioHistory();
+            AppState.activeSong.showUiAfterIntro = Boolean(e.target.checked);
+            scheduleStudioDraftSave();
+          });
+          uiLbl.append(uiChk, document.createTextNode('Show UI After Intro'));
+
+          const noUiLbl = document.createElement('label');
+          noUiLbl.className = 'flex items-center gap-1.5 text-xs font-mono-code text-amber-200 cursor-pointer';
+          noUiLbl.title = 'Start the intro with all UI hidden (healthbar, text & strumlines stay hidden until an event reveals them)';
+          const noUiChk = document.createElement('input');
+          noUiChk.type = 'checkbox';
+          noUiChk.id = 'ed-start-intro-no-ui';
+          noUiChk.className = 'rounded accent-amber-400';
+          noUiChk.addEventListener('change', e => {
+            if (!AppState.activeSong) return;
+            recordStudioHistory();
+            AppState.activeSong.startIntroNoUi = Boolean(e.target.checked);
+            scheduleStudioDraftSave();
+          });
+          noUiLbl.append(noUiChk, document.createTextNode('Start Intro With No UI'));
+
+          anchor.insertAdjacentElement('afterend', skipLbl);
+          skipLbl.insertAdjacentElement('afterend', uiLbl);
+          uiLbl.insertAdjacentElement('afterend', noUiLbl);
+        }
+      }
+
+      const edSkipCd = document.getElementById('ed-skip-countdown-after-intro');
+      const edShowUi = document.getElementById('ed-show-ui-after-intro');
+      const edNoUi = document.getElementById('ed-start-intro-no-ui');
+      if (edSkipCd) edSkipCd.checked = Boolean(song.skipCountdownAfterIntro);
+      if (edShowUi) edShowUi.checked = song.showUiAfterIntro !== false;
+      if (edNoUi) edNoUi.checked = Boolean(song.startIntroNoUi);
       const baseDurSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (song.duration || 60);
@@ -8391,6 +8598,7 @@ scheduleStudioDraftSave();
       scrubber.value = -introSec;
       MediaController.seek(-introSec);
       EditorState.selectedNote = null;
+      if (typeof ensureCustomNoteSuffixControls === 'function') ensureCustomNoteSuffixControls();
       EditorState.lastMetronomeBeat = -1;
       resetEditorPreviewHitsounds();
       EditorState.liveHoldNotes = {};
@@ -9198,8 +9406,11 @@ scheduleStudioDraftSave();
 
       if (latestNote) {
         const isAlt = latestNote.type === 'alt-animation';
+        const customSuffix = (typeof latestNote.type === 'string' && latestNote.type.startsWith('suffix:'))
+          ? latestNote.type.slice('suffix:'.length)
+          : '';
         const elapsedSec = Math.max(0, (curMs - latestNote.time) / 1000);
-        const animName = spriteSheet ? getSpriteAnimationName(spriteSheet, latestNote.lane, isAlt) : '';
+        const animName = spriteSheet ? getSpriteAnimationName(spriteSheet, latestNote.lane, isAlt, null, null, customSuffix) : '';
         const info = animName ? resolveAnimFrameIndex(animName, elapsedSec, true) : null;
         const animDurMs = (info && info.durationSec) ? info.durationSec * 1000 : 0;
         const stepMs = (60 / (song.bpm || 120)) * 250; // 1 step = 1/4 beat
@@ -9217,6 +9428,7 @@ scheduleStudioDraftSave();
             linePose: {
               pose: latestNote.lane,
               alt: isAlt,
+              ...(customSuffix ? { suffix: customSuffix } : {}),
               ...(resolvedAnim ? { animation: resolvedAnim } : {}),
               ...(info ? { frameIndex: resolvedFrame } : {})
             },

@@ -1583,6 +1583,81 @@
       { text: 'GO', src: 'songs/introGo.ogg' }
     ];
 
+    function processChartEventsUpTo(song, targetTimeMs, nowSec) {
+      while (
+        Array.isArray(GameState.chartEvents) &&
+        GameState.chartEventIndex < GameState.chartEvents.length &&
+        GameState.chartEvents[GameState.chartEventIndex].time <= targetTimeMs
+      ) {
+        const chartEv = GameState.chartEvents[GameState.chartEventIndex];
+        if (chartEv.type === 'play-sound') {
+          EventSoundController.play(chartEv, song);
+        } else if (chartEv.type === 'character-focus' || chartEv.type === 'camera-movement') {
+          dispatchChartEvent(chartEv, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
+          if (chartEv.allowCameraMovement !== false) {
+            const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+            const targetLine = lines.find(l => l.id === chartEv.lineId);
+            const camPositions = song?.customStage?.cameraPositions || {};
+            let targetKey = 'center';
+            if (chartEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+            else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+            const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
+            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+              GameState.targetCamX = Number(pos.x);
+              GameState.targetCamY = Number(pos.y);
+              GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
+                ? Number(chartEv.camSpeed)
+                : 1;
+              if (typeof CameraController !== 'undefined') {
+                CameraController.targetX = GameState.targetCamX;
+                CameraController.targetY = GameState.targetCamY;
+                CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
+              }
+            }
+          }
+        } else if (chartEv.type === 'icon-change') {
+          if (chartEv.changeIcon !== false) {
+            GameState.runtimeIconOverrides = GameState.runtimeIconOverrides || {};
+            const targetId = chartEv.targetIconLineId || 'opponent';
+            const sourceId = chartEv.sourceIconLineId || 'player';
+            if (targetId === sourceId) {
+              delete GameState.runtimeIconOverrides[targetId];
+            } else {
+              GameState.runtimeIconOverrides[targetId] = {
+                sourceSide: sourceId,
+                updateColor: chartEv.updateIconColor !== false
+              };
+            }
+          }
+          if (chartEv.changeHealthbarOpacity && typeof HealthbarTweenController !== 'undefined') {
+            HealthbarTweenController.trigger(chartEv);
+          }
+        } else if (chartEv.type === 'strumline-editor') {
+          if (typeof StrumlineTweenController !== 'undefined') {
+            StrumlineTweenController.trigger(chartEv, song);
+          }
+        } else {
+          dispatchChartEvent(chartEv, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
+          if (chartEv.type === 'play-animation') {
+            const targetId = chartEv.lineId || 'opponent';
+            const revertToIdle = chartEv.revertToIdle !== false;
+            const endSec = Number(chartEv.endTime);
+            if (GameState.linePoses[targetId]) {
+              GameState.linePoses[targetId].revertToIdle = revertToIdle;
+              if (!revertToIdle) {
+                delete GameState.linePoses[targetId].endTimeSec;
+                GameState.linePoses[targetId].timer = Infinity;
+              } else if (Number.isFinite(endSec) && endSec > 0) {
+                GameState.linePoses[targetId].endTimeSec = endSec;
+                GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
+              }
+            }
+          }
+        }
+        GameState.chartEventIndex++;
+      }
+    }
+
     async function playGameplayCountdown(song) {
       if (AppState.screen !== 'game') return;
       const overlay = document.getElementById('game-countdown-overlay');
@@ -1642,44 +1717,34 @@
         });
       };
 
+      const startNoUi = Boolean(song.startIntroNoUi);
+      const hideUiDuringIntro = introOffsetMs > 0 && (startNoUi || song.showUiAfterIntro !== false);
+      if (startNoUi && typeof HealthbarTweenController !== 'undefined') {
+        HealthbarTweenController.opacity = 0;
+        HealthbarTweenController.tween = null;
+      }
+      if (startNoUi && typeof StrumlineTweenController !== 'undefined' && typeof getSongStrumLines === 'function') {
+        getSongStrumLines(song).forEach(line => {
+          if (!line || !line.id) return;
+          const st = StrumlineTweenController.getLineState(line);
+          st.opacity = 0;
+        });
+      }
       if (introOffsetMs > 0) {
-        GameState.hudAlpha = 0;
-        setHudFade(0, 0);
+        GameState.hudAlpha = hideUiDuringIntro ? 0 : 1;
+        setHudFade(GameState.hudAlpha, 0);
         GameState.introRemainingSec = introOffsetMs / 1000;
         const introStart = performance.now();
         await new Promise(resolve => {
           const tickIntro = (now) => {
+            if (GameState.paused) {
+              requestAnimationFrame(tickIntro);
+              return;
+            }
             const elapsedSec = (now - introStart) / 1000;
             const introSongTimeMs = -introOffsetMs + elapsedSec * 1000;
             GameState.introRemainingSec = Math.max(0, introOffsetMs / 1000 - elapsedSec);
-            while (
-              Array.isArray(GameState.chartEvents) &&
-              GameState.chartEventIndex < GameState.chartEvents.length &&
-              GameState.chartEvents[GameState.chartEventIndex].time <= introSongTimeMs
-            ) {
-              const chartEv = GameState.chartEvents[GameState.chartEventIndex];
-              if (chartEv.type === 'play-sound') {
-                EventSoundController.play(chartEv, song);
-              } else {
-                dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
-                if (chartEv.type === 'play-animation') {
-                  const targetId = chartEv.lineId || 'opponent';
-                  const revertToIdle = chartEv.revertToIdle !== false;
-                  const endSec = Number(chartEv.endTime);
-                  if (GameState.linePoses[targetId]) {
-                    GameState.linePoses[targetId].revertToIdle = revertToIdle;
-                    if (!revertToIdle) {
-                      delete GameState.linePoses[targetId].endTimeSec;
-                      GameState.linePoses[targetId].timer = Infinity;
-                    } else if (Number.isFinite(endSec) && endSec > 0) {
-                      GameState.linePoses[targetId].endTimeSec = endSec;
-                      GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
-                    }
-                  }
-                }
-              }
-              GameState.chartEventIndex++;
-            }
+            processChartEventsUpTo(song, introSongTimeMs, now / 1000);
             if (elapsedSec * 1000 >= introOffsetMs || !GameState.starting || AppState.screen !== 'game') {
               GameState.introRemainingSec = 0;
               resolve();
@@ -1696,7 +1761,17 @@
         return;
       }
       GameState.introRemainingSec = 0;
-      setHudFade(1, 450);
+      if (hideUiDuringIntro && !startNoUi) {
+        setHudFade(1, 450);
+      } else if (startNoUi) {
+        GameState.hudAlpha = 1;
+        setHudFade(1, 0);
+      }
+
+      if (introOffsetMs > 0 && song.skipCountdownAfterIntro) {
+        overlay.classList.add('hidden');
+        return;
+      }
       overlay.classList.remove('hidden');
       GameState.countdownStartMs = performance.now();
       GameState.countdownTotalMs = beatDurationMs * clips.length;
@@ -2310,7 +2385,8 @@
         GameState.endingElapsedSec = 0;
         GameState.countdownTotalMs = 0;
         GameState.countdownStartMs = 0;
-        const hasIntroOffset = Math.max(0, (Number(song?.introDuration) || 0) * 1000) > 0;
+        const hasIntroOffset = Math.max(0, (Number(song?.introDuration) || 0) * 1000) > 0 &&
+          (Boolean(song?.startIntroNoUi) || song?.showUiAfterIntro !== false);
         GameState.hudAlpha = hasIntroOffset ? 0 : 1;
         [
           document.getElementById('btn-game-pause'),
@@ -2706,9 +2782,13 @@
         const targetId = hitLine ? hitLine.id : 'player';
         if (GameState.linePoses[targetId]?.isSawAnim) return;
         const poseDuration = getCharacterSingTimeSec(AppState.activeSong, targetId, note.sustain || 0, playbackRate);
+        const noteSuffix = (typeof note.type === 'string' && note.type.startsWith('suffix:'))
+          ? note.type.slice('suffix:'.length)
+          : '';
         GameState.linePoses[targetId] = {
           pose: lane,
           alt: note.type === 'alt-animation',
+          ...(noteSuffix ? { suffix: noteSuffix } : {}),
           timer: poseDuration,
           startedAt: hitNowSec
         };
@@ -2720,9 +2800,13 @@
         const playerPoseDuration = getCharacterSingTimeSec(AppState.activeSong, 'player', maxAnimatingSustain, playbackRate);
         GameState.bfPose = lane;
         GameState.bfPoseTimer = playerPoseDuration;
+        const mainPlayerSuffix = (typeof mainPlayerAnimNote.type === 'string' && mainPlayerAnimNote.type.startsWith('suffix:'))
+          ? mainPlayerAnimNote.type.slice('suffix:'.length)
+          : '';
         GameState.linePoses.player = {
           pose: lane,
           alt: mainPlayerAnimNote.type === 'alt-animation',
+          ...(mainPlayerSuffix ? { suffix: mainPlayerSuffix } : {}),
           timer: playerPoseDuration,
           startedAt: hitNowSec
         };
@@ -2860,7 +2944,7 @@
       const countdownMode = GameState.starting && !GameState.running;
       if ((!GameState.running && !countdownMode) || GameState.paused || AppState.screen !== 'game') return;
 
-      const dt = countdownMode ? 0 : Math.min(0.05, (now - lastGameFrameTime) / 1000);
+      const dt = GameState.paused ? 0 : Math.min(0.05, (now - lastGameFrameTime) / 1000);
       lastGameFrameTime = now;
 
       const canvas = document.getElementById('game-canvas');
@@ -2909,76 +2993,10 @@
         : rawSongTimeSec;
       const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
 
-      if (!countdownMode) {
-        while (GameState.chartEventIndex < (GameState.chartEvents || []).length &&
-            GameState.chartEvents[GameState.chartEventIndex].time <= songTimeMs) {
-          const chartEv = GameState.chartEvents[GameState.chartEventIndex];
-          if (chartEv.type === 'play-sound') {
-            EventSoundController.play(chartEv, song);
-          } else if (chartEv.type === 'character-focus' || chartEv.type === 'camera-movement') {
-            dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
-            if (chartEv.allowCameraMovement !== false) {
-              const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
-              const targetLine = lines.find(l => l.id === chartEv.lineId);
-              const camPositions = song?.customStage?.cameraPositions || {};
-              let targetKey = 'center';
-              if (chartEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
-              else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
-              const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
-              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
-                GameState.targetCamX = Number(pos.x);
-                GameState.targetCamY = Number(pos.y);
-                GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
-                  ? Number(chartEv.camSpeed)
-                  : 1;
-                if (typeof CameraController !== 'undefined') {
-                  CameraController.targetX = GameState.targetCamX;
-                  CameraController.targetY = GameState.targetCamY;
-                  CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
-                }
-              }
-            }
-          } else if (chartEv.type === 'icon-change') {
-            if (chartEv.changeIcon !== false) {
-              GameState.runtimeIconOverrides = GameState.runtimeIconOverrides || {};
-              const targetId = chartEv.targetIconLineId || 'opponent';
-              const sourceId = chartEv.sourceIconLineId || 'player';
-              if (targetId === sourceId) {
-                delete GameState.runtimeIconOverrides[targetId];
-              } else {
-                GameState.runtimeIconOverrides[targetId] = {
-                  sourceSide: sourceId,
-                  updateColor: chartEv.updateIconColor !== false
-                };
-              }
-            }
-            if (chartEv.changeHealthbarOpacity && typeof HealthbarTweenController !== 'undefined') {
-              HealthbarTweenController.trigger(chartEv);
-            }
-          } else if (chartEv.type === 'strumline-editor') {
-            if (typeof StrumlineTweenController !== 'undefined') {
-              StrumlineTweenController.trigger(chartEv, song);
-            }
-          } else {
-            dispatchChartEvent(chartEv, song, GameState.linePoses, now / 1000, GameState.lineAltIdle);
-            if (chartEv.type === 'play-animation') {
-              const targetId = chartEv.lineId || 'opponent';
-              const revertToIdle = chartEv.revertToIdle !== false;
-              const endSec = Number(chartEv.endTime);
-              if (GameState.linePoses[targetId]) {
-                GameState.linePoses[targetId].revertToIdle = revertToIdle;
-                if (!revertToIdle) {
-                  delete GameState.linePoses[targetId].endTimeSec;
-                  GameState.linePoses[targetId].timer = Infinity;
-                } else if (Number.isFinite(endSec) && endSec > 0) {
-                  GameState.linePoses[targetId].endTimeSec = endSec;
-                  GameState.linePoses[targetId].timer = Math.max(GameState.linePoses[targetId].timer || 0, endSec);
-                }
-              }
-            }
-          }
-          GameState.chartEventIndex++;
-        }
+            if (!countdownMode) {
+        processChartEventsUpTo(song, songTimeMs, now / 1000);
+        updateGameplayVisualizer(now);
+
         updateGameplayVisualizer(now);
 
         // Check End of Song or Game Over
@@ -3087,11 +3105,14 @@
                 const poseDuration = getCharacterSingTimeSec(song, cpuLineId, maxCpuSustain, playbackRate);
                 const cpuHitNowSec = performance.now() / 1000;
                 const useAlt = animatingCpuNotes.some(note => note.type === 'alt-animation');
+                const cpuSuffixNote = animatingCpuNotes.find(note => typeof note.type === 'string' && note.type.startsWith('suffix:'));
+                const cpuSuffix = cpuSuffixNote ? cpuSuffixNote.type.slice('suffix:'.length) : '';
                 const animatedLines = dispatchNoteAnimations(animatingCpuNotes, song, n.lane, poseDuration, GameState.linePoses);
                 if (cpuLine && cpuLine.id) {
                   GameState.linePoses[cpuLine.id] = {
                     pose: n.lane,
                     alt: useAlt,
+                    ...(cpuSuffix ? { suffix: cpuSuffix } : {}),
                     timer: poseDuration,
                     startedAt: cpuHitNowSec
                   };
@@ -3103,6 +3124,7 @@
                   GameState.linePoses.opponent = {
                     pose: n.lane,
                     alt: useAlt,
+                    ...(cpuSuffix ? { suffix: cpuSuffix } : {}),
                     timer: oppPoseDuration,
                     startedAt: cpuHitNowSec
                   };
@@ -3168,11 +3190,15 @@
                       GameState.bfPoseTimer = Math.max(GameState.bfPoseTimer || 0, sustainSingSec);
                     }
                     const alt = n.type === 'alt-animation';
+                    const holdSuffix = (typeof n.type === 'string' && n.type.startsWith('suffix:'))
+                      ? n.type.slice('suffix:'.length)
+                      : '';
                     GameState.linePoses[targetId] = {
                       pose: n.lane,
                       timer: nextTimer,
                       alt,
-                      startedAt: currentPose && !currentPose.animation && currentPose.pose === n.lane && currentPose.alt === alt
+                      ...(holdSuffix ? { suffix: holdSuffix } : {}),
+                      startedAt: currentPose && !currentPose.animation && currentPose.pose === n.lane && currentPose.alt === alt && (currentPose.suffix || '') === holdSuffix
                         ? currentPose.startedAt : now / 1000
                     };
                   }
@@ -3251,7 +3277,7 @@
         CameraController.tweens.some(tw => tw.prop === 'x' || tw.prop === 'y');
 
       if (hasPosTween) {
-        CameraController.update(stageNowSec, Boolean(GameState.paused || countdownMode));
+        CameraController.update(stageNowSec, Boolean(GameState.paused));
         GameState.camX = CameraController.x;
         GameState.camY = CameraController.y;
         GameState.targetCamX = CameraController.x;

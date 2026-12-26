@@ -1196,7 +1196,11 @@
                   strumLines,
                   introDuration: Math.max(0, Number(data.introDuration) || 0),
                   endingDuration: Math.max(0, Number(data.endingDuration) || 0),
+                  skipCountdownAfterIntro: Boolean(data.skipCountdownAfterIntro),
+                  showUiAfterIntro: data.showUiAfterIntro !== false,
+                  startIntroNoUi: Boolean(data.startIntroNoUi),
                   events: Array.isArray(data.events) ? data.events : [],
+                  customNoteTypes: Array.isArray(data.customNoteTypes) ? data.customNoteTypes : [],
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   startBlackout: Boolean(data.startBlackout),
                   spritesOnly: Boolean(data.spritesOnly),
@@ -1702,6 +1706,7 @@
         n: s.notes.map(serializeChartNote)
       };
       if (Array.isArray(s.events) && s.events.length) payload.events = s.events;
+      if (Array.isArray(s.customNoteTypes) && s.customNoteTypes.length) payload.customNoteTypes = s.customNoteTypes;
       if (Array.isArray(s.strumLines)) payload.strumLines = s.strumLines;
       if (Array.isArray(s.audioTracks) && s.audioTracks.length) {
         payload.audioTracks = s.audioTracks
@@ -1716,6 +1721,9 @@
       const endingDuration = Math.max(0, Number(s.endingDuration) || 0);
       if (introDuration > 0) payload.introDuration = introDuration;
       if (endingDuration > 0) payload.endingDuration = endingDuration;
+      if (s.skipCountdownAfterIntro) payload.skipCountdownAfterIntro = true;
+      if (s.showUiAfterIntro === false) payload.showUiAfterIntro = false;
+      if (s.startIntroNoUi) payload.startIntroNoUi = true;
       if (s.codenameData) payload.codenameData = s.codenameData;
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
@@ -2161,13 +2169,37 @@
       const sections = Array.isArray(data.sections) ? data.sections : (Array.isArray(data.notes) ? data.notes : null);
       if (!sections) return null;
 
+      const formatStr = String(data.format || parsed.format || '').toLowerCase();
+      const isPsychV1 = formatStr === 'psych_v1' || formatStr === 'psych_v1_convert' || formatStr.startsWith('psych_v1');
       const flippedNotes = Boolean(data.flippedNotes);
       const convertedNotes = [];
+      const convertedEvents = [];
       let maxTimeMs = 0;
+      let runningTimeMs = 0;
+      let currentBpm = Number.isFinite(Number(data.bpm)) && Number(data.bpm) > 0 ? Number(data.bpm) : 120;
+      let lastFocusTarget = null;
 
       sections.forEach(sec => {
         if (!sec || !Array.isArray(sec.sectionNotes)) return;
+        if (sec.changeBPM && Number.isFinite(Number(sec.bpm)) && Number(sec.bpm) > 0) {
+          currentBpm = Number(sec.bpm);
+        }
         const mustHit = Boolean(sec.mustHitSection);
+        const focusTarget = sec.gfSection ? 'gf' : (mustHit ? 'player' : 'opponent');
+        if (focusTarget !== lastFocusTarget) {
+          convertedEvents.push({
+            time: Math.round(runningTimeMs),
+            type: 'character-focus',
+            lineId: focusTarget,
+            allowCameraMovement: true,
+            camSpeed: 1
+          });
+          lastFocusTarget = focusTarget;
+        }
+        const secBeats = Number.isFinite(Number(sec.sectionBeats)) && Number(sec.sectionBeats) > 0
+          ? Number(sec.sectionBeats)
+          : (Number.isFinite(Number(sec.lengthInSteps)) && Number(sec.lengthInSteps) > 0 ? Number(sec.lengthInSteps) / 4 : 4);
+        runningTimeMs += secBeats * (60000 / currentBpm);
         const secAlt = Boolean(sec.altAnim);
 
         sec.sectionNotes.forEach(entry => {
@@ -2180,7 +2212,9 @@
 
           const lane = ((Math.floor(rawLane) % 4) + 4) % 4;
           const isSecondSet = Math.floor(rawLane) >= 4;
-          let side = mustHit ? (isSecondSet ? 0 : 1) : (isSecondSet ? 1 : 0);
+          let side = isPsychV1
+            ? (isSecondSet ? 0 : 1)
+            : (mustHit ? (isSecondSet ? 0 : 1) : (isSecondSet ? 1 : 0));
           if (flippedNotes) side = side === 1 ? 0 : 1;
 
           if (time + sustain > maxTimeMs) maxTimeMs = time + sustain;
@@ -2197,7 +2231,6 @@
 
       convertedNotes.sort((a, b) => a.time - b.time);
 
-      const convertedEvents = [];
       if (Array.isArray(data.events)) {
         data.events.forEach(ev => {
           if (!Array.isArray(ev) || ev.length < 2 || !Array.isArray(ev[1])) return;
@@ -2651,6 +2684,9 @@
         endingDuration: Number.isFinite(importedEnding) && importedEnding > 0
           ? importedEnding
           : (keepImportedAudio ? Math.max(0, Number(prevSong?.endingDuration) || 0) : 0),
+        skipCountdownAfterIntro: Boolean(data.skipCountdownAfterIntro),
+        showUiAfterIntro: data.showUiAfterIntro !== false,
+        startIntroNoUi: Boolean(data.startIntroNoUi),
         title: data.title || fallbackTitle || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
         artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
@@ -2680,6 +2716,7 @@
         strumLines,
         ...(resolvedAudioTracks ? { audioTracks: resolvedAudioTracks } : {}),
         events: Array.isArray(data.events) ? data.events : [],
+        customNoteTypes: Array.isArray(data.customNoteTypes) ? data.customNoteTypes : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         startBlackout: Boolean(data.startBlackout),
         spritesOnly: Boolean(data.spritesOnly),

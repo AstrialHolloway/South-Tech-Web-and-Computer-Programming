@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "cbfrsc",
+  "category": "Rescript",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/icons/icon-pibboyfriend.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#af66ce"
+  }
+}

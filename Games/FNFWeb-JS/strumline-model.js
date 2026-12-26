@@ -1,4 +1,4 @@
-const MAX_STRUMLINES = 5;
+const MAX_STRUMLINES = 10;
 let lastHardwareKeyboardAt = 0;
 let hardwareKeyboardActive = false;
 
@@ -344,10 +344,14 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
     const line = getNoteStrumLine(note, song);
     if (!line) return;
     const prevAlt = Boolean(linePoses[line.id] && !linePoses[line.id].animation && linePoses[line.id].alt);
+    const customSuffix = (typeof note.type === 'string' && note.type.startsWith('suffix:'))
+      ? note.type.slice('suffix:'.length)
+      : (targets.has(line.id) && linePoses[line.id] ? (linePoses[line.id].suffix || '') : '');
     linePoses[line.id] = {
       pose,
       timer,
       alt: note.type === 'alt-animation' || (targets.has(line.id) && prevAlt),
+      ...(customSuffix ? { suffix: customSuffix } : {}),
       startedAt: typeof performance === 'undefined' ? 0 : performance.now() / 1000
     };
     targets.add(line.id);

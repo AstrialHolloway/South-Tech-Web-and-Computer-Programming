@@ -671,9 +671,28 @@
       return null;
     }
 
-    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null, danceDir = null) {
+    function getSpriteAnimationName(sheet, pose, alt = false, missLane = null, danceDir = null, customSuffix = '') {
       const animations = getMergedSheetAnimations(sheet);
       if (!animations || !Object.keys(animations).length) return '';
+      if (customSuffix && pose >= 0 && pose <= 3) {
+        const dir = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'][pose];
+        const sfx = customSuffix.startsWith('-') ? customSuffix : `-${customSuffix}`;
+        const plain = sfx.slice(1);
+        const validKeys = Object.keys(animations).filter(name => Array.isArray(animations[name]) && animations[name].length);
+        const suffixCandidates = [
+          `${dir}${sfx}`,
+          `${dir}_${plain}`,
+          `${dir} ${plain}`,
+          `${dir}${plain}`
+        ];
+        for (const cand of suffixCandidates) {
+          if (Array.isArray(animations[cand]) && animations[cand].length) return cand;
+        }
+        for (const lc of suffixCandidates.map(c => c.toLowerCase())) {
+          const hit = validKeys.find(k => k.toLowerCase() === lc);
+          if (hit) return hit;
+        }
+      }
       if (pose === -1) {
         const dancePair = resolveDancePairNames(sheet, alt);
         if (dancePair) {
@@ -1817,7 +1836,7 @@ function findLoopAnimationName(sheet, animName) {
       let activeLinePose = linePose;
       let animationName = activeLinePose && activeLinePose.animation
         ? activeLinePose.animation
-        : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane, danceDir);
+        : getSpriteAnimationName(sheet, pose, useAlt, activeLinePose && activeLinePose.missLane, danceDir, activeLinePose && activeLinePose.suffix);
 
       let activeSheet = resolveAnimationSourceSheet(sheet, animationName);
       let imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
