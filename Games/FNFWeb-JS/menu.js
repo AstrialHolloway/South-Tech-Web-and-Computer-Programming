@@ -833,6 +833,16 @@
     let _ghSongFilesSessionCache = null;
     let _ghSongFilesInFlight = null;
     const GH_TREE_BACKUP_KEY = 'fnf_gh_songs_tree_backup_v1';
+    const GH_MANIFEST_RAW_URL = [
+      'https:/',
+      'raw.' + 'githubusercontent.com',
+      'AstrialHolloway',
+      'South-Tech-Web-and-Computer-Programming',
+      'main',
+      'Games',
+      'songs',
+      'manifest.json'
+    ].join('/');
 
     async function getGithubSongFiles(forceRefresh = false) {
       if (_ghSongFilesSessionCache && !forceRefresh) return _ghSongFilesSessionCache;
@@ -879,6 +889,18 @@
               console.warn('Using cached GitHub file list due to API limit:', err.message);
               _ghSongFilesSessionCache = backup;
               return backup;
+            }
+          } catch (_) {}
+          try {
+            const manifestRes = await fetch(`${GH_MANIFEST_RAW_URL}?_t=${Date.now()}`, { cache: 'no-store' });
+            if (manifestRes.ok) {
+              const manifestPaths = await manifestRes.json();
+              if (Array.isArray(manifestPaths) && manifestPaths.length > 0) {
+                const mapped = manifestPaths.map(p => ({ path: String(p), type: 'blob' }));
+                _ghSongFilesSessionCache = mapped;
+                try { localStorage.setItem(GH_TREE_BACKUP_KEY, JSON.stringify(mapped)); } catch (_) {}
+                return mapped;
+              }
             }
           } catch (_) {}
           throw err;
