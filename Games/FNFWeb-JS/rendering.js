@@ -1816,6 +1816,28 @@ function findLoopAnimationName(sheet, animName) {
       );
       return match || '';
     }
+
+    function findEndAnimationName(sheet, animName) {
+      if (!sheet || !animName || /[-_ ]end$/i.test(animName) || /[-_ ]loop$/i.test(animName)) return '';
+      const merged = getMergedSheetAnimations(sheet);
+      const keys = Object.keys(merged).filter(k => Array.isArray(merged[k]) && merged[k].length > 0);
+      if (!keys.length) return '';
+      const base = animName.trim();
+      const candidates = [
+        `${base}-end`,
+        `${base}_end`,
+        `${base} end`,
+        `${base}End`
+      ];
+      for (const c of candidates) {
+        if (keys.includes(c)) return c;
+      }
+      for (const lc of candidates.map(c => c.toLowerCase())) {
+        const hit = keys.find(k => k.toLowerCase() === lc);
+        if (hit) return hit;
+      }
+      return '';
+    }
     function drawSpriteSheetCharacter(ctx, sheet, x, y, pose, scaleX, scaleY, opacity, nowSec, linePose = null, altIdleActive = false, originTopLeft = false, charId = '', shader = null, skipShader = false) {
       const safeNowSec = Number.isFinite(nowSec) ? nowSec : performance.now() / 1000;
       const useAlt = Boolean((linePose && linePose.alt) || altIdleActive);
@@ -1892,8 +1914,38 @@ function findLoopAnimationName(sheet, animName) {
       const shouldRevertToIdle = !(activeLinePose && activeLinePose.revertToIdle === false);
       let revertedToIdle = false;
       if (isEventAnim && hasStartTime && shouldRevertToIdle && (loopTimedOut || (!hasExplicitDuration && !isLooped && requestedFrameIndex >= frames.length))) {
-        if (activeLinePose.isEvent) activeLinePose.finished = true;
-        delete activeLinePose.animation;
+        const endAnim = !activeLinePose._playingEndAnim ? findEndAnimationName(sheet, animationName) : '';
+        if (endAnim) {
+          const endSheet = resolveAnimationSourceSheet(sheet, endAnim);
+          const endFrames = endSheet?.animations?.[endAnim];
+          if (Array.isArray(endFrames) && endFrames.length) {
+            const endSettings = (sheet.animationSettings && sheet.animationSettings[endAnim]) ||
+              (endSheet.animationSettings && endSheet.animationSettings[endAnim]);
+            const endFps = Number.isFinite(endSettings?.fps) && endSettings.fps > 0
+              ? endSettings.fps
+              : (Number.isFinite(endSheet.frameRate) ? Math.max(1, endSheet.frameRate) : 24);
+            const endDur = Math.max(0.05, endFrames.length / endFps);
+            const curNowSec = performance.now() / 1000;
+            activeLinePose.animation = endAnim;
+            activeLinePose._playingEndAnim = true;
+            activeLinePose.startedAt = curNowSec;
+            activeLinePose.timer = endDur;
+            activeLinePose.endTimeSec = endDur;
+            activeLinePose.endSec = curNowSec + endDur;
+            animationName = endAnim;
+            activeSheet = endSheet;
+            imageAsset = getImageAsset(activeSheet && activeSheet.pngUrl);
+            if (!imageAsset || !imageAsset.loaded) return;
+            frames = endFrames;
+            animationSettings = endSettings;
+            frameRate = endFps;
+            elapsed = 0;
+            requestedFrameIndex = 0;
+          }
+        }
+        if (!activeLinePose._playingEndAnim) {
+          if (activeLinePose.isEvent) activeLinePose.finished = true;
+          delete activeLinePose.animation;
         delete activeLinePose.endTimeSec;
         delete activeLinePose.forced;
         delete activeLinePose.isEvent;
@@ -1915,6 +1967,7 @@ function findLoopAnimationName(sheet, animName) {
           : Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24;
         hasStartTime = false;
         requestedFrameIndex = Math.floor(safeNowSec * frameRate);
+        }
       }
 
       // If this animation has a matching "<name>-loop" animation, play it once the intro finishes until reverting to idle

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "BFRSC",
+  "characterName": "bfrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -515,7 +515,9 @@
           "frameWidth": 385,
           "frameHeight": 384,
           "name": "Down0008"
-        },
+        }
+      ],
+      "singDOWN-end": [
         {
           "x": 0,
           "y": 2627,
@@ -1093,7 +1095,9 @@
           "frameWidth": 410,
           "frameHeight": 406,
           "name": "Left0008"
-        },
+        }
+      ],
+      "singLEFT-end": [
         {
           "x": 1988,
           "y": 2054,
@@ -1741,7 +1745,9 @@
           "frameWidth": 418,
           "frameHeight": 413,
           "name": "Right0008"
-        },
+        }
+      ],
+      "singRIGHT-end": [
         {
           "x": 1542,
           "y": 828,
@@ -2557,7 +2563,9 @@
           "frameWidth": 407,
           "frameHeight": 454,
           "name": "Up0008"
-        },
+        }
+      ],
+      "singUP-end": [
         {
           "x": 0,
           "y": 897,
@@ -3851,7 +3859,11 @@
       "singRIGHT-miss": "RightMiss",
       "singUP": "Up",
       "singUP-miss": "UpMiss",
-      "idle": "Idle"
+      "idle": "Idle",
+      "singDOWN-end": "Down",
+      "singLEFT-end": "Left",
+      "singRIGHT-end": "Right",
+      "singUP-end": "Up"
     },
     "atlasFrames": [
       {
@@ -7669,7 +7681,18 @@
         "offsetX": -10,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singDOWN-miss": {
         "prefix": "DownMiss",
@@ -7683,7 +7706,18 @@
         "offsetX": -10,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singLEFT-miss": {
         "prefix": "LeftMiss",
@@ -7697,7 +7731,18 @@
         "offsetX": 40,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singRIGHT-miss": {
         "prefix": "RightMiss",
@@ -7711,7 +7756,18 @@
         "offsetX": 8,
         "offsetY": 5,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "singUP-miss": {
         "prefix": "UpMiss",
@@ -7726,9 +7782,57 @@
         "offsetY": 0,
         "fps": 24,
         "looped": false
+      },
+      "singDOWN-end": {
+        "prefix": "Down",
+        "offsetX": -10,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singLEFT-end": {
+        "prefix": "Left",
+        "offsetX": -10,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singRIGHT-end": {
+        "prefix": "Right",
+        "offsetX": 40,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
+      },
+      "singUP-end": {
+        "prefix": "Up",
+        "offsetX": 8,
+        "offsetY": 5,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          9,
+          10,
+          11
+        ]
       }
     },
-    "previewAnimation": "singRIGHT",
+    "previewAnimation": "idle",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -7736,21 +7840,26 @@
     "flipX": false,
     "singTime": 4,
     "frameRate": 24,
-    "characterName": "BFRSC",
+    "characterName": "bfrsc",
     "sectionName": "Rescript",
     "animationOrder": [
       "idle",
       "singDOWN",
+      "singDOWN-end",
       "singDOWN-miss",
       "singLEFT",
+      "singLEFT-end",
       "singLEFT-miss",
       "singRIGHT",
+      "singRIGHT-end",
       "singRIGHT-miss",
       "singUP",
+      "singUP-end",
       "singUP-miss",
       "Looks around",
       "Hey"
     ],
+    "presetId": "gh-char:rescript/characters/bfrsc.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,

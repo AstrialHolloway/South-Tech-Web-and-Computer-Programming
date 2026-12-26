@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "CBFRSC",
+  "characterName": "cbfrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -130,62 +130,6 @@
           "frameWidth": 463,
           "frameHeight": 439,
           "name": "down alt 0007"
-        },
-        {
-          "x": 1360,
-          "y": 4542,
-          "width": 446,
-          "height": 420,
-          "rawWidth": 446,
-          "rawHeight": 420,
-          "rotated": false,
-          "frameX": -10,
-          "frameY": -17,
-          "frameWidth": 463,
-          "frameHeight": 439,
-          "name": "down alt 0008"
-        },
-        {
-          "x": 5100,
-          "y": 4948,
-          "width": 458,
-          "height": 424,
-          "rawWidth": 458,
-          "rawHeight": 424,
-          "rotated": false,
-          "frameX": 0,
-          "frameY": -13,
-          "frameWidth": 463,
-          "frameHeight": 439,
-          "name": "down alt 0009"
-        },
-        {
-          "x": 1799,
-          "y": 4980,
-          "width": 458,
-          "height": 424,
-          "rawWidth": 458,
-          "rawHeight": 424,
-          "rotated": false,
-          "frameX": 0,
-          "frameY": -13,
-          "frameWidth": 463,
-          "frameHeight": 439,
-          "name": "down alt 0010"
-        },
-        {
-          "x": 1806,
-          "y": 4550,
-          "width": 427,
-          "height": 438,
-          "rawWidth": 438,
-          "rawHeight": 427,
-          "rotated": true,
-          "frameX": -22,
-          "frameY": 0,
-          "frameWidth": 463,
-          "frameHeight": 439,
-          "name": "down alt 0011"
         }
       ],
       "singDOWN-alt2": [
@@ -342,7 +286,67 @@
           "frameWidth": 456,
           "frameHeight": 573,
           "name": "down alt2 0010"
+        }
+      ],
+      "singDOWN-alt2-loop": [
+        {
+          "x": 0,
+          "y": 1736,
+          "width": 371,
+          "height": 569,
+          "rawWidth": 569,
+          "rawHeight": 371,
+          "rotated": true,
+          "frameX": -53,
+          "frameY": 0,
+          "frameWidth": 456,
+          "frameHeight": 573,
+          "name": "down alt2 0006"
         },
+        {
+          "x": 0,
+          "y": 1736,
+          "width": 371,
+          "height": 569,
+          "rawWidth": 569,
+          "rawHeight": 371,
+          "rotated": true,
+          "frameX": -53,
+          "frameY": 0,
+          "frameWidth": 456,
+          "frameHeight": 573,
+          "name": "down alt2 0007"
+        },
+        {
+          "x": 2397,
+          "y": 1384,
+          "width": 369,
+          "height": 571,
+          "rawWidth": 571,
+          "rawHeight": 369,
+          "rotated": true,
+          "frameX": -50,
+          "frameY": -2,
+          "frameWidth": 456,
+          "frameHeight": 573,
+          "name": "down alt2 0008"
+        },
+        {
+          "x": 2397,
+          "y": 1384,
+          "width": 369,
+          "height": 571,
+          "rawWidth": 571,
+          "rawHeight": 369,
+          "rotated": true,
+          "frameX": -50,
+          "frameY": -2,
+          "frameWidth": 456,
+          "frameHeight": 573,
+          "name": "down alt2 0009"
+        }
+      ],
+      "singDOWN-alt2-end": [
         {
           "x": 2968,
           "y": 1388,
@@ -540,62 +544,6 @@
           "frameWidth": 463,
           "frameHeight": 445,
           "name": "down 0007"
-        },
-        {
-          "x": 2700,
-          "y": 4142,
-          "width": 446,
-          "height": 419,
-          "rawWidth": 446,
-          "rawHeight": 419,
-          "rotated": false,
-          "frameX": -9,
-          "frameY": -18,
-          "frameWidth": 463,
-          "frameHeight": 445,
-          "name": "down 0008"
-        },
-        {
-          "x": 446,
-          "y": 4937,
-          "width": 457,
-          "height": 424,
-          "rawWidth": 457,
-          "rawHeight": 424,
-          "rotated": false,
-          "frameX": 0,
-          "frameY": -13,
-          "frameWidth": 463,
-          "frameHeight": 445,
-          "name": "down 0009"
-        },
-        {
-          "x": 4060,
-          "y": 4938,
-          "width": 457,
-          "height": 424,
-          "rawWidth": 457,
-          "rawHeight": 424,
-          "rotated": false,
-          "frameX": 0,
-          "frameY": -13,
-          "frameWidth": 463,
-          "frameHeight": 445,
-          "name": "down 0010"
-        },
-        {
-          "x": 2701,
-          "y": 4561,
-          "width": 428,
-          "height": 438,
-          "rawWidth": 438,
-          "rawHeight": 428,
-          "rotated": true,
-          "frameX": -21,
-          "frameY": 0,
-          "frameWidth": 463,
-          "frameHeight": 445,
-          "name": "down 0011"
         }
       ],
       "idle": [
@@ -978,6 +926,22 @@
           "frameWidth": 445,
           "frameHeight": 459,
           "name": "left alt 0006"
+        }
+      ],
+      "singLEFT-alt-end": [
+        {
+          "x": 3146,
+          "y": 4165,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 445,
+          "frameHeight": 459,
+          "name": "left alt 0006"
         },
         {
           "x": 3603,
@@ -1190,7 +1154,67 @@
           "frameWidth": 451,
           "frameHeight": 613,
           "name": "left alt2 0009"
+        }
+      ],
+      "singLEFT-alt2-loop": [
+        {
+          "x": 3717,
+          "y": 2548,
+          "width": 394,
+          "height": 595,
+          "rawWidth": 595,
+          "rawHeight": 394,
+          "rotated": true,
+          "frameX": -44,
+          "frameY": -10,
+          "frameWidth": 451,
+          "frameHeight": 613,
+          "name": "left alt2 0006"
         },
+        {
+          "x": 3717,
+          "y": 2548,
+          "width": 394,
+          "height": 595,
+          "rawWidth": 595,
+          "rawHeight": 394,
+          "rotated": true,
+          "frameX": -44,
+          "frameY": -10,
+          "frameWidth": 451,
+          "frameHeight": 613,
+          "name": "left alt2 0007"
+        },
+        {
+          "x": 3120,
+          "y": 2527,
+          "width": 393,
+          "height": 597,
+          "rawWidth": 597,
+          "rawHeight": 393,
+          "rotated": true,
+          "frameX": -47,
+          "frameY": -8,
+          "frameWidth": 451,
+          "frameHeight": 613,
+          "name": "left alt2 0008"
+        },
+        {
+          "x": 3120,
+          "y": 2527,
+          "width": 393,
+          "height": 597,
+          "rawWidth": 597,
+          "rawHeight": 393,
+          "rotated": true,
+          "frameX": -47,
+          "frameY": -8,
+          "frameWidth": 451,
+          "frameHeight": 613,
+          "name": "left alt2 0009"
+        }
+      ],
+      "singLEFT-alt2-end": [
         {
           "x": 3120,
           "y": 2527,
@@ -1388,7 +1412,81 @@
           "frameWidth": 444,
           "frameHeight": 459,
           "name": "left 0006"
+        }
+      ],
+      "singLEFT-loop": [
+        {
+          "x": 4060,
+          "y": 4519,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 444,
+          "frameHeight": 459,
+          "name": "left 0002"
         },
+        {
+          "x": 4517,
+          "y": 4525,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 444,
+          "frameHeight": 459,
+          "name": "left 0003"
+        },
+        {
+          "x": 4974,
+          "y": 4525,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 444,
+          "frameHeight": 459,
+          "name": "left 0004"
+        },
+        {
+          "x": 903,
+          "y": 4527,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 444,
+          "frameHeight": 459,
+          "name": "left 0005"
+        },
+        {
+          "x": 5431,
+          "y": 4529,
+          "width": 419,
+          "height": 457,
+          "rawWidth": 457,
+          "rawHeight": 419,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": -2,
+          "frameWidth": 444,
+          "frameHeight": 459,
+          "name": "left 0006"
+        }
+      ],
+      "singLEFT-end": [
         {
           "x": 2244,
           "y": 4561,
@@ -1558,7 +1656,9 @@
           "frameWidth": 420,
           "frameHeight": 450,
           "name": "right alt 0006"
-        },
+        }
+      ],
+      "singRIGHT-alt-end": [
         {
           "x": 2688,
           "y": 1021,
@@ -1784,6 +1884,80 @@
           "frameWidth": 439,
           "frameHeight": 596,
           "name": "right alt2 0010"
+        }
+      ],
+      "singRIGHT-alt2-loop": [
+        {
+          "x": 3136,
+          "y": 663,
+          "width": 360,
+          "height": 579,
+          "rawWidth": 579,
+          "rawHeight": 360,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -8,
+          "frameWidth": 439,
+          "frameHeight": 596,
+          "name": "right alt2 0006"
+        },
+        {
+          "x": 3136,
+          "y": 663,
+          "width": 360,
+          "height": 579,
+          "rawWidth": 579,
+          "rawHeight": 360,
+          "rotated": true,
+          "frameX": -43,
+          "frameY": -8,
+          "frameWidth": 439,
+          "frameHeight": 596,
+          "name": "right alt2 0007"
+        },
+        {
+          "x": 3136,
+          "y": 1023,
+          "width": 365,
+          "height": 577,
+          "rawWidth": 577,
+          "rawHeight": 365,
+          "rotated": true,
+          "frameX": -39,
+          "frameY": -11,
+          "frameWidth": 439,
+          "frameHeight": 596,
+          "name": "right alt2 0008"
+        },
+        {
+          "x": 3136,
+          "y": 1023,
+          "width": 365,
+          "height": 577,
+          "rawWidth": 577,
+          "rawHeight": 365,
+          "rotated": true,
+          "frameX": -39,
+          "frameY": -11,
+          "frameWidth": 439,
+          "frameHeight": 596,
+          "name": "right alt2 0009"
+        }
+      ],
+      "singRIGHT-alt2-end": [
+        {
+          "x": 3136,
+          "y": 1023,
+          "width": 365,
+          "height": 577,
+          "rawWidth": 577,
+          "rawHeight": 365,
+          "rotated": true,
+          "frameX": -39,
+          "frameY": -11,
+          "frameWidth": 439,
+          "frameHeight": 596,
+          "name": "right alt2 0010"
         },
         {
           "x": 2948,
@@ -1982,7 +2156,95 @@
           "frameWidth": 420,
           "frameHeight": 450,
           "name": "right 0007"
+        }
+      ],
+      "singRIGHT-loop": [
+        {
+          "x": 0,
+          "y": 1004,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0002"
         },
+        {
+          "x": 448,
+          "y": 1010,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0003"
+        },
+        {
+          "x": 896,
+          "y": 1012,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0004"
+        },
+        {
+          "x": 1344,
+          "y": 1014,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0005"
+        },
+        {
+          "x": 1792,
+          "y": 1015,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0006"
+        },
+        {
+          "x": 5303,
+          "y": 1018,
+          "width": 362,
+          "height": 448,
+          "rawWidth": 448,
+          "rawHeight": 362,
+          "rotated": true,
+          "frameX": -29,
+          "frameY": -2,
+          "frameWidth": 420,
+          "frameHeight": 450,
+          "name": "right 0007"
+        }
+      ],
+      "singRIGHT-end": [
         {
           "x": 2240,
           "y": 1021,
@@ -2602,7 +2864,9 @@
           "frameWidth": 407,
           "frameHeight": 482,
           "name": "up alt 0006"
-        },
+        }
+      ],
+      "singUP-alt-end": [
         {
           "x": 5264,
           "y": 2507,
@@ -2814,7 +3078,67 @@
           "frameWidth": 482,
           "frameHeight": 667,
           "name": "up alt2 0009"
+        }
+      ],
+      "singUP-alt2-loop": [
+        {
+          "x": 2329,
+          "y": 1753,
+          "width": 373,
+          "height": 619,
+          "rawWidth": 619,
+          "rawHeight": 373,
+          "rotated": true,
+          "frameX": -63,
+          "frameY": -39,
+          "frameWidth": 482,
+          "frameHeight": 667,
+          "name": "up alt2 0006"
         },
+        {
+          "x": 2329,
+          "y": 1753,
+          "width": 373,
+          "height": 619,
+          "rawWidth": 619,
+          "rawHeight": 373,
+          "rotated": true,
+          "frameX": -63,
+          "frameY": -39,
+          "frameWidth": 482,
+          "frameHeight": 667,
+          "name": "up alt2 0007"
+        },
+        {
+          "x": 569,
+          "y": 1740,
+          "width": 371,
+          "height": 615,
+          "rawWidth": 615,
+          "rawHeight": 371,
+          "rotated": true,
+          "frameX": -63,
+          "frameY": -43,
+          "frameWidth": 482,
+          "frameHeight": 667,
+          "name": "up alt2 0008"
+        },
+        {
+          "x": 569,
+          "y": 1740,
+          "width": 371,
+          "height": 615,
+          "rawWidth": 615,
+          "rawHeight": 371,
+          "rotated": true,
+          "frameX": -63,
+          "frameY": -43,
+          "frameWidth": 482,
+          "frameHeight": 667,
+          "name": "up alt2 0009"
+        }
+      ],
+      "singUP-alt2-end": [
         {
           "x": 569,
           "y": 1740,
@@ -3026,7 +3350,95 @@
           "frameWidth": 407,
           "frameHeight": 482,
           "name": "up 0007"
+        }
+      ],
+      "singUP-loop": [
+        {
+          "x": 1464,
+          "y": 2123,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0002"
         },
+        {
+          "x": 1939,
+          "y": 2126,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0003"
+        },
+        {
+          "x": 2414,
+          "y": 2126,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0004"
+        },
+        {
+          "x": 2889,
+          "y": 2131,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0005"
+        },
+        {
+          "x": 3364,
+          "y": 2138,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0006"
+        },
+        {
+          "x": 3839,
+          "y": 2159,
+          "width": 389,
+          "height": 475,
+          "rawWidth": 475,
+          "rawHeight": 389,
+          "rotated": true,
+          "frameX": -3,
+          "frameY": -7,
+          "frameWidth": 407,
+          "frameHeight": 482,
+          "name": "up 0007"
+        }
+      ],
+      "singUP-end": [
         {
           "x": 4314,
           "y": 2164,
@@ -3083,6 +3495,208 @@
           "frameHeight": 482,
           "name": "up 0011"
         }
+      ],
+      "singDOWN-end": [
+        {
+          "x": 2700,
+          "y": 4142,
+          "width": 446,
+          "height": 419,
+          "rawWidth": 446,
+          "rawHeight": 419,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0008"
+        },
+        {
+          "x": 446,
+          "y": 4937,
+          "width": 457,
+          "height": 424,
+          "rawWidth": 457,
+          "rawHeight": 424,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": -13,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0009"
+        },
+        {
+          "x": 4060,
+          "y": 4938,
+          "width": 457,
+          "height": 424,
+          "rawWidth": 457,
+          "rawHeight": 424,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": -13,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0010"
+        },
+        {
+          "x": 2701,
+          "y": 4561,
+          "width": 428,
+          "height": 438,
+          "rawWidth": 438,
+          "rawHeight": 428,
+          "rotated": true,
+          "frameX": -21,
+          "frameY": 0,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0011"
+        }
+      ],
+      "singDOWN-loop": [
+        {
+          "x": 1362,
+          "y": 4123,
+          "width": 446,
+          "height": 419,
+          "rawWidth": 446,
+          "rawHeight": 419,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0002"
+        },
+        {
+          "x": 0,
+          "y": 4922,
+          "width": 446,
+          "height": 427,
+          "rawWidth": 446,
+          "rawHeight": 427,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0003"
+        },
+        {
+          "x": 1353,
+          "y": 4962,
+          "width": 446,
+          "height": 427,
+          "rawWidth": 446,
+          "rawHeight": 427,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0004"
+        },
+        {
+          "x": 5558,
+          "y": 4948,
+          "width": 446,
+          "height": 427,
+          "rawWidth": 427,
+          "rawHeight": 446,
+          "rotated": true,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0005"
+        },
+        {
+          "x": 1808,
+          "y": 4131,
+          "width": 446,
+          "height": 419,
+          "rawWidth": 446,
+          "rawHeight": 419,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0006"
+        },
+        {
+          "x": 2254,
+          "y": 4139,
+          "width": 446,
+          "height": 419,
+          "rawWidth": 446,
+          "rawHeight": 419,
+          "rotated": false,
+          "frameX": -9,
+          "frameY": -18,
+          "frameWidth": 463,
+          "frameHeight": 445,
+          "name": "down 0007"
+        }
+      ],
+      "singDOWN-alt-end": [
+        {
+          "x": 1360,
+          "y": 4542,
+          "width": 446,
+          "height": 420,
+          "rawWidth": 446,
+          "rawHeight": 420,
+          "rotated": false,
+          "frameX": -10,
+          "frameY": -17,
+          "frameWidth": 463,
+          "frameHeight": 439,
+          "name": "down alt 0008"
+        },
+        {
+          "x": 5100,
+          "y": 4948,
+          "width": 458,
+          "height": 424,
+          "rawWidth": 458,
+          "rawHeight": 424,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": -13,
+          "frameWidth": 463,
+          "frameHeight": 439,
+          "name": "down alt 0009"
+        },
+        {
+          "x": 1799,
+          "y": 4980,
+          "width": 458,
+          "height": 424,
+          "rawWidth": 458,
+          "rawHeight": 424,
+          "rotated": false,
+          "frameX": 0,
+          "frameY": -13,
+          "frameWidth": 463,
+          "frameHeight": 439,
+          "name": "down alt 0010"
+        },
+        {
+          "x": 1806,
+          "y": 4550,
+          "width": 427,
+          "height": 438,
+          "rawWidth": 438,
+          "rawHeight": 427,
+          "rotated": true,
+          "frameX": -22,
+          "frameY": 0,
+          "frameWidth": 463,
+          "frameHeight": 439,
+          "name": "down alt 0011"
+        }
       ]
     },
     "animationPrefixes": {
@@ -3099,7 +3713,27 @@
       "singLEFT": "left ",
       "singLEFT-alt2": "left alt2 ",
       "singLEFT-alt": "left alt ",
-      "idle": "idle "
+      "idle": "idle ",
+      "singDOWN-end": "down ",
+      "singDOWN-loop": "down ",
+      "singDOWN-alt-end": "down alt ",
+      "singDOWN-alt2-end": "down alt2 ",
+      "singDOWN-alt2-loop": "down alt2 ",
+      "singLEFT-loop": "left ",
+      "singLEFT-end": "left ",
+      "singLEFT-alt-end": "left alt ",
+      "singLEFT-alt2-loop": "left alt2 ",
+      "singLEFT-alt2-end": "left alt2 ",
+      "singRIGHT-end": "right ",
+      "singRIGHT-loop": "right ",
+      "singRIGHT-alt-end": "right alt ",
+      "singRIGHT-alt2-end": "right alt2 ",
+      "singRIGHT-alt2-loop": "right alt2 ",
+      "singUP-alt2-end": "up alt2 ",
+      "singUP-alt2-loop": "up alt2 ",
+      "singUP-alt-end": "up alt ",
+      "singUP-loop": "up ",
+      "singUP-end": "up "
     },
     "atlasFrames": [
       {
@@ -6154,84 +6788,210 @@
         "offsetX": 0,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "singDOWN-alt2": {
         "prefix": "down alt2 ",
         "offsetX": 20,
         "offsetY": 15,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "singDOWN": {
         "prefix": "down ",
         "offsetX": 0,
         "offsetY": 8,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "singUP": {
         "prefix": "up ",
         "offsetX": 4,
         "offsetY": 3,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "singUP-alt2": {
         "prefix": "up alt2 ",
         "offsetX": 13,
         "offsetY": 8,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
       },
       "singUP-alt": {
         "prefix": "up alt ",
         "offsetX": 4,
         "offsetY": 0,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "singRIGHT": {
         "prefix": "right ",
         "offsetX": 41,
         "offsetY": 3,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "singRIGHT-alt2": {
         "prefix": "right alt2 ",
         "offsetX": 15,
         "offsetY": 10,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "singRIGHT-alt": {
         "prefix": "right alt ",
         "offsetX": 43,
         "offsetY": 3,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "singLEFT": {
         "prefix": "left ",
         "offsetX": -30,
         "offsetY": 5,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "singLEFT-alt2": {
         "prefix": "left alt2 ",
         "offsetX": 3,
         "offsetY": 10,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
       },
       "singLEFT-alt": {
         "prefix": "left alt ",
         "offsetX": -30,
         "offsetY": 5,
         "fps": 24,
-        "looped": false
+        "looped": false,
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "idle": {
         "prefix": "idle ",
@@ -6239,9 +6999,292 @@
         "offsetY": 145,
         "fps": 24,
         "looped": false
+      },
+      "singDOWN-end": {
+        "prefix": "down ",
+        "offsetX": 0,
+        "offsetY": 8,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singDOWN-loop": {
+        "prefix": "down ",
+        "offsetX": 0,
+        "offsetY": 8,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "singDOWN-alt-end": {
+        "prefix": "down alt ",
+        "offsetX": 0,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singDOWN-alt2-end": {
+        "prefix": "down alt2 ",
+        "offsetX": 20,
+        "offsetY": 15,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "singDOWN-alt2-loop": {
+        "prefix": "down alt2 ",
+        "offsetX": 20,
+        "offsetY": 15,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "singLEFT-loop": {
+        "prefix": "left ",
+        "offsetX": -30,
+        "offsetY": 5,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "singLEFT-end": {
+        "prefix": "left ",
+        "offsetX": -30,
+        "offsetY": 5,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singLEFT-alt-end": {
+        "prefix": "left alt ",
+        "offsetX": -30,
+        "offsetY": 5,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singLEFT-alt2-loop": {
+        "prefix": "left alt2 ",
+        "offsetX": 3,
+        "offsetY": 10,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "singLEFT-alt2-end": {
+        "prefix": "left alt2 ",
+        "offsetX": 3,
+        "offsetY": 10,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "singRIGHT-end": {
+        "prefix": "right ",
+        "offsetX": 41,
+        "offsetY": 3,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singRIGHT-loop": {
+        "prefix": "right ",
+        "offsetX": 41,
+        "offsetY": 3,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "singRIGHT-alt-end": {
+        "prefix": "right alt ",
+        "offsetX": 43,
+        "offsetY": 3,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singRIGHT-alt2-end": {
+        "prefix": "right alt2 ",
+        "offsetX": 15,
+        "offsetY": 10,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "singRIGHT-alt2-loop": {
+        "prefix": "right alt2 ",
+        "offsetX": 15,
+        "offsetY": 10,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "singUP-alt2-end": {
+        "prefix": "up alt2 ",
+        "offsetX": 13,
+        "offsetY": 8,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ]
+      },
+      "singUP-alt2-loop": {
+        "prefix": "up alt2 ",
+        "offsetX": 13,
+        "offsetY": 8,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "singUP-alt-end": {
+        "prefix": "up alt ",
+        "offsetX": 4,
+        "offsetY": 0,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "singUP-loop": {
+        "prefix": "up ",
+        "offsetX": 4,
+        "offsetY": 3,
+        "fps": 24,
+        "looped": true,
+        "indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "singUP-end": {
+        "prefix": "up ",
+        "offsetX": 4,
+        "offsetY": 3,
+        "fps": 24,
+        "looped": false,
+        "indices": [
+          8,
+          9,
+          10,
+          11
+        ]
       }
     },
-    "previewAnimation": "idle",
+    "previewAnimation": "singUP-end",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -6252,20 +7295,40 @@
     "animationOrder": [
       "idle",
       "singDOWN",
+      "singDOWN-loop",
+      "singDOWN-end",
       "singDOWN-alt",
+      "singDOWN-alt-end",
       "singDOWN-alt2",
+      "singDOWN-alt2-loop",
+      "singDOWN-alt2-end",
       "singLEFT",
+      "singLEFT-loop",
+      "singLEFT-end",
       "singLEFT-alt",
+      "singLEFT-alt-end",
       "singLEFT-alt2",
+      "singLEFT-alt2-loop",
+      "singLEFT-alt2-end",
       "singRIGHT",
+      "singRIGHT-loop",
+      "singRIGHT-end",
       "singRIGHT-alt",
+      "singRIGHT-alt-end",
       "singRIGHT-alt2",
+      "singRIGHT-alt2-loop",
+      "singRIGHT-alt2-end",
       "singUP",
+      "singUP-loop",
+      "singUP-end",
       "singUP-alt",
+      "singUP-alt-end",
       "singUP-alt2",
+      "singUP-alt2-loop",
+      "singUP-alt2-end",
       "transition "
     ],
-    "characterName": "CBFRSC",
+    "characterName": "cbfrsc",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/cbfrsc.json",
     "shader": {

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TextureAtlas imagePath="NOTE_assets.png">
 	<!-- Created with Adobe Animate version 21.0.1.37179 -->
-	<!-- http://www.adobe.com/products/animate.html -->
+	<!-- http://adobe.com -->
 	<SubTexture name="arrowDOWN0000" x="862" y="600" width="157" height="154"/>
 	<SubTexture name="arrowLEFT0000" x="1289" y="2" width="154" height="156"/>
 	<SubTexture name="arrowRIGHT0000" x="1289" y="160" width="154" height="156"/>
@@ -10,13 +10,13 @@
 	<SubTexture name="blue hold end0000" x="1075" y="215" width="50" height="64"/>
 	<SubTexture name="blue hold piece0000" x="1445" y="180" width="50" height="87"/>
 
-	<SubTexture name="down confirm0000" x="2" y="2" width="238" height="235" frameX="-4" frameY="-5" frameWidth="238" frameHeight="235"/>
-	<SubTexture name="down confirm0001" x="2" y="239" width="238" height="235" frameX="-4" frameY="-5" frameWidth="238" frameHeight="235"/>
-	<SubTexture name="down confirm0002" x="697" y="225" width="220" height="217" frameX="-12" frameY="-14" frameWidth="220" frameHeight="217"/>
-	<SubTexture name="down confirm0003" x="697" y="225" width="220" height="217" frameX="-12" frameY="-14" frameWidth="220" frameHeight="217"/>
+	<SubTexture name="down confirm0000" x="2" y="2" width="238" height="235" frameX="0" frameY="0" frameWidth="238" frameHeight="235"/>
+	<SubTexture name="down confirm0001" x="2" y="239" width="238" height="235" frameX="0" frameY="0" frameWidth="238" frameHeight="235"/>
+	<SubTexture name="down confirm0002" x="697" y="225" width="220" height="217" frameX="-9" frameY="-9" frameWidth="238" frameHeight="235"/>
+	<SubTexture name="down confirm0003" x="697" y="225" width="220" height="217" frameX="-9" frameY="-9" frameWidth="238" frameHeight="235"/>
 
-	<SubTexture name="down press0000" x="1167" y="617" width="142" height="140" frameX="-4" frameY="-2" frameWidth="149" frameHeight="146"/>
-	<SubTexture name="down press0001" x="1167" y="617" width="142" height="140" frameX="-4" frameY="-2" frameWidth="149" frameHeight="146"/>
+	<SubTexture name="down press0000" x="1167" y="617" width="142" height="140" frameX="-4" frameY="-3" frameWidth="149" frameHeight="146"/>
+	<SubTexture name="down press0001" x="1167" y="617" width="142" height="140" frameX="-4" frameY="-3" frameWidth="149" frameHeight="146"/>
 	<SubTexture name="down press0002" x="1225" y="318" width="149" height="146"/>
 	<SubTexture name="down press0003" x="1225" y="318" width="149" height="146"/>
 	<SubTexture name="green0000" x="703" y="444" width="157" height="154"/>

@@ -1159,6 +1159,8 @@
           if (!entry.item) continue;
           if (entry.shader === null) delete entry.item.shader;
           else entry.item.shader = JSON.parse(JSON.stringify(entry.shader));
+          if (entry.blend === null || entry.blend === undefined) delete entry.item.blend;
+          else entry.item.blend = entry.blend;
         }
         this.initialShaders.clear();
         this.tweens.clear();
@@ -1204,6 +1206,8 @@
             const item = entry.item;
             if (!item) continue;
             this.tweens.delete(id);
+            if (entry.blend === null || entry.blend === undefined) delete item.blend;
+            else item.blend = entry.blend;
 
             if (dur <= 0) {
               if (entry.shader === null) delete item.shader;
@@ -1266,8 +1270,13 @@
           if (!this.initialShaders.has(item.id)) {
             this.initialShaders.set(item.id, {
               item,
-              shader: item.shader ? JSON.parse(JSON.stringify(item.shader)) : null
+              shader: item.shader ? JSON.parse(JSON.stringify(item.shader)) : null,
+              blend: typeof item.blend === 'string' && item.blend ? item.blend : 'normal'
             });
+          }
+
+          if (ev.changeBlend && typeof ev.blend === 'string' && ev.blend) {
+            item.blend = ev.blend;
           }
 
           const fx = this.ensureItemShader(item);
@@ -2938,6 +2947,42 @@
       }
     }
 
+    function transitionPoseToEndOrIdle(song, lineId, pose, nowSec) {
+      if (!pose || pose._playingEndAnim || pose.revertToIdle === false) return false;
+      const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, lineId) : null;
+      if (!sheet || typeof findEndAnimationName !== 'function') return false;
+
+      const currentAnimName = pose.animation || (typeof getSpriteAnimationName === 'function'
+        ? getSpriteAnimationName(sheet, pose.pose ?? -1, Boolean(pose.alt), pose.missLane ?? null, null, pose.suffix || '')
+        : '');
+      const endAnimName = findEndAnimationName(sheet, currentAnimName);
+      if (!endAnimName) return false;
+
+      const activeSheet = typeof resolveAnimationSourceSheet === 'function'
+        ? resolveAnimationSourceSheet(sheet, endAnimName)
+        : sheet;
+      const frames = activeSheet?.animations?.[endAnimName];
+      if (!Array.isArray(frames) || !frames.length) return false;
+
+      const settings = (sheet.animationSettings && sheet.animationSettings[endAnimName]) ||
+        (activeSheet.animationSettings && activeSheet.animationSettings[endAnimName]);
+      const fps = Number.isFinite(settings?.fps) && settings.fps > 0
+        ? settings.fps
+        : (Number.isFinite(activeSheet.frameRate) ? Math.max(1, activeSheet.frameRate) : 24);
+      const endDurSec = Math.max(0.05, frames.length / fps);
+
+      GameState.linePoses[lineId] = {
+        pose: -1,
+        animation: endAnimName,
+        revertToIdle: true,
+        _playingEndAnim: true,
+        timer: endDurSec,
+        endTimeSec: endDurSec,
+        startedAt: nowSec
+      };
+      return true;
+    }
+
     // Main Gameplay Render & Update Loop
     let lastGameFrameTime = performance.now();
     function gameLoop(now) {
@@ -3072,12 +3117,15 @@
             GameState.cpuPose = -1;
           }
         }
+        const poseNowSec = performance.now() / 1000;
         Object.keys(GameState.linePoses).forEach(id => {
           const pose = GameState.linePoses[id];
           if (pose.revertToIdle === false) return;
           pose.timer -= dt;
           if (pose.timer <= 0) {
-            delete GameState.linePoses[id];
+            if (!transitionPoseToEndOrIdle(song, id, pose, poseNowSec)) {
+              delete GameState.linePoses[id];
+            }
           }
         });
 

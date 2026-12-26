@@ -3754,13 +3754,23 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       }
     }
 
+    function matchFramesByExactPrefix(frames, prefix) {
+      if (!Array.isArray(frames) || !prefix) return [];
+      const exactDigitMatch = frames.filter(frame =>
+        typeof frame.name === 'string' && frame.name.replace(/\d+$/, '') === prefix
+      );
+      if (exactDigitMatch.length > 0) return exactDigitMatch;
+      return frames.filter(frame =>
+        typeof frame.name === 'string' && frame.name.startsWith(prefix)
+      );
+    }
+
     function updateSpriteAnimationPrefix(sheet, name, prefix) {
       const settings = getSpriteAnimationSettings(sheet, name);
       settings.prefix = prefix;
       if (!sheet.animationPrefixes) sheet.animationPrefixes = {};
       sheet.animationPrefixes[name] = prefix;
-      const matched = getSpriteSheetAtlasFrames(sheet).filter(frame =>
-        typeof frame.name === 'string' && frame.name.startsWith(prefix));
+      const matched = matchFramesByExactPrefix(getSpriteSheetAtlasFrames(sheet), prefix);
       if (!sheet._baseAnimations) sheet._baseAnimations = {};
       sheet._baseAnimations[name] = matched.slice();
       delete settings.indices;
@@ -3981,12 +3991,13 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         downButton.addEventListener('click', () => stepAnimationByName(name, 1));
 
         const ghostButton = makeButton('👻', 'Toggle first-frame ghost', 'border-slate-600 text-slate-300 hover:border-cyan-400');
+        const dupButton = makeButton('⧉', 'Duplicate animation right below this one', 'border-cyan-600 text-cyan-300 hover:bg-cyan-950');
         const editButton = makeButton('✎', 'Edit animation', 'border-yellow-600 text-yellow-300 hover:bg-yellow-950');
         const deleteButton = makeButton('🗑', 'Delete animation', 'border-red-700 text-red-400 hover:bg-red-950');
         ghostButton.classList.toggle('bg-cyan-950', ghostSpriteAnimation === name);
         editButton.setAttribute('aria-expanded', String(expandedSpriteAnimations.has(name)));
 
-        header.append(dragHandle, playIcon, title, offsetReadout, upButton, downButton, ghostButton, editButton, deleteButton);
+        header.append(dragHandle, playIcon, title, offsetReadout, upButton, downButton, ghostButton, dupButton, editButton, deleteButton);
         card.appendChild(header);
 
         const settingsDrawer = document.createElement('div');
@@ -4047,8 +4058,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
             prefixTriggerArrow.textContent = '▼';
             return;
           }
-          const matchingFrames = getSpriteSheetAtlasFrames(sourceSheet).filter(frame =>
-            typeof frame.name === 'string' && frame.name.startsWith(chosenPrefix));
+          const matchingFrames = matchFramesByExactPrefix(getSpriteSheetAtlasFrames(sourceSheet), chosenPrefix);
           const atlasLabelMap = sourceSheet.isTextureAtlas ? getAtlasLabelFramesMap(sourceSheet) : {};
           const atlasAnimFrames = atlasLabelMap[chosenPrefix] || sourceSheet.animations?.[chosenPrefix];
           if (!matchingFrames.length && (!Array.isArray(atlasAnimFrames) || !atlasAnimFrames.length)) {
@@ -4139,10 +4149,13 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
         // Frame Indices (choose which frames show / play, e.g. "0-14" or "0, 2, 4, 6")
         if (!sourceSheet._baseAnimations) sourceSheet._baseAnimations = {};
-        if (!Array.isArray(sourceSheet._baseAnimations[name])) {
-          sourceSheet._baseAnimations[name] = Array.isArray(sourceSheet.animations[name])
-            ? sourceSheet.animations[name].slice()
-            : [];
+        if (!Array.isArray(sourceSheet._baseAnimations[name]) || !sourceSheet._baseAnimations[name].length) {
+          const pfx = settings.prefix || (sourceSheet.animationPrefixes && sourceSheet.animationPrefixes[name]) || name;
+          const allAtlas = getSpriteSheetAtlasFrames(sourceSheet);
+          const rebuilt = allAtlas.length ? matchFramesByExactPrefix(allAtlas, pfx) : [];
+          sourceSheet._baseAnimations[name] = rebuilt.length
+            ? rebuilt
+            : (Array.isArray(sourceSheet.animations[name]) ? sourceSheet.animations[name].slice() : []);
         }
         const baseFrames = sourceSheet._baseAnimations[name];
 
@@ -4263,6 +4276,61 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
           ghostSpriteAnimation = ghostSpriteAnimation === name ? '' : name;
           renderSpriteAnimationList();
           renderCharEditorCanvas();
+        });
+        dupButton.addEventListener('click', () => {
+          const allExistingNames = new Set(Object.keys(getMergedSheetAnimations(sheet)));
+          let dupeName = `${name} dupe`;
+          let counter = 2;
+          while (allExistingNames.has(dupeName)) {
+            dupeName = `${name} dupe ${counter++}`;
+          }
+
+          recordStudioHistory();
+
+          const fullSourceFrames = (sourceSheet._baseAnimations && Array.isArray(sourceSheet._baseAnimations[name]) && sourceSheet._baseAnimations[name].length)
+            ? sourceSheet._baseAnimations[name]
+            : (Array.isArray(sourceSheet.animations?.[name]) ? sourceSheet.animations[name] : []);
+
+          // Insert into sourceSheet.animations right after `name`
+          const nextAnims = {};
+          Object.entries(sourceSheet.animations || {}).forEach(([k, frames]) => {
+            nextAnims[k] = frames;
+            if (k === name) {
+              nextAnims[dupeName] = JSON.parse(JSON.stringify(frames || []));
+            }
+          });
+          if (!Object.prototype.hasOwnProperty.call(nextAnims, dupeName)) {
+            nextAnims[dupeName] = JSON.parse(JSON.stringify(fullSourceFrames));
+          }
+          sourceSheet.animations = nextAnims;
+
+          if (!sourceSheet._baseAnimations) sourceSheet._baseAnimations = {};
+          sourceSheet._baseAnimations[dupeName] = JSON.parse(JSON.stringify(fullSourceFrames));
+
+          if (!sourceSheet.animationSettings) sourceSheet.animationSettings = {};
+          sourceSheet.animationSettings[dupeName] = JSON.parse(JSON.stringify(settings));
+
+          if (sourceSheet.animationPrefixes) {
+            sourceSheet.animationPrefixes[dupeName] = sourceSheet.animationPrefixes[name] || settings.prefix || '';
+          }
+
+          // Keep custom animationOrder synced so the duplicate appears directly below the original
+          const orderedKeys = getOrderedSpriteAnimationNames(sheet).filter(k => k !== dupeName);
+          const origOrderIdx = orderedKeys.indexOf(name);
+          if (origOrderIdx !== -1) {
+            orderedKeys.splice(origOrderIdx + 1, 0, dupeName);
+          } else {
+            orderedKeys.push(dupeName);
+          }
+          sheet.animationOrder = orderedKeys;
+
+          expandedSpriteAnimations.add(dupeName);
+          markActiveCharacterModified();
+          syncEventControls();
+          renderSpriteAnimationList();
+          renderCharEditorCanvas();
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('place');
+          showToast(`Duplicated "${name}" → "${dupeName}"`, '#00f0ff');
         });
         editButton.addEventListener('click', () => {
           if (expandedSpriteAnimations.has(name)) expandedSpriteAnimations.delete(name);
@@ -5788,8 +5856,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           style.id = 'fnf-char-editor-styles';
           style.textContent = `
             #studio-view-char {
+              --char-dock-w: 385px;
               display: grid !important;
-              grid-template-columns: 385px minmax(0, 1fr) !important;
+              grid-template-columns: var(--char-dock-w) minmax(0, 1fr) !important;
               gap: 12px !important;
               padding: 10px !important;
               background: radial-gradient(circle at 80% 20%, #0d2238 0%, #070612 75%) !important;
@@ -6059,6 +6128,59 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           canvas.className = 'block w-full h-full';
           canvasHolder.appendChild(canvas);
           viewportWrap.append(hudBar, canvasHolder);
+          // Add right-edge drag resizer handle to Character Inspector Dock
+          dock.classList.add('relative');
+          const resizer = document.createElement('div');
+          resizer.title = 'Drag left or right to resize panel (double-click to reset)';
+          resizer.className = 'hidden lg:flex items-center justify-center absolute top-0 right-0 bottom-0 w-2.5 cursor-ew-resize z-30 group select-none';
+          resizer.innerHTML = '<div class="h-14 w-1 rounded-full bg-[#00f0ff]/40 group-hover:bg-[#ff2a85] transition-colors"></div>';
+          dock.appendChild(resizer);
+
+          const savedWidth = parseInt(localStorage.getItem('fnf_char_dock_width') || '', 10);
+          if (Number.isFinite(savedWidth) && savedWidth >= 320 && savedWidth <= 850) {
+            charView.style.setProperty('--char-dock-w', `${savedWidth}px`);
+          }
+
+          let resizeStartX = 0;
+          let resizeStartW = 385;
+          let isResizingDock = false;
+
+          resizer.addEventListener('pointerdown', (e) => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            isResizingDock = true;
+            resizeStartX = e.clientX;
+            resizeStartW = dock.getBoundingClientRect().width || 385;
+            document.body.style.cursor = 'ew-resize';
+            resizer.setPointerCapture(e.pointerId);
+          });
+
+          resizer.addEventListener('pointermove', (e) => {
+            if (!isResizingDock) return;
+            const maxW = Math.max(360, Math.min(850, window.innerWidth - 260));
+            const nextW = Math.max(320, Math.min(maxW, Math.round(resizeStartW + (e.clientX - resizeStartX))));
+            charView.style.setProperty('--char-dock-w', `${nextW}px`);
+            if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+          });
+
+          const stopDockResize = (e) => {
+            if (!isResizingDock) return;
+            isResizingDock = false;
+            document.body.style.cursor = '';
+            try { resizer.releasePointerCapture(e.pointerId); } catch (_) {}
+            const finalW = Math.round(dock.getBoundingClientRect().width || 385);
+            try { localStorage.setItem('fnf_char_dock_width', String(finalW)); } catch (_) {}
+          };
+
+          resizer.addEventListener('pointerup', stopDockResize);
+          resizer.addEventListener('pointercancel', stopDockResize);
+          resizer.addEventListener('dblclick', () => {
+            charView.style.setProperty('--char-dock-w', '385px');
+            try { localStorage.removeItem('fnf_char_dock_width'); } catch (_) {}
+            if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+          });
+
           // Replace cramped 3-column Character Editor with Left Dock + Wide Right Viewport
           charView.replaceChildren(dock, viewportWrap);
           setActiveCharDockTab('sprite');
@@ -6667,8 +6789,20 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         }
       }
       if (sheet.animations && sheet.animationSettings) {
+        if (!sheet._baseAnimations) sheet._baseAnimations = {};
+        const atlasFrames = getSpriteSheetAtlasFrames(sheet);
+        const atlasLabelMap = sheet.isTextureAtlas && sheet.atlasData ? getAtlasLabelFramesMap(sheet) : {};
         Object.keys(sheet.animations).forEach(animName => {
-          if (Array.isArray(sheet.animationSettings[animName]?.indices)) {
+          const settings = sheet.animationSettings[animName];
+          const prefix = (settings && settings.prefix) || (sheet.animationPrefixes && sheet.animationPrefixes[animName]) || animName;
+          if (!Array.isArray(sheet._baseAnimations[animName]) || !sheet._baseAnimations[animName].length) {
+            const fullFromXml = atlasFrames.length ? matchFramesByExactPrefix(atlasFrames, prefix) : [];
+            const fullFromAtlas = atlasLabelMap[prefix] || atlasLabelMap[animName] || [];
+            if (fullFromXml.length) sheet._baseAnimations[animName] = fullFromXml;
+            else if (fullFromAtlas.length) sheet._baseAnimations[animName] = fullFromAtlas.slice();
+            else sheet._baseAnimations[animName] = Array.isArray(sheet.animations[animName]) ? sheet.animations[animName].slice() : [];
+          }
+          if (Array.isArray(settings?.indices)) {
             applySpriteAnimationFrameIndices(sheet, animName);
           }
         });

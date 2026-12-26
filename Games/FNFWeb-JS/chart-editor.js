@@ -1081,7 +1081,7 @@
             note: zeroOffsets(),
             static: zeroOffsets(),
             press: { left: new Array(0, 0), down: new Array(0, 0), up: new Array(0, 0), right: new Array(0, -1) },
-            confirm: { left: new Array(-1, 0), down: new Array(-4, -5), up: new Array(0, 0), right: new Array(-1, 0) },
+            confirm: { left: new Array(-1, 0), down: new Array(1, 1), up: new Array(0, 0), right: new Array(-1, 0) },
             holdPiece: zeroOffsets(),
             holdEnd: zeroOffsets()
           }
@@ -3926,6 +3926,19 @@ applyFnfIconEditorLayout();
       panel.appendChild(form);
     }
 
+    function getStrumLineCharacterLabel(song, line, index = 0) {
+      if (!line) return `Strumline ${index + 1}`;
+      const metaName = song?.customCharacters?.meta?.[line.id]?.characterName;
+      const sheetName = song?.customCharacters?.spriteSheets?.[line.id]?.characterName;
+      const customCharName = (metaName || sheetName || '').trim();
+      if (customCharName) return customCharName;
+      if (line.characterName && line.characterName.trim()) return line.characterName.trim();
+      if (line.id === 'opponent') return song?.opponent || 'Opponent';
+      if (line.id === 'player') return 'Boyfriend';
+      if (line.id === 'gf' || line.isGfStrum) return 'GF';
+      return getStrumLineDisplayName(line, index);
+    }
+
     function syncStrumLineControls() {
       const song = AppState.activeSong;
       const lines = getSongStrumLines(song);
@@ -3968,8 +3981,7 @@ applyFnfIconEditorLayout();
         const iconImage = document.createElement('img');
         const iconFallback = document.createElement('span');
         const iconConfig = getHealthIcon(song, line.id);
-        const characterName = line.characterName || line.preset ||
-          (line.id === 'opponent' ? song.opponent : line.id === 'player' ? 'Boyfriend' : 'Character');
+        const characterName = getStrumLineCharacterLabel(song, line, index);
         iconImage.className = 'h-8 w-8 rounded-md border border-slate-600 bg-black/50 object-cover object-left';
         iconImage.alt = `${characterName} character icon`;
         iconImage.draggable = false;
@@ -4002,7 +4014,7 @@ applyFnfIconEditorLayout();
         iconWrap.append(iconImage, iconFallback, previewBtn);
         const title = document.createElement('div');
         title.className = 'px-2 pt-1.5 font-bold truncate';
-        const role = line.id === 'opponent' ? 'OPPONENT' : line.id === 'player' ? 'PLAYER' : getStrumLineDisplayName(line, index).toUpperCase();
+        const role = getStrumLineCharacterLabel(song, line, index).toUpperCase();
         const status = line.attachment === 'custom' ? line.playable ? 'PLAYABLE' : 'CPU' : '';
         title.textContent = `STRUM ${index + 1} · ${role}${status ? ` · ${status}` : ''}`;
         const lanes = document.createElement('div');
@@ -4586,7 +4598,8 @@ applyFnfIconEditorLayout();
           label: `Saw Attack (${count === 3 ? 'Triple' : count === 2 ? 'Double' : 'Single'})`,
           durationMs: totalDurationMs
         });
-        if (ev.changeOpacity && Number(ev.opacityTime) > 0) {
+      } else if (ev.type === 'stage-event') {
+        if (ev.changeOpacity && Number(ev.opacityTime) > 0 && ev.opacityEase !== 'instant') {
           segments.push({
             color: '#ffffff',
             colorName: 'White',
@@ -4594,7 +4607,7 @@ applyFnfIconEditorLayout();
             durationMs: Number(ev.opacityTime) * 1000
           });
         }
-        if (ev.changePosition && Number(ev.positionTime) > 0) {
+        if (ev.changePosition && Number(ev.positionTime) > 0 && ev.positionEase !== 'instant') {
           segments.push({
             color: '#c24bff',
             colorName: 'Purple',
@@ -4615,7 +4628,7 @@ applyFnfIconEditorLayout();
             if (item && item.type === 'spritesheet' && item.animations) {
               const frames = item.animations[ev.stageAnimation];
               if (Array.isArray(frames) && frames.length > 0) {
-                const fps = Number(item.fps) > 0 ? Number(item.fps) : 24;
+                const fps = Number(item.fps || item.frameRate) > 0 ? Number(item.fps || item.frameRate) : 24;
                 maxAnimMs = Math.max(maxAnimMs, (frames.length / fps) * 1000);
               }
             }
@@ -4628,6 +4641,14 @@ applyFnfIconEditorLayout();
               durationMs: maxAnimMs
             });
           }
+        }
+      } else if (ev.type === 'camera-position' || ev.type === 'camera-zoom') {
+        const durSec = Number(ev.duration);
+        if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant' && ev.ease !== 'classic') {
+          segments.push({
+            ...EVENT_TIMELINE_META[ev.type],
+            durationMs: durSec * 1000
+          });
         }
       } else {
         const genericSec = Number(ev.duration ?? ev.fadeTime);
@@ -4695,14 +4716,35 @@ applyFnfIconEditorLayout();
     }
 
     function formatStrumLineLabel(line, index) {
-      const charName = line.characterName || line.preset ||
-        (line.id === 'opponent' ? AppState.activeSong.opponent : line.id === 'player' ? 'bf' : line.id);
+      const charName = getStrumLineCharacterLabel(AppState.activeSong, line, index);
       return `Strumline #${index + 1} (${charName})`;
     }
 
     let activeEventEditTime = null;
     let activeEventEditIndex = 0;
     let showEventTimingBars = true;
+    let showEditorConfirmAnims = true;
+    EditorState.receptorConfirmTimers = {};
+
+    (function injectEditorConfirmAnimCheckbox() {
+      const wfChk = document.getElementById('ed-show-waveform');
+      const wfLabel = wfChk ? wfChk.closest('label') : null;
+      if (wfLabel && !document.getElementById('ed-receptor-confirm')) {
+        const lbl = document.createElement('label');
+        lbl.className = wfLabel.className || 'flex items-center gap-1.5 text-xs text-cyan-200 cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'ed-receptor-confirm';
+        chk.checked = showEditorConfirmAnims;
+        chk.className = wfChk.className || 'rounded accent-cyan-400';
+        chk.addEventListener('change', e => {
+          showEditorConfirmAnims = Boolean(e.target.checked);
+          if (!showEditorConfirmAnims) EditorState.receptorConfirmTimers = {};
+        });
+        lbl.append(chk, document.createTextNode('Receptor Confirm Anim'));
+        wfLabel.insertAdjacentElement('afterend', lbl);
+      }
+    })();
 
     document.getElementById('btn-ed-toggle-event-bars')?.addEventListener('click', e => {
       showEventTimingBars = !showEventTimingBars;
@@ -5294,6 +5336,8 @@ applyFnfIconEditorLayout();
         delete currentEvent.rimFeather;
         delete currentEvent.rimIntensity;
         delete currentEvent.ignoreBlack;
+        delete currentEvent.changeBlend;
+        delete currentEvent.blend;
         delete currentEvent.changeIcon;
         delete currentEvent.targetIconLineId;
         delete currentEvent.sourceIconLineId;
@@ -7661,6 +7705,44 @@ makeNum('Threshold (0–1)', 'rimThreshold', 0.1, { min: '0', max: '1', step: '0
 body.append(topRow, grid, makeCheck('Keep Black Lineart Dark', 'ignoreBlack', true));
 }));
 
+        shaderContainer.appendChild(buildShaderSection('Change Blend Mode?', 'changeBlend', 'border-sky-500/40', body => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-0.5 text-[10px] text-slate-300';
+          wrap.appendChild(document.createTextNode('Blend Mode'));
+          const sel = document.createElement('select');
+          sel.className = 'w-full rounded border border-slate-600 bg-black px-1.5 py-1 text-xs text-white';
+          const BLEND_OPTIONS = [
+            ['normal', 'Normal'],
+            ['add', 'Add (Linear Dodge)'],
+            ['multiply', 'Multiply'],
+            ['screen', 'Screen'],
+            ['overlay', 'Overlay'],
+            ['darken', 'Darken'],
+            ['lighten', 'Lighten'],
+            ['color-dodge', 'Color Dodge'],
+            ['color-burn', 'Color Burn'],
+            ['hard-light', 'Hard Light'],
+            ['soft-light', 'Soft Light'],
+            ['difference', 'Difference'],
+            ['exclusion', 'Exclusion']
+          ];
+          BLEND_OPTIONS.forEach(([val, label]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            sel.appendChild(opt);
+          });
+          sel.value = currentEvent.blend || 'add';
+          if (!currentEvent.blend) currentEvent.blend = 'add';
+          sel.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.blend = sel.value;
+            scheduleStudioDraftSave();
+          });
+          wrap.appendChild(sel);
+          body.appendChild(wrap);
+        }));
+
 const syncRevertAllVisibility = () => {
   const isRevert = Boolean(currentEvent.revertAllShaders);
   targetWrap.classList.toggle('hidden', isRevert);
@@ -8623,6 +8705,12 @@ scheduleStudioDraftSave();
       setEditorPlaytestReadyState('ready', '✓ READY TO TEST');
       switchStudioTab('chart');
       syncStrumLineControls();
+      if (typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled()) {
+        FunkinNoteSprites.ensureLoaded();
+        if (typeof FunkinNoteSprites.preloadForSong === 'function') {
+          FunkinNoteSprites.preloadForSong(song);
+        }
+      }
       const sbEl = document.getElementById('ed-start-blackout');
       if (sbEl) sbEl.checked = Boolean(AppState.activeSong && AppState.activeSong.startBlackout);
       const soEl = document.getElementById('ed-sprites-only');
@@ -8955,36 +9043,64 @@ scheduleStudioDraftSave();
 
       // Draw Placed Notes
       const arrowSize = Math.min(colW * 0.72, 46);
+      const useFunkinEditorNotes = typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled();
       for (const n of song.notes) {
         const col = getChartStrumLineIndex(n, song) * 4 + n.lane;
         const x = (col + 0.5) * colW;
         const y = playheadY + (n.time - curMs) * pxPerMs;
-        if (y < -200 || y > canvas.height + 200) continue;
+        if (y + (n.sustain || 0) * pxPerMs < -200 || y > canvas.height + 200) continue;
 
         if (n.sustain > 0) {
-          ctx.save();
-          ctx.strokeStyle = LANE_COLORS[n.lane];
-          ctx.lineWidth = arrowSize * 0.34;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x, y + n.sustain * pxPerMs);
-          ctx.stroke();
-          ctx.restore();
+          const yEnd = y + n.sustain * pxPerMs;
+          if (!useFunkinEditorNotes || !FunkinNoteSprites.drawHoldTrail(ctx, x, y, yEnd, arrowSize, n.lane, 1, false)) {
+            ctx.save();
+            ctx.strokeStyle = LANE_COLORS[n.lane];
+            ctx.lineWidth = arrowSize * 0.34;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, yEnd);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
 
         const isSelected = EditorState.selectedNote === n || EditorState.selectedNotes.has(n);
-        drawArrowShape(
-          ctx,
-          x,
-          y,
-          arrowSize,
-          n.lane,
-          LANE_COLORS[n.lane],
-          isSelected ? '#ffe600' : '#0b0814',
-          1
-        );
+        const drewSprite = useFunkinEditorNotes && FunkinNoteSprites.drawNoteOrReceptor(ctx, x, y, arrowSize, n.lane, 1, false, 'static', 0);
+        if (!drewSprite) {
+          drawArrowShape(
+            ctx,
+            x,
+            y,
+            arrowSize,
+            n.lane,
+            LANE_COLORS[n.lane],
+            isSelected ? '#ffe600' : '#0b0814',
+            1
+          );
+        } else if (isSelected) {
+          ctx.save();
+          ctx.strokeStyle = '#ffe600';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(x - arrowSize * 0.52, y - arrowSize * 0.52, arrowSize * 1.04, arrowSize * 1.04);
+          ctx.restore();
+        }
         drawEditorNoteTypeLabel(ctx, n, x, y, arrowSize);
+
+        // Trigger playhead receptor confirm animation when notes or holds cross the playhead
+        if (MediaController.isPlaying && showEditorConfirmAnims) {
+          const isCrossingHead = curMs >= n.time && curMs <= n.time + 150;
+          const isCrossingHold = n.sustain > 0 && curMs >= n.time && curMs <= n.time + n.sustain;
+          if (isCrossingHead || isCrossingHold) {
+            if (!EditorState.receptorConfirmTimers) EditorState.receptorConfirmTimers = {};
+            const elapsedSec = Math.max(0, (curMs - n.time) / 1000);
+            const prev = EditorState.receptorConfirmTimers[col];
+            EditorState.receptorConfirmTimers[col] = {
+              remainingMs: 160,
+              animSec: prev && isCrossingHold ? prev.animSec : elapsedSec
+            };
+          }
+        }
 
         // Hitsound trigger scheduled ahead of the playhead for zero-latency sync
         if (MediaController.isPlaying && document.getElementById('ed-hitsounds').checked) {
@@ -9182,22 +9298,52 @@ scheduleStudioDraftSave();
       ctx.lineTo(canvas.width, playheadY);
       ctx.stroke();
 
+      const nowPerfMs = performance.now();
+      const confirmDtMs = EditorState._lastConfirmTickMs ? Math.min(50, nowPerfMs - EditorState._lastConfirmTickMs) : 16;
+      EditorState._lastConfirmTickMs = nowPerfMs;
+
       for (let c = 0; c < cols; c++) {
         const lane = c % 4;
         const lineIndex = Math.floor(c / 4);
         const isHeld = Object.values(EditorState.liveHoldNotes).some(note =>
           note && note.lane === lane && getChartStrumLineIndex(note, song) === lineIndex
         );
-        drawArrowShape(
+        const confirmEntry = showEditorConfirmAnims && EditorState.receptorConfirmTimers
+          ? EditorState.receptorConfirmTimers[c]
+          : null;
+        if (confirmEntry) {
+          confirmEntry.remainingMs -= confirmDtMs;
+          confirmEntry.animSec += confirmDtMs / 1000;
+          if (confirmEntry.remainingMs <= 0 || !MediaController.isPlaying) {
+            delete EditorState.receptorConfirmTimers[c];
+          }
+        }
+        const isConfirming = isHeld || Boolean(confirmEntry && confirmEntry.remainingMs > 0);
+        const animTimeSec = confirmEntry ? confirmEntry.animSec : 0;
+        const rx = (c + 0.5) * colW;
+        const drewReceptor = useFunkinEditorNotes && FunkinNoteSprites.drawNoteOrReceptor(
           ctx,
-          (c + 0.5) * colW,
+          rx,
           playheadY,
-          isHeld ? arrowSize * 1.12 : arrowSize * 0.92,
+          arrowSize * 0.94,
           lane,
-          isHeld ? LANE_COLORS[lane] : 'rgba(255,255,255,0.12)',
-          isHeld ? '#ffffff' : 'rgba(255,255,255,0.45)',
-          isHeld ? 1 : 0.8
+          isConfirming ? 1 : 0.85,
+          true,
+          isConfirming ? 'confirm' : 'static',
+          animTimeSec
         );
+        if (!drewReceptor) {
+          drawArrowShape(
+            ctx,
+            rx,
+            playheadY,
+            isConfirming ? arrowSize * 1.12 : arrowSize * 0.92,
+            lane,
+            isConfirming ? LANE_COLORS[lane] : 'rgba(255,255,255,0.12)',
+            isConfirming ? '#ffffff' : 'rgba(255,255,255,0.45)',
+            isConfirming ? 1 : 0.8
+          );
+        }
       }
 
       if (EditorState.noteSelectionBox) {
