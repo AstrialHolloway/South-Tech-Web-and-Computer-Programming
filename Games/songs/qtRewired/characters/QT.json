@@ -1068,7 +1068,7 @@
         "offsetY": 0
       }
     },
-    "previewAnimation": "idle",
+    "previewAnimation": "hi cutie",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
@@ -1095,6 +1095,9 @@
       "x": 157.94618600159882,
       "y": -210.17693499894813
     },
+    "characterName": "QT",
+    "sectionName": "QT Rewired",
+    "presetId": "gh-char:qtRewired/characters/QT.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -1113,8 +1116,6 @@
       "rimAngle": -90,
       "ignoreBlack": true
     },
-    "characterName": "QT",
-    "sectionName": "QT Rewired",
     "linkedSheets": [
       {
         "format": "atlas",

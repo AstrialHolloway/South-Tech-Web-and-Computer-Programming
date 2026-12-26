@@ -7501,6 +7501,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       diffInput.maxLength = 2;
       diffInput.value = normalizeDifficultyDisplay(s.difficultyNum, 15);
       document.getElementById('meta-diff-name').value = s.difficultyName || 'Normal';
+      const unlistedChk = document.getElementById('meta-unlisted');
+      if (unlistedChk) unlistedChk.checked = Boolean(s.unlisted);
       const modal = document.getElementById('modal-ed-metadata');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -7538,6 +7540,8 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       s.category = document.getElementById('meta-category').value.trim() || 'Custom Mods';
       s.difficultyNum = isWhitelistedText ? rawInput : Math.min(99, Math.max(0, parseInt(rawInput, 10)));
       s.difficultyName = document.getElementById('meta-diff-name').value.trim() || 'Normal';
+      const unlistedChk = document.getElementById('meta-unlisted');
+      if (unlistedChk) s.unlisted = Boolean(unlistedChk.checked);
       const diffBadgeText = normalizeDifficultyDisplay(s.difficultyNum, 15);
       document.getElementById('ed-song-title').value = s.title;
       document.getElementById('ed-bpm').value = s.bpm;

@@ -356,6 +356,12 @@
         if (!songMatchesMenuDifficulty(song, activeDiff)) return;
         const displaySong = getMenuSongKey(AppState.activeSong) === getMenuSongKey(song)
           ? AppState.activeSong : getPreferredMenuSong(song);
+        const isUnlisted = Boolean(
+          displaySong.unlisted ||
+          song.unlisted ||
+          (song.githubVariants && Object.values(song.githubVariants).some(v => v && v.unlisted))
+        );
+        if (isUnlisted) return;
         const isSpritesOnly = Boolean(
           displaySong.spritesOnly ||
           song.spritesOnly ||
@@ -1178,6 +1184,7 @@
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   startBlackout: Boolean(data.startBlackout),
                   spritesOnly: Boolean(data.spritesOnly),
+                  unlisted: Boolean(data.unlisted),
                   stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
                   characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,
                   customStage: data.customStage || null,
@@ -1277,7 +1284,7 @@
         if (AppState.options.hideDefaultSongs && AppState.githubSongs.length > 0 &&
             AppState.activeSong && BUILT_IN_SONGS.some(s => s.id === AppState.activeSong.id) &&
             AppState.screen !== 'game' && AppState.screen !== 'editor') {
-          const firstGithub = AppState.githubSongs.find(s => !s.spritesOnly || AppState.options.advancedStages) || AppState.githubSongs[0];
+          const firstGithub = AppState.githubSongs.find(s => !s.unlisted && (!s.spritesOnly || AppState.options.advancedStages)) || AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
           if (firstGithub) {
             AppState.activeSong = resolvePlayableSong(getPreferredMenuSong(firstGithub));
             AppState.voicesBuffer = null;
@@ -1688,6 +1695,7 @@
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
       if (s.startBlackout) payload.startBlackout = true;
       if (s.spritesOnly) payload.spritesOnly = true;
+      if (s.unlisted) payload.unlisted = true;
       const introDuration = Math.max(0, Number(s.introDuration) || 0);
       const endingDuration = Math.max(0, Number(s.endingDuration) || 0);
       if (introDuration > 0) payload.introDuration = introDuration;
@@ -2637,6 +2645,7 @@
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         startBlackout: Boolean(data.startBlackout),
         spritesOnly: Boolean(data.spritesOnly),
+        unlisted: Boolean(data.unlisted),
         codenameData: data.codenameData,
         stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
         characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,
@@ -3013,7 +3022,7 @@
         if (option === 'hideDefaultSongs') {
           if (AppState.options.hideDefaultSongs && AppState.githubSongs.length > 0 &&
               BUILT_IN_SONGS.some(s => s.id === AppState.activeSong?.id)) {
-            const firstGithub = AppState.githubSongs.find(s => !s.spritesOnly || AppState.options.advancedStages) || AppState.githubSongs[0];
+            const firstGithub = AppState.githubSongs.find(s => !s.unlisted && (!s.spritesOnly || AppState.options.advancedStages)) || AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
             if (firstGithub) {
               AppState.activeSong = resolvePlayableSong(getPreferredMenuSong(firstGithub));
               AppState.voicesBuffer = null;
