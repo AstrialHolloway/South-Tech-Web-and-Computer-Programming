@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "iconName": "Blu",
+  "category": "Cutie",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/bluicon.png",
+    "scale": 2,
+    "offsetX": 13,
+    "offsetY": 0,
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    },
+    "flip": false,
+    "healthColor": "#336699"
+  }
+}

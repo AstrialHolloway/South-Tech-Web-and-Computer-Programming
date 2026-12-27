@@ -2839,10 +2839,8 @@ function findLoopAnimationName(sheet, animName) {
       drawNoteOrReceptor(ctx, x, y, size, lane, alpha, isReceptor, receptorState = 'static', animTimeSec = 0, skinOverride = null) {
         if (!skinOverride && !this.isEnabled()) return false;
         const song = typeof AppState !== 'undefined' ? AppState.activeSong : null;
-        const hasPendingCustom = !skinOverride && Boolean(song && (song.customNoteSkin || song.noteSkin));
         const customSkin = skinOverride || this.getActiveNoteSkin(song);
         if (!customSkin) {
-          if (hasPendingCustom) return true;
           this.ensureLoaded();
           if (!this.loaded || !this.notesAtlas) return false;
         }
@@ -2880,7 +2878,10 @@ function findLoopAnimationName(sheet, animName) {
 
         let offX = 0;
         let offY = 0;
-        if (customSkin && customSkin.offsets) {
+        const isDefaultDefaultSkin = !customSkin ||
+          String(customSkin.name || '').trim().toLowerCase() === 'default' ||
+          /\/default\.xml(?:[?#]|$)/i.test(String(customSkin.xmlUrl || ''));
+        if (customSkin && customSkin.offsets && !isDefaultDefaultSkin) {
           const stateKey = !isReceptor ? 'note' : receptorState;
           const customOff = customSkin.offsets[stateKey]?.[laneKey];
           if (Array.isArray(customOff)) {
@@ -2889,7 +2890,7 @@ function findLoopAnimationName(sheet, animName) {
           }
         } else if (isReceptor && receptorState === 'confirm') {
           if (idx === 0) { offX = -1; offY = 0; }
-          else if (idx === 1) { offX = -4; offY = -5; }
+          else if (idx === 1) { offX = 1; offY = 1; }
           else if (idx === 2) { offX = 0; offY = 0; }
           else if (idx === 3) { offX = -1; offY = 0; }
         } else if (isReceptor && receptorState === 'press') {
@@ -2905,10 +2906,8 @@ function findLoopAnimationName(sheet, animName) {
       drawHoldTrail(ctx, x, yStart, yEnd, arrowSize, lane, alpha, downscroll = false, skinOverride = null) {
         if (!skinOverride && !this.isEnabled()) return false;
         const song = typeof AppState !== 'undefined' ? AppState.activeSong : null;
-        const hasPendingCustom = !skinOverride && Boolean(song && (song.customNoteSkin || song.noteSkin));
         const customSkin = skinOverride || this.getActiveNoteSkin(song);
         if (!customSkin) {
-          if (hasPendingCustom) return true;
           this.ensureLoaded();
           if (!this.loaded || !this.notesAtlas) return false;
         }
@@ -2945,30 +2944,56 @@ function findLoopAnimationName(sheet, animName) {
         const overlapPx = Number.isFinite(Number(customSkin?.holdOverlap)) ? Number(customSkin.holdOverlap) : 4;
         const stepH = Math.max(1, pieceH - overlapPx * scale);
 
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.85;
+        const bufW = Math.max(4, Math.ceil(arrowSize * 2.5));
+        const bufH = Math.max(4, Math.ceil(totalSpan + 4));
+        if (!this._holdBufCanvas) {
+          this._holdBufCanvas = document.createElement('canvas');
+          this._holdBufCtx = this._holdBufCanvas.getContext('2d');
+        }
+        const hCanvas = this._holdBufCanvas;
+        const hCtx = this._holdBufCtx;
+        if (hCanvas.width < bufW) hCanvas.width = bufW;
+        if (hCanvas.height < bufH) hCanvas.height = bufH;
+
+        const topY = dir > 0 ? yStart : (yStart - totalSpan);
+        const localX = bufW / 2;
+        const localStartY = yStart - topY;
+
+        hCtx.save();
+        hCtx.setTransform(1, 0, 0, 1, 0, 0);
+        hCtx.clearRect(0, 0, bufW, bufH);
+        hCtx.beginPath();
+        hCtx.rect(0, 0, bufW, totalSpan);
+        hCtx.clip();
+
         if (bodySpan > 0) {
-          ctx.save();
-          ctx.beginPath();
+          hCtx.save();
+          hCtx.beginPath();
           if (dir > 0) {
-            ctx.rect(x - arrowSize, yStart, arrowSize * 2, bodySpan);
+            hCtx.rect(0, localStartY, bufW, bodySpan);
           } else {
-            ctx.rect(x - arrowSize, yStart - bodySpan, arrowSize * 2, bodySpan);
+            hCtx.rect(0, localStartY - bodySpan, bufW, bodySpan);
           }
-          ctx.clip();
+          hCtx.clip();
           const steps = Math.ceil(bodySpan / stepH) + 3;
           for (let i = 0; i < steps; i++) {
-            const py = dir > 0 ? (yStart + i * stepH) : (yStart - (i + 1) * stepH);
-            this.drawSubTexture(ctx, pngUrl, piece, x, py, scale, 1, true, pieceOffX, pieceOffY, noAA);
+            const py = dir > 0 ? (localStartY + i * stepH) : (localStartY - (i + 1) * stepH);
+            this.drawSubTexture(hCtx, pngUrl, piece, localX, py, scale, 1, true, pieceOffX, pieceOffY, noAA);
           }
-          ctx.restore();
+          hCtx.restore();
         }
-        const capTipY = yStart + dir * totalSpan;
+
+        const capBaseY = localStartY + dir * Math.max(0, totalSpan - capH);
+        hCtx.save();
+        hCtx.translate(localX, capBaseY);
+        if (dir < 0 || downscroll) hCtx.scale(1, -1);
+        this.drawSubTexture(hCtx, pngUrl, endCap, 0, 0, scale, 1, true, endOffX, endOffY, noAA);
+        hCtx.restore();
+        hCtx.restore();
+
         ctx.save();
-        ctx.translate(x, capTipY);
-        if (dir < 0 || downscroll) ctx.scale(1, -1);
-        this.drawSubTexture(ctx, pngUrl, endCap, 0, -capH, scale, 1, true, endOffX, endOffY, noAA);
-        ctx.restore();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.88));
+        ctx.drawImage(hCanvas, 0, 0, bufW, Math.ceil(totalSpan), x - bufW / 2, topY, bufW, Math.ceil(totalSpan));
         ctx.restore();
         return true;
         },
@@ -3303,10 +3328,12 @@ function findLoopAnimationName(sheet, animName) {
         : stageItems;
 
       const visibleStageItems = layerMode === 'belowVideo'
-        ? filteredStageItems.filter(it => !it.aboveVideoEvents)
+        ? filteredStageItems.filter(it => !it.aboveVideoEvents && !it.aboveTopBarOnly)
         : layerMode === 'aboveVideo'
-          ? filteredStageItems.filter(it => Boolean(it.aboveVideoEvents))
-          : filteredStageItems;
+          ? filteredStageItems.filter(it => Boolean(it.aboveVideoEvents) && !it.aboveTopBarOnly)
+          : layerMode === 'aboveTopBar'
+            ? filteredStageItems.filter(it => Boolean(it.aboveTopBarOnly))
+            : filteredStageItems;
 
       if (!visibleStageItems.length) return;
 
@@ -3597,25 +3624,75 @@ function findLoopAnimationName(sheet, animName) {
             const imgAnchorX = item.originTopLeft ? 0 : -nw / 2;
             const imgAnchorY = item.originTopLeft ? 0 : -nh / 2;
 
-            drawCharacterWithShader(ctx, item.shader || null, targetCtx => {
+            const bpm = Number(song?.bpm) > 0 ? Number(song.bpm) : 120;
+            const beatFloat = Math.max(0, safeTime * (bpm / 60));
+            const beatIndex = Math.floor(beatFloat);
+            const beatFrac = beatFloat - beatIndex; // 0.0 -> 1.0 across each beat
+
+            let bopRotRad = 0;
+            let betweenShiftX = 0;
+            let betweenShiftY = 0;
+            if (item.bopEnabled) {
+              const maxDeg = Number.isFinite(Number(item.bopAngle)) ? Number(item.bopAngle) : 12;
+              const dirSign = (beatIndex % 2 === 0) ? -1 : 1; // Left on even beats, Right on odd beats
+              // Rotate to -/+ angle on the beat, then return smoothly to 0 by beatFrac = 0.55
+              const rotEnv = beatFrac < 0.55 ? Math.cos((beatFrac / 0.55) * (Math.PI / 2)) : 0;
+              bopRotRad = ((dirSign * maxDeg * rotEnv) * Math.PI) / 180;
+
+              // In between beats (beatFrac 0.50 -> 1.0), smoothly advance the line by bopStepShiftX / Y per beat
+              const stepX = Number(item.bopStepShiftX) || 0;
+              const stepY = Number(item.bopStepShiftY) || 0;
+              const subStep = beatFrac <= 0.5 ? 0 : ((beatFrac - 0.5) / 0.5);
+              const easedStep = subStep * subStep * (3 - 2 * subStep);
+              const totalBeatsMoved = beatIndex + easedStep;
+              betweenShiftX = totalBeatsMoved * stepX;
+              betweenShiftY = totalBeatsMoved * stepY;
+            }
+
+            const effectiveImgShader = (item.runtimeColorTint && String(item.runtimeColorTint).toLowerCase() !== '#ffffff')
+              ? { ...(item.shader || {}), tintEnabled: true, tintColor: item.runtimeColorTint, tintAlpha: 0.65 }
+              : (item.shader || null);
+            drawCharacterWithShader(ctx, effectiveImgShader, targetCtx => {
               if ((item.tileX || item.tileY) && nw > 0 && nh > 0) {
-                const shiftX = item.tileX && velX !== 0 ? ((safeTime * velX) % nw) : 0;
-                const shiftY = item.tileY && velY !== 0 ? ((safeTime * velY) % nh) : 0;
+                const gapX = Number(item.tileGapX) || 0;
+                const gapY = Number(item.tileGapY) || 0;
+                const stepW = Math.max(4, nw + gapX);
+                const stepH = Math.max(4, nh + gapY);
+                const shiftX = item.tileX ? (((safeTime * velX + betweenShiftX) % stepW + stepW) % stepW) : 0;
+                const shiftY = item.tileY ? (((safeTime * velY + betweenShiftY) % stepH + stepH) % stepH) : 0;
                 const spanW = item.tileX ? 3840 : nw;
                 const spanH = item.tileY ? 2160 : nh;
-                const startX = item.tileX ? (imgAnchorX - nw + shiftX) : imgAnchorX;
-                const startY = item.tileY ? (imgAnchorY - nh + shiftY) : imgAnchorY;
+                const startX = item.tileX ? (imgAnchorX - stepW + shiftX) : imgAnchorX;
+                const startY = item.tileY ? (imgAnchorY - stepH + shiftY) : imgAnchorY;
                 const endX = item.tileX ? (imgAnchorX + spanW) : (imgAnchorX + 1);
                 const endY = item.tileY ? (imgAnchorY + spanH) : (imgAnchorY + 1);
-                for (let tx = startX; tx < endX; tx += nw) {
-                  for (let ty = startY; ty < endY; ty += nh) {
-                    targetCtx.drawImage(drawImg, tx, ty, nw, nh);
+                for (let tx = startX; tx < endX; tx += stepW) {
+                  for (let ty = startY; ty < endY; ty += stepH) {
+                    if (bopRotRad !== 0) {
+                      targetCtx.save();
+                      targetCtx.translate(tx + nw / 2, ty + nh / 2);
+                      targetCtx.rotate(bopRotRad);
+                      targetCtx.drawImage(drawImg, -nw / 2, -nh / 2, nw, nh);
+                      targetCtx.restore();
+                    } else {
+                      targetCtx.drawImage(drawImg, tx, ty, nw, nh);
+                    }
                   }
                 }
               } else {
                 const driftX = velX !== 0 ? (safeTime * velX) : 0;
                 const driftY = velY !== 0 ? (safeTime * velY) : 0;
-                targetCtx.drawImage(drawImg, imgAnchorX + driftX, imgAnchorY + driftY, nw, nh);
+                const drawX = imgAnchorX + driftX + betweenShiftX;
+                const drawY = imgAnchorY + driftY + betweenShiftY;
+                if (bopRotRad !== 0) {
+                  targetCtx.save();
+                  targetCtx.translate(drawX + nw / 2, drawY + nh / 2);
+                  targetCtx.rotate(bopRotRad);
+                  targetCtx.drawImage(drawImg, -nw / 2, -nh / 2, nw, nh);
+                  targetCtx.restore();
+                } else {
+                  targetCtx.drawImage(drawImg, drawX, drawY, nw, nh);
+                }
               }
             });
             ctx.restore();

@@ -1,0 +1,243 @@
+{
+  "format": "FNF_EVENTS_V1",
+  "title": "Sweet Licorice",
+  "bpm": 179,
+  "exportedAt": "2026-12-27T19:51:20.865Z",
+  "events": [
+    {
+      "time": 2681.564,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 1175,
+      "y": 1150,
+      "duration": 5.35,
+      "ease": "quadInOut"
+    },
+    {
+      "time": 2681.564,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.1,
+      "duration": 5.35,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 8044.693,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9217.877,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 10726,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 10726,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "opponent",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.85
+    },
+    {
+      "time": 10726,
+      "type": "strumline-editor",
+      "lineId": "opponent",
+      "strumLineId": "player",
+      "editPos": false,
+      "posX": 0.5,
+      "posEase": "expoOut",
+      "posSpeed": 0.5,
+      "editOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacitySpeed": 0.85
+    },
+    {
+      "time": 16089,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 17430,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 21453,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 32179,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 37542,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 42905,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 45587,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 46927,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 53631,
+      "type": "character-focus",
+      "lineId": "gf",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 54972,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 56313,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 61676,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 64358,
+      "type": "character-focus",
+      "lineId": "gf",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 69721,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 75084,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 76425,
+      "type": "character-focus",
+      "lineId": "gf",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 77765,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 85810,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 95195.531,
+      "type": "play-animation",
+      "lineId": "strumline-4",
+      "animation": "ugh",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE",
+      "holdFirstFrameBefore": false
+    },
+    {
+      "time": 96536,
+      "type": "character-focus",
+      "lineId": "gf",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 101899,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 105922,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 127374.302,
+      "type": "camera-flash",
+      "lineId": "opponent",
+      "color": "#000000",
+      "duration": 1.35,
+      "reversed": true
+    }
+  ]
+}

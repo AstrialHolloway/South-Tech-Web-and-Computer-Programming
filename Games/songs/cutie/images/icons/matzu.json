@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "iconName": "Matzu",
+  "category": "Cutie",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/smurficon.png",
+    "scale": 1.45,
+    "offsetX": -15,
+    "offsetY": 0,
+    "variantOffsets": {
+      "neutral": {
+        "y": 0,
+        "x": 0
+      }
+    },
+    "flip": false,
+    "healthColor": "#0099cc"
+  }
+}

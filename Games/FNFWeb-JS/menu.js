@@ -1184,10 +1184,14 @@
                   skipCountdownAfterIntro: Boolean(data.skipCountdownAfterIntro),
                   showUiAfterIntro: data.showUiAfterIntro !== false,
                   startIntroNoUi: Boolean(data.startIntroNoUi),
+                  initialCamPos: (data.initialCamPos && typeof data.initialCamPos === 'object' && data.initialCamPos.enabled)
+                    ? { enabled: true, x: Number(data.initialCamPos.x) || 640, y: Number(data.initialCamPos.y) || 360 }
+                    : null,
                   events: Array.isArray(data.events) ? data.events : [],
                   customNoteTypes: Array.isArray(data.customNoteTypes) ? data.customNoteTypes : [],
                   disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
                   startBlackout: Boolean(data.startBlackout),
+                  startBlackBars: Boolean(data.startBlackBars),
                   spritesOnly: Boolean(data.spritesOnly),
                   unlisted: Boolean(data.unlisted),
                   stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
@@ -1700,6 +1704,7 @@
       }
       if (s.disableMiddleScroll) payload.disableMiddleScroll = true;
       if (s.startBlackout) payload.startBlackout = true;
+      if (s.startBlackBars) payload.startBlackBars = true;
       if (s.spritesOnly) payload.spritesOnly = true;
       if (s.unlisted) payload.unlisted = true;
       const introDuration = Math.max(0, Number(s.introDuration) || 0);
@@ -1709,6 +1714,14 @@
       if (s.skipCountdownAfterIntro) payload.skipCountdownAfterIntro = true;
       if (s.showUiAfterIntro === false) payload.showUiAfterIntro = false;
       if (s.startIntroNoUi) payload.startIntroNoUi = true;
+      if (s.initialCamPos && s.initialCamPos.enabled &&
+          Number.isFinite(Number(s.initialCamPos.x)) && Number.isFinite(Number(s.initialCamPos.y))) {
+        payload.initialCamPos = {
+          enabled: true,
+          x: Number(s.initialCamPos.x),
+          y: Number(s.initialCamPos.y)
+        };
+      }
       if (s.codenameData) payload.codenameData = s.codenameData;
       if (s.style === 'overdrive' || s.synthArrangement) payload.synthSeed = normalizeSynthSeed(s.synthSeed);
       if (s.synthArrangement) payload.synthArrangement = normalizeSynthArrangement(s.synthArrangement);
@@ -2672,6 +2685,9 @@
         skipCountdownAfterIntro: Boolean(data.skipCountdownAfterIntro),
         showUiAfterIntro: data.showUiAfterIntro !== false,
         startIntroNoUi: Boolean(data.startIntroNoUi),
+        initialCamPos: (data.initialCamPos && typeof data.initialCamPos === 'object' && data.initialCamPos.enabled)
+          ? { enabled: true, x: Number(data.initialCamPos.x) || 640, y: Number(data.initialCamPos.y) || 360 }
+          : null,
         title: data.title || fallbackTitle || (keepImportedAudio ? prevSong.title : 'Shared Community Chart'),
         artist: keepImportedAudio ? prevSong.artist : 'Community Charter',
         opponent: data.opponent || (prevSong && prevSong.opponent) || 'Rival',
@@ -2704,6 +2720,7 @@
         customNoteTypes: Array.isArray(data.customNoteTypes) ? data.customNoteTypes : [],
         disableMiddleScroll: normalizeDisableMiddleScroll(data.disableMiddleScroll),
         startBlackout: Boolean(data.startBlackout),
+        startBlackBars: Boolean(data.startBlackBars),
         spritesOnly: Boolean(data.spritesOnly),
         unlisted: Boolean(data.unlisted),
         codenameData: data.codenameData,
@@ -3058,6 +3075,48 @@
         if (typeof window.syncFunkinStyleEditorUI === 'function') {
           window.syncFunkinStyleEditorUI();
         }
+      });
+    })();
+
+    (function initMiddleScrollStyleOption() {
+      const midChk = document.getElementById('opt-middlescroll');
+      const midWrap = midChk ? (midChk.closest('label') || midChk.parentElement) : null;
+      if (!midWrap || document.getElementById('opt-middlescroll-style')) return;
+
+      if (!['psych', 'wslice', 'vslice'].includes(AppState.options.middleScrollStyle)) {
+        AppState.options.middleScrollStyle = 'psych';
+      }
+
+      const styleRow = document.createElement('div');
+      styleRow.id = 'opt-middlescroll-style-row';
+      styleRow.className = `flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/90 border border-cyan-500/40 ${AppState.options.middleScroll ? '' : 'hidden'}`;
+      styleRow.innerHTML = `
+        <div>
+          <div class="text-sm font-bold text-cyan-200">Middle Scroll Style</div>
+          <div class="text-xs text-slate-400">Psych (split flanks), W-Slice (stacked center), or V-Slice (mini left confirm-only)</div>
+        </div>
+        <select id="opt-middlescroll-style" class="px-2.5 py-1.5 rounded-lg bg-black border border-cyan-500/60 text-xs font-mono-code font-bold text-cyan-200 cursor-pointer">
+          <option value="psych">Psych</option>
+          <option value="wslice">W-Slice</option>
+          <option value="vslice">V-Slice</option>
+        </select>
+      `;
+      midWrap.insertAdjacentElement('afterend', styleRow);
+
+      const sel = document.getElementById('opt-middlescroll-style');
+      sel.value = AppState.options.middleScrollStyle;
+      sel.addEventListener('change', e => {
+        AppState.options.middleScrollStyle = e.target.value;
+        saveOptions();
+      });
+
+      const syncRowVis = () => {
+        styleRow.classList.toggle('hidden', !midChk.checked);
+      };
+      midChk.addEventListener('change', syncRowVis);
+      document.getElementById('btn-menu-options')?.addEventListener('click', () => {
+        sel.value = AppState.options.middleScrollStyle || 'psych';
+        syncRowVis();
       });
     })();
 

@@ -338,12 +338,14 @@
         skipCountdownAfterIntro: Boolean(s.skipCountdownAfterIntro),
         showUiAfterIntro: s.showUiAfterIntro !== false,
         startIntroNoUi: Boolean(s.startIntroNoUi),
+        initialCamPos: s.initialCamPos ? { ...s.initialCamPos } : null,
         notes: s.notes,
         events: s.events || [],
         strumLines: s.strumLines || null,
         audioTracks: s.audioTracks || null,
         disableMiddleScroll: Boolean(s.disableMiddleScroll),
         startBlackout: Boolean(s.startBlackout),
+        startBlackBars: Boolean(s.startBlackBars),
         spritesOnly: Boolean(s.spritesOnly),
         stagePreset: s.stagePreset || null,
         characterPresets: s.characterPresets || null,
@@ -599,6 +601,7 @@
       'play-video',
       'play-sound',
       'blackout',
+      'black-bars',
       'camera-flash',
       'camera-position',
       'camera-zoom',
@@ -890,6 +893,7 @@
       s.skipCountdownAfterIntro = Boolean(parsed.skipCountdownAfterIntro);
       s.showUiAfterIntro = parsed.showUiAfterIntro !== false;
       s.startIntroNoUi = Boolean(parsed.startIntroNoUi);
+      s.initialCamPos = parsed.initialCamPos ? { ...parsed.initialCamPos } : null;
       s.notes = parsed.notes || [];
       s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
@@ -900,6 +904,7 @@
       }
       s.disableMiddleScroll = Boolean(parsed.disableMiddleScroll);
       s.startBlackout = Boolean(parsed.startBlackout);
+      s.startBlackBars = Boolean(parsed.startBlackBars);
       s.spritesOnly = Boolean(parsed.spritesOnly);
       s.stagePreset = parsed.stagePreset || null;
       s.characterPresets = parsed.characterPresets || null;
@@ -4123,6 +4128,24 @@ applyFnfIconEditorLayout();
         midScrollEl.parentElement.insertAdjacentElement('afterend', lbl);
       }
       if (startBlackoutEl) startBlackoutEl.checked = Boolean(song.startBlackout);
+
+      let startBarsEl = document.getElementById('ed-start-black-bars');
+      if (!startBarsEl && startBlackoutEl && startBlackoutEl.parentElement) {
+        const lbl = document.createElement('label');
+        lbl.className = startBlackoutEl.parentElement.className || 'flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer';
+        startBarsEl = document.createElement('input');
+        startBarsEl.type = 'checkbox';
+        startBarsEl.id = 'ed-start-black-bars';
+        startBarsEl.className = startBlackoutEl.className;
+        startBarsEl.addEventListener('change', e => {
+          recordStudioHistory();
+          AppState.activeSong.startBlackBars = e.target.checked;
+          scheduleStudioDraftSave();
+        });
+        lbl.append(startBarsEl, document.createTextNode('Start Black Bars'));
+        startBlackoutEl.parentElement.insertAdjacentElement('afterend', lbl);
+      }
+      if (startBarsEl) startBarsEl.checked = Boolean(song.startBlackBars);
       const spritesOnlyEl = document.getElementById('ed-sprites-only');
       if (spritesOnlyEl) spritesOnlyEl.closest('label')?.remove();
 
@@ -4376,6 +4399,11 @@ applyFnfIconEditorLayout();
         colorName: 'Yellow',
         label: 'Blackout Fade Time'
       },
+      'black-bars': {
+        color: '#94a3b8',
+        colorName: 'Silver',
+        label: 'Black Bars Slide Duration'
+      },
       'subtitle': {
         color: '#00f0ff',
         colorName: 'Cyan',
@@ -4615,6 +4643,14 @@ applyFnfIconEditorLayout();
             durationMs: Number(ev.positionTime) * 1000
           });
         }
+        if (ev.changeColor && Number(ev.colorTime) > 0 && ev.colorEase !== 'instant') {
+          segments.push({
+            color: ev.stageColor || '#38bdf8',
+            colorName: 'Target Color',
+            label: 'Color Change Time',
+            durationMs: Number(ev.colorTime) * 1000
+          });
+        }
         if (ev.stageAnimation) {
           const stageGroups = Array.isArray(song?.customStage?.groups) ? song.customStage.groups : [];
           const targetGroup = String(ev.stageItemId || '').startsWith('group:')
@@ -4743,6 +4779,23 @@ applyFnfIconEditorLayout();
         });
         lbl.append(chk, document.createTextNode('Receptor Confirm Anim'));
         wfLabel.insertAdjacentElement('afterend', lbl);
+      }
+    })();
+
+    (function injectStagePreviewToggleButton() {
+      const barsBtn = document.getElementById('btn-ed-toggle-event-bars');
+      if (barsBtn && !document.getElementById('btn-ed-toggle-stage-preview')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btn-ed-toggle-stage-preview';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 border border-pink-500/40 font-mono-code font-bold text-xs';
+        btn.textContent = '🎬 STAGE PREVIEW';
+        btn.addEventListener('click', () => {
+          SoundEngine.playEditorSFX('scroll');
+          toggleChartStagePreviewWindow();
+        });
+        barsBtn.insertAdjacentElement('afterend', btn);
       }
     })();
 
@@ -5193,6 +5246,8 @@ applyFnfIconEditorLayout();
             ? 'Playsound'
             : currentEvent.type === 'blackout'
               ? 'Blackout'
+              : currentEvent.type === 'black-bars'
+                ? 'Black Bars'
               : currentEvent.type === 'subtitle'
                 ? 'Subtitle'
                 : currentEvent.type === 'stage-event'
@@ -5227,6 +5282,7 @@ applyFnfIconEditorLayout();
         <option value="play-video">Play Video</option>
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
+        <option value="black-bars">Black Bars (Cinematic)</option>
         <option value="cover-slide">Cover Slide</option>
         <option value="change-shader">Change Shader</option>
         <option value="camera-flash">Camera Flash</option>
@@ -5266,6 +5322,9 @@ applyFnfIconEditorLayout();
         delete currentEvent.fadeIn;
         delete currentEvent.fadeOut;
         delete currentEvent.fadeTime;
+        delete currentEvent.slideIn;
+        delete currentEvent.slideOut;
+        delete currentEvent.barHeightPct;
         delete currentEvent.color;
         delete currentEvent.reversed;
         delete currentEvent.text;
@@ -5289,6 +5348,10 @@ applyFnfIconEditorLayout();
         delete currentEvent.newY;
         delete currentEvent.positionEase;
         delete currentEvent.positionTime;
+        delete currentEvent.changeColor;
+        delete currentEvent.stageColor;
+        delete currentEvent.colorEase;
+        delete currentEvent.colorTime;
         delete currentEvent.stageAnimation;
         delete currentEvent.stageAnimResetOnEnd;
         delete currentEvent.videoToggleLoop;
@@ -5404,6 +5467,12 @@ applyFnfIconEditorLayout();
           currentEvent.fadeIn = false;
           currentEvent.fadeOut = true;
           currentEvent.fadeTime = 1;
+        } else if (currentEvent.type === 'black-bars') {
+          currentEvent.slideIn = true;
+          currentEvent.slideOut = false;
+          currentEvent.barHeightPct = 15;
+          currentEvent.duration = 0.5;
+          currentEvent.ease = 'expoOut';
         } else if (currentEvent.type === 'camera-flash') {
           currentEvent.color = '#ffffff';
           currentEvent.duration = 0.5;
@@ -6674,6 +6743,99 @@ applyFnfIconEditorLayout();
           makeBlackoutCheck('Fade out', 'fadeOut'),
           timeWrap
         );
+      } else if (currentEvent.type === 'black-bars') {
+        const barCheckboxes = {};
+        const makeBarCheck = (labelText, key) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2 text-xs text-slate-200 cursor-pointer';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = Boolean(currentEvent[key]);
+          chk.className = 'h-4 w-4 accent-cyan-400';
+          barCheckboxes[key] = chk;
+          chk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent[key] = chk.checked;
+            if (chk.checked) {
+              const opp = key === 'slideIn' ? 'slideOut' : 'slideIn';
+              currentEvent[opp] = false;
+              if (barCheckboxes[opp]) barCheckboxes[opp].checked = false;
+            }
+            scheduleStudioDraftSave();
+          });
+          lbl.append(chk, document.createTextNode(labelText));
+          return lbl;
+        };
+
+        const sizeWrap = document.createElement('label');
+        sizeWrap.className = 'block space-y-1 text-xs text-slate-200';
+        sizeWrap.appendChild(document.createTextNode('Bar Size (% of screen height, each)'));
+        const sizeInp = document.createElement('input');
+        sizeInp.type = 'number';
+        sizeInp.min = '2';
+        sizeInp.max = '45';
+        sizeInp.step = '1';
+        sizeInp.value = Number.isFinite(Number(currentEvent.barHeightPct)) ? currentEvent.barHeightPct : 15;
+        sizeInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        sizeInp.addEventListener('change', () => {
+          const v = parseFloat(sizeInp.value);
+          currentEvent.barHeightPct = Number.isFinite(v) ? Math.max(2, Math.min(45, v)) : 15;
+          sizeInp.value = currentEvent.barHeightPct;
+          recordStudioHistory();
+          scheduleStudioDraftSave();
+        });
+        sizeWrap.appendChild(sizeInp);
+
+        const durWrap = document.createElement('label');
+        durWrap.className = 'block space-y-1 text-xs text-slate-200';
+        durWrap.appendChild(document.createTextNode('Slide Duration (seconds, 0 = instant)'));
+        const durInp = document.createElement('input');
+        durInp.type = 'number';
+        durInp.min = '0';
+        durInp.max = '30';
+        durInp.step = '0.05';
+        durInp.value = Number.isFinite(Number(currentEvent.duration)) ? currentEvent.duration : 0.5;
+        durInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        durInp.addEventListener('change', () => {
+          const v = parseFloat(durInp.value);
+          currentEvent.duration = Number.isFinite(v) ? Math.max(0, Math.min(30, v)) : 0.5;
+          durInp.value = currentEvent.duration;
+          recordStudioHistory();
+          scheduleStudioDraftSave();
+        });
+        durWrap.appendChild(durInp);
+
+        const easeWrap = document.createElement('label');
+        easeWrap.className = 'block space-y-1 text-xs text-slate-200';
+        easeWrap.appendChild(document.createTextNode('Ease'));
+        const easeSel = document.createElement('select');
+        easeSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        easeSel.innerHTML = `
+          <option value="expoOut">Expo Out</option>
+          <option value="expoIn">Expo In</option>
+          <option value="expoInOut">Expo In/Out</option>
+          <option value="quadOut">Quad Out</option>
+          <option value="quadIn">Quad In</option>
+          <option value="quadInOut">Quad In/Out</option>
+          <option value="cubeOut">Cube Out</option>
+          <option value="cubeIn">Cube In</option>
+          <option value="linear">Linear</option>
+        `;
+        easeSel.value = currentEvent.ease || 'expoOut';
+        easeSel.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.ease = easeSel.value;
+          scheduleStudioDraftSave();
+        });
+        easeWrap.appendChild(easeSel);
+
+        formBody.append(
+          makeBarCheck('Slide In (Appear)', 'slideIn'),
+          makeBarCheck('Slide Out (Go Away)', 'slideOut'),
+          sizeWrap,
+          durWrap,
+          easeWrap
+        );
       } else if (currentEvent.type === 'subtitle') {
         const subContainer = document.createElement('div');
         subContainer.className = 'max-h-[250px] space-y-2 overflow-y-auto pr-1';
@@ -7255,6 +7417,19 @@ applyFnfIconEditorLayout();
           return wrap;
         };
 
+        const stageColorWrap = document.createElement('div');
+        stageColorWrap.className = 'space-y-1 text-[11px] text-slate-200';
+        const stageColorLbl = document.createElement('div');
+        stageColorLbl.textContent = 'Target Color (#Hex / 0xFF... / rgb)';
+        stageColorWrap.append(
+          stageColorLbl,
+          createFlexibleColorControl(
+            currentEvent.stageColor || selectedItem?.color || '#ffffff',
+            '#ffffff',
+            val => { currentEvent.stageColor = val; }
+          )
+        );
+
         stageContainer.append(
           makeStageCheck('Change Opacity?', 'changeOpacity'),
           makeStageNumber('Opacity (0–1)', 'opacity', 1, { min: '0', max: '1', step: '0.05' }),
@@ -7265,7 +7440,11 @@ applyFnfIconEditorLayout();
           makeStageNumber('New X', 'newX', 0, { step: '1' }),
           makeStageNumber('New Y', 'newY', 0, { step: '1' }),
           makeEaseSelect('Position Change', 'positionEase'),
-          makeStageNumber('Position Change Time (0–99s)', 'positionTime', 1, { min: '0', max: '99', step: '0.1' })
+          makeStageNumber('Position Change Time (0–99s)', 'positionTime', 1, { min: '0', max: '99', step: '0.1' }),
+          makeStageCheck('Change Color?', 'changeColor'),
+          stageColorWrap,
+          makeEaseSelect('Color Change', 'colorEase'),
+          makeStageNumber('Color Change Time (0–99s)', 'colorTime', 1, { min: '0', max: '99', step: '0.1' })
         );
 
         // Animation dropdown: visible if any targeted element is a spritesheet
@@ -8777,12 +8956,92 @@ scheduleStudioDraftSave();
         }
       }
 
+      const edNoUiAnchor = document.getElementById('ed-start-intro-no-ui')?.closest('label');
+      if (edNoUiAnchor && !document.getElementById('ed-initial-cam-enabled')) {
+        const camWrap = document.createElement('div');
+        camWrap.className = 'flex flex-wrap items-center gap-1.5 pt-1 text-xs font-mono-code text-purple-200';
+
+        const camLbl = document.createElement('label');
+        camLbl.className = 'flex items-center gap-1.5 cursor-pointer';
+        camLbl.title = 'Start the song with the camera locked at a custom X/Y coordinate until a camera event moves it';
+        const camChk = document.createElement('input');
+        camChk.type = 'checkbox';
+        camChk.id = 'ed-initial-cam-enabled';
+        camChk.className = 'rounded accent-purple-400';
+        camLbl.append(camChk, document.createTextNode('Initial Cam Pos'));
+
+        const coordsBox = document.createElement('div');
+        coordsBox.id = 'ed-initial-cam-coords';
+        coordsBox.className = 'hidden flex items-center gap-1';
+
+        const xInp = document.createElement('input');
+        xInp.type = 'number';
+        xInp.id = 'ed-initial-cam-x';
+        xInp.step = '10';
+        xInp.placeholder = 'X';
+        xInp.className = 'w-16 px-1.5 py-0.5 rounded bg-black border border-purple-500/60 text-white font-bold text-center';
+
+        const yInp = document.createElement('input');
+        yInp.type = 'number';
+        yInp.id = 'ed-initial-cam-y';
+        yInp.step = '10';
+        yInp.placeholder = 'Y';
+        yInp.className = 'w-16 px-1.5 py-0.5 rounded bg-black border border-purple-500/60 text-white font-bold text-center';
+
+        const updateInitialCam = () => {
+          const s = AppState.activeSong;
+          if (!s) return;
+          if (!camChk.checked) {
+            delete s.initialCamPos;
+          } else {
+            const cx = Number.isFinite(parseFloat(xInp.value)) ? parseFloat(xInp.value) : 640;
+            const cy = Number.isFinite(parseFloat(yInp.value)) ? parseFloat(yInp.value) : 360;
+            s.initialCamPos = { enabled: true, x: cx, y: cy };
+          }
+          scheduleStudioDraftSave();
+        };
+
+        camChk.addEventListener('change', () => {
+          recordStudioHistory();
+          coordsBox.classList.toggle('hidden', !camChk.checked);
+          if (camChk.checked) {
+            const center = AppState.activeSong?.customStage?.cameraPositions?.center || { x: 640, y: 360 };
+            if (!xInp.value) xInp.value = Math.round(center.x);
+            if (!yInp.value) yInp.value = Math.round(center.y);
+          }
+          updateInitialCam();
+        });
+        xInp.addEventListener('input', updateInitialCam);
+        yInp.addEventListener('input', updateInitialCam);
+        xInp.addEventListener('change', () => { recordStudioHistory(); updateInitialCam(); });
+        yInp.addEventListener('change', () => { recordStudioHistory(); updateInitialCam(); });
+
+        coordsBox.append(
+          document.createTextNode('X:'), xInp,
+          document.createTextNode('Y:'), yInp
+        );
+        camWrap.append(camLbl, coordsBox);
+        edNoUiAnchor.insertAdjacentElement('afterend', camWrap);
+      }
+
       const edSkipCd = document.getElementById('ed-skip-countdown-after-intro');
       const edShowUi = document.getElementById('ed-show-ui-after-intro');
       const edNoUi = document.getElementById('ed-start-intro-no-ui');
+      const edInitCamChk = document.getElementById('ed-initial-cam-enabled');
+      const edInitCamCoords = document.getElementById('ed-initial-cam-coords');
+      const edInitCamX = document.getElementById('ed-initial-cam-x');
+      const edInitCamY = document.getElementById('ed-initial-cam-y');
       if (edSkipCd) edSkipCd.checked = Boolean(song.skipCountdownAfterIntro);
       if (edShowUi) edShowUi.checked = song.showUiAfterIntro !== false;
       if (edNoUi) edNoUi.checked = Boolean(song.startIntroNoUi);
+      if (edInitCamChk && edInitCamCoords && edInitCamX && edInitCamY) {
+        const hasInitCam = Boolean(song.initialCamPos && song.initialCamPos.enabled);
+        edInitCamChk.checked = hasInitCam;
+        edInitCamCoords.classList.toggle('hidden', !hasInitCam);
+        const center = song.customStage?.cameraPositions?.center || { x: 640, y: 360 };
+        edInitCamX.value = hasInitCam && Number.isFinite(Number(song.initialCamPos.x)) ? Number(song.initialCamPos.x) : Math.round(center.x);
+        edInitCamY.value = hasInitCam && Number.isFinite(Number(song.initialCamPos.y)) ? Number(song.initialCamPos.y) : Math.round(center.y);
+      }
       const baseDurSec = typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (song.duration || 60);
@@ -9237,6 +9496,9 @@ scheduleStudioDraftSave();
       if (typeof renderOpenChartCharPreviewWindows === 'function') {
         renderOpenChartCharPreviewWindows(song, lines, curMs);
       }
+      if (typeof renderOpenChartStagePreviewWindow === 'function') {
+        renderOpenChartStagePreviewWindow(song, lines, curMs);
+      }
 
       const stageItemsForEvents = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
         ? song.customStage.items
@@ -9474,8 +9736,353 @@ scheduleStudioDraftSave();
       EditorState.animId = requestAnimationFrame(editorLoop);
     }
 
-    function syncChartCharPreviewVisibility() {
-      const shouldShow = AppState.screen === 'editor' && EditorState.activeTab === 'chart';
+    EditorState.stagePreviewWindow = null;
+
+    function toggleChartStagePreviewWindow() {
+      if (!EditorState.stagePreviewWindow) {
+        const host = document.getElementById('screen-editor') || document.body;
+        const el = document.createElement('div');
+        el.className = 'hidden fixed z-[96] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-[#ff2a85]/80 shadow-2xl overflow-hidden backdrop-blur-sm';
+        const initX = Math.max(12, Math.min(window.innerWidth - 380, 28));
+        const initY = Math.max(60, Math.min(window.innerHeight - 260, window.innerHeight - 270));
+        el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 352px; height: 226px; min-width: 240px; min-height: 165px; resize: both;`;
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1b1536] border-b border-slate-700 cursor-grab select-none';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'text-[11px] font-display text-[#ff2a85] truncate';
+        titleEl.textContent = 'STAGE & CAMERA PREVIEW';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-white text-[10px] font-bold';
+        closeBtn.textContent = '✕';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          EditorState.stagePreviewWindow.open = false;
+          syncChartCharPreviewVisibility();
+        });
+        header.append(titleEl, closeBtn);
+
+        const canvasWrap = document.createElement('div');
+        canvasWrap.className = 'relative flex-1 min-h-0 bg-[#05040a] flex items-center justify-center';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'block';
+        canvasWrap.appendChild(canvas);
+
+        const footer = document.createElement('div');
+        footer.className = 'px-2.5 py-1 bg-[#141026] border-t border-slate-800 text-[10px] font-mono-code text-cyan-300 truncate text-center';
+        footer.textContent = 'ZOOM: 1.00× · CAM: (640, 360)';
+
+        el.append(header, canvasWrap, footer);
+        host.appendChild(el);
+
+        const winState = { open: false, el, canvas, canvasWrap, footer };
+        let dragState = null;
+        header.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          e.preventDefault();
+          header.style.cursor = 'grabbing';
+          const rect = el.getBoundingClientRect();
+          dragState = { offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragState) return;
+          el.style.left = `${Math.max(0, Math.min(window.innerWidth - 80, e.clientX - dragState.offsetX))}px`;
+          el.style.top = `${Math.max(0, Math.min(window.innerHeight - 50, e.clientY - dragState.offsetY))}px`;
+        });
+        window.addEventListener('mouseup', () => {
+          if (dragState) {
+            dragState = null;
+            header.style.cursor = 'grab';
+          }
+        });
+
+        EditorState.stagePreviewWindow = winState;
+      }
+
+      EditorState.stagePreviewWindow.open = !EditorState.stagePreviewWindow.open;
+      syncChartCharPreviewVisibility();
+    }
+
+    function renderOpenChartStagePreviewWindow(song, lines, curMs) {
+      const win = EditorState.stagePreviewWindow;
+      if (!win || !win.open || !win.canvas || !win.canvasWrap) return;
+
+      const wrapW = win.canvasWrap.clientWidth;
+      const wrapH = win.canvasWrap.clientHeight;
+      if (wrapW <= 0 || wrapH <= 0) return;
+
+      // Maintain strict 16:9 aspect ratio inside the resizable window
+      const TARGET_ASPECT = 16 / 9;
+      let viewW = wrapW;
+      let viewH = wrapH;
+      if (wrapW / Math.max(1, wrapH) > TARGET_ASPECT) {
+        viewW = Math.floor(wrapH * TARGET_ASPECT);
+      } else {
+        viewH = Math.floor(wrapW / TARGET_ASPECT);
+      }
+      if (win.canvas.width !== viewW) win.canvas.width = viewW;
+      if (win.canvas.height !== viewH) win.canvas.height = viewH;
+
+      const ctx = win.canvas.getContext('2d');
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // 1. Evaluate stateless character poses & alt-idle at curMs
+      const previewLinePoses = {};
+      const previewAltIdle = {};
+      let bfPose = -1;
+      let cpuPose = -1;
+
+      lines.forEach(line => {
+        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, line.id) : null;
+        const st = getStrumLinePreviewStateAtTime(song, line, curMs, sheet);
+        previewAltIdle[line.id] = Boolean(st.altIdle);
+        if (st.linePose) {
+          previewLinePoses[line.id] = st.linePose;
+        } else if (st.pose >= 0) {
+          previewLinePoses[line.id] = { pose: st.pose, alt: Boolean(st.altIdle) };
+        }
+        if (line.id === 'player') bfPose = st.pose;
+        if (line.id === 'opponent') cpuPose = st.pose;
+      });
+
+      // 2. Evaluate camera position, zoom, blackout & black bars up to curMs
+      const stageZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : 1;
+      let camZoom = stageZoom;
+      const camPositions = song?.customStage?.cameraPositions || {};
+      const hasInitCam = Boolean(song?.initialCamPos?.enabled && Number.isFinite(Number(song.initialCamPos.x)) && Number.isFinite(Number(song.initialCamPos.y)));
+      const startCam = hasInitCam
+        ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) }
+        : (camPositions.center || camPositions.opponent || camPositions.player || { x: 640, y: 360 });
+      let camX = Number(startCam.x) || 640;
+      let camY = Number(startCam.y) || 360;
+      let blackoutAlpha = song?.startBlackout ? 1 : 0;
+      let blackoutColor = '#000000';
+      let flashAlpha = 0;
+      let flashColor = '#ffffff';
+      let blackBarsProgress = song?.startBlackBars ? 1 : 0;
+      let blackBarsPct = 15;
+
+      const events = (Array.isArray(song?.events) ? song.events : [])
+        .filter(ev => ev && Number.isFinite(Number(ev.time)) && Number(ev.time) <= curMs)
+        .slice()
+        .sort((a, b) => Number(a.time) - Number(b.time));
+
+      const evalPreviewEase = (easeName, t) => {
+        if (typeof CameraController !== 'undefined' && CameraController.eases && CameraController.eases[easeName]) {
+          return CameraController.eases[easeName](t);
+        }
+        if (easeName === 'instant' || easeName === 'classic') return 1;
+        return t;
+      };
+
+      for (const ev of events) {
+        const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
+        if (ev.type === 'character-focus' || ev.type === 'camera-movement') {
+          if (ev.allowCameraMovement !== false) {
+            const targetLine = lines.find(l => l.id === ev.lineId);
+            let targetKey = 'center';
+            if (ev.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+            else if (ev.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+            const pos = camPositions[ev.lineId] || camPositions[targetKey] || camPositions.center;
+            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+              const spd = Math.max(0.1, (typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * (Number(ev.camSpeed) || 1));
+              const t = Math.min(1, 1 - Math.exp(-spd * elapsedSec));
+              camX += (Number(pos.x) - camX) * t;
+              camY += (Number(pos.y) - camY) * t;
+            }
+          }
+        } else if (ev.type === 'camera-position') {
+          const dur = Math.max(0, Number(ev.duration) || 0);
+          const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
+          if (Number.isFinite(Number(ev.x))) camX += (Number(ev.x) - camX) * t;
+          if (Number.isFinite(Number(ev.y))) camY += (Number(ev.y) - camY) * t;
+        } else if (ev.type === 'camera-zoom' && !ev.mirrorLensDisable) {
+          const rawZ = Number(ev.zoom);
+          if (Number.isFinite(rawZ)) {
+            const targetZ = ev.relative ? camZoom + rawZ : rawZ;
+            const dur = Math.max(0, Number(ev.duration) || 0);
+            const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
+            camZoom += (targetZ - camZoom) * t;
+          }
+        } else if (ev.type === 'blackout') {
+          const target = (ev.fadeOut && !ev.fadeIn) ? 0 : (ev.fadeIn && !ev.fadeOut) ? 1 : (blackoutAlpha >= 0.5 ? 0 : 1);
+          const dur = Math.max(0, Number(ev.fadeTime) || 0);
+          const t = dur <= 0 ? 1 : Math.min(1, elapsedSec / dur);
+          blackoutAlpha += (target - blackoutAlpha) * t;
+          if (ev.color) blackoutColor = ev.color;
+        } else if (ev.type === 'camera-flash') {
+          const dur = Math.max(0, Number(ev.duration) || 0);
+          flashColor = ev.color || '#ffffff';
+          if (dur <= 0) {
+            flashAlpha = ev.reversed ? 1 : 0;
+          } else if (elapsedSec < dur) {
+            const p = Math.min(1, elapsedSec / dur);
+            flashAlpha = ev.reversed ? p : (1 - p);
+          } else {
+            flashAlpha = ev.reversed ? 1 : 0;
+          }
+        } else if (ev.type === 'black-bars') {
+          if (Number.isFinite(Number(ev.barHeightPct))) blackBarsPct = Math.max(2, Math.min(45, Number(ev.barHeightPct)));
+          const target = (ev.slideOut && !ev.slideIn) ? 0 : (ev.slideIn && !ev.slideOut) ? 1 : (blackBarsProgress >= 0.5 ? 0 : 1);
+          const dur = Math.max(0, Number(ev.duration) || 0);
+          const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'expoOut', Math.min(1, elapsedSec / dur));
+          blackBarsProgress += (target - blackBarsProgress) * t;
+        }
+      }
+
+      // Snapshot stage items so Stage Events preview cleanly without overwriting saved positions/opacities
+      const stageItems = Array.isArray(song?.customStage?.items) ? song.customStage.items : [];
+      const stageGroups = Array.isArray(song?.customStage?.groups) ? song.customStage.groups : [];
+      const savedStageSnapshots = stageItems.map(it => ({
+        item: it,
+        x: it.x,
+        y: it.y,
+        opacity: it.opacity,
+        fillColor: it.fillColor,
+        runtimeColorTint: it.runtimeColorTint,
+        defaultAnimation: it.defaultAnimation,
+        _startedAt: it._startedAt,
+        _resetAnimOnEnd: it._resetAnimOnEnd,
+        _prevAnimation: it._prevAnimation
+      }));
+
+      try {
+        for (const ev of events) {
+          if (ev.type !== 'stage-event' || !ev.stageItemId) continue;
+          const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
+          const targetGroup = String(ev.stageItemId).startsWith('group:')
+            ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+            : null;
+          const targets = targetGroup
+            ? stageItems.filter(it => Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
+            : stageItems.filter(it => it.id === ev.stageItemId);
+
+          targets.forEach(item => {
+            if (!item) return;
+            if (ev.changeOpacity && Number.isFinite(Number(ev.opacity))) {
+              const targetOp = Math.max(0, Math.min(1, Number(ev.opacity)));
+              const dur = Math.max(0, Number(ev.opacityTime) || 0);
+              const t = dur <= 0 ? 1 : evalPreviewEase(ev.opacityEase || 'linear', Math.min(1, elapsedSec / dur));
+              const curOp = Number.isFinite(Number(item.opacity)) ? Number(item.opacity) : 1;
+              item.opacity = curOp + (targetOp - curOp) * t;
+            }
+            if (ev.changePosition) {
+              const dur = Math.max(0, Number(ev.positionTime) || 0);
+              const t = dur <= 0 ? 1 : evalPreviewEase(ev.positionEase || 'linear', Math.min(1, elapsedSec / dur));
+              const curX = Number(item.x) || 0;
+              const curY = Number(item.y) || 0;
+              const rawX = Number(ev.newX);
+              const rawY = Number(ev.newY);
+              const destX = Number.isFinite(rawX) ? (ev.isOffset ? curX + rawX : rawX) : curX;
+              const destY = Number.isFinite(rawY) ? (ev.isOffset ? curY + rawY : rawY) : curY;
+              item.x = curX + (destX - curX) * t;
+              item.y = curY + (destY - curY) * t;
+            }
+            if (ev.changeColor && ev.stageColor && typeof StageElementTweenController !== 'undefined') {
+              const isShape = item.type === 'shape';
+              const curHex = isShape ? (item.fillColor || '#ff2a85') : (item.runtimeColorTint || '#ffffff');
+              const sRgb = StageElementTweenController.parseRgb(curHex, '#ffffff');
+              const tRgb = StageElementTweenController.parseRgb(ev.stageColor, '#ffffff');
+              const dur = Math.max(0, Number(ev.colorTime) || 0);
+              const t = dur <= 0 ? 1 : evalPreviewEase(ev.colorEase || 'linear', Math.min(1, elapsedSec / dur));
+              const hex = StageElementTweenController.rgbToHex([
+                sRgb[0] + (tRgb[0] - sRgb[0]) * t,
+                sRgb[1] + (tRgb[1] - sRgb[1]) * t,
+                sRgb[2] + (tRgb[2] - sRgb[2]) * t
+              ]);
+              if (isShape) item.fillColor = hex;
+              else item.runtimeColorTint = hex;
+            }
+            if (ev.stageAnimation && item.type === 'spritesheet') {
+              if (ev.stageAnimResetOnEnd) {
+                if (!item._resetAnimOnEnd) {
+                  item._prevAnimation = item.defaultAnimation || Object.keys(item.animations || {})[0] || '';
+                }
+                item._resetAnimOnEnd = true;
+              } else {
+                delete item._prevAnimation;
+                delete item._resetAnimOnEnd;
+              }
+              item.defaultAnimation = ev.stageAnimation;
+              item._startedAt = Math.max(0, Number(ev.time) / 1000);
+            }
+          });
+        }
+
+        const stageScale = viewW / 1280;
+        const safeNowSec = Math.max(0, curMs / 1000);
+
+        // 3. Render Stage & Characters (excluding aboveTopBarOnly items)
+        ctx.save();
+        ctx.translate(viewW / 2, viewH / 2);
+        ctx.scale(stageScale * camZoom, stageScale * camZoom);
+        ctx.translate(-camX, -camY);
+        renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'belowVideo', true);
+        renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'aboveVideo', true);
+        ctx.restore();
+
+        // 4. Render Blackout, Camera Flash, Top Bar -> Above-Top-Bar Items -> Bottom Bar
+        if (blackoutAlpha > 0.001) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, blackoutAlpha));
+          ctx.fillStyle = blackoutColor;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
+        }
+        if (flashAlpha > 0.001) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, flashAlpha));
+          ctx.fillStyle = flashColor;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
+        }
+
+        const barH = blackBarsProgress > 0.001 ? (viewH * (blackBarsPct / 100) * blackBarsProgress) : 0;
+        if (barH > 0) {
+          ctx.save();
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, viewW, Math.ceil(barH));
+          ctx.restore();
+        }
+
+        // Draw "Above Top Black Bar (Below Bottom Bar)" items between the top and bottom bars
+        ctx.save();
+        ctx.translate(viewW / 2, viewH / 2);
+        ctx.scale(stageScale * camZoom, stageScale * camZoom);
+        ctx.translate(-camX, -camY);
+        renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'aboveTopBar', true);
+        ctx.restore();
+
+        if (barH > 0) {
+          ctx.save();
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, Math.floor(viewH - barH), viewW, Math.ceil(barH) + 2);
+          ctx.restore();
+        }
+      } finally {
+        // Restore original stage item values so preview scrubbing never mutates saved stage data
+        savedStageSnapshots.forEach(snap => {
+          snap.item.x = snap.x;
+          snap.item.y = snap.y;
+          snap.item.opacity = snap.opacity;
+          if (snap.fillColor === undefined) delete snap.item.fillColor;
+          else snap.item.fillColor = snap.fillColor;
+          if (snap.runtimeColorTint === undefined) delete snap.item.runtimeColorTint;
+          else snap.item.runtimeColorTint = snap.runtimeColorTint;
+          if (snap.defaultAnimation === undefined) delete snap.item.defaultAnimation;
+          else snap.item.defaultAnimation = snap.defaultAnimation;
+          if (snap._startedAt === undefined) delete snap.item._startedAt;
+          else snap.item._startedAt = snap._startedAt;
+          if (snap._resetAnimOnEnd === undefined) delete snap.item._resetAnimOnEnd;
+          else snap.item._resetAnimOnEnd = snap._resetAnimOnEnd;
+          if (snap._prevAnimation === undefined) delete snap.item._prevAnimation;
+          else snap.item._prevAnimation = snap._prevAnimation;
+        });
+      }
+      win.footer.textContent = `ZOOM: ${camZoom.toFixed(2)}× · CAM: (${Math.round(camX)}, ${Math.round(camY)})`;
+}
+function syncChartCharPreviewVisibility() {      const shouldShow = AppState.screen === 'editor' && EditorState.activeTab === 'chart';
       const activeIds = shouldShow && AppState.activeSong
         ? new Set(getSongStrumLines(AppState.activeSong).map(l => l.id))
         : new Set();
@@ -9485,6 +10092,22 @@ scheduleStudioDraftSave();
         win.el.classList.toggle('hidden', !visible);
         win.el.classList.toggle('flex', visible);
       });
+
+      const stageWin = EditorState.stagePreviewWindow;
+      if (stageWin && stageWin.el) {
+        const stageVisible = shouldShow && stageWin.open;
+        stageWin.el.classList.toggle('hidden', !stageVisible);
+        stageWin.el.classList.toggle('flex', stageVisible);
+      }
+
+      const stageBtn = document.getElementById('btn-ed-toggle-stage-preview');
+      if (stageBtn) {
+        const isOpen = Boolean(stageWin && stageWin.open);
+        stageBtn.setAttribute('aria-pressed', String(isOpen));
+        stageBtn.className = isOpen
+          ? 'btn-fnf px-2.5 py-1 rounded-lg bg-[#ff2a85] text-white font-mono-code font-bold text-xs'
+          : 'btn-fnf px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-pink-300 border border-pink-500/40 font-mono-code font-bold text-xs';
+      }
     }
 
     function toggleChartCharPreviewWindow(lineId, lineIndex = 0) {

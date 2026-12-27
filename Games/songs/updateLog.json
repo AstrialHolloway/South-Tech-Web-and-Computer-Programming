@@ -1,16 +1,20 @@
 [
   {
-    "version": "v1.4.1 (Beta)",
+    "version": "v1.4.1",
     "date": "2026-12-27",
-    "title": "Unified Full Stages & Lens Warp Updates",
+    "title": "Sweet Licorice, Unified Full Stages & Cinematic Tools",
     "major": false,
     "changes": [
+      "[New] Added new song \"Sweet Licorice\"",
       "[New] Retired the Advanced Stages toggle — all songs now load their full stages and animations by default (use the Shaders toggle in Options for performance mode)",
-      "[New] Added Mirror Repeat / Lens Warp zoom & angle effects, 35 camera easing curves, and Intro/Outro timed event support",
+      "[New] Added Psych, W-Slice, and V-Slice Middle Scroll styles, plus shared main-opponent strumline note routing",
+      "[New] Added Cinematic Black Bars (with Slide In/Out, Start Black Bars, and Above Top Bar layer support), Mirror Repeat / Lens Warp zoom & angle effects, and 35 camera easing curves",
+      "[New] Added Intro/Outro timed event support, Skip Countdown After Intro, Show UI After Intro, Start Intro With No UI, and Initial Cam Pos",
       "[New] Added reusable Custom Note Suffixes and automatic -end return-to-idle animation transitions",
-      "[Editor] Added Funkin'/custom note sprites & Receptor Confirm Anims to the chart grid, plus Duplicate Animation, resizable sidebar, and Change Blend Mode",
+      "[Editor] Added a floating draggable Stage & Camera Preview window, Funkin'/custom note sprites & Receptor Confirm Anims on the chart grid, and a Parallax preview toggle",
+      "[Editor] Added Stage Event color transitions, tile spacing & alternating beat-bop rotation, Change Blend Mode in Change Shader, Duplicate Animation, resizable Character sidebar, and rolling chart backups",
       "[Songs] Replaced legacy base charts with their full stage versions while keeping existing high scores and ranks",
-      "[Fix] Fixed Psych v1 / P-Slice note lane routing, down confirm alignment, rolling chart backups, and zoom-out icon flipping"
+      "[Fix] Fixed Psych v1 / P-Slice note routing, down confirm alignment, smooth downscroll hold end clipping, chord longest-sustain priority, and zoom-out icon flipping"
     ]
   },
   {

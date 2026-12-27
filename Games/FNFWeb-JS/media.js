@@ -1226,6 +1226,105 @@ return song ? (song.duration || 60) : 60;
       }
     };
 
+    const CinematicBlackBarsController = {
+      progress: 0, // 0 = hidden, 1 = fully slid in
+      startProgress: 0,
+      targetProgress: 0,
+      barHeightPct: 15,
+      durationSec: 0,
+      elapsedSec: 0,
+      easeName: 'expoOut',
+      lastTickPerf: null,
+
+      reset(startBars = false, pct = 15) {
+        const init = startBars ? 1 : 0;
+        this.progress = init;
+        this.startProgress = init;
+        this.targetProgress = init;
+        this.barHeightPct = Number.isFinite(Number(pct)) ? Math.max(2, Math.min(45, Number(pct))) : 15;
+        this.durationSec = 0;
+        this.elapsedSec = 0;
+        this.easeName = 'expoOut';
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev) {
+        if (!ev) return;
+        const slideIn = Boolean(ev.slideIn);
+        const slideOut = Boolean(ev.slideOut);
+        if (Number.isFinite(Number(ev.barHeightPct))) {
+          this.barHeightPct = Math.max(2, Math.min(45, Number(ev.barHeightPct)));
+        }
+        const target = (slideOut && !slideIn) ? 0 : (slideIn && !slideOut) ? 1 : (this.targetProgress >= 0.5 ? 0 : 1);
+        const rawDur = parseFloat(ev.duration);
+        const dur = Number.isFinite(rawDur) ? Math.max(0, Math.min(30, rawDur)) : 0.5;
+        this.easeName = ev.ease || 'expoOut';
+
+        if (dur <= 0) {
+          this.progress = target;
+          this.startProgress = target;
+          this.targetProgress = target;
+          this.durationSec = 0;
+          this.elapsedSec = 0;
+          this.lastTickPerf = null;
+        } else {
+          this.startProgress = this.progress;
+          this.targetProgress = target;
+          this.durationSec = dur;
+          this.elapsedSec = 0;
+          this.lastTickPerf = performance.now();
+        }
+      },
+
+      update(isPaused = false) {
+        if (this.durationSec <= 0) {
+          this.progress = this.targetProgress;
+          this.lastTickPerf = null;
+          return;
+        }
+        const now = performance.now();
+        if (isPaused) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.max(0, (now - this.lastTickPerf) / 1000);
+        this.lastTickPerf = now;
+        this.elapsedSec += dt;
+        const rawT = Math.min(1, this.elapsedSec / this.durationSec);
+        const easeFn = (typeof StageCoverSlideController !== 'undefined' && StageCoverSlideController.eases[this.easeName])
+          ? StageCoverSlideController.eases[this.easeName]
+          : (t => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)));
+        this.progress = this.startProgress + (this.targetProgress - this.startProgress) * easeFn(rawT);
+        if (rawT >= 1) {
+          this.progress = this.targetProgress;
+          this.durationSec = 0;
+        }
+      },
+
+      drawTop(ctx, viewW, viewH, isPaused = false) {
+        this.update(isPaused);
+        if (this.progress <= 0.001) return;
+        const barH = viewH * (this.barHeightPct / 100) * this.progress;
+        ctx.save();
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, viewW, Math.ceil(barH));
+        ctx.restore();
+      },
+
+      drawBottom(ctx, viewW, viewH) {
+        if (this.progress <= 0.001) return;
+        const barH = viewH * (this.barHeightPct / 100) * this.progress;
+        ctx.save();
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, Math.floor(viewH - barH), viewW, Math.ceil(barH) + 2);
+        ctx.restore();
+      }
+    };
+
     const StageBlackoutController = {
       alpha: 0,
       color: '#000000',
@@ -1608,6 +1707,37 @@ return song ? (song.duration || 60) : 60;
       initialStates: new Map(),
       lastTickPerf: null,
 
+      parseRgb(rawColor, fallbackHex = '#ffffff') {
+        const clean = String(rawColor || '').trim();
+        const ox = /^0x([0-9a-f]{6}|[0-9a-f]{8})$/i.exec(clean);
+        if (ox) {
+          const h = ox[1].length === 8 ? ox[1].slice(2) : ox[1];
+          return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+        }
+        const hx = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(clean);
+        if (hx) {
+          let h = hx[1];
+          if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+          else if (h.length === 8) h = h.slice(2);
+          return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+        }
+        const rgb = /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)/i.exec(clean);
+        if (rgb) {
+          return [
+            Math.max(0, Math.min(255, Math.round(Number(rgb[1]) || 0))),
+            Math.max(0, Math.min(255, Math.round(Number(rgb[2]) || 0))),
+            Math.max(0, Math.min(255, Math.round(Number(rgb[3]) || 0)))
+          ];
+        }
+        if (clean !== fallbackHex) return this.parseRgb(fallbackHex, '#ffffff');
+        return;
+      },
+
+      rgbToHex([r, g, b]) {
+        const bHex = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+        return `#${bHex(r)}${bHex(g)}${bHex(b)}`;
+      },
+
       ensureStageItems(song) {
         if (!song) return [];
         if (!song.customStage || !Array.isArray(song.customStage.items)) {
@@ -1629,6 +1759,8 @@ return song ? (song.duration || 60) : 60;
             opacity: item.opacity,
             x: item.x,
             y: item.y,
+            fillColor: item.fillColor,
+            runtimeColorTint: item.runtimeColorTint,
             looping: item.looping,
             playAudio: item.playAudio,
             defaultAnimation: item.defaultAnimation
@@ -1638,7 +1770,7 @@ return song ? (song.duration || 60) : 60;
 
       restoreAll() {
         for (const [id, state] of this.initialStates.entries()) {
-          const { item, opacity, x, y, looping, playAudio, defaultAnimation } = state;
+          const { item, opacity, x, y, color, runtimeColorTint, looping, playAudio, defaultAnimation } = state;
           if (!item) continue;
           if (opacity === undefined) delete item.opacity;
           else item.opacity = opacity;
@@ -1646,6 +1778,10 @@ return song ? (song.duration || 60) : 60;
           else item.x = x;
           if (y === undefined) delete item.y;
           else item.y = y;
+          if (state.fillColor === undefined) delete item.fillColor;
+          else item.fillColor = state.fillColor;
+          if (runtimeColorTint === undefined) delete item.runtimeColorTint;
+          else item.runtimeColorTint = runtimeColorTint;
           if (looping === undefined) delete item.looping;
           else item.looping = looping;
           if (playAudio === undefined) delete item.playAudio;
@@ -1700,148 +1836,187 @@ return song ? (song.duration || 60) : 60;
         if (!song.customStage || !Array.isArray(song.customStage.items)) {
           song.customStage = createDefaultStageData(song);
         }
-        const item = song.customStage.items.find(it => it && it.id === ev.stageItemId);
-        if (!item) return false;
+        const stageItems = song.customStage.items;
+        const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
+        const targetGroup = String(ev.stageItemId || '').startsWith('group:')
+          ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+          : null;
+        const targets = targetGroup
+          ? stageItems.filter(it => it && Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
+          : stageItems.filter(it => it && it.id === ev.stageItemId);
+        if (!targets.length) return false;
 
-        if (!this.initialStates.has(item.id)) {
-          this.initialStates.set(item.id, {
-            item,
-            opacity: item.opacity,
-            x: item.x,
-            y: item.y,
-            looping: item.looping,
-            playAudio: item.playAudio,
-            defaultAnimation: item.defaultAnimation
-          });
-        }
-
-        let entry = this.tweens.get(item.id);
-        if (!entry) {
-          entry = { item, opacityTween: null, posTween: null };
-          this.tweens.set(item.id, entry);
-        }
-
-        if (ev.changeOpacity) {
-          const rawOp = parseFloat(ev.opacity);
-          const targetOp = Number.isFinite(rawOp) ? Math.max(0, Math.min(1, rawOp)) : 1;
-          const ease = ev.opacityEase || 'linear';
-          const rawTime = parseFloat(ev.opacityTime);
-          const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
-          const parsedOp = Number(item.opacity);
-          const startOp = Number.isFinite(parsedOp) ? parsedOp : 1;
-
-          if (dur <= 0) {
-            item.opacity = targetOp;
-            entry.opacityTween = null;
-          } else {
-            entry.opacityTween = { start: startOp, end: targetOp, duration: dur, elapsed: 0, ease };
+        targets.forEach(item => {
+          if (!this.initialStates.has(item.id)) {
+            this.initialStates.set(item.id, {
+              item,
+              opacity: item.opacity,
+              x: item.x,
+              y: item.y,
+              color: item.color,
+              runtimeColorTint: item.runtimeColorTint,
+              looping: item.looping,
+              playAudio: item.playAudio,
+              defaultAnimation: item.defaultAnimation
+            });
           }
-        }
 
-        if (ev.changePosition) {
-          const parsedX = Number(item.x);
-          const parsedY = Number(item.y);
-          const curX = Number.isFinite(parsedX) ? parsedX : 0;
-          const curY = Number.isFinite(parsedY) ? parsedY : 0;
-          item.x = curX;
-          item.y = curY;
-          const baseX = entry.posTween ? entry.posTween.endX : curX;
-          const baseY = entry.posTween ? entry.posTween.endY : curY;
-          const inX = parseFloat(ev.newX);
-          const inY = parseFloat(ev.newY);
-          const targetX = ev.isOffset
-            ? baseX + (Number.isFinite(inX) ? inX : 0)
-            : (Number.isFinite(inX) ? inX : curX);
-          const targetY = ev.isOffset
-            ? baseY + (Number.isFinite(inY) ? inY : 0)
-            : (Number.isFinite(inY) ? inY : curY);
-          const ease = ev.positionEase || 'linear';
-          const rawTime = parseFloat(ev.positionTime);
-          const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
-
-          if (dur <= 0) {
-            item.x = targetX;
-            item.y = targetY;
-            entry.posTween = null;
-          } else {
-            entry.posTween = { startX: curX, startY: curY, endX: targetX, endY: targetY, duration: dur, elapsed: 0, ease };
+          let entry = this.tweens.get(item.id);
+          if (!entry) {
+            entry = { item, opacityTween: null, posTween: null, colorTween: null };
+            this.tweens.set(item.id, entry);
           }
-        }
 
-        if (item.type === 'spritesheet' && typeof ev.stageAnimation === 'string' && ev.stageAnimation) {
-          if (item.animations && Array.isArray(item.animations[ev.stageAnimation]) && item.animations[ev.stageAnimation].length > 0) {
-            if (ev.stageAnimResetOnEnd) {
-              if (!item._resetAnimOnEnd) {
-                item._prevAnimation = item.defaultAnimation || Object.keys(item.animations)[0] || '';
-              }
-              item._resetAnimOnEnd = true;
-            } else {
-              delete item._prevAnimation;
-              delete item._resetAnimOnEnd;
-            }
-            item.defaultAnimation = ev.stageAnimation;
-            item._startedAt = performance.now() / 1000;
-          }
-        }
+          if (ev.changeOpacity) {
+            const rawOp = parseFloat(ev.opacity);
+            const targetOp = Number.isFinite(rawOp) ? Math.max(0, Math.min(1, rawOp)) : 1;
+            const ease = ev.opacityEase || 'linear';
+            const rawTime = parseFloat(ev.opacityTime);
+            const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
+            const parsedOp = Number(item.opacity);
+            const startOp = Number.isFinite(parsedOp) ? parsedOp : 1;
 
-        if (item.type === 'video' && typeof StageVideoController !== 'undefined') {
-          StageVideoController.applyStageEvent(item, ev, song);
-        }
-
-        if (this.lastTickPerf === null) {
-          this.lastTickPerf = performance.now();
-        }
-
-        return true;
-      },
-
-      update(isPaused = false) {
-        const now = performance.now();
-        if (isPaused) {
-          this.lastTickPerf = now;
-          return;
-        }
-        if (this.lastTickPerf === null) {
-          this.lastTickPerf = now;
-          return;
-        }
-        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
-        this.lastTickPerf = now;
-
-        if (typeof StageVideoController !== 'undefined') {
-          StageVideoController.updatePlaybackState(isPaused);
-        }
-
-        for (const [id, entry] of this.tweens.entries()) {
-          const { item, opacityTween, posTween } = entry;
-          if (opacityTween) {
-            opacityTween.elapsed += dt;
-            const rawT = Math.min(1, opacityTween.elapsed / opacityTween.duration);
-            const eased = this.evalEase(opacityTween.ease, rawT);
-            item.opacity = opacityTween.start + (opacityTween.end - opacityTween.start) * eased;
-            if (rawT >= 1) {
-              item.opacity = opacityTween.end;
+            if (dur <= 0) {
+              item.opacity = targetOp;
               entry.opacityTween = null;
+            } else {
+              entry.opacityTween = { start: startOp, end: targetOp, duration: dur, elapsed: 0, ease };
             }
           }
-          if (posTween) {
-            posTween.elapsed += dt;
-            const rawT = Math.min(1, posTween.elapsed / posTween.duration);
-            const eased = this.evalEase(posTween.ease, rawT);
-            item.x = posTween.startX + (posTween.endX - posTween.startX) * eased;
-            item.y = posTween.startY + (posTween.endY - posTween.startY) * eased;
-            if (rawT >= 1) {
-              item.x = posTween.endX;
-              item.y = posTween.endY;
+
+          if (ev.changePosition) {
+            const parsedX = Number(item.x);
+            const parsedY = Number(item.y);
+            const curX = Number.isFinite(parsedX) ? parsedX : 0;
+            const curY = Number.isFinite(parsedY) ? parsedY : 0;
+            item.x = curX;
+            item.y = curY;
+            const baseX = entry.posTween ? entry.posTween.endX : curX;
+            const baseY = entry.posTween ? entry.posTween.endY : curY;
+            const inX = parseFloat(ev.newX);
+            const inY = parseFloat(ev.newY);
+            const targetX = ev.isOffset
+              ? baseX + (Number.isFinite(inX) ? inX : 0)
+              : (Number.isFinite(inX) ? inX : curX);
+            const targetY = ev.isOffset
+              ? baseY + (Number.isFinite(inY) ? inY : 0)
+              : (Number.isFinite(inY) ? inY : curY);
+            const ease = ev.positionEase || 'linear';
+            const rawTime = parseFloat(ev.positionTime);
+            const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
+
+            if (dur <= 0) {
+              item.x = targetX;
+              item.y = targetY;
               entry.posTween = null;
+            } else {
+              entry.posTween = { startX: curX, startY: curY, endX: targetX, endY: targetY, duration: dur, elapsed: 0, ease };
             }
           }
-          if (!entry.opacityTween && !entry.posTween) {
-            this.tweens.delete(id);
+
+          if (ev.changeColor && ev.stageColor) {
+            const isShape = item.type === 'shape';
+            const curHex = isShape ? (item.fillColor || '#ff2a85') : (item.runtimeColorTint || '#ffffff');
+            const startRgb = this.parseRgb(curHex, '#ffffff');
+            const targetRgb = this.parseRgb(ev.stageColor, '#ffffff');
+            const ease = ev.colorEase || 'linear';
+            const rawTime = parseFloat(ev.colorTime);
+            const dur = ease === 'instant' ? 0 : (Number.isFinite(rawTime) ? Math.max(0, Math.min(99, rawTime)) : 0);
+
+            if (dur <= 0) {
+              const hex = this.rgbToHex(targetRgb);
+              if (isShape) item.fillColor = hex;
+              else item.runtimeColorTint = hex;
+              entry.colorTween = null;
+            } else {
+              entry.colorTween = { startRgb, targetRgb, isShape, duration: dur, elapsed: 0, ease };
+            }
           }
-        }
-      }
-    };
+          if (item.type === 'spritesheet' && typeof ev.stageAnimation === 'string' && ev.stageAnimation) {
+            if (item.animations && Array.isArray(item.animations[ev.stageAnimation]) && item.animations[ev.stageAnimation].length > 0) {
+              if (ev.stageAnimResetOnEnd) {
+                if (!item._resetAnimOnEnd) {
+                  item._prevAnimation = item.defaultAnimation || Object.keys(item.animations)[0] || '';
+                }
+                item._resetAnimOnEnd = true;
+              } else {
+                delete item._prevAnimation;
+                delete item._resetAnimOnEnd;
+              }
+              item.defaultAnimation = ev.stageAnimation;
+              item._startedAt = performance.now() / 1000;
+              item._forceRestartAnim = true;
+            }
+          }
+if (item.type === 'video' && typeof StageVideoController !== 'undefined') {
+StageVideoController.applyStageEvent(item, ev, song);
+}
+});
+if (this.lastTickPerf === null) {
+this.lastTickPerf = performance.now();
+}
+return true;
+},
+update(isPaused = false) {
+const now = performance.now();
+if (isPaused) {
+this.lastTickPerf = now;
+return;
+}
+if (this.lastTickPerf === null) {
+this.lastTickPerf = now;
+return;
+}
+const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+this.lastTickPerf = now;
+if (typeof StageVideoController !== 'undefined') {
+StageVideoController.updatePlaybackState(isPaused);
+}
+for (const [id, entry] of this.tweens.entries()) {
+const { item, opacityTween, posTween, colorTween } = entry;
+if (opacityTween) {
+opacityTween.elapsed += dt;
+const rawT = Math.min(1, opacityTween.elapsed / opacityTween.duration);
+const eased = this.evalEase(opacityTween.ease, rawT);
+item.opacity = opacityTween.start + (opacityTween.end - opacityTween.start) * eased;
+if (rawT >= 1) {
+item.opacity = opacityTween.end;
+entry.opacityTween = null;
+}
+}
+if (posTween) {
+posTween.elapsed += dt;
+const rawT = Math.min(1, posTween.elapsed / posTween.duration);
+const eased = this.evalEase(posTween.ease, rawT);
+item.x = posTween.startX + (posTween.endX - posTween.startX) * eased;
+item.y = posTween.startY + (posTween.endY - posTween.startY) * eased;
+if (rawT >= 1) {
+item.x = posTween.endX;
+item.y = posTween.endY;
+entry.posTween = null;
+}
+}
+if (colorTween) {
+colorTween.elapsed += dt;
+const rawT = Math.min(1, colorTween.elapsed / colorTween.duration);
+const eased = this.evalEase(colorTween.ease, rawT);
+const hex = this.rgbToHex([
+colorTween.startRgb[0] + (colorTween.targetRgb[0] - colorTween.startRgb[0]) * eased,
+colorTween.startRgb[1] + (colorTween.targetRgb[1] - colorTween.startRgb[1]) * eased,
+colorTween.startRgb[2] + (colorTween.targetRgb[2] - colorTween.startRgb[2]) * eased
+]);
+if (colorTween.isShape) item.fillColor = hex;
+else item.runtimeColorTint = hex;
+if (rawT >= 1) {
+entry.colorTween = null;
+}
+}
+if (!entry.opacityTween && !entry.posTween && !entry.colorTween) {
+this.tweens.delete(id);
+}
+}
+}
+};
 
     const StageVideoController = {
       entries: new Map(),

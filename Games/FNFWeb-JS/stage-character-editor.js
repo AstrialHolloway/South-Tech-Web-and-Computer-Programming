@@ -145,6 +145,26 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
           viewControlsGroup.appendChild(camFrameLabel);
         }
 
+        if (!document.getElementById('chk-stage-parallax-preview')) {
+          const plxLabel = document.createElement('label');
+          plxLabel.title = 'Simulate scroll-factor parallax movement when panning the viewport or switching camera targets';
+          plxLabel.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-purple-400/70 text-[11px] font-bold text-purple-200 cursor-pointer hover:bg-purple-950/50';
+          const plxChk = document.createElement('input');
+          plxChk.type = 'checkbox';
+          plxChk.id = 'chk-stage-parallax-preview';
+          plxChk.checked = EditorState.previewParallax !== false;
+          plxChk.className = 'accent-purple-400';
+          plxChk.addEventListener('change', () => {
+            EditorState.previewParallax = plxChk.checked;
+            const charPlx = document.getElementById('chk-char-parallax-preview');
+            if (charPlx) charPlx.checked = plxChk.checked;
+            renderStageEditorCanvas();
+            if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+          });
+          plxLabel.append(plxChk, document.createTextNode('Parallax'));
+          viewControlsGroup.appendChild(plxLabel);
+        }
+
         ['btn-stage-view-zoom-out', 'btn-stage-view-reset', 'btn-stage-view-zoom-in'].forEach(btnId => {
           const b = document.getElementById(btnId);
           if (b) {
@@ -550,6 +570,29 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
       const aboveVidChk = document.getElementById('st-prop-above-video');
       if (aboveVidChk) aboveVidChk.checked = Boolean(item.aboveVideoEvents);
 
+      let aboveTopBarWrap = document.getElementById('st-above-top-bar-wrap');
+      if (!aboveTopBarWrap && aboveVidWrap) {
+        aboveTopBarWrap = document.createElement('label');
+        aboveTopBarWrap.id = 'st-above-top-bar-wrap';
+        aboveTopBarWrap.className = 'flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-950/25 px-2.5 py-1.5 text-xs text-amber-200 cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'st-prop-above-top-bar';
+        chk.className = 'h-4 w-4 accent-amber-400';
+        chk.addEventListener('change', e => {
+          const cur = getSelectedStageItem();
+          if (!cur) return;
+          recordStudioHistory();
+          cur.aboveTopBarOnly = e.target.checked;
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+        });
+        aboveTopBarWrap.append(chk, document.createTextNode('Above Top Black Bar (Below Bottom Bar)'));
+        aboveVidWrap.insertAdjacentElement('afterend', aboveTopBarWrap);
+      }
+      const aboveTopBarChk = document.getElementById('st-prop-above-top-bar');
+      if (aboveTopBarChk) aboveTopBarChk.checked = Boolean(item.aboveTopBarOnly);
+
       let originTopLeftWrap = document.getElementById('st-origin-topleft-wrap');
       if (!originTopLeftWrap && formEl) {
         originTopLeftWrap = document.createElement('label');
@@ -936,6 +979,8 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
 
       setChk('st-fog-tile-x', item.tileX);
       setChk('st-fog-tile-y', item.tileY);
+      setVal('st-fog-tile-gap-x', Number(item.tileGapX) || 0);
+      setVal('st-fog-tile-gap-y', Number(item.tileGapY) || 0);
       setVal('st-fog-vel-x', Number(item.velocityX) || 0);
       setVal('st-fog-vel-y', Number(item.velocityY) || 0);
       setVal('st-fog-bob-speed', Number(item.bobSpeed) || 0);
@@ -943,6 +988,10 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       setVal('st-fog-sway-speed', Number(item.swaySpeed) || 0);
       setVal('st-fog-sway-amp', Number(item.swayAmplitude) || 0);
       setVal('st-fog-phase', Number(item.bobPhase) || 0);
+      setChk('st-fog-bop-enabled', item.bopEnabled);
+      setVal('st-fog-bop-angle', Number.isFinite(Number(item.bopAngle)) ? Number(item.bopAngle) : 12);
+      setVal('st-fog-bop-shift-x', Number(item.bopStepShiftX) || 0);
+      setVal('st-fog-bop-shift-y', Number(item.bopStepShiftY) || 0);
     }
 
     let stageFogEditInProgress = false;
@@ -987,8 +1036,27 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         '  <label class="block text-[10px] text-slate-300">Sway Width (px)',
         '    <input id="st-fog-sway-amp" type="number" min="0" max="1000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
         '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Tile Spacing X (px)',
+        '    <input id="st-fog-tile-gap-x" type="number" min="-500" max="3000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Tile Spacing Y (px)',
+        '    <input id="st-fog-tile-gap-y" type="number" min="-500" max="3000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
         '  <label class="block text-[10px] text-slate-300 col-span-2">Wave Phase Offset (s)',
         '    <input id="st-fog-phase" type="number" min="-60" max="60" step="0.25" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-200 cursor-pointer col-span-2 pt-1 border-t border-cyan-500/30">',
+        '    <input id="st-fog-bop-enabled" type="checkbox" class="h-3.5 w-3.5 accent-amber-400" />',
+        '    <span>Beat Bop (Rotate Left → Shift → Rotate Right)</span>',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300 col-span-2">Bop Rotation Angle (°)',
+        '    <input id="st-fog-bop-angle" type="number" min="-180" max="180" step="1" value="12" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Between-Beat Shift X (px)',
+        '    <input id="st-fog-bop-shift-x" type="number" min="-2000" max="2000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Between-Beat Shift Y (px)',
+        '    <input id="st-fog-bop-shift-y" type="number" min="-2000" max="2000" step="5" value="0" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
         '  </label>',
         '</div>'
       ].join('');
@@ -1019,13 +1087,19 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
       const fogBindings = [
         ['st-fog-tile-x', 'tileX', 'bool'],
         ['st-fog-tile-y', 'tileY', 'bool'],
+        ['st-fog-tile-gap-x', 'tileGapX', 'num'],
+        ['st-fog-tile-gap-y', 'tileGapY', 'num'],
         ['st-fog-vel-x', 'velocityX', 'num'],
         ['st-fog-vel-y', 'velocityY', 'num'],
         ['st-fog-bob-speed', 'bobSpeed', 'num'],
         ['st-fog-bob-amp', 'bobAmplitude', 'num'],
         ['st-fog-sway-speed', 'swaySpeed', 'num'],
         ['st-fog-sway-amp', 'swayAmplitude', 'num'],
-        ['st-fog-phase', 'bobPhase', 'num']
+        ['st-fog-phase', 'bobPhase', 'num'],
+        ['st-fog-bop-enabled', 'bopEnabled', 'bool'],
+        ['st-fog-bop-angle', 'bopAngle', 'num'],
+        ['st-fog-bop-shift-x', 'bopStepShiftX', 'num'],
+        ['st-fog-bop-shift-y', 'bopStepShiftY', 'num']
       ];
 
       fogBindings.forEach(([id, key, type]) => {
@@ -1980,7 +2054,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         if (item.gradientColor !== undefined && (typeof item.gradientColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(item.gradientColor))) invalid('gradientColor must be a hex color.');
         if (item.gradientAngle !== undefined && (!Number.isFinite(item.gradientAngle) || item.gradientAngle < 0 || item.gradientAngle > 359)) invalid('gradientAngle must be between 0 and 359 degrees.');
         if (item.antialias !== undefined && typeof item.antialias !== 'boolean') invalid('antialias must be true or false.');
-        ['hasOutline', 'cropped', 'originTopLeft', 'aboveVideoEvents', 'isGfCharacter'].forEach(key => {
+        ['hasOutline', 'cropped', 'originTopLeft', 'aboveVideoEvents', 'aboveTopBarOnly', 'isGfCharacter', 'bopEnabled'].forEach(key => {
           if (item[key] !== undefined && typeof item[key] !== 'boolean') invalid(`${key} must be true or false.`);
         });
         if (item.cropDir !== undefined && !['top', 'bottom', 'left', 'right'].includes(item.cropDir)) invalid('unknown crop direction.');
@@ -1991,7 +2065,7 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         ['tileX', 'tileY'].forEach(prop => {
           if (item[prop] !== undefined && typeof item[prop] !== 'boolean') invalid(`${prop} must be a boolean.`);
         });
-        ['velocityX', 'velocityY', 'bobSpeed', 'bobAmplitude', 'swaySpeed', 'swayAmplitude', 'bobPhase'].forEach(prop => {
+        ['velocityX', 'velocityY', 'bobSpeed', 'bobAmplitude', 'swaySpeed', 'swayAmplitude', 'bobPhase', 'tileGapX', 'tileGapY', 'bopAngle', 'bopStepShiftX', 'bopStepShiftY'].forEach(prop => {
           if (item[prop] !== undefined && !Number.isFinite(Number(item[prop]))) {
             invalid(`${prop} must be a number.`);
           }
@@ -2788,6 +2862,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
     }
 
     function getEditorCameraOffset(tab, canvas, camBox = null) {
+      if (EditorState.previewParallax === false) {
+        return { x: 0, y: 0 };
+      }
       const view = getEditorViewportState(tab);
       const fitMult = tab === 'char'
         ? (Boolean(document.getElementById('chk-char-cam-frame')?.checked) ? 0.86 : 1)
@@ -3249,7 +3326,9 @@ el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
         const { lx, ly } = getCharCanvasLogicalCoords(e);
         const character = getCharacterStageTransform(EditorState.selectedCharTarget);
         if (!character || !charPreviewRig) return;
-        const camOffset = getEditorCameraOffset('char', charCanvasEl);
+        const showCharCam = Boolean(document.getElementById('chk-char-cam-frame')?.checked);
+        const charCamBox = showCharCam ? { cx: editorCamPreview.charX, cy: editorCamPreview.charY } : null;
+        const camOffset = getEditorCameraOffset('char', charCanvasEl, charCamBox);
         const charScroll = getItemScrollOffset(character, camOffset.x, camOffset.y);
         const point = new DOMPoint(lx - charScroll.dx, ly - charScroll.dy).matrixTransform(getCharacterPartMatrix(EditorState.draggingItem, character, charPreviewRig).inverse());
         const x = Math.round(point.x - EditorState.dragOffsetX);
@@ -6112,8 +6191,28 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           const camChk = document.getElementById('chk-char-cam-frame');
           const camLbl = camChk ? camChk.closest('label') : null;
           if (camLbl) {
-          camLbl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 cursor-pointer hover:bg-amber-950/50';
-          rightHud.appendChild(camLbl);
+            camLbl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 cursor-pointer hover:bg-amber-950/50';
+            rightHud.appendChild(camLbl);
+          }
+
+          if (!document.getElementById('chk-char-parallax-preview')) {
+            const plxLbl = document.createElement('label');
+            plxLbl.title = 'Simulate scroll-factor parallax movement when panning the viewport or switching camera targets';
+            plxLbl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-purple-400/70 text-[11px] font-bold text-purple-200 cursor-pointer hover:bg-purple-950/50';
+            const plxChk = document.createElement('input');
+            plxChk.type = 'checkbox';
+            plxChk.id = 'chk-char-parallax-preview';
+            plxChk.checked = EditorState.previewParallax !== false;
+            plxChk.className = 'accent-purple-400';
+            plxChk.addEventListener('change', () => {
+              EditorState.previewParallax = plxChk.checked;
+              const stagePlx = document.getElementById('chk-stage-parallax-preview');
+              if (stagePlx) stagePlx.checked = plxChk.checked;
+              renderCharEditorCanvas();
+              if (typeof renderStageEditorCanvas === 'function') renderStageEditorCanvas();
+            });
+            plxLbl.append(plxChk, document.createTextNode('Parallax'));
+            rightHud.appendChild(plxLbl);
           }
           ['btn-char-view-zoom-out', 'btn-char-view-reset', 'btn-char-view-zoom-in'].forEach(btnId => {
           const b = document.getElementById(btnId);
@@ -7006,7 +7105,7 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       const camBox = showCamFrame
         ? stepEditorCameraBox('char', getSelectedCharCameraTarget(AppState.activeSong).x, getSelectedCharCameraTarget(AppState.activeSong).y, AppState.activeSong)
         : null;
-      const camOffset = getEditorCameraOffset('char', canvas);
+      const camOffset = getEditorCameraOffset('char', canvas, camBox);
       window._editorCamOffset = camOffset;
       renderSongStage(ctx, 1280, 720, AppState.activeSong, bfPose, cpuPose, nowSec, linePoses);
       window._editorCamOffset = null;
@@ -7085,7 +7184,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       let hitShape = false;
       if (character && charPreviewRig && !spriteSheet) {
         const viewZoom = getEditorViewportState('char').zoom;
-        const camOffset = getEditorCameraOffset('char', charCanvasEl);
+        const showCharCam = Boolean(document.getElementById('chk-char-cam-frame')?.checked);
+        const charCamBox = showCharCam ? { cx: editorCamPreview.charX, cy: editorCamPreview.charY } : null;
+        const camOffset = getEditorCameraOffset('char', charCanvasEl, charCamBox);
         const charScroll = getItemScrollOffset(character, camOffset.x, camOffset.y);
         const shapes = getActiveCharacterShapes();
         for (let i = shapes.length - 1; i >= 0; i--) {

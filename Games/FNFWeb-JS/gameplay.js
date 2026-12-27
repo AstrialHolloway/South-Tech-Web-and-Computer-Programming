@@ -2476,9 +2476,17 @@
         if (typeof ensureStageCameraPositions === 'function' && song) {
           ensureStageCameraPositions(song);
         }
-        const startCam = song?.customStage?.cameraPositions?.center
-          || song?.customStage?.cameraPositions?.opponent
-          || song?.customStage?.cameraPositions?.player;
+        const hasCustomStartCam = Boolean(
+          song?.initialCamPos &&
+          song.initialCamPos.enabled &&
+          Number.isFinite(Number(song.initialCamPos.x)) &&
+          Number.isFinite(Number(song.initialCamPos.y))
+        );
+        const startCam = hasCustomStartCam
+          ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) }
+          : (song?.customStage?.cameraPositions?.center
+            || song?.customStage?.cameraPositions?.opponent
+            || song?.customStage?.cameraPositions?.player);
         GameState.camX = Number.isFinite(Number(startCam?.x)) ? Number(startCam.x) : 640;
         GameState.camY = Number.isFinite(Number(startCam?.y)) ? Number(startCam.y) : 360;
         GameState.targetCamX = GameState.camX;
@@ -2501,11 +2509,21 @@
         EventVideoController.stop();
         EventSoundController.stopAll();
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
+        CinematicBlackBarsController.reset(Boolean(song && song.startBlackBars));
         if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
         if (typeof ObliteratedErectWarningOverlay !== 'undefined') ObliteratedErectWarningOverlay.reset(song);
         if (typeof SpookyLightningController !== 'undefined') SpookyLightningController.reset(song);
         CameraFlashController.reset();
-        if (typeof CameraController !== 'undefined') CameraController.reset(song);
+        if (typeof CameraController !== 'undefined') {
+          CameraController.reset(song);
+          if (hasCustomStartCam) {
+            CameraController.x = GameState.camX;
+            CameraController.y = GameState.camY;
+            CameraController.targetX = GameState.camX;
+            CameraController.targetY = GameState.camY;
+            CameraController.isCenterFocus = false;
+          }
+        }
         StageSubtitleController.reset();
         StageElementTweenController.reset();
         StageShaderTweenController.reset();
@@ -2796,10 +2814,10 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
         const targetId = hitLine ? hitLine.id : 'player';
         if (GameState.linePoses[targetId]?.isSawAnim) return;
 
-        // Check for any simultaneous chord note on this same strumline with a longer sustain
+        // Check for any simultaneous chord note on this same strumline with a longer sustain (including across slightly staggered key presses)
         const chordPeers = GameState.notes.filter(other =>
           other && other.type !== 'no-animation' && !other.missed &&
-          Math.abs(other.time - note.time) < 1 &&
+          Math.abs(other.time - note.time) <= 25 &&
           ((getNoteStrumLine(other, AppState.activeSong)?.id || 'player') === targetId)
         );
         const winningNote = chordPeers.reduce(
@@ -2811,12 +2829,19 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
         const noteSuffix = (typeof winningNote.type === 'string' && winningNote.type.startsWith('suffix:'))
           ? winningNote.type.slice('suffix:'.length)
           : '';
+        const existingPose = GameState.linePoses[targetId];
+        const keepExistingTime = Boolean(
+          existingPose &&
+          !existingPose.animation &&
+          existingPose.pose === winningLane &&
+          Math.abs((existingPose.startedAt || 0) - hitNowSec) < 0.05
+        );
         GameState.linePoses[targetId] = {
           pose: winningLane,
           alt: winningNote.type === 'alt-animation',
           ...(noteSuffix ? { suffix: noteSuffix } : {}),
           timer: poseDuration,
-          startedAt: hitNowSec
+          startedAt: keepExistingTime ? existingPose.startedAt : hitNowSec
         };
         if (isMainStrumLine(hitLine, 'player')) {
           GameState.bfPose = winningLane;
@@ -3346,7 +3371,13 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
               simultaneousCpuNotes.forEach(note => { note.hit = true; });
               MediaController.setStrumLineAudioMuted(cpuLineId, false);
 
-              const animatingCpuNotes = simultaneousCpuNotes.filter(note => note.type !== 'no-animation');
+              // Gather all simultaneous chord notes across ALL lanes on this strumline so the longest sustain wins
+              const allChordCpuNotes = GameState.notes.filter(note =>
+                !isPlayerNote(note, song) && !note.missed &&
+                Math.abs(note.time - n.time) < 2 &&
+                ((getNoteStrumLine(note, song)?.id || 'opponent') === cpuLineId)
+              );
+              const animatingCpuNotes = allChordCpuNotes.filter(note => note.type !== 'no-animation');
               if (animatingCpuNotes.length > 0) {
                 const primaryCpuNote = animatingCpuNotes.reduce(
                   (best, note) => ((Number(note.sustain) || 0) > (Number(best.sustain) || 0) ? note : best),
@@ -3399,7 +3430,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
               const holdFlashSec = maxHoldSustain > 0
                 ? Math.max(0.16, (maxHoldSustain / 1000) / playbackRate)
                 : 0.16;
-              if (isMainStrumLine(cpuLine, 'opponent')) {
+              if (isMainStrumLine(cpuLine, 'opponent') || (cpuLine && cpuLine.attachment === 'opponent')) {
                 GameState.cpuReceptorsFlash[n.lane] = Math.max(GameState.cpuReceptorsFlash[n.lane] || 0, holdFlashSec);
               }
               const cpuLineX = getStrumLineX(cpuLine, AppState.options.middleScroll && !song.disableMiddleScroll, 0.24);
@@ -3616,6 +3647,19 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
+      // Cinematic Black Bars (behind strumlines & HUD):
+      // 1. Top bar draws first
+      CinematicBlackBarsController.drawTop(ctx, viewW, viewH, Boolean(GameState.paused));
+      // 2. Stage elements marked "aboveTopBarOnly" draw ON TOP of the top bar (and beneath the bottom bar)
+      ctx.save();
+      ctx.translate(viewW / 2 + shakeX + panX * stageScale, viewH / 2 + shakeY + panY * stageScale);
+      ctx.scale(stageScale * effectiveZoom, stageScale * effectiveZoom);
+      ctx.translate(-camX, -camY);
+      renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'aboveTopBar', true);
+      ctx.restore();
+      // 3. Bottom bar draws last so those elements are hidden behind the bottom bar
+      CinematicBlackBarsController.drawBottom(ctx, viewW, viewH);
+
       if (typeof MirrorRepeatLensPass !== 'undefined' && MirrorRepeatLensPass.isActive() && CameraController.mirrorIncludeGame !== false) {
         MirrorRepeatLensPass.applyToRegion(
           ctx,
@@ -3669,9 +3713,46 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       const arrowSize = laneGap * 0.90;
 
       const middleScroll = AppState.options.middleScroll && !song.disableMiddleScroll;
+      const midStyle = middleScroll ? (AppState.options.middleScrollStyle || 'psych') : 'off';
       const hideOpponent = middleScroll && AppState.options.hideMiddleOpponent;
       const cpuCenterX = middleScroll ? viewW * 0.5 : viewW * 0.24;
       const bfCenterX = middleScroll ? viewW * 0.5 : viewW * 0.76;
+
+      const isLineMovedByEvent = (line) => Boolean(
+        line && line.id &&
+        typeof StrumlineTweenController !== 'undefined' &&
+        StrumlineTweenController.overrides.has(line.id) &&
+        StrumlineTweenController.overrides.get(line.id).moved
+      );
+
+      const getMiddleScrollModeForLine = (line) => {
+        if (!middleScroll || hideOpponent || !line || isPlayerStrumLine(line) || isLineMovedByEvent(line)) {
+          return 'none';
+        }
+        return midStyle; // 'psych' | 'wslice' | 'vslice'
+      };
+
+      const getStrumLaneScreenX = (line, lane, effectiveLineX) => {
+        const mode = getMiddleScrollModeForLine(line);
+        if (mode === 'psych') {
+          // Psych Engine: full-width lane spacing flanking Player's 4 centered lanes with clear separation
+          const sideMargin = laneGap * 0.85;
+          if (lane < 2) {
+            // Opponent Left (0) & Down (1) to the left of Player
+            return viewW * 0.5 + (lane - 3.5) * laneGap - sideMargin;
+          }
+          // Opponent Up (2) & Right (3) to the right of Player
+          return viewW * 0.5 + (lane + 0.5) * laneGap + sideMargin;
+        }
+        if (mode === 'vslice') {
+          const miniGap = laneGap * 0.46;
+          const hbLeftEdge = (viewW - Math.min(520, viewW * 0.56)) / 2;
+          const maxRightEdge = Math.max(miniGap * 4.4, hbLeftEdge - 28 * (viewW / 1280));
+          const miniCenterX = Math.min(viewW * 0.14, maxRightEdge - miniGap * 2);
+          return Math.max(miniGap * 2.2, miniCenterX) + (lane - 1.5) * miniGap;
+        }
+        return viewW * effectiveLineX + (lane - 1.5) * laneGap;
+      };
 
       // Draw Strumline Lane Background Underlay (controlled by Strum Background Opacity setting)
       const strumBgAlpha = Math.max(0, Math.min(1, (AppState.options.strumBgOpacity ?? 0) / 100));
@@ -3734,7 +3815,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
         const player = isPlayerStrumLine(line);
         const isMainOpponent = isMainStrumLine(line, 'opponent');
         const key = `${line.id}|${x}|${player}`;
-        if (!lineReceivers.has(key)) lineReceivers.set(key, { x, opacity, player, key, isMainOpponent });
+        if (!lineReceivers.has(key)) lineReceivers.set(key, { line, x, opacity, player, key, isMainOpponent });
       });
       GameState.botReceptorsFlash = (GameState.botReceptorsFlash || [0, 0, 0, 0]).map(timer => Math.max(0, timer - dt));
       GameState.lineReceptorsFlash = GameState.lineReceptorsFlash || {};
@@ -3752,8 +3833,12 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       for (const receiver of lineReceivers.values()) {
         if (hideOpponent && !receiver.player) continue;
         const lineFlashTimers = GameState.lineReceptorsFlash[receiver.key];
+        const oppMidMode = getMiddleScrollModeForLine(receiver.line);
+        const oppArrowSize = oppMidMode === 'vslice'
+          ? arrowSize * 0.48
+          : arrowSize;
         for (let lane = 0; lane < 4; lane++) {
-          const cx = viewW * receiver.x + (lane - 1.5) * laneGap;
+          const cx = getStrumLaneScreenX(receiver.line, lane, receiver.x);
           if (receiver.player) {
             const isConfirming = GameState.playerConfirmTimers[lane] > 0 || (AppState.options.botplay && GameState.botReceptorsFlash[lane] > 0);
             const pressed = GameState.receptorsPressed[lane] || isConfirming;
@@ -3772,10 +3857,20 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
             const lineFlashing = lineFlashTimers ? lineFlashTimers[lane] > 0 : false;
             const flashing = lineFlashing || (receiver.isMainOpponent && GameState.cpuReceptorsFlash[lane] > 0);
             const recState = flashing ? 'confirm' : 'static';
-            const drawSize = useFunkinNotes ? arrowSize : (flashing ? arrowSize * 1.12 : arrowSize);
-            const oppAlpha = (middleScroll ? 0.22 : (flashing ? 0.95 : 0.85)) * hudAlpha * (receiver.opacity ?? 1);
+            const drawSize = useFunkinNotes ? oppArrowSize : (flashing ? oppArrowSize * 1.12 : oppArrowSize);
+            const oppReceptorY = oppMidMode === 'vslice'
+              ? (downscroll ? Math.round(90 * (viewH / 720)) : viewH - Math.round(90 * (viewH / 720)))
+              : receptorY;
+            const baseOppAlpha = oppMidMode === 'psych'
+              ? 0.3
+              : oppMidMode === 'vslice'
+                ? (flashing ? 0.95 : 0.8)
+                : oppMidMode === 'wslice'
+                  ? 0.22
+                  : (flashing ? 0.95 : 0.85);
+            const oppAlpha = baseOppAlpha * hudAlpha * (receiver.opacity ?? 1);
             if (oppAlpha > 0.001) {
-              drawGameplayNote(ctx, cx, receptorY, drawSize, lane,
+              drawGameplayNote(ctx, cx, oppReceptorY, drawSize, lane,
                 flashing ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.7)',
                 flashing ? '#ffffff' : 'rgba(255,255,255,0.45)', oppAlpha, true, recState, 0);
             }
@@ -3784,18 +3879,31 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       }
 
       // Draw Notes & Sustain Trails
+      const mainOpponentLine = getSongStrumLines(song).find(l => l && l.id === 'opponent') || null;
       const noteGroups = getRenderableNoteGroups(GameState.notes, song, middleScroll);
       for (const n of GameState.notes) {
         const line = getNoteStrumLine(n, song);
-        if (line && line.visible === false) continue;
+        const sharesMainOpponentStrum = Boolean(
+          line &&
+          line.id !== 'opponent' &&
+          line.attachment === 'opponent' &&
+          mainOpponentLine &&
+          mainOpponentLine.visible !== false
+        );
+        const renderLine = sharesMainOpponentStrum ? mainOpponentLine : line;
+
+        if (!sharesMainOpponentStrum && line && line.visible === false) continue;
         if (hideOpponent && !isPlayerNote(n, song)) continue;
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
 
-        const lineX = getEffectiveLineX(line, isPlayerNote(n, song) ? 0.76 : 0.24);
-        const lineOpacity = getEffectiveLineOpacity(line);
+        const oppNoteMidMode = getMiddleScrollModeForLine(renderLine);
+        if (oppNoteMidMode === 'vslice') continue;
+        const lineX = getEffectiveLineX(renderLine, isPlayerNote(n, song) ? 0.76 : 0.24);
+        const lineOpacity = getEffectiveLineOpacity(renderLine);
         if (lineOpacity <= 0.001) continue;
-        const baseX = viewW * lineX + (n.lane - 1.5) * laneGap;
+        const noteArrowSize = arrowSize;
+        const baseX = getStrumLaneScreenX(line, n.lane, lineX);
         const timeDiff = n.time - songTimeMs;
         const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
 
@@ -3813,12 +3921,12 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
             const yEnd = receptorY + (tailEndMs - songTimeMs) * pxPerMs * scrollDir;
 
             if (Math.max(yStart, yEnd) >= -250 && Math.min(yStart, yEnd) <= viewH + 250) {
-              const holdAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 0.85)) * (middleScroll && !isPlayerNote(n, song) ? 0.2 : 1) * hudAlpha * lineOpacity;
-              if (typeof FunkinNoteSprites === 'undefined' || !FunkinNoteSprites.drawHoldTrail(ctx, baseX, yStart, yEnd, arrowSize, n.lane, holdAlpha, downscroll)) {
+              const holdAlpha = (n.missed ? 0.35 : (n.hit && !n.holding && isPlayerNote(n, song) ? 0.45 : 1)) * (oppNoteMidMode === 'psych' ? 0.3 : oppNoteMidMode === 'wslice' ? 0.22 : 1) * hudAlpha * lineOpacity;
+              if (typeof FunkinNoteSprites === 'undefined' || !FunkinNoteSprites.drawHoldTrail(ctx, baseX, yStart, yEnd, noteArrowSize, n.lane, holdAlpha, downscroll)) {
                 ctx.save();
                 ctx.globalAlpha = holdAlpha;
                 ctx.strokeStyle = color;
-                ctx.lineWidth = arrowSize * 0.36;
+                ctx.lineWidth = noteArrowSize * 0.36;
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(baseX, yStart);
@@ -3827,7 +3935,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
 
                 // Bright inner core for sustain trail
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-                ctx.lineWidth = arrowSize * 0.14;
+                ctx.lineWidth = noteArrowSize * 0.14;
                 ctx.beginPath();
                 ctx.moveTo(baseX, yStart);
                 ctx.lineTo(baseX, yEnd);
@@ -3838,23 +3946,11 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
           }
         }
 
-        // Arrow Head (only draw before the note is hit)
-      }
-      for (const group of noteGroups) {
-        const note = group.notes.find(item => !item.hit) || group.notes[0];
-        const groupLine = getNoteStrumLine(note, song);
-        if (groupLine && groupLine.visible === false) continue;
-        if (group.notes.every(item => item.hit)) continue;
-        if (hideOpponent && !group.player) continue;
-        const yPos = receptorY + (group.time - songTimeMs) * pxPerMs * scrollDir;
-        if (yPos < -250 || yPos > viewH + 250) continue;
-        const missed = group.notes.every(item => item.missed);
-        const groupX = getEffectiveLineX(groupLine, group.x);
-        const groupOpacity = getEffectiveLineOpacity(groupLine);
-        if (groupOpacity <= 0.001) continue;
-        const x = viewW * groupX + (group.lane - 1.5) * laneGap;
-        drawGameplayNote(ctx, x, yPos, arrowSize, group.lane, LANE_COLORS[group.lane], '#0b0814',
-          (missed ? 0.35 : 1) * (middleScroll && !group.player ? 0.2 : 1) * hudAlpha * groupOpacity);
+        // Arrow Head (drawn before the note is hit, using the exact same position & opacity as its sustain trail)
+        if (!n.hit && yPos >= -250 && yPos <= viewH + 250) {
+          const headAlpha = (n.missed ? 0.35 : 1) * (oppNoteMidMode === 'psych' ? 0.3 : oppNoteMidMode === 'wslice' ? 0.22 : 1) * hudAlpha * lineOpacity;
+          drawGameplayNote(ctx, baseX, yPos, noteArrowSize, n.lane, LANE_COLORS[n.lane], '#0b0814', headAlpha);
+        }
       }
 
       // Note Hit Splashes (Classic FNF Radial Burst with Neon Outline & White Core)

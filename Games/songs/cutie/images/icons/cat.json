@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "iconName": "Cat",
+  "category": "Cutie",
+  "icon": {
+    "preset": "custom",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/caticon.png",
+    "scale": 2,
+    "offsetX": -7,
+    "offsetY": 0,
+    "flip": false,
+    "healthColor": "#666666"
+  }
+}
