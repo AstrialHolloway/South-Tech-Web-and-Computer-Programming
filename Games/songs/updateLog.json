@@ -1,20 +1,16 @@
 [
   {
-    "version": "v1.4.1",
+    "version": "v1.4.1 (Beta)",
     "date": "2026-12-27",
     "title": "Unified Full Stages & Lens Warp Updates",
     "major": false,
     "changes": [
-      "[New] Retired the Advanced Stages toggle — all songs now load their full high-detail stages, sprites, and animations by default (use the Shaders toggle in Options for performance mode)",
-      "[New] Added Mirror Repeat / Lens Warp zoom & angle effects (with independent Game and HUD toggles) and 35 easing curves to Camera Zoom & Position events",
-      "[New] Added reusable Custom Note Suffixes (e.g. -hey, -alt2) and automatic -end return-to-idle animation transitions",
-      "[New] Added Intro/Outro timed event support along with Skip Countdown After Intro, Show UI After Intro, and Start Intro With No UI options",
-      "[Editor] Added Funkin'/custom note sprites and optional Receptor Confirm Animations directly on the Chart Editor grid",
-      "[Editor] Added Duplicate Animation button, exact XML prefix matching, and a drag-resizable sidebar to the Character Editor",
-      "[Editor] Added a Change Blend Mode option inside Change Shader events",
-      "[Editor] Added rolling localStorage chart backups so edits survive exports and page reloads",
-      "[Songs] Replaced legacy base charts with their full stage versions while preserving existing high scores and ranks",
-      "[Fix] Fixed Psych v1 / P-Slice chart note lane routing, down confirm arrow alignment, and healthbar icons flipping upside down during zoom-out events"
+      "[New] Retired the Advanced Stages toggle — all songs now load their full stages and animations by default (use the Shaders toggle in Options for performance mode)",
+      "[New] Added Mirror Repeat / Lens Warp zoom & angle effects, 35 camera easing curves, and Intro/Outro timed event support",
+      "[New] Added reusable Custom Note Suffixes and automatic -end return-to-idle animation transitions",
+      "[Editor] Added Funkin'/custom note sprites & Receptor Confirm Anims to the chart grid, plus Duplicate Animation, resizable sidebar, and Change Blend Mode",
+      "[Songs] Replaced legacy base charts with their full stage versions while keeping existing high scores and ranks",
+      "[Fix] Fixed Psych v1 / P-Slice note lane routing, down confirm alignment, rolling chart backups, and zoom-out icon flipping"
     ]
   },
   {
