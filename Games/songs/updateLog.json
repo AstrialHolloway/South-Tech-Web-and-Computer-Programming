@@ -1,6 +1,24 @@
 [
   {
-    "version": "v1.10",
+    "version": "v1.4.1",
+    "date": "2026-12-27",
+    "title": "Unified Full Stages & Lens Warp Updates",
+    "major": false,
+    "changes": [
+      "[New] Retired the Advanced Stages toggle — all songs now load their full high-detail stages, sprites, and animations by default (use the Shaders toggle in Options for performance mode)",
+      "[New] Added Mirror Repeat / Lens Warp zoom & angle effects (with independent Game and HUD toggles) and 35 easing curves to Camera Zoom & Position events",
+      "[New] Added reusable Custom Note Suffixes (e.g. -hey, -alt2) and automatic -end return-to-idle animation transitions",
+      "[New] Added Intro/Outro timed event support along with Skip Countdown After Intro, Show UI After Intro, and Start Intro With No UI options",
+      "[Editor] Added Funkin'/custom note sprites and optional Receptor Confirm Animations directly on the Chart Editor grid",
+      "[Editor] Added Duplicate Animation button, exact XML prefix matching, and a drag-resizable sidebar to the Character Editor",
+      "[Editor] Added a Change Blend Mode option inside Change Shader events",
+      "[Editor] Added rolling localStorage chart backups so edits survive exports and page reloads",
+      "[Songs] Replaced legacy base charts with their full stage versions while preserving existing high scores and ranks",
+      "[Fix] Fixed Psych v1 / P-Slice chart note lane routing, down confirm arrow alignment, and healthbar icons flipping upside down during zoom-out events"
+    ]
+  },
+  {
+    "version": "v1.4.0",
     "date": "2026-12-25",
     "title": "Obliterated, Shaders, Custom Notes, Mask Layers & Editor Overhaul",
     "major": true,
@@ -30,7 +48,7 @@
     ]
   },
   {
-    "version": "v1.9",
+    "version": "v1.3.0",
     "date": "2026-12-18",
     "title": "Camera Movements & Scroll Factors",
     "major": true,
@@ -42,7 +60,7 @@
     ]
   },
   {
-    "version": "v1.8",
+    "version": "v1.2.2",
     "date": "2026-12-17",
     "title": "Intro & Outro Fixes",
     "major": false,
@@ -54,7 +72,7 @@
     ]
   },
   {
-    "version": "v1.7",
+    "version": "v1.2.1",
     "date": "2026-12-17",
     "title": "Update Log & Stage Camera Fix",
     "major": false,

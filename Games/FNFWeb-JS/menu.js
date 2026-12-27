@@ -311,9 +311,7 @@
       warmSongAssetsInBackground(s);
       const diffNumStr = String(Math.min(99, Math.max(1, parseInt(s.difficultyNum, 10) || 15))).padStart(2, '0');
       const diffLabel = getSongDifficultyLabel(s, AppState.difficulty.toUpperCase());
-      const hasAdv = Boolean(s.advancedVariant || (s.githubVariants && Object.values(s.githubVariants).some(v => v && v.advancedVariant)));
-      const catLabel = (s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods')) +
-        (hasAdv ? (AppState.options.advancedStages ? ' • ADV ACTIVE' : ' • ADV AVAILABLE') : '');
+      const catLabel = s.category || (s.isGithub ? 'GitHub Community' : 'Custom Mods');
       const group = s.isGithub ? getGithubSongGroup(s) : null;
       const speedUnavailable = s.mediaType === 'youtube';
       document.getElementById('song-speed').value = getSongPlaybackRate(s);
@@ -362,12 +360,6 @@
           (song.githubVariants && Object.values(song.githubVariants).some(v => v && v.unlisted))
         );
         if (isUnlisted) return;
-        const isSpritesOnly = Boolean(
-          displaySong.spritesOnly ||
-          song.spritesOnly ||
-          (song.githubVariants && Object.values(song.githubVariants).some(v => v && v.spritesOnly))
-        );
-        if (isSpritesOnly && !AppState.options.advancedStages) return;
         const category = displaySong.category && displaySong.category.trim()
           ? displaySong.category.trim()
           : (displaySong.isGithub ? 'GitHub Community' : 'Custom Mods');
@@ -712,7 +704,7 @@
         : cloneCleanSong(song);
       const adv = song.advancedVariant ? cloneCleanSong(song.advancedVariant) : null;
 
-      if (AppState.options.advancedStages && adv) {
+      if (adv) {
         return {
           ...adv,
           id: base.id,
@@ -725,13 +717,6 @@
           githubKey: base.githubKey,
           githubVersion: base.githubVersion,
           githubVersionSnapshot: base.githubVersionSnapshot,
-          baseVariant: base,
-          advancedVariant: adv
-        };
-      }
-      if (adv) {
-        return {
-          ...base,
           baseVariant: base,
           advancedVariant: adv
         };
@@ -1304,7 +1289,7 @@
         if (AppState.options.hideDefaultSongs && AppState.githubSongs.length > 0 &&
             AppState.activeSong && BUILT_IN_SONGS.some(s => s.id === AppState.activeSong.id) &&
             AppState.screen !== 'game' && AppState.screen !== 'editor') {
-          const firstGithub = AppState.githubSongs.find(s => !s.unlisted && (!s.spritesOnly || AppState.options.advancedStages)) || AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
+          const firstGithub = AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
           if (firstGithub) {
             AppState.activeSong = resolvePlayableSong(getPreferredMenuSong(firstGithub));
             AppState.voicesBuffer = null;
@@ -2870,7 +2855,7 @@
       document.getElementById('opt-disablesplashes').checked = AppState.options.disableSplashes;
       document.getElementById('opt-hide-middle-opponent').checked = AppState.options.hideMiddleOpponent;
       const advEl = document.getElementById('opt-advanced-stages');
-      if (advEl) advEl.checked = Boolean(AppState.options.advancedStages);
+      if (advEl) advEl.closest('label, div')?.remove();
       const hideDefaultsEl = document.getElementById('opt-hide-default-songs');
       if (hideDefaultsEl) hideDefaultsEl.checked = Boolean(AppState.options.hideDefaultSongs);
       const funkinStyledEl = typeof resolveFunkinStyledCheckbox === 'function' ? resolveFunkinStyledCheckbox() : null;
@@ -3078,26 +3063,16 @@
 
     [['opt-middlescroll', 'middleScroll'], ['opt-circlenotes', 'circleNotes'],
       ['opt-disablesplashes', 'disableSplashes'], ['opt-hide-middle-opponent', 'hideMiddleOpponent'],
-      ['opt-advanced-stages', 'advancedStages'], ['opt-hide-default-songs', 'hideDefaultSongs']].forEach(([id, option]) => {
+      ['opt-hide-default-songs', 'hideDefaultSongs']].forEach(([id, option]) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('change', e => {
         AppState.options[option] = e.target.checked;
         saveOptions();
-        if (option === 'advancedStages' && AppState.activeSong) {
-          AppState.activeSong = resolvePlayableSong(AppState.activeSong);
-          if (!AppState.options.advancedStages && AppState.activeSong.spritesOnly) {
-            const fallback = AppState.githubSongs.find(s => !s.spritesOnly) || BUILT_IN_SONGS[0];
-            if (fallback) AppState.activeSong = resolvePlayableSong(getPreferredMenuSong(fallback));
-          }
-          AppState.voicesBuffer = null;
-          updateActiveSongHeader();
-          refreshMenuSongList();
-        }
         if (option === 'hideDefaultSongs') {
           if (AppState.options.hideDefaultSongs && AppState.githubSongs.length > 0 &&
               BUILT_IN_SONGS.some(s => s.id === AppState.activeSong?.id)) {
-            const firstGithub = AppState.githubSongs.find(s => !s.unlisted && (!s.spritesOnly || AppState.options.advancedStages)) || AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
+            const firstGithub = AppState.githubSongs.find(s => !s.unlisted) || AppState.githubSongs[0];
             if (firstGithub) {
               AppState.activeSong = resolvePlayableSong(getPreferredMenuSong(firstGithub));
               AppState.voicesBuffer = null;

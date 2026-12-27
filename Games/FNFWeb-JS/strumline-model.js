@@ -366,8 +366,12 @@ const CameraController = {
   x: 640,
   y: 360,
   zoom: 1,
+  mirrorZoom: 1,
+  mirrorAngle: 0,
+  mirrorIncludeGame: true,
+  mirrorIncludeHud: false,
   locked: false,
-  tweens: [], // { prop: 'x'|'y'|'zoom', start, target, startSec, duration, ease }
+  tweens: [], // { prop: 'x'|'y'|'zoom'|'mirrorZoom'|'mirrorAngle', start, target, startSec, duration, ease }
 
   eases: {
     instant: () => 1,
@@ -448,6 +452,10 @@ const CameraController = {
       : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
     const finiteZoom = Number.isFinite(rawZoom) && rawZoom > 0 ? rawZoom : 1;
     this.zoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteZoom) : finiteZoom;
+    this.mirrorZoom = 1;
+    this.mirrorAngle = 0;
+    this.mirrorIncludeGame = true;
+    this.mirrorIncludeHud = false;
     this.locked = false;
     this.tweens = [];
   },
@@ -631,6 +639,13 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
       const camSpeed = typeof getStageCamSpeed === 'function' ? Math.max(0.1, Number(getStageCamSpeed(song)) || 1) : 1;
       const dur = Number.isFinite(Number(event.duration)) ? Number(event.duration) : (0.35 / camSpeed);
       const ease = event.ease || 'quadOut';
+
+      if (event.mirrorLensDisable) {
+        CameraController.tweenTo('mirrorZoom', 1, dur, ease, nowSec);
+        CameraController.tweenTo('mirrorAngle', 0, dur, ease, nowSec);
+        return true;
+      }
+
       const rawZoom = Number(event.zoom);
       if (!Number.isFinite(rawZoom)) return false;
       const baseCtrlZoom = Number.isFinite(Number(CameraController.zoom)) ? Number(CameraController.zoom) : 1;
@@ -641,6 +656,19 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
         ? clampStageCameraZoom(targetZoom)
         : Math.max(minZoom, Math.min(maxZoom, targetZoom));
       CameraController.tweenTo('zoom', clampedZoom, dur, ease, nowSec);
+
+      if (event.mirrorLensEnabled) {
+        CameraController.mirrorIncludeGame = event.mirrorIncludeGame !== false;
+        CameraController.mirrorIncludeHud = Boolean(event.mirrorIncludeHud);
+        const mZoom = Number(event.mirrorZoom);
+        const mAngle = Number(event.mirrorAngle);
+        if (Number.isFinite(mZoom) && mZoom > 0) {
+          CameraController.tweenTo('mirrorZoom', Math.max(0.1, Math.min(5, mZoom)), dur, ease, nowSec);
+        }
+        if (Number.isFinite(mAngle)) {
+          CameraController.tweenTo('mirrorAngle', mAngle, dur, ease, nowSec);
+        }
+      }
       return true;
     }
     return false;

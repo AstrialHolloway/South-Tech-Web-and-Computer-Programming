@@ -3005,6 +3005,166 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       return true;
     }
 
+    const MirrorRepeatLensPass = (() => {
+      let state = null;
+      const srcCanvas = document.createElement('canvas');
+      const srcCtx = srcCanvas.getContext('2d');
+
+      function init() {
+        if (state !== null) return state;
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true }) ||
+                     canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true });
+          if (!gl) { state = false; return false; }
+
+          const vsSrc = `
+            attribute vec2 a_pos;
+            varying vec2 v_uv;
+            void main() {
+              v_uv = a_pos * 0.5 + 0.5;
+              gl_Position = vec4(a_pos, 0.0, 1.0);
+            }
+          `;
+
+          // P-Slice / Flixel mirrorRepeat.frag: radial pinch/barrel warp + angle rotation + mirrored edge tiling
+          const fsSrc = `
+            precision mediump float;
+            varying vec2 v_uv;
+            uniform sampler2D u_tex;
+            uniform float u_zoom;
+            uniform float u_angleRad;
+            uniform float u_aspect;
+
+            vec2 mirrorUV(vec2 uv) {
+              vec2 m = mod(uv, 2.0);
+              return mix(m, 2.0 - m, step(1.0, m));
+            }
+
+            void main() {
+              vec2 uv = v_uv - 0.5;
+              uv.x *= u_aspect;
+
+              // Rotate around screen center
+              float cs = cos(u_angleRad);
+              float sn = sin(u_angleRad);
+              uv = mat2(cs, -sn, sn, cs) * uv;
+
+              // Radial barrel/pinch lens warp matching P-Slice mirrorRepeat
+              float r2 = dot(uv, uv);
+              float warp = mix(1.0, 1.0 + (u_zoom - 1.0) * (1.25 - r2 * 1.15), 1.0);
+              uv *= max(0.05, warp);
+
+              uv.x /= u_aspect;
+              uv += 0.5;
+
+              vec2 tiled = mirrorUV(uv);
+              gl_FragColor = texture2D(u_tex, tiled);
+            }
+          `;
+
+          const compile = (type, src) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+          };
+          const vs = compile(gl.VERTEX_SHADER, vsSrc);
+          const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (!vs || !fs) { state = false; return false; }
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { state = false; return false; }
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+          const tex = gl.createTexture();
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+          state = {
+            canvas,
+            gl,
+            prog,
+            buf,
+            tex,
+            aPos: gl.getAttribLocation(prog, 'a_pos'),
+            uTex: gl.getUniformLocation(prog, 'u_tex'),
+            uZoom: gl.getUniformLocation(prog, 'u_zoom'),
+            uAngle: gl.getUniformLocation(prog, 'u_angleRad'),
+            uAspect: gl.getUniformLocation(prog, 'u_aspect')
+          };
+          return state;
+        } catch (_) {
+          state = false;
+          return false;
+        }
+      }
+
+      return {
+        isActive() {
+          if (typeof AppState !== 'undefined' && AppState?.options?.shadersEnabled === false) return false;
+          if (typeof CameraController === 'undefined') return false;
+          const z = Number(CameraController.mirrorZoom) || 1;
+          const a = Number(CameraController.mirrorAngle) || 0;
+          return Math.abs(z - 1) > 0.001 || Math.abs(a) > 0.01;
+        },
+
+        applyToRegion(ctx, viewX, viewY, viewW, viewH, zoom, angleDeg) {
+          const glState = init();
+          if (!glState || viewW <= 0 || viewH <= 0) return;
+
+          if (srcCanvas.width !== viewW || srcCanvas.height !== viewH) {
+            srcCanvas.width = viewW;
+            srcCanvas.height = viewH;
+          }
+          srcCtx.clearRect(0, 0, viewW, viewH);
+          srcCtx.drawImage(ctx.canvas, viewX, viewY, viewW, viewH, 0, 0, viewW, viewH);
+
+          const { canvas: glCanvas, gl, prog, buf, tex, aPos, uTex, uZoom, uAngle, uAspect } = glState;
+          if (glCanvas.width !== viewW || glCanvas.height !== viewH) {
+            glCanvas.width = viewW;
+            glCanvas.height = viewH;
+          }
+
+          gl.viewport(0, 0, viewW, viewH);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(prog);
+
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
+
+          gl.uniform1i(uTex, 0);
+          gl.uniform1f(uZoom, zoom);
+          gl.uniform1f(uAngle, (angleDeg * Math.PI) / 180);
+          gl.uniform1f(uAspect, viewW / Math.max(1, viewH));
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+          ctx.save();
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(viewX, viewY, viewW, viewH);
+          ctx.drawImage(glCanvas, 0, 0, viewW, viewH, viewX, viewY, viewW, viewH);
+          ctx.restore();
+        }
+      };
+    })();
+
     // Main Gameplay Render & Update Loop
     let lastGameFrameTime = performance.now();
     let lastBeatForZoom = -1;
@@ -3456,6 +3616,18 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       StageBlackoutController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
       CameraFlashController.draw(ctx, viewW, viewH, Boolean(GameState.paused || countdownMode));
 
+      if (typeof MirrorRepeatLensPass !== 'undefined' && MirrorRepeatLensPass.isActive() && CameraController.mirrorIncludeGame !== false) {
+        MirrorRepeatLensPass.applyToRegion(
+          ctx,
+          viewX,
+          viewY,
+          viewW,
+          viewH,
+          Number(CameraController.mirrorZoom) || 1,
+          Number(CameraController.mirrorAngle) || 0
+        );
+      }
+
       // Strumline & Note Geometry inside the 16:9 viewport
       const isMobile = typeof window.detectMobileDevice === 'function'
         ? window.detectMobileDevice()
@@ -3781,6 +3953,18 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
 
       // End 16:9 letterboxed gameplay clip
       ctx.restore();
+
+      if (typeof MirrorRepeatLensPass !== 'undefined' && MirrorRepeatLensPass.isActive() && CameraController.mirrorIncludeHud) {
+        MirrorRepeatLensPass.applyToRegion(
+          ctx,
+          viewX,
+          viewY,
+          viewW,
+          viewH,
+          Number(CameraController.mirrorZoom) || 1,
+          Number(CameraController.mirrorAngle) || 0
+        );
+      }
 
       requestAnimationFrame(gameLoop);
     }

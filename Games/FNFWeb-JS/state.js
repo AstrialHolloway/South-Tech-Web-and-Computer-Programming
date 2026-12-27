@@ -45,7 +45,7 @@
         circleNotes: false,
         disableSplashes: false,
         hideMiddleOpponent: false,
-        advancedStages: false,
+        advancedStages: true,
         hideDefaultSongs: false,
         visualizerPosition: 'off',
         visualizerOpacity: 70,
@@ -81,6 +81,7 @@
       const savedOpts = localStorage.getItem('fnf_web_options');
       if (savedOpts) Object.assign(AppState.options, JSON.parse(savedOpts));
     } catch (e) {}
+    AppState.options.advancedStages = true;
     if (!['insta-kill', 'damage', 'disabled'].includes(AppState.options.qtSawMode)) {
       AppState.options.qtSawMode = 'damage';
     }

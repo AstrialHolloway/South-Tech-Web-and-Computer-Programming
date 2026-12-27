@@ -4124,7 +4124,7 @@ applyFnfIconEditorLayout();
       }
       if (startBlackoutEl) startBlackoutEl.checked = Boolean(song.startBlackout);
       const spritesOnlyEl = document.getElementById('ed-sprites-only');
-      if (spritesOnlyEl) spritesOnlyEl.checked = Boolean(song.spritesOnly);
+      if (spritesOnlyEl) spritesOnlyEl.closest('label')?.remove();
 
       const nonGfCount = typeof countNonGfStrumLines === 'function'
         ? countNonGfStrumLines(lines)
@@ -5300,6 +5300,12 @@ applyFnfIconEditorLayout();
         delete currentEvent.y;
         delete currentEvent.zoom;
         delete currentEvent.ease;
+        delete currentEvent.mirrorLensEnabled;
+        delete currentEvent.mirrorLensDisable;
+        delete currentEvent.mirrorZoom;
+        delete currentEvent.mirrorAngle;
+        delete currentEvent.mirrorIncludeGame;
+        delete currentEvent.mirrorIncludeHud;
         delete currentEvent.allowCameraMovement;
         delete currentEvent.camSpeed;
         delete currentEvent.numSawblades;
@@ -6534,9 +6540,86 @@ applyFnfIconEditorLayout();
             makeCamNum('Camera Y', 'y', 360, { step: '10' })
           );
         } else if (currentEvent.type === 'camera-zoom') {
-          formBody.appendChild(
-            makeCamNum('Zoom Level (0.2–5.0)', 'zoom', 1.0, { min: '0.2', max: '5', step: '0.05' })
+          const zoomLevelWrap = makeCamNum('Zoom Level (0.2–5.0)', 'zoom', 1.0, { min: '0.2', max: '5', step: '0.05' });
+          zoomLevelWrap.classList.toggle('hidden', Boolean(currentEvent.mirrorLensDisable));
+          formBody.appendChild(zoomLevelWrap);
+
+          const mirrorBox = document.createElement('div');
+          mirrorBox.className = 'space-y-2 rounded-md border border-cyan-500/40 bg-cyan-950/20 p-2';
+
+          const mirrorToggleLbl = document.createElement('label');
+          mirrorToggleLbl.className = 'flex items-center gap-2 text-xs font-bold text-cyan-200 cursor-pointer';
+          const mirrorToggleChk = document.createElement('input');
+          mirrorToggleChk.type = 'checkbox';
+          mirrorToggleChk.checked = Boolean(currentEvent.mirrorLensEnabled);
+          mirrorToggleChk.className = 'h-4 w-4 accent-cyan-400';
+
+          const mirrorDisableLbl = document.createElement('label');
+          mirrorDisableLbl.className = 'flex items-center gap-2 text-xs font-bold text-rose-300 cursor-pointer';
+          const mirrorDisableChk = document.createElement('input');
+          mirrorDisableChk.type = 'checkbox';
+          mirrorDisableChk.checked = Boolean(currentEvent.mirrorLensDisable);
+          mirrorDisableChk.className = 'h-4 w-4 accent-rose-400';
+
+          const mirrorBody = document.createElement('div');
+          mirrorBody.className = `space-y-1.5 pt-1 border-t border-cyan-500/25${(mirrorToggleChk.checked && !mirrorDisableChk.checked) ? '' : ' hidden'}`;
+
+          const makeMirrorCheck = (labelText, key, defaultVal) => {
+            if (currentEvent[key] === undefined) currentEvent[key] = defaultVal;
+            const lbl = document.createElement('label');
+            lbl.className = 'flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer';
+            const chk = document.createElement('input');
+            chk.type = 'checkbox';
+            chk.checked = Boolean(currentEvent[key]);
+            chk.className = 'h-3.5 w-3.5 accent-cyan-400';
+            chk.addEventListener('change', () => {
+              recordStudioHistory();
+              currentEvent[key] = chk.checked;
+              scheduleStudioDraftSave();
+            });
+            lbl.append(chk, document.createTextNode(labelText));
+            return lbl;
+          };
+
+          mirrorBody.append(
+            makeCamNum('Lens Warp Zoom (1.0 = normal, >1 = pinch/pull)', 'mirrorZoom', 1.0, { min: '0.1', max: '5', step: '0.05' }),
+            makeCamNum('Lens Angle (°)', 'mirrorAngle', 0, { min: '-360', max: '360', step: '1' }),
+            makeMirrorCheck('Include Game (Stage & Characters)', 'mirrorIncludeGame', true),
+            makeMirrorCheck('Include HUD (Strumlines & Healthbar)', 'mirrorIncludeHud', false)
           );
+
+          mirrorToggleChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.mirrorLensEnabled = mirrorToggleChk.checked;
+            if (mirrorToggleChk.checked) {
+              currentEvent.mirrorLensDisable = false;
+              mirrorDisableChk.checked = false;
+              zoomLevelWrap.classList.remove('hidden');
+              if (currentEvent.mirrorZoom === undefined) currentEvent.mirrorZoom = 1.0;
+              if (currentEvent.mirrorAngle === undefined) currentEvent.mirrorAngle = 0;
+              if (currentEvent.mirrorIncludeGame === undefined) currentEvent.mirrorIncludeGame = true;
+              if (currentEvent.mirrorIncludeHud === undefined) currentEvent.mirrorIncludeHud = false;
+            }
+            mirrorBody.classList.toggle('hidden', !mirrorToggleChk.checked);
+            scheduleStudioDraftSave();
+          });
+
+          mirrorDisableChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.mirrorLensDisable = mirrorDisableChk.checked;
+            if (mirrorDisableChk.checked) {
+              currentEvent.mirrorLensEnabled = false;
+              mirrorToggleChk.checked = false;
+              mirrorBody.classList.add('hidden');
+            }
+            zoomLevelWrap.classList.toggle('hidden', mirrorDisableChk.checked);
+            scheduleStudioDraftSave();
+          });
+
+          mirrorToggleLbl.append(mirrorToggleChk, document.createTextNode('Mirror Repeat / Lens Warp?'));
+          mirrorDisableLbl.append(mirrorDisableChk, document.createTextNode('Disable Lens Warp (No Camera Zoom)'));
+          mirrorBox.append(mirrorToggleLbl, mirrorDisableLbl, mirrorBody);
+          formBody.appendChild(mirrorBox);
         }
 
         formBody.append(

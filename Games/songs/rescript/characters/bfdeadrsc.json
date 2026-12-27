@@ -1,17 +1,23 @@
 {
   "version": 1,
-  "characterName": "BFDeadRSC",
+  "characterName": "bfdeadrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
-    "preset": "dad",
-    "label": "dad",
-    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
-    "flip": false,
+    "preset": "gh-icon:baseGame/images/Icons/bf.json",
+    "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+    "flip": true,
+    "healthColor": "#31b0d1",
     "scale": 2,
-    "offsetX": -7,
+    "offsetX": 13,
     "offsetY": 0,
-    "healthColor": "#af66ce"
+    "variantOffsets": {
+      "losing": {
+        "y": 15
+      }
+    },
+    "iconName": "BF",
+    "category": "Base Game"
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -3199,24 +3205,24 @@
     "animationSettings": {
       "BF Dead Loop instance ": {
         "prefix": "BF Dead Loop instance ",
-        "offsetX": -5.4,
-        "offsetY": 17.5,
+        "offsetX": -3.6,
+        "offsetY": 11.5,
         "fps": 24,
         "looped": true
       },
       "BF dies instance ": {
         "prefix": "BF dies instance ",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -0.5,
+        "offsetY": 1,
         "fps": 24,
         "looped": false
       },
       "scary instance ": {
         "prefix": "scary instance ",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": 5,
+        "offsetY": 3,
         "fps": 24,
-        "looped": false
+        "looped": true
       }
     },
     "previewAnimation": "BF Dead Loop instance ",
@@ -3227,7 +3233,7 @@
     "flipX": false,
     "singTime": 4,
     "frameRate": 24,
-    "characterName": "BFDeadRSC",
+    "characterName": "bfdeadrsc",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/bfdeadrsc.json",
     "shader": {
