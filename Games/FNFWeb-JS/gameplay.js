@@ -2690,8 +2690,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }
       const judged = GameState.hits.sick + GameState.hits.good + GameState.hits.bad + GameState.hits.miss;
       const playerNotes = GameState.notes.filter(note => isPlayerNote(note, AppState.activeSong)).length;
       const hits = {
@@ -3002,6 +3007,7 @@
 
     // Main Gameplay Render & Update Loop
     let lastGameFrameTime = performance.now();
+    let lastBeatForZoom = -1;
     function gameLoop(now) {
       const countdownMode = GameState.starting && !GameState.running;
       if ((!GameState.running && !countdownMode) || GameState.paused || AppState.screen !== 'game') return;
@@ -3109,17 +3115,33 @@
           GameState.lastBeat = beat;
           GameState.danceBeat = beat;
           GameState.danceBeatStartedAt = performance.now() / 1000;
-          if (beat % 4 === 0) {
-            GameState.cameraZoom = baseCameraZoom * 1.035;
-          } else {
-            GameState.cameraZoom = baseCameraZoom * 1.012;
-          }
+          // Camera beat bop handled against targetBaseZoom below
         }
         if (!inEnding && !audioEnded && typeof SpookyLightningController !== 'undefined') {
           SpookyLightningController.update(beat, dt, song);
         }
-        const zoomLerpAlpha = 1 - Math.exp(-10 * dt);
-        GameState.cameraZoom += (baseCameraZoom - GameState.cameraZoom) * zoomLerpAlpha;
+        const targetBaseZoom = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom) && CameraController.zoom > 0)
+          ? CameraController.zoom
+          : baseCameraZoom;
+        const isZoomTweening = typeof CameraController !== 'undefined' &&
+          Array.isArray(CameraController.tweens) &&
+          CameraController.tweens.some(tw => tw.prop === 'zoom');
+
+        if (isZoomTweening) {
+          lastBeatForZoom = beat;
+          GameState.cameraZoom = targetBaseZoom;
+        } else {
+          if (!inEnding && !audioEnded && beat !== lastBeatForZoom && beat >= 0) {
+            lastBeatForZoom = beat;
+            if (beat % 4 === 0) {
+              GameState.cameraZoom = targetBaseZoom * 1.015;
+            } else {
+              GameState.cameraZoom = targetBaseZoom * 1.005;
+            }
+          }
+          const zoomLerpAlpha = 1 - Math.exp(-10 * dt);
+          GameState.cameraZoom += (targetBaseZoom - GameState.cameraZoom) * zoomLerpAlpha;
+        }
 
         // Pose Timers
         if (GameState.bfPoseTimer > 0) {
@@ -3344,12 +3366,15 @@
       const effectiveCamSpeed = baseStageCamSpeed * (Number(GameState.camSpeedMult) > 0 ? Number(GameState.camSpeedMult) : 1) * centerSpeedMult;
       const camLerp = Math.min(1, Math.max(0, 1 - Math.exp(-effectiveCamSpeed * dt)));
 
+      if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
+        CameraController.update(stageNowSec, Boolean(GameState.paused));
+      }
+
       const hasPosTween = typeof CameraController !== 'undefined' &&
         Array.isArray(CameraController.tweens) &&
         CameraController.tweens.some(tw => tw.prop === 'x' || tw.prop === 'y');
 
       if (hasPosTween) {
-        CameraController.update(stageNowSec, Boolean(GameState.paused));
         GameState.camX = CameraController.x;
         GameState.camY = CameraController.y;
         GameState.targetCamX = CameraController.x;
@@ -3361,10 +3386,11 @@
           CameraController.x = GameState.camX;
           CameraController.y = GameState.camY;
         }
-      } else if (typeof CameraController !== 'undefined' && typeof CameraController.update === 'function') {
-        CameraController.update(stageNowSec, Boolean(GameState.paused || countdownMode));
-        GameState.camX = CameraController.x;
-        GameState.camY = CameraController.y;
+      }
+
+      if (countdownMode && typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom) && CameraController.zoom > 0) {
+        const introZoomLerp = 1 - Math.exp(-10 * dt);
+        GameState.cameraZoom += (CameraController.zoom - GameState.cameraZoom) * introZoomLerp;
       }
 
       const camX = Number.isFinite(GameState.camX) ? GameState.camX : 640;
@@ -3705,9 +3731,11 @@
       const hbY = downscroll ? Math.round(36 * hudScale) : viewH - Math.round(58 * hudScale);
 
       ctx.save();
-      const baseCameraZoom = getStageCameraZoom(song);
-      const zoomPulse = baseCameraZoom > 0 ? GameState.cameraZoom / baseCameraZoom - 1 : 0;
-      const iconPulse = (1 + zoomPulse * 4) * hudScale;
+      const activeBaseZoom = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.zoom) && CameraController.zoom > 0)
+        ? CameraController.zoom
+        : getStageCameraZoom(song);
+      const zoomPulse = activeBaseZoom > 0 ? Math.max(0, GameState.cameraZoom / activeBaseZoom - 1) : 0;
+      const iconPulse = Math.max(0.5, 1 + zoomPulse * 2.5) * hudScale;
       if (typeof HealthbarTweenController !== 'undefined') {
         HealthbarTweenController.update(Boolean(GameState.paused || countdownMode));
       }
@@ -3886,8 +3914,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
       switchScreen('editor');
@@ -3902,8 +3935,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      startGameplay();
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      startGameplay();
     });
     document.getElementById('btn-pause-editor').addEventListener('click', () => {
       GameState.starting = false;
@@ -3915,8 +3953,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
       switchScreen('editor');
@@ -3929,8 +3972,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
       switchScreen('menu');
@@ -3941,16 +3989,26 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      startGameplay();
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      startGameplay();
     });
     document.getElementById('btn-res-share').addEventListener('click', () => {
       StageElementTweenController.reset();
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      switchScreen('menu');
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      switchScreen('menu');
       generateShareExportCode();
       showMenuPanel('panel-share');
     });
@@ -3959,8 +4017,13 @@
       if (typeof StageShaderTweenController !== 'undefined') StageShaderTweenController.reset();
       GameState.runtimeIconOverrides = {};
       if (typeof HealthbarTweenController !== 'undefined') HealthbarTweenController.reset();
-      if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
-      switchScreen('menu');
+if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.reset(AppState.activeSong);
+      if (typeof CameraController !== 'undefined') {
+        CameraController.reset(AppState.activeSong);
+        GameState.cameraZoom = CameraController.zoom;
+        GameState.camX = CameraController.x;
+        GameState.camY = CameraController.y;
+      }      switchScreen('menu');
     });
 
     // Mobile Touch Lane Buttons (Pointer Events cover iPadOS Safari + Pencil/Touch + Mouse)

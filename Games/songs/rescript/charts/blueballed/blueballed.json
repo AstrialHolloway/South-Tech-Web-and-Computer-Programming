@@ -1,9 +1,9 @@
 {
   "v": 1,
   "title": "Blueballed",
-  "opponent": "CBF",
-  "category": "Base Game FNF",
-  "difficultyNum": 20,
+  "opponent": "B0YfR13Nd",
+  "category": "Rescript",
+  "difficultyNum": "??",
   "difficultyName": "Normal",
   "bpm": 173,
   "duration": 296,
@@ -4978,35 +4978,40 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 102659,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 102659,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 102659,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 102832,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 103006,
@@ -5020,7 +5025,8 @@
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 103266,
@@ -5034,14 +5040,16 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 103526,
       "lane": 2,
       "side": 0,
       "sustain": 260,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 103699,
@@ -5062,147 +5070,168 @@
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 104220,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 104480,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 104740,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 104913,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105087,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105130,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105173,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105217,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105260,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105303,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105347,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105434,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105607,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 105780,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 106127,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 106301,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 106647,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 106821,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 106994,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 107168,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 107341,
@@ -5217,28 +5246,32 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 107688,
       "lane": 3,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 108035,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 108208,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 108382,
@@ -5252,7 +5285,8 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 108728,
@@ -5413,56 +5447,64 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 113931,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 114104,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 114277,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 114624,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 114798,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 114971,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 115145,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 115145,
@@ -5477,119 +5519,136 @@
       "lane": 0,
       "side": 0,
       "sustain": 260,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116012,
       "lane": 2,
       "side": 0,
       "sustain": 260,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116358,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116532,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116532,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116705,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 116879,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117052,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117225,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117225,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117312,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117399,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117572,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117746,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 117919,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 118092,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 118266,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 118439,
@@ -5781,42 +5840,48 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 125202,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 125376,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 125723,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 125896,
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 126069,
       "lane": 0,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 126243,
@@ -5839,84 +5904,96 @@
       "lane": 1,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 126763,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 126763,
       "lane": 2,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 127110,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 127110,
       "lane": 0,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 127457,
       "lane": 1,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 127803,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 127803,
       "lane": 3,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 128150,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 128150,
       "lane": 0,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 128497,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 128497,
       "lane": 1,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 128844,
@@ -5939,49 +6016,56 @@
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 129191,
       "lane": 3,
       "side": 0,
       "sustain": 87,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 129538,
       "lane": 2,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 129538,
       "lane": 1,
       "side": 0,
       "sustain": 173,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 129884,
       "lane": 3,
       "side": 0,
       "sustain": 0,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 129884,
       "lane": 0,
       "side": 0,
       "sustain": 260,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 130405,
       "lane": 2,
       "side": 0,
       "sustain": 260,
-      "lineId": "opponent"
+      "lineId": "opponent",
+      "type": "suffix:-alt2"
     },
     {
       "time": 130578,
@@ -13571,7 +13655,8 @@
       "animation": "BF dies instance ",
       "forced": true,
       "revertToIdle": true,
-      "context": "NONE"
+      "context": "NONE",
+      "holdFirstFrameBefore": true
     },
     {
       "time": -2427.746,
@@ -13585,7 +13670,7 @@
       "stopSounds": false
     },
     {
-      "time": 693.642,
+      "time": 0,
       "type": "strumline-editor",
       "lineId": "opponent",
       "strumLineId": "opponent",
@@ -13596,10 +13681,10 @@
       "editOpacity": true,
       "opacity": 1,
       "opacityEase": "linear",
-      "opacitySpeed": 1.9
+      "opacitySpeed": 2.75
     },
     {
-      "time": 693.642,
+      "time": 0,
       "type": "strumline-editor",
       "lineId": "opponent",
       "strumLineId": "player",
@@ -13610,10 +13695,10 @@
       "editOpacity": true,
       "opacity": 1,
       "opacityEase": "linear",
-      "opacitySpeed": 1.9
+      "opacitySpeed": 2.75
     },
     {
-      "time": 693.642,
+      "time": 0,
       "type": "icon-change",
       "lineId": "opponent",
       "changeIcon": false,
@@ -13623,7 +13708,82 @@
       "changeHealthbarOpacity": true,
       "hbOpacity": 1,
       "hbEase": "linear",
-      "hbDuration": 1.9
+      "hbDuration": 2.75
+    },
+    {
+      "time": 0,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-player",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 2.75,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 1024,
+      "newY": 518,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 0,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-opponent",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 2.75,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 256,
+      "newY": 518,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 0,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 2.75,
+      "ease": "expoOut"
+    },
+    {
+      "time": 0,
+      "type": "change-shader",
+      "lineId": "opponent",
+      "animation": "animation",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "stageItemIds": [
+        "char-gf"
+      ],
+      "stageItemId": "char-gf",
+      "bloomEnabled": true,
+      "tintEnabled": true,
+      "rimEnabled": true,
+      "ignoreBlack": true,
+      "blend": "add",
+      "changeColorFx": true,
+      "blur": 2.5,
+      "duration": 2.75
     },
     {
       "time": 2948,
@@ -13675,11 +13835,87 @@
       "camSpeed": 1
     },
     {
+      "time": 35289,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.7,
+      "duration": 1.7,
+      "ease": "expoIn"
+    },
+    {
       "time": 36069,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 36069,
+      "type": "camera-flash",
+      "lineId": "opponent",
+      "color": "#ffffff",
+      "duration": 0.5,
+      "reversed": false
+    },
+    {
+      "time": 36069,
+      "type": "change-shader",
+      "lineId": "opponent",
+      "animation": "animation",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "stageItemIds": [
+        "char-opponent",
+        "char-player",
+        "char-gf"
+      ],
+      "stageItemId": "char-opponent",
+      "bloomEnabled": true,
+      "tintEnabled": true,
+      "rimEnabled": true,
+      "ignoreBlack": true,
+      "blend": "hard-light",
+      "changeBloom": false,
+      "changeColorFx": false,
+      "contrast": 55,
+      "saturation": -35,
+      "brightness": -10,
+      "changeRim": false,
+      "rimAngle": -155,
+      "rimDistance": 5,
+      "rimIntensity": 0.95,
+      "rimFeather": 1,
+      "rimThreshold": 0.18,
+      "rimColor": "#ff1e1e",
+      "changeBlend": true,
+      "duration": 0,
+      "changeTint": false,
+      "tintColor": "#2b0a0a",
+      "tintAlpha": 0.15
+    },
+    {
+      "time": 36069,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798325656894-86",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 640,
+      "newY": 360,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
     },
     {
       "time": 39190.751,
@@ -13719,6 +13955,52 @@
       "camSpeed": 1
     },
     {
+      "time": 58266,
+      "type": "change-shader",
+      "lineId": "opponent",
+      "animation": "animation",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "stageItemIds": [
+        "char-gf",
+        "char-player",
+        "char-opponent"
+      ],
+      "stageItemId": "char-gf",
+      "bloomEnabled": true,
+      "tintEnabled": true,
+      "rimEnabled": true,
+      "ignoreBlack": true,
+      "blend": "normal",
+      "revertAllShaders": false,
+      "duration": 0,
+      "changeBlend": true
+    },
+    {
+      "time": 58266,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798325656894-86",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 640,
+      "newY": 360,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
       "time": 62428,
       "type": "character-focus",
       "lineId": "player",
@@ -13745,6 +14027,63 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 69364,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798326470718-972",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -450,
+      "newY": -250,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 69364,
+      "type": "change-shader",
+      "lineId": "opponent",
+      "animation": "animation",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "stageItemIds": [
+        "char-opponent",
+        "char-player"
+      ],
+      "stageItemId": "char-opponent",
+      "bloomEnabled": true,
+      "tintEnabled": true,
+      "rimEnabled": true,
+      "ignoreBlack": true,
+      "blend": "hard-light",
+      "duration": 0,
+      "changeColorFx": false,
+      "contrast": 45,
+      "saturation": -25,
+      "brightness": -15,
+      "hue": -10,
+      "changeTint": false,
+      "tintColor": "#1e2952",
+      "changeRim": false,
+      "rimColor": "#ff4d79",
+      "rimAngle": -135,
+      "rimDistance": 5,
+      "rimIntensity": 0.85,
+      "rimThreshold": 0.15,
+      "changeBlend": true
     },
     {
       "time": 76301,
@@ -13789,6 +14128,52 @@
       "camSpeed": 1
     },
     {
+      "time": 102659,
+      "type": "change-shader",
+      "lineId": "opponent",
+      "animation": "animation",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE",
+      "stageItemIds": [
+        "char-gf",
+        "char-player",
+        "char-opponent"
+      ],
+      "stageItemId": "char-gf",
+      "bloomEnabled": true,
+      "tintEnabled": true,
+      "rimEnabled": true,
+      "ignoreBlack": true,
+      "blend": "normal",
+      "revertAllShaders": false,
+      "duration": 0,
+      "changeBlend": true
+    },
+    {
+      "time": 102659,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798326470718-972",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -450,
+      "newY": -250,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
       "time": 108208,
       "type": "character-focus",
       "lineId": "player",
@@ -13826,7 +14211,7 @@
     {
       "time": 134566,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -13836,8 +14221,107 @@
       "lineId": "opponent",
       "animation": "transition ",
       "forced": true,
-      "revertToIdle": true,
+      "revertToIdle": false,
       "context": "NONE"
+    },
+    {
+      "time": 135941,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-opponent",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 256,
+      "newY": 518,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 135941,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-strumline-4",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 300,
+      "newY": 500,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 135941,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 135941,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "group:grp-my53z1n9-aclu",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": true,
+      "newX": 0,
+      "newY": 0,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 135941,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-gf",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 666,
+      "newY": 330,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
     },
     {
       "time": 138728.324,
@@ -13863,7 +14347,7 @@
     {
       "time": 145665,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -13873,8 +14357,107 @@
       "lineId": "strumline-4",
       "animation": "Tran",
       "forced": true,
-      "revertToIdle": true,
+      "revertToIdle": false,
       "context": "NONE"
+    },
+    {
+      "time": 147040,
+      "type": "stage-event",
+      "lineId": "strumline-4",
+      "stageItemId": "char-strumline-4",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 300,
+      "newY": 500,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 147040,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-strumline-5",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 300,
+      "newY": 575,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 147040,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 147040,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "group:grp-my53z1n9-aclu",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": true,
+      "newX": 0,
+      "newY": 0,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 147040,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-gf",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 666,
+      "newY": 330,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
     },
     {
       "time": 152601,
@@ -13900,7 +14483,7 @@
     {
       "time": 167861,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -13910,8 +14493,61 @@
       "lineId": "strumline-5",
       "animation": "Tran",
       "forced": true,
-      "revertToIdle": true,
+      "revertToIdle": false,
       "context": "NONE"
+    },
+    {
+      "time": 169152.667,
+      "type": "stage-event",
+      "lineId": "strumline-5",
+      "stageItemId": "char-strumline-5",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 300,
+      "newY": 575,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 169152.667,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "char-strumline-6",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 305,
+      "newY": 535,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0
+    },
+    {
+      "time": 169152.667,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
     },
     {
       "time": 174798,
@@ -13937,9 +14573,18 @@
     {
       "time": 190058,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "center",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 190058,
+      "type": "play-animation",
+      "lineId": "strumline-6",
+      "animation": "Tran",
+      "forced": true,
+      "revertToIdle": false,
+      "context": "NONE"
     },
     {
       "time": 191445,
@@ -14096,6 +14741,9 @@
       "camSpeed": 1
     }
   ],
+  "customNoteTypes": [
+    "-alt2"
+  ],
   "strumLines": [
     {
       "id": "opponent",
@@ -14124,7 +14772,8 @@
       "playable": true,
       "preset": "custom",
       "characterName": "custom",
-      "opacity": 1
+      "opacity": 1,
+      "audioTrackId": ""
     },
     {
       "id": "strumline-4",
@@ -14167,30 +14816,189 @@
       "name": "Vocals",
       "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/songs/Blueballed/Voices.ogg",
       "fileName": "",
-      "strumLineId": "player"
+      "strumLineId": ""
     }
   ],
+  "unlisted": true,
   "introDuration": 2.5,
   "skipCountdownAfterIntro": true,
   "showUiAfterIntro": false,
   "startIntroNoUi": true,
+  "customNoteSkin": {
+    "version": 1,
+    "type": "noteSkin",
+    "name": "Custom Note Skin",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.png",
+    "scale": 1,
+    "fps": 24,
+    "noAntialias": false,
+    "prefixes": {
+      "note": {
+        "left": "purple",
+        "down": "blue",
+        "up": "green",
+        "right": "red"
+      },
+      "static": {
+        "left": "arrowLEFT",
+        "down": "arrowDOWN",
+        "up": "arrowUP",
+        "right": "arrowRIGHT"
+      },
+      "press": {
+        "left": "left press",
+        "down": "down press",
+        "up": "up press",
+        "right": "right press"
+      },
+      "confirm": {
+        "left": "left confirm",
+        "down": "down confirm",
+        "up": "up confirm",
+        "right": "right confirm"
+      },
+      "holdPiece": {
+        "left": "purple hold piece",
+        "down": "blue hold piece",
+        "up": "green hold piece",
+        "right": "red hold piece"
+      },
+      "holdEnd": {
+        "left": "pruple end hold",
+        "down": "blue hold end",
+        "up": "green hold end",
+        "right": "red hold end"
+      }
+    },
+    "offsets": {
+      "note": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "static": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "press": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          -1
+        ]
+      },
+      "confirm": {
+        "left": [
+          -1,
+          0
+        ],
+        "down": [
+          1,
+          1
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          -1,
+          0
+        ]
+      },
+      "holdPiece": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdEnd": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    }
+  },
   "customStage": {
     "modified": true,
     "theme": "main",
     "allowCameraMovement": false,
-    "cameraZoom": 1,
+    "cameraZoom": 2.2,
     "cameraPositions": {
       "opponent": {
-        "x": 460,
-        "y": 360
+        "x": 270,
+        "y": 170
       },
       "center": {
-        "x": 640,
-        "y": 360
+        "x": 675,
+        "y": 150
       },
       "player": {
-        "x": 820,
-        "y": 360
+        "x": 1030,
+        "y": 170
       }
     },
     "items": [
@@ -14212,21 +15020,1643 @@
         "zIndex": 1
       },
       {
+        "id": "st-sprite-1798325656894-86",
+        "type": "spritesheet",
+        "name": "City 1",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/city.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/city.png",
+        "animations": {
+          "City": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0000"
+            },
+            {
+              "x": 0,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0001"
+            },
+            {
+              "x": 0,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0002"
+            },
+            {
+              "x": 0,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0003"
+            },
+            {
+              "x": 0,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0004"
+            },
+            {
+              "x": 1848,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0005"
+            },
+            {
+              "x": 3696,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0006"
+            },
+            {
+              "x": 5544,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0007"
+            },
+            {
+              "x": 1848,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0008"
+            },
+            {
+              "x": 3696,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0009"
+            },
+            {
+              "x": 5544,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0010"
+            },
+            {
+              "x": 1848,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0011"
+            },
+            {
+              "x": 1848,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0012"
+            },
+            {
+              "x": 1848,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0013"
+            },
+            {
+              "x": 3696,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0014"
+            },
+            {
+              "x": 5544,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0015"
+            },
+            {
+              "x": 3696,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0016"
+            },
+            {
+              "x": 5544,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0017"
+            },
+            {
+              "x": 3696,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0018"
+            }
+          ]
+        },
+        "defaultAnimation": "City",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": -450,
+        "y": -250,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": 0,
+        "opacity": 0,
+        "_startedAt": 7966.208099999998,
+        "scrollX": 0.1,
+        "scrollY": 0.1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 2,
+        "animationPrefixes": {
+          "City": "City"
+        },
+        "atlasFrames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0000"
+          },
+          {
+            "x": 0,
+            "y": 1100,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0001"
+          },
+          {
+            "x": 0,
+            "y": 2200,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0002"
+          },
+          {
+            "x": 0,
+            "y": 3300,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0003"
+          },
+          {
+            "x": 0,
+            "y": 4400,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0004"
+          },
+          {
+            "x": 1848,
+            "y": 0,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0005"
+          },
+          {
+            "x": 3696,
+            "y": 0,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0006"
+          },
+          {
+            "x": 5544,
+            "y": 0,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0007"
+          },
+          {
+            "x": 1848,
+            "y": 1100,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0008"
+          },
+          {
+            "x": 3696,
+            "y": 1100,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0009"
+          },
+          {
+            "x": 5544,
+            "y": 1100,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0010"
+          },
+          {
+            "x": 1848,
+            "y": 2200,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0011"
+          },
+          {
+            "x": 1848,
+            "y": 3300,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0012"
+          },
+          {
+            "x": 1848,
+            "y": 4400,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0013"
+          },
+          {
+            "x": 3696,
+            "y": 2200,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0014"
+          },
+          {
+            "x": 5544,
+            "y": 2200,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0015"
+          },
+          {
+            "x": 3696,
+            "y": 3300,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0016"
+          },
+          {
+            "x": 5544,
+            "y": 3300,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0017"
+          },
+          {
+            "x": 3696,
+            "y": 4400,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "City0018"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "_animKeys": [
+          "City"
+        ],
+        "_animKeysRef": {
+          "City": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0000"
+            },
+            {
+              "x": 0,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0001"
+            },
+            {
+              "x": 0,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0002"
+            },
+            {
+              "x": 0,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0003"
+            },
+            {
+              "x": 0,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0004"
+            },
+            {
+              "x": 1848,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0005"
+            },
+            {
+              "x": 3696,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0006"
+            },
+            {
+              "x": 5544,
+              "y": 0,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0007"
+            },
+            {
+              "x": 1848,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0008"
+            },
+            {
+              "x": 3696,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0009"
+            },
+            {
+              "x": 5544,
+              "y": 1100,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0010"
+            },
+            {
+              "x": 1848,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0011"
+            },
+            {
+              "x": 1848,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0012"
+            },
+            {
+              "x": 1848,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0013"
+            },
+            {
+              "x": 3696,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0014"
+            },
+            {
+              "x": 5544,
+              "y": 2200,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0015"
+            },
+            {
+              "x": 3696,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0016"
+            },
+            {
+              "x": 5544,
+              "y": 3300,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0017"
+            },
+            {
+              "x": 3696,
+              "y": 4400,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "City0018"
+            }
+          ]
+        },
+        "cornerRadius": 0,
+        "originTopLeft": true
+      },
+      {
+        "id": "st-sprite-1798326470718-972",
+        "type": "spritesheet",
+        "name": "City 2",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/city2.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/city2.png",
+        "animations": {
+          "city": [
+            {
+              "x": 1,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0000"
+            },
+            {
+              "x": 1,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0001"
+            },
+            {
+              "x": 1852,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0002"
+            },
+            {
+              "x": 1852,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0003"
+            },
+            {
+              "x": 1852,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0004"
+            },
+            {
+              "x": 1,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0005"
+            },
+            {
+              "x": 1852,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0006"
+            },
+            {
+              "x": 1,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0007"
+            },
+            {
+              "x": 1852,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0008"
+            },
+            {
+              "x": 1852,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0009"
+            },
+            {
+              "x": 3703,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0010"
+            },
+            {
+              "x": 3703,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0011"
+            },
+            {
+              "x": 3703,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0012"
+            },
+            {
+              "x": 3703,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0013"
+            },
+            {
+              "x": 1,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0014"
+            },
+            {
+              "x": 1,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0015"
+            },
+            {
+              "x": 1852,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0016"
+            }
+          ]
+        },
+        "defaultAnimation": "city",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": -450,
+        "y": -250,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": 0,
+        "opacity": 0,
+        "_startedAt": 7966.208099999998,
+        "scrollX": 0.1,
+        "scrollY": 0.1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "animationPrefixes": {
+          "city": "city"
+        },
+        "atlasFrames": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0000"
+          },
+          {
+            "x": 1,
+            "y": 1104,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0001"
+          },
+          {
+            "x": 1852,
+            "y": 1,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0002"
+          },
+          {
+            "x": 1852,
+            "y": 1,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0003"
+          },
+          {
+            "x": 1852,
+            "y": 1104,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0004"
+          },
+          {
+            "x": 1,
+            "y": 2207,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0005"
+          },
+          {
+            "x": 1852,
+            "y": 2207,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0006"
+          },
+          {
+            "x": 1,
+            "y": 3310,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0007"
+          },
+          {
+            "x": 1852,
+            "y": 3310,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0008"
+          },
+          {
+            "x": 1852,
+            "y": 3310,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0009"
+          },
+          {
+            "x": 3703,
+            "y": 1,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0010"
+          },
+          {
+            "x": 3703,
+            "y": 1104,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0011"
+          },
+          {
+            "x": 3703,
+            "y": 2207,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0012"
+          },
+          {
+            "x": 3703,
+            "y": 3310,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0013"
+          },
+          {
+            "x": 1,
+            "y": 4413,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0014"
+          },
+          {
+            "x": 1,
+            "y": 4413,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0015"
+          },
+          {
+            "x": 1852,
+            "y": 4413,
+            "width": 1848,
+            "height": 1100,
+            "rawWidth": 1848,
+            "rawHeight": 1100,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1850,
+            "frameHeight": 1102,
+            "name": "city0016"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "_animKeys": [
+          "city"
+        ],
+        "_animKeysRef": {
+          "city": [
+            {
+              "x": 1,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0000"
+            },
+            {
+              "x": 1,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0001"
+            },
+            {
+              "x": 1852,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0002"
+            },
+            {
+              "x": 1852,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0003"
+            },
+            {
+              "x": 1852,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0004"
+            },
+            {
+              "x": 1,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0005"
+            },
+            {
+              "x": 1852,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0006"
+            },
+            {
+              "x": 1,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0007"
+            },
+            {
+              "x": 1852,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0008"
+            },
+            {
+              "x": 1852,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0009"
+            },
+            {
+              "x": 3703,
+              "y": 1,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0010"
+            },
+            {
+              "x": 3703,
+              "y": 1104,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0011"
+            },
+            {
+              "x": 3703,
+              "y": 2207,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0012"
+            },
+            {
+              "x": 3703,
+              "y": 3310,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0013"
+            },
+            {
+              "x": 1,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0014"
+            },
+            {
+              "x": 1,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0015"
+            },
+            {
+              "x": 1852,
+              "y": 4413,
+              "width": 1848,
+              "height": 1100,
+              "rawWidth": 1848,
+              "rawHeight": 1100,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1850,
+              "frameHeight": 1102,
+              "name": "city0016"
+            }
+          ]
+        },
+        "cornerRadius": 0,
+        "originTopLeft": true,
+        "zIndex": 3
+      },
+      {
         "id": "char-gf",
         "type": "character",
         "role": "custom",
         "lineId": "gf",
-        "name": "GF Character",
-        "x": 640,
-        "y": 500,
-        "scaleX": 1,
-        "scaleY": 1,
+        "name": "BF Dead",
+        "x": 666,
+        "y": 330,
+        "scaleX": 0.6,
+        "scaleY": 0.6,
         "scrollX": 1,
         "scrollY": 1,
         "opacity": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 2
+        "zIndex": 4,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.25,
+          "bloomEnabled": false,
+          "bloomIntensity": 0.45,
+          "bloomRadius": 16,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 4,
+          "rimFeather": 1.5,
+          "rimAngle": -90,
+          "rimThreshold": 0.1,
+          "ignoreBlack": true
+        }
       },
       {
         "id": "char-strumline-6",
@@ -14240,10 +16670,10 @@
         "scaleY": 1,
         "scrollX": 1,
         "scrollY": 1,
-        "opacity": 1,
+        "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 3,
+        "zIndex": 5,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -14259,10 +16689,28 @@
         "scaleY": 1,
         "scrollX": 1,
         "scrollY": 1,
-        "opacity": 1,
+        "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 4,
+        "zIndex": 6,
+        "rotation": 0,
+        "cornerRadius": 0
+      },
+      {
+        "id": "st-image-1798330850553-772",
+        "type": "image",
+        "name": "stageBG",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/Dad/bg.png",
+        "x": 640,
+        "y": 360,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 7,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -14278,10 +16726,10 @@
         "scaleY": 1,
         "scrollX": 1,
         "scrollY": 1,
-        "opacity": 1,
+        "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 5,
+        "zIndex": 8,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -14294,12 +16742,12 @@
         "y": 518,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1,
+        "opacity": 0,
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 6,
+        "zIndex": 9,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -14312,16 +16760,64 @@
         "y": 518,
         "scaleX": 1,
         "scaleY": 1,
-        "opacity": 1,
+        "opacity": 0,
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 7,
+        "zIndex": 10,
+        "rotation": 0,
+        "cornerRadius": 0
+      },
+      {
+        "id": "st-image-1798330909127-415",
+        "type": "image",
+        "name": "curtain",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/Dad/curtains.png",
+        "x": 640,
+        "y": 360,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 11,
+        "rotation": 0,
+        "cornerRadius": 0
+      },
+      {
+        "id": "st-image-1798330925953-15",
+        "type": "image",
+        "name": "scaffolding",
+        "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/Dad/scafolding.png",
+        "x": 699,
+        "y": -1,
+        "scaleX": 1,
+        "scaleY": 1,
+        "opacity": 0,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 12,
         "rotation": 0,
         "cornerRadius": 0
       }
-    ]
+    ],
+    "groups": [
+      {
+        "id": "grp-my53z1n9-aclu",
+        "name": "Stage1",
+        "itemIds": [
+          "st-image-1798330925953-15",
+          "st-image-1798330909127-415",
+          "st-image-1798330850553-772"
+        ]
+      }
+    ],
+    "cameraSpeed": 2.3
   },
   "characterPresets": {
     "opponent": "gh-char:rescript/characters/cbfrsc.json",
