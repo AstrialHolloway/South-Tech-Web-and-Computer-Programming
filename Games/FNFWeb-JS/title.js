@@ -101,7 +101,7 @@
     // =========================================================================
     // 12. BETA WARNING POPUP (Toggle isBeta to false for non-beta releases)
     // =========================================================================
-    var isBeta = true;
+    var isBeta = false;
 
     (function initBetaWarning() {
       if (!isBeta) return;
