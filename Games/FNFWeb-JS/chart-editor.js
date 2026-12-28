@@ -1500,7 +1500,7 @@
         noteView.insertAdjacentElement('afterend', splashView);
         const ALL_STUDIO_TABS = new Array('chart', 'stage', 'char', 'icon', 'note', 'splash');
         window.switchStudioTab = function(tab) {
-          if (tab !== 'chart') {
+          if (tab !== 'chart' && tab !== 'stage') {
             if (typeof closeCodenameEventPopover === 'function') closeCodenameEventPopover();
             if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
           }
@@ -4989,6 +4989,20 @@ applyFnfIconEditorLayout();
       }
     });
 
+    function clampCodenameEventPopoverPosition() {
+      const pop = document.getElementById('codename-event-popover');
+      if (!pop || pop.classList.contains('hidden')) return;
+      const margin = 12;
+      const rect = pop.getBoundingClientRect();
+      const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+      const curLeft = parseFloat(pop.style.left) || rect.left || margin;
+      const curTop = parseFloat(pop.style.top) || rect.top || margin;
+      pop.style.left = `${Math.max(margin, Math.min(maxLeft, Math.round(curLeft)))}px`;
+      pop.style.top = `${Math.max(margin, Math.min(maxTop, Math.round(curTop)))}px`;
+      pop.style.maxHeight = `${Math.max(220, window.innerHeight - margin * 2)}px`;
+    }
+
     function closeCodenameEventPopover() {
       activeEventEditTime = null;
       const pop = document.getElementById('codename-event-popover');
@@ -5091,6 +5105,7 @@ applyFnfIconEditorLayout();
       pop.style.left = `${left}px`;
       pop.style.top = `${top}px`;
       renderCodenameEventPopover();
+      clampCodenameEventPopoverPosition();
     }
 
     function renderCodenameEventPopover() {
@@ -5371,6 +5386,8 @@ applyFnfIconEditorLayout();
         delete currentEvent.mirrorIncludeHud;
         delete currentEvent.allowCameraMovement;
         delete currentEvent.camSpeed;
+        delete currentEvent.camOffsetX;
+        delete currentEvent.camOffsetY;
         delete currentEvent.numSawblades;
         delete currentEvent.gapBeats;
         delete currentEvent.gapMs;
@@ -5407,6 +5424,9 @@ applyFnfIconEditorLayout();
         delete currentEvent.ignoreBlack;
         delete currentEvent.changeBlend;
         delete currentEvent.blend;
+        delete currentEvent.changeStatic;
+        delete currentEvent.staticEnabled;
+        delete currentEvent.staticIntensity;
         delete currentEvent.changeIcon;
         delete currentEvent.targetIconLineId;
         delete currentEvent.sourceIconLineId;
@@ -6517,10 +6537,52 @@ applyFnfIconEditorLayout();
         speedWrap.classList.toggle('hidden', !allowCamChk.checked);
         formBody.appendChild(speedWrap);
 
+        const offsetWrap = document.createElement('div');
+        offsetWrap.className = 'grid grid-cols-2 gap-1.5';
+        const makeFocusOffset = (labelText, key) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'block space-y-1 text-xs text-slate-200';
+          wrap.appendChild(document.createTextNode(labelText));
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.step = '5';
+          inp.placeholder = '0';
+          inp.value = Number.isFinite(Number(currentEvent[key])) && Number(currentEvent[key]) !== 0
+            ? Number(currentEvent[key])
+            : '';
+          inp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+          inp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+          inp.addEventListener('input', () => {
+            const parsed = parseFloat(inp.value);
+            if (Number.isFinite(parsed) && parsed !== 0) currentEvent[key] = parsed;
+            else delete currentEvent[key];
+          });
+          inp.addEventListener('change', () => {
+            const parsed = parseFloat(inp.value);
+            if (Number.isFinite(parsed) && parsed !== 0) {
+              currentEvent[key] = parsed;
+              inp.value = parsed;
+            } else {
+              delete currentEvent[key];
+              inp.value = '';
+            }
+            scheduleStudioDraftSave();
+          });
+          wrap.appendChild(inp);
+          return wrap;
+        };
+        offsetWrap.append(
+          makeFocusOffset('Cam Offset X', 'camOffsetX'),
+          makeFocusOffset('Cam Offset Y', 'camOffsetY')
+        );
+        offsetWrap.classList.toggle('hidden', !allowCamChk.checked);
+        formBody.appendChild(offsetWrap);
+
         allowCamChk.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.allowCameraMovement = allowCamChk.checked;
           speedWrap.classList.toggle('hidden', !allowCamChk.checked);
+          offsetWrap.classList.toggle('hidden', !allowCamChk.checked);
           scheduleStudioDraftSave();
         });
       } else if (
@@ -7730,7 +7792,7 @@ applyFnfIconEditorLayout();
           song.customStage = createDefaultStageData(song);
         }
         const stageItems = song.customStage.items.filter(
-          it => it && ['image', 'spritesheet', 'character'].includes(it.type)
+          it => it && ['image', 'spritesheet', 'character', 'shape'].includes(it.type)
         );
         const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
 
@@ -8034,6 +8096,13 @@ body.append(topRow, grid, makeCheck('Keep Black Lineart Dark', 'ignoreBlack', tr
           body.appendChild(wrap);
         }));
 
+        shaderContainer.appendChild(buildShaderSection('Change TV Static? (static.frag)', 'changeStatic', 'border-cyan-500/40', body => {
+          body.append(
+            makeCheck('Enable TV Static', 'staticEnabled', true),
+            makeNum('Static Opacity / Mix (0–1)', 'staticIntensity', 1.0, { min: '0', max: '1', step: '0.05' })
+          );
+        }));
+
 const syncRevertAllVisibility = () => {
   const isRevert = Boolean(currentEvent.revertAllShaders);
   targetWrap.classList.toggle('hidden', isRevert);
@@ -8334,6 +8403,7 @@ formBody.appendChild(shaderContainer);
   formBody.appendChild(box);
 }
 scheduleStudioDraftSave();
+      clampCodenameEventPopoverPosition();
     }
 
     function syncEventControls() {
@@ -9181,12 +9251,41 @@ scheduleStudioDraftSave();
 
       if (EditorState.activeTab === 'stage') {
         renderStageEditorCanvas();
+        const curStageMs = MediaController.getCurrentTimeSec() * 1000;
+        updateEditorPreviewHitsoundPosition(curStageMs);
+        if (MediaController.isPlaying && typeof EventSoundController !== 'undefined' && AppState.activeSong) {
+          (AppState.activeSong.events || []).forEach(chartEvent => {
+            if (!chartEvent || chartEvent.type !== 'play-sound') return;
+            if (EditorState.previewSoundEvents.has(chartEvent)) return;
+            if (chartEvent.time <= curStageMs && curStageMs - chartEvent.time <= 120) {
+              EditorState.previewSoundEvents.add(chartEvent);
+              EventSoundController.play(chartEvent, AppState.activeSong);
+            }
+          });
+        }
+        if (typeof renderStageEditorEventStrip === 'function' && AppState.activeSong) {
+          renderStageEditorEventStrip(AppState.activeSong, curStageMs);
+        }
+        if (typeof renderOpenChartStagePreviewWindow === 'function' && AppState.activeSong) {
+          renderOpenChartStagePreviewWindow(
+            AppState.activeSong,
+            getSongStrumLines(AppState.activeSong),
+            curStageMs
+          );
+        }
         EditorState.animId = requestAnimationFrame(editorLoop);
         return;
       }
 
       if (EditorState.activeTab === 'char') {
         renderCharEditorCanvas();
+        if (typeof renderOpenChartStagePreviewWindow === 'function' && AppState.activeSong) {
+          renderOpenChartStagePreviewWindow(
+            AppState.activeSong,
+            getSongStrumLines(AppState.activeSong),
+            MediaController.getCurrentTimeSec() * 1000
+          );
+        }
         EditorState.animId = requestAnimationFrame(editorLoop);
         return;
       }
@@ -9770,13 +9869,115 @@ scheduleStudioDraftSave();
         canvasWrap.appendChild(canvas);
 
         const footer = document.createElement('div');
-        footer.className = 'px-2.5 py-1 bg-[#141026] border-t border-slate-800 text-[10px] font-mono-code text-cyan-300 truncate text-center';
-        footer.textContent = 'ZOOM: 1.00× · CAM: (640, 360)';
+        footer.className = 'px-2.5 py-1.5 bg-[#141026] border-t border-slate-800 space-y-1 select-none';
 
+        const transportRow = document.createElement('div');
+        transportRow.className = 'flex items-center gap-1.5';
+
+        const playPauseBtn = document.createElement('button');
+        playPauseBtn.type = 'button';
+        playPauseBtn.title = 'Play / Pause song preview';
+        playPauseBtn.className = 'shrink-0 px-2 py-0.5 rounded bg-[#ff2a85] hover:bg-pink-500 text-white font-mono-code font-bold text-[10px]';
+        playPauseBtn.textContent = '▶';
+        playPauseBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (typeof MediaController === 'undefined') return;
+          if (MediaController.isPlaying) {
+            MediaController.pause();
+            const mainPlayBtn = document.getElementById('btn-ed-play');
+            if (mainPlayBtn) mainPlayBtn.textContent = '▶ PLAY';
+          } else {
+            const song = AppState.activeSong;
+            const durSec = MediaController.getDurationSec() || song?.duration || 60;
+            const introSec = Math.max(0, Number(song?.introDuration) || 0);
+            const endingSec = Math.max(0, Number(song?.endingDuration) || 0);
+            const minSec = -introSec;
+            const maxSec = durSec + endingSec;
+            let startSec = MediaController.getCurrentTimeSec();
+            if (startSec >= maxSec - 0.05) startSec = minSec;
+            MediaController.play(startSec);
+            const mainPlayBtn = document.getElementById('btn-ed-play');
+            if (mainPlayBtn) mainPlayBtn.textContent = '⏸ PAUSE';
+          }
+        });
+
+        const scrubInput = document.createElement('input');
+        scrubInput.type = 'range';
+        scrubInput.min = '0';
+        scrubInput.max = '60';
+        scrubInput.step = '0.01';
+        scrubInput.value = '0';
+        scrubInput.className = 'min-w-0 flex-1 h-1.5 accent-[#00f0ff] cursor-pointer';
+        scrubInput.addEventListener('input', (e) => {
+          e.stopPropagation();
+          if (typeof MediaController === 'undefined') return;
+          const nextSec = parseFloat(scrubInput.value);
+          if (!Number.isFinite(nextSec)) return;
+          MediaController.seek(nextSec);
+          const mainScrubber = document.getElementById('ed-timeline-scrubber');
+          if (mainScrubber) mainScrubber.value = nextSec;
+        });
+
+        const jumpToEventStep = (dir) => {
+          const song = AppState.activeSong;
+          if (!song || typeof MediaController === 'undefined') return;
+          const uniqueTimes = Array.from(new Set(
+            (Array.isArray(song.events) ? song.events : [])
+              .map(ev => Number(ev?.time))
+              .filter(t => Number.isFinite(t))
+          )).sort((a, b) => a - b);
+          if (!uniqueTimes.length) return;
+
+          const curMs = MediaController.getCurrentTimeSec() * 1000;
+          const EPS = 15;
+          let targetMs = null;
+          if (dir < 0) {
+            for (let i = uniqueTimes.length - 1; i >= 0; i--) {
+              if (uniqueTimes[i] < curMs - EPS) { targetMs = uniqueTimes[i]; break; }
+            }
+            if (targetMs === null) targetMs = uniqueTimes[0];
+          } else {
+            for (let i = 0; i < uniqueTimes.length; i++) {
+              if (uniqueTimes[i] > curMs + EPS) { targetMs = uniqueTimes[i]; break; }
+            }
+            if (targetMs === null) targetMs = uniqueTimes[uniqueTimes.length - 1];
+          }
+          const targetSec = targetMs / 1000;
+          MediaController.seek(targetSec);
+          const mainScrubber = document.getElementById('ed-timeline-scrubber');
+          if (mainScrubber) mainScrubber.value = targetSec;
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+        };
+
+        const prevEvBtn = document.createElement('button');
+        prevEvBtn.type = 'button';
+        prevEvBtn.title = 'Jump to previous event';
+        prevEvBtn.className = 'shrink-0 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-600 hover:text-black text-cyan-200 font-mono-code font-bold text-[10px]';
+        prevEvBtn.textContent = '⏮';
+        prevEvBtn.addEventListener('click', (e) => { e.stopPropagation(); jumpToEventStep(-1); });
+
+        const nextEvBtn = document.createElement('button');
+        nextEvBtn.type = 'button';
+        nextEvBtn.title = 'Jump to next event';
+        nextEvBtn.className = 'shrink-0 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-cyan-600 hover:text-black text-cyan-200 font-mono-code font-bold text-[10px]';
+        nextEvBtn.textContent = '⏭';
+        nextEvBtn.addEventListener('click', (e) => { e.stopPropagation(); jumpToEventStep(1); });
+
+        const timeReadout = document.createElement('span');
+        timeReadout.className = 'shrink-0 text-[10px] font-mono-code text-amber-300 tabular-nums';
+        timeReadout.textContent = '0:00.0';
+
+        transportRow.append(prevEvBtn, playPauseBtn, nextEvBtn, scrubInput, timeReadout);
+
+        const camInfoEl = document.createElement('div');
+        camInfoEl.className = 'text-[10px] font-mono-code text-cyan-300 truncate text-center';
+        camInfoEl.textContent = 'ZOOM: 1.00× · CAM: (640, 360)';
+
+        footer.append(transportRow, camInfoEl);
         el.append(header, canvasWrap, footer);
         host.appendChild(el);
 
-        const winState = { open: false, el, canvas, canvasWrap, footer };
+        const winState = { open: false, el, canvas, canvasWrap, footer, playPauseBtn, scrubInput, timeReadout, camInfoEl };
         let dragState = null;
         header.addEventListener('mousedown', (e) => {
           if (e.target.closest('button')) return;
@@ -9827,6 +10028,11 @@ scheduleStudioDraftSave();
       const ctx = win.canvas.getContext('2d');
       ctx.clearRect(0, 0, viewW, viewH);
 
+      const isPlaying = Boolean(typeof MediaController !== 'undefined' && MediaController.isPlaying);
+      const wallNowSec = performance.now() / 1000;
+      const timelineSec = curMs / 1000;
+      const liveAnimSec = isPlaying ? wallNowSec : Math.max(0, timelineSec);
+
       // 1. Evaluate stateless character poses & alt-idle at curMs
       const previewLinePoses = {};
       const previewAltIdle = {};
@@ -9846,9 +10052,33 @@ scheduleStudioDraftSave();
         if (line.id === 'opponent') cpuPose = st.pose;
       });
 
-      // 2. Evaluate camera position, zoom, blackout & black bars up to curMs
+      const evalPreviewEase = (easeName, t) => {
+        const clamped = Math.max(0, Math.min(1, t));
+        if (typeof CameraController !== 'undefined' && CameraController.eases && CameraController.eases[easeName]) {
+          return CameraController.eases[easeName](clamped);
+        }
+        if (typeof StageElementTweenController !== 'undefined' && typeof StageElementTweenController.evalEase === 'function') {
+          return StageElementTweenController.evalEase(easeName, clamped);
+        }
+        if (easeName === 'instant' || easeName === 'classic') return 1;
+        return clamped;
+      };
+
+      const lerpHexColor = (hexA, hexB, t) => {
+        if (typeof StageShaderTweenController !== 'undefined' && typeof StageShaderTweenController.lerpHex === 'function') {
+          return StageShaderTweenController.lerpHex(hexA, hexB, t);
+        }
+        return t >= 0.5 ? hexB : hexA;
+      };
+
+      // 2. Evaluate camera, lens warp, blackout, flash, black bars, cover slide, subtitles, icons & strumlines up to curMs
       const stageZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : 1;
       let camZoom = stageZoom;
+      let mirrorZoom = 1;
+      let mirrorAngle = 0;
+      let mirrorIncludeGame = true;
+      let mirrorIncludeHud = false;
+
       const camPositions = song?.customStage?.cameraPositions || {};
       const hasInitCam = Boolean(song?.initialCamPos?.enabled && Number.isFinite(Number(song.initialCamPos.x)) && Number.isFinite(Number(song.initialCamPos.y)));
       const startCam = hasInitCam
@@ -9862,19 +10092,38 @@ scheduleStudioDraftSave();
       let flashColor = '#ffffff';
       let blackBarsProgress = song?.startBlackBars ? 1 : 0;
       let blackBarsPct = 15;
+      let activeCover = null;
+      let activeSubtitle = null;
+
+      const startNoUi = Boolean(song?.startIntroNoUi);
+      const introMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
+      const endingMs = Math.max(0, (Number(song?.endingDuration) || 0) * 1000);
+      const baseDurMs = (typeof MediaController !== 'undefined' && MediaController.getDurationSec
+        ? MediaController.getDurationSec()
+        : (Number(song?.duration) || 60)) * 1000;
+
+      let hudAlpha = (introMs > 0 && curMs < 0 && (startNoUi || song?.showUiAfterIntro !== false)) ? 0 : 1;
+      if (endingMs > 0 && curMs >= baseDurMs) {
+        hudAlpha = Math.max(0, 1 - (curMs - baseDurMs) / 400);
+      }
+
+      let hbOpacity = startNoUi ? 0 : 1;
+      const iconOverrides = {};
+      const strumState = new Map();
+      lines.forEach(line => {
+        if (!line || !line.id) return;
+        const defX = line.attachment === 'player' ? 0.76 : line.attachment === 'opponent' ? 0.24 : 0.5;
+        strumState.set(line.id, {
+          x: Number.isFinite(Number(line.x)) ? Number(line.x) : defX,
+          opacity: startNoUi ? 0 : (Number.isFinite(Number(line.opacity)) ? Number(line.opacity) : 1),
+          moved: false
+        });
+      });
 
       const events = (Array.isArray(song?.events) ? song.events : [])
         .filter(ev => ev && Number.isFinite(Number(ev.time)) && Number(ev.time) <= curMs)
         .slice()
         .sort((a, b) => Number(a.time) - Number(b.time));
-
-      const evalPreviewEase = (easeName, t) => {
-        if (typeof CameraController !== 'undefined' && CameraController.eases && CameraController.eases[easeName]) {
-          return CameraController.eases[easeName](t);
-        }
-        if (easeName === 'instant' || easeName === 'classic') return 1;
-        return t;
-      };
 
       for (const ev of events) {
         const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
@@ -9886,10 +10135,12 @@ scheduleStudioDraftSave();
             else if (ev.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
             const pos = camPositions[ev.lineId] || camPositions[targetKey] || camPositions.center;
             if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+              const offX = Number.isFinite(Number(ev.camOffsetX)) ? Number(ev.camOffsetX) : 0;
+              const offY = Number.isFinite(Number(ev.camOffsetY)) ? Number(ev.camOffsetY) : 0;
               const spd = Math.max(0.1, (typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * (Number(ev.camSpeed) || 1));
               const t = Math.min(1, 1 - Math.exp(-spd * elapsedSec));
-              camX += (Number(pos.x) - camX) * t;
-              camY += (Number(pos.y) - camY) * t;
+              camX += (Number(pos.x) + offX - camX) * t;
+              camY += (Number(pos.y) + offY - camY) * t;
             }
           }
         } else if (ev.type === 'camera-position') {
@@ -9897,13 +10148,30 @@ scheduleStudioDraftSave();
           const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
           if (Number.isFinite(Number(ev.x))) camX += (Number(ev.x) - camX) * t;
           if (Number.isFinite(Number(ev.y))) camY += (Number(ev.y) - camY) * t;
-        } else if (ev.type === 'camera-zoom' && !ev.mirrorLensDisable) {
-          const rawZ = Number(ev.zoom);
-          if (Number.isFinite(rawZ)) {
-            const targetZ = ev.relative ? camZoom + rawZ : rawZ;
-            const dur = Math.max(0, Number(ev.duration) || 0);
-            const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
-            camZoom += (targetZ - camZoom) * t;
+        } else if (ev.type === 'camera-zoom') {
+          const dur = Math.max(0, Number(ev.duration) || 0);
+          const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
+          if (ev.mirrorLensDisable) {
+            mirrorZoom += (1 - mirrorZoom) * t;
+            mirrorAngle += (0 - mirrorAngle) * t;
+          } else {
+            const rawZ = Number(ev.zoom);
+            if (Number.isFinite(rawZ)) {
+              const targetZ = ev.relative ? camZoom + rawZ : rawZ;
+              camZoom += (targetZ - camZoom) * t;
+            }
+            if (ev.mirrorLensEnabled) {
+              mirrorIncludeGame = ev.mirrorIncludeGame !== false;
+              mirrorIncludeHud = Boolean(ev.mirrorIncludeHud);
+              const mZoom = Number(ev.mirrorZoom);
+              const mAngle = Number(ev.mirrorAngle);
+              if (Number.isFinite(mZoom) && mZoom > 0) {
+                mirrorZoom += (Math.max(0.1, Math.min(5, mZoom)) - mirrorZoom) * t;
+              }
+              if (Number.isFinite(mAngle)) {
+                mirrorAngle += (mAngle - mirrorAngle) * t;
+              }
+            }
           }
         } else if (ev.type === 'blackout') {
           const target = (ev.fadeOut && !ev.fadeIn) ? 0 : (ev.fadeIn && !ev.fadeOut) ? 1 : (blackoutAlpha >= 0.5 ? 0 : 1);
@@ -9928,10 +10196,85 @@ scheduleStudioDraftSave();
           const dur = Math.max(0, Number(ev.duration) || 0);
           const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'expoOut', Math.min(1, elapsedSec / dur));
           blackBarsProgress += (target - blackBarsProgress) * t;
+        } else if (ev.type === 'cover-slide') {
+          const speed = Number.isFinite(Number(ev.speed)) && Number(ev.speed) > 0 ? Number(ev.speed) : 1;
+          const dur = Math.max(0, (Number(ev.duration) || 0.6) / speed);
+          const isReverse = Boolean(ev.reverse);
+          const rawT = dur <= 0 ? 1 : Math.min(1, elapsedSec / dur);
+          const eased = evalPreviewEase(ev.ease || 'expoOut', rawT);
+          const progress = isReverse ? (1 - eased) : eased;
+          if (rawT >= 1 && (ev.disableAfter || isReverse)) {
+            activeCover = null;
+          } else {
+            activeCover = {
+              direction: ['top', 'bottom', 'left', 'right'].includes(ev.direction) ? ev.direction : 'left',
+              color: ev.color || '#000000',
+              blur: Math.max(0, Number(ev.blur) || 0),
+              progress,
+              aboveVideoEvents: Boolean(ev.aboveVideoEvents)
+            };
+          }
+        } else if (ev.type === 'subtitle') {
+          const hold = Math.max(0, Number(ev.duration) || 0);
+          const totalDur = 0.15 + hold + 0.15;
+          if (elapsedSec <= totalDur) {
+            let subColor = '#FFFFFF';
+            if (ev.useIconColor) {
+              const targetLine = lines[Math.max(0, Math.min(lines.length - 1, parseInt(ev.strumLineIndex, 10) || 0))];
+              if (targetLine && typeof getHealthIcon === 'function') {
+                const ic = getHealthIcon(song, targetLine.id);
+                if (ic && ic.healthColor) subColor = ic.healthColor;
+              }
+            }
+            if (ev.customColorEnabled && ev.customColor) subColor = ev.customColor;
+            let alpha = 1;
+            if (elapsedSec < 0.15) alpha = elapsedSec / 0.15;
+            else if (elapsedSec > 0.15 + hold) alpha = Math.max(0, 1 - (elapsedSec - 0.15 - hold) / 0.15);
+            activeSubtitle = {
+              text: String(ev.text || ''),
+              color: subColor,
+              fontSize: Math.max(8, Number(ev.textSize) || 24),
+              alpha
+            };
+          } else {
+            activeSubtitle = null;
+          }
+        } else if (ev.type === 'icon-change') {
+          if (ev.changeIcon !== false) {
+            const targetId = ev.targetIconLineId || 'opponent';
+            const sourceId = ev.sourceIconLineId || 'player';
+            if (targetId === sourceId) delete iconOverrides[targetId];
+            else iconOverrides[targetId] = { sourceSide: sourceId, updateColor: ev.updateIconColor !== false };
+          }
+          if (ev.changeHealthbarOpacity) {
+            const targetOp = Math.max(0, Math.min(1, Number.isFinite(Number(ev.hbOpacity)) ? Number(ev.hbOpacity) : 1));
+            const dur = ev.hbEase === 'instant' ? 0 : Math.max(0, Number(ev.hbDuration) || 0);
+            const t = dur <= 0 ? 1 : evalPreviewEase(ev.hbEase || 'linear', Math.min(1, elapsedSec / dur));
+            hbOpacity += (targetOp - hbOpacity) * t;
+          }
+        } else if (ev.type === 'strumline-editor') {
+          const targetLine = lines.find(l => l && l.id === ev.strumLineId) || lines[0];
+          if (targetLine && strumState.has(targetLine.id)) {
+            const st = strumState.get(targetLine.id);
+            if (ev.editPos) {
+              if (!st.moved && AppState?.options?.middleScroll && !song.disableMiddleScroll) st.x = 0.5;
+              st.moved = true;
+              const targetX = Math.max(0, Math.min(1, Number.isFinite(Number(ev.posX)) ? Number(ev.posX) : 0.5));
+              const dur = ev.posEase === 'instant' ? 0 : Math.max(0, Number(ev.posSpeed) || 0);
+              const t = dur <= 0 ? 1 : evalPreviewEase(ev.posEase || 'expoOut', Math.min(1, elapsedSec / dur));
+              st.x += (targetX - st.x) * t;
+            }
+            if (ev.editOpacity) {
+              const targetOp = Math.max(0, Math.min(1, Number.isFinite(Number(ev.opacity)) ? Number(ev.opacity) : 1));
+              const dur = ev.opacityEase === 'instant' ? 0 : Math.max(0, Number(ev.opacitySpeed) || 0);
+              const t = dur <= 0 ? 1 : evalPreviewEase(ev.opacityEase || 'linear', Math.min(1, elapsedSec / dur));
+              st.opacity += (targetOp - st.opacity) * t;
+            }
+          }
         }
       }
 
-      // Snapshot stage items so Stage Events preview cleanly without overwriting saved positions/opacities
+      // Snapshot stage items so Stage Events & Shaders preview cleanly without overwriting saved data
       const stageItems = Array.isArray(song?.customStage?.items) ? song.customStage.items : [];
       const stageGroups = Array.isArray(song?.customStage?.groups) ? song.customStage.groups : [];
       const savedStageSnapshots = stageItems.map(it => ({
@@ -9939,17 +10282,41 @@ scheduleStudioDraftSave();
         x: it.x,
         y: it.y,
         opacity: it.opacity,
+        blend: it.blend,
+        shader: it.shader ? JSON.parse(JSON.stringify(it.shader)) : undefined,
         fillColor: it.fillColor,
         runtimeColorTint: it.runtimeColorTint,
         defaultAnimation: it.defaultAnimation,
+        looping: it.looping,
         _startedAt: it._startedAt,
         _resetAnimOnEnd: it._resetAnimOnEnd,
         _prevAnimation: it._prevAnimation
       }));
 
+      const prevAppScreen = typeof AppState !== 'undefined' ? AppState.screen : 'editor';
+      const prevGameCamX = typeof GameState !== 'undefined' ? GameState.camX : 640;
+      const prevGameCamY = typeof GameState !== 'undefined' ? GameState.camY : 360;
+      const prevGameZoom = typeof GameState !== 'undefined' ? GameState.cameraZoom : 1;
+      if (typeof AppState !== 'undefined') AppState.screen = 'game';
+      if (typeof GameState !== 'undefined') {
+        GameState.camX = camX;
+        GameState.camY = camY;
+        GameState.cameraZoom = camZoom;
+      }
+
       try {
+        // Keep looping XML spritesheets animating smoothly at 60fps in the preview
+        stageItems.forEach(it => {
+          if (!it || it.type !== 'spritesheet') return;
+          if (!Number.isFinite(it._startedAt) || it._startedAt <= 0) {
+            it._startedAt = isPlaying ? wallNowSec : 0;
+          }
+        });
+
         for (const ev of events) {
-          if (ev.type !== 'stage-event' || !ev.stageItemId) continue;
+          const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
+          if (ev.type === 'stage-event' && ev.stageItemId) {
+
           const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
           const targetGroup = String(ev.stageItemId).startsWith('group:')
             ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
@@ -10005,22 +10372,168 @@ scheduleStudioDraftSave();
                 delete item._resetAnimOnEnd;
               }
               item.defaultAnimation = ev.stageAnimation;
-              item._startedAt = Math.max(0, Number(ev.time) / 1000);
+              item._startedAt = liveAnimSec - elapsedSec;
             }
           });
+          } else if (ev.type === 'change-shader') {
+            const dur = ev.ease === 'instant' ? 0 : Math.max(0, Number(ev.duration) || 0);
+            const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'linear', Math.min(1, elapsedSec / dur));
+            const shaderCapable = stageItems.filter(it => it && ['image', 'spritesheet', 'character'].includes(it.type));
+
+            if (ev.revertAllShaders) {
+              savedStageSnapshots.forEach(snap => {
+                if (!snap.item) return;
+                if (snap.blend === undefined) delete snap.item.blend;
+                else snap.item.blend = snap.blend;
+                if (!snap.shader) {
+                  if (t >= 1) delete snap.item.shader;
+                  else if (snap.item.shader) {
+                    ['tintAlpha', 'bloomIntensity', 'rimIntensity', 'blur', 'hue', 'saturation', 'brightness', 'contrast'].forEach(k => {
+                      if (Number.isFinite(Number(snap.item.shader[k]))) snap.item.shader[k] *= (1 - t);
+                    });
+                  }
+                } else {
+                  snap.item.shader = JSON.parse(JSON.stringify(snap.shader));
+                }
+              });
+              continue;
+            }
+
+            const targetIds = new Set(Array.isArray(ev.stageItemIds) ? ev.stageItemIds : []);
+            if (typeof ev.stageItemId === 'string' && ev.stageItemId) {
+              if (ev.stageItemId.startsWith('group:')) {
+                const grp = stageGroups.find(g => `group:${g.id}` === ev.stageItemId);
+                if (grp && Array.isArray(grp.itemIds)) grp.itemIds.forEach(id => targetIds.add(id));
+              } else {
+                targetIds.add(ev.stageItemId);
+              }
+            }
+            const targets = targetIds.has('__all__')
+              ? shaderCapable
+              : targetIds.has('__all_chars__')
+                ? shaderCapable.filter(it => it.type === 'character')
+                : targetIds.has('__all_props__')
+                  ? shaderCapable.filter(it => it.type !== 'character')
+                  : shaderCapable.filter(it => targetIds.has(it.id));
+
+            targets.forEach(item => {
+              if (ev.changeBlend && typeof ev.blend === 'string' && ev.blend) {
+                item.blend = ev.blend;
+              }
+              const defaults = typeof getDefaultStageItemShader === 'function' ? getDefaultStageItemShader() : {};
+              if (!item.shader || typeof item.shader !== 'object') item.shader = { ...defaults };
+              const fx = item.shader;
+              const lerpN = (k, targetVal) => {
+                const tv = Number(targetVal);
+                if (!Number.isFinite(tv)) return;
+                const sv = Number.isFinite(Number(fx[k])) ? Number(fx[k]) : 0;
+                fx[k] = sv + (tv - sv) * t;
+              };
+              if (ev.changeColorFx) {
+                lerpN('blur', ev.blur ?? 0);
+                lerpN('hue', ev.hue ?? 0);
+                lerpN('saturation', ev.saturation ?? 0);
+                lerpN('brightness', ev.brightness ?? 0);
+                lerpN('contrast', ev.contrast ?? 0);
+              }
+              if (ev.changeBloom) {
+                fx.bloomEnabled = Boolean(ev.bloomEnabled);
+                lerpN('bloomIntensity', fx.bloomEnabled ? (ev.bloomIntensity ?? 0.45) : 0);
+                lerpN('bloomRadius', ev.bloomRadius ?? 16);
+              }
+              if (ev.changeTint) {
+                const en = Boolean(ev.tintEnabled);
+                if (en) fx.tintEnabled = true;
+                lerpN('tintAlpha', en ? (Number(ev.tintAlpha) || 0.25) : 0);
+                if (ev.tintColor) fx.tintColor = lerpHexColor(fx.tintColor || ev.tintColor, ev.tintColor, t);
+                if (t >= 1 && !en) fx.tintEnabled = false;
+              }
+              if (ev.changeRim) {
+                const en = Boolean(ev.rimEnabled);
+                if (en) fx.rimEnabled = true;
+                fx.ignoreBlack = ev.ignoreBlack !== false;
+                lerpN('rimAngle', ev.rimAngle ?? -90);
+                lerpN('rimDistance', ev.rimDistance ?? 4);
+                lerpN('rimFeather', ev.rimFeather ?? 1.5);
+                lerpN('rimIntensity', en ? (Number(ev.rimIntensity) ?? 0.75) : 0);
+                if (ev.rimThreshold !== undefined) lerpN('rimThreshold', ev.rimThreshold);
+                if (ev.rimColor) fx.rimColor = lerpHexColor(fx.rimColor || ev.rimColor, ev.rimColor, t);
+                if (t >= 1 && !en) fx.rimEnabled = false;
+              }
+              if (ev.changeStatic) {
+                const en = Boolean(ev.staticEnabled);
+                if (en) fx.staticEnabled = true;
+                lerpN('staticIntensity', en ? (Number(ev.staticIntensity) ?? 1.0) : 0);
+                if (t >= 1 && !en) fx.staticEnabled = false;
+              }
+            });
+          }
         }
 
         const stageScale = viewW / 1280;
-        const safeNowSec = Math.max(0, curMs / 1000);
+        const safeNowSec = liveAnimSec;
 
-        // 3. Render Stage & Characters (excluding aboveTopBarOnly items)
+
+        // 3. Render Stage & Characters (belowVideo -> Cover Slide -> aboveVideo -> Cover Slide)
         ctx.save();
         ctx.translate(viewW / 2, viewH / 2);
         ctx.scale(stageScale * camZoom, stageScale * camZoom);
         ctx.translate(-camX, -camY);
         renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'belowVideo', true);
+        ctx.restore();
+
+        const drawPreviewCover = (cov) => {
+          if (!cov || cov.progress <= 0.001) return;
+          const p = cov.progress;
+          const blur = cov.blur * stageScale;
+          ctx.save();
+          ctx.fillStyle = cov.color;
+          if (cov.direction === 'left') {
+            const w = viewW * p;
+            ctx.fillRect(0, 0, w, viewH);
+            if (blur > 0 && p < 1) {
+              const g = ctx.createLinearGradient(w, 0, w + blur, 0);
+              g.addColorStop(0, cov.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g; ctx.fillRect(w, 0, blur, viewH);
+            }
+          } else if (cov.direction === 'right') {
+            const w = viewW * p; const x = viewW - w;
+            ctx.fillRect(x, 0, w, viewH);
+            if (blur > 0 && p < 1) {
+              const g = ctx.createLinearGradient(x - blur, 0, x, 0);
+              g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, cov.color);
+              ctx.fillStyle = g; ctx.fillRect(x - blur, 0, blur, viewH);
+            }
+          } else if (cov.direction === 'top') {
+            const h = viewH * p;
+            ctx.fillRect(0, 0, viewW, h);
+            if (blur > 0 && p < 1) {
+              const g = ctx.createLinearGradient(0, h, 0, h + blur);
+              g.addColorStop(0, cov.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g; ctx.fillRect(0, h, viewW, blur);
+            }
+          } else {
+            const h = viewH * p; const y = viewH - h;
+            ctx.fillRect(0, y, viewW, h);
+            if (blur > 0 && p < 1) {
+              const g = ctx.createLinearGradient(0, y - blur, 0, y);
+              g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, cov.color);
+              ctx.fillStyle = g; ctx.fillRect(0, y - blur, viewW, blur);
+            }
+          }
+          ctx.restore();
+        };
+
+        if (activeCover && !activeCover.aboveVideoEvents) drawPreviewCover(activeCover);
+
+        ctx.save();
+        ctx.translate(viewW / 2, viewH / 2);
+        ctx.scale(stageScale * camZoom, stageScale * camZoom);
+        ctx.translate(-camX, -camY);
         renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'aboveVideo', true);
         ctx.restore();
+
+        if (activeCover && activeCover.aboveVideoEvents) drawPreviewCover(activeCover);
 
         // 4. Render Blackout, Camera Flash, Top Bar -> Above-Top-Bar Items -> Bottom Bar
         if (blackoutAlpha > 0.001) {
@@ -10060,18 +10573,219 @@ scheduleStudioDraftSave();
           ctx.fillRect(0, Math.floor(viewH - barH), viewW, Math.ceil(barH) + 2);
           ctx.restore();
         }
+
+        const hasLensWarp = typeof MirrorRepeatLensPass !== 'undefined' &&
+          AppState?.options?.shadersEnabled !== false &&
+          (Math.abs(mirrorZoom - 1) > 0.001 || Math.abs(mirrorAngle) > 0.01);
+        if (hasLensWarp && mirrorIncludeGame) {
+          MirrorRepeatLensPass.applyToRegion(ctx, 0, 0, viewW, viewH, mirrorZoom, mirrorAngle);
+        }
+
+        const downscroll = Boolean(AppState?.options?.downscroll);
+        if (activeSubtitle && activeSubtitle.text && activeSubtitle.alpha > 0.01) {
+          const sf = viewH / 720;
+          const fSize = Math.max(8, activeSubtitle.fontSize * sf);
+          ctx.save();
+          ctx.globalAlpha = activeSubtitle.alpha;
+          ctx.font = `bold ${fSize}px "VCR OSD Mono", "JetBrains Mono", monospace`;
+          const textW = ctx.measureText(activeSubtitle.text).width;
+          const pad = 8 * sf;
+          const ySub = downscroll ? 175 * sf : (viewH - 175 * sf - fSize);
+          ctx.fillStyle = 'rgba(0,0,0,0.68)';
+          ctx.fillRect(viewW / 2 - textW / 2 - pad, ySub - pad * 0.5, textW + pad * 2, fSize + pad);
+          ctx.fillStyle = activeSubtitle.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(activeSubtitle.text, viewW / 2, ySub);
+          ctx.restore();
+        }
+        if (false && hudAlpha > 0.001) {
+          ctx.save();
+          ctx.globalAlpha = hudAlpha;
+          const receptorY = downscroll ? viewH - 120 * (viewH / 720) : 110 * (viewH / 720);
+          const scrollDir = downscroll ? -1 : 1;
+          const pxPerMs = 0.48 * (AppState?.options?.scrollSpeed || 2.5) * (viewH / 720);
+          const strumScale = AppState?.options?.strumScale ?? 1.0;
+          const laneGap = Math.min(114, viewW * 0.112) * strumScale;
+          const arrowSize = laneGap * 0.90;
+          const middleScroll = Boolean(AppState?.options?.middleScroll && !song.disableMiddleScroll);
+          const midStyle = middleScroll ? (AppState?.options?.middleScrollStyle || 'psych') : 'off';
+          const hideOpponent = middleScroll && Boolean(AppState?.options?.hideMiddleOpponent);
+          const useFunkinNotes = typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled();
+
+          const getLineMode = (line) => {
+            const st = strumState.get(line.id);
+            if (!middleScroll || hideOpponent || isPlayerStrumLine(line) || (st && st.moved)) return 'none';
+            return midStyle;
+          };
+
+          const getLaneX = (line, lane) => {
+            const mode = getLineMode(line);
+            const st = strumState.get(line.id);
+            const effX = (st && st.moved) ? st.x : getStrumLineX(line, middleScroll, isPlayerStrumLine(line) ? 0.76 : 0.24);
+            if (mode === 'psych') {
+              const sideMargin = laneGap * 0.85;
+              return lane < 2
+                ? viewW * 0.5 + (lane - 3.5) * laneGap - sideMargin
+                : viewW * 0.5 + (lane + 0.5) * laneGap + sideMargin;
+            }
+            if (mode === 'vslice') {
+              const miniGap = laneGap * 0.46;
+              const hbLeftEdge = (viewW - Math.min(520, viewW * 0.56)) / 2;
+              const maxRightEdge = Math.max(miniGap * 4.4, hbLeftEdge - 28 * (viewW / 1280));
+              const miniCenterX = Math.min(viewW * 0.14, maxRightEdge - miniGap * 2);
+              return Math.max(miniGap * 2.2, miniCenterX) + (lane - 1.5) * miniGap;
+            }
+            return viewW * effX + (lane - 1.5) * laneGap;
+          };
+
+          const notes = Array.isArray(song?.notes) ? song.notes : [];
+          const mainOppLine = lines.find(l => l && l.id === 'opponent') || null;
+
+          lines.forEach(line => {
+            if (!line || line.visible === false) return;
+            const isPly = isPlayerStrumLine(line);
+            if (hideOpponent && !isPly) return;
+            const st = strumState.get(line.id);
+            const lineOp = st ? st.opacity : 1;
+            if (lineOp <= 0.001) return;
+            const mode = getLineMode(line);
+            const recSize = mode === 'vslice' ? arrowSize * 0.48 : arrowSize;
+            const recY = mode === 'vslice'
+              ? (downscroll ? Math.round(90 * (viewH / 720)) : viewH - Math.round(90 * (viewH / 720)))
+              : receptorY;
+
+            for (let lane = 0; lane < 4; lane++) {
+              const cx = getLaneX(line, lane);
+              const activeHitNote = notes.find(n => {
+                if (!n || n.lane !== lane || n.type === 'no-animation') return false;
+                const nLine = getNoteStrumLine(n, song);
+                const matches = (nLine && nLine.id === line.id) ||
+                  (!nLine && ((n.side === 0 && line.id === 'opponent') || (n.side === 1 && line.id === 'player'))) ||
+                  (line.id === 'opponent' && nLine && nLine.attachment === 'opponent');
+                if (!matches) return false;
+                const endT = n.time + Math.max(160, Number(n.sustain) || 0);
+                return curMs >= n.time && curMs <= endT;
+              });
+              const confirming = Boolean(activeHitNote);
+              const animElapsed = confirming ? Math.max(0, (curMs - activeHitNote.time) / 1000) : 0;
+              const baseAlpha = isPly
+                ? (useFunkinNotes ? 1.0 : 0.95)
+                : mode === 'psych' ? 0.3 : mode === 'vslice' ? (confirming ? 0.95 : 0.8) : mode === 'wslice' ? 0.22 : 0.85;
+              const alpha = baseAlpha * lineOp;
+              if (alpha > 0.001) {
+                drawGameplayNote(ctx, cx, recY, recSize, lane,
+                  confirming ? LANE_COLORS[lane] : 'rgba(20, 16, 38, 0.75)',
+                  confirming ? '#ffffff' : 'rgba(255,255,255,0.6)',
+                  alpha, true, confirming ? 'confirm' : 'static', animElapsed);
+              }
+            }
+          });
+
+          for (const n of notes) {
+            const line = getNoteStrumLine(n, song);
+            const sharesMainOpp = Boolean(line && line.id !== 'opponent' && line.attachment === 'opponent' && mainOppLine && mainOppLine.visible !== false);
+            const renderLine = sharesMainOpp ? mainOppLine : line;
+            if (!renderLine || (!sharesMainOpp && renderLine.visible === false)) continue;
+            const isPly = isPlayerNote(n, song);
+            if (hideOpponent && !isPly) continue;
+            const mode = getLineMode(renderLine);
+            if (mode === 'vslice') continue;
+            const st = strumState.get(renderLine.id);
+            const lineOp = st ? st.opacity : 1;
+            if (lineOp <= 0.001) continue;
+
+            const isHit = curMs >= n.time;
+            if (isHit && (!n.sustain || curMs > n.time + n.sustain)) continue;
+
+            const baseX = getLaneX(renderLine, n.lane);
+            const yPos = receptorY + (n.time - curMs) * pxPerMs * scrollDir;
+            const modeAlpha = mode === 'psych' ? 0.3 : mode === 'wslice' ? 0.22 : 1;
+
+            if (n.sustain > 0) {
+              const tailStartMs = isHit ? curMs : n.time;
+              const tailEndMs = n.time + n.sustain;
+              if (tailEndMs > tailStartMs) {
+                const yStart = isHit ? receptorY : receptorY + (tailStartMs - curMs) * pxPerMs * scrollDir;
+                const yEnd = receptorY + (tailEndMs - curMs) * pxPerMs * scrollDir;
+                if (Math.max(yStart, yEnd) >= -200 && Math.min(yStart, yEnd) <= viewH + 200) {
+                  const holdAlpha = modeAlpha * lineOp;
+                  if (!useFunkinNotes || !FunkinNoteSprites.drawHoldTrail(ctx, baseX, yStart, yEnd, arrowSize, n.lane, holdAlpha, downscroll)) {
+                    ctx.save();
+                    ctx.globalAlpha = holdAlpha * 0.85;
+                    ctx.strokeStyle = LANE_COLORS[n.lane];
+                    ctx.lineWidth = arrowSize * 0.36;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(baseX, yStart);
+                    ctx.lineTo(baseX, yEnd);
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                }
+              }
+            }
+
+            if (!isHit && yPos >= -200 && yPos <= viewH + 200) {
+              drawGameplayNote(ctx, baseX, yPos, arrowSize, n.lane, LANE_COLORS[n.lane], '#0b0814', modeAlpha * lineOp);
+            }
+          }
+
+          const optHbOp = Math.max(0, Math.min(100, Number(AppState?.options?.healthBarOpacity ?? 100))) / 100;
+          const finalHbOp = optHbOp * hbOpacity;
+          if (finalHbOp > 0.001 && typeof drawHealthBar === 'function') {
+            const hudScale = Math.max(0.45, viewW / 1280);
+            const hbWidth = Math.min(520 * hudScale, viewW * 0.56);
+            const hbHeight = Math.max(6, Math.round(18 * hudScale));
+            const hbX = (viewW - hbWidth) / 2;
+            const hbY = downscroll ? Math.round(36 * hudScale) : viewH - Math.round(58 * hudScale);
+
+            const prevOverrides = typeof GameState !== 'undefined' ? GameState.runtimeIconOverrides : null;
+            if (typeof GameState !== 'undefined') GameState.runtimeIconOverrides = iconOverrides;
+            try {
+              ctx.save();
+              ctx.globalAlpha *= finalHbOp;
+              drawHealthBar(ctx, song, {
+                x: hbX, y: hbY, width: hbWidth, height: hbHeight, hudScale,
+                health: 50, iconPulse: hudScale,
+                opponentLosing: false, playerLosing: false, opacity: 1
+              });
+              ctx.restore();
+            } finally {
+              if (typeof GameState !== 'undefined') GameState.runtimeIconOverrides = prevOverrides;
+            }
+          }
+
+          ctx.restore();
+        }
+
+        if (hasLensWarp && mirrorIncludeHud) {
+          MirrorRepeatLensPass.applyToRegion(ctx, 0, 0, viewW, viewH, mirrorZoom, mirrorAngle);
+        }
       } finally {
+        if (typeof AppState !== 'undefined') AppState.screen = prevAppScreen;
+        if (typeof GameState !== 'undefined') {
+          GameState.camX = prevGameCamX;
+          GameState.camY = prevGameCamY;
+          GameState.cameraZoom = prevGameZoom;
+        }
         // Restore original stage item values so preview scrubbing never mutates saved stage data
         savedStageSnapshots.forEach(snap => {
           snap.item.x = snap.x;
           snap.item.y = snap.y;
           snap.item.opacity = snap.opacity;
+          if (snap.blend === undefined) delete snap.item.blend;
+          else snap.item.blend = snap.blend;
+          if (snap.shader === undefined) delete snap.item.shader;
+          else snap.item.shader = snap.shader;
           if (snap.fillColor === undefined) delete snap.item.fillColor;
           else snap.item.fillColor = snap.fillColor;
           if (snap.runtimeColorTint === undefined) delete snap.item.runtimeColorTint;
           else snap.item.runtimeColorTint = snap.runtimeColorTint;
           if (snap.defaultAnimation === undefined) delete snap.item.defaultAnimation;
           else snap.item.defaultAnimation = snap.defaultAnimation;
+          if (snap.looping === undefined) delete snap.item.looping;
+          else snap.item.looping = snap.looping;
           if (snap._startedAt === undefined) delete snap.item._startedAt;
           else snap.item._startedAt = snap._startedAt;
           if (snap._resetAnimOnEnd === undefined) delete snap.item._resetAnimOnEnd;
@@ -10080,7 +10794,321 @@ scheduleStudioDraftSave();
           else snap.item._prevAnimation = snap._prevAnimation;
         });
       }
-      win.footer.textContent = `ZOOM: ${camZoom.toFixed(2)}× · CAM: (${Math.round(camX)}, ${Math.round(camY)})`;
+      if (win.camInfoEl) {
+        win.camInfoEl.textContent = `ZOOM: ${camZoom.toFixed(2)}× · CAM: (${Math.round(camX)}, ${Math.round(camY)})`;
+      } else {
+        win.footer.textContent = `ZOOM: ${camZoom.toFixed(2)}× · CAM: (${Math.round(camX)}, ${Math.round(camY)})`;
+      }
+      if (win.playPauseBtn) {
+        win.playPauseBtn.textContent = isPlaying ? '⏸' : '▶';
+      }
+      if (win.scrubInput) {
+        const minSec = -(introMs / 1000);
+        const maxSec = (baseDurMs + endingMs) / 1000;
+        const curSec = curMs / 1000;
+        win.scrubInput.min = String(minSec);
+        win.scrubInput.max = String(Math.max(minSec + 0.1, maxSec));
+        if (document.activeElement !== win.scrubInput) {
+          win.scrubInput.value = String(Math.max(minSec, Math.min(maxSec, curSec)));
+        }
+      }
+      if (win.timeReadout) {
+        const curSec = curMs / 1000;
+        const absSec = Math.abs(curSec);
+        const mins = Math.floor(absSec / 60);
+        const secs = (absSec % 60).toFixed(1).padStart(4, '0');
+        win.timeReadout.textContent = `${curSec < 0 ? '-' : ''}${mins}:${secs}`;
+      }
+      }
+          EditorState.stageEventStrip = null;
+
+    function toggleStageEditorEventStrip() {
+      if (!EditorState.stageEventStrip) {
+        const host = document.getElementById('screen-editor') || document.body;
+        const el = document.createElement('div');
+        el.className = 'hidden fixed z-[94] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-amber-400/80 shadow-2xl overflow-hidden backdrop-blur-sm select-none';
+        el.style.cssText = 'left: 14px; top: 72px; width: 96px; height: 390px; min-height: 220px; resize: vertical;';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-1 px-2 py-1 bg-[#1b1536] border-b border-amber-500/40 cursor-grab';
+        const titleEl = document.createElement('span');
+        titleEl.className = 'text-[10px] font-display text-amber-300 truncate';
+        titleEl.textContent = 'EVENTS';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'px-1 py-0.2 rounded bg-slate-800 hover:bg-rose-600 text-white text-[9px] font-bold';
+        closeBtn.textContent = '✕';
+        closeBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          EditorState.stageEventStrip.open = false;
+          syncChartCharPreviewVisibility();
+        });
+        header.append(titleEl, closeBtn);
+
+        const canvasWrap = document.createElement('div');
+        canvasWrap.className = 'relative flex-1 min-h-0 bg-[#090712]';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full h-full block cursor-pointer';
+        canvasWrap.appendChild(canvas);
+
+        const footer = document.createElement('div');
+        footer.className = 'px-1.5 py-0.5 bg-[#141026] border-t border-slate-800 text-[9px] font-mono-code text-slate-300 text-center truncate';
+        footer.textContent = 'SCROLL · CLICK';
+
+        el.append(header, canvasWrap, footer);
+        host.appendChild(el);
+
+        // Drag window by header
+        let dragState = null;
+        header.addEventListener('mousedown', e => {
+          if (e.target.closest('button')) return;
+          e.preventDefault();
+          header.style.cursor = 'grabbing';
+          const rect = el.getBoundingClientRect();
+          dragState = { offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top };
+        });
+        window.addEventListener('mousemove', e => {
+          if (!dragState) return;
+          el.style.left = `${Math.max(0, Math.min(window.innerWidth - 96, e.clientX - dragState.offsetX))}px`;
+          el.style.top = `${Math.max(0, Math.min(window.innerHeight - 60, e.clientY - dragState.offsetY))}px`;
+        });
+        window.addEventListener('mouseup', () => {
+          if (dragState) {
+            dragState = null;
+            header.style.cursor = 'grab';
+          }
+        });
+
+        // Mouse wheel over the event strip scrubs the song timeline just like the Chart Editor
+        canvas.addEventListener('wheel', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const song = AppState.activeSong;
+          if (!song || typeof MediaController === 'undefined') return;
+          const beatMs = 60000 / (song.bpm || 120);
+          const snapDiv = parseInt(document.getElementById('ed-snap')?.value, 10) || 16;
+          const stepSec = (beatMs / (snapDiv / 4)) / 1000;
+          const delta = e.deltaY > 0 ? stepSec * 2 : -stepSec * 2;
+          const durSec = MediaController.getDurationSec() || song.duration || 60;
+          const introSec = Math.max(0, Number(song.introDuration) || 0);
+          const endingSec = Math.max(0, Number(song.endingDuration) || 0);
+          const nextSec = Math.max(-introSec, Math.min(durSec + endingSec, MediaController.getCurrentTimeSec() + delta));
+          MediaController.seek(nextSec);
+          const mainScrubber = document.getElementById('ed-timeline-scrubber');
+          if (mainScrubber) mainScrubber.value = nextSec;
+        }, { passive: false });
+
+        // Click to edit existing event or add new event at snapped timestamp
+        canvas.addEventListener('mousedown', e => {
+          if (e.button !== 0 && e.button !== 2) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const song = AppState.activeSong;
+          if (!song || typeof MediaController === 'undefined') return;
+          const rect = canvas.getBoundingClientRect();
+          const py = (e.clientY - rect.top) * (canvas.height / Math.max(1, rect.height));
+          const curMs = MediaController.getCurrentTimeSec() * 1000;
+          const playheadY = canvas.height * 0.24;
+          const pxPerMs = 0.24;
+
+          let hitGroupTime = null;
+          let bestDist = Infinity;
+          (song.events || []).forEach(ev => {
+            const ey = playheadY + (ev.time - curMs) * pxPerMs;
+            const d = Math.abs(py - ey);
+            if (d <= 14 && d < bestDist) {
+              bestDist = d;
+              hitGroupTime = ev.time;
+            }
+          });
+
+          if (e.button === 2) {
+            if (hitGroupTime !== null) {
+              recordStudioHistory();
+              song.events = song.events.filter(ev => Math.abs(ev.time - hitGroupTime) > 2);
+              clearSelectedEditorEvents();
+              if (activeEventEditTime !== null && Math.abs(activeEventEditTime - hitGroupTime) <= 2) {
+                closeCodenameEventPopover();
+              }
+              scheduleStudioDraftSave();
+              SoundEngine.playEditorSFX('noteDelete');
+            }
+            return;
+          }
+
+          if (hitGroupTime !== null) {
+            openCodenameEventPopover(hitGroupTime, rect.right + 16, e.clientY);
+            const pop = document.getElementById('codename-event-popover');
+            if (pop) {
+              pop.style.left = `${Math.min(window.innerWidth - 380, Math.round(rect.right + 12))}px`;
+              clampCodenameEventPopoverPosition();
+            }
+            SoundEngine.playEditorSFX('scroll');
+            return;
+          }
+
+          const beatMs = 60000 / (song.bpm || 120);
+          const snapDiv = parseInt(document.getElementById('ed-snap')?.value, 10) || 16;
+          const stepMs = beatMs / (snapDiv / 4);
+          const rawMs = curMs + (py - playheadY) / pxPerMs;
+          const snappedMs = snapEditorEventTime(rawMs, stepMs, song);
+          openCodenameEventPopover(snappedMs, rect.right + 16, e.clientY);
+          const pop = document.getElementById('codename-event-popover');
+          if (pop) {
+            pop.style.left = `${Math.min(window.innerWidth - 380, Math.round(rect.right + 12))}px`;
+            clampCodenameEventPopoverPosition();
+          }
+          SoundEngine.playEditorSFX('notePlace');
+        });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        EditorState.stageEventStrip = { open: false, el, canvas, canvasWrap };
+      }
+
+      EditorState.stageEventStrip.open = !EditorState.stageEventStrip.open;
+      syncChartCharPreviewVisibility();
+    }
+
+    function renderStageEditorEventStrip(song, curMs) {
+      const strip = EditorState.stageEventStrip;
+      if (!strip || !strip.open || !strip.canvas || !strip.canvasWrap) return;
+
+      const w = strip.canvasWrap.clientWidth;
+      const h = strip.canvasWrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      if (strip.canvas.width !== w) strip.canvas.width = w;
+      if (strip.canvas.height !== h) strip.canvas.height = h;
+
+      const ctx = strip.canvas.getContext('2d');
+      const playheadY = h * 0.24;
+      const pxPerMs = 0.24;
+
+      ctx.fillStyle = '#090712';
+      ctx.fillRect(0, 0, w, h);
+
+      // Beat & snap grid lines
+      const beatMs = (60 / (song.bpm || 120)) * 1000;
+      const snapDiv = parseInt(document.getElementById('ed-snap')?.value, 10) || 16;
+      const stepMs = beatMs / (snapDiv / 4);
+      const minGridMs = -Math.max(0, (Number(song.introDuration) || 0) * 1000);
+      const startMs = Math.max(minGridMs, curMs - playheadY / pxPerMs);
+      const endMs = curMs + (h - playheadY) / pxPerMs;
+      const firstStep = Math.floor(startMs / stepMs);
+      const lastStep = Math.ceil(endMs / stepMs);
+
+      for (let s = firstStep; s <= lastStep; s++) {
+        const t = s * stepMs;
+        const y = playheadY + (t - curMs) * pxPerMs;
+        const isMeasure = Math.abs((t / beatMs) % 4) < 0.01;
+        const isBeat = Math.abs((t / beatMs) % 1) < 0.01;
+        ctx.strokeStyle = isMeasure
+          ? 'rgba(0, 240, 255, 0.45)'
+          : isBeat
+            ? 'rgba(255, 255, 255, 0.18)'
+            : 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = isMeasure ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+
+        if (isMeasure) {
+          ctx.fillStyle = '#00f0ff';
+          ctx.font = 'bold 9px "JetBrains Mono", monospace';
+          ctx.fillText(`M${Math.round(t / (beatMs * 4)) + 1}`, 4, y - 3);
+        }
+      }
+
+      const stageItemsForEvents = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+        ? song.customStage.items
+        : createDefaultStageData(song).items;
+
+      // Group stacked events and draw timing bars + icons
+      const eventGroups = [];
+      (song.events || []).forEach(chartEvent => {
+        const existing = eventGroups.find(g => Math.abs(g.time - chartEvent.time) <= 2);
+        if (existing) existing.events.push(chartEvent);
+        else eventGroups.push({ time: chartEvent.time, events: [chartEvent] });
+      });
+
+      eventGroups.forEach(group => {
+        const y = playheadY + (group.time - curMs) * pxPerMs;
+        const allSegments = [];
+        if (showEventTimingBars) {
+          group.events.forEach(ev => {
+            getTimedEventSegments(ev, song, stageItemsForEvents).forEach(seg => allSegments.push(seg));
+          });
+        }
+        const maxDurationMs = allSegments.reduce((max, seg) => Math.max(max, seg.durationMs), 0);
+        if (y + maxDurationMs * pxPerMs < -24 || y > h + 24) return;
+
+        const count = group.events.length;
+const iconSize = 15;
+const pillW = Math.min(w - 8, count * (iconSize + 2) + 8);
+const pillH = 20;
+const centerX = w / 2;
+const isEditingGroup = activeEventEditTime !== null && Math.abs(activeEventEditTime - group.time) <= 2;
+ctx.save();
+if (allSegments.length > 0) {
+const lineStartY = y + pillH / 2;
+const laneSpacing = allSegments.length > 1 ? Math.min(8, (w - 18) / (allSegments.length - 1)) : 0;
+const firstLineX = centerX - ((allSegments.length - 1) * laneSpacing) / 2;
+allSegments.forEach((seg, sIdx) => {
+const lx = firstLineX + sIdx * laneSpacing;
+const ly = Math.max(lineStartY, y + seg.durationMs * pxPerMs);
+ctx.strokeStyle = seg.color;
+ctx.lineWidth = 2.5;
+ctx.lineCap = 'round';
+ctx.beginPath();
+ctx.moveTo(lx, lineStartY);
+ctx.lineTo(lx, ly);
+ctx.stroke();
+
+const capHalf = allSegments.length > 1 ? 3 : 5;
+ctx.beginPath();
+ctx.moveTo(lx - capHalf, ly);
+ctx.lineTo(lx + capHalf, ly);
+ctx.stroke();
+});
+}
+ctx.fillStyle = isEditingGroup ? 'rgba(180, 120, 20, 0.95)' : 'rgba(22, 20, 32, 0.92)';
+ctx.strokeStyle = isEditingGroup ? '#00f0ff' : 'rgba(255, 230, 0, 0.7)';
+ctx.lineWidth = isEditingGroup ? 2 : 1.5;
+ctx.beginPath();
+ctx.roundRect(centerX - pillW / 2, y - pillH / 2, pillW, pillH, 5);
+ctx.fill();
+ctx.stroke();
+ctx.imageSmoothingEnabled = false;
+const step = count > 1 ? Math.min(iconSize + 1, (pillW - iconSize - 4) / (count - 1)) : 0;
+const startX = centerX - ((count - 1) * step + iconSize) / 2;
+group.events.forEach((ev, idx) => {
+const iconInfo = getEventDisplayIconSource(ev, song);
+const iconImg = iconInfo.img;
+const drawX = startX + idx * step;
+const drawY = y - iconSize / 2;
+if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
+if (iconInfo.isSheet) {
+const isGif = isGifHealthIcon(iconInfo.url);
+const srcW = isGif ? Math.floor(iconImg.naturalWidth / 2) : iconImg.naturalHeight;
+ctx.drawImage(iconImg, 0, 0, srcW, iconImg.naturalHeight, drawX, drawY, iconSize, iconSize);
+} else {
+ctx.drawImage(iconImg, drawX, drawY, iconSize, iconSize);
+}
+} else {
+ctx.fillStyle = '#26ff6b';
+ctx.fillRect(drawX + 2, drawY + 2, iconSize - 4, iconSize - 4);
+}
+});
+ctx.restore();
+});
+// Yellow playhead line showing exact current preview timestamp
+ctx.strokeStyle = '#ffe600';
+ctx.lineWidth = 2.5;
+ctx.beginPath();
+ctx.moveTo(0, playheadY);
+ctx.lineTo(w, playheadY);
+ctx.stroke();
 }
 function syncChartCharPreviewVisibility() {      const shouldShow = AppState.screen === 'editor' && EditorState.activeTab === 'chart';
       const activeIds = shouldShow && AppState.activeSong
@@ -10093,12 +11121,30 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
         win.el.classList.toggle('flex', visible);
       });
 
-      const stageWin = EditorState.stagePreviewWindow;
+            const stageWin = EditorState.stagePreviewWindow;
+      const allowStagePreview = AppState.screen === 'editor' && ['chart', 'stage', 'char'].includes(EditorState.activeTab);
       if (stageWin && stageWin.el) {
-        const stageVisible = shouldShow && stageWin.open;
+        const stageVisible = allowStagePreview && stageWin.open;
         stageWin.el.classList.toggle('hidden', !stageVisible);
         stageWin.el.classList.toggle('flex', stageVisible);
       }
+
+      const evStrip = EditorState.stageEventStrip;
+      const allowEvStrip = AppState.screen === 'editor' && EditorState.activeTab === 'stage';
+      if (evStrip && evStrip.el) {
+        const stripVisible = allowEvStrip && evStrip.open;
+        evStrip.el.classList.toggle('hidden', !stripVisible);
+        evStrip.el.classList.toggle('flex', stripVisible);
+      }
+
+      const stEvBtn = document.getElementById('btn-st-toggle-events');
+      if (stEvBtn) {
+        const isOpen = Boolean(evStrip && evStrip.open);
+        stEvBtn.className = isOpen
+          ? 'btn-fnf px-2.5 py-1 rounded-lg bg-amber-400 text-black font-bold text-[11px]'
+          : 'btn-fnf px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 hover:bg-amber-950/50';
+      }
+
 
       const stageBtn = document.getElementById('btn-ed-toggle-stage-preview');
       if (stageBtn) {

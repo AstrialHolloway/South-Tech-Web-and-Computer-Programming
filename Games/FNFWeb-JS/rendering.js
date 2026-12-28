@@ -1660,6 +1660,108 @@ const _animateMaskPool = [];
       return isDelta ? Math.max(0, 100 + n) : Math.max(0, n);
     }
 
+    function hasActiveStaticShader(shader) {
+      if (!shader || typeof shader !== 'object') return false;
+      if (typeof AppState !== 'undefined' && AppState?.options?.shadersEnabled === false) return false;
+      return Boolean(shader.staticEnabled && (Number(shader.staticIntensity ?? 1) > 0.001));
+    }
+
+    const StaticNoiseShaderPass = (() => {
+      let state = null;
+      function init() {
+        if (state !== null) return state;
+        try {
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl2', { alpha: true }) || canvas.getContext('webgl', { alpha: true });
+          if (!gl) { state = false; return false; }
+
+          const vsSrc = `
+            attribute vec2 a_pos;
+            varying vec2 v_uv;
+            void main() {
+              v_uv = a_pos * 0.5 + 0.5;
+              gl_Position = vec4(a_pos, 0.0, 1.0);
+            }
+          `;
+          const fsSrc = `
+            precision highp float;
+            varying vec2 v_uv;
+            uniform float iTime;
+            uniform vec2 iResolution;
+            uniform float u_alpha;
+            void main() {
+              vec2 fragCoord = v_uv * iResolution;
+              float currentTime = iTime * 1.0;
+              float randomColor = fract(sin(dot(fragCoord.xy + vec2(currentTime), vec2(1.9898, 7.233))) * 13758.5453);
+              gl_FragColor = vec4(vec3(randomColor) * u_alpha, u_alpha);
+            }
+          `;
+          const compile = (type, src) => {
+            const s = gl.createShader(type);
+            gl.shaderSource(s, src);
+            gl.compileShader(s);
+            return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+          };
+          const vs = compile(gl.VERTEX_SHADER, vsSrc);
+          const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (!vs || !fs) { state = false; return false; }
+
+          const prog = gl.createProgram();
+          gl.attachShader(prog, vs);
+          gl.attachShader(prog, fs);
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { state = false; return false; }
+
+          const buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+          state = {
+            canvas, gl, prog, buf,
+            aPos: gl.getAttribLocation(prog, 'a_pos'),
+            uTime: gl.getUniformLocation(prog, 'iTime'),
+            uRes: gl.getUniformLocation(prog, 'iResolution'),
+            uAlpha: gl.getUniformLocation(prog, 'u_alpha')
+          };
+          return state;
+        } catch (_) {
+          state = false;
+          return false;
+        }
+      }
+
+      return {
+        draw(ctx, x, y, w, h, timeSec, intensity = 1) {
+          const glState = init();
+          const absW = Math.max(2, Math.abs(w));
+          const absH = Math.max(2, Math.abs(h));
+          const rw = Math.max(2, Math.min(2560, Math.round(absW * 0.65)));
+          const rh = Math.max(2, Math.min(2560, Math.round(absH * 0.65)));
+          if (!glState) return;
+          const { canvas, gl, prog, buf, aPos, uTime, uRes, uAlpha } = glState;
+          if (canvas.width !== rw || canvas.height !== rh) {
+            canvas.width = rw;
+            canvas.height = rh;
+          }
+          gl.viewport(0, 0, rw, rh);
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.useProgram(prog);
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+          gl.uniform1f(uTime, Number.isFinite(timeSec) ? timeSec : (performance.now() / 1000));
+          gl.uniform2f(uRes, rw, rh);
+          gl.uniform1f(uAlpha, Math.max(0, Math.min(1, Number(intensity) || 0)));
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(canvas, x, y, w, h);
+          ctx.restore();
+        }
+      };
+    })();
+
     function hasActiveShader(shader) {
       if (typeof AppState !== 'undefined' && AppState?.options?.shadersEnabled === false) return false;
       if (!shader || typeof shader !== 'object') return false;
@@ -3618,6 +3720,9 @@ function findLoopAnimationName(sheet, animName) {
             ctx.save();
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
             ctx.translate(item.x + swayX, item.y + bobY);
+            if (item.rotation) {
+              ctx.rotate((Number(item.rotation) * Math.PI) / 180);
+            }
             ctx.scale(item.scaleX || 1, item.scaleY || 1);
             const nw = asset.image.naturalWidth;
             const nh = asset.image.naturalHeight;
@@ -3695,6 +3800,13 @@ function findLoopAnimationName(sheet, animName) {
                 }
               }
             });
+            if (hasActiveStaticShader(item.shader) && nw > 0 && nh > 0) {
+              const itemAlpha = item.opacity !== undefined ? Number(item.opacity) : 1;
+              const staticAlpha = itemAlpha * (Number(item.shader.staticIntensity) ?? 1);
+              if (staticAlpha > 0.001) {
+                StaticNoiseShaderPass.draw(ctx, imgAnchorX, imgAnchorY, nw, nh, nowSec, staticAlpha);
+              }
+            }
             ctx.restore();
           }
         } else if (item.type === 'video') {
@@ -3810,6 +3922,17 @@ function findLoopAnimationName(sheet, animName) {
           }
         } else if (item.type === 'shape') {
           drawCustomShapeItem(ctx, item);
+          if (hasActiveStaticShader(item.shader)) {
+            const sx = item.scaleX || 1;
+            const sy = item.scaleY || 1;
+            const sw = 100 * sx;
+            const sh = 100 * sy;
+            const itemAlpha = item.opacity !== undefined ? Number(item.opacity) : 1;
+            const staticAlpha = itemAlpha * (Number(item.shader.staticIntensity) ?? 1);
+            if (staticAlpha > 0.001) {
+              StaticNoiseShaderPass.draw(ctx, item.x - sw / 2, item.y - sh / 2, sw, sh, nowSec, staticAlpha);
+            }
+          }
         }
         ctx.restore();
       }

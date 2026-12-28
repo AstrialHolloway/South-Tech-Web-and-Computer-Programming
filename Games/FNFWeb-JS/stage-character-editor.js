@@ -165,6 +165,32 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
           viewControlsGroup.appendChild(plxLabel);
         }
 
+        if (!document.getElementById('btn-st-toggle-stage-preview') && typeof toggleChartStagePreviewWindow === 'function') {
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.id = 'btn-st-toggle-stage-preview';
+          prevBtn.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-[#ff2a85]/70 text-[11px] font-bold text-pink-300 hover:bg-pink-950/50';
+          prevBtn.textContent = '🎬 STAGE PREVIEW';
+          prevBtn.addEventListener('click', () => {
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            toggleChartStagePreviewWindow();
+          });
+          viewControlsGroup.appendChild(prevBtn);
+        }
+
+        if (!document.getElementById('btn-st-toggle-events') && typeof toggleStageEditorEventStrip === 'function') {
+          const evBtn = document.createElement('button');
+          evBtn.type = 'button';
+          evBtn.id = 'btn-st-toggle-events';
+          evBtn.className = 'btn-fnf px-2.5 py-1 rounded-lg bg-[#1c1336] border-2 border-amber-400/70 text-[11px] font-bold text-amber-300 hover:bg-amber-950/50';
+          evBtn.textContent = '📅 EVENTS';
+          evBtn.addEventListener('click', () => {
+            if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
+            toggleStageEditorEventStrip();
+          });
+          viewControlsGroup.appendChild(evBtn);
+        }
+
         ['btn-stage-view-zoom-out', 'btn-stage-view-reset', 'btn-stage-view-zoom-in'].forEach(btnId => {
           const b = document.getElementById(btnId);
           if (b) {
@@ -210,7 +236,9 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
 
           const pane = document.createElement('div');
           pane.id = `fnf-stage-pane-${t.id}`;
-          pane.className = 'fnf-dock-scroll flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3.5';
+          pane.className = t.id === 'layers'
+            ? 'flex-1 min-h-0 flex flex-col p-3.5 overflow-hidden'
+            : 'fnf-dock-scroll flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3.5';
           panes[t.id] = pane;
         });
 
@@ -233,18 +261,77 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
 
         // Populate PANE 1: LAYERS + ADD ELEMENT TOOLS
         const layersHeader = document.createElement('div');
-        layersHeader.className = 'flex items-center justify-between';
+        layersHeader.className = 'flex items-center justify-between shrink-0 mb-2';
         layersHeader.innerHTML = `
           <span class="font-display text-xs text-cyan-300">STAGE LAYERS</span>
           <span class="text-[10px] font-mono-code text-slate-400">DRAG ☰ TO REORDER</span>
         `;
-        layerList.className = 'space-y-2 max-h-[300px] overflow-y-auto pr-1 fnf-dock-scroll';
-        panes.layers.append(layersHeader, layerList);
+        layerList.className = 'flex-1 min-h-[120px] space-y-2 overflow-y-auto pr-1 fnf-dock-scroll';
+
+        // Draggable splitter handle between STAGE LAYERS and + ADD STAGE ELEMENT
+        const layerSplitter = document.createElement('div');
+        layerSplitter.title = 'Drag down to expand Stage Layers (double-click to reset)';
+        layerSplitter.className = 'group shrink-0 py-2 my-0.5 cursor-ns-resize flex items-center justify-center select-none';
+        layerSplitter.innerHTML = `
+          <div class="w-16 h-1.5 rounded-full bg-cyan-500/40 group-hover:bg-[#ff2a85] transition-colors"></div>
+        `;
+
+        panes.layers.append(layersHeader, layerList, layerSplitter);
 
         // Move "Add Shape / Image / Spritesheet / Video" buttons into Layers pane
         const addBox = document.createElement('div');
-        addBox.className = 'space-y-2.5 rounded-xl border-2 border-cyan-500/40 bg-[#0b0717] p-3';
+        addBox.className = 'shrink-0 space-y-2.5 rounded-xl border-2 border-cyan-500/40 bg-[#0b0717] p-3 overflow-y-auto fnf-dock-scroll';
         addBox.innerHTML = `<div class="font-display text-[11px] text-[#00f0ff]">+ ADD STAGE ELEMENT</div>`;
+
+        // Splitter drag logic (stops right when the bottom of addBox reaches the bottom of the sidebar)
+        let splitDragStartY = 0;
+        let splitStartAddH = 0;
+        let splitNaturalAddH = 0;
+        let isDraggingLayerSplit = false;
+
+        const savedAddBoxH = parseInt(localStorage.getItem('fnf_stage_add_box_h') || '', 10);
+        if (Number.isFinite(savedAddBoxH) && savedAddBoxH >= 42) {
+          addBox.style.height = `${savedAddBoxH}px`;
+        }
+
+        layerSplitter.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          isDraggingLayerSplit = true;
+          splitDragStartY = e.clientY;
+          splitStartAddH = addBox.getBoundingClientRect().height;
+          if (!splitNaturalAddH) splitNaturalAddH = addBox.scrollHeight || splitStartAddH;
+          document.body.style.cursor = 'ns-resize';
+          layerSplitter.setPointerCapture(e.pointerId);
+        });
+
+        layerSplitter.addEventListener('pointermove', (e) => {
+          if (!isDraggingLayerSplit) return;
+          const paneRect = panes.layers.getBoundingClientRect();
+          const maxAddH = Math.max(44, Math.min(splitNaturalAddH || 340, paneRect.height - 170));
+          const dy = e.clientY - splitDragStartY;
+          // Dragging down (dy > 0) shrinks addBox and expands layerList until addBox bottom hits sidebar bottom
+          const nextAddH = Math.max(44, Math.min(maxAddH, Math.round(splitStartAddH - dy)));
+          addBox.style.height = `${nextAddH}px`;
+        });
+
+        const stopLayerSplitDrag = (e) => {
+          if (!isDraggingLayerSplit) return;
+          isDraggingLayerSplit = false;
+          document.body.style.cursor = '';
+          try { layerSplitter.releasePointerCapture(e.pointerId); } catch (_) {}
+          try {
+            localStorage.setItem('fnf_stage_add_box_h', String(Math.round(addBox.getBoundingClientRect().height)));
+          } catch (_) {}
+        };
+
+        layerSplitter.addEventListener('pointerup', stopLayerSplitDrag);
+        layerSplitter.addEventListener('pointercancel', stopLayerSplitDrag);
+        layerSplitter.addEventListener('dblclick', () => {
+          addBox.style.height = '';
+          try { localStorage.removeItem('fnf_stage_add_box_h'); } catch (_) {}
+        });
 
         const shapeBtns = Array.from(stageView.querySelectorAll('.btn-add-stage-shape'));
         if (shapeBtns.length) {
@@ -746,7 +833,9 @@ function getDefaultStageItemShader() {
         rimFeather: 1.5,
         rimAngle: -90,
         rimThreshold: 0.1,
-        ignoreBlack: true
+        ignoreBlack: true,
+        staticEnabled: false,
+        staticIntensity: 1.0
       };
     }
 
@@ -763,7 +852,7 @@ function getDefaultStageItemShader() {
     function syncStageShaderControls(item) {
       const box = document.getElementById('st-shader-fx-box');
       if (!box) return;
-      const supportsShader = item && ['image', 'spritesheet', 'character'].includes(item.type);
+      const supportsShader = item && ['image', 'spritesheet', 'character', 'shape'].includes(item.type);
       box.classList.toggle('hidden', !supportsShader);
       if (!supportsShader) return;
 
@@ -797,6 +886,8 @@ function getDefaultStageItemShader() {
       setVal('st-fx-rim-intensity', fx.rimIntensity ?? 0.75);
       setVal('st-fx-rim-threshold', fx.rimThreshold ?? 0.1);
       setChk('st-fx-ignore-black', fx.ignoreBlack !== false);
+      setChk('st-fx-static-enabled', fx.staticEnabled);
+      setVal('st-fx-static-intensity', fx.staticIntensity ?? 1);
     }
 
     let stageShaderEditInProgress = false;
@@ -885,6 +976,15 @@ function getDefaultStageItemShader() {
         '    <input id="st-fx-ignore-black" type="checkbox" checked class="h-3.5 w-3.5 accent-amber-400" />',
         '    <span>Keep Black Lineart Dark (Exclude Black)</span>',
         '  </label>',
+        '</div>',
+        '<div class="border-t border-slate-800 pt-2 space-y-1.5">',
+        '  <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-cyan-200 cursor-pointer">',
+        '    <span>TV Static / Noise (static.frag)</span>',
+        '    <input id="st-fx-static-enabled" type="checkbox" class="h-3.5 w-3.5 accent-cyan-400" />',
+        '  </label>',
+        '  <label class="block text-[10px] text-slate-300">Static Opacity / Mix (0–1)',
+        '    <input id="st-fx-static-intensity" type="number" min="0" max="1" step="0.05" value="1" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',
+        '  </label>',
         '</div>'
       ].join('');
 
@@ -904,68 +1004,70 @@ function getDefaultStageItemShader() {
       });
 
       const bindings = [['st-fx-blur', 'blur', 'num'],
-['st-fx-hue', 'hue', 'num'],
-['st-fx-saturation', 'saturation', 'num'],
-['st-fx-brightness', 'brightness', 'num'],
-['st-fx-contrast', 'contrast', 'num'],
-['st-fx-bloom-enabled', 'bloomEnabled', 'bool'],
-['st-fx-bloom-intensity', 'bloomIntensity', 'num'],
-['st-fx-bloom-radius', 'bloomRadius', 'num'],
-['st-fx-tint-enabled', 'tintEnabled', 'bool'],
-['st-fx-tint-color', 'tintColor', 'str'],
-['st-fx-tint-alpha', 'tintAlpha', 'num'],
-['st-fx-rim-enabled', 'rimEnabled', 'bool'],
-['st-fx-rim-color', 'rimColor', 'str'],
-['st-fx-rim-angle', 'rimAngle', 'num'],
-['st-fx-rim-distance', 'rimDistance', 'num'],
-['st-fx-rim-feather', 'rimFeather', 'num'],
-['st-fx-rim-intensity', 'rimIntensity', 'num'],
-['st-fx-rim-threshold', 'rimThreshold', 'num'],
-['st-fx-ignore-black', 'ignoreBlack', 'bool']
-];
-bindings.forEach(([id, key, type]) => {
-const el = document.getElementById(id);
-if (!el) return;
-el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
-const item = getSelectedStageItem();
-if (!item) return;
-if (!stageShaderEditInProgress) {
-recordStudioHistory();
-stageShaderEditInProgress = true;
-}
-const fx = ensureStageItemShader(item);
-if (type === 'bool') {
-fx[key] = el.checked;
-if (key === 'tintEnabled' && el.checked && !(fx.tintAlpha > 0)) {
-fx.tintAlpha = 0.25;
-document.getElementById('st-fx-tint-alpha').value = 0.25;
-}
-if (key === 'tintEnabled' && !el.checked) {
-fx.tintAlpha = 0;
-document.getElementById('st-fx-tint-alpha').value = 0;
-}
-} else if (type === 'num') {
-const raw = String(el.value).trim();
-if (raw === '' || raw === '-' || raw === '+') return;
-const val = Number(raw);
-if (!Number.isFinite(val)) return;
-fx.deltaScale = true;
-fx[key] = val;
-if (key === 'tintAlpha') {
-fx.tintEnabled = val > 0;
-document.getElementById('st-fx-tint-enabled').checked = fx.tintEnabled;
-}
-} else {
-fx[key] = el.value;
-}
-AppState.activeSong.customStage.modified = true;
-updateStudioCustomBadge();
-renderStageEditorCanvas();
-});
-el.addEventListener('change', () => { stageShaderEditInProgress = false; });
-el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
-});
-}
+        ['st-fx-hue', 'hue', 'num'],
+        ['st-fx-saturation', 'saturation', 'num'],
+        ['st-fx-brightness', 'brightness', 'num'],
+        ['st-fx-contrast', 'contrast', 'num'],
+        ['st-fx-bloom-enabled', 'bloomEnabled', 'bool'],
+        ['st-fx-bloom-intensity', 'bloomIntensity', 'num'],
+        ['st-fx-bloom-radius', 'bloomRadius', 'num'],
+        ['st-fx-tint-enabled', 'tintEnabled', 'bool'],
+        ['st-fx-tint-color', 'tintColor', 'str'],
+        ['st-fx-tint-alpha', 'tintAlpha', 'num'],
+        ['st-fx-rim-enabled', 'rimEnabled', 'bool'],
+        ['st-fx-rim-color', 'rimColor', 'str'],
+        ['st-fx-rim-angle', 'rimAngle', 'num'],
+        ['st-fx-rim-distance', 'rimDistance', 'num'],
+        ['st-fx-rim-feather', 'rimFeather', 'num'],
+        ['st-fx-rim-intensity', 'rimIntensity', 'num'],
+        ['st-fx-rim-threshold', 'rimThreshold', 'num'],
+        ['st-fx-ignore-black', 'ignoreBlack', 'bool'],
+        ['st-fx-static-enabled', 'staticEnabled', 'bool'],
+        ['st-fx-static-intensity', 'staticIntensity', 'num']
+      ];
+        bindings.forEach(([id, key, type]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(type === 'bool' ? 'change' : 'input', () => {
+        const item = getSelectedStageItem();
+        if (!item) return;
+        if (!stageShaderEditInProgress) {
+        recordStudioHistory();
+        stageShaderEditInProgress = true;
+        }
+        const fx = ensureStageItemShader(item);
+        if (type === 'bool') {
+        fx[key] = el.checked;
+        if (key === 'tintEnabled' && el.checked && !(fx.tintAlpha > 0)) {
+        fx.tintAlpha = 0.25;
+        document.getElementById('st-fx-tint-alpha').value = 0.25;
+        }
+        if (key === 'tintEnabled' && !el.checked) {
+        fx.tintAlpha = 0;
+        document.getElementById('st-fx-tint-alpha').value = 0;
+        }
+        } else if (type === 'num') {
+        const raw = String(el.value).trim();
+        if (raw === '' || raw === '-' || raw === '+') return;
+        const val = Number(raw);
+        if (!Number.isFinite(val)) return;
+        fx.deltaScale = true;
+        fx[key] = val;
+        if (key === 'tintAlpha') {
+        fx.tintEnabled = val > 0;
+        document.getElementById('st-fx-tint-enabled').checked = fx.tintEnabled;
+        }
+        } else {
+        fx[key] = el.value;
+        }
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        renderStageEditorCanvas();
+        });
+        el.addEventListener('change', () => { stageShaderEditInProgress = false; });
+        el.addEventListener('blur', () => { stageShaderEditInProgress = false; });
+        });
+        }
 
     function syncStageFogControls(item) {
       const box = document.getElementById('st-fog-motion-box');

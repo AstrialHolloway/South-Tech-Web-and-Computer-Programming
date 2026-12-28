@@ -1181,7 +1181,7 @@
           targetIds.add(ev.stageItemId);
         }
 
-        const shaderCapable = items.filter(it => it && ['image', 'spritesheet', 'character'].includes(it.type));
+        const shaderCapable = items.filter(it => it && ['image', 'spritesheet', 'character', 'shape'].includes(it.type));
         if (targetIds.has('__all__')) return shaderCapable;
         if (targetIds.has('__all_chars__')) return shaderCapable.filter(it => it.type === 'character');
         if (targetIds.has('__all_props__')) return shaderCapable.filter(it => it.type !== 'character');
@@ -1332,6 +1332,14 @@
               else colorTweens.push({ key: 'rimColor', start: fx.rimColor || ev.rimColor, end: ev.rimColor });
             }
             if (dur <= 0 && !enabled) fx.rimEnabled = false;
+          }
+
+          if (ev.changeStatic) {
+            const enabled = Boolean(ev.staticEnabled);
+            const targetInt = enabled ? (Number(ev.staticIntensity) ?? 1.0) : 0;
+            if (enabled) fx.staticEnabled = true;
+            addNum('staticIntensity', targetInt);
+            if (dur <= 0 && !enabled) fx.staticEnabled = false;
           }
 
           if (dur > 0 && (numTweens.length || colorTweens.length)) {
@@ -1612,8 +1620,10 @@
             else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
             const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
             if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
-              GameState.targetCamX = Number(pos.x);
-              GameState.targetCamY = Number(pos.y);
+              const offX = Number.isFinite(Number(chartEv.camOffsetX)) ? Number(chartEv.camOffsetX) : 0;
+              const offY = Number.isFinite(Number(chartEv.camOffsetY)) ? Number(chartEv.camOffsetY) : 0;
+              GameState.targetCamX = Number(pos.x) + offX;
+              GameState.targetCamY = Number(pos.y) + offY;
               GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
                 ? Number(chartEv.camSpeed)
                 : 1;
