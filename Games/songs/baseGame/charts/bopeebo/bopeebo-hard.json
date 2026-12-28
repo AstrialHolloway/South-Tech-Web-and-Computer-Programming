@@ -13,129 +13,4515 @@
   "youtubeId": null,
   "style": "dad",
   "n": [
-    [0, 2, 0, 0],
-    [600, 3, 0, 600],
-    [1200, 3, 0, 600],
-    [2400, 2, 1, 0],
-    [3000, 3, 1, 600],
-    [3600, 3, 1, 600],
-    [4800, 1, 0, 300],
-    [5400, 0, 0, 300],
-    [6000, 3, 0, 600],
-    [7200, 1, 1, 300],
-    [7800, 0, 1, 300],
-    [8400, 3, 1, 600],
-    [9600, 1, 0, 300],
-    [10200, 3, 0, 0],
-    [10500, 0, 0, 0],
-    [10800, 1, 0, 600],
-    [12000, 1, 1, 300],
-    [12600, 3, 1, 0],
-    [12900, 0, 1, 0],
-    [13200, 1, 1, 600],
-    [14400, 3, 0, 0],
-    [14700, 1, 0, 0],
-    [15300, 0, 0, 0],
-    [15600, 2, 0, 600],
-    [16800, 3, 1, 0],
-    [17100, 1, 1, 0],
-    [17700, 0, 1, 0],
-    [18000, 2, 1, 600],
-    [19200, 0, 0, 0],
-    [19500, 3, 0, 0],
-    [19800, 1, 0, 900],
-    [21600, 0, 1, 0],
-    [21900, 3, 1, 0],
-    [22200, 1, 1, 900],
-    [24000, 1, 0, 0],
-    [24300, 3, 0, 0],
-    [24600, 0, 0, 900],
-    [26400, 1, 1, 0],
-    [26700, 3, 1, 0],
-    [27000, 0, 1, 900],
-    [28800, 2, 0, 0],
-    [29100, 3, 0, 0],
-    [29400, 0, 0, 1200],
-    [31200, 2, 1, 0],
-    [31500, 3, 1, 0],
-    [31800, 0, 1, 1200],
-    [33300, 2, 0, 0],
-    [33600, 0, 0, 0],
-    [33900, 3, 0, 0],
-    [34500, 2, 0, 0],
-    [34575, 0, 0, 0],
-    [34800, 1, 0, 600],
-    [35700, 2, 1, 0],
-    [36000, 0, 1, 0],
-    [36300, 3, 1, 0],
-    [36900, 2, 1, 0],
-    [36975, 0, 1, 0],
-    [37200, 1, 1, 600],
-    [38400, 2, 0, 450],
-    [39000, 3, 0, 300],
-    [39600, 0, 0, 600],
-    [40800, 2, 1, 450],
-    [41400, 3, 1, 300],
-    [42000, 0, 1, 600],
-    [43200, 1, 0, 0],
-    [43800, 2, 0, 0],
-    [44400, 1, 0, 0],
-    [44550, 1, 0, 0],
-    [44700, 1, 0, 0],
-    [45000, 2, 0, 0],
-    [45600, 1, 1, 0],
-    [46200, 2, 1, 0],
-    [46800, 1, 1, 0],
-    [46950, 1, 1, 0],
-    [47100, 1, 1, 0],
-    [47400, 2, 1, 0],
-    [48000, 2, 0, 450],
-    [48600, 3, 0, 300],
-    [49200, 0, 0, 450],
-    [50400, 2, 1, 450],
-    [51000, 3, 1, 300],
-    [51600, 0, 1, 450],
-    [52800, 3, 0, 1800],
-    [55200, 3, 1, 1800],
-    [57600, 2, 0, 0],
-    [57900, 3, 0, 0],
-    [58200, 0, 0, 1200],
-    [60000, 2, 1, 0],
-    [60300, 3, 1, 0],
-    [60600, 0, 1, 1200],
-    [62100, 2, 0, 0],
-    [62400, 0, 0, 0],
-    [62700, 3, 0, 0],
-    [63300, 2, 0, 0],
-    [63375, 0, 0, 0],
-    [63600, 1, 0, 600],
-    [64500, 2, 1, 0],
-    [64800, 0, 1, 0],
-    [65100, 3, 1, 0],
-    [65700, 2, 1, 0],
-    [65775, 0, 1, 0],
-    [66000, 1, 1, 600],
-    [67200, 2, 0, 0],
-    [67500, 3, 0, 0],
-    [67800, 0, 0, 0],
-    [68100, 2, 0, 0],
-    [68400, 1, 0, 600],
-    [69600, 2, 1, 0],
-    [69900, 3, 1, 0],
-    [70200, 0, 1, 0],
-    [70500, 2, 1, 0],
-    [70800, 1, 1, 600],
-    [71700, 2, 0, 0],
-    [72000, 0, 0, 0],
-    [72300, 3, 0, 0],
-    [72900, 2, 0, 0],
-    [72975, 0, 0, 0],
-    [73200, 1, 0, 600],
-    [74100, 2, 1, 0],
-    [74400, 0, 1, 0],
-    [74700, 3, 1, 0],
-    [75300, 2, 1, 0],
-    [75375, 0, 1, 0],
-    [75600, 1, 1, 600]
-  ]
+    {
+      "time": 0,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 1200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 2400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 3000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 3600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 4800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 5400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 6000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 7800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 8400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 9600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 10200,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 10500,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 10800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 12000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 12600,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 12900,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 13200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 14400,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14700,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15300,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 16800,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17100,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 17700,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 19200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 19500,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 19800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 900,
+      "lineId": "opponent"
+    },
+    {
+      "time": 21600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 21900,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 22200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 900,
+      "lineId": "player"
+    },
+    {
+      "time": 24000,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24300,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 900,
+      "lineId": "opponent"
+    },
+    {
+      "time": 26400,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 26700,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 27000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 900,
+      "lineId": "player"
+    },
+    {
+      "time": 28800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 29100,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 29400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 1200,
+      "lineId": "opponent"
+    },
+    {
+      "time": 31200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 31500,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 31800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 1200,
+      "lineId": "player"
+    },
+    {
+      "time": 33300,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33900,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34500,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34575,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34800,
+      "lane": 1,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35700,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36300,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36900,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 36975,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 37200,
+      "lane": 1,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 38400,
+      "lane": 2,
+      "side": 0,
+      "sustain": 450,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39000,
+      "lane": 3,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 39600,
+      "lane": 0,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 40800,
+      "lane": 2,
+      "side": 1,
+      "sustain": 450,
+      "lineId": "player"
+    },
+    {
+      "time": 41400,
+      "lane": 3,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 42000,
+      "lane": 0,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 43200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 43800,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44550,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44700,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 46200,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 46800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 46950,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 47100,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 47400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 48000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 450,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48600,
+      "lane": 3,
+      "side": 0,
+      "sustain": 300,
+      "lineId": "opponent"
+    },
+    {
+      "time": 49200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 450,
+      "lineId": "opponent"
+    },
+    {
+      "time": 50400,
+      "lane": 2,
+      "side": 1,
+      "sustain": 450,
+      "lineId": "player"
+    },
+    {
+      "time": 51000,
+      "lane": 3,
+      "side": 1,
+      "sustain": 300,
+      "lineId": "player"
+    },
+    {
+      "time": 51600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 450,
+      "lineId": "player"
+    },
+    {
+      "time": 52800,
+      "lane": 3,
+      "side": 0,
+      "sustain": 1800,
+      "lineId": "opponent"
+    },
+    {
+      "time": 55200,
+      "lane": 3,
+      "side": 1,
+      "sustain": 1800,
+      "lineId": "player"
+    },
+    {
+      "time": 57600,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 57900,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 58200,
+      "lane": 0,
+      "side": 0,
+      "sustain": 1200,
+      "lineId": "opponent"
+    },
+    {
+      "time": 60000,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 60300,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 60600,
+      "lane": 0,
+      "side": 1,
+      "sustain": 1200,
+      "lineId": "player"
+    },
+    {
+      "time": 62100,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62400,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62700,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63300,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63375,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63600,
+      "lane": 1,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64500,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 64800,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 65100,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 65700,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 65775,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 66000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 67200,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 67500,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 67800,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 68100,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 68400,
+      "lane": 1,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 69600,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 69900,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70200,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70500,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70800,
+      "lane": 1,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    },
+    {
+      "time": 71700,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72300,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72900,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72975,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73200,
+      "lane": 1,
+      "side": 0,
+      "sustain": 600,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74100,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 74400,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 74700,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 75300,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 75375,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 75600,
+      "lane": 1,
+      "side": 1,
+      "sustain": 600,
+      "lineId": "player"
+    }
+  ],
+  "events": [
+    {
+      "time": 0,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 0,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "idle",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 2400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 4200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 4200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 4800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 9000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 9000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 9600,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 12000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 13800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 13800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 14400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 16800,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 18600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 18600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 19200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 21600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23400,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 23400,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 24000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 26400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28500,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28500,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 28800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 31200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 33000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 33000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 33300,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 35700,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 37800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 37800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 38400,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 40800,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 42600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 42600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 43200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 45600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 47700,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 47700,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 48000,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 50400,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 52200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 52200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 52800,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 55200,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 57000,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 57000,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 57600,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 60000,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 61800,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 61800,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 62100,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 64500,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 66600,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 66600,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 66900,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 66900,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 67200,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 69600,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 71400,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 71400,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 71700,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 74100,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 76200,
+      "type": "play-animation",
+      "lineId": "player",
+      "animation": "Hey",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 76200,
+      "type": "play-animation",
+      "lineId": "gf",
+      "animation": "Cheer",
+      "forced": true,
+      "revertToIdle": true,
+      "context": "NONE"
+    },
+    {
+      "time": 76800,
+      "type": "character-focus",
+      "lineId": "center",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ],
+  "strumLines": [
+    {
+      "id": "opponent",
+      "attachment": "opponent",
+      "x": 0.24,
+      "playable": false,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    },
+    {
+      "id": "gf",
+      "isGfStrum": true,
+      "attachment": "custom",
+      "x": 0.5,
+      "playable": false,
+      "visible": false,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    },
+    {
+      "id": "player",
+      "attachment": "player",
+      "x": 0.76,
+      "playable": true,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    }
+  ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/bopeebo/bopeebo.MP3",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "",
+      "fileName": "",
+      "strumLineId": "player"
+    }
+  ],
+  "customNoteSkin": {
+    "version": 1,
+    "type": "noteSkin",
+    "name": "Custom Note Skin",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.png",
+    "scale": 1,
+    "fps": 24,
+    "noAntialias": false,
+    "prefixes": {
+      "note": {
+        "left": "purple",
+        "down": "blue",
+        "up": "green",
+        "right": "red"
+      },
+      "static": {
+        "left": "arrowLEFT",
+        "down": "arrowDOWN",
+        "up": "arrowUP",
+        "right": "arrowRIGHT"
+      },
+      "press": {
+        "left": "left press",
+        "down": "down press",
+        "up": "up press",
+        "right": "right press"
+      },
+      "confirm": {
+        "left": "left confirm",
+        "down": "down confirm",
+        "up": "up confirm",
+        "right": "right confirm"
+      },
+      "holdPiece": {
+        "left": "purple hold piece",
+        "down": "blue hold piece",
+        "up": "green hold piece",
+        "right": "red hold piece"
+      },
+      "holdEnd": {
+        "left": "pruple end hold",
+        "down": "blue hold end",
+        "up": "green hold end",
+        "right": "red hold end"
+      }
+    },
+    "offsets": {
+      "note": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "static": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "press": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          -1
+        ]
+      },
+      "confirm": {
+        "left": [
+          -1,
+          0
+        ],
+        "down": [
+          -4,
+          -5
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          -1,
+          0
+        ]
+      },
+      "holdPiece": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdEnd": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "customSplashSkin": {
+    "version": 1,
+    "type": "noteSplashSkin",
+    "name": "Custom Note Splash",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/noteSplashes.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/noteSplashes.png",
+    "scale": 1,
+    "fps": 24,
+    "alpha": 0.92,
+    "noAntialias": false,
+    "prefixes": {
+      "left": "note impact 1 purple",
+      "down": "note impact 1 blue",
+      "up": "note impact 1 green",
+      "right": "note impact 1 red"
+    },
+    "offsets": {
+      "left": [
+        0,
+        0
+      ],
+      "down": [
+        0,
+        0
+      ],
+      "up": [
+        0,
+        0
+      ],
+      "right": [
+        0,
+        0
+      ]
+    }
+  },
+  "stagePreset": "mainStage (Sprites)",
+  "characterPresets": {
+    "cov-player": "Boyfriend"
+  },
+  "customCharacters": {
+    "opponent": [
+      {
+        "id": "opp-leg-l",
+        "type": "shape",
+        "shape": "square",
+        "name": "Left Leg",
+        "partGroup": "legL",
+        "x": -17,
+        "y": 41,
+        "scaleX": 0.22,
+        "scaleY": 0.62,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#1e1b4b",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-leg-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Leg",
+        "partGroup": "legR",
+        "x": 17,
+        "y": 41,
+        "scaleX": 0.22,
+        "scaleY": 0.62,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#1e1b4b",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-arm-l",
+        "type": "shape",
+        "shape": "square",
+        "name": "Left Arm",
+        "partGroup": "armL",
+        "x": -44,
+        "y": -18,
+        "scaleX": 0.18,
+        "scaleY": 0.56,
+        "rotation": 10,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#312e81",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-arm-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Arm (Mic)",
+        "partGroup": "armR",
+        "x": 46,
+        "y": -22,
+        "scaleX": 0.18,
+        "scaleY": 0.52,
+        "rotation": -18,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#312e81",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-mic-head",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Opponent Mic",
+        "partGroup": "armR",
+        "x": 54,
+        "y": -50,
+        "scaleX": 0.18,
+        "scaleY": 0.18,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#334155",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-jacket",
+        "type": "shape",
+        "shape": "square",
+        "name": "Rockstar Jacket",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -20,
+        "scaleX": 0.76,
+        "scaleY": 0.72,
+        "rotation": 0,
+        "cornerRadius": 14,
+        "opacity": 1,
+        "fillColor": "#312e81",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-chest",
+        "type": "shape",
+        "shape": "square",
+        "name": "Torso Shirtless",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -21,
+        "scaleX": 0.32,
+        "scaleY": 0.66,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#d8b4fe",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-chain",
+        "type": "shape",
+        "shape": "arc",
+        "name": "Gold Chain",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -34,
+        "scaleX": 0.28,
+        "scaleY": 0.28,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ffe600",
+        "strokeColor": "#ffe600",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": true,
+        "cropDir": "bottom",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-head",
+        "type": "shape",
+        "shape": "square",
+        "name": "Head",
+        "partGroup": "head",
+        "x": 0,
+        "y": -84,
+        "scaleX": 0.56,
+        "scaleY": 0.56,
+        "rotation": 0,
+        "cornerRadius": 18,
+        "opacity": 1,
+        "fillColor": "#d8b4fe",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-hair-crown",
+        "type": "shape",
+        "shape": "polygon",
+        "name": "Devilish Purple Hair",
+        "partGroup": "head",
+        "x": 0,
+        "y": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#7e22ce",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all",
+        "points": [
+          [
+            -34,
+            -95
+          ],
+          [
+            -42,
+            -132
+          ],
+          [
+            -10,
+            -124
+          ],
+          [
+            0,
+            -142
+          ],
+          [
+            16,
+            -124
+          ],
+          [
+            42,
+            -130
+          ],
+          [
+            34,
+            -95
+          ]
+        ]
+      },
+      {
+        "id": "opp-eye-l",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Left Eye",
+        "partGroup": "head",
+        "x": -11,
+        "y": -86,
+        "scaleX": 0.1,
+        "scaleY": 0.1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-eye-r",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Right Eye",
+        "partGroup": "head",
+        "x": 11,
+        "y": -86,
+        "scaleX": 0.1,
+        "scaleY": 0.1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-mouth",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Singing Mouth",
+        "partGroup": "head",
+        "x": 0,
+        "y": -68,
+        "scaleX": 0.24,
+        "scaleY": 0.18,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "sing"
+      }
+    ],
+    "opponentPreset": "dad",
+    "player": [
+      {
+        "id": "bf-shoe-l",
+        "type": "shape",
+        "shape": "square",
+        "name": "Left Shoe",
+        "partGroup": "legL",
+        "x": -20,
+        "y": 59,
+        "scaleX": 0.28,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-shoe-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Shoe",
+        "partGroup": "legR",
+        "x": 20,
+        "y": 59,
+        "scaleX": 0.28,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-jeans",
+        "type": "shape",
+        "shape": "square",
+        "name": "Baggy Jeans",
+        "partGroup": "legL",
+        "x": 0,
+        "y": 33,
+        "scaleX": 0.56,
+        "scaleY": 0.42,
+        "rotation": 0,
+        "cornerRadius": 10,
+        "opacity": 1,
+        "fillColor": "#2563eb",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-arm-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Sleeve",
+        "partGroup": "armR",
+        "x": 34,
+        "y": -6,
+        "scaleX": 0.18,
+        "scaleY": 0.34,
+        "rotation": -15,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ffffff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-shirt",
+        "type": "shape",
+        "shape": "square",
+        "name": "White Tee",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -8,
+        "scaleX": 0.6,
+        "scaleY": 0.48,
+        "rotation": 0,
+        "cornerRadius": 12,
+        "opacity": 1,
+        "fillColor": "#ffffff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-emblem",
+        "type": "shape",
+        "shape": "arc",
+        "name": "Shirt Emblem Ring",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -8,
+        "scaleX": 0.22,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#ff2a85",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-head",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Head",
+        "partGroup": "head",
+        "x": 0,
+        "y": -64,
+        "scaleX": 0.68,
+        "scaleY": 0.68,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ffd5b8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-hair-crown",
+        "type": "shape",
+        "shape": "polygon",
+        "name": "Spiky Cyan Hair",
+        "partGroup": "head",
+        "x": 0,
+        "y": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#00f0ff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all",
+        "points": [
+          [
+            -36,
+            -68
+          ],
+          [
+            -46,
+            -92
+          ],
+          [
+            -18,
+            -94
+          ],
+          [
+            -8,
+            -112
+          ],
+          [
+            14,
+            -95
+          ],
+          [
+            42,
+            -90
+          ],
+          [
+            34,
+            -64
+          ]
+        ]
+      },
+      {
+        "id": "bf-cap",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Red Cap Dome",
+        "partGroup": "head",
+        "x": 0,
+        "y": -76,
+        "scaleX": 0.64,
+        "scaleY": 0.64,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": true,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-cap-brim",
+        "type": "shape",
+        "shape": "square",
+        "name": "Cap Brim",
+        "partGroup": "head",
+        "x": 31,
+        "y": -78,
+        "scaleX": 0.34,
+        "scaleY": 0.12,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#38bdf8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-eye-l",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Left Eye",
+        "partGroup": "head",
+        "x": -12,
+        "y": -62,
+        "scaleX": 0.08,
+        "scaleY": 0.08,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "normal"
+      },
+      {
+        "id": "bf-eye-r",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Right Eye",
+        "partGroup": "head",
+        "x": 8,
+        "y": -62,
+        "scaleX": 0.08,
+        "scaleY": 0.08,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "normal"
+      },
+      {
+        "id": "bf-miss-eye-l",
+        "type": "shape",
+        "shape": "star",
+        "name": "Miss Eye Left (X)",
+        "partGroup": "head",
+        "x": -12,
+        "y": -62,
+        "scaleX": 0.14,
+        "scaleY": 0.14,
+        "rotation": 45,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#a855f7",
+        "strokeColor": "#a855f7",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "miss"
+      },
+      {
+        "id": "bf-miss-eye-r",
+        "type": "shape",
+        "shape": "star",
+        "name": "Miss Eye Right (X)",
+        "partGroup": "head",
+        "x": 8,
+        "y": -62,
+        "scaleX": 0.14,
+        "scaleY": 0.14,
+        "rotation": 45,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#a855f7",
+        "strokeColor": "#a855f7",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "miss"
+      },
+      {
+        "id": "bf-mouth-sing",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Singing Mouth",
+        "partGroup": "head",
+        "x": -2,
+        "y": -48,
+        "scaleX": 0.16,
+        "scaleY": 0.16,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff3355",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "sing"
+      },
+      {
+        "id": "bf-mic-handle",
+        "type": "shape",
+        "shape": "square",
+        "name": "Mic Handle",
+        "partGroup": "armL",
+        "x": -46,
+        "y": -12,
+        "scaleX": 0.12,
+        "scaleY": 0.28,
+        "rotation": 0,
+        "cornerRadius": 4,
+        "opacity": 1,
+        "fillColor": "#94a3b8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-mic-head",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Mic Grille",
+        "partGroup": "armL",
+        "x": -46,
+        "y": -30,
+        "scaleX": 0.2,
+        "scaleY": 0.2,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#334155",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      }
+    ],
+    "playerPreset": "bf",
+    "lines": {
+      "gf": []
+    },
+    "linesModified": true,
+    "linesOutline": {
+      "gf": {
+        "enabled": false,
+        "color": "#00f0ff",
+        "width": 6
+      }
+    },
+    "spriteSheets": {
+      "opponent": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Parents/dad/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "singUP": "Up",
+          "idle": "Idle",
+          "singDOWN": "Down",
+          "singLEFT": "Left",
+          "singRIGHT": "Right"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": 10.538999999999987,
+          "y": -274.06399999999996
+        },
+        "characterName": "Daddy Dearest",
+        "sectionName": "Base Game",
+        "presetId": "gh-char:baseGame/characters/dadSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "player": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singLEFT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singRIGHT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singUP-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            }
+          ],
+          "Hey": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            }
+          ],
+          "Scared": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "idle": "Idle",
+          "singLEFT": "Left",
+          "singLEFT-miss": "Left Miss",
+          "singRIGHT": "Right",
+          "singRIGHT-miss": "Right Miss",
+          "singUP": "Up",
+          "singUP-miss": "Up Miss",
+          "singDOWN": "Down",
+          "singDOWN-miss": "Down Miss"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Hey": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hey",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Scared": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Scared",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -0.6710000000000207,
+          "y": -213.18736199999998
+        },
+        "characterName": "Boyfriend",
+        "sectionName": "Base Game",
+        "presetId": "gh-char:baseGame/characters/bfSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "gf": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            }
+          ],
+          "Crying": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "Fear": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "Idle (Hair blowing)": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Hair landing": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Crying-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Cheer": "Cheer",
+          "Crying": "Crying",
+          "Fear": "Fear",
+          "Idle (Hair blowing)": "Idle (Hair blowing)",
+          "Hair landing": "Hair landing",
+          "idle": "Idle",
+          "singUP": "Up",
+          "singDOWN": "Down",
+          "singLEFT": "Left",
+          "singRIGHT": "Right",
+          "Crying-loop": "Crying"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Fear": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Fear",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Idle (Hair blowing)": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Idle (Hair blowing)",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Hair landing": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hair landing",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying-loop": {
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": true,
+            "indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -202.25,
+          "y": -341
+        },
+        "characterName": "Girlfriend",
+        "sectionName": "Base Game",
+        "animationOrder": [
+          "idle",
+          "singUP",
+          "singDOWN",
+          "singLEFT",
+          "singRIGHT",
+          "Cheer",
+          "Crying",
+          "Crying-loop",
+          "Fear",
+          "Idle (Hair blowing)",
+          "Hair landing"
+        ],
+        "presetId": "gh-char:baseGame/characters/gfSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        },
+        "_previewAtlasBounds": {
+          "w": 698.8,
+          "h": 670.7492119999999
+        }
+      },
+      "cov-gf": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            }
+          ],
+          "Crying": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "Fear": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Cheer": "Cheer",
+          "Crying": "Crying",
+          "Fear": "Fear",
+          "idle": "Idle"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Fear": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Fear",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        },
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -202.25,
+          "y": -341
+        }
+      }
+    },
+    "characterIcons": {
+      "opponent": {
+        "preset": "dad",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-dad.png",
+        "flip": false,
+        "healthColor": "#af66ce",
+        "scale": 2,
+        "offsetX": -7,
+        "offsetY": 0
+      },
+      "player": {
+        "preset": "bf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+        "flip": true,
+        "healthColor": "#31b0d1",
+        "scale": 2,
+        "offsetX": 13,
+        "offsetY": 0,
+        "variantOffsets": {
+          "losing": {
+            "y": 15
+          }
+        }
+      },
+      "gf": {
+        "preset": "gf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
+        "flip": false,
+        "healthColor": "#a5004d",
+        "scale": 2,
+        "offsetX": 0,
+        "offsetY": 0
+      }
+    }
+  }
 }

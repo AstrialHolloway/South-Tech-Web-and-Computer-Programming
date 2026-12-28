@@ -13,482 +13,3570 @@
   "youtubeId": null,
   "style": "dad",
   "n": [
-    [2526, 2, 0, 789],
-    [3474, 3, 0, 158],
-    [3789, 2, 0, 789],
-    [4737, 3, 0, 158],
-    [5053, 1, 0, 1105],
-    [7579, 0, 0, 1105],
-    [7579, 2, 1, 789],
-    [8526, 3, 1, 158],
-    [8842, 2, 0, 1105],
-    [8842, 2, 1, 789],
-    [9789, 3, 1, 158],
-    [10105, 1, 0, 1105],
-    [10105, 1, 1, 1105],
-    [13263, 2, 0, 0],
-    [13579, 1, 0, 0],
-    [13895, 3, 0, 316],
-    [14526, 1, 0, 158],
-    [14842, 0, 0, 0],
-    [15000, 2, 0, 0],
-    [15158, 3, 0, 0],
-    [15474, 0, 0, 0],
-    [15789, 3, 0, 0],
-    [16105, 1, 0, 0],
-    [16421, 2, 0, 474],
-    [17053, 0, 0, 474],
-    [18316, 2, 1, 0],
-    [18632, 1, 1, 0],
-    [18947, 3, 1, 316],
-    [19579, 1, 1, 158],
-    [19895, 0, 1, 0],
-    [20053, 2, 1, 0],
-    [20211, 3, 1, 0],
-    [20526, 0, 1, 0],
-    [20842, 3, 1, 0],
-    [21158, 1, 1, 0],
-    [21474, 2, 1, 474],
-    [22105, 0, 1, 474],
-    [23368, 3, 0, 0],
-    [23684, 2, 0, 0],
-    [24000, 0, 0, 474],
-    [24632, 2, 0, 158],
-    [24947, 1, 0, 0],
-    [25263, 0, 0, 474],
-    [25895, 2, 0, 474],
-    [26526, 3, 0, 1105],
-    [28421, 3, 1, 0],
-    [28737, 2, 1, 0],
-    [29053, 0, 1, 474],
-    [29684, 2, 1, 158],
-    [30000, 1, 1, 0],
-    [30316, 0, 1, 474],
-    [30947, 2, 1, 474],
-    [31579, 3, 1, 1105],
-    [32842, 2, 0, 632],
-    [33789, 2, 0, 0],
-    [33789, 0, 0, 0],
-    [34105, 2, 0, 158],
-    [34421, 1, 0, 158],
-    [34737, 2, 0, 158],
-    [35053, 0, 0, 0],
-    [35053, 3, 0, 0],
-    [35368, 3, 0, 0],
-    [35368, 0, 0, 0],
-    [35683, 0, 0, 118],
-    [35998, 2, 0, 0],
-    [36313, 3, 0, 591],
-    [37258, 2, 1, 632],
-    [38206, 0, 1, 0],
-    [38206, 2, 1, 0],
-    [38521, 2, 1, 158],
-    [38837, 1, 1, 158],
-    [39153, 2, 1, 158],
-    [39469, 3, 1, 0],
-    [39469, 0, 1, 0],
-    [39785, 3, 1, 0],
-    [39785, 0, 1, 0],
-    [40099, 0, 1, 118],
-    [40414, 2, 1, 0],
-    [40729, 3, 1, 591],
-    [44360, 3, 0, 0],
-    [44503, 0, 0, 0],
-    [44503, 1, 0, 0],
-    [44931, 1, 0, 0],
-    [45217, 3, 0, 0],
-    [45217, 2, 0, 0],
-    [45503, 3, 0, 0],
-    [45789, 0, 0, 0],
-    [46074, 2, 0, 0],
-    [46074, 3, 0, 0],
-    [46360, 0, 0, 429],
-    [46931, 1, 0, 857],
-    [48931, 3, 1, 0],
-    [49074, 0, 1, 0],
-    [49074, 1, 1, 0],
-    [49503, 1, 1, 0],
-    [49789, 3, 1, 0],
-    [49789, 2, 1, 0],
-    [50074, 3, 1, 0],
-    [50360, 0, 1, 0],
-    [50646, 2, 1, 0],
-    [50646, 3, 1, 0],
-    [50931, 0, 1, 429],
-    [51503, 1, 1, 857],
-    [53503, 2, 0, 149],
-    [53789, 3, 0, 149],
-    [54074, 0, 0, 149],
-    [54360, 3, 0, 149],
-    [54646, 1, 0, 0],
-    [54646, 3, 0, 0],
-    [54931, 1, 0, 0],
-    [55217, 0, 0, 149],
-    [55503, 2, 0, 857],
-    [55503, 0, 0, 857],
-    [56646, 3, 0, 0],
-    [56789, 2, 0, 0],
-    [56931, 3, 0, 0],
-    [57360, 1, 0, 0],
-    [57503, 3, 0, 0],
-    [57503, 0, 0, 0],
-    [58074, 2, 1, 149],
-    [58360, 3, 1, 149],
-    [58646, 0, 1, 149],
-    [58931, 3, 1, 149],
-    [59217, 1, 1, 0],
-    [59217, 3, 1, 0],
-    [59503, 1, 1, 0],
-    [59789, 0, 1, 149],
-    [60074, 2, 1, 857],
-    [60074, 0, 1, 857],
-    [61217, 3, 1, 0],
-    [61360, 2, 1, 0],
-    [61503, 3, 1, 0],
-    [61931, 1, 1, 0],
-    [62074, 3, 1, 0],
-    [62074, 0, 1, 0],
-    [62360, 3, 0, 0],
-    [62503, 2, 0, 0],
-    [62646, 3, 0, 0],
-    [62931, 1, 0, 0],
-    [63074, 2, 0, 0],
-    [63217, 1, 0, 0],
-    [63503, 2, 0, 0],
-    [63646, 1, 0, 0],
-    [63789, 0, 0, 0],
-    [63931, 1, 0, 0],
-    [64074, 3, 0, 0],
-    [64217, 1, 0, 0],
-    [64360, 0, 0, 286],
-    [64931, 0, 0, 286],
-    [64931, 3, 0, 286],
-    [65503, 2, 0, 286],
-    [66074, 0, 0, 0],
-    [66074, 3, 0, 0],
-    [66360, 2, 0, 286],
-    [66931, 3, 1, 0],
-    [67074, 2, 1, 0],
-    [67217, 3, 1, 0],
-    [67503, 1, 1, 0],
-    [67646, 2, 1, 0],
-    [67789, 1, 1, 0],
-    [68074, 2, 1, 0],
-    [68217, 1, 1, 0],
-    [68360, 0, 1, 0],
-    [68503, 1, 1, 0],
-    [68646, 3, 1, 0],
-    [68789, 1, 1, 0],
-    [68931, 0, 1, 286],
-    [69503, 0, 1, 286],
-    [69503, 3, 1, 286],
-    [70074, 2, 1, 286],
-    [70646, 0, 1, 0],
-    [70646, 3, 1, 0],
-    [70931, 2, 1, 286],
-    [71503, 2, 0, 1000],
-    [72646, 1, 0, 1000],
-    [73789, 3, 0, 0],
-    [73931, 1, 0, 0],
-    [74074, 0, 0, 0],
-    [74217, 1, 0, 0],
-    [74360, 3, 0, 0],
-    [74503, 1, 0, 0],
-    [74646, 0, 0, 0],
-    [74789, 1, 0, 0],
-    [74931, 2, 0, 0],
-    [75217, 2, 0, 0],
-    [75503, 2, 0, 0],
-    [75789, 2, 0, 0],
-    [76074, 2, 1, 1000],
-    [77217, 1, 1, 1000],
-    [78360, 3, 1, 0],
-    [78503, 1, 1, 0],
-    [78646, 0, 1, 0],
-    [78789, 1, 1, 0],
-    [78931, 3, 1, 0],
-    [79074, 1, 1, 0],
-    [79217, 0, 1, 0],
-    [79360, 1, 1, 0],
-    [79503, 2, 1, 0],
-    [79789, 2, 1, 0],
-    [80074, 2, 1, 0],
-    [80360, 2, 1, 0],
-    [82073, 3, 0, 474],
-    [82704, 0, 0, 474],
-    [83336, 1, 0, 0],
-    [83652, 2, 0, 474],
-    [84283, 3, 1, 474],
-    [84915, 0, 1, 474],
-    [85546, 1, 1, 0],
-    [85862, 2, 1, 474],
-    [86494, 3, 0, 158],
-    [86809, 1, 0, 158],
-    [87125, 2, 0, 158],
-    [87441, 0, 0, 158],
-    [87757, 3, 0, 158],
-    [88073, 1, 0, 474],
-    [88704, 3, 1, 158],
-    [89020, 1, 1, 158],
-    [89336, 2, 1, 158],
-    [89652, 0, 1, 158],
-    [89967, 3, 1, 158],
-    [90283, 1, 1, 474],
-    [90599, 2, 0, 158],
-    [90915, 0, 0, 0],
-    [91073, 1, 0, 0],
-    [91230, 3, 0, 158],
-    [91546, 2, 0, 316],
-    [92178, 2, 1, 158],
-    [92494, 0, 1, 0],
-    [92652, 1, 1, 0],
-    [92809, 3, 1, 158],
-    [93125, 2, 1, 316],
-    [94073, 2, 0, 158],
-    [94546, 3, 0, 0],
-    [94704, 1, 0, 158],
-    [95020, 1, 0, 0],
-    [95652, 2, 1, 158],
-    [96125, 3, 1, 0],
-    [96283, 1, 1, 158],
-    [96599, 1, 1, 0],
-    [97230, 2, 0, 0],
-    [97388, 0, 0, 0],
-    [97546, 2, 0, 158],
-    [97862, 3, 0, 474],
-    [98494, 1, 0, 158],
-    [98809, 3, 0, 316],
-    [99441, 2, 1, 0],
-    [99599, 0, 1, 0],
-    [99757, 2, 1, 158],
-    [100073, 3, 1, 474],
-    [100704, 1, 1, 158],
-    [101020, 3, 1, 316],
-    [101336, 0, 0, 474],
-    [101967, 1, 0, 0],
-    [102125, 3, 0, 0],
-    [102283, 0, 0, 0],
-    [102599, 2, 0, 0],
-    [102915, 0, 0, 0],
-    [103230, 0, 0, 0],
-    [103546, 0, 1, 474],
-    [104178, 1, 1, 0],
-    [104336, 3, 1, 0],
-    [104494, 0, 1, 0],
-    [104809, 2, 1, 0],
-    [105125, 0, 1, 0],
-    [105441, 0, 1, 0],
-    [105757, 3, 0, 474],
-    [106388, 1, 0, 474],
-    [107020, 0, 0, 0],
-    [107336, 3, 0, 158],
-    [107652, 0, 0, 158],
-    [107967, 3, 0, 0],
-    [108283, 1, 0, 474],
-    [108915, 3, 1, 474],
-    [109546, 1, 1, 474],
-    [110178, 0, 1, 0],
-    [110494, 3, 1, 158],
-    [110809, 0, 1, 158],
-    [111125, 3, 1, 0],
-    [111441, 1, 1, 474],
-    [117353, 2, 0, 0],
-    [117580, 2, 0, 0],
-    [117807, 2, 0, 0],
-    [118034, 2, 0, 0],
-    [118262, 0, 0, 0],
-    [118489, 0, 0, 114],
-    [118716, 1, 0, 455],
-    [120534, 2, 0, 0],
-    [120762, 3, 0, 795],
-    [121671, 3, 0, 341],
-    [122125, 0, 0, 0],
-    [122353, 2, 0, 341],
-    [122807, 1, 0, 682],
-    [124625, 2, 1, 0],
-    [124853, 2, 1, 0],
-    [125080, 2, 1, 0],
-    [125307, 2, 1, 0],
-    [125534, 0, 1, 0],
-    [125762, 0, 1, 114],
-    [125989, 1, 1, 455],
-    [127807, 2, 1, 0],
-    [128034, 3, 1, 795],
-    [128943, 3, 1, 341],
-    [129398, 0, 1, 0],
-    [129625, 2, 1, 341],
-    [130080, 1, 1, 682],
-    [133921, 2, 0, 0],
-    [134046, 3, 0, 250],
-    [134046, 0, 0, 250],
-    [134421, 1, 0, 0],
-    [134671, 3, 0, 0],
-    [134671, 2, 0, 0],
-    [134921, 3, 0, 0],
-    [135171, 0, 0, 0],
-    [135421, 3, 0, 0],
-    [135421, 2, 0, 0],
-    [135671, 0, 0, 375],
-    [136171, 3, 0, 750],
-    [137921, 2, 1, 0],
-    [138046, 3, 1, 250],
-    [138046, 0, 1, 250],
-    [138421, 1, 1, 0],
-    [138671, 3, 1, 0],
-    [138671, 2, 1, 0],
-    [138921, 3, 1, 0],
-    [139171, 0, 1, 0],
-    [139421, 3, 1, 0],
-    [139421, 2, 1, 0],
-    [139671, 0, 1, 375],
-    [140171, 3, 1, 750],
-    [141921, 3, 0, 125],
-    [142171, 1, 0, 125],
-    [142421, 0, 0, 125],
-    [142671, 2, 0, 125],
-    [142921, 3, 0, 125],
-    [143171, 0, 0, 125],
-    [143421, 2, 0, 125],
-    [143671, 3, 0, 500],
-    [144671, 2, 0, 0],
-    [144796, 0, 0, 0],
-    [144921, 2, 0, 0],
-    [145296, 3, 0, 0],
-    [145421, 0, 0, 0],
-    [145921, 3, 1, 125],
-    [146171, 1, 1, 125],
-    [146421, 0, 1, 125],
-    [146671, 2, 1, 125],
-    [146921, 3, 1, 125],
-    [147171, 0, 1, 125],
-    [147421, 2, 1, 125],
-    [147671, 3, 1, 500],
-    [148671, 2, 1, 0],
-    [148796, 0, 1, 0],
-    [148921, 2, 1, 0],
-    [149296, 3, 1, 0],
-    [149421, 0, 1, 0],
-    [149671, 3, 0, 0],
-    [149796, 2, 0, 0],
-    [149921, 3, 0, 0],
-    [150171, 0, 0, 0],
-    [150296, 2, 0, 0],
-    [150421, 0, 0, 0],
-    [150671, 2, 0, 0],
-    [150796, 3, 0, 0],
-    [150921, 2, 0, 0],
-    [151046, 0, 0, 0],
-    [151171, 2, 0, 0],
-    [151296, 3, 0, 0],
-    [151421, 1, 0, 250],
-    [151921, 3, 0, 250],
-    [152421, 0, 0, 250],
-    [152921, 0, 0, 0],
-    [152921, 3, 0, 0],
-    [153171, 0, 0, 250],
-    [153671, 3, 1, 0],
-    [153796, 2, 1, 0],
-    [153921, 3, 1, 0],
-    [154171, 0, 1, 0],
-    [154296, 2, 1, 0],
-    [154421, 0, 1, 0],
-    [154671, 2, 1, 0],
-    [154796, 3, 1, 0],
-    [154921, 2, 1, 0],
-    [155046, 0, 1, 0],
-    [155171, 2, 1, 0],
-    [155296, 3, 1, 0],
-    [155421, 1, 1, 250],
-    [155921, 3, 1, 250],
-    [156421, 0, 1, 250],
-    [156921, 0, 1, 0],
-    [156921, 3, 1, 0],
-    [157171, 0, 1, 250],
-    [157671, 2, 0, 875],
-    [158671, 1, 0, 875],
-    [159671, 3, 0, 0],
-    [159796, 1, 0, 0],
-    [159921, 0, 0, 0],
-    [160046, 1, 0, 0],
-    [160171, 3, 0, 0],
-    [160296, 1, 0, 0],
-    [160421, 0, 0, 0],
-    [160546, 1, 0, 0],
-    [160671, 3, 0, 0],
-    [160921, 3, 0, 0],
-    [161171, 3, 0, 0],
-    [161421, 3, 0, 0],
-    [161671, 2, 1, 875],
-    [162671, 1, 1, 875],
-    [163671, 3, 1, 0],
-    [163796, 1, 1, 0],
-    [163921, 0, 1, 0],
-    [164046, 1, 1, 0],
-    [164171, 3, 1, 0],
-    [164296, 1, 1, 0],
-    [164421, 0, 1, 0],
-    [164546, 1, 1, 0],
-    [164671, 3, 1, 0],
-    [164921, 3, 1, 0],
-    [165171, 3, 1, 0],
-    [165421, 3, 1, 0],
-    [165921, 1, 0, 125],
-    [166171, 0, 0, 125],
-    [166421, 2, 0, 125],
-    [166671, 1, 0, 125],
-    [166921, 0, 0, 125],
-    [167171, 3, 0, 125],
-    [167421, 2, 0, 125],
-    [167671, 3, 0, 125],
-    [167921, 1, 0, 500],
-    [169921, 1, 1, 125],
-    [170171, 0, 1, 125],
-    [170421, 2, 1, 125],
-    [170671, 1, 1, 125],
-    [170921, 0, 1, 125],
-    [171171, 3, 1, 125],
-    [171421, 2, 1, 125],
-    [171671, 3, 1, 125],
-    [171921, 1, 1, 500]
+    {
+      "time": 2526,
+      "lane": 2,
+      "side": 0,
+      "sustain": 789,
+      "lineId": "opponent"
+    },
+    {
+      "time": 3474,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 3789,
+      "lane": 2,
+      "side": 0,
+      "sustain": 789,
+      "lineId": "opponent"
+    },
+    {
+      "time": 4737,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 5053,
+      "lane": 1,
+      "side": 0,
+      "sustain": 1105,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7579,
+      "lane": 0,
+      "side": 0,
+      "sustain": 1105,
+      "lineId": "opponent"
+    },
+    {
+      "time": 7579,
+      "lane": 2,
+      "side": 1,
+      "sustain": 789,
+      "lineId": "player"
+    },
+    {
+      "time": 8526,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 8842,
+      "lane": 2,
+      "side": 0,
+      "sustain": 1105,
+      "lineId": "opponent"
+    },
+    {
+      "time": 8842,
+      "lane": 2,
+      "side": 1,
+      "sustain": 789,
+      "lineId": "player"
+    },
+    {
+      "time": 9789,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 10105,
+      "lane": 1,
+      "side": 0,
+      "sustain": 1105,
+      "lineId": "opponent"
+    },
+    {
+      "time": 10105,
+      "lane": 1,
+      "side": 1,
+      "sustain": 1105,
+      "lineId": "player"
+    },
+    {
+      "time": 13263,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13579,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 13895,
+      "lane": 3,
+      "side": 0,
+      "sustain": 316,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14526,
+      "lane": 1,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 14842,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15000,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15158,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15474,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 15789,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 16105,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 16421,
+      "lane": 2,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 17053,
+      "lane": 0,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 18316,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18632,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 18947,
+      "lane": 3,
+      "side": 1,
+      "sustain": 316,
+      "lineId": "player"
+    },
+    {
+      "time": 19579,
+      "lane": 1,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 19895,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 20053,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 20211,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 20526,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 20842,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 21158,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 21474,
+      "lane": 2,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 22105,
+      "lane": 0,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 23368,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 23684,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24000,
+      "lane": 0,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24632,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 24947,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 25263,
+      "lane": 0,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 25895,
+      "lane": 2,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 26526,
+      "lane": 3,
+      "side": 0,
+      "sustain": 1105,
+      "lineId": "opponent"
+    },
+    {
+      "time": 28421,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 28737,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 29053,
+      "lane": 0,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 29684,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 30000,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 30316,
+      "lane": 0,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 30947,
+      "lane": 2,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 31579,
+      "lane": 3,
+      "side": 1,
+      "sustain": 1105,
+      "lineId": "player"
+    },
+    {
+      "time": 32842,
+      "lane": 2,
+      "side": 0,
+      "sustain": 632,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33789,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 33789,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34105,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34421,
+      "lane": 1,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 34737,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35053,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35053,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35368,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35368,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35683,
+      "lane": 0,
+      "side": 0,
+      "sustain": 118,
+      "lineId": "opponent"
+    },
+    {
+      "time": 35998,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 36313,
+      "lane": 3,
+      "side": 0,
+      "sustain": 591,
+      "lineId": "opponent"
+    },
+    {
+      "time": 37258,
+      "lane": 2,
+      "side": 1,
+      "sustain": 632,
+      "lineId": "player"
+    },
+    {
+      "time": 38206,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 38206,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 38521,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 38837,
+      "lane": 1,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 39153,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 39469,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 39469,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 39785,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 39785,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 40099,
+      "lane": 0,
+      "side": 1,
+      "sustain": 118,
+      "lineId": "player"
+    },
+    {
+      "time": 40414,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 40729,
+      "lane": 3,
+      "side": 1,
+      "sustain": 591,
+      "lineId": "player"
+    },
+    {
+      "time": 44360,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44503,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44503,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 44931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45217,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45217,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45503,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 45789,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46074,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46074,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46360,
+      "lane": 0,
+      "side": 0,
+      "sustain": 429,
+      "lineId": "opponent"
+    },
+    {
+      "time": 46931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 857,
+      "lineId": "opponent"
+    },
+    {
+      "time": 48931,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 49074,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 49074,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 49503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 49789,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 49789,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 50074,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 50360,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 50646,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 50646,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 50931,
+      "lane": 0,
+      "side": 1,
+      "sustain": 429,
+      "lineId": "player"
+    },
+    {
+      "time": 51503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 857,
+      "lineId": "player"
+    },
+    {
+      "time": 53503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 149,
+      "lineId": "opponent"
+    },
+    {
+      "time": 53789,
+      "lane": 3,
+      "side": 0,
+      "sustain": 149,
+      "lineId": "opponent"
+    },
+    {
+      "time": 54074,
+      "lane": 0,
+      "side": 0,
+      "sustain": 149,
+      "lineId": "opponent"
+    },
+    {
+      "time": 54360,
+      "lane": 3,
+      "side": 0,
+      "sustain": 149,
+      "lineId": "opponent"
+    },
+    {
+      "time": 54646,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 54646,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 54931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 55217,
+      "lane": 0,
+      "side": 0,
+      "sustain": 149,
+      "lineId": "opponent"
+    },
+    {
+      "time": 55503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 857,
+      "lineId": "opponent"
+    },
+    {
+      "time": 55503,
+      "lane": 0,
+      "side": 0,
+      "sustain": 857,
+      "lineId": "opponent"
+    },
+    {
+      "time": 56646,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 56789,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 56931,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 57360,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 57503,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 57503,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 58074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 149,
+      "lineId": "player"
+    },
+    {
+      "time": 58360,
+      "lane": 3,
+      "side": 1,
+      "sustain": 149,
+      "lineId": "player"
+    },
+    {
+      "time": 58646,
+      "lane": 0,
+      "side": 1,
+      "sustain": 149,
+      "lineId": "player"
+    },
+    {
+      "time": 58931,
+      "lane": 3,
+      "side": 1,
+      "sustain": 149,
+      "lineId": "player"
+    },
+    {
+      "time": 59217,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 59217,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 59503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 59789,
+      "lane": 0,
+      "side": 1,
+      "sustain": 149,
+      "lineId": "player"
+    },
+    {
+      "time": 60074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 857,
+      "lineId": "player"
+    },
+    {
+      "time": 60074,
+      "lane": 0,
+      "side": 1,
+      "sustain": 857,
+      "lineId": "player"
+    },
+    {
+      "time": 61217,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 61360,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 61503,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 61931,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 62074,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 62074,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 62360,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62646,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 62931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63074,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63217,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63646,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63789,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 63931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64074,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64217,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64360,
+      "lane": 0,
+      "side": 0,
+      "sustain": 286,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64931,
+      "lane": 0,
+      "side": 0,
+      "sustain": 286,
+      "lineId": "opponent"
+    },
+    {
+      "time": 64931,
+      "lane": 3,
+      "side": 0,
+      "sustain": 286,
+      "lineId": "opponent"
+    },
+    {
+      "time": 65503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 286,
+      "lineId": "opponent"
+    },
+    {
+      "time": 66074,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 66074,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 66360,
+      "lane": 2,
+      "side": 0,
+      "sustain": 286,
+      "lineId": "opponent"
+    },
+    {
+      "time": 66931,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67217,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67646,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 67789,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68217,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68360,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68646,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68789,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 68931,
+      "lane": 0,
+      "side": 1,
+      "sustain": 286,
+      "lineId": "player"
+    },
+    {
+      "time": 69503,
+      "lane": 0,
+      "side": 1,
+      "sustain": 286,
+      "lineId": "player"
+    },
+    {
+      "time": 69503,
+      "lane": 3,
+      "side": 1,
+      "sustain": 286,
+      "lineId": "player"
+    },
+    {
+      "time": 70074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 286,
+      "lineId": "player"
+    },
+    {
+      "time": 70646,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70646,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 70931,
+      "lane": 2,
+      "side": 1,
+      "sustain": 286,
+      "lineId": "player"
+    },
+    {
+      "time": 71503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 1000,
+      "lineId": "opponent"
+    },
+    {
+      "time": 72646,
+      "lane": 1,
+      "side": 0,
+      "sustain": 1000,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73789,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 73931,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74074,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74217,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74360,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74503,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74646,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74789,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 74931,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75217,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75503,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 75789,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 76074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 1000,
+      "lineId": "player"
+    },
+    {
+      "time": 77217,
+      "lane": 1,
+      "side": 1,
+      "sustain": 1000,
+      "lineId": "player"
+    },
+    {
+      "time": 78360,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78503,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78646,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78789,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 78931,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79074,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79217,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79360,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79503,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 79789,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80074,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 80360,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 82073,
+      "lane": 3,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 82704,
+      "lane": 0,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 83336,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 83652,
+      "lane": 2,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 84283,
+      "lane": 3,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 84915,
+      "lane": 0,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 85546,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 85862,
+      "lane": 2,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 86494,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 86809,
+      "lane": 1,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87125,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87441,
+      "lane": 0,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 87757,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88073,
+      "lane": 1,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 88704,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 89020,
+      "lane": 1,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 89336,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 89652,
+      "lane": 0,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 89967,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 90283,
+      "lane": 1,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 90599,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 90915,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 91073,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 91230,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 91546,
+      "lane": 2,
+      "side": 0,
+      "sustain": 316,
+      "lineId": "opponent"
+    },
+    {
+      "time": 92178,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 92494,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 92652,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 92809,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 93125,
+      "lane": 2,
+      "side": 1,
+      "sustain": 316,
+      "lineId": "player"
+    },
+    {
+      "time": 94073,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 94546,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 94704,
+      "lane": 1,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 95020,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 95652,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 96125,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 96283,
+      "lane": 1,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 96599,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 97230,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 97388,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 97546,
+      "lane": 2,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 97862,
+      "lane": 3,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 98494,
+      "lane": 1,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 98809,
+      "lane": 3,
+      "side": 0,
+      "sustain": 316,
+      "lineId": "opponent"
+    },
+    {
+      "time": 99441,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 99599,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 99757,
+      "lane": 2,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 100073,
+      "lane": 3,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 100704,
+      "lane": 1,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 101020,
+      "lane": 3,
+      "side": 1,
+      "sustain": 316,
+      "lineId": "player"
+    },
+    {
+      "time": 101336,
+      "lane": 0,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 101967,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 102125,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 102283,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 102599,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 102915,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 103230,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 103546,
+      "lane": 0,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 104178,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 104336,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 104494,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 104809,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 105125,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 105441,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 105757,
+      "lane": 3,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 106388,
+      "lane": 1,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 107020,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 107336,
+      "lane": 3,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 107652,
+      "lane": 0,
+      "side": 0,
+      "sustain": 158,
+      "lineId": "opponent"
+    },
+    {
+      "time": 107967,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 108283,
+      "lane": 1,
+      "side": 0,
+      "sustain": 474,
+      "lineId": "opponent"
+    },
+    {
+      "time": 108915,
+      "lane": 3,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 109546,
+      "lane": 1,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 110178,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 110494,
+      "lane": 3,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 110809,
+      "lane": 0,
+      "side": 1,
+      "sustain": 158,
+      "lineId": "player"
+    },
+    {
+      "time": 111125,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 111441,
+      "lane": 1,
+      "side": 1,
+      "sustain": 474,
+      "lineId": "player"
+    },
+    {
+      "time": 117353,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 117580,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 117807,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 118034,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 118262,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 118489,
+      "lane": 0,
+      "side": 0,
+      "sustain": 114,
+      "lineId": "opponent"
+    },
+    {
+      "time": 118716,
+      "lane": 1,
+      "side": 0,
+      "sustain": 455,
+      "lineId": "opponent"
+    },
+    {
+      "time": 120534,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 120762,
+      "lane": 3,
+      "side": 0,
+      "sustain": 795,
+      "lineId": "opponent"
+    },
+    {
+      "time": 121671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 341,
+      "lineId": "opponent"
+    },
+    {
+      "time": 122125,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 122353,
+      "lane": 2,
+      "side": 0,
+      "sustain": 341,
+      "lineId": "opponent"
+    },
+    {
+      "time": 122807,
+      "lane": 1,
+      "side": 0,
+      "sustain": 682,
+      "lineId": "opponent"
+    },
+    {
+      "time": 124625,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 124853,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 125080,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 125307,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 125534,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 125762,
+      "lane": 0,
+      "side": 1,
+      "sustain": 114,
+      "lineId": "player"
+    },
+    {
+      "time": 125989,
+      "lane": 1,
+      "side": 1,
+      "sustain": 455,
+      "lineId": "player"
+    },
+    {
+      "time": 127807,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 128034,
+      "lane": 3,
+      "side": 1,
+      "sustain": 795,
+      "lineId": "player"
+    },
+    {
+      "time": 128943,
+      "lane": 3,
+      "side": 1,
+      "sustain": 341,
+      "lineId": "player"
+    },
+    {
+      "time": 129398,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 129625,
+      "lane": 2,
+      "side": 1,
+      "sustain": 341,
+      "lineId": "player"
+    },
+    {
+      "time": 130080,
+      "lane": 1,
+      "side": 1,
+      "sustain": 682,
+      "lineId": "player"
+    },
+    {
+      "time": 133921,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134046,
+      "lane": 3,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134046,
+      "lane": 0,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134421,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134671,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 134921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 135171,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 135421,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 135421,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 135671,
+      "lane": 0,
+      "side": 0,
+      "sustain": 375,
+      "lineId": "opponent"
+    },
+    {
+      "time": 136171,
+      "lane": 3,
+      "side": 0,
+      "sustain": 750,
+      "lineId": "opponent"
+    },
+    {
+      "time": 137921,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 138046,
+      "lane": 3,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 138046,
+      "lane": 0,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 138421,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 138671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 138671,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 138921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 139171,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 139421,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 139421,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 139671,
+      "lane": 0,
+      "side": 1,
+      "sustain": 375,
+      "lineId": "player"
+    },
+    {
+      "time": 140171,
+      "lane": 3,
+      "side": 1,
+      "sustain": 750,
+      "lineId": "player"
+    },
+    {
+      "time": 141921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 142171,
+      "lane": 1,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 142421,
+      "lane": 0,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 142671,
+      "lane": 2,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 142921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 143171,
+      "lane": 0,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 143421,
+      "lane": 2,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 143671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 500,
+      "lineId": "opponent"
+    },
+    {
+      "time": 144671,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 144796,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 144921,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 145296,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 145421,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 145921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 146171,
+      "lane": 1,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 146421,
+      "lane": 0,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 146671,
+      "lane": 2,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 146921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 147171,
+      "lane": 0,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 147421,
+      "lane": 2,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 147671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 500,
+      "lineId": "player"
+    },
+    {
+      "time": 148671,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 148796,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 148921,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 149296,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 149421,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 149671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 149796,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 149921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150171,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150296,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150421,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150671,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150796,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 150921,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 151046,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 151171,
+      "lane": 2,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 151296,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 151421,
+      "lane": 1,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 151921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 152421,
+      "lane": 0,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 152921,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 152921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 153171,
+      "lane": 0,
+      "side": 0,
+      "sustain": 250,
+      "lineId": "opponent"
+    },
+    {
+      "time": 153671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 153796,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 153921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154171,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154296,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154421,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154671,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154796,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 154921,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 155046,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 155171,
+      "lane": 2,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 155296,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 155421,
+      "lane": 1,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 155921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 156421,
+      "lane": 0,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 156921,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 156921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 157171,
+      "lane": 0,
+      "side": 1,
+      "sustain": 250,
+      "lineId": "player"
+    },
+    {
+      "time": 157671,
+      "lane": 2,
+      "side": 0,
+      "sustain": 875,
+      "lineId": "opponent"
+    },
+    {
+      "time": 158671,
+      "lane": 1,
+      "side": 0,
+      "sustain": 875,
+      "lineId": "opponent"
+    },
+    {
+      "time": 159671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 159796,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 159921,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160046,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160171,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160296,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160421,
+      "lane": 0,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160546,
+      "lane": 1,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 160921,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 161171,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 161421,
+      "lane": 3,
+      "side": 0,
+      "sustain": 0,
+      "lineId": "opponent"
+    },
+    {
+      "time": 161671,
+      "lane": 2,
+      "side": 1,
+      "sustain": 875,
+      "lineId": "player"
+    },
+    {
+      "time": 162671,
+      "lane": 1,
+      "side": 1,
+      "sustain": 875,
+      "lineId": "player"
+    },
+    {
+      "time": 163671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 163796,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 163921,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164046,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164171,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164296,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164421,
+      "lane": 0,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164546,
+      "lane": 1,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 164921,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 165171,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 165421,
+      "lane": 3,
+      "side": 1,
+      "sustain": 0,
+      "lineId": "player"
+    },
+    {
+      "time": 165921,
+      "lane": 1,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 166171,
+      "lane": 0,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 166421,
+      "lane": 2,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 166671,
+      "lane": 1,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 166921,
+      "lane": 0,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 167171,
+      "lane": 3,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 167421,
+      "lane": 2,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 167671,
+      "lane": 3,
+      "side": 0,
+      "sustain": 125,
+      "lineId": "opponent"
+    },
+    {
+      "time": 167921,
+      "lane": 1,
+      "side": 0,
+      "sustain": 500,
+      "lineId": "opponent"
+    },
+    {
+      "time": 169921,
+      "lane": 1,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 170171,
+      "lane": 0,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 170421,
+      "lane": 2,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 170671,
+      "lane": 1,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 170921,
+      "lane": 0,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 171171,
+      "lane": 3,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 171421,
+      "lane": 2,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 171671,
+      "lane": 3,
+      "side": 1,
+      "sustain": 125,
+      "lineId": "player"
+    },
+    {
+      "time": 171921,
+      "lane": 1,
+      "side": 1,
+      "sustain": 500,
+      "lineId": "player"
+    }
   ],
-  "customStage": {
-    "modified": true,
-    "theme": "basement",
-    "cameraZoom": 1,
-    "items": [
-      {
-        "id": "bg-sky",
-        "type": "builtInBg",
-        "name": "Spooky Basement Backdrop",
-        "x": 640,
-        "y": 360,
-        "scaleX": 1,
-        "scaleY": 1,
-        "opacity": 1
+  "events": [
+    {
+      "time": 2526,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 7578.947,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 13263.158,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 18315.789,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 23368.421,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 28421.053,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 32842.105,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 37263.158,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 44368.421,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 48947.368,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 53526.316,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 58105.263,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 62368.421,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 66947.368,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 71526.316,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 76105.263,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 82105.263,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 84315.789,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 86526.316,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 88736.842,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 90631.579,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 92210.526,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 94105.263,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 95684.211,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 97263.158,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 99473.684,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 101368.421,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 103578.947,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 105789.474,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 108947.368,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 117315.789,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 124578.947,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 133894.737,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 137842.105,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 141947.368,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 145894.737,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 149684.211,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 153631.579,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 157736.842,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 161684.211,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 165947.368,
+      "type": "character-focus",
+      "lineId": "opponent",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 169894.737,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    }
+  ],
+  "strumLines": [
+    {
+      "id": "opponent",
+      "attachment": "opponent",
+      "x": 0.24,
+      "playable": false,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    },
+    {
+      "id": "gf",
+      "isGfStrum": true,
+      "attachment": "custom",
+      "x": 0.5,
+      "playable": false,
+      "visible": false,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    },
+    {
+      "id": "player",
+      "attachment": "player",
+      "x": 0.76,
+      "playable": true,
+      "preset": "custom",
+      "characterName": "custom",
+      "opacity": 1
+    }
+  ],
+  "audioTracks": [
+    {
+      "id": "track-inst",
+      "name": "Inst",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/monster/Inst.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    },
+    {
+      "id": "track-vocals",
+      "name": "Vocals",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/audio/monster/Voices.ogg",
+      "fileName": "",
+      "strumLineId": ""
+    }
+  ],
+  "customNoteSkin": {
+    "version": 1,
+    "type": "noteSkin",
+    "name": "Custom Note Skin",
+    "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.xml",
+    "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/gui/regular/default.png",
+    "scale": 1,
+    "fps": 24,
+    "noAntialias": false,
+    "prefixes": {
+      "note": {
+        "left": "purple",
+        "down": "blue",
+        "up": "green",
+        "right": "red"
       },
-      {
-        "id": "char-opponent",
-        "type": "character",
-        "role": "opponent",
-        "name": "Opponent Character",
-        "x": 256,
-        "y": 518,
-        "scaleX": 1,
-        "scaleY": 1,
-        "opacity": 1
+      "static": {
+        "left": "arrowLEFT",
+        "down": "arrowDOWN",
+        "up": "arrowUP",
+        "right": "arrowRIGHT"
       },
-      {
-        "id": "char-player",
-        "type": "character",
-        "role": "player",
-        "name": "Player Character (BF)",
-        "x": 1024,
-        "y": 518,
-        "scaleX": 1,
-        "scaleY": 1,
-        "opacity": 1
+      "press": {
+        "left": "left press",
+        "down": "down press",
+        "up": "up press",
+        "right": "right press"
+      },
+      "confirm": {
+        "left": "left confirm",
+        "down": "down confirm",
+        "up": "up confirm",
+        "right": "right confirm"
+      },
+      "holdPiece": {
+        "left": "purple hold piece",
+        "down": "blue hold piece",
+        "up": "green hold piece",
+        "right": "red hold piece"
+      },
+      "holdEnd": {
+        "left": "pruple end hold",
+        "down": "blue hold end",
+        "up": "green hold end",
+        "right": "red hold end"
       }
-    ]
+    },
+    "offsets": {
+      "note": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "static": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "press": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          -1
+        ]
+      },
+      "confirm": {
+        "left": [
+          -1,
+          0
+        ],
+        "down": [
+          -4,
+          -5
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          -1,
+          0
+        ]
+      },
+      "holdPiece": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      },
+      "holdEnd": {
+        "left": [
+          0,
+          0
+        ],
+        "down": [
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0
+        ],
+        "right": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "stagePreset": "spookyMansion",
+  "characterPresets": {
+    "cov-player": "Boyfriend"
   },
   "customCharacters": {
     "opponent": [
@@ -499,444 +3587,2948 @@
         "name": "Left Leg",
         "partGroup": "legL",
         "x": -17,
-        "y": 17,
+        "y": 41,
         "scaleX": 0.22,
-        "scaleY": 1.1,
+        "scaleY": 0.62,
         "rotation": 0,
         "cornerRadius": 6,
         "opacity": 1,
-        "fillColor": "#0f0f0f",
-        "strokeColor": "#000000",
+        "fillColor": "#1e1b4b",
+        "strokeColor": "#0b0814",
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
         "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
+        "poseVis": "all"
       },
       {
-        "id": "ch-part-1797184709724",
+        "id": "opp-leg-r",
         "type": "shape",
         "shape": "square",
         "name": "Right Leg",
         "partGroup": "legR",
         "x": 17,
-        "y": 17,
+        "y": 41,
         "scaleX": 0.22,
-        "scaleY": 1.1,
+        "scaleY": 0.62,
         "rotation": 0,
         "cornerRadius": 6,
         "opacity": 1,
-        "fillColor": "#0f0f0f",
-        "strokeColor": "#000000",
+        "fillColor": "#1e1b4b",
+        "strokeColor": "#0b0814",
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
         "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
+        "poseVis": "all"
       },
       {
-        "id": "ch-part-1797184845280",
-        "type": "shape",
-        "shape": "square",
-        "name": "Right Arm",
-        "partGroup": "armR",
-        "x": 35,
-        "y": -80,
-        "scaleX": 0.22,
-        "scaleY": 1.1,
-        "rotation": 0,
-        "cornerRadius": 6,
-        "opacity": 1,
-        "fillColor": "#0f0f0f",
-        "strokeColor": "#000000",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
-      },
-      {
-        "id": "ch-part-1797184878794",
+        "id": "opp-arm-l",
         "type": "shape",
         "shape": "square",
         "name": "Left Arm",
         "partGroup": "armL",
-        "x": -35,
-        "y": -80,
-        "scaleX": 0.22,
-        "scaleY": 1.1,
-        "rotation": 0,
-        "cornerRadius": 6,
+        "x": -44,
+        "y": -18,
+        "scaleX": 0.18,
+        "scaleY": 0.56,
+        "rotation": 10,
+        "cornerRadius": 8,
         "opacity": 1,
-        "fillColor": "#0f0f0f",
-        "strokeColor": "#000000",
+        "fillColor": "#312e81",
+        "strokeColor": "#0b0814",
         "hasOutline": true,
         "strokeWidth": 4,
         "cropped": false,
         "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
+        "poseVis": "all"
       },
       {
-        "id": "ch-part-1797184932855",
+        "id": "opp-arm-r",
         "type": "shape",
         "shape": "square",
-        "name": "neck",
-        "partGroup": "head",
-        "x": 0,
-        "y": -142,
-        "scaleX": 0.22,
-        "scaleY": 0.36,
-        "rotation": 0,
-        "cornerRadius": 6,
+        "name": "Right Arm (Mic)",
+        "partGroup": "armR",
+        "x": 46,
+        "y": -22,
+        "scaleX": 0.18,
+        "scaleY": 0.52,
+        "rotation": -18,
+        "cornerRadius": 8,
         "opacity": 1,
-        "fillColor": "#ff7575",
-        "strokeColor": "#000000",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
-      },
-      {
-        "id": "ch-part-1797184744816",
-        "type": "shape",
-        "shape": "square",
-        "name": "Torso",
-        "partGroup": "torso",
-        "x": 0,
-        "y": -85,
-        "scaleX": 0.48,
-        "scaleY": 1.1,
-        "rotation": 0,
-        "cornerRadius": 6,
-        "opacity": 1,
-        "fillColor": "#0f0f0f",
-        "strokeColor": "#000000",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all",
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true
-      },
-      {
-        "id": "ch-part-1797185002901-962",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Head 1",
-        "partGroup": "head",
-        "x": 1,
-        "y": -175,
-        "scaleX": 0.7,
-        "scaleY": 0.5,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffea00",
+        "fillColor": "#312e81",
         "strokeColor": "#0b0814",
         "hasOutline": true,
         "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
         "cropped": false,
         "cropDir": "top",
         "poseVis": "all"
       },
       {
-        "id": "ch-part-1797185065746",
+        "id": "opp-mic-head",
         "type": "shape",
         "shape": "circle",
-        "name": "Head 2",
-        "partGroup": "head",
-        "x": 35,
-        "y": -174,
-        "scaleX": 0.22,
-        "scaleY": 0.2,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffea00",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 9,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185092364",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Head 3",
-        "partGroup": "head",
-        "x": 24,
-        "y": -174,
-        "scaleX": 0.3,
-        "scaleY": 0.24,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffea00",
-        "strokeColor": "#0b0814",
-        "hasOutline": false,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185189887",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Head 4",
-        "partGroup": "head",
-        "x": -35,
-        "y": -174,
-        "scaleX": 0.22,
-        "scaleY": 0.2,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffea00",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 9,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185213750",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Head 5",
-        "partGroup": "head",
-        "x": -21,
-        "y": -174,
-        "scaleX": 0.3,
-        "scaleY": 0.24,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffea00",
-        "strokeColor": "#0b0814",
-        "hasOutline": false,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185295173-482",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Left Eye Out",
-        "partGroup": "head",
-        "x": -13,
-        "y": -185,
-        "scaleX": 0.16,
-        "scaleY": 0.16,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffffff",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185337233",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Left Eye In",
-        "partGroup": "head",
-        "x": 13,
-        "y": -185,
-        "scaleX": 0.16,
-        "scaleY": 0.16,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#ffffff",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185362418",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Right Eye Out",
-        "partGroup": "head",
-        "x": -13,
-        "y": -185,
-        "scaleX": 0.12,
-        "scaleY": 0.12,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#000000",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185386460",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Right Eye In",
-        "partGroup": "head",
-        "x": 13,
-        "y": -185,
-        "scaleX": 0.12,
-        "scaleY": 0.12,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#000000",
-        "strokeColor": "#0b0814",
-        "hasOutline": true,
-        "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": false,
-        "cropDir": "top",
-        "poseVis": "all"
-      },
-      {
-        "id": "ch-part-1797185653091-637",
-        "type": "shape",
-        "shape": "arc",
-        "name": "Mouth",
-        "partGroup": "head",
-        "x": 0,
-        "y": -170,
-        "scaleX": 0.5,
-        "scaleY": 0.2,
-        "rotation": 0,
-        "cornerRadius": 0,
-        "opacity": 1,
-        "fillColor": "#00f0ff",
-        "strokeColor": "#000000",
-        "hasOutline": true,
-        "strokeWidth": 20,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
-        "cropped": true,
-        "cropDir": "bottom",
-        "poseVis": "all",
-        "poseVisibility": [
-          "idle"
-        ]
-      },
-      {
-        "id": "ch-part-1797186165078-544",
-        "type": "shape",
-        "shape": "circle",
-        "name": "Sing Mouth",
-        "partGroup": "head",
-        "x": 0,
-        "y": -165,
+        "name": "Opponent Mic",
+        "partGroup": "armR",
+        "x": 54,
+        "y": -50,
         "scaleX": 0.18,
         "scaleY": 0.18,
         "rotation": 0,
         "cornerRadius": 0,
         "opacity": 1,
-        "fillColor": "#000000",
-        "strokeColor": "#000000",
+        "fillColor": "#334155",
+        "strokeColor": "#0b0814",
         "hasOutline": true,
         "strokeWidth": 4,
-        "gradientEnabled": false,
-        "gradientColor": "#ff2a85",
-        "gradientAngle": 0,
-        "antialias": true,
         "cropped": false,
         "cropDir": "top",
-        "poseVis": "sing",
-        "poseVisibility": [
-          "down",
-          "up",
-          "left",
-          "right"
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-jacket",
+        "type": "shape",
+        "shape": "square",
+        "name": "Rockstar Jacket",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -20,
+        "scaleX": 0.76,
+        "scaleY": 0.72,
+        "rotation": 0,
+        "cornerRadius": 14,
+        "opacity": 1,
+        "fillColor": "#312e81",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-chest",
+        "type": "shape",
+        "shape": "square",
+        "name": "Torso Shirtless",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -21,
+        "scaleX": 0.32,
+        "scaleY": 0.66,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#d8b4fe",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-chain",
+        "type": "shape",
+        "shape": "arc",
+        "name": "Gold Chain",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -34,
+        "scaleX": 0.28,
+        "scaleY": 0.28,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ffe600",
+        "strokeColor": "#ffe600",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": true,
+        "cropDir": "bottom",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-head",
+        "type": "shape",
+        "shape": "square",
+        "name": "Head",
+        "partGroup": "head",
+        "x": 0,
+        "y": -84,
+        "scaleX": 0.56,
+        "scaleY": 0.56,
+        "rotation": 0,
+        "cornerRadius": 18,
+        "opacity": 1,
+        "fillColor": "#d8b4fe",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-hair-crown",
+        "type": "shape",
+        "shape": "polygon",
+        "name": "Devilish Purple Hair",
+        "partGroup": "head",
+        "x": 0,
+        "y": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#7e22ce",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all",
+        "points": [
+          [
+            -34,
+            -95
+          ],
+          [
+            -42,
+            -132
+          ],
+          [
+            -10,
+            -124
+          ],
+          [
+            0,
+            -142
+          ],
+          [
+            16,
+            -124
+          ],
+          [
+            42,
+            -130
+          ],
+          [
+            34,
+            -95
+          ]
         ]
+      },
+      {
+        "id": "opp-eye-l",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Left Eye",
+        "partGroup": "head",
+        "x": -11,
+        "y": -86,
+        "scaleX": 0.1,
+        "scaleY": 0.1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-eye-r",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Right Eye",
+        "partGroup": "head",
+        "x": 11,
+        "y": -86,
+        "scaleX": 0.1,
+        "scaleY": 0.1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "opp-mouth",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Singing Mouth",
+        "partGroup": "head",
+        "x": 0,
+        "y": -68,
+        "scaleX": 0.24,
+        "scaleY": 0.18,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "sing"
       }
     ],
     "opponentPreset": "dad",
+    "player": [
+      {
+        "id": "bf-shoe-l",
+        "type": "shape",
+        "shape": "square",
+        "name": "Left Shoe",
+        "partGroup": "legL",
+        "x": -20,
+        "y": 59,
+        "scaleX": 0.28,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-shoe-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Shoe",
+        "partGroup": "legR",
+        "x": 20,
+        "y": 59,
+        "scaleX": 0.28,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-jeans",
+        "type": "shape",
+        "shape": "square",
+        "name": "Baggy Jeans",
+        "partGroup": "legL",
+        "x": 0,
+        "y": 33,
+        "scaleX": 0.56,
+        "scaleY": 0.42,
+        "rotation": 0,
+        "cornerRadius": 10,
+        "opacity": 1,
+        "fillColor": "#2563eb",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-arm-r",
+        "type": "shape",
+        "shape": "square",
+        "name": "Right Sleeve",
+        "partGroup": "armR",
+        "x": 34,
+        "y": -6,
+        "scaleX": 0.18,
+        "scaleY": 0.34,
+        "rotation": -15,
+        "cornerRadius": 8,
+        "opacity": 1,
+        "fillColor": "#ffffff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-shirt",
+        "type": "shape",
+        "shape": "square",
+        "name": "White Tee",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -8,
+        "scaleX": 0.6,
+        "scaleY": 0.48,
+        "rotation": 0,
+        "cornerRadius": 12,
+        "opacity": 1,
+        "fillColor": "#ffffff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-emblem",
+        "type": "shape",
+        "shape": "arc",
+        "name": "Shirt Emblem Ring",
+        "partGroup": "torso",
+        "x": 0,
+        "y": -8,
+        "scaleX": 0.22,
+        "scaleY": 0.22,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#ff2a85",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-head",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Head",
+        "partGroup": "head",
+        "x": 0,
+        "y": -64,
+        "scaleX": 0.68,
+        "scaleY": 0.68,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ffd5b8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-hair-crown",
+        "type": "shape",
+        "shape": "polygon",
+        "name": "Spiky Cyan Hair",
+        "partGroup": "head",
+        "x": 0,
+        "y": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#00f0ff",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all",
+        "points": [
+          [
+            -36,
+            -68
+          ],
+          [
+            -46,
+            -92
+          ],
+          [
+            -18,
+            -94
+          ],
+          [
+            -8,
+            -112
+          ],
+          [
+            14,
+            -95
+          ],
+          [
+            42,
+            -90
+          ],
+          [
+            34,
+            -64
+          ]
+        ]
+      },
+      {
+        "id": "bf-cap",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Red Cap Dome",
+        "partGroup": "head",
+        "x": 0,
+        "y": -76,
+        "scaleX": 0.64,
+        "scaleY": 0.64,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff2a85",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": true,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-cap-brim",
+        "type": "shape",
+        "shape": "square",
+        "name": "Cap Brim",
+        "partGroup": "head",
+        "x": 31,
+        "y": -78,
+        "scaleX": 0.34,
+        "scaleY": 0.12,
+        "rotation": 0,
+        "cornerRadius": 6,
+        "opacity": 1,
+        "fillColor": "#38bdf8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-eye-l",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Left Eye",
+        "partGroup": "head",
+        "x": -12,
+        "y": -62,
+        "scaleX": 0.08,
+        "scaleY": 0.08,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "normal"
+      },
+      {
+        "id": "bf-eye-r",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Right Eye",
+        "partGroup": "head",
+        "x": 8,
+        "y": -62,
+        "scaleX": 0.08,
+        "scaleY": 0.08,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#0b0814",
+        "strokeColor": "#0b0814",
+        "hasOutline": false,
+        "strokeWidth": 2,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "normal"
+      },
+      {
+        "id": "bf-miss-eye-l",
+        "type": "shape",
+        "shape": "star",
+        "name": "Miss Eye Left (X)",
+        "partGroup": "head",
+        "x": -12,
+        "y": -62,
+        "scaleX": 0.14,
+        "scaleY": 0.14,
+        "rotation": 45,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#a855f7",
+        "strokeColor": "#a855f7",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "miss"
+      },
+      {
+        "id": "bf-miss-eye-r",
+        "type": "shape",
+        "shape": "star",
+        "name": "Miss Eye Right (X)",
+        "partGroup": "head",
+        "x": 8,
+        "y": -62,
+        "scaleX": 0.14,
+        "scaleY": 0.14,
+        "rotation": 45,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#a855f7",
+        "strokeColor": "#a855f7",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "miss"
+      },
+      {
+        "id": "bf-mouth-sing",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Singing Mouth",
+        "partGroup": "head",
+        "x": -2,
+        "y": -48,
+        "scaleX": 0.16,
+        "scaleY": 0.16,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#ff3355",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 3,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "sing"
+      },
+      {
+        "id": "bf-mic-handle",
+        "type": "shape",
+        "shape": "square",
+        "name": "Mic Handle",
+        "partGroup": "armL",
+        "x": -46,
+        "y": -12,
+        "scaleX": 0.12,
+        "scaleY": 0.28,
+        "rotation": 0,
+        "cornerRadius": 4,
+        "opacity": 1,
+        "fillColor": "#94a3b8",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      },
+      {
+        "id": "bf-mic-head",
+        "type": "shape",
+        "shape": "circle",
+        "name": "Mic Grille",
+        "partGroup": "armL",
+        "x": -46,
+        "y": -30,
+        "scaleX": 0.2,
+        "scaleY": 0.2,
+        "rotation": 0,
+        "cornerRadius": 0,
+        "opacity": 1,
+        "fillColor": "#334155",
+        "strokeColor": "#0b0814",
+        "hasOutline": true,
+        "strokeWidth": 4,
+        "cropped": false,
+        "cropDir": "top",
+        "poseVis": "all"
+      }
+    ],
+    "playerPreset": "bf",
+    "lines": {
+      "gf": []
+    },
+    "linesModified": true,
+    "linesOutline": {
+      "gf": {
+        "enabled": false,
+        "color": "#00f0ff",
+        "width": 6
+      }
+    },
+    "spriteSheets": {
+      "opponent": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Monster/Monster/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Monster/Monster/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Monster/Monster/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Monster/Monster/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "idle-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ],
+          "singRIGHT-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            }
+          ],
+          "singLEFT-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singUP-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singDOWN-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "idle": "Idle",
+          "idle-loop": "Idle Hold",
+          "singRIGHT": "Right",
+          "singLEFT": "Left",
+          "singLEFT-loop": "Left Hold",
+          "singRIGHT-loop": "Right Hold",
+          "singUP": "Up",
+          "singUP-loop": "Up Hold",
+          "singDOWN": "Down",
+          "singDOWN-loop": "Down Hold"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle-loop": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Idle Hold",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-loop": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Left Hold",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-loop": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Right Hold",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-loop": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Up Hold",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-loop": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Down Hold",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -670.05,
+          "y": -881.1
+        },
+        "hiddenAtlasLayers": [
+          "HAT",
+          "HAT_2"
+        ],
+        "characterName": "Monster",
+        "sectionName": "Base Game",
+        "presetId": "gh-char:baseGame/characters/monsterSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "player": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Boyfriend/bf/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ],
+          "singLEFT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singRIGHT-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            },
+            {
+              "frameIndex": 30
+            },
+            {
+              "frameIndex": 31
+            },
+            {
+              "frameIndex": 32
+            },
+            {
+              "frameIndex": 33
+            },
+            {
+              "frameIndex": 34
+            },
+            {
+              "frameIndex": 35
+            },
+            {
+              "frameIndex": 36
+            },
+            {
+              "frameIndex": 37
+            },
+            {
+              "frameIndex": 38
+            },
+            {
+              "frameIndex": 39
+            },
+            {
+              "frameIndex": 40
+            },
+            {
+              "frameIndex": 41
+            },
+            {
+              "frameIndex": 42
+            },
+            {
+              "frameIndex": 43
+            },
+            {
+              "frameIndex": 44
+            },
+            {
+              "frameIndex": 45
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singUP-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN-miss": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            }
+          ],
+          "Hey": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            }
+          ],
+          "Scared": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "idle": "Idle",
+          "singLEFT": "Left",
+          "singLEFT-miss": "Left Miss",
+          "singRIGHT": "Right",
+          "singRIGHT-miss": "Right Miss",
+          "singUP": "Up",
+          "singUP-miss": "Up Miss",
+          "singDOWN": "Down",
+          "singDOWN-miss": "Down Miss"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Hey": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hey",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Scared": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Scared",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN-miss": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down Miss",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "Scared",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -0.6710000000000207,
+          "y": -213.18736199999998
+        },
+        "characterName": "Boyfriend",
+        "sectionName": "Base Game",
+        "presetId": "gh-char:baseGame/characters/bfSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "gf": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "singUP": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            }
+          ],
+          "singDOWN": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            }
+          ],
+          "singLEFT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            }
+          ],
+          "singRIGHT": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            }
+          ],
+          "Crying": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "Fear": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ],
+          "Idle (Hair blowing)": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Hair landing": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Crying-loop": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Cheer": "Cheer",
+          "Crying": "Crying",
+          "Fear": "Fear",
+          "Idle (Hair blowing)": "Idle (Hair blowing)",
+          "Hair landing": "Hair landing",
+          "idle": "Idle",
+          "singUP": "Up",
+          "singDOWN": "Down",
+          "singLEFT": "Left",
+          "singRIGHT": "Right",
+          "Crying-loop": "Crying"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Fear": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Fear",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Idle (Hair blowing)": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Idle (Hair blowing)",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Hair landing": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Hair landing",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singUP": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Up",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singDOWN": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Down",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singLEFT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Left",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "singRIGHT": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Right",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying-loop": {
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0,
+            "fps": 24,
+            "looped": true,
+            "indices": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          }
+        },
+        "previewAnimation": "idle",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -202.25,
+          "y": -341
+        },
+        "characterName": "Girlfriend",
+        "sectionName": "Base Game",
+        "animationOrder": [
+          "idle",
+          "singUP",
+          "singDOWN",
+          "singLEFT",
+          "singRIGHT",
+          "Cheer",
+          "Crying",
+          "Crying-loop",
+          "Fear",
+          "Idle (Hair blowing)",
+          "Hair landing"
+        ],
+        "presetId": "gh-char:baseGame/characters/gfSprite.json",
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      },
+      "cov-gf": {
+        "format": "atlas",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.png",
+        "atlasAnimUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/Animation.json",
+        "atlasMapUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/characters/Girlfriend/gf-dark/spritemap1.json",
+        "isTextureAtlas": true,
+        "animations": {
+          "idle": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            },
+            {
+              "frameIndex": 21
+            },
+            {
+              "frameIndex": 22
+            },
+            {
+              "frameIndex": 23
+            },
+            {
+              "frameIndex": 24
+            },
+            {
+              "frameIndex": 25
+            },
+            {
+              "frameIndex": 26
+            },
+            {
+              "frameIndex": 27
+            },
+            {
+              "frameIndex": 28
+            },
+            {
+              "frameIndex": 29
+            }
+          ],
+          "Cheer": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            },
+            {
+              "frameIndex": 12
+            },
+            {
+              "frameIndex": 13
+            },
+            {
+              "frameIndex": 14
+            },
+            {
+              "frameIndex": 15
+            },
+            {
+              "frameIndex": 16
+            },
+            {
+              "frameIndex": 17
+            },
+            {
+              "frameIndex": 18
+            },
+            {
+              "frameIndex": 19
+            },
+            {
+              "frameIndex": 20
+            }
+          ],
+          "Crying": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            },
+            {
+              "frameIndex": 4
+            },
+            {
+              "frameIndex": 5
+            },
+            {
+              "frameIndex": 6
+            },
+            {
+              "frameIndex": 7
+            },
+            {
+              "frameIndex": 8
+            },
+            {
+              "frameIndex": 9
+            },
+            {
+              "frameIndex": 10
+            },
+            {
+              "frameIndex": 11
+            }
+          ],
+          "Fear": [
+            {
+              "frameIndex": 0
+            },
+            {
+              "frameIndex": 1
+            },
+            {
+              "frameIndex": 2
+            },
+            {
+              "frameIndex": 3
+            }
+          ]
+        },
+        "animationPrefixes": {
+          "Cheer": "Cheer",
+          "Crying": "Crying",
+          "Fear": "Fear",
+          "idle": "Idle"
+        },
+        "atlasFrames": [],
+        "animationSettings": {
+          "Cheer": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Cheer",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Crying": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Crying",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "Fear": {
+            "fps": 24,
+            "looped": true,
+            "prefix": "Fear",
+            "offsetX": 0,
+            "offsetY": 0
+          },
+          "idle": {
+            "fps": 24,
+            "looped": false,
+            "prefix": "Idle",
+            "offsetX": 0,
+            "offsetY": 0
+          }
+        },
+        "previewAnimation": "Fear",
+        "offsetX": 0,
+        "offsetY": 0,
+        "scaleX": 1,
+        "scaleY": 1,
+        "flipX": false,
+        "singTime": 4,
+        "frameRate": 24,
+        "_cachedBottomCenterAnchor": {
+          "x": -202.25,
+          "y": -341
+        },
+        "shader": {
+          "deltaScale": true,
+          "brightness": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "hue": 0,
+          "blur": 0,
+          "tintEnabled": false,
+          "tintColor": "#2e1a47",
+          "tintAlpha": 0.2,
+          "rimEnabled": false,
+          "rimColor": "#e2e8f0",
+          "rimIntensity": 0.75,
+          "rimDistance": 6,
+          "rimFeather": 2.5,
+          "rimAngle": -90,
+          "ignoreBlack": true
+        }
+      }
+    },
     "characterIcons": {
       "opponent": {
-        "preset": "custom",
-        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/monster-icon.png",
+        "preset": "monster",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-monster.png",
         "flip": false,
+        "healthColor": "#f3ff6e",
         "scale": 2,
-        "offsetX": -7,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "player": {
+        "preset": "bf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+        "flip": true,
+        "healthColor": "#31b0d1",
+        "scale": 2,
+        "offsetX": 13,
         "offsetY": 0,
-        "healthColor": "#f3ff6e"
+        "variantOffsets": {
+          "losing": {
+            "y": 15
+          }
+        }
+      },
+      "gf": {
+        "preset": "gf",
+        "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-gf.png",
+        "flip": false,
+        "healthColor": "#a5004d",
+        "scale": 2,
+        "offsetX": 0,
+        "offsetY": 0
       }
     }
   }

@@ -9841,10 +9841,10 @@ scheduleStudioDraftSave();
       if (!EditorState.stagePreviewWindow) {
         const host = document.getElementById('screen-editor') || document.body;
         const el = document.createElement('div');
-        el.className = 'hidden fixed z-[96] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-[#ff2a85]/80 shadow-2xl overflow-hidden backdrop-blur-sm';
+        el.className = 'hidden fixed z-[96] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-[#ff2a85]/80 shadow-2xl overflow-auto backdrop-blur-sm';
         const initX = Math.max(12, Math.min(window.innerWidth - 380, 28));
         const initY = Math.max(60, Math.min(window.innerHeight - 260, window.innerHeight - 270));
-        el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 352px; height: 226px; min-width: 240px; min-height: 165px; resize: both;`;
+        el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 352px; height: 226px; min-width: 240px; min-height: 165px; max-width: 95vw; max-height: 90vh; resize: both;`;
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1b1536] border-b border-slate-700 cursor-grab select-none';
@@ -9858,18 +9858,28 @@ scheduleStudioDraftSave();
         closeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           EditorState.stagePreviewWindow.open = false;
+          if (EditorState.stagePreviewWindow._previewVideos) {
+            EditorState.stagePreviewWindow._previewVideos.forEach(v => {
+              try { v.pause(); } catch (_) {}
+            });
+          }
+          if (EditorState.stagePreviewWindow._stagePreviewVideos) {
+            EditorState.stagePreviewWindow._stagePreviewVideos.forEach(v => {
+              try { v.pause(); } catch (_) {}
+            });
+          }
           syncChartCharPreviewVisibility();
         });
         header.append(titleEl, closeBtn);
 
         const canvasWrap = document.createElement('div');
-        canvasWrap.className = 'relative flex-1 min-h-0 bg-[#05040a] flex items-center justify-center';
+        canvasWrap.className = 'relative flex-1 min-h-0 min-w-0 overflow-hidden bg-[#05040a] flex items-center justify-center';
         const canvas = document.createElement('canvas');
-        canvas.className = 'block';
+        canvas.className = 'block max-w-full max-h-full';
         canvasWrap.appendChild(canvas);
 
         const footer = document.createElement('div');
-        footer.className = 'px-2.5 py-1.5 bg-[#141026] border-t border-slate-800 space-y-1 select-none';
+        footer.className = 'px-2.5 py-1.5 pr-5 bg-[#141026] border-t border-slate-800 space-y-1 select-none relative';
 
         const transportRow = document.createElement('div');
         transportRow.className = 'flex items-center gap-1.5';
@@ -10009,9 +10019,11 @@ scheduleStudioDraftSave();
       const win = EditorState.stagePreviewWindow;
       if (!win || !win.open || !win.canvas || !win.canvasWrap) return;
 
-      const wrapW = win.canvasWrap.clientWidth;
-      const wrapH = win.canvasWrap.clientHeight;
-      if (wrapW <= 0 || wrapH <= 0) return;
+      const headerH = win.el.firstElementChild ? win.el.firstElementChild.offsetHeight : 28;
+      const footerH = win.footer ? win.footer.offsetHeight : 44;
+      const wrapW = Math.max(1, win.el.clientWidth || win.canvasWrap.clientWidth);
+      const wrapH = Math.max(1, (win.el.clientHeight - headerH - footerH) || win.canvasWrap.clientHeight);
+      if (wrapW <= 1 || wrapH <= 1) return;
 
       // Maintain strict 16:9 aspect ratio inside the resizable window
       const TARGET_ASPECT = 16 / 9;
@@ -10094,6 +10106,7 @@ scheduleStudioDraftSave();
       let blackBarsPct = 15;
       let activeCover = null;
       let activeSubtitle = null;
+      let activeVideoEvent = null;
 
       const startNoUi = Boolean(song?.startIntroNoUi);
       const introMs = Math.max(0, (Number(song?.introDuration) || 0) * 1000);
@@ -10127,7 +10140,13 @@ scheduleStudioDraftSave();
 
       for (const ev of events) {
         const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
-        if (ev.type === 'character-focus' || ev.type === 'camera-movement') {
+        if (ev.type === 'play-video') {
+          if (ev.removeVideo || !ev.videoUrl) {
+            activeVideoEvent = null;
+          } else {
+            activeVideoEvent = { ev, elapsedSec };
+          }
+        } else if (ev.type === 'character-focus' || ev.type === 'camera-movement') {
           if (ev.allowCameraMovement !== false) {
             const targetLine = lines.find(l => l.id === ev.lineId);
             let targetKey = 'center';
@@ -10310,6 +10329,107 @@ scheduleStudioDraftSave();
           if (!it || it.type !== 'spritesheet') return;
           if (!Number.isFinite(it._startedAt) || it._startedAt <= 0) {
             it._startedAt = isPlaying ? wallNowSec : 0;
+          }
+        });
+
+        // Evaluate Stage Video Background items (initial state + stage-event video triggers)
+        const previewStageVideos = new Map();
+        stageItems.forEach(it => {
+          if (!it || it.type !== 'video' || !it.url) return;
+          const startAtMs = Number.isFinite(Number(it.startTime)) ? Number(it.startTime) * 1000 : 0;
+          previewStageVideos.set(it.id, {
+            item: it,
+            url: typeof normalizeGitHubAudioUrl === 'function' ? normalizeGitHubAudioUrl(it.url) : it.url,
+            looping: Boolean(it.looping),
+            playAudio: Boolean(it.playAudio),
+            playing: it.playByDefault !== false,
+            anchorTimelineMs: startAtMs,
+            videoStartOffsetSec: 0
+          });
+        });
+
+        for (const ev of events) {
+          if (!ev || ev.type !== 'stage-event' || !ev.stageItemId) continue;
+          const evMs = Number(ev.time);
+          const targetGroup = String(ev.stageItemId).startsWith('group:')
+            ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+            : null;
+          const targetIds = targetGroup && Array.isArray(targetGroup.itemIds)
+            ? targetGroup.itemIds
+            : [ev.stageItemId];
+
+          targetIds.forEach(id => {
+            const st = previewStageVideos.get(id);
+            if (!st) return;
+            if (ev.videoToggleLoop) st.looping = !st.looping;
+            if (ev.videoToggleAudio) st.playAudio = !st.playAudio;
+            if (ev.videoSetTime) {
+              st.videoStartOffsetSec = Math.max(0, parseFloat(ev.videoTime) || 0);
+              st.anchorTimelineMs = evMs;
+              st.playing = true;
+            } else if (ev.videoRestart) {
+              st.videoStartOffsetSec = 0;
+              st.anchorTimelineMs = evMs;
+              st.playing = true;
+            }
+          });
+        }
+
+        if (!win._stagePreviewVideos) win._stagePreviewVideos = new Map();
+        const activeStageVideoKeys = new Set();
+
+        previewStageVideos.forEach((st, id) => {
+          const cacheKey = `${id}|${st.url}`;
+          activeStageVideoKeys.add(cacheKey);
+          let vid = win._stagePreviewVideos.get(cacheKey);
+          if (!vid) {
+            vid = document.createElement('video');
+            vid.preload = 'auto';
+            vid.playsInline = true;
+            vid.muted = true;
+            vid.src = st.url;
+            vid.addEventListener('loadedmetadata', () => {
+              try { vid.currentTime = st.videoStartOffsetSec; } catch (_) {}
+            }, { once: true });
+            vid.load();
+            win._stagePreviewVideos.set(cacheKey, vid);
+          }
+
+          vid.loop = st.looping;
+          const masterVol = typeof AppState !== 'undefined' && Number.isFinite(Number(AppState.options?.volume))
+            ? Number(AppState.options.volume)
+            : 1;
+          const shouldBePlaying = isPlaying && st.playing && curMs >= st.anchorTimelineMs;
+          vid.muted = !st.playAudio || !shouldBePlaying;
+          vid.volume = Math.max(0, Math.min(1, masterVol));
+
+          const elapsedSec = Math.max(0, (curMs - st.anchorTimelineMs) / 1000);
+          const rawTargetSec = st.videoStartOffsetSec + elapsedSec;
+          const vidDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+          const targetTimeSec = vidDur > 0
+            ? (st.looping ? (rawTargetSec % vidDur) : Math.min(vidDur - 0.01, rawTargetSec))
+            : rawTargetSec;
+          const finished = !st.looping && vidDur > 0 && rawTargetSec >= vidDur;
+
+          if (vid.readyState >= 1 && !finished) {
+            const drift = Math.abs((vid.currentTime || 0) - targetTimeSec);
+            if ((!shouldBePlaying && drift > 0.02) || (shouldBePlaying && drift > 0.35)) {
+              try { vid.currentTime = Math.max(0, targetTimeSec); } catch (_) {}
+            }
+          }
+
+          if (shouldBePlaying && !finished) {
+            if (vid.paused && vid.readyState >= 1) vid.play().catch(() => {});
+          } else if (!vid.paused) {
+            vid.pause();
+          }
+
+          st.item._previewVideoEl = vid;
+        });
+
+        win._stagePreviewVideos.forEach((vid, key) => {
+          if (!activeStageVideoKeys.has(key) && !vid.paused) {
+            try { vid.pause(); } catch (_) {}
           }
         });
 
@@ -10525,6 +10645,95 @@ scheduleStudioDraftSave();
         };
 
         if (activeCover && !activeCover.aboveVideoEvents) drawPreviewCover(activeCover);
+
+        // Render active Play Video event (scrubbed & synced to timeline curMs)
+        if (activeVideoEvent && activeVideoEvent.ev && activeVideoEvent.ev.videoUrl) {
+          const vEv = activeVideoEvent.ev;
+          const vUrl = typeof normalizeGitHubAudioUrl === 'function'
+            ? normalizeGitHubAudioUrl(vEv.videoUrl)
+            : vEv.videoUrl;
+          if (!win._previewVideos) win._previewVideos = new Map();
+          let vid = win._previewVideos.get(vUrl);
+          if (!vid) {
+            vid = document.createElement('video');
+            vid.preload = 'auto';
+            vid.playsInline = true;
+            vid.muted = true;
+            vid.src = vUrl;
+            vid.addEventListener('loadedmetadata', () => {
+              try { vid.currentTime = Math.max(0, Number(vEv.startTime) || 0); } catch (_) {}
+            }, { once: true });
+            vid.load();
+            win._previewVideos.set(vUrl, vid);
+          }
+
+          vid.loop = Boolean(vEv.loop);
+          const masterVol = typeof AppState !== 'undefined' && Number.isFinite(Number(AppState.options?.volume))
+            ? Number(AppState.options.volume)
+            : 1;
+          vid.muted = Boolean(vEv.muteAudio) || !isPlaying;
+          vid.volume = Math.max(0, Math.min(1, masterVol));
+
+          const startOffsetSec = Math.max(0, Number(vEv.startTime) || 0);
+          const rawTargetSec = startOffsetSec + activeVideoEvent.elapsedSec;
+          const vidDur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+          const targetTimeSec = vidDur > 0
+            ? (vEv.loop ? (rawTargetSec % vidDur) : Math.min(vidDur - 0.01, rawTargetSec))
+            : rawTargetSec;
+          const videoFinished = !vEv.loop && vidDur > 0 && rawTargetSec >= vidDur;
+
+          if (vid.readyState >= 1 && !videoFinished) {
+            const drift = Math.abs((vid.currentTime || 0) - targetTimeSec);
+            if ((!isPlaying && drift > 0.02) || (isPlaying && drift > 0.35)) {
+              try { vid.currentTime = Math.max(0, targetTimeSec); } catch (_) {}
+            }
+          }
+
+          if (isPlaying && !videoFinished) {
+            if (vid.paused && vid.readyState >= 1) {
+              vid.play().catch(() => {});
+            }
+          } else if (!vid.paused) {
+            vid.pause();
+          }
+
+          if (!videoFinished && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+            const fitBars = vEv.fitBetweenBlackBars !== false && blackBarsProgress > 0.001;
+            const barOffset = fitBars ? (viewH * (blackBarsPct / 100) * blackBarsProgress) : 0;
+            const destX = 0;
+            const destY = barOffset;
+            const destW = viewW;
+            const destH = Math.max(1, viewH - barOffset * 2);
+            const fitMode = vEv.fit || 'cover';
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(destX, destY, destW, destH);
+            ctx.clip();
+
+            if (fitMode === 'stretch') {
+              ctx.drawImage(vid, destX, destY, destW, destH);
+            } else {
+              const vRatio = vid.videoWidth / vid.videoHeight;
+              const dRatio = destW / destH;
+              let drawW = destW;
+              let drawH = destH;
+              if ((fitMode === 'cover' && vRatio > dRatio) || (fitMode === 'contain' && vRatio < dRatio)) {
+                drawW = destH * vRatio;
+              } else {
+                drawH = destW / vRatio;
+              }
+              const drawX = destX + (destW - drawW) / 2;
+              const drawY = destY + (destH - drawH) / 2;
+              ctx.drawImage(vid, drawX, drawY, drawW, drawH);
+            }
+            ctx.restore();
+          }
+        } else if (win._previewVideos) {
+          win._previewVideos.forEach(v => {
+            if (!v.paused) v.pause();
+          });
+        }
 
         ctx.save();
         ctx.translate(viewW / 2, viewH / 2);
@@ -10792,6 +11001,7 @@ scheduleStudioDraftSave();
           else snap.item._resetAnimOnEnd = snap._resetAnimOnEnd;
           if (snap._prevAnimation === undefined) delete snap.item._prevAnimation;
           else snap.item._prevAnimation = snap._prevAnimation;
+          delete snap.item._previewVideoEl;
         });
       }
       if (win.camInfoEl) {

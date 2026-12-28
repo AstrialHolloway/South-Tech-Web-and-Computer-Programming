@@ -3810,9 +3810,11 @@ function findLoopAnimationName(sheet, animName) {
             ctx.restore();
           }
         } else if (item.type === 'video') {
-          const videoEl = typeof StageVideoController !== 'undefined'
-            ? StageVideoController.syncElementSettings(item, song, false)
-            : null;
+          const videoEl = item._previewVideoEl
+            ? item._previewVideoEl
+            : (typeof StageVideoController !== 'undefined'
+              ? StageVideoController.syncElementSettings(item, song, false)
+              : null);
           const drawW = Number.isFinite(Number(item.width)) && Number(item.width) > 0
             ? Number(item.width)
             : (videoEl && videoEl.videoWidth ? videoEl.videoWidth : 1280);
