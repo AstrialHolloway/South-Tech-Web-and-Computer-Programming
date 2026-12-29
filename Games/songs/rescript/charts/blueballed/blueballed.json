@@ -15792,7 +15792,7 @@
       "type": "camera-zoom",
       "lineId": "opponent",
       "zoom": 5,
-      "duration": 0.35,
+      "duration": 0.25,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
@@ -15826,7 +15826,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Skid Corrupt",
+      "stageItemIndex": 23
     },
     {
       "time": 213641.618,
@@ -15933,7 +15935,59 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 213641.618,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574294992-42",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 625,
+      "newY": 105,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Crack",
+      "stageItemIndex": 20
+    },
+    {
+      "time": 219190.751,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574294992-42",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": true,
+      "isOffset": true,
+      "newX": -15,
+      "newY": -3,
+      "positionEase": "linear",
+      "positionTime": 0,
+      "stageAnimation": "2crack0000.png",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "XML Spritesheet",
+      "stageItemIndex": 20
     },
     {
       "time": 223699,
@@ -15984,6 +16038,106 @@
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 225433.526,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574294992-42",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 625,
+      "newY": 105,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Crack",
+      "stageItemIndex": 20
+    },
+    {
+      "time": 225433.526,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574676932-602",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 480,
+      "newY": 85,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Crack2",
+      "stageItemIndex": 21
+    },
+    {
+      "time": 230202,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574676932-602",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 480,
+      "newY": 85,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Crack2",
+      "stageItemIndex": 21
+    },
+    {
+      "time": 230202,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798574812907-728",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 627,
+      "newY": 77,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Crack3",
+      "stageItemIndex": 35
     },
     {
       "time": 233064,
@@ -16313,6 +16467,7 @@
   ],
   "unlisted": true,
   "introDuration": 2.5,
+  "endingDuration": 0.5,
   "skipCountdownAfterIntro": true,
   "showUiAfterIntro": false,
   "startIntroNoUi": true,
@@ -16797,7 +16952,7 @@
         "scaleY": 1.2,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 4326.747099999998,
+        "_startedAt": 3354.1004000000003,
         "scrollX": 0.1,
         "scrollY": 0.1,
         "coordinateSpace": "vslice",
@@ -17611,7 +17766,7 @@
         "scaleY": 1.2,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 4360.0445,
+        "_startedAt": 3387.381,
         "scrollX": 0.1,
         "scrollY": 0.1,
         "coordinateSpace": "vslice",
@@ -18599,7 +18754,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 120.77469999999553,
+        "_startedAt": 3315.434300000001,
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
@@ -19234,6 +19389,3954 @@
         "zIndex": 20
       },
       {
+        "id": "st-sprite-1798574294992-42",
+        "type": "spritesheet",
+        "name": "Crack",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/1-2crack.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/1-2crack.png",
+        "animations": {
+          "1crack0000.png": [
+            {
+              "x": 0,
+              "y": 3708,
+              "width": 459,
+              "height": 466,
+              "rawWidth": 466,
+              "rawHeight": 459,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 459,
+              "frameHeight": 466,
+              "name": "1crack0000.png"
+            }
+          ],
+          "2crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0000.png"
+            }
+          ],
+          "2crack0001.png": [
+            {
+              "x": 0,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0001.png"
+            }
+          ],
+          "2crack0002.png": [
+            {
+              "x": 923,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0002.png"
+            }
+          ],
+          "2crack0003.png": [
+            {
+              "x": 0,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0003.png"
+            }
+          ],
+          "2crack0004.png": [
+            {
+              "x": 923,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0004.png"
+            }
+          ],
+          "2crack0005.png": [
+            {
+              "x": 1846,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0005.png"
+            }
+          ],
+          "2crack0006.png": [
+            {
+              "x": 0,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0006.png"
+            }
+          ],
+          "2crack0007.png": [
+            {
+              "x": 923,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0007.png"
+            }
+          ],
+          "2crack0008.png": [
+            {
+              "x": 1846,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0008.png"
+            }
+          ],
+          "2crack0009.png": [
+            {
+              "x": 2769,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0009.png"
+            }
+          ],
+          "2crack0010.png": [
+            {
+              "x": 923,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0010.png"
+            }
+          ],
+          "2crack0011.png": [
+            {
+              "x": 1846,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0011.png"
+            }
+          ],
+          "2crack0012.png": [
+            {
+              "x": 2769,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0012.png"
+            }
+          ],
+          "2crack0013.png": [
+            {
+              "x": 3692,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0013.png"
+            }
+          ],
+          "2crack0014.png": [
+            {
+              "x": 1846,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0014.png"
+            }
+          ],
+          "2crack0015.png": [
+            {
+              "x": 2769,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0015.png"
+            }
+          ],
+          "2crack0016.png": [
+            {
+              "x": 3692,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0016.png"
+            }
+          ],
+          "2crack0017.png": [
+            {
+              "x": 4615,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0017.png"
+            }
+          ],
+          "2crack0018.png": [
+            {
+              "x": 2769,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0018.png"
+            }
+          ],
+          "2crack0019.png": [
+            {
+              "x": 3692,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0019.png"
+            }
+          ],
+          "2crack0020.png": [
+            {
+              "x": 4615,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0020.png"
+            }
+          ],
+          "2crack0021.png": [
+            {
+              "x": 3692,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0021.png"
+            }
+          ],
+          "2crackloop0000.png": [
+            {
+              "x": 4615,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0000.png"
+            }
+          ],
+          "2crackloop0001.png": [
+            {
+              "x": 4615,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0001.png"
+            }
+          ],
+          "2crackloop0002.png": [
+            {
+              "x": 3692,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0002.png"
+            }
+          ],
+          "2crackloop0003.png": [
+            {
+              "x": 4615,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0003.png"
+            }
+          ]
+        },
+        "defaultAnimation": "1crack0000.png",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": 625,
+        "y": 105,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": 0,
+        "opacity": 0,
+        "_startedAt": 3844.3493000000008,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 21,
+        "animationPrefixes": {
+          "1crack0000.png": "1crack0000.png",
+          "2crack0000.png": "2crack0000.png",
+          "2crack0001.png": "2crack0001.png",
+          "2crack0002.png": "2crack0002.png",
+          "2crack0003.png": "2crack0003.png",
+          "2crack0004.png": "2crack0004.png",
+          "2crack0005.png": "2crack0005.png",
+          "2crack0006.png": "2crack0006.png",
+          "2crack0007.png": "2crack0007.png",
+          "2crack0008.png": "2crack0008.png",
+          "2crack0009.png": "2crack0009.png",
+          "2crack0010.png": "2crack0010.png",
+          "2crack0011.png": "2crack0011.png",
+          "2crack0012.png": "2crack0012.png",
+          "2crack0013.png": "2crack0013.png",
+          "2crack0014.png": "2crack0014.png",
+          "2crack0015.png": "2crack0015.png",
+          "2crack0016.png": "2crack0016.png",
+          "2crack0017.png": "2crack0017.png",
+          "2crack0018.png": "2crack0018.png",
+          "2crack0019.png": "2crack0019.png",
+          "2crack0020.png": "2crack0020.png",
+          "2crack0021.png": "2crack0021.png",
+          "2crackloop0000.png": "2crackloop0000.png",
+          "2crackloop0001.png": "2crackloop0001.png",
+          "2crackloop0002.png": "2crackloop0002.png",
+          "2crackloop0003.png": "2crackloop0003.png"
+        },
+        "atlasFrames": [
+          {
+            "x": 0,
+            "y": 3708,
+            "width": 459,
+            "height": 466,
+            "rawWidth": 466,
+            "rawHeight": 459,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 459,
+            "frameHeight": 466,
+            "name": "1crack0000.png"
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0000.png"
+          },
+          {
+            "x": 0,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0001.png"
+          },
+          {
+            "x": 923,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0002.png"
+          },
+          {
+            "x": 0,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0003.png"
+          },
+          {
+            "x": 923,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0004.png"
+          },
+          {
+            "x": 1846,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0005.png"
+          },
+          {
+            "x": 0,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0006.png"
+          },
+          {
+            "x": 923,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0007.png"
+          },
+          {
+            "x": 1846,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0008.png"
+          },
+          {
+            "x": 2769,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0009.png"
+          },
+          {
+            "x": 923,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0010.png"
+          },
+          {
+            "x": 1846,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0011.png"
+          },
+          {
+            "x": 2769,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0012.png"
+          },
+          {
+            "x": 3692,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0013.png"
+          },
+          {
+            "x": 1846,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0014.png"
+          },
+          {
+            "x": 2769,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0015.png"
+          },
+          {
+            "x": 3692,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0016.png"
+          },
+          {
+            "x": 4615,
+            "y": 0,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0017.png"
+          },
+          {
+            "x": 2769,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0018.png"
+          },
+          {
+            "x": 3692,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0019.png"
+          },
+          {
+            "x": 4615,
+            "y": 927,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0020.png"
+          },
+          {
+            "x": 3692,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crack0021.png"
+          },
+          {
+            "x": 4615,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crackloop0000.png"
+          },
+          {
+            "x": 4615,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crackloop0001.png"
+          },
+          {
+            "x": 3692,
+            "y": 2781,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crackloop0002.png"
+          },
+          {
+            "x": 4615,
+            "y": 1854,
+            "width": 923,
+            "height": 927,
+            "rawWidth": 923,
+            "rawHeight": 927,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 923,
+            "frameHeight": 927,
+            "name": "2crackloop0003.png"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "_animKeys": [
+          "1crack0000.png",
+          "2crack0000.png",
+          "2crack0001.png",
+          "2crack0002.png",
+          "2crack0003.png",
+          "2crack0004.png",
+          "2crack0005.png",
+          "2crack0006.png",
+          "2crack0007.png",
+          "2crack0008.png",
+          "2crack0009.png",
+          "2crack0010.png",
+          "2crack0011.png",
+          "2crack0012.png",
+          "2crack0013.png",
+          "2crack0014.png",
+          "2crack0015.png",
+          "2crack0016.png",
+          "2crack0017.png",
+          "2crack0018.png",
+          "2crack0019.png",
+          "2crack0020.png",
+          "2crack0021.png",
+          "2crackloop0000.png",
+          "2crackloop0001.png",
+          "2crackloop0002.png",
+          "2crackloop0003.png"
+        ],
+        "_animKeysRef": {
+          "1crack0000.png": [
+            {
+              "x": 0,
+              "y": 3708,
+              "width": 459,
+              "height": 466,
+              "rawWidth": 466,
+              "rawHeight": 459,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 459,
+              "frameHeight": 466,
+              "name": "1crack0000.png"
+            }
+          ],
+          "2crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0000.png"
+            }
+          ],
+          "2crack0001.png": [
+            {
+              "x": 0,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0001.png"
+            }
+          ],
+          "2crack0002.png": [
+            {
+              "x": 923,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0002.png"
+            }
+          ],
+          "2crack0003.png": [
+            {
+              "x": 0,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0003.png"
+            }
+          ],
+          "2crack0004.png": [
+            {
+              "x": 923,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0004.png"
+            }
+          ],
+          "2crack0005.png": [
+            {
+              "x": 1846,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0005.png"
+            }
+          ],
+          "2crack0006.png": [
+            {
+              "x": 0,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0006.png"
+            }
+          ],
+          "2crack0007.png": [
+            {
+              "x": 923,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0007.png"
+            }
+          ],
+          "2crack0008.png": [
+            {
+              "x": 1846,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0008.png"
+            }
+          ],
+          "2crack0009.png": [
+            {
+              "x": 2769,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0009.png"
+            }
+          ],
+          "2crack0010.png": [
+            {
+              "x": 923,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0010.png"
+            }
+          ],
+          "2crack0011.png": [
+            {
+              "x": 1846,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0011.png"
+            }
+          ],
+          "2crack0012.png": [
+            {
+              "x": 2769,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0012.png"
+            }
+          ],
+          "2crack0013.png": [
+            {
+              "x": 3692,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0013.png"
+            }
+          ],
+          "2crack0014.png": [
+            {
+              "x": 1846,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0014.png"
+            }
+          ],
+          "2crack0015.png": [
+            {
+              "x": 2769,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0015.png"
+            }
+          ],
+          "2crack0016.png": [
+            {
+              "x": 3692,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0016.png"
+            }
+          ],
+          "2crack0017.png": [
+            {
+              "x": 4615,
+              "y": 0,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0017.png"
+            }
+          ],
+          "2crack0018.png": [
+            {
+              "x": 2769,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0018.png"
+            }
+          ],
+          "2crack0019.png": [
+            {
+              "x": 3692,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0019.png"
+            }
+          ],
+          "2crack0020.png": [
+            {
+              "x": 4615,
+              "y": 927,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0020.png"
+            }
+          ],
+          "2crack0021.png": [
+            {
+              "x": 3692,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crack0021.png"
+            }
+          ],
+          "2crackloop0000.png": [
+            {
+              "x": 4615,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0000.png"
+            }
+          ],
+          "2crackloop0001.png": [
+            {
+              "x": 4615,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0001.png"
+            }
+          ],
+          "2crackloop0002.png": [
+            {
+              "x": 3692,
+              "y": 2781,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0002.png"
+            }
+          ],
+          "2crackloop0003.png": [
+            {
+              "x": 4615,
+              "y": 1854,
+              "width": 923,
+              "height": 927,
+              "rawWidth": 923,
+              "rawHeight": 927,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 923,
+              "frameHeight": 927,
+              "name": "2crackloop0003.png"
+            }
+          ]
+        },
+        "cornerRadius": 0
+      },
+      {
+        "id": "st-sprite-1798574676932-602",
+        "type": "spritesheet",
+        "name": "Crack2",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/3crack.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/3crack.png",
+        "animations": {
+          "3crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0000.png"
+            }
+          ],
+          "3crack0001.png": [
+            {
+              "x": 1772,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0001.png"
+            }
+          ],
+          "3crack0002.png": [
+            {
+              "x": 3544,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0002.png"
+            }
+          ],
+          "3crack0003.png": [
+            {
+              "x": 5316,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0003.png"
+            }
+          ],
+          "3crack0004.png": [
+            {
+              "x": 0,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0004.png"
+            }
+          ],
+          "3crack0005.png": [
+            {
+              "x": 1772,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0005.png"
+            }
+          ],
+          "3crack0006.png": [
+            {
+              "x": 3544,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0006.png"
+            }
+          ],
+          "3crack0007.png": [
+            {
+              "x": 5316,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0007.png"
+            }
+          ],
+          "3crack0008.png": [
+            {
+              "x": 0,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0008.png"
+            }
+          ],
+          "3crack0009.png": [
+            {
+              "x": 0,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0009.png"
+            }
+          ],
+          "3crack0010.png": [
+            {
+              "x": 0,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0010.png"
+            }
+          ],
+          "3crack0011.png": [
+            {
+              "x": 0,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0011.png"
+            }
+          ],
+          "3crack0012.png": [
+            {
+              "x": 1772,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0012.png"
+            }
+          ],
+          "3crack0013.png": [
+            {
+              "x": 3544,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0013.png"
+            }
+          ],
+          "3crack0014.png": [
+            {
+              "x": 5316,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0014.png"
+            }
+          ],
+          "3crack0015.png": [
+            {
+              "x": 1772,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0015.png"
+            }
+          ],
+          "3crack0016.png": [
+            {
+              "x": 1772,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0016.png"
+            }
+          ],
+          "3crack0017.png": [
+            {
+              "x": 1772,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0017.png"
+            }
+          ],
+          "3crack0018.png": [
+            {
+              "x": 3544,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0018.png"
+            }
+          ],
+          "3crack0019.png": [
+            {
+              "x": 5316,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0019.png"
+            }
+          ],
+          "3crack0020.png": [
+            {
+              "x": 3544,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0020.png"
+            }
+          ],
+          "3crack0021.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0021.png"
+            }
+          ],
+          "3crack0022.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0022.png"
+            }
+          ],
+          "3crack0023.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0023.png"
+            }
+          ],
+          "3crack0024.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0024.png"
+            }
+          ],
+          "3crack0025.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0025.png"
+            }
+          ],
+          "3crack0026.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0026.png"
+            }
+          ],
+          "3crack0027.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0027.png"
+            }
+          ],
+          "3crack0028.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0028.png"
+            }
+          ],
+          "3crack0029.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0029.png"
+            }
+          ],
+          "3crack0030.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0030.png"
+            }
+          ],
+          "3crack0031.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0031.png"
+            }
+          ],
+          "static 3crack0000.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0000.png"
+            }
+          ],
+          "static 3crack0001.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0001.png"
+            }
+          ],
+          "static 3crack0002.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0002.png"
+            }
+          ]
+        },
+        "defaultAnimation": "3crack0000.png",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": 480,
+        "y": 85,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": 0,
+        "opacity": 0,
+        "_startedAt": 4221.596700000001,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "zIndex": 22,
+        "cornerRadius": 0,
+        "animationPrefixes": {
+          "3crack0000.png": "3crack0000.png",
+          "3crack0001.png": "3crack0001.png",
+          "3crack0002.png": "3crack0002.png",
+          "3crack0003.png": "3crack0003.png",
+          "3crack0004.png": "3crack0004.png",
+          "3crack0005.png": "3crack0005.png",
+          "3crack0006.png": "3crack0006.png",
+          "3crack0007.png": "3crack0007.png",
+          "3crack0008.png": "3crack0008.png",
+          "3crack0009.png": "3crack0009.png",
+          "3crack0010.png": "3crack0010.png",
+          "3crack0011.png": "3crack0011.png",
+          "3crack0012.png": "3crack0012.png",
+          "3crack0013.png": "3crack0013.png",
+          "3crack0014.png": "3crack0014.png",
+          "3crack0015.png": "3crack0015.png",
+          "3crack0016.png": "3crack0016.png",
+          "3crack0017.png": "3crack0017.png",
+          "3crack0018.png": "3crack0018.png",
+          "3crack0019.png": "3crack0019.png",
+          "3crack0020.png": "3crack0020.png",
+          "3crack0021.png": "3crack0021.png",
+          "3crack0022.png": "3crack0022.png",
+          "3crack0023.png": "3crack0023.png",
+          "3crack0024.png": "3crack0024.png",
+          "3crack0025.png": "3crack0025.png",
+          "3crack0026.png": "3crack0026.png",
+          "3crack0027.png": "3crack0027.png",
+          "3crack0028.png": "3crack0028.png",
+          "3crack0029.png": "3crack0029.png",
+          "3crack0030.png": "3crack0030.png",
+          "3crack0031.png": "3crack0031.png",
+          "static 3crack0000.png": "static 3crack0000.png",
+          "static 3crack0001.png": "static 3crack0001.png",
+          "static 3crack0002.png": "static 3crack0002.png"
+        },
+        "atlasFrames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0000.png"
+          },
+          {
+            "x": 1772,
+            "y": 0,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0001.png"
+          },
+          {
+            "x": 3544,
+            "y": 0,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0002.png"
+          },
+          {
+            "x": 5316,
+            "y": 0,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0003.png"
+          },
+          {
+            "x": 0,
+            "y": 1293,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0004.png"
+          },
+          {
+            "x": 1772,
+            "y": 1293,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0005.png"
+          },
+          {
+            "x": 3544,
+            "y": 1293,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0006.png"
+          },
+          {
+            "x": 5316,
+            "y": 1293,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0007.png"
+          },
+          {
+            "x": 0,
+            "y": 2586,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0008.png"
+          },
+          {
+            "x": 0,
+            "y": 3879,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0009.png"
+          },
+          {
+            "x": 0,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0010.png"
+          },
+          {
+            "x": 0,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0011.png"
+          },
+          {
+            "x": 1772,
+            "y": 2586,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0012.png"
+          },
+          {
+            "x": 3544,
+            "y": 2586,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0013.png"
+          },
+          {
+            "x": 5316,
+            "y": 2586,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0014.png"
+          },
+          {
+            "x": 1772,
+            "y": 3879,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0015.png"
+          },
+          {
+            "x": 1772,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0016.png"
+          },
+          {
+            "x": 1772,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0017.png"
+          },
+          {
+            "x": 3544,
+            "y": 3879,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0018.png"
+          },
+          {
+            "x": 5316,
+            "y": 3879,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0019.png"
+          },
+          {
+            "x": 3544,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0020.png"
+          },
+          {
+            "x": 3544,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0021.png"
+          },
+          {
+            "x": 5316,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0022.png"
+          },
+          {
+            "x": 5316,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0023.png"
+          },
+          {
+            "x": 3544,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0024.png"
+          },
+          {
+            "x": 5316,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0025.png"
+          },
+          {
+            "x": 5316,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0026.png"
+          },
+          {
+            "x": 3544,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0027.png"
+          },
+          {
+            "x": 5316,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0028.png"
+          },
+          {
+            "x": 5316,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0029.png"
+          },
+          {
+            "x": 3544,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0030.png"
+          },
+          {
+            "x": 5316,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "3crack0031.png"
+          },
+          {
+            "x": 5316,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "static 3crack0000.png"
+          },
+          {
+            "x": 3544,
+            "y": 6465,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "static 3crack0001.png"
+          },
+          {
+            "x": 5316,
+            "y": 5172,
+            "width": 1772,
+            "height": 1293,
+            "rawWidth": 1772,
+            "rawHeight": 1293,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 1772,
+            "frameHeight": 1293,
+            "name": "static 3crack0002.png"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "_animKeys": [
+          "3crack0000.png",
+          "3crack0001.png",
+          "3crack0002.png",
+          "3crack0003.png",
+          "3crack0004.png",
+          "3crack0005.png",
+          "3crack0006.png",
+          "3crack0007.png",
+          "3crack0008.png",
+          "3crack0009.png",
+          "3crack0010.png",
+          "3crack0011.png",
+          "3crack0012.png",
+          "3crack0013.png",
+          "3crack0014.png",
+          "3crack0015.png",
+          "3crack0016.png",
+          "3crack0017.png",
+          "3crack0018.png",
+          "3crack0019.png",
+          "3crack0020.png",
+          "3crack0021.png",
+          "3crack0022.png",
+          "3crack0023.png",
+          "3crack0024.png",
+          "3crack0025.png",
+          "3crack0026.png",
+          "3crack0027.png",
+          "3crack0028.png",
+          "3crack0029.png",
+          "3crack0030.png",
+          "3crack0031.png",
+          "static 3crack0000.png",
+          "static 3crack0001.png",
+          "static 3crack0002.png"
+        ],
+        "_animKeysRef": {
+          "3crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0000.png"
+            }
+          ],
+          "3crack0001.png": [
+            {
+              "x": 1772,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0001.png"
+            }
+          ],
+          "3crack0002.png": [
+            {
+              "x": 3544,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0002.png"
+            }
+          ],
+          "3crack0003.png": [
+            {
+              "x": 5316,
+              "y": 0,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0003.png"
+            }
+          ],
+          "3crack0004.png": [
+            {
+              "x": 0,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0004.png"
+            }
+          ],
+          "3crack0005.png": [
+            {
+              "x": 1772,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0005.png"
+            }
+          ],
+          "3crack0006.png": [
+            {
+              "x": 3544,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0006.png"
+            }
+          ],
+          "3crack0007.png": [
+            {
+              "x": 5316,
+              "y": 1293,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0007.png"
+            }
+          ],
+          "3crack0008.png": [
+            {
+              "x": 0,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0008.png"
+            }
+          ],
+          "3crack0009.png": [
+            {
+              "x": 0,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0009.png"
+            }
+          ],
+          "3crack0010.png": [
+            {
+              "x": 0,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0010.png"
+            }
+          ],
+          "3crack0011.png": [
+            {
+              "x": 0,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0011.png"
+            }
+          ],
+          "3crack0012.png": [
+            {
+              "x": 1772,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0012.png"
+            }
+          ],
+          "3crack0013.png": [
+            {
+              "x": 3544,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0013.png"
+            }
+          ],
+          "3crack0014.png": [
+            {
+              "x": 5316,
+              "y": 2586,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0014.png"
+            }
+          ],
+          "3crack0015.png": [
+            {
+              "x": 1772,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0015.png"
+            }
+          ],
+          "3crack0016.png": [
+            {
+              "x": 1772,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0016.png"
+            }
+          ],
+          "3crack0017.png": [
+            {
+              "x": 1772,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0017.png"
+            }
+          ],
+          "3crack0018.png": [
+            {
+              "x": 3544,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0018.png"
+            }
+          ],
+          "3crack0019.png": [
+            {
+              "x": 5316,
+              "y": 3879,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0019.png"
+            }
+          ],
+          "3crack0020.png": [
+            {
+              "x": 3544,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0020.png"
+            }
+          ],
+          "3crack0021.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0021.png"
+            }
+          ],
+          "3crack0022.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0022.png"
+            }
+          ],
+          "3crack0023.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0023.png"
+            }
+          ],
+          "3crack0024.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0024.png"
+            }
+          ],
+          "3crack0025.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0025.png"
+            }
+          ],
+          "3crack0026.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0026.png"
+            }
+          ],
+          "3crack0027.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0027.png"
+            }
+          ],
+          "3crack0028.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0028.png"
+            }
+          ],
+          "3crack0029.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0029.png"
+            }
+          ],
+          "3crack0030.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0030.png"
+            }
+          ],
+          "3crack0031.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "3crack0031.png"
+            }
+          ],
+          "static 3crack0000.png": [
+            {
+              "x": 5316,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0000.png"
+            }
+          ],
+          "static 3crack0001.png": [
+            {
+              "x": 3544,
+              "y": 6465,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0001.png"
+            }
+          ],
+          "static 3crack0002.png": [
+            {
+              "x": 5316,
+              "y": 5172,
+              "width": 1772,
+              "height": 1293,
+              "rawWidth": 1772,
+              "rawHeight": 1293,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 1772,
+              "frameHeight": 1293,
+              "name": "static 3crack0002.png"
+            }
+          ]
+        }
+      },
+      {
+        "id": "st-sprite-1798574812907-728",
+        "type": "spritesheet",
+        "name": "Crack3",
+        "xmlUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/4crack.xml",
+        "pngUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/stages/finale/4crack.png",
+        "animations": {
+          "4crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0000.png"
+            }
+          ],
+          "4crack0001.png": [
+            {
+              "x": 2035,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0001.png"
+            }
+          ],
+          "4crack0002.png": [
+            {
+              "x": 4070,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0002.png"
+            }
+          ],
+          "4crack0003.png": [
+            {
+              "x": 0,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0003.png"
+            }
+          ],
+          "4crack0004.png": [
+            {
+              "x": 0,
+              "y": 3341,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0004.png"
+            }
+          ],
+          "4crack0005.png": [
+            {
+              "x": 0,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0005.png"
+            }
+          ],
+          "4crack0006.png": [
+            {
+              "x": 1306,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0006.png"
+            }
+          ],
+          "4crack0007.png": [
+            {
+              "x": 3341,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0007.png"
+            }
+          ],
+          "4crack0008.png": [
+            {
+              "x": 5376,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0008.png"
+            }
+          ],
+          "4crack0009.png": [
+            {
+              "x": 1306,
+              "y": 2612,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0009.png"
+            }
+          ],
+          "4crack0010.png": [
+            {
+              "x": 3341,
+              "y": 2612,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0010.png"
+            }
+          ],
+          "4crack0011.png": [
+            {
+              "x": 5376,
+              "y": 3341,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0011.png"
+            }
+          ],
+          "4crack0012.png": [
+            {
+              "x": 1306,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0012.png"
+            }
+          ],
+          "4crack0013.png": [
+            {
+              "x": 2612,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0013.png"
+            }
+          ],
+          "4crack0014.png": [
+            {
+              "x": 3918,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0014.png"
+            }
+          ],
+          "4crack0015.png": [
+            {
+              "x": 5224,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0015.png"
+            }
+          ],
+          "4crack0016.png": [
+            {
+              "x": 1306,
+              "y": 3918,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0016.png"
+            }
+          ],
+          "4crack0017.png": [
+            {
+              "x": 3341,
+              "y": 3918,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0017.png"
+            }
+          ]
+        },
+        "defaultAnimation": "4crack0000.png",
+        "looping": true,
+        "frameRate": 24,
+        "flipX": false,
+        "x": 629.5,
+        "y": 77,
+        "scaleX": 1.2,
+        "scaleY": 1.2,
+        "rotation": 0,
+        "opacity": 0,
+        "_startedAt": 4366.023300000001,
+        "scrollX": 1,
+        "scrollY": 1,
+        "coordinateSpace": "vslice",
+        "blend": "normal",
+        "cornerRadius": 0,
+        "animationPrefixes": {
+          "4crack0000.png": "4crack0000.png",
+          "4crack0001.png": "4crack0001.png",
+          "4crack0002.png": "4crack0002.png",
+          "4crack0003.png": "4crack0003.png",
+          "4crack0004.png": "4crack0004.png",
+          "4crack0005.png": "4crack0005.png",
+          "4crack0006.png": "4crack0006.png",
+          "4crack0007.png": "4crack0007.png",
+          "4crack0008.png": "4crack0008.png",
+          "4crack0009.png": "4crack0009.png",
+          "4crack0010.png": "4crack0010.png",
+          "4crack0011.png": "4crack0011.png",
+          "4crack0012.png": "4crack0012.png",
+          "4crack0013.png": "4crack0013.png",
+          "4crack0014.png": "4crack0014.png",
+          "4crack0015.png": "4crack0015.png",
+          "4crack0016.png": "4crack0016.png",
+          "4crack0017.png": "4crack0017.png"
+        },
+        "atlasFrames": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0000.png"
+          },
+          {
+            "x": 2035,
+            "y": 0,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0001.png"
+          },
+          {
+            "x": 4070,
+            "y": 0,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0002.png"
+          },
+          {
+            "x": 0,
+            "y": 1306,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0003.png"
+          },
+          {
+            "x": 0,
+            "y": 3341,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0004.png"
+          },
+          {
+            "x": 0,
+            "y": 5376,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0005.png"
+          },
+          {
+            "x": 1306,
+            "y": 1306,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0006.png"
+          },
+          {
+            "x": 3341,
+            "y": 1306,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0007.png"
+          },
+          {
+            "x": 5376,
+            "y": 1306,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0008.png"
+          },
+          {
+            "x": 1306,
+            "y": 2612,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0009.png"
+          },
+          {
+            "x": 3341,
+            "y": 2612,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0010.png"
+          },
+          {
+            "x": 5376,
+            "y": 3341,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0011.png"
+          },
+          {
+            "x": 1306,
+            "y": 5376,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0012.png"
+          },
+          {
+            "x": 2612,
+            "y": 5376,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0013.png"
+          },
+          {
+            "x": 3918,
+            "y": 5376,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0014.png"
+          },
+          {
+            "x": 5224,
+            "y": 5376,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 1306,
+            "rawHeight": 2035,
+            "rotated": true,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0015.png"
+          },
+          {
+            "x": 1306,
+            "y": 3918,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0016.png"
+          },
+          {
+            "x": 3341,
+            "y": 3918,
+            "width": 2035,
+            "height": 1306,
+            "rawWidth": 2035,
+            "rawHeight": 1306,
+            "rotated": false,
+            "frameX": 0,
+            "frameY": 0,
+            "frameWidth": 2035,
+            "frameHeight": 1306,
+            "name": "4crack0017.png"
+          }
+        ],
+        "isTextureAtlas": false,
+        "atlasData": null,
+        "_animKeys": [
+          "4crack0000.png",
+          "4crack0001.png",
+          "4crack0002.png",
+          "4crack0003.png",
+          "4crack0004.png",
+          "4crack0005.png",
+          "4crack0006.png",
+          "4crack0007.png",
+          "4crack0008.png",
+          "4crack0009.png",
+          "4crack0010.png",
+          "4crack0011.png",
+          "4crack0012.png",
+          "4crack0013.png",
+          "4crack0014.png",
+          "4crack0015.png",
+          "4crack0016.png",
+          "4crack0017.png"
+        ],
+        "_animKeysRef": {
+          "4crack0000.png": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0000.png"
+            }
+          ],
+          "4crack0001.png": [
+            {
+              "x": 2035,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0001.png"
+            }
+          ],
+          "4crack0002.png": [
+            {
+              "x": 4070,
+              "y": 0,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0002.png"
+            }
+          ],
+          "4crack0003.png": [
+            {
+              "x": 0,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0003.png"
+            }
+          ],
+          "4crack0004.png": [
+            {
+              "x": 0,
+              "y": 3341,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0004.png"
+            }
+          ],
+          "4crack0005.png": [
+            {
+              "x": 0,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0005.png"
+            }
+          ],
+          "4crack0006.png": [
+            {
+              "x": 1306,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0006.png"
+            }
+          ],
+          "4crack0007.png": [
+            {
+              "x": 3341,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0007.png"
+            }
+          ],
+          "4crack0008.png": [
+            {
+              "x": 5376,
+              "y": 1306,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0008.png"
+            }
+          ],
+          "4crack0009.png": [
+            {
+              "x": 1306,
+              "y": 2612,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0009.png"
+            }
+          ],
+          "4crack0010.png": [
+            {
+              "x": 3341,
+              "y": 2612,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0010.png"
+            }
+          ],
+          "4crack0011.png": [
+            {
+              "x": 5376,
+              "y": 3341,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0011.png"
+            }
+          ],
+          "4crack0012.png": [
+            {
+              "x": 1306,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0012.png"
+            }
+          ],
+          "4crack0013.png": [
+            {
+              "x": 2612,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0013.png"
+            }
+          ],
+          "4crack0014.png": [
+            {
+              "x": 3918,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0014.png"
+            }
+          ],
+          "4crack0015.png": [
+            {
+              "x": 5224,
+              "y": 5376,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 1306,
+              "rawHeight": 2035,
+              "rotated": true,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0015.png"
+            }
+          ],
+          "4crack0016.png": [
+            {
+              "x": 1306,
+              "y": 3918,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0016.png"
+            }
+          ],
+          "4crack0017.png": [
+            {
+              "x": 3341,
+              "y": 3918,
+              "width": 2035,
+              "height": 1306,
+              "rawWidth": 2035,
+              "rawHeight": 1306,
+              "rotated": false,
+              "frameX": 0,
+              "frameY": 0,
+              "frameWidth": 2035,
+              "frameHeight": 1306,
+              "name": "4crack0017.png"
+            }
+          ]
+        },
+        "zIndex": 23
+      },
+      {
         "id": "char-gf",
         "type": "character",
         "role": "custom",
@@ -19248,7 +23351,7 @@
         "opacity": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 21,
+        "zIndex": 24,
         "rotation": 0,
         "cornerRadius": 0,
         "shader": {
@@ -19293,7 +23396,7 @@
         "blend": "normal",
         "rotation": 0,
         "cornerRadius": 0,
-        "zIndex": 22,
+        "zIndex": 25,
         "shader": {
           "deltaScale": true,
           "brightness": -11,
@@ -19336,7 +23439,7 @@
         "blend": "normal",
         "rotation": 0,
         "cornerRadius": 0,
-        "zIndex": 23,
+        "zIndex": 26,
         "shader": {
           "deltaScale": true,
           "brightness": -16,
@@ -19377,7 +23480,7 @@
         "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 24,
+        "zIndex": 27,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -19396,7 +23499,7 @@
         "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 25,
+        "zIndex": 28,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -19415,7 +23518,7 @@
         "opacity": 0,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 26,
+        "zIndex": 29,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -19433,7 +23536,7 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 27,
+        "zIndex": 30,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -19451,7 +23554,7 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 28,
+        "zIndex": 31,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -19965,7 +24068,7 @@
         "scaleY": 1,
         "rotation": 0,
         "opacity": 0,
-        "_startedAt": 4482.1408999999985,
+        "_startedAt": 3509.477300000001,
         "scrollX": 1,
         "scrollY": 1,
         "coordinateSpace": "vslice",
@@ -20965,7 +25068,7 @@
           ]
         },
         "cornerRadius": 0,
-        "zIndex": 29,
+        "zIndex": 32,
         "_forceRestartAnim": true
       },
       {
@@ -20982,7 +25085,7 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 30,
+        "zIndex": 33,
         "rotation": 0,
         "cornerRadius": 0,
         "shader": {
@@ -21024,7 +25127,7 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 31,
+        "zIndex": 34,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -21042,7 +25145,7 @@
         "scrollY": 1,
         "coordinateSpace": "vslice",
         "blend": "normal",
-        "zIndex": 32,
+        "zIndex": 35,
         "rotation": 0,
         "cornerRadius": 0
       },
@@ -21062,7 +25165,7 @@
         "blend": "normal",
         "rotation": 0,
         "cornerRadius": 0,
-        "zIndex": 33
+        "zIndex": 36
       }
     ],
     "groups": [
