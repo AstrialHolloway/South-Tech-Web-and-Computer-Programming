@@ -3250,13 +3250,6 @@
     },
     {
       "time": 85810,
-      "lane": 2,
-      "side": 1,
-      "sustain": 168,
-      "lineId": "player"
-    },
-    {
-      "time": 85810,
       "lane": 0,
       "side": 0,
       "sustain": 168,
