@@ -9171,7 +9171,8 @@ scheduleStudioDraftSave();
       }
 
       if (EditorState.animId) cancelAnimationFrame(EditorState.animId);
-      if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
+      if (typeof restoreSavedPreviewWindows === 'function') restoreSavedPreviewWindows();
+      else if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
       editorLoop();
     }
 
@@ -9323,7 +9324,9 @@ scheduleStudioDraftSave();
       if (curSec >= totalEditorSec) {
         curSec = totalEditorSec;
         if (MediaController.isPlaying) {
-          MediaController.pause();
+          MediaController.isPlaying = false;
+          MediaController.playGeneration++;
+          if (typeof MediaController._stopWebAudioNodes === 'function') MediaController._stopWebAudioNodes();
           MediaController.pausedAtSec = totalEditorSec;
           const playBtn = document.getElementById('btn-ed-play');
           if (playBtn) playBtn.textContent = '▶ PLAY';
@@ -9835,9 +9838,127 @@ scheduleStudioDraftSave();
       EditorState.animId = requestAnimationFrame(editorLoop);
     }
 
+    const PREVIEW_WINDOWS_LAYOUT_KEY = 'fnf_studio_preview_windows_layout_v1';
+
+    function readPreviewWindowsLayout() {
+      try {
+        const raw = localStorage.getItem(PREVIEW_WINDOWS_LAYOUT_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function savePreviewWindowsLayout() {
+      try {
+        const layout = readPreviewWindowsLayout();
+        const stageWin = EditorState.stagePreviewWindow;
+        if (stageWin && stageWin.el) {
+          const rect = stageWin.el.getBoundingClientRect();
+          const isVis = stageWin.open && rect.width > 0 && rect.height > 0;
+          layout.stage = {
+            open: Boolean(stageWin.open),
+            left: isVis ? Math.round(rect.left) : (parseInt(stageWin.el.style.left, 10) || 28),
+            top: isVis ? Math.round(rect.top) : (parseInt(stageWin.el.style.top, 10) || 120),
+            width: isVis ? Math.round(rect.width) : (parseInt(stageWin.el.style.width, 10) || 352),
+            height: isVis ? Math.round(rect.height) : (parseInt(stageWin.el.style.height, 10) || 226)
+          };
+        }
+
+        const evStrip = EditorState.stageEventStrip;
+        if (evStrip && evStrip.el) {
+          const rect = evStrip.el.getBoundingClientRect();
+          const isVis = evStrip.open && rect.width > 0 && rect.height > 0;
+          layout.stageEvents = {
+            open: Boolean(evStrip.open),
+            left: isVis ? Math.round(rect.left) : (parseInt(evStrip.el.style.left, 10) || 14),
+            top: isVis ? Math.round(rect.top) : (parseInt(evStrip.el.style.top, 10) || 72),
+            width: isVis ? Math.round(rect.width) : (parseInt(evStrip.el.style.width, 10) || 96),
+            height: isVis ? Math.round(rect.height) : (parseInt(evStrip.el.style.height, 10) || 390)
+          };
+        }
+
+        if (!layout.chars || typeof layout.chars !== 'object') layout.chars = {};
+        Object.entries(EditorState.charPreviewWindows || {}).forEach(([lineId, win]) => {
+          if (!win || !win.el) return;
+          const rect = win.el.getBoundingClientRect();
+          const isVis = win.open && rect.width > 0 && rect.height > 0;
+          layout.chars[lineId] = {
+            open: Boolean(win.open),
+            left: isVis ? Math.round(rect.left) : (parseInt(win.el.style.left, 10) || 24),
+            top: isVis ? Math.round(rect.top) : (parseInt(win.el.style.top, 10) || 110),
+            width: isVis ? Math.round(rect.width) : (parseInt(win.el.style.width, 10) || 240),
+            height: isVis ? Math.round(rect.height) : (parseInt(win.el.style.height, 10) || 260)
+          };
+        });
+
+        localStorage.setItem(PREVIEW_WINDOWS_LAYOUT_KEY, JSON.stringify(layout));
+      } catch (_) {}
+    }
+
+    function applySavedBoxGeometry(el, saved, defaults) {
+      const w = Math.max(defaults.minW, Math.min(window.innerWidth - 20, Number(saved?.width) || defaults.w));
+      const h = Math.max(defaults.minH, Math.min(window.innerHeight - 20, Number(saved?.height) || defaults.h));
+      const x = Math.max(0, Math.min(window.innerWidth - Math.min(w, 80), Number.isFinite(Number(saved?.left)) ? Number(saved.left) : defaults.x));
+      const y = Math.max(0, Math.min(window.innerHeight - Math.min(h, 50), Number.isFinite(Number(saved?.top)) ? Number(saved.top) : defaults.y));
+      el.style.left = `${Math.round(x)}px`;
+      el.style.top = `${Math.round(y)}px`;
+      el.style.width = `${Math.round(w)}px`;
+      el.style.height = `${Math.round(h)}px`;
+    }
+
+    function restoreSavedPreviewWindows() {
+      const layout = readPreviewWindowsLayout();
+      if (layout.stage && layout.stage.open) {
+        if (!EditorState.stagePreviewWindow) {
+          toggleChartStagePreviewWindow(true);
+        }
+        if (EditorState.stagePreviewWindow) {
+          EditorState.stagePreviewWindow.open = true;
+          applySavedBoxGeometry(EditorState.stagePreviewWindow.el, layout.stage, {
+            x: 28, y: Math.max(60, window.innerHeight - 270), w: 352, h: 226, minW: 240, minH: 165
+          });
+        }
+      }
+
+      if (layout.stageEvents && layout.stageEvents.open) {
+        if (!EditorState.stageEventStrip && typeof toggleStageEditorEventStrip === 'function') {
+          toggleStageEditorEventStrip(true);
+        }
+        if (EditorState.stageEventStrip) {
+          EditorState.stageEventStrip.open = true;
+          applySavedBoxGeometry(EditorState.stageEventStrip.el, layout.stageEvents, {
+            x: 14, y: 72, w: 96, h: 390, minW: 80, minH: 220
+          });
+        }
+      }
+
+      if (layout.chars && typeof layout.chars === 'object' && AppState.activeSong) {
+        const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(AppState.activeSong) : [];
+        lines.forEach((line, index) => {
+          const saved = layout.chars[line.id];
+          if (saved && saved.open) {
+            if (!EditorState.charPreviewWindows[line.id]) {
+              EditorState.charPreviewWindows[line.id] = createChartCharPreviewWindow(line.id, index);
+            }
+            const win = EditorState.charPreviewWindows[line.id];
+            win.open = true;
+            applySavedBoxGeometry(win.el, saved, {
+              x: 24 + index * 34, y: 110 + index * 30, w: 240, h: 260, minW: 180, minH: 200
+            });
+          }
+        });
+      }
+
+      syncChartCharPreviewVisibility();
+      if (typeof syncStrumLineControls === 'function') syncStrumLineControls();
+    }
+
     EditorState.stagePreviewWindow = null;
 
-    function toggleChartStagePreviewWindow() {
+    function toggleChartStagePreviewWindow(forceOpen = null) {
       if (!EditorState.stagePreviewWindow) {
         const host = document.getElementById('screen-editor') || document.body;
         const el = document.createElement('div');
@@ -9845,6 +9966,10 @@ scheduleStudioDraftSave();
         const initX = Math.max(12, Math.min(window.innerWidth - 380, 28));
         const initY = Math.max(60, Math.min(window.innerHeight - 260, window.innerHeight - 270));
         el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 352px; height: 226px; min-width: 240px; min-height: 165px; max-width: 95vw; max-height: 90vh; resize: both;`;
+        const savedStage = readPreviewWindowsLayout().stage;
+        if (savedStage) {
+          applySavedBoxGeometry(el, savedStage, { x: initX, y: initY, w: 352, h: 226, minW: 240, minH: 165 });
+        }
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1b1536] border-b border-slate-700 cursor-grab select-none';
@@ -9869,6 +9994,7 @@ scheduleStudioDraftSave();
             });
           }
           syncChartCharPreviewVisibility();
+          savePreviewWindowsLayout();
         });
         header.append(titleEl, closeBtn);
 
@@ -10005,14 +10131,25 @@ scheduleStudioDraftSave();
           if (dragState) {
             dragState = null;
             header.style.cursor = 'grab';
+            savePreviewWindowsLayout();
           }
         });
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            if (winState.open) savePreviewWindowsLayout();
+          });
+          ro.observe(el);
+        }
 
         EditorState.stagePreviewWindow = winState;
       }
 
-      EditorState.stagePreviewWindow.open = !EditorState.stagePreviewWindow.open;
+      EditorState.stagePreviewWindow.open = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : !EditorState.stagePreviewWindow.open;
       syncChartCharPreviewVisibility();
+      savePreviewWindowsLayout();
     }
 
     function renderOpenChartStagePreviewWindow(song, lines, curMs) {
@@ -10042,8 +10179,7 @@ scheduleStudioDraftSave();
 
       const isPlaying = Boolean(typeof MediaController !== 'undefined' && MediaController.isPlaying);
       const wallNowSec = performance.now() / 1000;
-      const timelineSec = curMs / 1000;
-      const liveAnimSec = isPlaying ? wallNowSec : Math.max(0, timelineSec);
+      const liveAnimSec = wallNowSec;
 
       // 1. Evaluate stateless character poses & alt-idle at curMs
       const previewLinePoses = {};
@@ -10324,12 +10460,33 @@ scheduleStudioDraftSave();
       }
 
       try {
-        // Keep looping XML spritesheets animating smoothly at 60fps in the preview
+        // Keep looping XML spritesheets animating when playing, and freeze on their exact current frame when paused
+        if (!win._previewSpriteClocks) win._previewSpriteClocks = new WeakMap();
         stageItems.forEach(it => {
           if (!it || it.type !== 'spritesheet') return;
-          if (!Number.isFinite(it._startedAt) || it._startedAt <= 0) {
-            it._startedAt = isPlaying ? wallNowSec : 0;
+          let clk = win._previewSpriteClocks.get(it);
+          const animKey = String(it.defaultAnimation || '');
+          if (!clk) {
+            clk = {
+              elapsedSec: 0,
+              lastWallSec: wallNowSec,
+              lastAnim: animKey
+            };
+            win._previewSpriteClocks.set(it, clk);
           }
+
+          if (clk.lastAnim !== animKey) {
+            clk.elapsedSec = 0;
+            clk.lastAnim = animKey;
+          }
+
+          if (isPlaying) {
+            const dt = Math.max(0, Math.min(0.25, wallNowSec - clk.lastWallSec));
+            clk.elapsedSec += dt;
+          }
+          clk.lastWallSec = wallNowSec;
+
+          it._startedAt = wallNowSec - clk.elapsedSec;
         });
 
         // Evaluate Stage Video Background items (initial state + stage-event video triggers)
@@ -10493,6 +10650,12 @@ scheduleStudioDraftSave();
               }
               item.defaultAnimation = ev.stageAnimation;
               item._startedAt = liveAnimSec - elapsedSec;
+              const evClk = win._previewSpriteClocks?.get(item);
+              if (evClk) {
+                evClk.elapsedSec = elapsedSec;
+                evClk.lastAnim = String(ev.stageAnimation || '');
+                evClk.lastStartedAt = item._startedAt;
+              }
             }
           });
           } else if (ev.type === 'change-shader') {
@@ -11032,12 +11195,16 @@ scheduleStudioDraftSave();
       }
           EditorState.stageEventStrip = null;
 
-    function toggleStageEditorEventStrip() {
+    function toggleStageEditorEventStrip(forceOpen = null) {
       if (!EditorState.stageEventStrip) {
         const host = document.getElementById('screen-editor') || document.body;
         const el = document.createElement('div');
         el.className = 'hidden fixed z-[94] flex-col rounded-2xl bg-[#120e24]/95 border-2 border-amber-400/80 shadow-2xl overflow-hidden backdrop-blur-sm select-none';
         el.style.cssText = 'left: 14px; top: 72px; width: 96px; height: 390px; min-height: 220px; resize: vertical;';
+        const savedStrip = readPreviewWindowsLayout().stageEvents;
+        if (savedStrip) {
+          applySavedBoxGeometry(el, savedStrip, { x: 14, y: 72, w: 96, h: 390, minW: 80, minH: 220 });
+        }
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-1 px-2 py-1 bg-[#1b1536] border-b border-amber-500/40 cursor-grab';
@@ -11052,6 +11219,7 @@ scheduleStudioDraftSave();
           e.stopPropagation();
           EditorState.stageEventStrip.open = false;
           syncChartCharPreviewVisibility();
+          savePreviewWindowsLayout();
         });
         header.append(titleEl, closeBtn);
 
@@ -11173,11 +11341,22 @@ scheduleStudioDraftSave();
 
         canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-        EditorState.stageEventStrip = { open: false, el, canvas, canvasWrap };
+        const stripState = { open: false, el, canvas, canvasWrap };
+        window.addEventListener('mouseup', () => savePreviewWindowsLayout());
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => {
+            if (stripState.open) savePreviewWindowsLayout();
+          });
+          ro.observe(el);
+        }
+        EditorState.stageEventStrip = stripState;
       }
 
-      EditorState.stageEventStrip.open = !EditorState.stageEventStrip.open;
+      EditorState.stageEventStrip.open = typeof forceOpen === 'boolean'
+        ? forceOpen
+        : !EditorState.stageEventStrip.open;
       syncChartCharPreviewVisibility();
+      savePreviewWindowsLayout();
     }
 
     function renderStageEditorEventStrip(song, curMs) {
@@ -11376,6 +11555,7 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
       win.open = !win.open;
       syncChartCharPreviewVisibility();
       syncStrumLineControls();
+      savePreviewWindowsLayout();
     }
 
     function createChartCharPreviewWindow(lineId, lineIndex = 0) {
@@ -11385,6 +11565,10 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
       const initX = Math.max(12, Math.min(window.innerWidth - 260, 24 + lineIndex * 34));
       const initY = Math.max(60, Math.min(window.innerHeight - 280, 110 + lineIndex * 30));
       el.style.cssText = `left: ${initX}px; top: ${initY}px; width: 240px; height: 260px; min-width: 180px; min-height: 200px; resize: both;`;
+      const savedChar = readPreviewWindowsLayout().chars?.[lineId];
+      if (savedChar) {
+        applySavedBoxGeometry(el, savedChar, { x: initX, y: initY, w: 240, h: 260, minW: 180, minH: 200 });
+      }
 
       const header = document.createElement('div');
       header.className = 'flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1b1536] border-b border-slate-700 cursor-grab select-none';
@@ -11401,6 +11585,7 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
         if (state) state.open = false;
         syncChartCharPreviewVisibility();
         syncStrumLineControls();
+        savePreviewWindowsLayout();
       });
       header.append(titleEl, closeBtn);
 
@@ -11439,8 +11624,16 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
         if (dragState) {
           dragState = null;
           header.style.cursor = 'grab';
+          savePreviewWindowsLayout();
         }
       });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (winState.open) savePreviewWindowsLayout();
+        });
+        ro.observe(el);
+      }
 
       return winState;
     }

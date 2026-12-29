@@ -572,7 +572,7 @@
         });
 
         this._applyTrackVolumes();
-        return this.webAudioNodes.length > 0;
+        return true;
       },
 
       _syncSingleAudioElementToMaster(el, masterSec, maxDriftSec = 0.015) {
@@ -945,8 +945,10 @@ getCurrentTimeSec() {
 if (!this.isPlaying) return this.pausedAtSec;
 if (this.mode === 'webaudio' && SoundEngine.ctx && this.webAudioStartCtxTime > 0) {
 const songPos = this.webAudioStartOffset + (SoundEngine.ctx.currentTime - this.webAudioStartCtxTime) * this.playbackRate;
-this.pausedAtSec = songPos;
-return songPos;
+const maxPos = this.getMaxTimeSec();
+const clampedPos = Math.min(maxPos, songPos);
+this.pausedAtSec = clampedPos;
+return clampedPos;
 }
 const elapsedSinceStart = (performance.now() - this.startTimePerf) / 1000 * this.playbackRate;
 if (elapsedSinceStart < 0) {
@@ -991,10 +993,16 @@ return elapsedSinceStart;
 },
 getDurationSec() {
 const song = AppState.activeSong;
-if (this.mode === 'webaudio' && Number.isFinite(this.webAudioDuration) && this.webAudioDuration > 0) {
+if (Number.isFinite(this.webAudioDuration) && this.webAudioDuration > 0) {
 return this.webAudioDuration;
 }
-if (this.mode === 'audio' && audioEl.duration && isFinite(audioEl.duration)) {
+const instUrl = song && convertGitHubLinkToRaw(song.audioUrl || '');
+const cachedBuf = instUrl && typeof universalBufferCache !== 'undefined' ? universalBufferCache.get(instUrl) : null;
+if (cachedBuf && Number.isFinite(cachedBuf.duration) && cachedBuf.duration > 0) {
+this.webAudioDuration = cachedBuf.duration;
+return cachedBuf.duration;
+}
+if (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) {
 return audioEl.duration;
 }
 return song ? (song.duration || 60) : 60;
