@@ -3717,34 +3717,46 @@ function findLoopAnimationName(sheet, animName) {
             const swayX = (swaySpeed !== 0 && swayAmp !== 0) ? Math.sin(safeTime * swaySpeed) * swayAmp : 0;
             const bobY = (bobSpeed !== 0 && bobAmp !== 0) ? Math.sin(safeTime * bobSpeed) * bobAmp : 0;
 
+            const sx = item.scaleX || 1;
+            const sy = item.scaleY || 1;
+            const nw = asset.image.naturalWidth;
+            const nh = asset.image.naturalHeight;
+            const scaledW = nw * Math.abs(sx);
+            const scaledH = nh * Math.abs(sy);
+
+            // Keep item.x / item.y anchored consistently by center even when Origin: Top-Left is checked
+            const centerX = (item.originTopLeft ? (item.x + scaledW / 2) : item.x) + swayX;
+            const centerY = (item.originTopLeft ? (item.y + scaledH / 2) : item.y) + bobY;
+
             ctx.save();
             ctx.globalAlpha = item.opacity !== undefined ? item.opacity : 1;
-            ctx.translate(item.x + swayX, item.y + bobY);
+            ctx.translate(centerX, centerY);
             if (item.rotation) {
               ctx.rotate((Number(item.rotation) * Math.PI) / 180);
             }
-            ctx.scale(item.scaleX || 1, item.scaleY || 1);
-            const nw = asset.image.naturalWidth;
-            const nh = asset.image.naturalHeight;
-            const imgAnchorX = item.originTopLeft ? 0 : -nw / 2;
-            const imgAnchorY = item.originTopLeft ? 0 : -nh / 2;
 
             const bpm = Number(song?.bpm) > 0 ? Number(song.bpm) : 120;
-            const beatFloat = Math.max(0, safeTime * (bpm / 60));
+            const isInGame = typeof AppState !== 'undefined' && AppState.screen === 'game' && typeof GameState !== 'undefined' && Number.isFinite(GameState.songTimeSec);
+            const isInChartTab = typeof AppState !== 'undefined' && AppState.screen === 'editor' && typeof EditorState !== 'undefined' && EditorState.activeTab === 'chart' && typeof MediaController !== 'undefined';
+            const isPlayingInStageTab = typeof AppState !== 'undefined' && AppState.screen === 'editor' && typeof MediaController !== 'undefined' && MediaController.isPlaying;
+            const bopClockSec = isInGame
+              ? Math.max(0, GameState.songTimeSec + (Number(item.bobPhase) || 0))
+              : (isInChartTab || isPlayingInStageTab)
+                ? Math.max(0, MediaController.getCurrentTimeSec() + (Number(item.bobPhase) || 0))
+                : safeTime;
+            const beatFloat = Math.max(0, bopClockSec * (bpm / 60));
             const beatIndex = Math.floor(beatFloat);
-            const beatFrac = beatFloat - beatIndex; // 0.0 -> 1.0 across each beat
+            const beatFrac = beatFloat - beatIndex;
 
             let bopRotRad = 0;
             let betweenShiftX = 0;
             let betweenShiftY = 0;
             if (item.bopEnabled) {
               const maxDeg = Number.isFinite(Number(item.bopAngle)) ? Number(item.bopAngle) : 12;
-              const dirSign = (beatIndex % 2 === 0) ? -1 : 1; // Left on even beats, Right on odd beats
-              // Rotate to -/+ angle on the beat, then return smoothly to 0 by beatFrac = 0.55
+              const dirSign = (beatIndex % 2 === 0) ? -1 : 1;
               const rotEnv = beatFrac < 0.55 ? Math.cos((beatFrac / 0.55) * (Math.PI / 2)) : 0;
               bopRotRad = ((dirSign * maxDeg * rotEnv) * Math.PI) / 180;
 
-              // In between beats (beatFrac 0.50 -> 1.0), smoothly advance the line by bopStepShiftX / Y per beat
               const stepX = Number(item.bopStepShiftX) || 0;
               const stepY = Number(item.bopStepShiftY) || 0;
               const subStep = beatFrac <= 0.5 ? 0 : ((beatFrac - 0.5) / 0.5);
@@ -3754,57 +3766,47 @@ function findLoopAnimationName(sheet, animName) {
               betweenShiftY = totalBeatsMoved * stepY;
             }
 
+            const drawCenteredSprite = (targetCtx, cx, cy) => {
+              targetCtx.save();
+              targetCtx.translate(cx, cy);
+              if (bopRotRad !== 0) targetCtx.rotate(bopRotRad);
+              targetCtx.scale(sx, sy);
+              targetCtx.drawImage(drawImg, -nw / 2, -nh / 2, nw, nh);
+              targetCtx.restore();
+            };
+
             const effectiveImgShader = (item.runtimeColorTint && String(item.runtimeColorTint).toLowerCase() !== '#ffffff')
               ? { ...(item.shader || {}), tintEnabled: true, tintColor: item.runtimeColorTint, tintAlpha: 0.65 }
               : (item.shader || null);
+
             drawCharacterWithShader(ctx, effectiveImgShader, targetCtx => {
               if ((item.tileX || item.tileY) && nw > 0 && nh > 0) {
-                const gapX = Number(item.tileGapX) || 0;
-                const gapY = Number(item.tileGapY) || 0;
-                const stepW = Math.max(4, nw + gapX);
-                const stepH = Math.max(4, nh + gapY);
+                // World-space center-to-center spacing (unscaled by item.scaleX / scaleY)
+                const stepW = Math.max(4, Number(item.tileGapX) || scaledW || 150);
+                const stepH = Math.max(4, Number(item.tileGapY) || scaledH || 150);
                 const shiftX = item.tileX ? (((safeTime * velX + betweenShiftX) % stepW + stepW) % stepW) : 0;
                 const shiftY = item.tileY ? (((safeTime * velY + betweenShiftY) % stepH + stepH) % stepH) : 0;
-                const spanW = item.tileX ? 3840 : nw;
-                const spanH = item.tileY ? 2160 : nh;
-                const startX = item.tileX ? (imgAnchorX - stepW + shiftX) : imgAnchorX;
-                const startY = item.tileY ? (imgAnchorY - stepH + shiftY) : imgAnchorY;
-                const endX = item.tileX ? (imgAnchorX + spanW) : (imgAnchorX + 1);
-                const endY = item.tileY ? (imgAnchorY + spanH) : (imgAnchorY + 1);
+                const startX = item.tileX ? (-1920 - stepW + shiftX) : 0;
+                const startY = item.tileY ? (-1080 - stepH + shiftY) : 0;
+                const endX = item.tileX ? 1920 : 1;
+                const endY = item.tileY ? 1080 : 1;
                 for (let tx = startX; tx < endX; tx += stepW) {
                   for (let ty = startY; ty < endY; ty += stepH) {
-                    if (bopRotRad !== 0) {
-                      targetCtx.save();
-                      targetCtx.translate(tx + nw / 2, ty + nh / 2);
-                      targetCtx.rotate(bopRotRad);
-                      targetCtx.drawImage(drawImg, -nw / 2, -nh / 2, nw, nh);
-                      targetCtx.restore();
-                    } else {
-                      targetCtx.drawImage(drawImg, tx, ty, nw, nh);
-                    }
+                    drawCenteredSprite(targetCtx, tx, ty);
                   }
                 }
               } else {
                 const driftX = velX !== 0 ? (safeTime * velX) : 0;
                 const driftY = velY !== 0 ? (safeTime * velY) : 0;
-                const drawX = imgAnchorX + driftX + betweenShiftX;
-                const drawY = imgAnchorY + driftY + betweenShiftY;
-                if (bopRotRad !== 0) {
-                  targetCtx.save();
-                  targetCtx.translate(drawX + nw / 2, drawY + nh / 2);
-                  targetCtx.rotate(bopRotRad);
-                  targetCtx.drawImage(drawImg, -nw / 2, -nh / 2, nw, nh);
-                  targetCtx.restore();
-                } else {
-                  targetCtx.drawImage(drawImg, drawX, drawY, nw, nh);
-                }
+                drawCenteredSprite(targetCtx, driftX + betweenShiftX, driftY + betweenShiftY);
               }
             });
-            if (hasActiveStaticShader(item.shader) && nw > 0 && nh > 0) {
+
+            if (hasActiveStaticShader(item.shader) && scaledW > 0 && scaledH > 0) {
               const itemAlpha = item.opacity !== undefined ? Number(item.opacity) : 1;
               const staticAlpha = itemAlpha * (Number(item.shader.staticIntensity) ?? 1);
               if (staticAlpha > 0.001) {
-                StaticNoiseShaderPass.draw(ctx, imgAnchorX, imgAnchorY, nw, nh, nowSec, staticAlpha);
+                StaticNoiseShaderPass.draw(ctx, -scaledW / 2, -scaledH / 2, scaledW, scaledH, nowSec, staticAlpha);
               }
             }
             ctx.restore();

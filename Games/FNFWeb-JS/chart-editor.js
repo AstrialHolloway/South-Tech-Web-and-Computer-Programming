@@ -7262,16 +7262,26 @@ applyFnfIconEditorLayout();
         itemSel.appendChild(singleOptGroup);
 
         itemSel.value = currentEvent.stageItemId;
+        if (!currentEvent.stageItemName && selectedItem) {
+          currentEvent.stageItemName = selectedItem.name || '';
+          currentEvent.stageItemIndex = stageItems.indexOf(selectedItem);
+        }
         itemSel.addEventListener('change', () => {
           recordStudioHistory();
           currentEvent.stageItemId = itemSel.value;
           const nextIsGroup = itemSel.value.startsWith('group:');
           if (nextIsGroup) {
+            const grp = stageGroups.find(g => `group:${g.id}` === itemSel.value);
+            currentEvent.stageItemName = grp ? grp.name : '';
+            currentEvent.stageItemIndex = -1;
             currentEvent.isOffset = true;
             currentEvent.newX = 0;
             currentEvent.newY = 0;
           } else {
-            const nextItem = stageItems.find(it => it.id === itemSel.value);
+            const nextIdx = stageItems.findIndex(it => it.id === itemSel.value);
+            const nextItem = nextIdx >= 0 ? stageItems[nextIdx] : null;
+            currentEvent.stageItemName = nextItem ? (nextItem.name || '') : '';
+            currentEvent.stageItemIndex = nextIdx;
             if (nextItem && !currentEvent.isOffset) {
               currentEvent.newX = Number.isFinite(Number(nextItem.x)) ? Number(nextItem.x) : 0;
               currentEvent.newY = Number.isFinite(Number(nextItem.y)) ? Number(nextItem.y) : 0;
@@ -7394,7 +7404,24 @@ applyFnfIconEditorLayout();
           chk.addEventListener('change', () => {
             recordStudioHistory();
             currentEvent[key] = chk.checked;
-            if (key === 'isOffset' && selectedItem) {
+            if (key === 'changePosition' && chk.checked) {
+              if (currentEvent.newX === undefined) {
+                currentEvent.newX = currentEvent.isOffset ? 0 : (Number.isFinite(Number(selectedItem?.x)) ? Number(selectedItem.x) : 0);
+              }
+              if (currentEvent.newY === undefined) {
+                currentEvent.newY = currentEvent.isOffset ? 0 : (Number.isFinite(Number(selectedItem?.y)) ? Number(selectedItem.y) : 0);
+              }
+              if (currentEvent.positionTime === undefined) currentEvent.positionTime = 1;
+              if (!currentEvent.positionEase) currentEvent.positionEase = 'linear';
+            } else if (key === 'changeOpacity' && chk.checked) {
+              if (currentEvent.opacity === undefined) currentEvent.opacity = 1;
+              if (currentEvent.opacityTime === undefined) currentEvent.opacityTime = 1;
+              if (!currentEvent.opacityEase) currentEvent.opacityEase = 'linear';
+            } else if (key === 'changeColor' && chk.checked) {
+              if (!currentEvent.stageColor) currentEvent.stageColor = selectedItem?.fillColor || '#ffffff';
+              if (currentEvent.colorTime === undefined) currentEvent.colorTime = 1;
+              if (!currentEvent.colorEase) currentEvent.colorEase = 'linear';
+            } else if (key === 'isOffset' && selectedItem) {
               if (chk.checked) {
                 currentEvent.newX = 0;
                 currentEvent.newY = 0;
@@ -10110,7 +10137,37 @@ scheduleStudioDraftSave();
         camInfoEl.textContent = 'ZOOM: 1.00× · CAM: (640, 360)';
 
         footer.append(transportRow, camInfoEl);
-        el.append(header, canvasWrap, footer);
+
+        const resizeGrip = document.createElement('div');
+        resizeGrip.title = 'Drag to resize preview window';
+        resizeGrip.className = 'absolute right-0 bottom-0 w-4 h-4 cursor-nwse-resize z-20 flex items-end justify-end p-0.5 text-[9px] text-pink-400/80 select-none';
+        resizeGrip.textContent = '◢';
+        let resizeGripState = null;
+        resizeGrip.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const rect = el.getBoundingClientRect();
+          resizeGripState = { startX: e.clientX, startY: e.clientY, startW: rect.width, startH: rect.height };
+          resizeGrip.setPointerCapture(e.pointerId);
+        });
+        resizeGrip.addEventListener('pointermove', (e) => {
+          if (!resizeGripState) return;
+          const nextW = Math.max(240, Math.min(window.innerWidth * 0.95, Math.round(resizeGripState.startW + (e.clientX - resizeGripState.startX))));
+          const nextH = Math.max(165, Math.min(window.innerHeight * 0.90, Math.round(resizeGripState.startH + (e.clientY - resizeGripState.startY))));
+          el.style.width = `${nextW}px`;
+          el.style.height = `${nextH}px`;
+        });
+        const stopGripResize = (e) => {
+          if (!resizeGripState) return;
+          resizeGripState = null;
+          try { resizeGrip.releasePointerCapture(e.pointerId); } catch (_) {}
+          savePreviewWindowsLayout();
+        };
+        resizeGrip.addEventListener('pointerup', stopGripResize);
+        resizeGrip.addEventListener('pointercancel', stopGripResize);
+
+        el.append(header, canvasWrap, footer, resizeGrip);
         host.appendChild(el);
 
         const winState = { open: false, el, canvas, canvasWrap, footer, playPauseBtn, scrubInput, timeReadout, camInfoEl };
@@ -10860,7 +10917,7 @@ scheduleStudioDraftSave();
             vid.pause();
           }
 
-          if (!videoFinished && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+          if (!videoFinished && vid.readyState >= 1 && vid.videoWidth > 0 && vid.videoHeight > 0) {
             const fitBars = vEv.fitBetweenBlackBars !== false && blackBarsProgress > 0.001;
             const barOffset = fitBars ? (viewH * (blackBarsPct / 100) * blackBarsProgress) : 0;
             const destX = 0;

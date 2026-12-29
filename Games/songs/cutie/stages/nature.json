@@ -22,7 +22,7 @@
       "id": "bg-sky",
       "type": "builtInBg",
       "name": "Main Stage Backdrop",
-      "x": 640,
+      "x": 1192,
       "y": 360,
       "scaleX": 1,
       "scaleY": 1,
@@ -31,7 +31,9 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 1
+      "zIndex": 1,
+      "rotation": 0,
+      "cornerRadius": 0
     },
     {
       "id": "st-image-1798397862733-400",
@@ -90,6 +92,106 @@
       "isGfCharacter": true
     },
     {
+      "id": "st-shape-1798566955576-77",
+      "type": "shape",
+      "shape": "square",
+      "name": "iconBGTHing",
+      "x": 640,
+      "y": 360,
+      "scaleX": 300,
+      "scaleY": 300,
+      "scrollX": 1,
+      "scrollY": 1,
+      "rotation": 0,
+      "cornerRadius": 0,
+      "opacity": 0,
+      "fillColor": "#ffffff",
+      "strokeColor": "#0b0814",
+      "hasOutline": true,
+      "strokeWidth": 4,
+      "gradientEnabled": false,
+      "gradientColor": "#00f0ff",
+      "gradientAngle": 0,
+      "antialias": true,
+      "cropped": false,
+      "cropDir": "top",
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "zIndex": 5
+    },
+    {
+      "id": "st-layer-1798567455106",
+      "type": "image",
+      "name": "CatIcon",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/caticon.png",
+      "x": 795,
+      "y": 1075,
+      "scaleX": 1.9,
+      "scaleY": 1.9,
+      "opacity": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "zIndex": 6,
+      "originTopLeft": false,
+      "bopEnabled": true,
+      "bopStepShiftX": 20,
+      "bopStepShiftY": 0,
+      "tileX": true,
+      "tileGapX": 340
+    },
+    {
+      "id": "st-layer-1798567552064",
+      "type": "image",
+      "name": "SmurfIcon",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/smurficon.png",
+      "x": 795,
+      "y": 1500,
+      "scaleX": 1.4,
+      "scaleY": 1.4,
+      "opacity": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "zIndex": 7,
+      "originTopLeft": false,
+      "bopEnabled": true,
+      "bopStepShiftX": 20,
+      "bopStepShiftY": 0,
+      "tileX": true,
+      "tileGapX": 340
+    },
+    {
+      "id": "st-image-1798567136912-235",
+      "type": "image",
+      "name": "BluIcon",
+      "url": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/icons/bluicon.png",
+      "x": 795,
+      "y": 1500,
+      "scaleX": 1.9,
+      "scaleY": 1.9,
+      "opacity": 0,
+      "scrollX": 1,
+      "scrollY": 1,
+      "coordinateSpace": "vslice",
+      "blend": "normal",
+      "rotation": 0,
+      "cornerRadius": 0,
+      "zIndex": 8,
+      "originTopLeft": false,
+      "bopEnabled": true,
+      "bopStepShiftX": 20,
+      "bopStepShiftY": 0,
+      "tileX": true,
+      "tileGapX": 340
+    },
+    {
       "id": "char-opponent",
       "type": "character",
       "role": "opponent",
@@ -103,7 +205,7 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 5
+      "zIndex": 9
     },
     {
       "id": "char-strumline-4",
@@ -120,7 +222,7 @@
       "opacity": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 6,
+      "zIndex": 10,
       "rotation": 0,
       "cornerRadius": 0,
       "strumlineIndex": 4
@@ -151,7 +253,7 @@
       "cropDir": "top",
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 7
+      "zIndex": 11
     },
     {
       "id": "char-player",
@@ -167,7 +269,7 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 8
+      "zIndex": 12
     },
     {
       "id": "st-sprite-1798401545959-375",
@@ -529,7 +631,7 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "normal",
-      "zIndex": 9,
+      "zIndex": 13,
       "cornerRadius": 0,
       "animationPrefixes": {
         "bfend": "bfend"
@@ -1216,7 +1318,8 @@
             "name": "bfend0023"
           }
         ]
-      }
+      },
+      "aboveTopBarOnly": true
     },
     {
       "id": "st-image-1798400557194-290",
@@ -1232,7 +1335,7 @@
       "scrollY": 1,
       "coordinateSpace": "vslice",
       "blend": "add",
-      "zIndex": 10,
+      "zIndex": 14,
       "rotation": 0,
       "cornerRadius": 0
     }
@@ -1240,5 +1343,8 @@
   "cameraSpeed": 4,
   "stageName": "Nature",
   "sectionName": "Cutie",
-  "groups": []
+  "groups": [],
+  "presetId": "gh-stage:cutie/stages/nature.json",
+  "_fromPreset": "gh-stage:cutie/stages/nature.json",
+  "_fromPresetJson": "{\"modified\":true,\"theme\":\"main\",\"allowCameraMovement\":false,\"cameraZoom\":1.5,\"cameraPositions\":{\"opponent\":{\"x\":1125,\"y\":1100},\"center\":{\"x\":1175,\"y\":1075},\"player\":{\"x\":1225,\"y\":1100}},\"items\":[{\"id\":\"bg-sky\",\"type\":\"builtInBg\",\"name\":\"Main Stage Backdrop\",\"x\":640,\"y\":360,\"scaleX\":1,\"scaleY\":1,\"opacity\":1,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":1},{\"id\":\"st-image-1798397862733-400\",\"type\":\"image\",\"name\":\"Nature\",\"url\":\"https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/nature.png\",\"x\":400,\"y\":-600,\"scaleX\":1,\"scaleY\":1,\"opacity\":1,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"rotation\":0,\"cornerRadius\":0,\"originTopLeft\":true,\"zIndex\":2},{\"id\":\"st-image-1798398094528-231\",\"type\":\"image\",\"name\":\"Blanket\",\"url\":\"https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/blanket.png\",\"x\":529,\"y\":1228,\"scaleX\":0.75,\"scaleY\":0.75,\"opacity\":1,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":3,\"rotation\":0,\"cornerRadius\":0,\"originTopLeft\":true},{\"id\":\"char-gf\",\"type\":\"character\",\"role\":\"custom\",\"lineId\":\"gf\",\"name\":\"GF Character\",\"x\":1316,\"y\":1306,\"scaleX\":1,\"scaleY\":1,\"scrollX\":1,\"scrollY\":1,\"opacity\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":4,\"isGfCharacter\":true},{\"id\":\"char-opponent\",\"type\":\"character\",\"role\":\"opponent\",\"name\":\"Opponent Character\",\"x\":1042,\"y\":1293,\"scaleX\":1,\"scaleY\":1,\"opacity\":1,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":5},{\"id\":\"char-strumline-4\",\"type\":\"character\",\"role\":\"custom\",\"lineId\":\"strumline-4\",\"name\":\"Strumline 4 Character\",\"x\":825,\"y\":1352,\"scaleX\":1,\"scaleY\":1,\"scrollX\":1,\"scrollY\":1,\"opacity\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":6,\"rotation\":0,\"cornerRadius\":0,\"strumlineIndex\":4},{\"id\":\"st-shape-1798400389514-156\",\"type\":\"shape\",\"shape\":\"square\",\"name\":\"Square Layer\",\"x\":1167,\"y\":1157,\"scaleX\":16.6,\"scaleY\":16.6,\"scrollX\":1,\"scrollY\":1,\"rotation\":0,\"cornerRadius\":0,\"opacity\":0,\"fillColor\":\"#000000\",\"strokeColor\":\"#0b0814\",\"hasOutline\":false,\"strokeWidth\":4,\"gradientEnabled\":false,\"gradientColor\":\"#00f0ff\",\"gradientAngle\":0,\"antialias\":true,\"cropped\":false,\"cropDir\":\"top\",\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":7},{\"id\":\"char-player\",\"type\":\"character\",\"role\":\"player\",\"name\":\"Player Character (BF)\",\"x\":1530,\"y\":1361,\"scaleX\":1,\"scaleY\":1,\"opacity\":1,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":8},{\"id\":\"st-sprite-1798401545959-375\",\"type\":\"spritesheet\",\"name\":\"bfEnd\",\"xmlUrl\":\"https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/bfend.xml\",\"pngUrl\":\"https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/bfend.png\",\"animations\":{\"bfend\":[{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0000\"},{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0001\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0002\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0003\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0004\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0005\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0006\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0007\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0008\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0009\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0010\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0011\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0012\"},{\"x\":40,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0013\"},{\"x\":963,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0014\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0015\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0016\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0017\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0018\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0019\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0020\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0021\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0022\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0023\"}]},\"defaultAnimation\":\"bfend\",\"looping\":false,\"frameRate\":24,\"flipX\":false,\"x\":1445,\"y\":1090,\"scaleX\":1,\"scaleY\":1,\"rotation\":0,\"opacity\":0,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"normal\",\"zIndex\":9,\"cornerRadius\":0,\"animationPrefixes\":{\"bfend\":\"bfend\"},\"atlasFrames\":[{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0000\"},{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0001\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0002\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0003\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0004\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0005\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0006\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0007\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0008\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0009\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0010\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0011\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0012\"},{\"x\":40,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0013\"},{\"x\":963,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0014\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0015\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0016\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0017\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0018\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0019\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0020\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0021\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0022\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0023\"}],\"isTextureAtlas\":false,\"atlasData\":null,\"_animKeys\":[\"bfend\"],\"_animKeysRef\":{\"bfend\":[{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0000\"},{\"x\":1600,\"y\":1592,\"width\":234,\"height\":325,\"rawWidth\":234,\"rawHeight\":325,\"rotated\":false,\"frameX\":-405,\"frameY\":-343,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0001\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0002\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0003\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0004\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0005\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0006\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0007\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0008\"},{\"x\":1600,\"y\":889,\"width\":277,\"height\":308,\"rawWidth\":277,\"rawHeight\":308,\"rotated\":false,\"frameX\":-400,\"frameY\":-361,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0009\"},{\"x\":1600,\"y\":1244,\"width\":282,\"height\":301,\"rawWidth\":282,\"rawHeight\":301,\"rotated\":false,\"frameX\":-398,\"frameY\":-368,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0010\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0011\"},{\"x\":830,\"y\":1687,\"width\":378,\"height\":363,\"rawWidth\":378,\"rawHeight\":363,\"rotated\":false,\"frameX\":-271,\"frameY\":-240,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0012\"},{\"x\":40,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0013\"},{\"x\":963,\"y\":40,\"width\":876,\"height\":802,\"rawWidth\":876,\"rawHeight\":802,\"rotated\":false,\"frameX\":0,\"frameY\":0,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0014\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0015\"},{\"x\":830,\"y\":889,\"width\":723,\"height\":751,\"rawWidth\":723,\"rawHeight\":751,\"rotated\":false,\"frameX\":-139,\"frameY\":-39,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0016\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0017\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0018\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0019\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0020\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0021\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0022\"},{\"x\":40,\"y\":889,\"width\":743,\"height\":779,\"rawWidth\":743,\"rawHeight\":779,\"rotated\":false,\"frameX\":-127,\"frameY\":-8,\"frameWidth\":876,\"frameHeight\":802,\"name\":\"bfend0023\"}]}},{\"id\":\"st-image-1798400557194-290\",\"type\":\"image\",\"name\":\"blend\",\"url\":\"https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/cutie/images/lightadd.png\",\"x\":1206,\"y\":578,\"scaleX\":1,\"scaleY\":1,\"opacity\":0.15,\"scrollX\":1,\"scrollY\":1,\"coordinateSpace\":\"vslice\",\"blend\":\"add\",\"zIndex\":10,\"rotation\":0,\"cornerRadius\":0}],\"cameraSpeed\":4,\"stageName\":\"Nature\",\"sectionName\":\"Cutie\",\"groups\":[]}"
 }

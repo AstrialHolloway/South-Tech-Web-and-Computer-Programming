@@ -1149,7 +1149,7 @@ function getDefaultStageItemShader() {
         '  </label>',
         '  <label class="flex items-center gap-1.5 text-[11px] font-bold text-amber-200 cursor-pointer col-span-2 pt-1 border-t border-cyan-500/30">',
         '    <input id="st-fog-bop-enabled" type="checkbox" class="h-3.5 w-3.5 accent-amber-400" />',
-        '    <span>Beat Bop (Rotate Left → Shift → Rotate Right)</span>',
+        '    <span>Beat Bop (Rotate Left → Shift → Rotate Right → Shift)</span>',
         '  </label>',
         '  <label class="block text-[10px] text-slate-300 col-span-2">Bop Rotation Angle (°)',
         '    <input id="st-fog-bop-angle" type="number" min="-180" max="180" step="1" value="12" class="mt-0.5 w-full rounded border border-slate-700 bg-black px-1.5 py-1 text-xs text-white" />',

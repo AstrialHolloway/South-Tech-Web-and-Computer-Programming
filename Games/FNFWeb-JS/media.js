@@ -1846,12 +1846,27 @@ return song ? (song.duration || 60) : 60;
         }
         const stageItems = song.customStage.items;
         const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
-        const targetGroup = String(ev.stageItemId || '').startsWith('group:')
-          ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+        const rawTargetId = String(ev.stageItemId || '');
+        const targetGroup = rawTargetId.startsWith('group:')
+          ? (stageGroups.find(g => `group:${g.id}` === rawTargetId) ||
+             (ev.stageItemName ? stageGroups.find(g => g.name === ev.stageItemName) : null))
           : null;
-        const targets = targetGroup
-          ? stageItems.filter(it => it && Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
-          : stageItems.filter(it => it && it.id === ev.stageItemId);
+
+        let targets = [];
+        if (targetGroup) {
+          targets = stageItems.filter(it => it && Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id));
+        } else {
+          // 1. Match by exact item ID
+          targets = stageItems.filter(it => it && it.id === rawTargetId);
+          // 2. Fallback: match by saved item Name (survives stage preset reloads & ID regeneration)
+          if (!targets.length && ev.stageItemName) {
+            targets = stageItems.filter(it => it && it.name === ev.stageItemName);
+          }
+          // 3. Fallback: match by saved layer index
+          if (!targets.length && Number.isInteger(ev.stageItemIndex) && ev.stageItemIndex >= 0 && stageItems[ev.stageItemIndex]) {
+            targets = [stageItems[ev.stageItemIndex]];
+          }
+        }
         if (!targets.length) return false;
 
         targets.forEach(item => {
@@ -1920,6 +1935,7 @@ return song ? (song.duration || 60) : 60;
             } else {
               entry.posTween = { startX: curX, startY: curY, endX: targetX, endY: targetY, duration: dur, elapsed: 0, ease };
             }
+            if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
           }
 
           if (ev.changeColor && ev.stageColor) {

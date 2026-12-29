@@ -2044,8 +2044,13 @@
         await new Promise(resolve => requestAnimationFrame(resolve));
 
         if (typeof resolveLinkedStageAndCharacters === 'function') {
+          const hadModifiedStage = Boolean(song?.customStage?.modified && Array.isArray(song.customStage.items) && song.customStage.items.length > 0);
+          const preservedStage = hadModifiedStage ? JSON.parse(JSON.stringify(song.customStage)) : null;
           setProgress(10, 'Resolving linked stage & characters...');
           await resolveLinkedStageAndCharacters(song);
+          if (preservedStage) {
+            song.customStage = preservedStage;
+          }
         }
 
         // 1. Collect all image URLs & sprite sheets (custom characters, strumline presets, icons, stage items)
@@ -2351,6 +2356,12 @@
         const isFromEditor = AppState.activeSong && (
           AppState.activeSong.isCustomDraft ||
           AppState.activeSong.isImported ||
+          Boolean(AppState.activeSong.customStage && AppState.activeSong.customStage.modified) ||
+          Boolean(AppState.activeSong.customCharacters && (
+            AppState.activeSong.customCharacters.opponentModified ||
+            AppState.activeSong.customCharacters.playerModified ||
+            AppState.activeSong.customCharacters.linesModified
+          )) ||
           /^(imported|codename|vslice|fnf-bundle|sfg)-/.test(String(AppState.activeSong.id || '')) ||
           savedStudioCharts.has(AppState.activeSong) ||
           (Array.isArray(AppState.activeSong.strumLines) && AppState.activeSong.strumLines.length > 2) ||
@@ -3254,6 +3265,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       const songTimeSec = audioEnded
         ? durationSec + (GameState.endingElapsedSec || 0)
         : rawSongTimeSec;
+      GameState.songTimeSec = songTimeSec;
       const songTimeMs = songTimeSec * 1000 - AppState.options.offsetMs * playbackRate;
 
             if (!countdownMode) {
