@@ -750,7 +750,7 @@
       "Idle (Hair blowing)",
       "Hair landing"
     ],
-    "presetId": "gh-char:baseGame/characters/gfSprite.json",
+    "presetId": "gh-char:baseGame/characters/gf.json",
     "shader": {
       "deltaScale": true,
       "brightness": 0,

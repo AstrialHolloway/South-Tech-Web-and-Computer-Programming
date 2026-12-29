@@ -2783,9 +2783,9 @@
   ],
   "stagePreset": "gh-stage:baseGame/stages/spookyMansion.json",
   "characterPresets": {
-    "opponent": "gh-char:baseGame/characters/spookyKidsSprite.json",
-    "player": "gh-char:baseGame/characters/bfSprite.json",
-    "gf": "gh-char:baseGame/characters/gfSprite.json"
+    "opponent": "gh-char:baseGame/characters/spookyKids.json",
+    "player": "gh-char:baseGame/characters/bf.json",
+    "gf": "gh-char:baseGame/characters/gf.json"
   },
   "customCharacters": {
     "linesOutline": {

@@ -2653,7 +2653,7 @@
         },
         "characterName": "Daddy Dearest",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/dadSprite.json",
+        "presetId": "gh-char:baseGame/characters/dad.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
@@ -3487,7 +3487,7 @@
         },
         "characterName": "Boyfriend",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/bfSprite.json",
+        "presetId": "gh-char:baseGame/characters/bf.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
@@ -4244,7 +4244,7 @@
           "Idle (Hair blowing)",
           "Hair landing"
         ],
-        "presetId": "gh-char:baseGame/characters/gfSprite.json",
+        "presetId": "gh-char:baseGame/characters/gf.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,

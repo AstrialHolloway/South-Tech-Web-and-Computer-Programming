@@ -4688,7 +4688,7 @@
         },
         "characterName": "Boyfriend",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/bfSprite.json",
+        "presetId": "gh-char:baseGame/characters/bf.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
@@ -5020,7 +5020,7 @@
         ],
         "characterName": "Monster",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/monsterSprite.json",
+        "presetId": "gh-char:baseGame/characters/monster.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
@@ -5777,7 +5777,7 @@
           "Idle (Hair blowing)",
           "Hair landing"
         ],
-        "presetId": "gh-char:baseGame/characters/gfSprite.json",
+        "presetId": "gh-char:baseGame/characters/gf.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,

@@ -9449,7 +9449,7 @@
         ],
         "characterName": "Skid & Pump",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/spookyKidsSprite.json",
+        "presetId": "gh-char:baseGame/characters/spookyKids.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
@@ -13358,7 +13358,7 @@
         },
         "characterName": "Boyfriend",
         "sectionName": "Base Game",
-        "presetId": "gh-char:baseGame/characters/bfSprite.json",
+        "presetId": "gh-char:baseGame/characters/bf.json",
         "_previewAtlasBounds": {
           "w": 424.95,
           "h": 414.13236199999994
@@ -14119,7 +14119,7 @@
           "Idle (Hair blowing)",
           "Hair landing"
         ],
-        "presetId": "gh-char:baseGame/characters/gfSprite.json",
+        "presetId": "gh-char:baseGame/characters/gf.json",
         "shader": {
           "deltaScale": true,
           "brightness": 0,
