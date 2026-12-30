@@ -472,11 +472,202 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
         applyFnfStageEditorLayout();
         }
         })();
+    function getSelectedStageGroup() {
+      ensureSongStageInitialized();
+      const groups = Array.isArray(AppState.activeSong.customStage.groups)
+        ? AppState.activeSong.customStage.groups
+        : [];
+      const sel = String(EditorState.selectedStageId || '');
+      if (!sel.startsWith('group:')) return null;
+      const gid = sel.slice('group:'.length);
+      return groups.find(g => g && g.id === gid) || null;
+    }
+
+    function getStageGroupMemberItems(group) {
+      if (!group || !Array.isArray(group.itemIds)) return [];
+      const items = AppState.activeSong?.customStage?.items || [];
+      return items.filter(it => it && group.itemIds.includes(it.id));
+    }
+
+    function ensureStageGroupsInspectorBox() {
+      const layerList = document.getElementById('stage-layer-list');
+      if (!layerList || !layerList.parentElement) return null;
+      let box = document.getElementById('st-stage-groups-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'st-stage-groups-box';
+        box.className = 'shrink-0 mb-2 space-y-1.5 rounded-xl border border-purple-500/50 bg-[#0b0717] p-2 text-xs';
+        layerList.insertAdjacentElement('beforebegin', box);
+      }
+      return box;
+    }
+
+    function renderStageGroupsInspectorBox() {
+      const box = ensureStageGroupsInspectorBox();
+      if (!box) return;
+      ensureSongStageInitialized();
+      const stage = AppState.activeSong.customStage;
+      if (!Array.isArray(stage.groups)) stage.groups = [];
+      const groups = stage.groups;
+      const allItems = stage.items;
+      const activeGroup = getSelectedStageGroup();
+      const selectedSingle = !activeGroup ? getSelectedStageItem() : null;
+
+      box.replaceChildren();
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-center justify-between gap-1.5';
+      const title = document.createElement('span');
+      title.className = 'font-display text-[10px] text-purple-300';
+      title.textContent = `ELEMENT GROUPS (${groups.length})`;
+
+      const createWrap = document.createElement('div');
+      createWrap.className = 'flex items-center gap-1';
+      const nameInp = document.createElement('input');
+      nameInp.type = 'text';
+      nameInp.placeholder = 'New group...';
+      nameInp.className = 'w-24 rounded border border-slate-700 bg-black px-1.5 py-0.5 text-[11px] text-white';
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn-fnf px-2 py-0.5 rounded bg-purple-600 hover:bg-purple-500 text-white font-display text-[10px]';
+      addBtn.textContent = '+ GROUP';
+      addBtn.addEventListener('click', () => {
+        recordStudioHistory();
+        const gid = `grp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        const gName = nameInp.value.trim() || `Group ${groups.length + 1}`;
+        const initialIds = selectedSingle ? [selectedSingle.id] : [];
+        stage.groups.push({ id: gid, name: gName, itemIds: initialIds });
+        stage.modified = true;
+        EditorState.selectedStageId = `group:${gid}`;
+        updateStudioCustomBadge();
+        scheduleStudioDraftSave();
+        renderStageLayerList();
+        syncStagePropPanel();
+        renderStageEditorCanvas();
+        if (typeof syncEventControls === 'function') syncEventControls();
+      });
+
+      createWrap.append(nameInp, addBtn);
+      topRow.append(title, createWrap);
+      box.appendChild(topRow);
+
+      if (groups.length > 0) {
+        const pillsRow = document.createElement('div');
+        pillsRow.className = 'flex flex-wrap gap-1 pt-0.5';
+        groups.forEach(grp => {
+          const isSel = activeGroup && activeGroup.id === grp.id;
+          const memberCount = getStageGroupMemberItems(grp).length;
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = isSel
+            ? 'px-2 py-0.5 rounded-lg border border-amber-400 bg-purple-900/90 text-[10px] font-mono-code font-bold text-amber-200'
+            : 'px-2 py-0.5 rounded-lg border border-slate-700 bg-slate-900/90 hover:border-purple-400 text-[10px] font-mono-code text-slate-300';
+          pill.textContent = `📁 ${grp.name || 'Group'} (${memberCount})`;
+          pill.addEventListener('click', () => {
+            EditorState.selectedStageId = isSel
+              ? (getStageGroupMemberItems(grp)[0]?.id || allItems[0]?.id || null)
+              : `group:${grp.id}`;
+            renderStageLayerList();
+            syncStagePropPanel();
+            renderStageEditorCanvas();
+          });
+          pillsRow.appendChild(pill);
+        });
+        box.appendChild(pillsRow);
+      }
+
+      if (activeGroup) {
+        const editBox = document.createElement('div');
+        editBox.className = 'mt-1 space-y-1.5 rounded-lg border border-amber-400/50 bg-black/70 p-2';
+
+        const headRow = document.createElement('div');
+        headRow.className = 'flex items-center gap-1';
+        const renameInp = document.createElement('input');
+        renameInp.type = 'text';
+        renameInp.value = activeGroup.name || '';
+        renameInp.className = 'min-w-0 flex-1 rounded border border-slate-600 bg-slate-950 px-2 py-0.5 text-xs text-white';
+        renameInp.addEventListener('change', () => {
+          recordStudioHistory();
+          activeGroup.name = renameInp.value.trim() || 'Unnamed Group';
+          stage.modified = true;
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+          renderStageLayerList();
+          syncStagePropPanel();
+          if (typeof syncEventControls === 'function') syncEventControls();
+        });
+
+        const delGrpBtn = document.createElement('button');
+        delGrpBtn.type = 'button';
+        delGrpBtn.title = 'Delete Group (keeps all stage elements & Z-order)';
+        delGrpBtn.className = 'rounded bg-rose-700 hover:bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white';
+        delGrpBtn.textContent = '🗑';
+        delGrpBtn.addEventListener('click', () => {
+          recordStudioHistory();
+          const idx = stage.groups.indexOf(activeGroup);
+          if (idx !== -1) stage.groups.splice(idx, 1);
+          stage.modified = true;
+          EditorState.selectedStageId = allItems[0]?.id || null;
+          updateStudioCustomBadge();
+          scheduleStudioDraftSave();
+          renderStageLayerList();
+          syncStagePropPanel();
+          renderStageEditorCanvas();
+          if (typeof syncEventControls === 'function') syncEventControls();
+        });
+        headRow.append(renameInp, delGrpBtn);
+
+        const memberList = document.createElement('div');
+        memberList.className = 'max-h-24 overflow-y-auto space-y-1 pr-1 fnf-dock-scroll';
+        if (!Array.isArray(activeGroup.itemIds)) activeGroup.itemIds = [];
+
+        allItems.forEach((it, idx) => {
+          if (!it || it.type === 'builtInBg') return;
+          const mLbl = document.createElement('label');
+          mLbl.className = 'flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer hover:text-white';
+          const mChk = document.createElement('input');
+          mChk.type = 'checkbox';
+          mChk.checked = activeGroup.itemIds.includes(it.id);
+          mChk.className = 'h-3.5 w-3.5 accent-amber-400';
+          mChk.addEventListener('change', () => {
+            recordStudioHistory();
+            if (mChk.checked) {
+              if (!activeGroup.itemIds.includes(it.id)) activeGroup.itemIds.push(it.id);
+            } else {
+              activeGroup.itemIds = activeGroup.itemIds.filter(id => id !== it.id);
+            }
+            stage.modified = true;
+            updateStudioCustomBadge();
+            scheduleStudioDraftSave();
+            renderStageLayerList();
+            syncStagePropPanel();
+            renderStageEditorCanvas();
+            if (typeof syncEventControls === 'function') syncEventControls();
+          });
+          const span = document.createElement('span');
+          span.className = 'truncate';
+          span.textContent = `${it.name || `Element #${idx + 1}`} (Z:${idx + 1})`;
+          mLbl.append(mChk, span);
+          memberList.appendChild(mLbl);
+        });
+
+        editBox.append(headRow, memberList);
+        box.appendChild(editBox);
+      }
+    }
+
     function renderStageLayerList() {
       const container = document.getElementById('stage-layer-list');
       if (!container) return; 
       ensureSongStageInitialized();
+      renderStageGroupsInspectorBox();
+      const activeGroup = getSelectedStageGroup();
+      const activeGroupIds = new Set(activeGroup?.itemIds || []);
       const allItems = AppState.activeSong.customStage.items;
+      allItems.forEach((it, i) => {
+        if (it && typeof it === 'object') it.zIndex = i + 1;
+      });
       const hasOtherProps = allItems.some(
         it => it && it.type !== 'builtInBg' && it.type !== 'character'
       );
@@ -487,13 +678,16 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
 
       items.forEach((item, idx) => {
         const isSel = item.id === EditorState.selectedStageId;
+        const isInSelGroup = activeGroupIds.has(item.id);
         const row = document.createElement('div');
         row.draggable = true;
         row.dataset.idx = idx;
         row.className = `flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 cursor-pointer font-mono-code text-xs font-bold transition-all ${
           isSel
             ? 'bg-[#1e1038] border-[#00f0ff] text-white shadow-[2px_2px_0_#00f0ff]'
-            : 'bg-[#0b0717] border-[#291e47] text-slate-300 hover:border-[#ff2a85]'
+            : isInSelGroup
+              ? 'bg-[#21123a] border-amber-400 text-amber-100 shadow-[2px_2px_0_#f59e0b]'
+              : 'bg-[#0b0717] border-[#291e47] text-slate-300 hover:border-[#ff2a85]'
         }`;
 
         const moveStageLayerTo = (fromItemId, toItemId) => {
@@ -595,12 +789,45 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
     }
 
     function syncStagePropPanel() {
-      const item = getSelectedStageItem();
+      const activeGroup = getSelectedStageGroup();
+      const groupMembers = activeGroup ? getStageGroupMemberItems(activeGroup) : [];
+      const item = activeGroup ? (groupMembers[0] || null) : getSelectedStageItem();
       const emptyEl = document.getElementById('stage-prop-empty');
       const formEl = document.getElementById('stage-prop-form');
       if (!item) {
         emptyEl.classList.remove('hidden');
         formEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+
+      if (activeGroup) {
+        const avgX = Math.round(groupMembers.reduce((s, m) => s + (Number(m.x) || 0), 0) / groupMembers.length);
+        const avgY = Math.round(groupMembers.reduce((s, m) => s + (Number(m.y) || 0), 0) / groupMembers.length);
+        document.getElementById('st-prop-name').value = activeGroup.name || 'Group';
+        document.getElementById('st-prop-x').value = avgX;
+        document.getElementById('st-prop-y').value = avgY;
+        document.getElementById('st-prop-sx').value = Number((item.scaleX || 1).toFixed(2));
+        document.getElementById('st-prop-sy').value = Number((item.scaleY || 1).toFixed(2));
+        const scrollXEl = document.getElementById('st-prop-scrollx');
+        const scrollYEl = document.getElementById('st-prop-scrolly');
+        if (scrollXEl) scrollXEl.value = Number(((item.scrollX !== undefined ? item.scrollX : 1)).toFixed(2));
+        if (scrollYEl) scrollYEl.value = Number(((item.scrollY !== undefined ? item.scrollY : 1)).toFixed(2));
+        document.getElementById('st-prop-rot').value = Math.round(item.rotation || 0);
+        const op = item.opacity !== undefined ? item.opacity : 1;
+        document.getElementById('st-prop-opacity').value = op;
+        document.getElementById('st-prop-opacity-val').textContent = `${Math.round(op * 100)}%`;
+        document.getElementById('st-radius-wrap').classList.add('hidden');
+        document.getElementById('st-shape-style-box').classList.add('hidden');
+        document.getElementById('st-image-props').classList.add('hidden');
+        document.getElementById('st-sprite-props').classList.add('hidden');
+        const videoPropsEl = document.getElementById('st-video-props');
+        if (videoPropsEl) videoPropsEl.classList.add('hidden');
+        document.getElementById('btn-st-delete').classList.add('hidden');
+        document.getElementById('btn-st-duplicate').classList.add('hidden');
+        ensureStageShaderInspectorUI();
+        syncStageShaderControls(item);
         return;
       }
       emptyEl.classList.add('hidden');
@@ -1699,6 +1926,50 @@ function getDefaultStageItemShader() {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
+        const activeGroup = getSelectedStageGroup();
+        if (activeGroup) {
+          const members = getStageGroupMemberItems(activeGroup);
+          if (!members.length) return;
+          if (!stagePropertyEditInProgress) {
+            recordStudioHistory();
+            stagePropertyEditInProgress = true;
+          }
+          if (id === 'st-prop-name') {
+            activeGroup.name = document.getElementById('st-prop-name').value || activeGroup.name;
+          } else if (id === 'st-prop-x') {
+            const curAvgX = Math.round(members.reduce((s, m) => s + (Number(m.x) || 0), 0) / members.length);
+            const nextAvgX = parseFloat(document.getElementById('st-prop-x').value);
+            if (Number.isFinite(nextAvgX)) {
+              const dx = nextAvgX - curAvgX;
+              members.forEach(m => { m.x = Math.round((Number(m.x) || 0) + dx); });
+            }
+          } else if (id === 'st-prop-y') {
+            const curAvgY = Math.round(members.reduce((s, m) => s + (Number(m.y) || 0), 0) / members.length);
+            const nextAvgY = parseFloat(document.getElementById('st-prop-y').value);
+            if (Number.isFinite(nextAvgY)) {
+              const dy = nextAvgY - curAvgY;
+              members.forEach(m => { m.y = Math.round((Number(m.y) || 0) + dy); });
+            }
+          } else if (id === 'st-prop-opacity') {
+            const op = parseFloat(document.getElementById('st-prop-opacity').value);
+            if (Number.isFinite(op)) {
+              members.forEach(m => { m.opacity = op; });
+              document.getElementById('st-prop-opacity-val').textContent = `${Math.round(op * 100)}%`;
+            }
+          } else if (id === 'st-prop-scrollx' || id === 'st-prop-scrolly') {
+            const sx = parseFloat(document.getElementById('st-prop-scrollx')?.value);
+            const sy = parseFloat(document.getElementById('st-prop-scrolly')?.value);
+            members.forEach(m => {
+              if (Number.isFinite(sx)) m.scrollX = sx;
+              if (Number.isFinite(sy)) m.scrollY = sy;
+            });
+          }
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageLayerList();
+          if (typeof syncEventControls === 'function') syncEventControls();
+          return;
+        }
         const item = getSelectedStageItem();
         if (!item) return;
         if (!stagePropertyEditInProgress) {
@@ -3171,14 +3442,18 @@ function getDefaultStageItemShader() {
             }
           }
           if (frame && Number.isFinite(frame.width) && frame.width > 0 && Number.isFinite(frame.height) && frame.height > 0) {
+            const usePsychOffsets = Boolean(sheet.usePsychOffsets || activeSheet.usePsychOffsets);
+            const usePositionFix = Boolean(sheet.positionFix === true || activeSheet.positionFix === true);
             const animationSettings = (sheet.animationSettings && sheet.animationSettings[animName]) ||
               (activeSheet.animationSettings && activeSheet.animationSettings[animName]);
             const baseOffsetX = Number.isFinite(activeSheet.offsetX) ? activeSheet.offsetX : (sheet.offsetX || 0);
             const baseOffsetY = Number.isFinite(activeSheet.offsetY) ? activeSheet.offsetY : (sheet.offsetY || 0);
-            const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+            const rawOffsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
               ? animationSettings.offsetX : baseOffsetX;
-            const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+            const rawOffsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
               ? animationSettings.offsetY : baseOffsetY;
+            const offsetX = usePsychOffsets ? -rawOffsetX : rawOffsetX;
+            const offsetY = usePsychOffsets ? -rawOffsetY : rawOffsetY;
             const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
             const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
             const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
@@ -3189,8 +3464,9 @@ function getDefaultStageItemShader() {
             const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
             const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
             const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
-            const anchorX = item.originTopLeft ? 0 : -frameWidth / 2;
-            const anchorY = item.originTopLeft ? 0 : -frameHeight / 2;
+            const effectiveTopLeft = item.originTopLeft || (usePsychOffsets && !usePositionFix);
+            const anchorX = effectiveTopLeft ? 0 : -frameWidth / 2;
+            const anchorY = effectiveTopLeft ? 0 : -frameHeight;
 
             const x1 = item.x + offsetX + (anchorX - frameX) * totalScaleX;
             const x2 = item.x + offsetX + (anchorX - frameX + frame.width) * totalScaleX;
@@ -3265,9 +3541,32 @@ function getDefaultStageItemShader() {
       renderSongStage(ctx, 1280, 720, AppState.activeSong, -1, -1, nowSec);
       window._editorCamOffset = null;
 
-      // Selection Bounding Box for Selected Stage Layer
+      // Selection Bounding Box for Selected Stage Layer or Full Group
+      const selGroup = getSelectedStageGroup();
       const sel = getSelectedStageItem();
-      if (sel) {
+      if (selGroup) {
+        const members = getStageGroupMemberItems(selGroup);
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 2 / (cameraZoom * viewZoom);
+        ctx.setLineDash([5 / (cameraZoom * viewZoom), 5 / (cameraZoom * viewZoom)]);
+        members.forEach(m => {
+          const mb = getStageItemBounds(m, camOffset.x, camOffset.y);
+          ctx.strokeRect(mb.cx - mb.halfW, mb.cy - mb.halfH, mb.halfW * 2, mb.halfH * 2);
+          minX = Math.min(minX, mb.cx - mb.halfW);
+          minY = Math.min(minY, mb.cy - mb.halfH);
+          maxX = Math.max(maxX, mb.cx + mb.halfW);
+          maxY = Math.max(maxY, mb.cy + mb.halfH);
+        });
+        if (Number.isFinite(minX)) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3 / (cameraZoom * viewZoom);
+          ctx.setLineDash([8 / (cameraZoom * viewZoom), 6 / (cameraZoom * viewZoom)]);
+          ctx.strokeRect(minX, minY, maxX - minX, maxY - minY);
+        }
+        ctx.restore();
+      } else if (sel) {
         ctx.strokeStyle = '#00f0ff';
         ctx.lineWidth = 3 / (cameraZoom * viewZoom);
         ctx.setLineDash([8 / (cameraZoom * viewZoom), 6 / (cameraZoom * viewZoom)]);
@@ -3371,6 +3670,9 @@ function getDefaultStageItemShader() {
       const showCamFrame = Boolean(document.getElementById('chk-stage-cam-frame')?.checked);
       const activeCamBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
       const camOffset = getEditorCameraOffset('stage', stageCanvasEl, activeCamBox);
+      const activeGroup = getSelectedStageGroup();
+      const activeGroupMembers = activeGroup ? getStageGroupMemberItems(activeGroup) : [];
+
       for (let i = items.length - 1; i >= 0; i--) {
         const it = items[i];
         const b = getStageItemBounds(it, camOffset.x, camOffset.y);
@@ -3379,10 +3681,22 @@ function getDefaultStageItemShader() {
         if (Math.abs(lx - b.cx) <= b.halfW + pad && Math.abs(ly - b.cy) <= b.halfH + pad) {
           hitItem = true;
           stageDragSnapshot = createStudioSnapshot();
-          EditorState.selectedStageId = it.id;
-          EditorState.draggingItem = it;
-          EditorState.dragOffsetX = (lx - dx) - it.x;
-          EditorState.dragOffsetY = (ly - dy) - it.y;
+          if (activeGroup && activeGroupMembers.includes(it)) {
+            EditorState.draggingGroup = {
+              group: activeGroup,
+              anchorItem: it,
+              anchorOffsetX: (lx - dx) - it.x,
+              anchorOffsetY: (ly - dy) - it.y,
+              members: activeGroupMembers.map(m => ({ item: m, startX: Number(m.x) || 0, startY: Number(m.y) || 0 }))
+            };
+            EditorState.draggingItem = null;
+          } else {
+            EditorState.draggingGroup = null;
+            EditorState.selectedStageId = it.id;
+            EditorState.draggingItem = it;
+            EditorState.dragOffsetX = (lx - dx) - it.x;
+            EditorState.dragOffsetY = (ly - dy) - it.y;
+          }
           renderStageLayerList();
           syncStagePropPanel();
           break;
@@ -3403,6 +3717,33 @@ function getDefaultStageItemShader() {
         );
         editorPanState.lastX = e.clientX;
         editorPanState.lastY = e.clientY;
+        return;
+      }
+      if (EditorState.draggingGroup && EditorState.activeTab === 'stage') {
+        const dg = EditorState.draggingGroup;
+        const { lx, ly } = getStageCanvasLogicalCoords(e);
+        const showCamFrame = Boolean(document.getElementById('chk-stage-cam-frame')?.checked);
+        const activeCamBox = showCamFrame ? getStageCenterCameraBox(AppState.activeSong) : null;
+        const camOffset = getEditorCameraOffset('stage', stageCanvasEl, activeCamBox);
+        const { dx, dy } = getItemScrollOffset(dg.anchorItem, camOffset.x, camOffset.y);
+        const anchorEntry = dg.members.find(m => m.item === dg.anchorItem) || dg.members[0];
+        if (!anchorEntry) return;
+        const nextAnchorX = Math.round((lx - dx) - dg.anchorOffsetX);
+        const nextAnchorY = Math.round((ly - dy) - dg.anchorOffsetY);
+        const moveX = nextAnchorX - anchorEntry.startX;
+        const moveY = nextAnchorY - anchorEntry.startY;
+        if (moveX === 0 && moveY === 0 && dg.anchorItem.x === anchorEntry.startX && dg.anchorItem.y === anchorEntry.startY) return;
+        if (stageDragSnapshot) {
+          recordStudioHistory(stageDragSnapshot);
+          stageDragSnapshot = null;
+        }
+        dg.members.forEach(m => {
+          m.item.x = m.startX + moveX;
+          m.item.y = m.startY + moveY;
+        });
+        AppState.activeSong.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStagePropPanel();
         return;
       }
       if (!EditorState.draggingItem) return;
@@ -3449,6 +3790,7 @@ function getDefaultStageItemShader() {
 
     window.addEventListener('mouseup', () => {
       EditorState.draggingItem = null;
+      EditorState.draggingGroup = null;
       stageDragSnapshot = null;
       charDragSnapshot = null;
       if (editorPanState) {
@@ -5164,8 +5506,14 @@ function syncSpriteSheetControls() {      const sheet = getCharacterSpriteSheet(
       syncCharacterAttachmentsList();
 
       const singTimeInput = document.getElementById('char-sprite-sing-time');
+      const psychOffsetsInput = document.getElementById('char-sprite-psych-offsets');
+      const positionFixInput = document.getElementById('char-sprite-position-fix');
+      const positionFixWrap = document.getElementById('char-sprite-position-fix-wrap');
       if (!sheet) {
         if (flipXInput) flipXInput.checked = false;
+        if (psychOffsetsInput) psychOffsetsInput.checked = false;
+        if (positionFixInput) positionFixInput.checked = false;
+        if (positionFixWrap) positionFixWrap.classList.add('hidden');
         if (singTimeInput) singTimeInput.value = 8;
         syncCharShaderControls(null);
         syncCharShaderControls(null);
@@ -5179,6 +5527,11 @@ function syncSpriteSheetControls() {      const sheet = getCharacterSpriteSheet(
         return;
       }
       if (flipXInput) flipXInput.checked = Boolean(sheet.flipX);
+      const hasPsychOffsets = Boolean(sheet.usePsychOffsets);
+      const hasPositionFix = sheet.positionFix === true;
+      if (psychOffsetsInput) psychOffsetsInput.checked = hasPsychOffsets;
+      if (positionFixInput) positionFixInput.checked = hasPositionFix;
+      if (positionFixWrap) positionFixWrap.classList.toggle('hidden', !hasPsychOffsets);
       document.getElementById('char-sprite-scale-x').value = sheet.scaleX || 1;
       document.getElementById('char-sprite-scale-y').value = sheet.scaleY || 1;
       if (singTimeInput) {
@@ -5769,6 +6122,73 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
         renderCharEditorCanvas();
       });
     }
+
+    (function ensureCharacterPsychOffsetsUI() {
+      const propsContainer = document.getElementById('char-sprite-properties');
+      if (propsContainer && !document.getElementById('char-sprite-psych-offsets')) {
+        const wrap = document.createElement('label');
+        wrap.className = 'flex items-center gap-2 text-xs text-amber-200 cursor-pointer mt-2';
+        wrap.title = 'Use Psych Engine character positioning (subtracted animation offsets)';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.id = 'char-sprite-psych-offsets';
+        chk.className = 'h-4 w-4 accent-amber-400';
+        wrap.append(chk, document.createTextNode('Use psych offsets'));
+
+        const fixWrap = document.createElement('label');
+        fixWrap.id = 'char-sprite-position-fix-wrap';
+        fixWrap.className = 'hidden flex items-center gap-2 text-xs text-cyan-200 cursor-pointer mt-1.5 pl-5';
+        fixWrap.title = 'Keep bottom-center (feet) stage origin so Psych offsets do not shift the character down and right';
+        const fixChk = document.createElement('input');
+        fixChk.type = 'checkbox';
+        fixChk.id = 'char-sprite-position-fix';
+        fixChk.className = 'h-4 w-4 accent-cyan-400';
+        fixWrap.append(fixChk, document.createTextNode('Position Fix'));
+
+        const flipWrap = spriteFlipXInput ? spriteFlipXInput.closest('label, div') : null;
+        if (flipWrap) {
+          flipWrap.insertAdjacentElement('afterend', wrap);
+          wrap.insertAdjacentElement('afterend', fixWrap);
+        } else {
+          propsContainer.append(wrap, fixWrap);
+        }
+      }
+
+      const psychChk = document.getElementById('char-sprite-psych-offsets');
+      const fixChk = document.getElementById('char-sprite-position-fix');
+      const fixWrap = document.getElementById('char-sprite-position-fix-wrap');
+
+      if (psychChk && !psychChk.dataset.bound) {
+        psychChk.dataset.bound = '1';
+        psychChk.addEventListener('change', () => {
+          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+          if (!sheet) return;
+          recordStudioHistory();
+          sheet.usePsychOffsets = psychChk.checked;
+          if (psychChk.checked && sheet.positionFix === undefined) {
+            sheet.positionFix = true;
+          }
+          if (fixChk) fixChk.checked = Boolean(sheet.positionFix);
+          if (fixWrap) fixWrap.classList.toggle('hidden', !psychChk.checked);
+          markActiveCharacterModified();
+          if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+          if (typeof renderStageEditorCanvas === 'function') renderStageEditorCanvas();
+        });
+      }
+
+      if (fixChk && !fixChk.dataset.bound) {
+        fixChk.dataset.bound = '1';
+        fixChk.addEventListener('change', () => {
+          const sheet = getCharacterSpriteSheet(AppState.activeSong, EditorState.selectedCharTarget);
+          if (!sheet) return;
+          recordStudioHistory();
+          sheet.positionFix = fixChk.checked;
+          markActiveCharacterModified();
+          if (typeof renderCharEditorCanvas === 'function') renderCharEditorCanvas();
+          if (typeof renderStageEditorCanvas === 'function') renderStageEditorCanvas();
+        });
+      }
+    })();
 
     (function ensureCharacterSingTimeUI() {
       const propsContainer = document.getElementById('char-sprite-properties');
@@ -6800,6 +7220,12 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           }
           if (sheet.flipX !== undefined && typeof sheet.flipX !== 'boolean') {
             throw new Error(`${labelPrefix}: flipX must be true or false.`);
+          }
+          if (sheet.usePsychOffsets !== undefined && typeof sheet.usePsychOffsets !== 'boolean') {
+            throw new Error(`${labelPrefix}: usePsychOffsets must be true or false.`);
+          }
+          if (sheet.positionFix !== undefined && typeof sheet.positionFix !== 'boolean') {
+            throw new Error(`${labelPrefix}: positionFix must be true or false.`);
           }
           if (sheet.singTime !== undefined && (!Number.isFinite(sheet.singTime) || sheet.singTime < 0)) {
             throw new Error(`${labelPrefix}: singTime must be a non-negative number.`);

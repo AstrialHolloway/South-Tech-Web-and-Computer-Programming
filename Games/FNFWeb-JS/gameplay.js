@@ -2530,6 +2530,7 @@
         EventVideoController.stop();
         EventSoundController.stopAll();
         StageBlackoutController.reset(Boolean(song && song.startBlackout));
+        if (typeof PixelateToBlackController !== 'undefined') PixelateToBlackController.reset();
         CinematicBlackBarsController.reset(Boolean(song && song.startBlackBars));
         if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
         if (typeof ObliteratedErectWarningOverlay !== 'undefined') ObliteratedErectWarningOverlay.reset(song);
@@ -3901,7 +3902,19 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       }
 
       // Draw Notes & Sustain Trails
-      const mainOpponentLine = getSongStrumLines(song).find(l => l && l.id === 'opponent') || null;
+      const allSongLines = getSongStrumLines(song);
+      const mainOpponentLine = allSongLines.find(l => l && l.id === 'opponent') || null;
+      const mainPlayerLine = allSongLines.find(l => l && l.id === 'player') || null;
+      const mainPlayerVisible = Boolean(
+        mainPlayerLine &&
+        mainPlayerLine.visible !== false &&
+        getEffectiveLineOpacity(mainPlayerLine) > 0.001
+      );
+      const mainOpponentVisible = Boolean(
+        mainOpponentLine &&
+        mainOpponentLine.visible !== false &&
+        getEffectiveLineOpacity(mainOpponentLine) > 0.001
+      );
       const noteGroups = getRenderableNoteGroups(GameState.notes, song, middleScroll);
       for (const n of GameState.notes) {
         const line = getNoteStrumLine(n, song);
@@ -3909,12 +3922,19 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
           line &&
           line.id !== 'opponent' &&
           line.attachment === 'opponent' &&
-          mainOpponentLine &&
-          mainOpponentLine.visible !== false
+          mainOpponentVisible
         );
-        const renderLine = sharesMainOpponentStrum ? mainOpponentLine : line;
+        const sharesMainPlayerStrum = Boolean(
+          line &&
+          line.id !== 'player' &&
+          (line.attachment === 'player' || line.appearOnMainPlayer || line.mirrorToMainPlayer) &&
+          mainPlayerVisible
+        );
+        const renderLine = sharesMainPlayerStrum
+          ? mainPlayerLine
+          : (sharesMainOpponentStrum ? mainOpponentLine : line);
 
-        if (!sharesMainOpponentStrum && line && line.visible === false) continue;
+        if (!sharesMainPlayerStrum && !sharesMainOpponentStrum && line && line.visible === false) continue;
         if (hideOpponent && !isPlayerNote(n, song)) continue;
         if (n.hit && !n.holding && n.sustain <= 0) continue;
         if (n.hit && n.sustain > 0 && songTimeMs > n.time + n.sustain) continue;
@@ -3925,7 +3945,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
         const lineOpacity = getEffectiveLineOpacity(renderLine);
         if (lineOpacity <= 0.001) continue;
         const noteArrowSize = arrowSize;
-        const baseX = getStrumLaneScreenX(line, n.lane, lineX);
+        const baseX = getStrumLaneScreenX(renderLine, n.lane, lineX);
         const timeDiff = n.time - songTimeMs;
         const yPos = receptorY + timeDiff * pxPerMs * scrollDir;
 
@@ -4071,6 +4091,10 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
 
       // End 16:9 letterboxed gameplay clip
       ctx.restore();
+
+      if (typeof PixelateToBlackController !== 'undefined') {
+        PixelateToBlackController.draw(ctx, viewX, viewY, viewW, viewH, Boolean(GameState.paused || countdownMode));
+      }
 
       if (typeof MirrorRepeatLensPass !== 'undefined' && MirrorRepeatLensPass.isActive() && CameraController.mirrorIncludeHud) {
         MirrorRepeatLensPass.applyToRegion(

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "DadRSC",
+  "characterName": "dadrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -3012,8 +3012,8 @@
       },
       "singLEFT": {
         "prefix": "Left",
-        "offsetX": -17,
-        "offsetY": 0,
+        "offsetX": -24,
+        "offsetY": -1,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -3028,8 +3028,8 @@
       },
       "singRIGHT": {
         "prefix": "Right",
-        "offsetX": 30,
-        "offsetY": 0,
+        "offsetX": 37,
+        "offsetY": 1,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -3070,8 +3070,8 @@
       },
       "singLEFT-loop": {
         "prefix": "Left",
-        "offsetX": -17,
-        "offsetY": 0,
+        "offsetX": -24,
+        "offsetY": -1,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -3084,8 +3084,8 @@
       },
       "singLEFT-end": {
         "prefix": "Left",
-        "offsetX": -17,
-        "offsetY": 0,
+        "offsetX": -24,
+        "offsetY": -1,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -3123,8 +3123,8 @@
       },
       "singRIGHT-loop": {
         "prefix": "Right",
-        "offsetX": 30,
-        "offsetY": 0,
+        "offsetX": 37,
+        "offsetY": 1,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -3137,8 +3137,8 @@
       },
       "singRIGHT-end": {
         "prefix": "Right",
-        "offsetX": 30,
-        "offsetY": 0,
+        "offsetX": 37,
+        "offsetY": 1,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -3172,9 +3172,11 @@
       "singLEFT-end",
       "Tran"
     ],
-    "characterName": "DadRSC",
+    "characterName": "dadrsc",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/dadrsc.json",
+    "usePsychOffsets": false,
+    "positionFix": true,
     "shader": {
       "deltaScale": true,
       "brightness": 0,

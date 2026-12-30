@@ -2111,12 +2111,17 @@ function findLoopAnimationName(sheet, animName) {
 
       ctx.save();
       ctx.globalAlpha *= opacity === undefined ? 1 : opacity;
+      const usePsychOffsets = Boolean(sheet.usePsychOffsets || activeSheet.usePsychOffsets);
+      const usePositionFix = Boolean(sheet.positionFix === true || activeSheet.positionFix === true);
+      const effectiveTopLeft = originTopLeft || (usePsychOffsets && !usePositionFix);
       const baseOffsetX = Number.isFinite(activeSheet.offsetX) ? activeSheet.offsetX : (sheet.offsetX || 0);
       const baseOffsetY = Number.isFinite(activeSheet.offsetY) ? activeSheet.offsetY : (sheet.offsetY || 0);
-      const offsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
+      const rawOffsetX = Number.isFinite(animationSettings && animationSettings.offsetX)
         ? animationSettings.offsetX : baseOffsetX;
-      const offsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
+      const rawOffsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : baseOffsetY;
+      const offsetX = usePsychOffsets ? -rawOffsetX : rawOffsetX;
+      const offsetY = usePsychOffsets ? -rawOffsetY : rawOffsetY;
       ctx.translate(x + offsetX, y + offsetY);
       const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
       const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
@@ -2135,7 +2140,7 @@ function findLoopAnimationName(sheet, animName) {
 
       if (activeSheet.isTextureAtlas && activeSheet.atlasData) {
         const timelineFrame = Number.isFinite(frame) ? frame : 0;
-        if (!originTopLeft) {
+        if (!effectiveTopLeft) {
           if (!activeSheet._cachedBottomCenterAnchor) {
             const idleAnimName = getSpriteAnimationName(activeSheet, -1, false);
             const idleFrames = idleAnimName && activeSheet.animations && activeSheet.animations[idleAnimName];
@@ -2174,8 +2179,8 @@ function findLoopAnimationName(sheet, animName) {
       const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
-      const anchorX = originTopLeft ? 0 : -frameWidth / 2;
-      const anchorY = originTopLeft ? 0 : -frameHeight;
+      const anchorX = effectiveTopLeft ? 0 : -frameWidth / 2;
+      const anchorY = effectiveTopLeft ? 0 : -frameHeight;
       drawCharacterWithShader(ctx, activeShader, targetCtx => {
         targetCtx.drawImage(
           frameSource,
@@ -3489,12 +3494,11 @@ function findLoopAnimationName(sheet, animName) {
       const camX = baseCamX + (!isStageOrCharEditor && typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.panX) || 0) : 0);
       const camY = baseCamY + (!isStageOrCharEditor && typeof ChartEventController !== 'undefined' ? (Number(ChartEventController.camera && ChartEventController.camera.panY) || 0) : 0);
 
-      // Sort by zIndex (matches V-Slice/Flixel layer ordering) if any item defines zIndex
-      const sortedStageItems = visibleStageItems.slice().sort((a, b) => {
-        const za = Number.isFinite(Number(a.zIndex)) ? Number(a.zIndex) : 0;
-        const zb = Number.isFinite(Number(b.zIndex)) ? Number(b.zIndex) : 0;
-        return za - zb;
-      });
+      // Respect exact array order from the Stage Layers list (with explicit zIndex tie-breaking only when all items define it)
+      const allHaveExplicitZ = visibleStageItems.every(it => it && Number.isFinite(Number(it.zIndex)));
+      const sortedStageItems = allHaveExplicitZ
+        ? visibleStageItems.slice().sort((a, b) => Number(a.zIndex) - Number(b.zIndex))
+        : visibleStageItems.slice();
 
       const livePanX = !isStageOrCharEditor && typeof ChartEventController !== 'undefined'
         ? (Number(ChartEventController.camera && ChartEventController.camera.panX) || 0)

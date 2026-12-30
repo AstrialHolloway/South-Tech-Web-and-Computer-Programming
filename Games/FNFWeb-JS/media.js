@@ -1333,6 +1333,116 @@ return song ? (song.duration || 60) : 60;
       }
     };
 
+    const PixelateToBlackController = {
+      progress: 0, // 0 = off, 1 = solid black
+      startProgress: 0,
+      targetProgress: 0,
+      durationSec: 0,
+      elapsedSec: 0,
+      lastTickPerf: null,
+      _bufCanvas: null,
+      _bufCtx: null,
+
+      reset() {
+        this.progress = 0;
+        this.startProgress = 0;
+        this.targetProgress = 0;
+        this.durationSec = 0;
+        this.elapsedSec = 0;
+        this.lastTickPerf = null;
+      },
+
+      trigger(ev) {
+        if (!ev) return;
+        if (ev.disable) {
+          this.reset();
+          return;
+        }
+        const rawDur = parseFloat(ev.duration);
+        const dur = Number.isFinite(rawDur) ? Math.max(0, Math.min(99, rawDur)) : 1.0;
+        if (dur <= 0) {
+          this.progress = 1;
+          this.startProgress = 1;
+          this.targetProgress = 1;
+          this.durationSec = 0;
+          this.elapsedSec = 0;
+          this.lastTickPerf = null;
+        } else {
+          this.startProgress = this.progress;
+          this.targetProgress = 1;
+          this.durationSec = dur;
+          this.elapsedSec = 0;
+          this.lastTickPerf = performance.now();
+        }
+      },
+
+      update(isPaused = false) {
+        if (this.durationSec <= 0) {
+          this.progress = this.targetProgress;
+          this.lastTickPerf = null;
+          return;
+        }
+        const now = performance.now();
+        if (isPaused) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.max(0, (now - this.lastTickPerf) / 1000);
+        this.lastTickPerf = now;
+        this.elapsedSec += dt;
+        const t = Math.min(1, this.elapsedSec / this.durationSec);
+        this.progress = this.startProgress + (this.targetProgress - this.startProgress) * t;
+        if (t >= 1) {
+          this.progress = this.targetProgress;
+          this.durationSec = 0;
+        }
+      },
+
+      draw(ctx, viewX, viewY, viewW, viewH, isPaused = false) {
+        this.update(isPaused);
+        const p = Math.max(0, Math.min(1, this.progress));
+        if (p <= 0.001) return;
+
+        if (p >= 0.999) {
+          ctx.save();
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(viewX, viewY, viewW, viewH);
+          ctx.restore();
+          return;
+        }
+
+        // Progressive mosaic pixelation (mirrors pixel = p * 72 in the shader) + fade to black
+        const pixelSize = Math.max(1, 1 + Math.pow(p, 1.35) * 68);
+        const smallW = Math.max(1, Math.round(viewW / pixelSize));
+        const smallH = Math.max(1, Math.round(viewH / pixelSize));
+
+        if (!this._bufCanvas) {
+          this._bufCanvas = document.createElement('canvas');
+          this._bufCtx = this._bufCanvas.getContext('2d');
+        }
+        if (this._bufCanvas.width !== smallW || this._bufCanvas.height !== smallH) {
+          this._bufCanvas.width = smallW;
+          this._bufCanvas.height = smallH;
+        }
+
+        this._bufCtx.imageSmoothingEnabled = false;
+        this._bufCtx.clearRect(0, 0, smallW, smallH);
+        this._bufCtx.drawImage(ctx.canvas, viewX, viewY, viewW, viewH, 0, 0, smallW, smallH);
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(this._bufCanvas, 0, 0, smallW, smallH, viewX, viewY, viewW, viewH);
+        ctx.globalAlpha = Math.pow(p, 1.15);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+        ctx.restore();
+      }
+    };
+
     const StageBlackoutController = {
       alpha: 0,
       color: '#000000',

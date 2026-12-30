@@ -611,6 +611,7 @@
       'stage-event',
       'saw-attack',
       'cover-slide',
+      'pixelate-black',
       'change-shader',
       'icon-change',
       'strumline-editor'
@@ -3488,8 +3489,9 @@ applyFnfIconEditorLayout();
 
       // Ensure V-Slice compatible stage metadata (scroll factors & camera/scale defaults) exist on every item
       if (Array.isArray(song.customStage.items)) {
-        song.customStage.items.forEach(item => {
+        song.customStage.items.forEach((item, idx) => {
           if (!item || typeof item !== 'object') return;
+          item.zIndex = idx + 1;
           const sx = (item.scrollX !== undefined && item.scrollX !== null && String(item.scrollX).trim() !== '') ? Number(item.scrollX) : NaN;
           const sy = (item.scrollY !== undefined && item.scrollY !== null && String(item.scrollY).trim() !== '') ? Number(item.scrollY) : NaN;
           item.scrollX = Number.isFinite(sx) ? sx : 1;
@@ -4334,6 +4336,7 @@ applyFnfIconEditorLayout();
       'play-sound': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Playsound.png',
       'blackout': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'cover-slide': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
+      'pixelate-black': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/blackout%20toggle.png',
       'subtitle': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Subtitle.png',
       'stage-event': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/stageEvent.png',
       'camera-flash': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Camera%20Flash.png',
@@ -4424,6 +4427,11 @@ applyFnfIconEditorLayout();
         colorName: 'White',
         label: 'Stage Opacity / Position / Anim Time (Purple = Position)'
       },
+      'character-focus': {
+        color: '#38bdf8',
+        colorName: 'Cyan',
+        label: 'Character Focus Pan Duration'
+      },
       'camera-movement': {
         color: '#38bdf8',
         colorName: 'Cyan',
@@ -4448,6 +4456,11 @@ applyFnfIconEditorLayout();
         color: '#a855f7',
         colorName: 'Purple',
         label: 'Cover Slide Duration (Time ÷ Speed)'
+      },
+      'pixelate-black': {
+        color: '#f59e0b',
+        colorName: 'Amber',
+        label: 'Pixelate to Black Duration'
       },
       'change-shader': {
         color: '#e879f9',
@@ -4567,6 +4580,11 @@ applyFnfIconEditorLayout();
         if (Number.isFinite(fadeSec) && fadeSec > 0) {
           segments.push({ ...EVENT_TIMELINE_META['blackout'], durationMs: fadeSec * 1000 });
         }
+      } else if (ev.type === 'pixelate-black') {
+        const durSec = Number(ev.duration);
+        if (!ev.disable && Number.isFinite(durSec) && durSec > 0) {
+          segments.push({ ...EVENT_TIMELINE_META['pixelate-black'], durationMs: durSec * 1000 });
+        }
       } else if (ev.type === 'cover-slide') {
         const rawSec = Number(ev.duration ?? 0.6);
         const speed = Number(ev.speed) > 0 ? Number(ev.speed) : 1;
@@ -4678,6 +4696,18 @@ applyFnfIconEditorLayout();
             });
           }
         }
+      } else if (ev.type === 'character-focus' || ev.type === 'camera-movement') {
+        if (ev.allowCameraMovement !== false) {
+          const baseSpeed = typeof getStageCamSpeed === 'function' ? Math.max(0.1, Number(getStageCamSpeed(song)) || 4) : 4;
+          const speedMult = Number.isFinite(Number(ev.camSpeed)) && Number(ev.camSpeed) > 0 ? Number(ev.camSpeed) : 1;
+          const effectiveSpeed = baseSpeed * speedMult;
+          // Exponential camera follow reaches ~99% of its target at ln(100) / effectiveSpeed (~4.605 / speed)
+          const panSec = Math.max(0.08, Math.log(100) / effectiveSpeed);
+          segments.push({
+            ...(EVENT_TIMELINE_META[ev.type] || EVENT_TIMELINE_META['character-focus']),
+            durationMs: panSec * 1000
+          });
+        }
       } else if (ev.type === 'camera-position' || ev.type === 'camera-zoom') {
         const durSec = Number(ev.duration);
         if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant' && ev.ease !== 'classic') {
@@ -4685,6 +4715,25 @@ applyFnfIconEditorLayout();
             ...EVENT_TIMELINE_META[ev.type],
             durationMs: durSec * 1000
           });
+        }
+      } else if (ev.type === 'black-bars') {
+        const durSec = Number(ev.duration);
+        if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant') {
+          segments.push({
+            ...EVENT_TIMELINE_META['black-bars'],
+            durationMs: durSec * 1000
+          });
+        }
+      } else if (ev.type === 'stage-event') {
+        // Also measure video-set-time / restart if present
+        if (ev.changeOpacity && Number(ev.opacityTime) > 0 && ev.opacityEase !== 'instant') {
+          segments.push({ color: '#ffffff', colorName: 'White', label: 'Opacity Change Time', durationMs: Number(ev.opacityTime) * 1000 });
+        }
+        if (ev.changePosition && Number(ev.positionTime) > 0 && ev.positionEase !== 'instant') {
+          segments.push({ color: '#c24bff', colorName: 'Purple', label: 'Position Change Time', durationMs: Number(ev.positionTime) * 1000 });
+        }
+        if (ev.changeColor && Number(ev.colorTime) > 0 && ev.colorEase !== 'instant') {
+          segments.push({ color: ev.stageColor || '#38bdf8', colorName: 'Target Color', label: 'Color Change Time', durationMs: Number(ev.colorTime) * 1000 });
         }
       } else {
         const genericSec = Number(ev.duration ?? ev.fadeTime);
@@ -4701,54 +4750,29 @@ applyFnfIconEditorLayout();
       return segments;
     }
 
-    function getPreviousPlayAnimationEndMs(song, beforeTimeMs, preferredLineId = null) {
+    function getPreviousEventEndMs(song, beforeTimeMs) {
       if (!song || !Array.isArray(song.events)) return null;
       const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
         ? song.customStage.items
         : (typeof createDefaultStageData === 'function' ? createDefaultStageData(song).items : []);
 
-      const playAnimCandidates = song.events
-        .filter(ev => ev && ev.type === 'play-animation' && Number(ev.time) < beforeTimeMs - 0.5)
-        .map(ev => {
-          const segs = getTimedEventSegments(ev, song, stageItems);
-          const durMs = segs.reduce((max, seg) => Math.max(max, Number(seg.durationMs) || 0), 0);
-          return {
-            event: ev,
-            endMs: Math.round((Number(ev.time) + durMs) * 1000) / 1000,
-            hasDuration: durMs > 0
-          };
-        })
-        .filter(item => item.hasDuration);
+      const priorEvents = song.events
+        .filter(ev => ev && Number.isFinite(Number(ev.time)) && Number(ev.time) < beforeTimeMs - 0.5);
+      if (!priorEvents.length) return null;
 
-      if (!playAnimCandidates.length) return null;
+      // Find the most recent previous event timestamp
+      const latestStartMs = Math.max(...priorEvents.map(ev => Number(ev.time)));
+      const latestGroup = priorEvents.filter(ev => Math.abs(Number(ev.time) - latestStartMs) <= 2);
 
-      // Prefer the most recent play-animation on the same character/strumline if available
-      const sameLine = preferredLineId
-        ? playAnimCandidates.filter(item => item.event.lineId === preferredLineId)
-        : [];
-      const pool = sameLine.length ? sameLine : playAnimCandidates;
+      // Use the longest duration among events at that timestamp (or 0ms if instantaneous)
+      let maxDurMs = 0;
+      latestGroup.forEach(ev => {
+        const segs = getTimedEventSegments(ev, song, stageItems);
+        const segMax = segs.reduce((max, seg) => Math.max(max, Number(seg.durationMs) || 0), 0);
+        if (segMax > maxDurMs) maxDurMs = segMax;
+      });
 
-      pool.sort((a, b) => (b.event.time - a.event.time) || (b.endMs - a.endMs));
-      return pool[0].endMs;
-    }
-
-    function getPreviousPlayVideoEndMs(song, beforeTimeMs) {
-      if (!song || !Array.isArray(song.events)) return null;
-      const videoCandidates = song.events
-        .filter(ev => ev && ev.type === 'play-video' && !ev.removeVideo && ev.videoUrl && Number(ev.time) < beforeTimeMs - 0.5)
-        .map(ev => {
-          const durMs = getCachedEventVideoDurationMs(ev.videoUrl);
-          return {
-            event: ev,
-            endMs: Math.round((Number(ev.time) + durMs) * 1000) / 1000,
-            hasDuration: durMs > 0
-          };
-        })
-        .filter(item => item.hasDuration);
-
-      if (!videoCandidates.length) return null;
-      videoCandidates.sort((a, b) => (b.event.time - a.event.time) || (b.endMs - a.endMs));
-      return videoCandidates[0].endMs;
+      return Math.round((latestStartMs + maxDurMs) * 1000) / 1000;
     }
 
     function formatStrumLineLabel(line, index) {
@@ -5261,7 +5285,9 @@ applyFnfIconEditorLayout();
             ? 'Playsound'
             : currentEvent.type === 'blackout'
               ? 'Blackout'
-              : currentEvent.type === 'black-bars'
+              : currentEvent.type === 'pixelate-black'
+                ? 'Pixelate to Black'
+                : currentEvent.type === 'black-bars'
                 ? 'Black Bars'
               : currentEvent.type === 'subtitle'
                 ? 'Subtitle'
@@ -5297,6 +5323,7 @@ applyFnfIconEditorLayout();
         <option value="play-video">Play Video</option>
         <option value="play-sound">Playsound</option>
         <option value="blackout">Blackout</option>
+        <option value="pixelate-black">Pixelate to Black</option>
         <option value="black-bars">Black Bars (Cinematic)</option>
         <option value="cover-slide">Cover Slide</option>
         <option value="change-shader">Change Shader</option>
@@ -5337,6 +5364,7 @@ applyFnfIconEditorLayout();
         delete currentEvent.fadeIn;
         delete currentEvent.fadeOut;
         delete currentEvent.fadeTime;
+        delete currentEvent.disable;
         delete currentEvent.slideIn;
         delete currentEvent.slideOut;
         delete currentEvent.barHeightPct;
@@ -5487,6 +5515,9 @@ applyFnfIconEditorLayout();
           currentEvent.fadeIn = false;
           currentEvent.fadeOut = true;
           currentEvent.fadeTime = 1;
+        } else if (currentEvent.type === 'pixelate-black') {
+          currentEvent.duration = 1.0;
+          currentEvent.disable = false;
         } else if (currentEvent.type === 'black-bars') {
           currentEvent.slideIn = true;
           currentEvent.slideOut = false;
@@ -5783,11 +5814,8 @@ applyFnfIconEditorLayout();
       formBody.appendChild(sectionBox);
       updateSectionReadout();
 
-      const isVideoEvent = currentEvent.type === 'play-video';
-      const prevTargetEndMs = isVideoEvent
-        ? getPreviousPlayVideoEndMs(song, activeEventEditTime)
-        : getPreviousPlayAnimationEndMs(song, activeEventEditTime, currentEvent.lineId || null);
-      const snapLabel = isVideoEvent ? '⏭ Snap to Prev Video End' : '⏭ Snap to Prev Anim End';
+      const prevTargetEndMs = getPreviousEventEndMs(song, activeEventEditTime);
+      const snapLabel = '⏭ Snap to Prev Event End';
 
       const snapPrevAnimBtn = document.createElement('button');
       snapPrevAnimBtn.type = 'button';
@@ -5796,18 +5824,16 @@ applyFnfIconEditorLayout();
         : 'w-full rounded-md border border-slate-700 bg-slate-900/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-slate-500 cursor-not-allowed flex items-center justify-between';
       snapPrevAnimBtn.disabled = prevTargetEndMs === null;
       snapPrevAnimBtn.title = prevTargetEndMs !== null
-        ? `Move this event to the exact end timestamp of the previous ${isVideoEvent ? 'Play Video' : 'Play Animation'} event (0 ms gap)`
-        : `No earlier ${isVideoEvent ? 'Play Video' : 'Play Animation'} event with a known duration found`;
+        ? 'Move this event to the exact end timestamp of the previous event (0 ms gap)'
+        : 'No earlier event found in this chart';
       snapPrevAnimBtn.innerHTML = prevTargetEndMs !== null
         ? `<span>${snapLabel}</span><span class="font-mono text-emerald-200">${prevTargetEndMs} ms</span>`
         : `<span>${snapLabel}</span><span>None</span>`;
 
       snapPrevAnimBtn.addEventListener('click', () => {
-        const targetEndMs = isVideoEvent
-          ? getPreviousPlayVideoEndMs(song, activeEventEditTime)
-          : getPreviousPlayAnimationEndMs(song, activeEventEditTime, currentEvent.lineId || null);
+        const targetEndMs = getPreviousEventEndMs(song, activeEventEditTime);
         if (targetEndMs === null) {
-          showToast(`No previous ${isVideoEvent ? 'Play Video' : 'Play Animation'} with a known duration found.`, '#ff3355');
+          showToast('No earlier event found in this chart.', '#ff3355');
           return;
         }
         if (Math.abs(targetEndMs - activeEventEditTime) < 0.001) {
@@ -5818,7 +5844,7 @@ applyFnfIconEditorLayout();
         if (moveEventGroupToTime(activeEventEditTime, targetEndMs)) {
           scheduleStudioDraftSave();
           SoundEngine.playEditorSFX('notePlace');
-          showToast(`Snapped seamlessly to previous ${isVideoEvent ? 'video' : 'animation'} end (${targetEndMs} ms)!`, '#26ff6b');
+          showToast(`Snapped seamlessly to previous event end (${targetEndMs} ms)!`, '#26ff6b');
         }
       });
       formBody.appendChild(snapPrevAnimBtn);
@@ -6805,6 +6831,49 @@ applyFnfIconEditorLayout();
           makeBlackoutCheck('Fade out', 'fadeOut'),
           timeWrap
         );
+      } else if (currentEvent.type === 'pixelate-black') {
+        const disableLbl = document.createElement('label');
+        disableLbl.className = 'flex items-center gap-2 text-xs font-bold text-rose-300 cursor-pointer';
+        const disableChk = document.createElement('input');
+        disableChk.type = 'checkbox';
+        disableChk.checked = Boolean(currentEvent.disable);
+        disableChk.className = 'h-4 w-4 accent-rose-500';
+        disableLbl.append(disableChk, document.createTextNode('Disable (Remove Black Screen)'));
+
+        const timeWrap = document.createElement('label');
+        timeWrap.className = `block space-y-1 text-xs text-slate-200${disableChk.checked ? ' hidden' : ''}`;
+        timeWrap.appendChild(document.createTextNode('Time to Go Black (seconds, 0 = instant)'));
+        const timeInput = document.createElement('input');
+        timeInput.type = 'number';
+        timeInput.min = '0';
+        timeInput.max = '99';
+        timeInput.step = '0.05';
+        timeInput.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+        const initDur = parseFloat(currentEvent.duration);
+        timeInput.value = Number.isFinite(initDur) ? Math.max(0, Math.min(99, initDur)) : 1.0;
+
+        timeInput.addEventListener('focus', () => recordStudioHistory(), { once: true });
+        timeInput.addEventListener('input', () => {
+          const parsed = parseFloat(timeInput.value);
+          if (Number.isFinite(parsed)) currentEvent.duration = Math.max(0, Math.min(99, parsed));
+        });
+        timeInput.addEventListener('change', () => {
+          const parsed = parseFloat(timeInput.value);
+          const clamped = Number.isFinite(parsed) ? Math.max(0, Math.min(99, parsed)) : 1.0;
+          timeInput.value = clamped;
+          currentEvent.duration = clamped;
+          scheduleStudioDraftSave();
+        });
+        timeWrap.appendChild(timeInput);
+
+        disableChk.addEventListener('change', () => {
+          recordStudioHistory();
+          currentEvent.disable = disableChk.checked;
+          timeWrap.classList.toggle('hidden', disableChk.checked);
+          scheduleStudioDraftSave();
+        });
+
+        formBody.append(disableLbl, timeWrap);
       } else if (currentEvent.type === 'black-bars') {
         const barCheckboxes = {};
         const makeBarCheck = (labelText, key) => {
@@ -7327,6 +7396,7 @@ applyFnfIconEditorLayout();
           currentEvent.isOffset = true;
           currentEvent.newX = 0;
           currentEvent.newY = 0;
+          if (typeof renderStageLayerList === 'function') renderStageLayerList();
           renderCodenameEventPopover();
         });
         createRow.append(newGroupInput, createGroupBtn);
@@ -7356,6 +7426,11 @@ applyFnfIconEditorLayout();
             const idx = stageGroups.indexOf(selectedGroup);
             if (idx !== -1) stageGroups.splice(idx, 1);
             currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+            if (EditorState.selectedStageId === `group:${selectedGroup.id}`) {
+              EditorState.selectedStageId = stageItems[0] ? stageItems[0].id : null;
+            }
+            if (typeof renderStageLayerList === 'function') renderStageLayerList();
+            if (typeof syncStagePropPanel === 'function') syncStagePropPanel();
             renderCodenameEventPopover();
           });
           editHeader.append(renameInput, delGroupBtn);
@@ -7380,6 +7455,8 @@ applyFnfIconEditorLayout();
                 selectedGroup.itemIds = selectedGroup.itemIds.filter(id => id !== it.id);
               }
               song.customStage.modified = true;
+              if (typeof renderStageLayerList === 'function') renderStageLayerList();
+              if (typeof syncStagePropPanel === 'function') syncStagePropPanel();
               renderCodenameEventPopover();
             });
             const mName = document.createElement('span');
@@ -10293,6 +10370,7 @@ scheduleStudioDraftSave();
       let camY = Number(startCam.y) || 360;
       let blackoutAlpha = song?.startBlackout ? 1 : 0;
       let blackoutColor = '#000000';
+      let pixelateBlackProgress = 0;
       let flashAlpha = 0;
       let flashColor = '#ffffff';
       let blackBarsProgress = song?.startBlackBars ? 1 : 0;
@@ -10391,6 +10469,14 @@ scheduleStudioDraftSave();
           const t = dur <= 0 ? 1 : Math.min(1, elapsedSec / dur);
           blackoutAlpha += (target - blackoutAlpha) * t;
           if (ev.color) blackoutColor = ev.color;
+        } else if (ev.type === 'pixelate-black') {
+          if (ev.disable) {
+            pixelateBlackProgress = 0;
+          } else {
+            const dur = Math.max(0, Number(ev.duration) || 0);
+            const t = dur <= 0 ? 1 : Math.min(1, elapsedSec / dur);
+            pixelateBlackProgress += (1 - pixelateBlackProgress) * t;
+          }
         } else if (ev.type === 'camera-flash') {
           const dur = Math.max(0, Number(ev.duration) || 0);
           flashColor = ev.color || '#ffffff';
@@ -11070,6 +11156,7 @@ scheduleStudioDraftSave();
 
           const notes = Array.isArray(song?.notes) ? song.notes : [];
           const mainOppLine = lines.find(l => l && l.id === 'opponent') || null;
+          const mainPlyLine = lines.find(l => l && l.id === 'player') || null;
 
           lines.forEach(line => {
             if (!line || line.visible === false) return;
@@ -11114,8 +11201,9 @@ scheduleStudioDraftSave();
           for (const n of notes) {
             const line = getNoteStrumLine(n, song);
             const sharesMainOpp = Boolean(line && line.id !== 'opponent' && line.attachment === 'opponent' && mainOppLine && mainOppLine.visible !== false);
-            const renderLine = sharesMainOpp ? mainOppLine : line;
-            if (!renderLine || (!sharesMainOpp && renderLine.visible === false)) continue;
+            const sharesMainPly = Boolean(line && line.id !== 'player' && (line.attachment === 'player' || line.appearOnMainPlayer || line.mirrorToMainPlayer) && mainPlyLine && mainPlyLine.visible !== false);
+            const renderLine = sharesMainPly ? mainPlyLine : (sharesMainOpp ? mainOppLine : line);
+            if (!renderLine || (!sharesMainPly && !sharesMainOpp && renderLine.visible === false)) continue;
             const isPly = isPlayerNote(n, song);
             if (hideOpponent && !isPly) continue;
             const mode = getLineMode(renderLine);
@@ -11186,6 +11274,13 @@ scheduleStudioDraftSave();
           }
 
           ctx.restore();
+        }
+
+        if (pixelateBlackProgress > 0.001 && typeof PixelateToBlackController !== 'undefined') {
+          PixelateToBlackController.progress = pixelateBlackProgress;
+          PixelateToBlackController.durationSec = 0;
+          PixelateToBlackController.targetProgress = pixelateBlackProgress;
+          PixelateToBlackController.draw(ctx, 0, 0, viewW, viewH, true);
         }
 
         if (hasLensWarp && mirrorIncludeHud) {
@@ -11990,10 +12085,13 @@ function syncChartCharPreviewVisibility() {      const shouldShow = AppState.scr
           // Measure offset from idle so animations keep their relative X/Y movement while staying framed
           const idleSettings = (spriteSheet.animationSettings && spriteSheet.animationSettings[idleAnimName]) ||
             (refSheet?.animationSettings && refSheet.animationSettings[idleAnimName]);
+          const usePsychOffsets = Boolean(spriteSheet.usePsychOffsets || refSheet?.usePsychOffsets);
           const baseOffX = Number.isFinite(refSheet?.offsetX) ? refSheet.offsetX : (spriteSheet.offsetX || 0);
           const baseOffY = Number.isFinite(refSheet?.offsetY) ? refSheet.offsetY : (spriteSheet.offsetY || 0);
-          const idleOffX = Number.isFinite(idleSettings?.offsetX) ? idleSettings.offsetX : baseOffX;
-          const idleOffY = Number.isFinite(idleSettings?.offsetY) ? idleSettings.offsetY : baseOffY;
+          const rawIdleOffX = Number.isFinite(idleSettings?.offsetX) ? idleSettings.offsetX : baseOffX;
+          const rawIdleOffY = Number.isFinite(idleSettings?.offsetY) ? idleSettings.offsetY : baseOffY;
+          const idleOffX = usePsychOffsets ? -rawIdleOffX : rawIdleOffX;
+          const idleOffY = usePsychOffsets ? -rawIdleOffY : rawIdleOffY;
 
           const effectiveW = Math.max(80, fw * sx);
           const effectiveH = Math.max(80, fh * sy);

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "characterName": "BFRSC",
+  "characterName": "bfrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
@@ -7678,7 +7678,7 @@
       },
       "singDOWN": {
         "prefix": "Down",
-        "offsetX": -10,
+        "offsetX": -5,
         "offsetY": 0,
         "fps": 24,
         "looped": false,
@@ -7696,7 +7696,7 @@
       },
       "singDOWN-miss": {
         "prefix": "DownMiss",
-        "offsetX": -3,
+        "offsetX": 2,
         "offsetY": -2,
         "fps": 24,
         "looped": false
@@ -7728,7 +7728,7 @@
       },
       "singRIGHT": {
         "prefix": "Right",
-        "offsetX": 40,
+        "offsetX": 42,
         "offsetY": 0,
         "fps": 24,
         "looped": false,
@@ -7785,7 +7785,7 @@
       },
       "singDOWN-end": {
         "prefix": "Down",
-        "offsetX": -10,
+        "offsetX": -5,
         "offsetY": 0,
         "fps": 24,
         "looped": false,
@@ -7809,7 +7809,7 @@
       },
       "singRIGHT-end": {
         "prefix": "Right",
-        "offsetX": 40,
+        "offsetX": 42,
         "offsetY": 0,
         "fps": 24,
         "looped": false,
@@ -7840,7 +7840,7 @@
     "flipX": false,
     "singTime": 4,
     "frameRate": 24,
-    "characterName": "BFRSC",
+    "characterName": "bfrsc",
     "sectionName": "Rescript",
     "animationOrder": [
       "idle",

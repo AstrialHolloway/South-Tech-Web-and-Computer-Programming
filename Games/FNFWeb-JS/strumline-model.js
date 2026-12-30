@@ -554,6 +554,13 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     }
     return false;
   }
+  if (event.type === 'pixelate-black') {
+    if (typeof PixelateToBlackController !== 'undefined') {
+      PixelateToBlackController.trigger(event);
+      return true;
+    }
+    return false;
+  }
   if (event.type === 'black-bars') {
     if (typeof CinematicBlackBarsController !== 'undefined') {
       CinematicBlackBarsController.trigger(event);
