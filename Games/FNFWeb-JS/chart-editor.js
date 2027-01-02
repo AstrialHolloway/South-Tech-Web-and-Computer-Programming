@@ -291,7 +291,7 @@
       markStudioChartSaved(AppState.activeSong, pendingStudioDraft.savedChart);
       pendingStudioDraft = null;
       closeStudioDraftPrompt();
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
 
     document.getElementById('btn-studio-draft-discard').addEventListener('click', () => {
@@ -305,7 +305,7 @@
         showToast('Previous chart edits could not be discarded from browser storage.', '#ff3355');
       }
       closeStudioDraftPrompt();
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
 
     function markStudioChartSaved(song, json = JSON.stringify(getShareChartPayload(song))) {
@@ -324,21 +324,460 @@
       e.returnValue = '';
     });
 
-    function createStudioSnapshot() {
-      const s = AppState.activeSong;
-      return JSON.stringify({
-        title: s.title,
-        bpm: s.bpm,
-        opponent: s.opponent,
-        category: s.category,
-        difficultyNum: s.difficultyNum,
-        difficultyName: s.difficultyName,
-        introDuration: Number(s.introDuration) || 0,
+    const DEFAULT_LOADING_SCREEN_IMG = [
+      'https:/',
+      'raw.' + 'githubusercontent.com',
+      'AstrialHolloway',
+      'South-Tech-Web-and-Computer-Programming',
+      'main',
+      'Games',
+      'songs',
+      'images',
+      'loading.png'
+    ].join('/');
+
+
+    function normalizeLoadingBgHex(rawColor) {
+      const val = String(rawColor || '').trim();
+      if (!val) return '#000000';
+      if (typeof window.normalizeAnyColorToHex === 'function') {
+        return window.normalizeAnyColorToHex(val, '#000000');
+      }
+      if (/^#[0-9a-f]{6}$/i.test(val)) return val.toLowerCase();
+      if (/^[0-9a-f]{6}$/i.test(val)) return `#${val.toLowerCase()}`;
+      if (/^#[0-9a-f]{3}$/i.test(val)) {
+        return `#${val[1]}${val[1]}${val[2]}${val[2]}${val[3]}${val[3]}`.toLowerCase();
+      }
+      return '#000000';
+    }
+
+    function normalizeCustomLoadingScreen(raw) {
+      if (!raw || typeof raw !== 'object') {
+        return { enabled: false, imageUrl: '', bgColor: '#000000', boxX: 50, boxY: 82 };
+      }
+      const cleanUrl = typeof raw.imageUrl === 'string'
+        ? (typeof convertGitHubLinkToRaw === 'function' ? convertGitHubLinkToRaw(raw.imageUrl) : raw.imageUrl.trim())
+        : '';
+      const bx = Number(raw.boxX);
+      const by = Number(raw.boxY);
+      return {
+        enabled: Boolean(raw.enabled),
+        imageUrl: cleanUrl,
+        bgColor: normalizeLoadingBgHex(raw.bgColor),
+        boxX: Number.isFinite(bx) ? Math.max(0, Math.min(100, bx)) : 50,
+        boxY: Number.isFinite(by) ? Math.max(0, Math.min(100, by)) : 82
+      };
+    }
+
+    function getContainedImageRect(containerW, containerH, naturalW, naturalH) {
+      const cw = Math.max(1, containerW);
+      const ch = Math.max(1, containerH);
+      const nw = Number(naturalW);
+      const nh = Number(naturalH);
+      if (!Number.isFinite(nw) || !Number.isFinite(nh) || nw <= 0 || nh <= 0) {
+        return { x: 0, y: 0, w: cw, h: ch };
+      }
+      const containerAspect = cw / ch;
+      const imgAspect = nw / nh;
+      if (imgAspect > containerAspect) {
+        // Wider than container -> letterbox bars on top & bottom
+        const w = cw;
+        const h = cw / imgAspect;
+        return { x: 0, y: (ch - h) / 2, w, h };
+      } else {
+        // Taller than container -> pillarbox bars on left & right
+        const h = ch;
+        const w = ch * imgAspect;
+        return { x: (cw - w) / 2, y: 0, w, h };
+      }
+    }
+
+    function applyCustomLoadingScreenLayout(song = AppState.activeSong, overrideCfg = null) {
+      const overlay = document.getElementById('game-loading-overlay');
+      if (!overlay) return;
+
+      const cfg = overrideCfg || normalizeCustomLoadingScreen(song?.customLoadingScreen);
+      overlay.style.backgroundColor = cfg.enabled ? cfg.bgColor : '#000000';
+
+      // Locate the exact inner loading card (the styled box wrapping the progress track, NOT the full-screen inset-0 overlay layer)
+      const barEl = document.getElementById('game-loading-bar');
+      let boxEl = barEl ? barEl.parentElement?.parentElement : null;
+      if (!boxEl || boxEl === overlay || boxEl.classList.contains('inset-0')) {
+        boxEl = barEl ? barEl.parentElement : null;
+      }
+
+      const imgEl = overlay.querySelector('img');
+      const positionCardWithinImage = () => {
+        if (!boxEl || boxEl === overlay || !cfg.enabled) return;
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 720;
+        const rect = getContainedImageRect(vw, vh, imgEl?.naturalWidth, imgEl?.naturalHeight);
+        const targetLeft = rect.x + (cfg.boxX / 100) * rect.w;
+        const targetTop = rect.y + (cfg.boxY / 100) * rect.h;
+        const cardW = Math.max(180, Math.min(rect.w * 0.92, rect.w * 0.34, 460));
+
+        boxEl.style.position = 'fixed';
+        boxEl.style.inset = 'auto';
+        boxEl.style.right = 'auto';
+        boxEl.style.bottom = 'auto';
+        boxEl.style.left = `${Math.round(targetLeft)}px`;
+        boxEl.style.top = `${Math.round(targetTop)}px`;
+        boxEl.style.transform = 'translate(-50%, -50%)';
+        boxEl.style.width = `${Math.round(cardW)}px`;
+        boxEl.style.maxWidth = `${Math.round(rect.w * 0.94)}px`;
+        boxEl.style.height = 'auto';
+        boxEl.style.minHeight = '0';
+        boxEl.style.maxHeight = 'none';
+        boxEl.style.margin = '0';
+        boxEl.style.zIndex = '210';
+      };
+
+      if (imgEl) {
+        const targetSrc = (cfg.enabled && cfg.imageUrl) ? cfg.imageUrl : DEFAULT_LOADING_SCREEN_IMG;
+        imgEl.onload = () => {
+          if (cfg.enabled) positionCardWithinImage();
+        };
+        if (imgEl.src !== targetSrc) imgEl.src = targetSrc;
+        imgEl.style.objectFit = cfg.enabled ? 'contain' : '';
+      }
+
+      if (!window._customLoadingResizeBound) {
+        window._customLoadingResizeBound = true;
+        window.addEventListener('resize', () => {
+          const ov = document.getElementById('game-loading-overlay');
+          if (ov && !ov.classList.contains('hidden') && AppState.activeSong?.customLoadingScreen?.enabled) {
+            applyCustomLoadingScreenLayout(AppState.activeSong);
+          }
+        });
+      }
+
+      if (boxEl && boxEl !== overlay) {
+        if (cfg.enabled) {
+          positionCardWithinImage();
+        } else {
+          boxEl.style.position = '';
+          boxEl.style.inset = '';
+          boxEl.style.right = '';
+          boxEl.style.bottom = '';
+          boxEl.style.left = '';
+          boxEl.style.top = '';
+          boxEl.style.transform = '';
+          boxEl.style.width = '';
+          boxEl.style.maxWidth = '';
+          boxEl.style.height = '';
+          boxEl.style.minHeight = '';
+          boxEl.style.maxHeight = '';
+          boxEl.style.margin = '';
+          boxEl.style.zIndex = '';
+        }
+      }
+    }
+
+    function getSongMetadataModalElement() {
+      const byId = document.getElementById('modal-metadata') || document.getElementById('modal-song-metadata');
+      if (byId) return byId;
+      const saveBtn = document.getElementById('btn-meta-save');
+      if (!saveBtn) return null;
+      let node = saveBtn.parentElement;
+      while (node && node !== document.body) {
+        if (node.classList.contains('fixed') || (node.id && /modal/i.test(node.id))) return node;
+        node = node.parentElement;
+      }
+      return saveBtn.closest('div.rounded-2xl, div.rounded-3xl')?.parentElement || null;
+    }
+
+    function ensureMetadataLoadingScreenControls() {
+      const modal = getSongMetadataModalElement();
+      if (!modal || document.getElementById('meta-custom-loading-panel')) return;
+
+      const dialog = modal.firstElementChild || modal;
+      const saveBtn = document.getElementById('btn-meta-save');
+      const actionRow = saveBtn ? saveBtn.parentElement : null;
+      const unlistedChk = document.getElementById('meta-unlisted') || modal.querySelector('input[type="checkbox"]');
+      const unlistedRow = unlistedChk ? (unlistedChk.closest('label, div') || unlistedChk) : null;
+      if (!actionRow && !unlistedRow && !dialog) return;
+
+      const panel = document.createElement('div');
+      panel.id = 'meta-custom-loading-panel';
+      panel.className = 'mt-3 space-y-2.5 rounded-xl border-2 border-cyan-500/50 bg-cyan-950/25 p-3 text-xs';
+      panel.innerHTML = `
+        <label class="flex items-center justify-between gap-2 font-bold text-cyan-200 cursor-pointer">
+          <span>🖼 Custom Loading Screen</span>
+          <input id="meta-loading-enabled" type="checkbox" class="h-4 w-4 accent-cyan-400 cursor-pointer" />
+        </label>
+        <div id="meta-loading-fields" class="hidden space-y-2 pt-2 border-t border-cyan-500/30">
+          <label class="block space-y-1 text-[11px] text-slate-200">
+            <span>Loading Background Image URL (GitHub / Direct PNG/JPG/GIF)</span>
+            <input id="meta-loading-img-url" type="text" placeholder="https://githubusercontent.com"
+              class="w-full rounded-lg border border-slate-600 bg-black px-2.5 py-1.5 text-xs text-white" />
+          </label>
+          <label class="block space-y-1 text-[11px] text-slate-200">
+            <span>Background Color Behind Image</span>
+            <div class="flex items-center gap-2">
+              <input id="meta-loading-bg-color" type="color" value="#000000"
+                class="h-8 w-11 cursor-pointer rounded border border-slate-600 bg-black p-0.5" />
+              <input id="meta-loading-bg-hex" type="text" value="#000000" maxlength="7" placeholder="#000000"
+                class="flex-1 rounded-lg border border-slate-600 bg-black px-2.5 py-1 font-mono-code text-xs text-white uppercase" />
+            </div>
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1 text-[11px] text-slate-200">
+              <span>Loading Box X Position (0–100%)</span>
+              <input id="meta-loading-box-x" type="number" min="0" max="100" step="1" value="50"
+                class="w-full rounded-lg border border-slate-600 bg-black px-2 py-1 text-xs text-white" />
+            </label>
+            <label class="block space-y-1 text-[11px] text-slate-200">
+              <span>Loading Box Y Position (0–100%)</span>
+              <input id="meta-loading-box-y" type="number" min="0" max="100" step="1" value="82"
+                class="w-full rounded-lg border border-slate-600 bg-black px-2 py-1 text-xs text-white" />
+            </label>
+          </div>
+          <p class="text-[10px] text-cyan-300/90">
+            Live preview appears beside this window while enabled. Drag X/Y to position the progress box!
+          </p>
+        </div>
+      `;
+
+      if (actionRow && actionRow.parentElement) {
+        actionRow.parentElement.insertBefore(panel, actionRow);
+      } else if (unlistedRow) {
+        unlistedRow.insertAdjacentElement('afterend', panel);
+      } else {
+        dialog.appendChild(panel);
+      }
+
+      // Build side-by-side 16:9 Live Preview Window next to the Song Metadata dialog
+      let previewBox = document.getElementById('meta-loading-side-preview');
+      if (!previewBox) {
+        previewBox = document.createElement('div');
+        previewBox.id = 'meta-loading-side-preview';
+        previewBox.className = 'hidden fixed z-[145] flex-col rounded-2xl border-2 border-[#00f0ff] bg-[#06040c] shadow-2xl overflow-hidden select-none';
+        previewBox.style.cssText = 'right: 20px; top: 50%; transform: translateY(-50%); width: min(44vw, 560px); aspect-ratio: 16 / 9;';
+        previewBox.innerHTML = `
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#0e152b] border-b border-cyan-500/40 text-[10px] font-display text-cyan-300">
+            <span>LOADING SCREEN LIVE PREVIEW (16:9)</span>
+            <span id="meta-loading-preview-coords" class="font-mono-code text-amber-300">BOX: 50%, 82%</span>
+          </div>
+          <div id="meta-loading-preview-stage" class="relative w-full aspect-video bg-black overflow-hidden">
+            <img id="meta-loading-preview-img" src="${DEFAULT_LOADING_SCREEN_IMG}" alt="Loading Preview"
+              class="absolute inset-0 w-full h-full object-contain" />
+            <div id="meta-loading-preview-card"
+              class="absolute w-[25%] rounded border border-slate-700/90 bg-[#12131a]/90 px-1.5 py-1 shadow-lg text-left space-y-0.5"
+              style="left: 50%; top: 82%; transform: translate(-50%, -50%);">
+              <div id="meta-loading-preview-title" class="font-display text-[5.5px] leading-none text-white truncate">SONG TITLE (120 BPM)</div>
+              <div class="w-full h-1 rounded-full bg-slate-900 overflow-hidden">
+                <div class="h-full w-[68%] bg-gradient-to-r from-[#ff2a85] via-[#ffe600] to-[#00f0ff]"></div>
+              </div>
+              <div class="font-mono-code text-[4.5px] leading-none text-slate-300 truncate">68% • Decoding sprites...</div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(previewBox);
+      }
+
+      const updateSidePreview = () => {
+        const enabled = Boolean(document.getElementById('meta-loading-enabled')?.checked);
+        const fieldsWrap = document.getElementById('meta-loading-fields');
+        const sidePrev = document.getElementById('meta-loading-side-preview');
+        const isModalOpen = modal && !modal.classList.contains('hidden');
+
+        if (fieldsWrap) fieldsWrap.classList.toggle('hidden', !enabled);
+        if (sidePrev) {
+          const showPreview = enabled && isModalOpen;
+          sidePrev.classList.toggle('hidden', !showPreview);
+          sidePrev.classList.toggle('flex', showPreview);
+          // Shift metadata dialog slightly left on desktop so both windows sit side-by-side without overlapping
+          if (dialog) {
+            dialog.style.marginRight = showPreview && window.innerWidth >= 1024 ? 'min(45vw, 570px)' : '';
+          }
+        }
+
+        if (!enabled) return;
+        const rawUrl = document.getElementById('meta-loading-img-url')?.value.trim() || '';
+        const resolvedUrl = rawUrl
+          ? (typeof convertGitHubLinkToRaw === 'function' ? convertGitHubLinkToRaw(rawUrl) : rawUrl)
+          : DEFAULT_LOADING_SCREEN_IMG;
+        const bgColor = normalizeLoadingBgHex(document.getElementById('meta-loading-bg-hex')?.value || document.getElementById('meta-loading-bg-color')?.value);
+        const bx = Math.max(0, Math.min(100, Number(document.getElementById('meta-loading-box-x')?.value) || 0));
+        const by = Math.max(0, Math.min(100, Number(document.getElementById('meta-loading-box-y')?.value) || 0));
+
+        const prevStage = document.getElementById('meta-loading-preview-stage');
+        const prevImg = document.getElementById('meta-loading-preview-img');
+        const prevCard = document.getElementById('meta-loading-preview-card');
+        const prevCoords = document.getElementById('meta-loading-preview-coords');
+        const prevTitle = document.getElementById('meta-loading-preview-title');
+
+        const syncPreviewCardToImage = () => {
+          if (!prevStage || !prevCard) return;
+          const nw = Number(prevImg?.naturalWidth);
+          const nh = Number(prevImg?.naturalHeight);
+          if (Number.isFinite(nw) && Number.isFinite(nh) && nw > 0 && nh > 0) {
+            prevStage.style.aspectRatio = `${nw} / ${nh}`;
+            prevStage.style.maxHeight = '420px';
+          } else {
+            prevStage.style.aspectRatio = '16 / 9';
+          }
+          const sw = prevStage.clientWidth || 560;
+          const sh = prevStage.clientHeight || 315;
+          const rect = getContainedImageRect(sw, sh, nw, nh);
+          const leftPx = rect.x + (bx / 100) * rect.w;
+          const topPx = rect.y + (by / 100) * rect.h;
+          const cardW = Math.max(80, Math.min(rect.w * 0.92, rect.w * 0.34));
+          prevCard.style.left = `${leftPx}px`;
+          prevCard.style.top = `${topPx}px`;
+          prevCard.style.width = `${cardW}px`;
+        };
+
+        if (prevStage) prevStage.style.backgroundColor = bgColor;
+        if (prevImg) {
+          prevImg.onload = syncPreviewCardToImage;
+          if (prevImg.src !== resolvedUrl) prevImg.src = resolvedUrl;
+        }
+        syncPreviewCardToImage();
+        if (prevCoords) prevCoords.textContent = `BOX: ${Math.round(bx)}%, ${Math.round(by)}%`;
+        if (prevTitle && AppState.activeSong) {
+          prevTitle.textContent = `${AppState.activeSong.title || 'TRACK'} (${AppState.activeSong.bpm || 120} BPM)`;
+        }
+      };
+
+      window._updateMetadataLoadingPreview = updateSidePreview;
+
+      const enabledChk = document.getElementById('meta-loading-enabled');
+      const urlInp = document.getElementById('meta-loading-img-url');
+      const bxInp = document.getElementById('meta-loading-box-x');
+      const byInp = document.getElementById('meta-loading-box-y');
+
+      enabledChk.addEventListener('change', updateSidePreview);
+      urlInp.addEventListener('input', updateSidePreview);
+      urlInp.addEventListener('change', () => {
+        if (urlInp.value.trim() && typeof convertGitHubLinkToRaw === 'function') {
+          urlInp.value = convertGitHubLinkToRaw(urlInp.value.trim());
+        }
+        updateSidePreview();
+      });
+      const bgColorInp = document.getElementById('meta-loading-bg-color');
+      const bgHexInp = document.getElementById('meta-loading-bg-hex');
+      if (bgColorInp && bgHexInp) {
+        bgColorInp.addEventListener('input', () => {
+          bgHexInp.value = bgColorInp.value.toUpperCase();
+          updateSidePreview();
+        });
+        bgHexInp.addEventListener('input', () => {
+          const clean = bgHexInp.value.trim();
+          if (/^#?[0-9a-f]{6}$/i.test(clean)) {
+            bgColorInp.value = normalizeLoadingBgHex(clean);
+            updateSidePreview();
+          }
+        });
+        bgHexInp.addEventListener('change', () => {
+          const hex = normalizeLoadingBgHex(bgHexInp.value);
+          bgHexInp.value = hex.toUpperCase();
+          bgColorInp.value = hex;
+          updateSidePreview();
+        });
+      }
+      bxInp.addEventListener('input', updateSidePreview);
+      byInp.addEventListener('input', updateSidePreview);
+      // Watch modal visibility (both class and inline style) so opening/closing updates the side preview
+      const observer = new MutationObserver(() => updateSidePreview());
+      observer.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+
+    function syncMetadataLoadingScreenControls(song = AppState.activeSong) {
+      ensureMetadataLoadingScreenControls();
+      const cfg = normalizeCustomLoadingScreen(song?.customLoadingScreen);
+      const enabledChk = document.getElementById('meta-loading-enabled');
+      const urlInp = document.getElementById('meta-loading-img-url');
+      const bgColorInp = document.getElementById('meta-loading-bg-color');
+      const bgHexInp = document.getElementById('meta-loading-bg-hex');
+      const bxInp = document.getElementById('meta-loading-box-x');
+      const byInp = document.getElementById('meta-loading-box-y');
+      if (enabledChk) enabledChk.checked = cfg.enabled;
+      if (urlInp) urlInp.value = cfg.imageUrl;
+      if (bgColorInp) bgColorInp.value = cfg.bgColor;
+      if (bgHexInp) bgHexInp.value = cfg.bgColor.toUpperCase();
+      if (bxInp) bxInp.value = cfg.boxX;
+      if (byInp) byInp.value = cfg.boxY;
+      if (typeof window._updateMetadataLoadingPreview === 'function') {
+        window._updateMetadataLoadingPreview();
+      }
+    }
+
+    function readMetadataLoadingScreenControls() {
+      const enabled = Boolean(document.getElementById('meta-loading-enabled')?.checked);
+      const rawUrl = document.getElementById('meta-loading-img-url')?.value.trim() || '';
+      const bgColor = normalizeLoadingBgHex(
+        document.getElementById('meta-loading-bg-hex')?.value ||
+        document.getElementById('meta-loading-bg-color')?.value
+      );
+      const bx = Number(document.getElementById('meta-loading-box-x')?.value);
+      const by = Number(document.getElementById('meta-loading-box-y')?.value);
+      return normalizeCustomLoadingScreen({
+        enabled,
+        imageUrl: rawUrl,
+        bgColor,
+        boxX: Number.isFinite(bx) ? bx : 50,
+        boxY: Number.isFinite(by) ? by : 82
+      });
+    }
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.id === 'btn-ed-metadata' || /song\s*metadata/i.test(btn.textContent || '')) {
+    setTimeout(() => syncMetadataLoadingScreenControls(AppState.activeSong), 0);
+  }
+}, true);
+
+(function bindSongMetadataLoadingObserver() {
+  const attachObserver = () => {
+    const metaModalEl = getSongMetadataModalElement();
+    if (!metaModalEl || metaModalEl.dataset.loadingObserverBound === '1') return;
+    metaModalEl.dataset.loadingObserverBound = '1';
+    const metaOpenObserver = new MutationObserver(() => {
+      const isVisible = !metaModalEl.classList.contains('hidden') && metaModalEl.style.display !== 'none';
+      if (isVisible) {
+        syncMetadataLoadingScreenControls(AppState.activeSong);
+      }
+    });
+    metaOpenObserver.observe(metaModalEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    if (!metaModalEl.classList.contains('hidden') && metaModalEl.style.display !== 'none') {
+      syncMetadataLoadingScreenControls(AppState.activeSong);
+    }
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachObserver);
+  } else {
+    attachObserver();
+  }
+})();
+    document.getElementById('btn-meta-save')?.addEventListener('click', () => {
+      if (!AppState.activeSong) return;
+      const cfg = readMetadataLoadingScreenControls();
+      if (cfg.enabled || cfg.imageUrl || cfg.bgColor !== '#000000' || cfg.boxX !== 50 || cfg.boxY !== 82) {
+        AppState.activeSong.customLoadingScreen = cfg;
+      } else {
+        delete AppState.activeSong.customLoadingScreen;
+      }
+      if (typeof window._updateMetadataLoadingPreview === 'function') {
+        setTimeout(() => window._updateMetadataLoadingPreview(), 0);
+      }
+      scheduleStudioDraftSave();
+    });
+function createStudioSnapshot() {
+const s = AppState.activeSong;
+return JSON.stringify({
+title: s.title,
+bpm: s.bpm,
+opponent: s.opponent,
+category: s.category,
+difficultyNum: s.difficultyNum,
+difficultyName: s.difficultyName,        introDuration: Number(s.introDuration) || 0,
         endingDuration: Number(s.endingDuration) || 0,
         skipCountdownAfterIntro: Boolean(s.skipCountdownAfterIntro),
         showUiAfterIntro: s.showUiAfterIntro !== false,
         startIntroNoUi: Boolean(s.startIntroNoUi),
         initialCamPos: s.initialCamPos ? { ...s.initialCamPos } : null,
+        customLoadingScreen: s.customLoadingScreen ? { ...s.customLoadingScreen } : null,
         notes: s.notes,
         events: s.events || [],
         strumLines: s.strumLines || null,
@@ -605,6 +1044,7 @@
       'camera-flash',
       'camera-position',
       'camera-zoom',
+      'add-camera-zoom',
       'character-focus',
       'camera-movement',
       'subtitle',
@@ -614,7 +1054,8 @@
       'pixelate-black',
       'change-shader',
       'icon-change',
-      'strumline-editor'
+      'strumline-editor',
+      'element-flash'
     ]);
 
 
@@ -895,6 +1336,7 @@
       s.showUiAfterIntro = parsed.showUiAfterIntro !== false;
       s.startIntroNoUi = Boolean(parsed.startIntroNoUi);
       s.initialCamPos = parsed.initialCamPos ? { ...parsed.initialCamPos } : null;
+      s.customLoadingScreen = parsed.customLoadingScreen ? { ...parsed.customLoadingScreen } : null;
       s.notes = parsed.notes || [];
       s.events = parsed.events || [];
       if (parsed.strumLines) s.strumLines = parsed.strumLines;
@@ -1506,6 +1948,11 @@
             if (typeof EventSoundController !== 'undefined') EventSoundController.stopAll();
           }
           EditorState.activeTab = tab;
+          if (tab === 'chart') {
+            EditorState.previewFocusCharacterId = null;
+          } else if (tab === 'char' && typeof focusPreviewAndGameplayCameraOnCharacter === 'function') {
+            focusPreviewAndGameplayCameraOnCharacter(EditorState.selectedCharTarget || 'opponent');
+          }
           if (typeof syncChartCharPreviewVisibility === 'function') syncChartCharPreviewVisibility();
 
           ALL_STUDIO_TABS.forEach(t => {
@@ -4035,7 +4482,7 @@ applyFnfIconEditorLayout();
         headers.appendChild(header);
       });
       const eventHeader = document.createElement('div');
-      eventHeader.className = 'w-[56px] min-w-[56px] max-w-[56px] shrink-0 text-center border-l-2 border-amber-400/70 text-amber-300';
+      eventHeader.className = 'sticky right-0 z-20 bg-[#120e24] w-[56px] min-w-[56px] max-w-[56px] shrink-0 text-center border-l-2 border-amber-400/70 text-amber-300 shadow-[-4px_0_10px_rgba(0,0,0,0.65)]';
       eventHeader.innerHTML = '<div class="px-1 pt-1.5 font-bold">EVENTS</div><div class="py-1 text-[10px]">●</div>';
       headers.appendChild(eventHeader);
       syncIconTargetOptions();
@@ -4346,20 +4793,21 @@ applyFnfIconEditorLayout();
       'saw-attack': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/sawAttack.png',
       'change-shader': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/shader.png',
       'strumline-editor': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Strumline%20Editor.png',
-      'icon-change': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Change%20defaultCamZoom.png'
+      'icon-change': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Change%20defaultCamZoom.png',
+      '__unknown__': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Unknown.png'
     };
 
     const loadedEventIconCache = {};
     function getCodenameEventIcon(type) {
-      const url = CODENAME_EVENT_ICONS[type];
-      if (!url) return null;
-      if (!loadedEventIconCache[type]) {
+      const key = CODENAME_EVENT_ICONS[type] ? type : '__unknown__';
+      const url = CODENAME_EVENT_ICONS[key];
+      if (!loadedEventIconCache[key]) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.src = url;
-        loadedEventIconCache[type] = img;
+        loadedEventIconCache[key] = img;
       }
-      return loadedEventIconCache[type];
+      return loadedEventIconCache[key];
     }
     Object.keys(CODENAME_EVENT_ICONS).forEach(getCodenameEventIcon);
 
@@ -4382,7 +4830,7 @@ applyFnfIconEditorLayout();
           return { url: iconCfg.image, img, isSheet, side: targetId };
         }
       }
-      const fallbackUrl = CODENAME_EVENT_ICONS[ev?.type] || CODENAME_EVENT_ICONS['play-animation'];
+      const fallbackUrl = CODENAME_EVENT_ICONS[ev?.type] || CODENAME_EVENT_ICONS['__unknown__'];
       return { url: fallbackUrl, img: getCodenameEventIcon(ev?.type), isSheet: false, side: null };
     }
 
@@ -4447,6 +4895,11 @@ applyFnfIconEditorLayout();
         colorName: 'Emerald',
         label: 'Camera Zoom Tween Duration'
       },
+      'add-camera-zoom': {
+        color: '#fbbf24',
+        colorName: 'Amber',
+        label: 'Add Camera Zoom Return Duration'
+      },
       'saw-attack': {
         color: '#ff3355',
         colorName: 'Red',
@@ -4476,6 +4929,11 @@ applyFnfIconEditorLayout();
         color: '#fb923c',
         colorName: 'Orange',
         label: 'Strumline Position / Opacity Tween'
+      },
+      'element-flash': {
+        color: '#38bdf8',
+        colorName: 'Sky Blue',
+        label: 'Element Flash Fade-Out Time'
       }
     };
 
@@ -4604,6 +5062,11 @@ applyFnfIconEditorLayout();
         if (ev.editOpacity && Number(ev.opacitySpeed) > 0 && ev.opacityEase !== 'instant') {
           segments.push({ color: '#00f0ff', colorName: 'Cyan', label: 'Strumline Opacity Time', durationMs: Number(ev.opacitySpeed) * 1000 });
         }
+      } else if (ev.type === 'element-flash') {
+        const durSec = Number(ev.duration);
+        if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant') {
+          segments.push({ ...EVENT_TIMELINE_META['element-flash'], durationMs: durSec * 1000 });
+        }
       } else if (ev.type === 'icon-change' && ev.changeHealthbarOpacity) {
         const durSec = Number(ev.hbDuration);
         if (Number.isFinite(durSec) && durSec > 0 && ev.hbEase !== 'instant') {
@@ -4708,7 +5171,7 @@ applyFnfIconEditorLayout();
             durationMs: panSec * 1000
           });
         }
-      } else if (ev.type === 'camera-position' || ev.type === 'camera-zoom') {
+      } else if (ev.type === 'camera-position' || ev.type === 'camera-zoom' || ev.type === 'add-camera-zoom') {
         const durSec = Number(ev.duration);
         if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant' && ev.ease !== 'classic') {
           segments.push({
@@ -5303,6 +5766,8 @@ applyFnfIconEditorLayout();
                           ? 'Camera Position'
                           : currentEvent.type === 'camera-zoom'
                             ? 'Camera Zoom'
+                            : currentEvent.type === 'add-camera-zoom'
+                              ? 'Add Camera Zoom'
                             : currentEvent.type === 'saw-attack'
                               ? 'Sawblade Attack (QT)'
                               : currentEvent.type === 'cover-slide'
@@ -5313,7 +5778,9 @@ applyFnfIconEditorLayout();
                                     ? 'Icon Change'
                                     : currentEvent.type === 'strumline-editor'
                                       ? 'Strumline Editor'
-                                      : 'Play Animation';
+                                      : currentEvent.type === 'element-flash'
+                                        ? 'Element Flash'
+                                        : 'Play Animation';
 
       const typeSwitch = document.createElement('select');
       typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
@@ -5330,12 +5797,14 @@ applyFnfIconEditorLayout();
         <option value="camera-flash">Camera Flash</option>
         <option value="camera-position">Camera Position</option>
         <option value="camera-zoom">Camera Zoom</option>
+        <option value="add-camera-zoom">Add Camera Zoom</option>
         <option value="character-focus">Character Focus</option>
         <option value="subtitle">Subtitle</option>
         <option value="stage-event">Stage Event</option>
         <option value="saw-attack">Sawblade Attack (QT)</option>
         <option value="icon-change">Icon Change</option>
         <option value="strumline-editor">Strumline Editor</option>
+        <option value="element-flash">Element Flash</option>
       `;
       typeSwitch.value = currentEvent.type;
       typeSwitch.addEventListener('change', () => {
@@ -5404,6 +5873,10 @@ applyFnfIconEditorLayout();
         delete currentEvent.videoTime;
         delete currentEvent.x;
         delete currentEvent.y;
+        delete currentEvent.useCharacterPos;
+        delete currentEvent.targetCharacterId;
+        delete currentEvent.charOffsetX;
+        delete currentEvent.charOffsetY;
         delete currentEvent.zoom;
         delete currentEvent.ease;
         delete currentEvent.mirrorLensEnabled;
@@ -5472,7 +5945,24 @@ applyFnfIconEditorLayout();
         delete currentEvent.opacity;
         delete currentEvent.opacityEase;
         delete currentEvent.opacitySpeed;
-        if (currentEvent.type === 'icon-change') {
+        delete currentEvent.flashOpacity;
+        if (currentEvent.type === 'element-flash') {
+          const stageItems = (song.customStage && Array.isArray(song.customStage.items) && song.customStage.items.length)
+            ? song.customStage.items
+            : createDefaultStageData(song).items;
+          currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+          currentEvent.stageItemName = stageItems[0] ? (stageItems[0].name || '') : '';
+          currentEvent.stageItemIndex = stageItems[0] ? 0 : -1;
+          currentEvent.flashMultiEnabled = false;
+          currentEvent.flashTargetIds = stageItems[0] ? [stageItems[0].id] : [];
+          currentEvent.flashColorEnabled = false;
+          currentEvent.flashColor = '#ffffff';
+          currentEvent.flashRandomColorEnabled = false;
+          currentEvent.flashRandomColors = ['#ff2a85', '#00f0ff', '#ffe600', '#26ff6b'];
+          currentEvent.flashOpacity = 1;
+          currentEvent.duration = 0.8;
+          currentEvent.ease = 'linear';
+        } else if (currentEvent.type === 'icon-change') {
           const allLines = getSongStrumLines(song);
           currentEvent.changeIcon = true;
           currentEvent.targetIconLineId = allLines[0]?.id || 'opponent';
@@ -5549,11 +6039,13 @@ applyFnfIconEditorLayout();
           currentEvent.aboveVideoEvents = false;
           currentEvent.disableAfter = false;
         } else if (currentEvent.type === 'camera-zoom') {
-
-
           currentEvent.zoom = 1.0;
           currentEvent.duration = 0.5;
           currentEvent.ease = 'quadInOut';
+        } else if (currentEvent.type === 'add-camera-zoom') {
+          currentEvent.zoom = 0.03;
+          currentEvent.duration = 0.35;
+          currentEvent.ease = 'quadOut';
         } else if (currentEvent.type === 'subtitle') {
           currentEvent.text = '';
           currentEvent.duration = 2.0;
@@ -6503,10 +6995,13 @@ applyFnfIconEditorLayout();
         const focusSelect = document.createElement('select');
         focusSelect.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
 
-        const centerOpt = document.createElement('option');
-        centerOpt.value = 'center';
-        centerOpt.textContent = 'Center (Stage Middle)';
-        focusSelect.appendChild(centerOpt);
+        const isV2Cam = !isLegacyCameraSystem(song);
+        if (!isV2Cam) {
+          const centerOpt = document.createElement('option');
+          centerOpt.value = 'center';
+          centerOpt.textContent = 'Center (Stage Middle)';
+          focusSelect.appendChild(centerOpt);
+        }
 
         lines.forEach((line, index) => {
           const opt = document.createElement('option');
@@ -6515,7 +7010,10 @@ applyFnfIconEditorLayout();
           focusSelect.appendChild(opt);
         });
 
-        focusSelect.value = currentEvent.lineId === 'center'
+        if (isV2Cam && currentEvent.lineId === 'center') {
+          currentEvent.lineId = lines[0]?.id || 'opponent';
+        }
+        focusSelect.value = (!isV2Cam && currentEvent.lineId === 'center')
           ? 'center'
           : (lines.some(l => l.id === currentEvent.lineId) ? currentEvent.lineId : lines[0].id);
 
@@ -6613,7 +7111,8 @@ applyFnfIconEditorLayout();
         });
       } else if (
         currentEvent.type === 'camera-position' ||
-        currentEvent.type === 'camera-zoom'
+        currentEvent.type === 'camera-zoom' ||
+        currentEvent.type === 'add-camera-zoom'
       ) {
         const makeCamNum = (labelText, key, defaultVal, attrs = {}) => {
           const wrap = document.createElement('label');
@@ -6692,10 +7191,106 @@ applyFnfIconEditorLayout();
         if (currentEvent.type === 'camera-movement') {
           formBody.appendChild(makeStrumlineSelect('Target Character'));
         } else if (currentEvent.type === 'camera-position') {
-          formBody.append(
-            makeCamNum('Camera X', 'x', 640, { step: '10' }),
-            makeCamNum('Camera Y', 'y', 360, { step: '10' })
-          );
+          const resolveCharCamCoords = (targetId) => {
+            if (!isLegacyCameraSystem(song)) {
+              const id = targetId && targetId !== 'center' ? targetId : 'opponent';
+              const pt = getCharacterCameraFocusPoint(song, id);
+              return { x: Math.round(pt.x), y: Math.round(pt.y) };
+            }
+            const targetLine = lines.find(l => l.id === targetId);
+            const camPositions = song?.customStage?.cameraPositions || {};
+            let key = 'center';
+            if (targetId === 'player' || targetLine?.attachment === 'player') key = 'player';
+            else if (targetId === 'opponent' || targetLine?.attachment === 'opponent') key = 'opponent';
+            const pos = camPositions[targetId] || camPositions[key] || camPositions.center || { x: 640, y: 360 };
+            return { x: Math.round(Number(pos.x) || 640), y: Math.round(Number(pos.y) || 360) };
+          };
+
+          const useCharLbl = document.createElement('label');
+          useCharLbl.className = 'flex items-center gap-2 text-xs font-bold text-cyan-200 cursor-pointer';
+          const useCharChk = document.createElement('input');
+          useCharChk.type = 'checkbox';
+          useCharChk.checked = Boolean(currentEvent.useCharacterPos);
+          useCharChk.className = 'h-4 w-4 accent-cyan-400';
+          useCharLbl.append(useCharChk, document.createTextNode('Use Character Camera Position?'));
+
+          const charPickWrap = document.createElement('label');
+          charPickWrap.className = `block space-y-1 text-xs text-slate-200${useCharChk.checked ? '' : ' hidden'}`;
+          charPickWrap.appendChild(document.createTextNode('Target Character'));
+          const charPickSel = document.createElement('select');
+          charPickSel.className = 'w-full rounded-md border border-cyan-500/70 bg-black px-2 py-1 text-xs text-white';
+
+          if (isLegacyCameraSystem(song)) {
+            const centerOpt = document.createElement('option');
+            centerOpt.value = 'center';
+            centerOpt.textContent = 'Center (Stage Middle)';
+            charPickSel.appendChild(centerOpt);
+          }
+          lines.forEach((line, index) => {
+            const opt = document.createElement('option');
+            opt.value = line.id;
+            opt.textContent = formatStrumLineLabel(line, index);
+            charPickSel.appendChild(opt);
+          });
+
+          const defaultTarget = currentEvent.targetCharacterId || lines[0]?.id || 'opponent';
+          charPickSel.value = (isLegacyCameraSystem(song) && defaultTarget === 'center')
+            ? 'center'
+            : (lines.some(l => l.id === defaultTarget) ? defaultTarget : (lines[0]?.id || 'opponent'));
+          if (useCharChk.checked) currentEvent.targetCharacterId = charPickSel.value;
+
+          const xFieldWrap = makeCamNum('Camera X', 'x', 640, { step: '10' });
+          const yFieldWrap = makeCamNum('Camera Y', 'y', 360, { step: '10' });
+          const xInp = xFieldWrap.querySelector('input');
+          const yInp = yFieldWrap.querySelector('input');
+
+          const offsetRow = document.createElement('div');
+          offsetRow.className = `grid grid-cols-2 gap-1.5${useCharChk.checked ? '' : ' hidden'}`;
+          const offXWrap = makeCamNum('Extra Offset X', 'charOffsetX', 0, { step: '5' });
+          const offYWrap = makeCamNum('Extra Offset Y', 'charOffsetY', 0, { step: '5' });
+          offsetRow.append(offXWrap, offYWrap);
+
+          const syncCoordsFromChar = () => {
+            const base = resolveCharCamCoords(charPickSel.value);
+            const ox = Number.isFinite(Number(currentEvent.charOffsetX)) ? Number(currentEvent.charOffsetX) : 0;
+            const oy = Number.isFinite(Number(currentEvent.charOffsetY)) ? Number(currentEvent.charOffsetY) : 0;
+            currentEvent.x = base.x + ox;
+            currentEvent.y = base.y + oy;
+            if (xInp) xInp.value = currentEvent.x;
+            if (yInp) yInp.value = currentEvent.y;
+          };
+
+          if (useCharChk.checked) {
+            syncCoordsFromChar();
+          }
+
+          useCharChk.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.useCharacterPos = useCharChk.checked;
+            charPickWrap.classList.toggle('hidden', !useCharChk.checked);
+            offsetRow.classList.toggle('hidden', !useCharChk.checked);
+            if (useCharChk.checked) {
+              currentEvent.targetCharacterId = charPickSel.value;
+              syncCoordsFromChar();
+            }
+            scheduleStudioDraftSave();
+          });
+
+          charPickSel.addEventListener('change', () => {
+            recordStudioHistory();
+            currentEvent.targetCharacterId = charPickSel.value;
+            syncCoordsFromChar();
+            scheduleStudioDraftSave();
+          });
+
+          [offXWrap.querySelector('input'), offYWrap.querySelector('input')].forEach(inp => {
+            if (!inp) return;
+            inp.addEventListener('input', () => { if (useCharChk.checked) syncCoordsFromChar(); });
+            inp.addEventListener('change', () => { if (useCharChk.checked) syncCoordsFromChar(); });
+          });
+
+          charPickWrap.appendChild(charPickSel);
+          formBody.append(useCharLbl, charPickWrap, offsetRow, xFieldWrap, yFieldWrap);
         } else if (currentEvent.type === 'camera-zoom') {
           const zoomLevelWrap = makeCamNum('Zoom Level (0.2–5.0)', 'zoom', 1.0, { min: '0.2', max: '5', step: '0.05' });
           zoomLevelWrap.classList.toggle('hidden', Boolean(currentEvent.mirrorLensDisable));
@@ -6777,10 +7372,19 @@ applyFnfIconEditorLayout();
           mirrorDisableLbl.append(mirrorDisableChk, document.createTextNode('Disable Lens Warp (No Camera Zoom)'));
           mirrorBox.append(mirrorToggleLbl, mirrorDisableLbl, mirrorBody);
           formBody.appendChild(mirrorBox);
+        } else if (currentEvent.type === 'add-camera-zoom') {
+          formBody.appendChild(
+            makeCamNum('Zoom Amount (+ = zoom in, - = zoom out)', 'zoom', 0.03, { min: '-2', max: '3', step: '0.01' })
+          );
         }
 
         formBody.append(
-          makeCamNum('Duration (seconds, 0 = instant)', 'duration', 0.5, { min: '0', max: '30', step: '0.05' }),
+          makeCamNum(
+            currentEvent.type === 'add-camera-zoom' ? 'Return Time (seconds)' : 'Duration (seconds, 0 = instant)',
+            'duration',
+            currentEvent.type === 'add-camera-zoom' ? 0.35 : 0.5,
+            { min: '0', max: '30', step: '0.05' }
+          ),
           easeWrap
         );
       } else if (currentEvent.type === 'blackout') {
@@ -8505,8 +9109,327 @@ formBody.appendChild(shaderContainer);
     ])
   );
   formBody.appendChild(box);
-}
+} else if (currentEvent.type === 'element-flash') {
+  const container = document.createElement('div');
+  container.className = 'max-h-[260px] space-y-2.5 overflow-y-auto pr-1';
+
+  if (!song.customStage || !Array.isArray(song.customStage.items)) {
+    song.customStage = createDefaultStageData(song);
+  }
+  const stageItems = song.customStage.items;
+  const stageGroups = Array.isArray(song.customStage.groups) ? song.customStage.groups : [];
+
+  const isValidGroup = stageGroups.some(g => `group:${g.id}` === currentEvent.stageItemId);
+  const isValidItem = stageItems.some(it => it.id === currentEvent.stageItemId);
+  if (!isValidGroup && !isValidItem) {
+    currentEvent.stageItemId = stageItems[0] ? stageItems[0].id : '';
+  }
+  if (!Array.isArray(currentEvent.flashTargetIds)) {
+    currentEvent.flashTargetIds = currentEvent.stageItemId ? [currentEvent.stageItemId] : [];
+  }
+  if (!Array.isArray(currentEvent.flashRandomColors) || !currentEvent.flashRandomColors.length) {
+    currentEvent.flashRandomColors = ['#ff2a85', '#00f0ff', '#ffe600', '#26ff6b'];
+  }
+
+  // 1. Multi-Element Toggle
+  const multiLbl = document.createElement('label');
+  multiLbl.className = 'flex items-center gap-2 text-xs font-bold text-cyan-200 cursor-pointer';
+  const multiChk = document.createElement('input');
+  multiChk.type = 'checkbox';
+  multiChk.checked = Boolean(currentEvent.flashMultiEnabled);
+  multiChk.className = 'h-4 w-4 accent-cyan-400';
+  multiLbl.append(multiChk, document.createTextNode('Flash Multiple Elements'));
+  container.appendChild(multiLbl);
+
+  // Single Target Dropdown
+  const targetWrap = document.createElement('label');
+  targetWrap.className = `block space-y-1 text-xs text-slate-200${multiChk.checked ? ' hidden' : ''}`;
+  targetWrap.appendChild(document.createTextNode('Target Stage Element / Group'));
+  const targetSel = document.createElement('select');
+  targetSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1.5 text-xs text-white';
+
+  if (stageGroups.length > 0) {
+    const grpOg = document.createElement('optgroup');
+    grpOg.label = 'Groups';
+    stageGroups.forEach(grp => {
+      const opt = document.createElement('option');
+      opt.value = `group:${grp.id}`;
+      opt.textContent = `📁 ${grp.name || 'Unnamed Group'}`;
+      grpOg.appendChild(opt);
+    });
+    targetSel.appendChild(grpOg);
+  }
+
+  const itemOg = document.createElement('optgroup');
+  itemOg.label = 'Stage Elements';
+  stageItems.forEach((it, idx) => {
+    const opt = document.createElement('option');
+    opt.value = it.id;
+    opt.textContent = it.name || `${it.type || 'Element'} #${idx + 1}`;
+    itemOg.appendChild(opt);
+  });
+  targetSel.appendChild(itemOg);
+
+  targetSel.value = currentEvent.stageItemId;
+  targetSel.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.stageItemId = targetSel.value;
+    if (targetSel.value.startsWith('group:')) {
+      const grp = stageGroups.find(g => `group:${g.id}` === targetSel.value);
+      currentEvent.stageItemName = grp ? grp.name : '';
+      currentEvent.stageItemIndex = -1;
+    } else {
+      const idx = stageItems.findIndex(it => it.id === targetSel.value);
+      const it = idx >= 0 ? stageItems[idx] : null;
+      currentEvent.stageItemName = it ? (it.name || '') : '';
+      currentEvent.stageItemIndex = idx;
+    }
+    scheduleStudioDraftSave();
+  });
+  targetWrap.appendChild(targetSel);
+  container.appendChild(targetWrap);
+
+  // Multi-Element Checklist
+  const multiWrap = document.createElement('div');
+  multiWrap.className = `space-y-1.5 rounded-md border border-cyan-500/40 bg-black/60 p-2${multiChk.checked ? '' : ' hidden'}`;
+  const multiHeader = document.createElement('div');
+  multiHeader.className = 'flex items-center justify-between text-[11px] font-bold text-cyan-300';
+  multiHeader.innerHTML = `<span>Select Elements (${currentEvent.flashTargetIds.length})</span>`;
+
+  const quickBtns = document.createElement('div');
+  quickBtns.className = 'flex gap-1';
+  const selAllBtn = document.createElement('button');
+  selAllBtn.type = 'button';
+  selAllBtn.className = 'rounded bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-200';
+  selAllBtn.textContent = 'All';
+  selAllBtn.addEventListener('click', () => {
+    recordStudioHistory();
+    currentEvent.flashTargetIds = stageItems.map(it => it.id);
+    scheduleStudioDraftSave();
+    renderCodenameEventPopover();
+  });
+  const clrAllBtn = document.createElement('button');
+  clrAllBtn.type = 'button';
+  clrAllBtn.className = 'rounded bg-slate-800 hover:bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-200';
+  clrAllBtn.textContent = 'None';
+  clrAllBtn.addEventListener('click', () => {
+    recordStudioHistory();
+    currentEvent.flashTargetIds = [];
+    scheduleStudioDraftSave();
+    renderCodenameEventPopover();
+  });
+  quickBtns.append(selAllBtn, clrAllBtn);
+  multiHeader.appendChild(quickBtns);
+
+  const multiList = document.createElement('div');
+  multiList.className = 'max-h-24 overflow-y-auto space-y-1 pr-1';
+  stageItems.forEach((it, idx) => {
+    const rowLbl = document.createElement('label');
+    rowLbl.className = 'flex items-center gap-1.5 text-[11px] text-slate-200 cursor-pointer hover:text-white';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.checked = currentEvent.flashTargetIds.includes(it.id);
+    chk.className = 'h-3.5 w-3.5 accent-cyan-400';
+    chk.addEventListener('change', () => {
+      recordStudioHistory();
+      if (chk.checked) {
+        if (!currentEvent.flashTargetIds.includes(it.id)) currentEvent.flashTargetIds.push(it.id);
+      } else {
+        currentEvent.flashTargetIds = currentEvent.flashTargetIds.filter(id => id !== it.id);
+      }
+      multiHeader.firstElementChild.textContent = `Select Elements (${currentEvent.flashTargetIds.length})`;
+      scheduleStudioDraftSave();
+    });
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'truncate';
+    nameSpan.textContent = `${it.name || `Element #${idx + 1}`} (${it.type})`;
+    rowLbl.append(chk, nameSpan);
+    multiList.appendChild(rowLbl);
+  });
+  multiWrap.append(multiHeader, multiList);
+  container.appendChild(multiWrap);
+
+  multiChk.addEventListener('change', () => {
+    recordStudioHistory();
+    currentEvent.flashMultiEnabled = multiChk.checked;
+    if (multiChk.checked && !currentEvent.flashTargetIds.length && currentEvent.stageItemId) {
+      currentEvent.flashTargetIds = [currentEvent.stageItemId];
+    }
+    targetWrap.classList.toggle('hidden', multiChk.checked);
+    multiWrap.classList.toggle('hidden', !multiChk.checked);
+    scheduleStudioDraftSave();
+  });
+
+  // 2. Set Element Color Toggle + Nested Random Color List Toggle
+  const colorBox = document.createElement('div');
+  colorBox.className = 'space-y-2 rounded-md border border-purple-500/40 bg-black/50 p-2';
+
+  const colorToggleLbl = document.createElement('label');
+  colorToggleLbl.className = 'flex items-center gap-2 text-xs font-bold text-purple-200 cursor-pointer';
+  const colorToggleChk = document.createElement('input');
+  colorToggleChk.type = 'checkbox';
+  colorToggleChk.checked = Boolean(currentEvent.flashColorEnabled);
+  colorToggleChk.className = 'h-4 w-4 accent-purple-400';
+  colorToggleLbl.append(colorToggleChk, document.createTextNode('Set Element Color'));
+  colorBox.appendChild(colorToggleLbl);
+
+  const colorBody = document.createElement('div');
+  colorBody.className = `space-y-2 pl-2 border-l-2 border-purple-500/40${colorToggleChk.checked ? '' : ' hidden'}`;
+
+  const singleColorWrap = document.createElement('div');
+  singleColorWrap.className = `space-y-1 text-xs text-slate-200${currentEvent.flashRandomColorEnabled ? ' hidden' : ''}`;
+  singleColorWrap.append(
+    document.createTextNode('Flash Color'),
+    createFlexibleColorControl(currentEvent.flashColor || '#ffffff', '#ffffff', val => {
+      currentEvent.flashColor = val;
+    })
+  );
+  colorBody.appendChild(singleColorWrap);
+
+  const rndToggleLbl = document.createElement('label');
+  rndToggleLbl.className = 'flex items-center gap-2 text-xs font-bold text-amber-200 cursor-pointer';
+  const rndToggleChk = document.createElement('input');
+  rndToggleChk.type = 'checkbox';
+  rndToggleChk.checked = Boolean(currentEvent.flashRandomColorEnabled);
+  rndToggleChk.className = 'h-4 w-4 accent-amber-400';
+  rndToggleLbl.append(rndToggleChk, document.createTextNode('Random Color List'));
+  colorBody.appendChild(rndToggleLbl);
+
+  const rndListWrap = document.createElement('div');
+  rndListWrap.className = `space-y-1.5${rndToggleChk.checked ? '' : ' hidden'}`;
+  const rndHint = document.createElement('div');
+  rndHint.className = 'text-[10px] text-slate-400';
+  rndHint.textContent = 'Picks 1 random color per trigger and applies it to all selected elements:';
+  rndListWrap.appendChild(rndHint);
+
+  const swatchesContainer = document.createElement('div');
+  swatchesContainer.className = 'space-y-1 max-h-24 overflow-y-auto pr-1';
+
+  const rebuildSwatches = () => {
+    swatchesContainer.replaceChildren();
+    currentEvent.flashRandomColors.forEach((hex, idx) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const colorCtrl = createFlexibleColorControl(hex, '#ffffff', val => {
+        currentEvent.flashRandomColors[idx] = val;
+      }, true);
+      const remBtn = document.createElement('button');
+      remBtn.type = 'button';
+      remBtn.className = 'rounded bg-rose-900/70 hover:bg-rose-700 px-1.5 py-0.5 text-[10px] text-white';
+      remBtn.textContent = '✕';
+      remBtn.disabled = currentEvent.flashRandomColors.length <= 1;
+      remBtn.addEventListener('click', () => {
+        if (currentEvent.flashRandomColors.length <= 1) return;
+        recordStudioHistory();
+        currentEvent.flashRandomColors.splice(idx, 1);
+        scheduleStudioDraftSave();
+        rebuildSwatches();
+      });
+      row.append(colorCtrl, remBtn);
+swatchesContainer.appendChild(row);
+});
+};
+rebuildSwatches();
+const addColorBtn = document.createElement('button');
+addColorBtn.type = 'button';
+addColorBtn.className = 'w-full rounded border border-amber-500/60 bg-amber-950/50 hover:bg-amber-900/60 py-1 text-[11px] font-bold text-amber-200';
+addColorBtn.textContent = '+ Add Color to List';
+addColorBtn.addEventListener('click', () => {
+recordStudioHistory();
+const palette = ['#ff2a85', '#00f0ff', '#ffe600', '#26ff6b', '#a855f7', '#ff6b2b'];
+currentEvent.flashRandomColors.push(palette[currentEvent.flashRandomColors.length % palette.length]);
 scheduleStudioDraftSave();
+rebuildSwatches();
+});
+rndListWrap.append(swatchesContainer, addColorBtn);
+colorBody.appendChild(rndListWrap);
+colorBox.appendChild(colorBody);
+container.appendChild(colorBox);
+colorToggleChk.addEventListener('change', () => {
+recordStudioHistory();
+currentEvent.flashColorEnabled = colorToggleChk.checked;
+colorBody.classList.toggle('hidden', !colorToggleChk.checked);
+scheduleStudioDraftSave();
+});
+rndToggleChk.addEventListener('change', () => {
+recordStudioHistory();
+currentEvent.flashRandomColorEnabled = rndToggleChk.checked;
+singleColorWrap.classList.toggle('hidden', rndToggleChk.checked);
+rndListWrap.classList.toggle('hidden', !rndToggleChk.checked);
+scheduleStudioDraftSave();
+});
+// 3. Peak Opacity, Fade Out Time & Ease
+const peakWrap = document.createElement('label');
+peakWrap.className = 'block space-y-1 text-xs text-slate-200';
+peakWrap.appendChild(document.createTextNode('Flash Peak Opacity (0–1, default 1)'));
+const peakInp = document.createElement('input');
+peakInp.type = 'number';
+peakInp.min = '0';
+peakInp.max = '1';
+peakInp.step = '0.05';
+peakInp.value = Number.isFinite(Number(currentEvent.flashOpacity)) ? currentEvent.flashOpacity : 1;
+peakInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+peakInp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+peakInp.addEventListener('input', () => {
+const v = parseFloat(peakInp.value);
+if (Number.isFinite(v)) currentEvent.flashOpacity = Math.max(0, Math.min(1, v));
+});
+peakInp.addEventListener('change', () => {
+const v = parseFloat(peakInp.value);
+currentEvent.flashOpacity = Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+peakInp.value = currentEvent.flashOpacity;
+scheduleStudioDraftSave();
+});
+peakWrap.appendChild(peakInp);
+const durWrap = document.createElement('label');
+durWrap.className = 'block space-y-1 text-xs text-slate-200';
+durWrap.appendChild(document.createTextNode('Fade Out Time (seconds, 0–99)'));
+const durInp = document.createElement('input');
+durInp.type = 'number';
+durInp.min = '0';
+durInp.max = '99';
+durInp.step = '0.05';
+durInp.value = Number.isFinite(Number(currentEvent.duration)) ? currentEvent.duration : 0.8;
+durInp.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+durInp.addEventListener('focus', () => recordStudioHistory(), { once: true });
+durInp.addEventListener('input', () => {
+const v = parseFloat(durInp.value);
+if (Number.isFinite(v)) currentEvent.duration = Math.max(0, Math.min(99, v));
+});
+durInp.addEventListener('change', () => {
+const v = parseFloat(durInp.value);
+currentEvent.duration = Number.isFinite(v) ? Math.max(0, Math.min(99, v)) : 0.8;
+durInp.value = currentEvent.duration;
+scheduleStudioDraftSave();
+});
+durWrap.appendChild(durInp);
+const easeWrap = document.createElement('label');
+easeWrap.className = 'block space-y-1 text-xs text-slate-200';
+easeWrap.appendChild(document.createTextNode('Fade Out Ease'));
+const easeSel = document.createElement('select');
+easeSel.className = 'w-full rounded-md border border-slate-500 bg-black px-2 py-1 text-xs text-white';
+[
+['linear', 'Linear'], ['instant', 'Instant'],
+['quadIn', 'Quad In'], ['quadOut', 'Quad Out'], ['quadInOut', 'Quad In/Out'],
+['cubeIn', 'Cube In'], ['cubeOut', 'Cube Out'], ['cubeInOut', 'Cube In/Out'],
+['sineIn', 'Sine In'], ['sineOut', 'Sine Out'], ['sineInOut', 'Sine In/Out'],
+['expoIn', 'Expo In'], ['expoOut', 'Expo Out'], ['expoInOut', 'Expo In/Out']
+].forEach(([v, t]) => {
+const o = document.createElement('option');
+o.value = v;
+o.textContent = t;
+easeSel.appendChild(o);
+});
+easeSel.value = currentEvent.ease || 'linear';
+easeSel.addEventListener('change', () => {
+recordStudioHistory();
+currentEvent.ease = easeSel.value;
+scheduleStudioDraftSave();
+});
+easeWrap.appendChild(easeSel);
+container.append(peakWrap, durWrap, easeWrap);
+formBody.appendChild(container);
+}scheduleStudioDraftSave();
       clampCodenameEventPopoverPosition();
     }
 
@@ -9061,6 +9984,87 @@ scheduleStudioDraftSave();
       activateTab('strums');
     }
 
+    let _isOpeningEditorWithLoading = false;
+
+    async function openChartEditorWithLoading(song = AppState.activeSong) {
+      if (!song || _isOpeningEditorWithLoading) return;
+
+      // If an unprompted recovery draft exists, show the prompt immediately with NO loading screen
+      if (typeof promptToRestoreStudioDraft === 'function' && promptToRestoreStudioDraft()) {
+        return;
+      }
+
+      _isOpeningEditorWithLoading = true;
+
+      const overlay = document.getElementById('game-loading-overlay');
+      const songLabel = document.getElementById('game-loading-song');
+      const detailEl = document.getElementById('game-loading-detail');
+      const barEl = document.getElementById('game-loading-bar');
+
+      if (overlay && overlay.parentElement !== document.body) {
+        document.body.appendChild(overlay);
+      }
+      if (typeof applyCustomLoadingScreenLayout === 'function') {
+        applyCustomLoadingScreenLayout(song);
+      }
+
+      const setEditorLoadUI = (pct, msg) => {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+          overlay.style.position = 'fixed';
+          overlay.style.inset = '0';
+          overlay.style.zIndex = '200';
+          overlay.style.display = 'flex';
+        }
+        if (songLabel) songLabel.textContent = `CHART EDITOR • ${song.title || 'TRACK'} (${song.bpm || 120} BPM)`;
+        if (detailEl) detailEl.textContent = `${clamped}% • ${msg || 'Loading'}`;
+        if (barEl) barEl.style.width = `${clamped}%`;
+      };
+
+      try {
+        if (typeof MediaController !== 'undefined') MediaController.stopAll();
+        if (typeof GameState !== 'undefined' && GameState.running) {
+          GameState.running = false;
+          GameState.paused = false;
+        }
+
+        setEditorLoadUI(5, `Preparing ${song.title || 'chart'} assets...`);
+        await new Promise(r => requestAnimationFrame(r));
+
+        if (typeof preloadSongAssets === 'function') {
+          await preloadSongAssets(song);
+        }
+
+        if (typeof loadGithubStageAndCharacterPresets === 'function') {
+          setEditorLoadUI(88, 'Syncing stage & character presets...');
+          await loadGithubStageAndCharacterPresets(false).catch(() => {});
+        }
+
+        if (typeof loadGithubIconPresets === 'function') {
+          setEditorLoadUI(95, 'Syncing health icons...');
+          await loadGithubIconPresets(false).catch(() => {});
+        }
+
+        setEditorLoadUI(100, 'Opening Chart Editor...');
+        await new Promise(r => setTimeout(r, 100));
+      } catch (err) {
+        console.warn('Chart Editor preload warning:', err);
+        if (typeof showToast === 'function') {
+          showToast('Some editor assets failed to load; opening editor anyway.', '#ffe600');
+        }
+      } finally {
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          overlay.style.display = '';
+        }
+        _isOpeningEditorWithLoading = false;
+        switchScreen('editor');
+      }
+    }
+
     function initEditorScreen() {
       initChartSidebarTabs();
       closeCodenameEventPopover();
@@ -9483,7 +10487,8 @@ scheduleStudioDraftSave();
       // Draw four lanes for every strumline.
       const cols = lines.length * 4;
       const noteGridWidth = canvas.width - eventColumnWidth;
-      const eventColumnLeft = noteGridWidth;
+      const visibleRight = Math.min(canvas.width, (gridScroll?.scrollLeft || 0) + (gridScroll?.clientWidth || canvas.width));
+      const eventColumnLeft = Math.max(0, visibleRight - eventColumnWidth);
       const colW = noteGridWidth / cols;
       const playheadY = canvas.height * 0.22;
       const pxPerMs = 0.24;
@@ -9545,9 +10550,12 @@ scheduleStudioDraftSave();
         ctx.strokeRect(focusLeft + 1, 1, focusWidth - 2, canvas.height - 2);
       }
 
-      ctx.fillStyle = 'rgba(255, 230, 0, 0.045)';
+      // Solid backdrop behind pinned EVENTS lane so horizontal-scrolling strumlines pass cleanly underneath
+      ctx.fillStyle = '#090712';
       ctx.fillRect(eventColumnLeft, 0, eventColumnWidth, canvas.height);
-      ctx.strokeStyle = 'rgba(255, 230, 0, 0.55)';
+      ctx.fillStyle = 'rgba(255, 230, 0, 0.06)';
+      ctx.fillRect(eventColumnLeft, 0, eventColumnWidth, canvas.height);
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.75)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(eventColumnLeft, 0);
@@ -10352,22 +11360,52 @@ scheduleStudioDraftSave();
         }
         return t >= 0.5 ? hexB : hexA;
       };
+      // Apply stage-event position updates first so character camera focus points match live gameplay positions
+      const preCamStageItems = Array.isArray(song?.customStage?.items) ? song.customStage.items : [];
+      const preCamStageGroups = Array.isArray(song?.customStage?.groups) ? song.customStage.groups : [];
+      const preCamSavedPositions = preCamStageItems.map(it => ({ item: it, x: it.x, y: it.y }));
+      const preCamEvents = (Array.isArray(song?.events) ? song.events : [])
+        .filter(ev => ev && ev.type === 'stage-event' && ev.changePosition && ev.stageItemId && Number(ev.time) <= curMs)
+        .slice()
+        .sort((a, b) => Number(a.time) - Number(b.time));
 
-      // 2. Evaluate camera, lens warp, blackout, flash, black bars, cover slide, subtitles, icons & strumlines up to curMs
+      for (const ev of preCamEvents) {
+        const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
+        const dur = Math.max(0, Number(ev.positionTime) || 0);
+        const t = dur <= 0 ? 1 : evalPreviewEase(ev.positionEase || 'linear', Math.min(1, elapsedSec / dur));
+        const rawTargetId = String(ev.stageItemId || '');
+        const targetGroup = rawTargetId.startsWith('group:')
+          ? preCamStageGroups.find(g => `group:${g.id}` === rawTargetId)
+          : null;
+        const targets = targetGroup
+          ? preCamStageItems.filter(it => it && Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
+          : preCamStageItems.filter(it => it && (it.id === rawTargetId || (ev.stageItemName && it.name === ev.stageItemName)));
+        targets.forEach(item => {
+          const curX = Number(item.x) || 0;
+          const curY = Number(item.y) || 0;
+          const rawX = Number(ev.newX);
+          const rawY = Number(ev.newY);
+          const destX = Number.isFinite(rawX) ? (ev.isOffset ? curX + rawX : rawX) : curX;
+          const destY = Number.isFinite(rawY) ? (ev.isOffset ? curY + rawY : rawY) : curY;
+          item.x = curX + (destX - curX) * t;
+          item.y = curY + (destY - curY) * t;
+        });
+      }
+
+      const isV2Cam = !isLegacyCameraSystem(song);
       const stageZoom = typeof getStageCameraZoom === 'function' ? getStageCameraZoom(song) : 1;
+      let camX = 640;
+      let camY = 360;
       let camZoom = stageZoom;
       let mirrorZoom = 1;
       let mirrorAngle = 0;
       let mirrorIncludeGame = true;
       let mirrorIncludeHud = false;
-
-      const camPositions = song?.customStage?.cameraPositions || {};
-      const hasInitCam = Boolean(song?.initialCamPos?.enabled && Number.isFinite(Number(song.initialCamPos.x)) && Number.isFinite(Number(song.initialCamPos.y)));
-      const startCam = hasInitCam
-        ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) }
-        : (camPositions.center || camPositions.opponent || camPositions.player || { x: 640, y: 360 });
-      let camX = Number(startCam.x) || 640;
-      let camY = Number(startCam.y) || 360;
+      let activeFocusCharId = null;
+      let activeFocusOffset = { x: 0, y: 0 };
+      let activeFocusTimeMs = 0;
+      let activeFocusSpeedMult = 1;
+      let activeFocusOrigin = null;
       let blackoutAlpha = song?.startBlackout ? 1 : 0;
       let blackoutColor = '#000000';
       let pixelateBlackProgress = 0;
@@ -10385,6 +11423,70 @@ scheduleStudioDraftSave();
       const baseDurMs = (typeof MediaController !== 'undefined' && MediaController.getDurationSec
         ? MediaController.getDurationSec()
         : (Number(song?.duration) || 60)) * 1000;
+
+      const events = (Array.isArray(song?.events) ? song.events : [])
+        .filter(ev => ev && Number.isFinite(Number(ev.time)) && Number(ev.time) <= curMs)
+        .slice()
+        .sort((a, b) => Number(a.time) - Number(b.time));
+
+      try {
+
+      const camPositions = song?.customStage?.cameraPositions || {};
+      const hasInitCam = Boolean(song?.initialCamPos?.enabled && Number.isFinite(Number(song.initialCamPos.x)) && Number.isFinite(Number(song.initialCamPos.y)));
+      const introStartMs = -Math.max(0, Number(song?.introDuration) || 0) * 1000;
+      const initialFocusEv = Array.isArray(song?.events)
+        ? song.events.find(ev =>
+            ev &&
+            (ev.type === 'character-focus' || ev.type === 'camera-movement') &&
+            ev.allowCameraMovement !== false &&
+            (Math.abs(Number(ev.time) || 0) <= 50 || Math.abs((Number(ev.time) || 0) - introStartMs) <= 50)
+          )
+        : null;
+
+      let resolvedInitFocus = null;
+      if (initialFocusEv) {
+        const offX = Number.isFinite(Number(initialFocusEv.camOffsetX)) ? Number(initialFocusEv.camOffsetX) : 0;
+        const offY = Number.isFinite(Number(initialFocusEv.camOffsetY)) ? Number(initialFocusEv.camOffsetY) : 0;
+        if (isV2Cam) {
+          const targetId = initialFocusEv.lineId && initialFocusEv.lineId !== 'center' ? initialFocusEv.lineId : 'opponent';
+          const pt = getCharacterCameraFocusPoint(song, targetId);
+          resolvedInitFocus = { x: pt.x + offX, y: pt.y + offY };
+        } else {
+          const targetLine = lines.find(l => l.id === initialFocusEv.lineId);
+          let targetKey = 'center';
+          if (initialFocusEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+          else if (initialFocusEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+          const pos = camPositions[initialFocusEv.lineId] || camPositions[targetKey] || camPositions.center;
+          if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+            resolvedInitFocus = { x: Number(pos.x) + offX, y: Number(pos.y) + offY };
+          }
+        }
+      }
+
+      const v2InitFocus = isV2Cam ? getCharacterCameraFocusPoint(song, 'opponent') : null;
+      const startCam = resolvedInitFocus
+        || (hasInitCam ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) } : null)
+        || v2InitFocus
+        || camPositions.center
+        || camPositions.opponent
+        || camPositions.player
+        || { x: 640, y: 360 };
+      camX = Number(startCam.x) || 640;
+      camY = Number(startCam.y) || 360;
+      activeFocusCharId = initialFocusEv && isV2Cam
+        ? (initialFocusEv.lineId && initialFocusEv.lineId !== 'center' ? initialFocusEv.lineId : 'opponent')
+        : (isV2Cam && !hasInitCam ? 'opponent' : null);
+      activeFocusOffset = initialFocusEv
+        ? {
+            x: Number.isFinite(Number(initialFocusEv.camOffsetX)) ? Number(initialFocusEv.camOffsetX) : 0,
+            y: Number.isFinite(Number(initialFocusEv.camOffsetY)) ? Number(initialFocusEv.camOffsetY) : 0
+          }
+        : { x: 0, y: 0 };
+      activeFocusTimeMs = initialFocusEv ? Number(initialFocusEv.time) || 0 : introStartMs;
+      activeFocusSpeedMult = initialFocusEv && Number.isFinite(Number(initialFocusEv.camSpeed)) && Number(initialFocusEv.camSpeed) > 0
+        ? Number(initialFocusEv.camSpeed)
+        : 1;
+      activeFocusOrigin = activeFocusCharId ? { x: camX, y: camY } : null;
 
       let hudAlpha = (introMs > 0 && curMs < 0 && (startNoUi || song?.showUiAfterIntro !== false)) ? 0 : 1;
       if (endingMs > 0 && curMs >= baseDurMs) {
@@ -10404,11 +11506,6 @@ scheduleStudioDraftSave();
         });
       });
 
-      const events = (Array.isArray(song?.events) ? song.events : [])
-        .filter(ev => ev && Number.isFinite(Number(ev.time)) && Number(ev.time) <= curMs)
-        .slice()
-        .sort((a, b) => Number(a.time) - Number(b.time));
-
       for (const ev of events) {
         const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
         if (ev.type === 'play-video') {
@@ -10419,34 +11516,83 @@ scheduleStudioDraftSave();
           }
         } else if (ev.type === 'character-focus' || ev.type === 'camera-movement') {
           if (ev.allowCameraMovement !== false) {
-            const targetLine = lines.find(l => l.id === ev.lineId);
-            let targetKey = 'center';
-            if (ev.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
-            else if (ev.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
-            const pos = camPositions[ev.lineId] || camPositions[targetKey] || camPositions.center;
-            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
-              const offX = Number.isFinite(Number(ev.camOffsetX)) ? Number(ev.camOffsetX) : 0;
-              const offY = Number.isFinite(Number(ev.camOffsetY)) ? Number(ev.camOffsetY) : 0;
-              const spd = Math.max(0.1, (typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * (Number(ev.camSpeed) || 1));
-              const t = Math.min(1, 1 - Math.exp(-spd * elapsedSec));
-              camX += (Number(pos.x) + offX - camX) * t;
-              camY += (Number(pos.y) + offY - camY) * t;
+            const offX = Number.isFinite(Number(ev.camOffsetX)) ? Number(ev.camOffsetX) : 0;
+            const offY = Number.isFinite(Number(ev.camOffsetY)) ? Number(ev.camOffsetY) : 0;
+            const spdMult = Number.isFinite(Number(ev.camSpeed)) && Number(ev.camSpeed) > 0 ? Number(ev.camSpeed) : 1;
+            const spd = Math.max(0.1, (typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * spdMult);
+            const t = Math.min(1, 1 - Math.exp(-spd * elapsedSec));
+            if (isV2Cam) {
+              const targetId = ev.lineId && ev.lineId !== 'center' ? ev.lineId : 'opponent';
+              activeFocusOrigin = { x: camX, y: camY };
+              activeFocusCharId = targetId;
+              activeFocusOffset = { x: offX, y: offY };
+              activeFocusTimeMs = Number(ev.time) || 0;
+              activeFocusSpeedMult = spdMult;
+              const pos = getCharacterCameraFocusPoint(song, targetId);
+              camX += (pos.x + offX - camX) * t;
+              camY += (pos.y + offY - camY) * t;
+            } else {
+              activeFocusCharId = null;
+              const targetLine = lines.find(l => l.id === ev.lineId);
+              let targetKey = 'center';
+              if (ev.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+              else if (ev.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+              const pos = camPositions[ev.lineId] || camPositions[targetKey] || camPositions.center;
+              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+                camX += (Number(pos.x) + offX - camX) * t;
+                camY += (Number(pos.y) + offY - camY) * t;
+              }
             }
           }
         } else if (ev.type === 'camera-position') {
+          activeFocusCharId = null;
           const dur = Math.max(0, Number(ev.duration) || 0);
           const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
-          if (Number.isFinite(Number(ev.x))) camX += (Number(ev.x) - camX) * t;
-          if (Number.isFinite(Number(ev.y))) camY += (Number(ev.y) - camY) * t;
+          let destX = Number(ev.x);
+          let destY = Number(ev.y);
+          if (ev.useCharacterPos && ev.targetCharacterId) {
+            const ox = Number.isFinite(Number(ev.charOffsetX)) ? Number(ev.charOffsetX) : 0;
+            const oy = Number.isFinite(Number(ev.charOffsetY)) ? Number(ev.charOffsetY) : 0;
+            if (!isLegacyCameraSystem(song)) {
+              const targetId = ev.targetCharacterId !== 'center' ? ev.targetCharacterId : 'opponent';
+              const pt = getCharacterCameraFocusPoint(song, targetId);
+              destX = pt.x + ox;
+              destY = pt.y + oy;
+            } else {
+              const targetLine = lines.find(l => l.id === ev.targetCharacterId);
+              let key = 'center';
+              if (ev.targetCharacterId === 'player' || targetLine?.attachment === 'player') key = 'player';
+              else if (ev.targetCharacterId === 'opponent' || targetLine?.attachment === 'opponent') key = 'opponent';
+              const pos = camPositions[ev.targetCharacterId] || camPositions[key] || camPositions.center;
+              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+                destX = Number(pos.x) + ox;
+                destY = Number(pos.y) + oy;
+              }
+            }
+          }
+          if (Number.isFinite(destX)) camX += (destX - camX) * t;
+          if (Number.isFinite(destY)) camY += (destY - camY) * t;
+        } else if (ev.type === 'add-camera-zoom') {
+          const bump = Number(ev.zoom);
+          const dur = Math.max(0, Number(ev.duration) || 0.35);
+          if (Number.isFinite(bump) && bump !== 0 && dur > 0 && elapsedSec < dur) {
+            const t = evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
+            camZoom += bump * (1 - t);
+          }
         } else if (ev.type === 'camera-zoom') {
           const dur = Math.max(0, Number(ev.duration) || 0);
-          const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'quadOut', Math.min(1, elapsedSec / dur));
+          const easeName = ev.ease || 'quadOut';
+          const t = (dur <= 0 || easeName === 'instant')
+            ? 1
+            : easeName === 'classic'
+              ? Math.min(1, 1 - Math.exp(-(typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * elapsedSec))
+              : evalPreviewEase(easeName, Math.min(1, elapsedSec / dur));
           if (ev.mirrorLensDisable) {
             mirrorZoom += (1 - mirrorZoom) * t;
             mirrorAngle += (0 - mirrorAngle) * t;
           } else {
             const rawZ = Number(ev.zoom);
-            if (Number.isFinite(rawZ)) {
+            if (Number.isFinite(rawZ) && (ev.relative ? rawZ !== 0 : rawZ > 0)) {
               const targetZ = ev.relative ? camZoom + rawZ : rawZ;
               camZoom += (targetZ - camZoom) * t;
             }
@@ -10570,6 +11716,18 @@ scheduleStudioDraftSave();
             }
           }
         }
+      }
+      // Restore pre-camera stage item positions before taking the full stage snapshot
+      preCamSavedPositions.forEach(p => {
+        p.item.x = p.x;
+        p.item.y = p.y;
+      });
+      } catch (preCamErr) {
+        preCamSavedPositions.forEach(p => {
+          p.item.x = p.x;
+          p.item.y = p.y;
+        });
+        throw preCamErr;
       }
 
       // Snapshot stage items so Stage Events & Shaders preview cleanly without overwriting saved data
@@ -10735,7 +11893,44 @@ scheduleStudioDraftSave();
 
         for (const ev of events) {
           const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
-          if (ev.type === 'stage-event' && ev.stageItemId) {
+                    if (ev.type === 'element-flash' && (ev.stageItemId || (ev.flashMultiEnabled && Array.isArray(ev.flashTargetIds)))) {
+            let targets = [];
+            if (ev.flashMultiEnabled && Array.isArray(ev.flashTargetIds)) {
+              const idSet = new Set(ev.flashTargetIds);
+              targets = stageItems.filter(it => it && idSet.has(it.id));
+            } else {
+              const targetGroup = String(ev.stageItemId).startsWith('group:')
+                ? stageGroups.find(g => `group:${g.id}` === ev.stageItemId)
+                : null;
+              targets = targetGroup
+                ? stageItems.filter(it => Array.isArray(targetGroup.itemIds) && targetGroup.itemIds.includes(it.id))
+                : stageItems.filter(it => it && (it.id === ev.stageItemId || (ev.stageItemName && it.name === ev.stageItemName)));
+            }
+
+            let chosenColor = null;
+            if (ev.flashColorEnabled) {
+              if (ev.flashRandomColorEnabled && Array.isArray(ev.flashRandomColors) && ev.flashRandomColors.length > 0) {
+                const seed = Math.abs(Math.floor(Number(ev.time) || 0) * 2654435761) >>> 0;
+                chosenColor = ev.flashRandomColors[seed % ev.flashRandomColors.length];
+              } else if (ev.flashColor) {
+                chosenColor = ev.flashColor;
+              }
+            }
+
+            const peakOp = Number.isFinite(Number(ev.flashOpacity)) ? Math.max(0, Math.min(1, Number(ev.flashOpacity))) : 1;
+            const dur = ev.ease === 'instant' ? 0 : Math.max(0, Number(ev.duration) || 0);
+            const t = dur <= 0 ? 1 : evalPreviewEase(ev.ease || 'linear', Math.min(1, elapsedSec / dur));
+            const nextOp = peakOp * (1 - t);
+            targets.forEach(item => {
+              if (!item) return;
+              item.opacity = nextOp;
+              if (chosenColor) {
+                if (item.type === 'shape') item.fillColor = chosenColor;
+                else item.runtimeColorTint = chosenColor;
+              }
+            });
+          } else if (ev.type === 'stage-event' && ev.stageItemId) {
+
 
           const elapsedSec = Math.max(0, (curMs - Number(ev.time)) / 1000);
           const targetGroup = String(ev.stageItemId).startsWith('group:')
@@ -10894,6 +12089,24 @@ scheduleStudioDraftSave();
               }
             });
           }
+        }
+
+        // Re-evaluate live character camera focus after stage-event position/scale updates using the pre-focus camera origin
+        if (isV2Cam && activeFocusCharId && activeFocusOrigin) {
+          const livePt = getCharacterCameraFocusPoint(song, activeFocusCharId);
+          const focusElapsedSec = Math.max(0, (curMs - activeFocusTimeMs) / 1000);
+          const spd = Math.max(0.1, (typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4) * activeFocusSpeedMult);
+          const t = Math.min(1, 1 - Math.exp(-spd * focusElapsedSec));
+          const targetX = livePt.x + activeFocusOffset.x;
+          const targetY = livePt.y + activeFocusOffset.y;
+          camX = activeFocusOrigin.x + (targetX - activeFocusOrigin.x) * t;
+          camY = activeFocusOrigin.y + (targetY - activeFocusOrigin.y) * t;
+        }
+
+        if (typeof GameState !== 'undefined') {
+          GameState.camX = camX;
+          GameState.camY = camY;
+          GameState.cameraZoom = camZoom;
         }
 
         const stageScale = viewW / 1280;

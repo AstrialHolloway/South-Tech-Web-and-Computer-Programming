@@ -1,7 +1,6 @@
 {
   "version": 1,
-  "characterName": "MomRSC",
-  "sectionName": "Rescript",
+  "characterName": "momrsc",
   "parts": [],
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/mom.json",
@@ -4924,7 +4923,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 6,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -4951,7 +4950,11 @@
       "Tran"
     ],
     "presetId": "gh-char:rescript/characters/momrsc.json",
-    "characterName": "MomRSC",
+    "characterName": "momrsc",
+    "cameraOffsets": [
+      0,
+      0
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

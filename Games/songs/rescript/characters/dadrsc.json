@@ -3154,7 +3154,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 6,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -3177,6 +3177,10 @@
     "presetId": "gh-char:rescript/characters/dadrsc.json",
     "usePsychOffsets": false,
     "positionFix": true,
+    "cameraOffsets": [
+      0,
+      70
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

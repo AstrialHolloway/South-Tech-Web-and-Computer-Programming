@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "characterName": "CBFRSC",
+  "characterName": "cbfrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
     "preset": "gh-icon:rescript/images/icons/cbfrsc.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/icons/icon-pibboyfriend.png",
+    "iconName": "cbfrsc",
+    "category": "Rescript",
     "flip": false,
     "healthColor": "#31b0d1",
     "scale": 2,
     "offsetX": -7,
-    "offsetY": 0,
-    "iconName": "cbfrsc",
-    "category": "Rescript"
+    "offsetY": 0
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -6779,15 +6779,15 @@
     "animationSettings": {
       "transition ": {
         "prefix": "transition ",
-        "offsetX": 38,
-        "offsetY": 0,
+        "offsetX": -67,
+        "offsetY": 297,
         "fps": 24,
         "looped": false
       },
       "singDOWN-alt": {
         "prefix": "down alt ",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -10,
+        "offsetY": 66,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6803,8 +6803,8 @@
       },
       "singDOWN-alt2": {
         "prefix": "down alt2 ",
-        "offsetX": 20,
-        "offsetY": 15,
+        "offsetX": -33,
+        "offsetY": 186,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6823,8 +6823,8 @@
       },
       "singDOWN": {
         "prefix": "down ",
-        "offsetX": 0,
-        "offsetY": 8,
+        "offsetX": -11,
+        "offsetY": 59,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6840,8 +6840,8 @@
       },
       "singUP": {
         "prefix": "up ",
-        "offsetX": 4,
-        "offsetY": 3,
+        "offsetX": -44,
+        "offsetY": 108,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6857,8 +6857,8 @@
       },
       "singUP-alt2": {
         "prefix": "up alt2 ",
-        "offsetX": 13,
-        "offsetY": 8,
+        "offsetX": -15,
+        "offsetY": 285,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6876,8 +6876,8 @@
       },
       "singUP-alt": {
         "prefix": "up alt ",
-        "offsetX": 4,
-        "offsetY": 0,
+        "offsetX": -46,
+        "offsetY": 107,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6892,8 +6892,8 @@
       },
       "singRIGHT": {
         "prefix": "right ",
-        "offsetX": 41,
-        "offsetY": 3,
+        "offsetX": -76,
+        "offsetY": 79,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6909,8 +6909,8 @@
       },
       "singRIGHT-alt2": {
         "prefix": "right alt2 ",
-        "offsetX": 15,
-        "offsetY": 10,
+        "offsetX": -39,
+        "offsetY": 212,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6929,8 +6929,8 @@
       },
       "singRIGHT-alt": {
         "prefix": "right alt ",
-        "offsetX": 43,
-        "offsetY": 3,
+        "offsetX": -75,
+        "offsetY": 81,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6945,8 +6945,8 @@
       },
       "singLEFT": {
         "prefix": "left ",
-        "offsetX": -30,
-        "offsetY": 5,
+        "offsetX": 8,
+        "offsetY": 86,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6961,8 +6961,8 @@
       },
       "singLEFT-alt2": {
         "prefix": "left alt2 ",
-        "offsetX": 3,
-        "offsetY": 10,
+        "offsetX": -15,
+        "offsetY": 231,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6980,8 +6980,8 @@
       },
       "singLEFT-alt": {
         "prefix": "left alt ",
-        "offsetX": -30,
-        "offsetY": 5,
+        "offsetX": 7,
+        "offsetY": 85,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -6996,15 +6996,15 @@
       },
       "idle": {
         "prefix": "idle ",
-        "offsetX": 115,
-        "offsetY": 145,
+        "offsetX": -50,
+        "offsetY": 80,
         "fps": 24,
-        "looped": false
+        "looped": true
       },
       "singDOWN-end": {
         "prefix": "down ",
-        "offsetX": 0,
-        "offsetY": 8,
+        "offsetX": -11,
+        "offsetY": 59,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7016,8 +7016,8 @@
       },
       "singDOWN-loop": {
         "prefix": "down ",
-        "offsetX": 0,
-        "offsetY": 8,
+        "offsetX": -11,
+        "offsetY": 59,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7031,8 +7031,8 @@
       },
       "singDOWN-alt-end": {
         "prefix": "down alt ",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -10,
+        "offsetY": 66,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7044,8 +7044,8 @@
       },
       "singDOWN-alt2-end": {
         "prefix": "down alt2 ",
-        "offsetX": 20,
-        "offsetY": 15,
+        "offsetX": -33,
+        "offsetY": 186,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7059,8 +7059,8 @@
       },
       "singDOWN-alt2-loop": {
         "prefix": "down alt2 ",
-        "offsetX": 20,
-        "offsetY": 15,
+        "offsetX": -33,
+        "offsetY": 186,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7072,8 +7072,8 @@
       },
       "singLEFT-loop": {
         "prefix": "left ",
-        "offsetX": -30,
-        "offsetY": 5,
+        "offsetX": 8,
+        "offsetY": 86,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7086,8 +7086,8 @@
       },
       "singLEFT-end": {
         "prefix": "left ",
-        "offsetX": -30,
-        "offsetY": 5,
+        "offsetX": 8,
+        "offsetY": 86,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7100,8 +7100,8 @@
       },
       "singLEFT-alt-end": {
         "prefix": "left alt ",
-        "offsetX": -30,
-        "offsetY": 5,
+        "offsetX": 7,
+        "offsetY": 85,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7115,8 +7115,8 @@
       },
       "singLEFT-alt2-loop": {
         "prefix": "left alt2 ",
-        "offsetX": 3,
-        "offsetY": 10,
+        "offsetX": -15,
+        "offsetY": 231,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7128,8 +7128,8 @@
       },
       "singLEFT-alt2-end": {
         "prefix": "left alt2 ",
-        "offsetX": 3,
-        "offsetY": 10,
+        "offsetX": -15,
+        "offsetY": 231,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7144,8 +7144,8 @@
       },
       "singRIGHT-end": {
         "prefix": "right ",
-        "offsetX": 41,
-        "offsetY": 3,
+        "offsetX": -76,
+        "offsetY": 79,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7157,8 +7157,8 @@
       },
       "singRIGHT-loop": {
         "prefix": "right ",
-        "offsetX": 41,
-        "offsetY": 3,
+        "offsetX": -76,
+        "offsetY": 79,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7172,8 +7172,8 @@
       },
       "singRIGHT-alt-end": {
         "prefix": "right alt ",
-        "offsetX": 43,
-        "offsetY": 3,
+        "offsetX": -75,
+        "offsetY": 81,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7186,8 +7186,8 @@
       },
       "singRIGHT-alt2-end": {
         "prefix": "right alt2 ",
-        "offsetX": 15,
-        "offsetY": 10,
+        "offsetX": -39,
+        "offsetY": 212,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7202,8 +7202,8 @@
       },
       "singRIGHT-alt2-loop": {
         "prefix": "right alt2 ",
-        "offsetX": 15,
-        "offsetY": 10,
+        "offsetX": -39,
+        "offsetY": 212,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7215,8 +7215,8 @@
       },
       "singUP-alt2-end": {
         "prefix": "up alt2 ",
-        "offsetX": 13,
-        "offsetY": 8,
+        "offsetX": -15,
+        "offsetY": 285,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7231,8 +7231,8 @@
       },
       "singUP-alt2-loop": {
         "prefix": "up alt2 ",
-        "offsetX": 13,
-        "offsetY": 8,
+        "offsetX": -15,
+        "offsetY": 285,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7244,8 +7244,8 @@
       },
       "singUP-alt-end": {
         "prefix": "up alt ",
-        "offsetX": 4,
-        "offsetY": 0,
+        "offsetX": -46,
+        "offsetY": 107,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7258,8 +7258,8 @@
       },
       "singUP-loop": {
         "prefix": "up ",
-        "offsetX": 4,
-        "offsetY": 3,
+        "offsetX": -44,
+        "offsetY": 108,
         "fps": 24,
         "looped": true,
         "indices": [
@@ -7273,8 +7273,8 @@
       },
       "singUP-end": {
         "prefix": "up ",
-        "offsetX": 4,
-        "offsetY": 3,
+        "offsetX": -44,
+        "offsetY": 108,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7291,7 +7291,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 6.3,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -7329,9 +7329,29 @@
       "singUP-alt2-end",
       "transition "
     ],
-    "characterName": "CBFRSC",
+    "characterName": "cbfrsc",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/cbfrsc.json",
+    "usePsychOffsets": true,
+    "positionFix": true,
+    "_psychRefFrame": {
+      "x": 2274,
+      "y": 3314,
+      "width": 409,
+      "height": 443,
+      "rawWidth": 443,
+      "rawHeight": 409,
+      "rotated": true,
+      "frameX": -2,
+      "frameY": -14,
+      "frameWidth": 608,
+      "frameHeight": 599,
+      "name": "idle 0000"
+    },
+    "cameraOffsets": [
+      -120,
+      -50
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

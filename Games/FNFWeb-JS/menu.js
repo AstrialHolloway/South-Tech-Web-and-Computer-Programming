@@ -27,7 +27,7 @@
     });
     document.getElementById('menu-btn-editor').addEventListener('click', () => {
       SoundEngine.playMenuSFX('confirm');
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
     document.getElementById('menu-btn-share').addEventListener('click', () => {
       SoundEngine.playMenuSFX('scroll');
@@ -203,7 +203,7 @@
 
     document.getElementById('btn-launch-editor-from-list').addEventListener('click', () => {
       SoundEngine.playMenuSFX('confirm');
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
 
     function getGithubSongGroup(song) {
@@ -1194,6 +1194,9 @@
                   startBlackBars: Boolean(data.startBlackBars),
                   spritesOnly: Boolean(data.spritesOnly),
                   unlisted: Boolean(data.unlisted),
+                  customLoadingScreen: data.customLoadingScreen ? normalizeCustomLoadingScreen(data.customLoadingScreen) : null,
+                  cameraSystemVersion: Number(data.cameraSystemVersion ?? data.customStage?.cameraSystemVersion) === 2 ? 2 : 1,
+                  isLegacyCamera: Number(data.cameraSystemVersion ?? data.customStage?.cameraSystemVersion) !== 2,
                   stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
                   characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,
                   customStage: data.customStage || null,
@@ -1653,7 +1656,7 @@
         showInvalidAudioError(check.reason);
         return;
       }
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
 
     document.getElementById('btn-upload-play-now').addEventListener('click', () => {
@@ -1707,6 +1710,9 @@
       if (s.startBlackBars) payload.startBlackBars = true;
       if (s.spritesOnly) payload.spritesOnly = true;
       if (s.unlisted) payload.unlisted = true;
+      if (s.customLoadingScreen && (s.customLoadingScreen.enabled || s.customLoadingScreen.imageUrl || (s.customLoadingScreen.bgColor && s.customLoadingScreen.bgColor !== '#000000'))) {
+        payload.customLoadingScreen = normalizeCustomLoadingScreen(s.customLoadingScreen);
+      }
       const introDuration = Math.max(0, Number(s.introDuration) || 0);
       const endingDuration = Math.max(0, Number(s.endingDuration) || 0);
       if (introDuration > 0) payload.introDuration = introDuration;
@@ -2723,6 +2729,7 @@
         startBlackBars: Boolean(data.startBlackBars),
         spritesOnly: Boolean(data.spritesOnly),
         unlisted: Boolean(data.unlisted),
+        customLoadingScreen: data.customLoadingScreen ? normalizeCustomLoadingScreen(data.customLoadingScreen) : null,
         codenameData: data.codenameData,
         stagePreset: typeof data.stagePreset === 'string' ? data.stagePreset : '',
         characterPresets: (data.characterPresets && typeof data.characterPresets === 'object') ? data.characterPresets : null,

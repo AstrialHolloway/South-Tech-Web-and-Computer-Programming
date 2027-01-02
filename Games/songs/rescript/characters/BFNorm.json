@@ -6,6 +6,8 @@
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/bf.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-bf.png",
+    "iconName": "BF",
+    "category": "Base Game",
     "flip": true,
     "healthColor": "#31b0d1",
     "scale": 2,
@@ -15,9 +17,7 @@
       "losing": {
         "y": 15
       }
-    },
-    "iconName": "BF",
-    "category": "Base Game"
+    }
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -8241,7 +8241,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 5.7,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -8262,6 +8262,27 @@
       "Hey"
     ],
     "usePsychOffsets": true,
+    "sectionName": "Rescript",
+    "presetId": "gh-char:rescript/characters/blueballed_strumline-10_character.json",
+    "_psychRefFrame": {
+      "x": 798,
+      "y": 1464,
+      "width": 406,
+      "height": 392,
+      "rawWidth": 406,
+      "rawHeight": 392,
+      "rotated": false,
+      "frameX": 0,
+      "frameY": -20,
+      "frameWidth": 410,
+      "frameHeight": 412,
+      "name": "Idle0000"
+    },
+    "cameraOffsets": [
+      0,
+      0
+    ],
+    "characterName": "BFNorm",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -8279,8 +8300,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "characterName": "BFNorm",
-    "sectionName": "Rescript"
+    }
   }
 }

@@ -9,7 +9,11 @@
         panY: 0,
         targetZoomOffset: 0,
         targetPanX: 0,
-        targetPanY: 0
+        targetPanY: 0,
+        bumpZoom: 0,
+        bumpStartSec: 0,
+        bumpDuration: 0,
+        bumpEase: null
       },
 
       reset(song = AppState.activeSong) {
@@ -20,6 +24,10 @@
         this.camera.targetZoomOffset = 0;
         this.camera.targetPanX = 0;
         this.camera.targetPanY = 0;
+        this.camera.bumpZoom = 0;
+        this.camera.bumpStartSec = 0;
+        this.camera.bumpDuration = 0;
+        this.camera.bumpEase = null;
 
         if (song && song.customStage && Array.isArray(song.customStage.items)) {
           for (const item of song.customStage.items) {
@@ -194,8 +202,18 @@
         const lerpRate = Math.min(1, Math.max(0, 1 - Math.exp(-camSpeed * dt)));
         const maxZoomDelta = MAX_STAGE_CAMERA_ZOOM - MIN_STAGE_CAMERA_ZOOM;
         this.camera.targetZoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.targetZoomOffset));
+        let bumpOffset = 0;
+        if (this.camera.bumpDuration > 0 && Math.abs(this.camera.bumpZoom) > 0.0001) {
+          const rawT = Math.max(0, Math.min(1, (nowSec - this.camera.bumpStartSec) / this.camera.bumpDuration));
+          const easedT = typeof this.camera.bumpEase === 'function' ? this.camera.bumpEase(rawT) : rawT;
+          bumpOffset = this.camera.bumpZoom * (1 - easedT);
+          if (rawT >= 1) {
+            this.camera.bumpZoom = 0;
+            this.camera.bumpDuration = 0;
+          }
+        }
         this.camera.zoomOffset += (this.camera.targetZoomOffset - this.camera.zoomOffset) * lerpRate;
-        this.camera.zoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.zoomOffset));
+        this.camera.zoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.zoomOffset + bumpOffset));
         this.camera.panX += (this.camera.targetPanX - this.camera.panX) * lerpRate;
         this.camera.panY += (this.camera.targetPanY - this.camera.panY) * lerpRate;
       }
@@ -376,15 +394,32 @@
           opacity: 1
         });
       });
+      const legacy = Boolean(song && song.isLegacyCamera);
+      if (legacy) {
+        return {
+          modified: false,
+          theme,
+          allowCameraMovement: false,
+          cameraZoom: getStageCameraZoom(song),
+          cameraPositions: {
+            opponent: { x: 460, y: 360 },
+            center: { x: 640, y: 360 },
+            player: { x: 820, y: 360 }
+          },
+          items
+        };
+      }
       return {
+        cameraSystemVersion: 2,
+        cameraMode: 'vslice',
         modified: false,
         theme,
-        allowCameraMovement: false,
+        allowCameraMovement: true,
         cameraZoom: getStageCameraZoom(song),
-        cameraPositions: {
-          opponent: { x: 460, y: 360 },
-          center: { x: 640, y: 360 },
-          player: { x: 820, y: 360 }
+        charCameraOffsets: {
+          opponent: { x: 150, y: -100 },
+          player: { x: -100, y: -100 },
+          gf: { x: 0, y: 0 }
         },
         items
       };
@@ -2120,13 +2155,16 @@ function findLoopAnimationName(sheet, animName) {
         ? animationSettings.offsetX : baseOffsetX;
       const rawOffsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
         ? animationSettings.offsetY : baseOffsetY;
-      const offsetX = usePsychOffsets ? -rawOffsetX : rawOffsetX;
-      const offsetY = usePsychOffsets ? -rawOffsetY : rawOffsetY;
-      ctx.translate(x + offsetX, y + offsetY);
-      const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
+      const isFlippedX = Boolean(activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX);
+      const flipScaleX = isFlippedX ? -1 : 1;
       const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
       const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
-      ctx.scale((scaleX || 1) * sheetScaleX * flipScaleX, (scaleY || 1) * sheetScaleY);
+      const totalScaleX = (scaleX || 1) * sheetScaleX;
+      const totalScaleY = (scaleY || 1) * sheetScaleY;
+      const offsetX = usePsychOffsets ? (-rawOffsetX * totalScaleX) : rawOffsetX;
+      const offsetY = usePsychOffsets ? (-rawOffsetY * totalScaleY) : rawOffsetY;
+      ctx.translate(x + offsetX, y + offsetY);
+      ctx.scale(totalScaleX * flipScaleX, totalScaleY);
       if (x === 1330 && y === 1040 && Math.random() < 0.02) {
         console.log('[DrawChar]', { animationName, frame, x, y, offsetX, offsetY, totalScaleX: (scaleX || 1) * sheetScaleX * flipScaleX, totalScaleY: (scaleY || 1) * sheetScaleY, originTopLeft });
       }
@@ -2174,13 +2212,30 @@ function findLoopAnimationName(sheet, animName) {
       const frameSource = getCachedSpriteFrame(imageAsset, frame);
       const drawW = frameSource.width;
       const drawH = frameSource.height;
-      const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : drawW;
-      const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : drawH;
+      let refFrame = frame;
+      if (usePsychOffsets) {
+        if (!sheet._psychRefFrame) {
+          const idleName = getSpriteAnimationName(sheet, -1, false);
+          const idleSrc = idleName ? resolveAnimationSourceSheet(sheet, idleName) : activeSheet;
+          const idleFrames = idleName && idleSrc?.animations?.[idleName];
+          const firstIdle = Array.isArray(idleFrames) && idleFrames[0] && typeof idleFrames[0] === 'object'
+            ? idleFrames[0]
+            : frame;
+          sheet._psychRefFrame = firstIdle;
+        }
+        refFrame = sheet._psychRefFrame || frame;
+      }
+      const refW = Number.isFinite(refFrame.frameWidth) && refFrame.frameWidth > 0
+        ? refFrame.frameWidth
+        : (Number.isFinite(refFrame.width) && refFrame.width > 0 ? refFrame.width : drawW);
+      const refH = Number.isFinite(refFrame.frameHeight) && refFrame.frameHeight > 0
+        ? refFrame.frameHeight
+        : (Number.isFinite(refFrame.height) && refFrame.height > 0 ? refFrame.height : drawH);
       const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
       const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
 
-      const anchorX = effectiveTopLeft ? 0 : -frameWidth / 2;
-      const anchorY = effectiveTopLeft ? 0 : -frameHeight;
+      const anchorX = effectiveTopLeft ? 0 : -refW / 2;
+      const anchorY = effectiveTopLeft ? 0 : -refH;
       drawCharacterWithShader(ctx, activeShader, targetCtx => {
         targetCtx.drawImage(
           frameSource,

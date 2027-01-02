@@ -2,8 +2,15 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blueballed",
   "bpm": 173,
-  "exportedAt": "2026-12-29T23:48:04.658Z",
+  "exportedAt": "2027-01-02T01:25:05.224Z",
   "events": [
+    {
+      "time": -2500,
+      "type": "character-focus",
+      "lineId": "gf",
+      "allowCameraMovement": true,
+      "camSpeed": 10
+    },
     {
       "time": -2427.746,
       "type": "play-animation",
@@ -116,9 +123,11 @@
       "time": 0,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.9,
+      "zoom": 1,
       "duration": 2.75,
-      "ease": "expoOut"
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 0,
@@ -143,6 +152,25 @@
       "staticEnabled": true
     },
     {
+      "time": 0,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 640,
+      "y": 230,
+      "duration": 2.75,
+      "ease": "expoOut"
+    },
+    {
+      "time": 2774.566,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 1,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 2948,
       "type": "character-focus",
       "lineId": "player",
@@ -157,11 +185,73 @@
       "camSpeed": 1
     },
     {
-      "time": 13873,
-      "type": "character-focus",
-      "lineId": "player",
-      "allowCameraMovement": true,
-      "camSpeed": 1
+      "time": 13179.191,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.1,
+      "duration": 0.7,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 13179.191,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 827,
+      "y": 302,
+      "duration": 0.7,
+      "ease": "expoIn",
+      "useCharacterPos": true,
+      "targetCharacterId": "player"
+    },
+    {
+      "time": 13872.832,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.8,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 14653,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.1,
+      "duration": 0.95,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 15606.936,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 16647.399,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 19421.965,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.05,
+      "duration": 0.35,
+      "ease": "quadOut"
     },
     {
       "time": 19422,
@@ -171,6 +261,46 @@
       "camSpeed": 1
     },
     {
+      "time": 21502.89,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 22196.532,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 24971.098,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 27052.023,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 27746,
       "type": "character-focus",
       "lineId": "player",
@@ -178,11 +308,71 @@
       "camSpeed": 1
     },
     {
+      "time": 27746,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 29826.59,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 30520,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 30520,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 31647,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 32427.746,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.4,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 33294.798,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 33295,
@@ -195,9 +385,9 @@
       "time": 35289,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 2,
-      "duration": 0.75,
-      "ease": "quadInOut",
+      "zoom": 1.7,
+      "duration": 0.7,
+      "ease": "expoIn",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false,
       "mirrorLensEnabled": true,
@@ -285,7 +475,7 @@
       "lineId": "opponent",
       "zoom": 1,
       "duration": 0,
-      "ease": "quadInOut",
+      "ease": "expoIn",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": true,
       "mirrorLensEnabled": false,
@@ -304,6 +494,16 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 37456.647,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 39190.751,
       "type": "play-animation",
       "lineId": "player",
@@ -315,9 +515,20 @@
     {
       "time": 39190.751,
       "type": "character-focus",
-      "lineId": "center",
+      "lineId": "gf",
       "allowCameraMovement": true,
-      "camSpeed": 1
+      "camSpeed": 1,
+      "camOffsetY": 95
+    },
+    {
+      "time": 39190.751,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.6,
+      "duration": 0.6,
+      "ease": "sineInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 41618,
@@ -327,6 +538,46 @@
       "camSpeed": 1
     },
     {
+      "time": 41618.497,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.85,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 43005.78,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.7,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 44393.064,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 45780.347,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.7,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 47168,
       "type": "character-focus",
       "lineId": "opponent",
@@ -334,11 +585,61 @@
       "camSpeed": 1
     },
     {
+      "time": 47168,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 51329.48,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 52717,
       "type": "character-focus",
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 52717,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 56878.613,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 57745.665,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.7,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 58266,
@@ -397,14 +698,14 @@
       "time": 58266,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.9,
-      "duration": 0,
+      "zoom": 1.3,
+      "duration": 2,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
     {
-      "time": 62428,
+      "time": 61734,
       "type": "character-focus",
       "lineId": "player",
       "allowCameraMovement": true,
@@ -423,6 +724,36 @@
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 66590,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.15,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 67283.237,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 68670.52,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 2,
+      "duration": 0.7,
+      "ease": "expoIn",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 69364,
@@ -493,25 +824,69 @@
       "time": 69364,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.7,
+      "zoom": 0.9,
       "duration": 0.5,
-      "ease": "quadInOut",
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 74566.474,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.5,
+      "duration": 0.3,
+      "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
     {
       "time": 74913.295,
       "type": "character-focus",
-      "lineId": "center",
+      "lineId": "gf",
       "allowCameraMovement": true,
-      "camSpeed": 1
+      "camSpeed": 1,
+      "camOffsetY": 140
     },
     {
-      "time": 102659,
-      "type": "character-focus",
+      "time": 74913.295,
+      "type": "camera-zoom",
       "lineId": "opponent",
-      "allowCameraMovement": true,
-      "camSpeed": 1
+      "zoom": 0.9,
+      "duration": 0.7,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 80462.428,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.6,
+      "duration": 2,
+      "ease": "sineInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 91560.694,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.7,
+      "duration": 2,
+      "ease": "sineInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 97109.827,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 2,
+      "ease": "sineInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 102659,
@@ -563,9 +938,81 @@
       "time": 102659,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.9,
+      "zoom": 1.4,
+      "duration": 0.01,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 102659,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 283,
+      "y": 267,
       "duration": 0,
       "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "opponent",
+      "charOffsetX": 120
+    },
+    {
+      "time": 102745.665,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 105086.705,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 105173,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.4,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 105260,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.6,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 105347,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.8,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 105434,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
@@ -577,11 +1024,53 @@
       "camSpeed": 1
     },
     {
+      "time": 108208,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 113236.994,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.4,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 113757,
       "type": "character-focus",
       "lineId": "opponent",
-      "allowCameraMovement": true,
+      "allowCameraMovement": false,
       "camSpeed": 1
+    },
+    {
+      "time": 113757,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1.3,
+      "ease": "sineInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 113757,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 163,
+      "y": 267,
+      "duration": 1.2,
+      "ease": "sineInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "opponent",
+      "charOffsetX": 0
     },
     {
       "time": 119306,
@@ -591,11 +1080,21 @@
       "camSpeed": 1
     },
     {
+      "time": 120000,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 123468,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.75,
-      "duration": 1.35,
+      "zoom": 0.7,
+      "duration": 0.7,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
@@ -604,10 +1103,12 @@
       "time": 123468,
       "type": "camera-position",
       "lineId": "opponent",
-      "x": 640,
-      "y": 160,
-      "duration": 1.35,
-      "ease": "linear"
+      "x": 662,
+      "y": 85,
+      "duration": 0.7,
+      "ease": "sineInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "gf"
     },
     {
       "time": 124161.85,
@@ -797,7 +1298,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static",
+      "stageItemIndex": 18
     },
     {
       "time": 124509,
@@ -873,10 +1376,31 @@
       "duration": 0.3
     },
     {
+      "time": 124509,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoIn",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 124509,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 163,
+      "y": 267,
+      "duration": 0.5,
+      "ease": "expoIn",
+      "useCharacterPos": true,
+      "targetCharacterId": "opponent"
+    },
+    {
       "time": 124855.491,
       "type": "character-focus",
       "lineId": "opponent",
-      "allowCameraMovement": true,
+      "allowCameraMovement": false,
       "camSpeed": 1
     },
     {
@@ -982,13 +1506,11 @@
     },
     {
       "time": 124855.491,
-      "type": "camera-zoom",
+      "type": "add-camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.9,
-      "duration": 0.3,
-      "ease": "quadInOut",
-      "mirrorIncludeGame": true,
-      "mirrorIncludeHud": false
+      "zoom": 0.1,
+      "duration": 0.35,
+      "ease": "quadOut"
     },
     {
       "time": 130405,
@@ -996,6 +1518,41 @@
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 131445.087,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 132832,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 134220,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 134393.064,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 163,
+      "y": 267,
+      "duration": 1.2,
+      "ease": "sineIn",
+      "useCharacterPos": true,
+      "targetCharacterId": "opponent"
     },
     {
       "time": 134566,
@@ -1033,20 +1590,11 @@
       "time": 134566,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 1,
+      "zoom": 0.9,
       "duration": 0.5,
-      "ease": "quadInOut",
+      "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
-    },
-    {
-      "time": 134566,
-      "type": "camera-position",
-      "lineId": "opponent",
-      "x": 290,
-      "y": 210,
-      "duration": 0.5,
-      "ease": "quadInOut"
     },
     {
       "time": 134566,
@@ -1199,11 +1747,10 @@
     {
       "time": 135941,
       "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": true,
+      "lineId": "strumline-4",
+      "allowCameraMovement": false,
       "camSpeed": 10,
-      "camOffsetX": 265,
-      "camOffsetY": -65
+      "camOffsetX": 260
     },
     {
       "time": 135941,
@@ -1262,12 +1809,12 @@
       "opacity": 1,
       "opacityEase": "linear",
       "opacityTime": 0,
-      "changePosition": false,
+      "changePosition": true,
       "isOffset": false,
-      "newX": 640,
-      "newY": 518,
+      "newX": 780,
+      "newY": 450,
       "positionEase": "linear",
-      "positionTime": 1,
+      "positionTime": 0,
       "stageAnimation": "",
       "stageAnimResetOnEnd": false,
       "videoToggleLoop": false,
@@ -1316,6 +1863,42 @@
       "tintAlpha": 0.16
     },
     {
+      "time": 135941,
+      "type": "icon-change",
+      "lineId": "opponent",
+      "changeIcon": false,
+      "targetIconLineId": "opponent",
+      "sourceIconLineId": "gf",
+      "updateIconColor": true,
+      "changeHealthbarOpacity": true,
+      "hbOpacity": 0,
+      "hbEase": "linear",
+      "hbDuration": 0
+    },
+    {
+      "time": 135941,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.65,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 135941,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 455,
+      "y": 484,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-4",
+      "charOffsetX": 260,
+      "charOffsetY": -65
+    },
+    {
       "time": 137427.746,
       "type": "stage-event",
       "lineId": "opponent",
@@ -1341,34 +1924,74 @@
     {
       "time": 138728.324,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
       "camSpeed": 1,
       "camOffsetX": -240
     },
     {
-      "time": 141502.89,
-      "type": "character-focus",
+      "time": 138728.324,
+      "type": "camera-zoom",
       "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 141503,
+      "type": "character-focus",
+      "lineId": "strumline-4",
       "allowCameraMovement": true,
       "camSpeed": 1,
       "camOffsetX": 265,
       "camOffsetY": -65
     },
     {
+      "time": 141503,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.75,
+      "duration": 0.75,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 142890.173,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 144277.457,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
       "camSpeed": 1,
       "camOffsetX": -240
     },
     {
+      "time": 144277.457,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 145665,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "strumline-4",
       "allowCameraMovement": true,
-      "camSpeed": 1
+      "camSpeed": 1.45
     },
     {
       "time": 145665,
@@ -1446,16 +2069,26 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "curtain",
+      "stageItemIndex": 41
+    },
+    {
+      "time": 145665,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 147040,
       "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetY": -120,
-      "camOffsetX": 385
+      "lineId": "strumline-5",
+      "allowCameraMovement": false,
+      "camSpeed": 3.85
     },
     {
       "time": 147040,
@@ -1478,7 +2111,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Dad Corrupt",
+      "stageItemIndex": 35
     },
     {
       "time": 147040,
@@ -1639,8 +2274,8 @@
       "opacityTime": 1,
       "changePosition": true,
       "isOffset": true,
-      "newX": 59,
-      "newY": -238,
+      "newX": 0,
+      "newY": 0,
       "positionEase": "linear",
       "positionTime": 0,
       "stageAnimation": "",
@@ -1705,6 +2340,52 @@
       "tintAlpha": 0.15
     },
     {
+      "time": 147040,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798817777576-239",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -200,
+      "newY": 200,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "text",
+      "stageItemIndex": 8
+    },
+    {
+      "time": 147040,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.95,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 147040,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 173,
+      "y": 718,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-5"
+    },
+    {
       "time": 148526.012,
       "type": "stage-event",
       "lineId": "opponent",
@@ -1728,51 +2409,189 @@
       "videoTime": 0
     },
     {
-      "time": 152774.566,
-      "type": "character-focus",
-      "lineId": "player",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 20,
-      "camOffsetY": -200
-    },
-    {
-      "time": 158150.289,
-      "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetY": -120,
-      "camOffsetX": 385
-    },
-    {
-      "time": 163699.422,
-      "type": "character-focus",
-      "lineId": "center",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 75,
-      "camOffsetY": -130
-    },
-    {
-      "time": 163699.422,
+      "time": 149826.59,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.8,
-      "duration": 0.95,
+      "zoom": 1.1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 151213.873,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 152601,
+      "type": "character-focus",
+      "lineId": "strumline-10",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 152601,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 1,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
     {
-      "time": 167861,
-      "type": "character-focus",
+      "time": 155375.723,
+      "type": "camera-zoom",
       "lineId": "opponent",
+      "zoom": 1.1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 156763.006,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798817777576-239",
+      "changeOpacity": true,
+      "opacity": 0.8,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -107,
+      "newY": -371,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "Anim",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "text",
+      "stageItemIndex": 8
+    },
+    {
+      "time": 156763.006,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 158150.289,
+      "type": "character-focus",
+      "lineId": "strumline-5",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
     {
-      "time": 167861,
+      "time": 158150.289,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798817777576-239",
+      "changeOpacity": true,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -107,
+      "newY": -371,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "text",
+      "stageItemIndex": 8
+    },
+    {
+      "time": 158150.289,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 161618.497,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.8,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 161618.497,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 173,
+      "y": 578,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-5",
+      "charOffsetY": -140
+    },
+    {
+      "time": 161965.318,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 0,
+      "ease": "instant",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 161965.318,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 173,
+      "y": 718,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-5",
+      "charOffsetY": 0
+    },
+    {
+      "time": 163699.422,
+      "type": "character-focus",
+      "lineId": "strumline-10",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 167948,
+      "type": "character-focus",
+      "lineId": "strumline-5",
+      "allowCameraMovement": true,
+      "camSpeed": 1
+    },
+    {
+      "time": 167948,
       "type": "play-animation",
       "lineId": "strumline-5",
       "animation": "Tran",
@@ -1781,7 +2600,7 @@
       "context": "NONE"
     },
     {
-      "time": 167861,
+      "time": 167948,
       "type": "stage-event",
       "lineId": "opponent",
       "stageItemId": "group:grp-my6sfjq6-kqs2",
@@ -1801,10 +2620,12 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "skyBG",
+      "stageItemIndex": 4
     },
     {
-      "time": 167861,
+      "time": 167948,
       "type": "stage-event",
       "lineId": "opponent",
       "stageItemId": "st-shape-1798423751813-634",
@@ -1824,7 +2645,19 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static",
+      "stageItemIndex": 18
+    },
+    {
+      "time": 167948,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 169152.667,
@@ -1872,7 +2705,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Pico Corrupt",
+      "stageItemIndex": 33
     },
     {
       "time": 169152.667,
@@ -1895,7 +2730,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "skyBG",
+      "stageItemIndex": 4
     },
     {
       "time": 169152.667,
@@ -1926,7 +2763,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static Explode",
+      "stageItemIndex": 40
     },
     {
       "time": 169152.667,
@@ -1949,7 +2788,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static",
+      "stageItemIndex": 18
     },
     {
       "time": 169152.667,
@@ -1964,10 +2805,9 @@
     {
       "time": 169152.667,
       "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 210
+      "lineId": "strumline-6",
+      "allowCameraMovement": false,
+      "camSpeed": 1
     },
     {
       "time": 169152.667,
@@ -1990,7 +2830,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "sky3",
+      "stageItemIndex": 10
     },
     {
       "time": 169152.667,
@@ -2003,8 +2845,8 @@
       "opacityTime": 1,
       "changePosition": true,
       "isOffset": true,
-      "newX": -59,
-      "newY": 238,
+      "newX": 0,
+      "newY": 0,
       "positionEase": "linear",
       "positionTime": 0,
       "stageAnimation": "",
@@ -2068,6 +2910,42 @@
       "tintAlpha": 0.18
     },
     {
+      "time": 169152.667,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 297,
+      "y": 598,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-6"
+    },
+    {
+      "time": 169248.555,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 170635.838,
       "type": "stage-event",
       "lineId": "opponent",
@@ -2088,36 +2966,532 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static Explode",
+      "stageItemIndex": 40
+    },
+    {
+      "time": 170635.838,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 170636,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 172023.121,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 172023.121,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 173410.405,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 174277,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 174797.688,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 174797.688,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 174971.098,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
       "camSpeed": 1,
-      "camOffsetX": -330
+      "camOffsetY": -40
     },
     {
-      "time": 180520.231,
-      "type": "character-focus",
+      "time": 176184.971,
+      "type": "camera-zoom",
       "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 176184.971,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 177572.254,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 177572.254,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 178959.538,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 178959.538,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 180346.821,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 180347,
+      "type": "character-focus",
+      "lineId": "strumline-6",
       "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 210
+      "camSpeed": 1
+    },
+    {
+      "time": 180347,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 181734.104,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.9,
+      "duration": 0,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 181734.104,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 183121.387,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 183121.387,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 184508.671,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 185895.954,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 185896,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
       "camSpeed": 1,
-      "camOffsetX": -330
+      "camOffsetY": -40
+    },
+    {
+      "time": 187283,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 187456.647,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 188670.52,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 188670.52,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 190057.803,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 190058,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "strumline-6",
       "allowCameraMovement": true,
       "camSpeed": 1
     },
@@ -2177,12 +3551,21 @@
       "videoTime": 0
     },
     {
+      "time": 190058,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 191445,
       "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 275
+      "lineId": "strumline-8",
+      "allowCameraMovement": false,
+      "camSpeed": 1
     },
     {
       "time": 191445,
@@ -2313,6 +3696,17 @@
       "tintAlpha": 0.14
     },
     {
+      "time": 191445,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 490,
+      "y": 503,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "strumline-8"
+    },
+    {
       "time": 191445.087,
       "type": "stage-event",
       "lineId": "opponent",
@@ -2361,6 +3755,16 @@
       "stageItemIndex": 30
     },
     {
+      "time": 191531.792,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 192919.075,
       "type": "stage-event",
       "lineId": "opponent",
@@ -2384,6 +3788,23 @@
       "videoTime": 0
     },
     {
+      "time": 193699.422,
+      "type": "character-focus",
+      "lineId": "strumline-10",
+      "allowCameraMovement": true,
+      "camSpeed": 3
+    },
+    {
+      "time": 193699.422,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 193872.832,
       "type": "play-animation",
       "lineId": "strumline-10",
@@ -2402,38 +3823,210 @@
       "context": "NONE"
     },
     {
+      "time": 194219.653,
+      "type": "character-focus",
+      "lineId": "strumline-8",
+      "allowCameraMovement": true,
+      "camSpeed": 3
+    },
+    {
+      "time": 194219.653,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 194220,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 194220,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
+      "time": 195606.936,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 196994,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 196994.22,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": -390
+      "camSpeed": 1
+    },
+    {
+      "time": 201156.069,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 201156.069,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 201156.069,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 202543,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "strumline-7",
       "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": 275,
-      "camOffsetY": 55
+      "camSpeed": 1
+    },
+    {
+      "time": 202543.353,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 206705,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 208092,
       "type": "character-focus",
-      "lineId": "player",
+      "lineId": "strumline-10",
       "allowCameraMovement": true,
-      "camSpeed": 1,
-      "camOffsetX": -390
+      "camSpeed": 1
     },
     {
-      "time": 209479.769,
-      "type": "camera-position",
+      "time": 208092.486,
+      "type": "camera-zoom",
       "lineId": "opponent",
-      "x": 1030,
-      "y": 220,
-      "duration": 3.85,
-      "ease": "quadInOut"
+      "zoom": 1,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 208092.486,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 208092.486,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 212254.335,
@@ -2441,7 +4034,7 @@
       "lineId": "opponent",
       "zoom": 1.2,
       "duration": 0.25,
-      "ease": "quadInOut",
+      "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
@@ -2449,9 +4042,9 @@
       "time": 213294.798,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 5,
-      "duration": 0.25,
-      "ease": "quadInOut",
+      "zoom": 2.9,
+      "duration": 0.55,
+      "ease": "quintIn",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
@@ -2558,7 +4151,7 @@
       "time": 213641.618,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 1.15,
+      "zoom": 1,
       "duration": 0.25,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
@@ -2673,6 +4266,34 @@
       "stageItemIndex": 35
     },
     {
+      "time": 213641.618,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 827,
+      "y": 212,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "player",
+      "charOffsetY": -90,
+      "charOffsetX": 0
+    },
+    {
+      "time": 213641.618,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": false,
+      "camSpeed": 1
+    },
+    {
+      "time": 216416.185,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
       "time": 219190.751,
       "type": "stage-event",
       "lineId": "opponent",
@@ -2696,6 +4317,14 @@
       "videoTime": 0,
       "stageItemName": "XML Spritesheet",
       "stageItemIndex": 20
+    },
+    {
+      "time": 219191,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
     },
     {
       "time": 220107.418,
@@ -2723,6 +4352,14 @@
       "stageItemIndex": 20
     },
     {
+      "time": 221965,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.07,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
       "time": 223699,
       "type": "play-animation",
       "lineId": "opponent",
@@ -2737,7 +4374,7 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1,
-      "camOffsetX": -5
+      "camOffsetX": 100
     },
     {
       "time": 224740,
@@ -2768,9 +4405,9 @@
       "time": 224740,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.9,
-      "duration": 0.4,
-      "ease": "quadInOut",
+      "zoom": 0.8,
+      "duration": 1,
+      "ease": "sineInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
@@ -2950,9 +4587,19 @@
       "stageItemIndex": 23
     },
     {
+      "time": 232369.942,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.6,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 233064,
       "type": "character-focus",
-      "lineId": "center",
+      "lineId": "gf",
       "allowCameraMovement": true,
       "camSpeed": 1.55,
       "camOffsetY": 100
@@ -2961,9 +4608,9 @@
       "time": 233064,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.65,
-      "duration": 0.5,
-      "ease": "quadInOut",
+      "zoom": 0.6,
+      "duration": 0.6,
+      "ease": "sineInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
@@ -2972,15 +4619,14 @@
       "type": "character-focus",
       "lineId": "player",
       "allowCameraMovement": true,
-      "camSpeed": 2.15,
-      "camOffsetY": 130
+      "camSpeed": 2.15
     },
     {
       "time": 235144.509,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 2.3,
-      "duration": 0.5,
+      "zoom": 1.7,
+      "duration": 0.7,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
@@ -3097,19 +4743,10 @@
     },
     {
       "time": 236011.561,
-      "type": "camera-position",
-      "lineId": "opponent",
-      "x": 890,
-      "y": 100,
-      "duration": 0,
-      "ease": "quadInOut"
-    },
-    {
-      "time": 236011.561,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.95,
-      "duration": 0.5,
+      "zoom": 1,
+      "duration": 0,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
@@ -3126,7 +4763,7 @@
       "changePosition": true,
       "isOffset": false,
       "newX": 256,
-      "newY": 351,
+      "newY": 613,
       "positionEase": "linear",
       "positionTime": 0,
       "stageAnimation": "",
@@ -3140,12 +4777,32 @@
       "stageItemIndex": 34
     },
     {
+      "time": 236011.561,
+      "type": "character-focus",
+      "lineId": "player",
+      "allowCameraMovement": false,
+      "camSpeed": 12,
+      "camOffsetY": -90
+    },
+    {
+      "time": 236011.561,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 827,
+      "y": 212,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "player",
+      "charOffsetY": -90
+    },
+    {
       "time": 241387,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1,
-      "camOffsetY": -75,
+      "camOffsetY": -90,
       "camOffsetX": 100
     },
     {
@@ -3154,7 +4811,17 @@
       "lineId": "player",
       "allowCameraMovement": true,
       "camSpeed": 1,
-      "camOffsetY": -70
+      "camOffsetY": -90
+    },
+    {
+      "time": 246936,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 1,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
     },
     {
       "time": 249710.983,
@@ -3182,7 +4849,7 @@
     {
       "time": 252486,
       "type": "character-focus",
-      "lineId": "center",
+      "lineId": "gf",
       "allowCameraMovement": true,
       "camSpeed": 1,
       "camOffsetY": -75
@@ -3191,7 +4858,7 @@
       "time": 252486,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.85,
+      "zoom": 0.7,
       "duration": 0.5,
       "ease": "quadInOut",
       "mirrorIncludeGame": true,
@@ -3223,12 +4890,23 @@
       "stageItemIndex": 41
     },
     {
+      "time": 257341.04,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.6,
+      "duration": 0.7,
+      "ease": "expoIn",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 258035,
       "type": "character-focus",
-      "lineId": "opponent",
+      "lineId": "strumline-9",
       "allowCameraMovement": true,
       "camSpeed": 20,
-      "camOffsetY": -40
+      "camOffsetX": 85,
+      "camOffsetY": 45
     },
     {
       "time": 258035,
@@ -3251,7 +4929,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "BF Corrupt1",
+      "stageItemIndex": 38
     },
     {
       "time": 258035,
@@ -3262,12 +4942,12 @@
       "opacity": 1,
       "opacityEase": "linear",
       "opacityTime": 0,
-      "changePosition": false,
+      "changePosition": true,
       "isOffset": false,
       "newX": 420,
-      "newY": -19,
+      "newY": -30,
       "positionEase": "linear",
-      "positionTime": 1,
+      "positionTime": 0,
       "stageAnimation": "",
       "stageAnimResetOnEnd": false,
       "videoToggleLoop": false,
@@ -3297,9 +4977,59 @@
       "reversed": false
     },
     {
+      "time": 262196.532,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 262890.173,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.15,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 263236.994,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 263584,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.3,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 264971.098,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.1,
+      "duration": 0.5,
+      "ease": "expoOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
       "time": 269133,
       "type": "character-focus",
-      "lineId": "center",
+      "lineId": "gf",
       "allowCameraMovement": true,
       "camSpeed": 3.95
     },
@@ -3307,21 +5037,148 @@
       "time": 269133,
       "type": "camera-zoom",
       "lineId": "opponent",
-      "zoom": 0.7,
+      "zoom": 0.6,
       "duration": 0.5,
       "ease": "cubeOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
     },
     {
-      "time": 285780.347,
+      "time": 271907.514,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 271907.514,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 1052,
+      "y": 352,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "player",
+      "charOffsetX": 225,
+      "charOffsetY": 50
+    },
+    {
+      "time": 271907.514,
+      "type": "camera-flash",
+      "lineId": "opponent",
+      "color": "#ffffff",
+      "duration": 0.4,
+      "reversed": false
+    },
+    {
+      "time": 272427.746,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 1.2,
+      "duration": 0,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 272427.746,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 388,
+      "y": 317,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "opponent",
+      "charOffsetX": 225,
+      "charOffsetY": 50
+    },
+    {
+      "time": 272427.746,
+      "type": "camera-flash",
+      "lineId": "opponent",
+      "color": "#ffffff",
+      "duration": 0.4,
+      "reversed": false
+    },
+    {
+      "time": 272947.977,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.6,
+      "duration": 0,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 272947.977,
+      "type": "camera-position",
+      "lineId": "opponent",
+      "x": 662,
+      "y": 85,
+      "duration": 0,
+      "ease": "quadInOut",
+      "useCharacterPos": true,
+      "targetCharacterId": "gf",
+      "charOffsetX": 0,
+      "charOffsetY": 0
+    },
+    {
+      "time": 272947.977,
+      "type": "camera-flash",
+      "lineId": "opponent",
+      "color": "#ffffff",
+      "duration": 0.4,
+      "reversed": false
+    },
+    {
+      "time": 280231.214,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.8,
+      "duration": 0.5,
+      "ease": "quadInOut",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 281445.087,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.1,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 282832.37,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.1,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 284219.653,
+      "type": "add-camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.1,
+      "duration": 0.35,
+      "ease": "quadOut"
+    },
+    {
+      "time": 285780,
       "type": "pixelate-black",
       "lineId": "opponent",
       "duration": 2.6,
       "disable": false
     },
     {
-      "time": 285780.347,
+      "time": 285780,
       "type": "strumline-editor",
       "lineId": "opponent",
       "strumLineId": "opponent",
@@ -3335,10 +5192,10 @@
       "opacitySpeed": 2.6
     },
     {
-      "time": 285780.347,
+      "time": 285780,
       "type": "strumline-editor",
       "lineId": "opponent",
-      "strumLineId": "opponent",
+      "strumLineId": "player",
       "editPos": false,
       "posX": 0.5,
       "posEase": "expoOut",
@@ -3349,7 +5206,7 @@
       "opacitySpeed": 2.6
     },
     {
-      "time": 285780.347,
+      "time": 285780,
       "type": "icon-change",
       "lineId": "opponent",
       "changeIcon": false,
@@ -3362,11 +5219,62 @@
       "hbDuration": 2.6
     },
     {
-      "time": 289942,
+      "time": 285780,
+      "type": "camera-zoom",
+      "lineId": "opponent",
+      "zoom": 0.6,
+      "duration": 2.6,
+      "ease": "linear",
+      "mirrorIncludeGame": true,
+      "mirrorIncludeHud": false
+    },
+    {
+      "time": 288380.347,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": true,
+      "fadeOut": false,
+      "fadeTime": 0
+    },
+    {
+      "time": 288380.347,
       "type": "pixelate-black",
       "lineId": "opponent",
       "duration": 1,
       "disable": true
+    },
+    {
+      "time": 288380.347,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-shape-1798847398980-992",
+      "changeOpacity": true,
+      "opacity": 1,
+      "opacityEase": "linear",
+      "opacityTime": 0,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": 640,
+      "newY": 360,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Square Layer",
+      "stageItemIndex": 50
+    },
+    {
+      "time": 289942,
+      "type": "blackout",
+      "lineId": "opponent",
+      "fadeIn": false,
+      "fadeOut": true,
+      "fadeTime": 0
     },
     {
       "time": 289942.197,
@@ -3380,7 +5288,7 @@
       "fitBetweenBlackBars": true
     },
     {
-      "time": 292890,
+      "time": 292717,
       "type": "blackout",
       "lineId": "opponent",
       "fadeIn": true,

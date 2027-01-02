@@ -1,11 +1,13 @@
 {
   "version": 1,
-  "characterName": "PumpRSC",
+  "characterName": "pumprsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/spookyKids.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-spooky.png",
+    "iconName": "Spooky Kids",
+    "category": "Base Game",
     "flip": false,
     "healthColor": "#d57e00",
     "scale": 2,
@@ -16,9 +18,7 @@
         "x": -15,
         "y": 5
       }
-    },
-    "iconName": "Spooky Kids",
-    "category": "Base Game"
+    }
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -2932,7 +2932,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 5.4,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -2948,6 +2948,13 @@
       "singUP",
       "singUP-loop",
       "singUP-end"
+    ],
+    "characterName": "pumprsc",
+    "sectionName": "Rescript",
+    "presetId": "gh-char:rescript/characters/pumprsc.json",
+    "cameraOffsets": [
+      0,
+      0
     ],
     "shader": {
       "deltaScale": true,
@@ -2966,8 +2973,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "characterName": "PumpRSC",
-    "sectionName": "Rescript"
+    }
   }
 }

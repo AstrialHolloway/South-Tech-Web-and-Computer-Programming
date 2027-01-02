@@ -3236,6 +3236,10 @@
     "characterName": "bfdeadrsc",
     "sectionName": "Rescript",
     "presetId": "gh-char:rescript/characters/bfdeadrsc.json",
+    "cameraOffsets": [
+      0,
+      0
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

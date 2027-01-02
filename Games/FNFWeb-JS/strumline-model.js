@@ -362,6 +362,79 @@ function dispatchNoteAnimations(notes, song, pose, timer, linePoses) {
   });
   return targets;
 }
+function isLegacyCameraSystem(song) {
+  if (!song || typeof song !== 'object') return true;
+  if (song.cameraSystemVersion === 2 || song.customStage?.cameraSystemVersion === 2) {
+    return false;
+  }
+  return true;
+}
+
+function getCharacterCameraFocusPoint(song, targetId) {
+  const stage = song?.customStage;
+  const mode = stage?.cameraMode === 'psych' ? 'psych' : 'vslice';
+  const stageItems = Array.isArray(stage?.items) ? stage.items : [];
+  const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+  const line = lines.find(l => l && l.id === targetId);
+  const isPlayer = targetId === 'player' || Boolean(line && typeof isPlayerStrumLine === 'function' && isPlayerStrumLine(line));
+  const isGf = targetId === 'gf' || Boolean(line && (line.id === 'gf' || line.isGfStrum));
+
+  const charItem = stageItems.find(it =>
+    it && it.type === 'character' && (
+      it.lineId === targetId ||
+      (targetId === 'player' && it.role === 'player') ||
+      (targetId === 'opponent' && it.role === 'opponent')
+    )
+  );
+
+  // 1. Graphic Midpoint (live from current stage item position + bounds, so Stage Events move the camera)
+  let midX = charItem && Number.isFinite(Number(charItem.x)) ? Number(charItem.x) : (isPlayer ? 1024 : isGf ? 640 : 256);
+  let midY = charItem && Number.isFinite(Number(charItem.y)) ? Number(charItem.y) - 180 : 340;
+  if (charItem && typeof getStageItemBounds === 'function') {
+    const prevSong = typeof AppState !== 'undefined' ? AppState.activeSong : null;
+    if (typeof AppState !== 'undefined' && song) AppState.activeSong = song;
+    try {
+      const bounds = getStageItemBounds(charItem, 0, 0);
+      if (bounds && Number.isFinite(bounds.cx) && Number.isFinite(bounds.cy)) {
+        midX = bounds.cx;
+        midY = bounds.cy;
+      }
+    } finally {
+      if (typeof AppState !== 'undefined') AppState.activeSong = prevSong;
+    }
+  }
+
+  // 2. Stage-level Character Camera Offset
+  const stageOffObj = stage?.charCameraOffsets?.[targetId] || {};
+  const stageOffX = Number.isFinite(Number(stageOffObj.x)) ? Number(stageOffObj.x) : 0;
+  const stageOffY = Number.isFinite(Number(stageOffObj.y)) ? Number(stageOffObj.y) : 0;
+
+  // 3. Character-level Camera Offset (from Character Editor / Character JSON)
+  const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, targetId) : null;
+  const charMetaOff = song?.customCharacters?.cameraOffsets?.[targetId];
+  const rawCharOff = Array.isArray(sheet?.cameraOffsets) ? sheet.cameraOffsets
+    : (Array.isArray(charMetaOff) ? charMetaOff : [0, 0]);
+  const charOffX = Number.isFinite(Number(rawCharOff[0])) ? Number(rawCharOff[0]) : 0;
+  const charOffY = Number.isFinite(Number(rawCharOff[1])) ? Number(rawCharOff[1]) : 0;
+
+  if (mode === 'psych') {
+    // Psych Engine: Hardcoded base shifts + stage offset + (-charOffX for Player, +charOffX for Dad/GF)
+    const baseShiftX = isPlayer ? -100 : (isGf ? 0 : 150);
+    const baseShiftY = isGf ? 0 : -100;
+    const appliedCharX = isPlayer ? -charOffX : charOffX;
+    return {
+      x: midX + baseShiftX + stageOffX + appliedCharX,
+      y: midY + baseShiftY + stageOffY + charOffY
+    };
+  }
+
+  // V-Slice: Graphic midpoint + stage cameraOffsets + character cameraOffsets (all additive)
+  return {
+    x: midX + stageOffX + charOffX,
+    y: midY + stageOffY + charOffY
+  };
+}
+
 const CameraController = {
   x: 640,
   y: 360,
@@ -439,13 +512,19 @@ const CameraController = {
 
   reset(song) {
     const stage = song && song.customStage ? song.customStage : null;
-    const centerPos = stage && stage.cameraPositions && stage.cameraPositions.center;
-    this.x = stage && Number.isFinite(Number(stage.cameraX))
-      ? Number(stage.cameraX)
-      : (centerPos && Number.isFinite(Number(centerPos.x)) ? Number(centerPos.x) : 640);
-    this.y = stage && Number.isFinite(Number(stage.cameraY))
-      ? Number(stage.cameraY)
-      : (centerPos && Number.isFinite(Number(centerPos.y)) ? Number(centerPos.y) : 360);
+    if (!isLegacyCameraSystem(song)) {
+      const startFocus = getCharacterCameraFocusPoint(song, 'opponent');
+      this.x = stage && Number.isFinite(Number(stage.cameraX)) ? Number(stage.cameraX) : startFocus.x;
+      this.y = stage && Number.isFinite(Number(stage.cameraY)) ? Number(stage.cameraY) : startFocus.y;
+    } else {
+      const centerPos = stage && stage.cameraPositions && stage.cameraPositions.center;
+      this.x = stage && Number.isFinite(Number(stage.cameraX))
+        ? Number(stage.cameraX)
+        : (centerPos && Number.isFinite(Number(centerPos.x)) ? Number(centerPos.x) : 640);
+      this.y = stage && Number.isFinite(Number(stage.cameraY))
+        ? Number(stage.cameraY)
+        : (centerPos && Number.isFinite(Number(centerPos.y)) ? Number(centerPos.y) : 360);
+    }
     const stageZoom = Number(song && song.customStage && song.customStage.cameraZoom);
     const rawZoom = (Number.isFinite(stageZoom) && stageZoom > 0)
       ? stageZoom
@@ -490,6 +569,9 @@ const CameraController = {
   },
 
   getCharacterTarget(song, targetId) {
+    if (!isLegacyCameraSystem(song)) {
+      return getCharacterCameraFocusPoint(song, targetId);
+    }
     const stageItems = (song && song.customStage && Array.isArray(song.customStage.items))
       ? song.customStage.items
       : [];
@@ -599,6 +681,69 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     }
     return false;
   }
+  if (event.type === 'element-flash') {
+    if (typeof StageElementTweenController !== 'undefined') {
+      const peakOp = Number.isFinite(Number(event.flashOpacity)) ? Math.max(0, Math.min(1, Number(event.flashOpacity))) : 1;
+      const dur = event.ease === 'instant' ? 0 : Math.max(0, Number(event.duration) || 0);
+      const items = song?.customStage?.items;
+      if (!Array.isArray(items) || !items.length) return false;
+
+      // Pick ONE random color per event trigger so every attached element receives the exact same color
+      let sharedChosenColor = null;
+      if (event.flashColorEnabled) {
+        if (event.flashRandomColorEnabled && Array.isArray(event.flashRandomColors) && event.flashRandomColors.length > 0) {
+          const validColors = event.flashRandomColors.filter(c => typeof c === 'string' && c.trim().length > 0);
+          if (validColors.length > 0) {
+            sharedChosenColor = validColors[Math.floor(Math.random() * validColors.length)];
+          }
+        } else if (event.flashColor) {
+          sharedChosenColor = event.flashColor;
+        }
+      }
+
+      const applyFlashToItem = item => {
+        if (!item) return false;
+        item.opacity = peakOp;
+        if (sharedChosenColor) {
+          if (item.type === 'shape') item.fillColor = sharedChosenColor;
+          else item.runtimeColorTint = sharedChosenColor;
+        }
+        return StageElementTweenController.trigger({
+          stageItemId: item.id,
+          changeOpacity: true,
+          opacity: 0,
+          opacityEase: event.ease || 'linear',
+          opacityTime: dur
+        }, song);
+      };
+
+      if (event.flashMultiEnabled && Array.isArray(event.flashTargetIds)) {
+        const idSet = new Set(event.flashTargetIds);
+        let triggeredAny = false;
+        items.filter(it => it && idSet.has(it.id)).forEach(it => {
+          if (applyFlashToItem(it)) triggeredAny = true;
+        });
+        return triggeredAny;
+      }
+
+      const targetId = String(event.stageItemId || '');
+      if (targetId.startsWith('group:')) {
+        const groups = song?.customStage?.groups || AppState?.activeSong?.customStage?.groups || [];
+        const group = groups.find(g => g && `group:${g.id}` === targetId);
+        if (!group || !Array.isArray(group.itemIds) || !group.itemIds.length) return false;
+        let triggeredAny = false;
+        group.itemIds.forEach(id => {
+          const it = items.find(entry => entry && entry.id === id);
+          if (applyFlashToItem(it)) triggeredAny = true;
+        });
+        return triggeredAny;
+      }
+
+      const singleItem = items.find(it => it && (it.id === targetId || (event.stageItemName && it.name === event.stageItemName)));
+      return applyFlashToItem(singleItem);
+    }
+    return false;
+  }
   if (event.type === 'stage-event') {
     if (typeof StageElementTweenController !== 'undefined') {
       const targetId = String(event.stageItemId || '');
@@ -644,6 +789,22 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
       if (event.lock !== undefined) CameraController.locked = Boolean(event.lock);
       if (Number.isFinite(Number(event.x))) CameraController.tweenTo('x', Number(event.x), dur, ease, nowSec);
       if (Number.isFinite(Number(event.y))) CameraController.tweenTo('y', Number(event.y), dur, ease, nowSec);
+      return true;
+    }
+    return false;
+  }
+  if (event.type === 'add-camera-zoom') {
+    const bump = Number(event.zoom);
+    if (!Number.isFinite(bump) || bump === 0) return false;
+    const dur = Number.isFinite(Number(event.duration)) ? Math.max(0, Number(event.duration)) : 0.35;
+    const easeName = event.ease || 'quadOut';
+    if (typeof ChartEventController !== 'undefined' && ChartEventController.camera) {
+      ChartEventController.camera.bumpZoom = bump;
+      ChartEventController.camera.bumpStartSec = nowSec;
+      ChartEventController.camera.bumpDuration = dur;
+      ChartEventController.camera.bumpEase = (typeof CameraController !== 'undefined' && CameraController.eases?.[easeName])
+        ? CameraController.eases[easeName]
+        : (t => t);
       return true;
     }
     return false;

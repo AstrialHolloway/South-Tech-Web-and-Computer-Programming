@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "characterName": "CBFF",
+  "characterName": "cbff",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
     "preset": "gh-icon:rescript/images/icons/cbfrsc.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/images/icons/icon-pibboyfriend.png",
+    "iconName": "cbfrsc",
+    "category": "Rescript",
     "flip": false,
     "healthColor": "#31b0d1",
     "scale": 2,
     "offsetX": -7,
-    "offsetY": 0,
-    "iconName": "cbfrsc",
-    "category": "Rescript"
+    "offsetY": 0
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -2766,7 +2766,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": true,
-    "singTime": 4,
+    "singTime": 6.3,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -2780,6 +2780,27 @@
       "singUP-end"
     ],
     "usePsychOffsets": true,
+    "sectionName": "Rescript",
+    "characterName": "cbff",
+    "presetId": "gh-char:rescript/characters/cbff.json",
+    "_psychRefFrame": {
+      "x": 2296,
+      "y": 0,
+      "width": 370,
+      "height": 451,
+      "rawWidth": 451,
+      "rawHeight": 370,
+      "rotated": true,
+      "frameX": -2,
+      "frameY": -1,
+      "frameWidth": 377,
+      "frameHeight": 458,
+      "name": "idle0000"
+    },
+    "cameraOffsets": [
+      -120,
+      -50
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -2797,8 +2818,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "sectionName": "Rescript",
-    "characterName": "CBFF"
+    }
   }
 }

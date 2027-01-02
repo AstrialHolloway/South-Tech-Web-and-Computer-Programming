@@ -1,4 +1,22 @@
-[
+[  
+  {
+    "version": "v1.4.2 (Beta)",
+    "date": "2027-01-??",
+    "title": "Blueballed, Camera System v2, Element Groups & Custom Loading Screens",
+    "major": true,
+    "changes": [
+      "[Song/WIP] Added \"Blueballed\" (Easy-Hard)",
+      "[New] Added Camera System v2 with character-relative camera focus, V-Slice/Psych offset formulas, and automatic opening camera focus",
+      "[New] Added \"Element Flash\" (with multi-element support and random color lists), \"Pixelate to Black\", and \"Add Camera Zoom\" chart events",
+      "[New] Added Custom Loading Screens in Song Metadata with custom images, background colors, and image-locked progress box positioning",
+      "[Editor] Added Stage Element Groups in the Stage Editor with multi-item movement, preserved Z-order, and two-way sync with Stage Events",
+      "[Editor] Added \"Use psych offsets\", \"Position Fix\", and \"Link Offsets of Parent Animation\" options in the Character Editor",
+      "[Editor] Added video event and video background playback inside the resizable Stage & Camera Preview window, plus persistent window layouts across refreshes",
+      "[Editor] Added \"Snap to Prev Event End\", a pinned Events column, and timeline duration bars for all timed events",
+      "[Fix] Fixed hidden secondary player strumline notes not routing to the main player's strumline, Ending Zone timeline/unpause issues, and gameplay camera/stage preset sync"
+    ]
+  },
+
   {
     "version": "v1.4.1",
     "date": "2026-12-27",

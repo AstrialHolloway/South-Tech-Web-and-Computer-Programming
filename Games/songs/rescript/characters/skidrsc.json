@@ -1,11 +1,13 @@
 {
   "version": 1,
-  "characterName": "SkidRSC",
+  "characterName": "skidrsc",
   "sectionName": "Rescript",
   "parts": [],
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/spookyKids.json",
     "image": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/baseGame/images/Icons/icon-spooky.png",
+    "iconName": "Spooky Kids",
+    "category": "Base Game",
     "flip": false,
     "healthColor": "#d57e00",
     "scale": 2,
@@ -16,9 +18,7 @@
         "x": -15,
         "y": 5
       }
-    },
-    "iconName": "Spooky Kids",
-    "category": "Base Game"
+    }
   },
   "spriteSheet": {
     "format": "sparrow",
@@ -2658,8 +2658,31 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 5.1,
     "frameRate": 24,
+    "animationOrder": [
+      "idle",
+      "singDOWN",
+      "singDOWN-loop",
+      "singDOWN-end",
+      "singLEFT",
+      "singLEFT-loop",
+      "singLEFT-end",
+      "singRIGHT",
+      "singRIGHT-loop",
+      "singRIGHT-end",
+      "singUP",
+      "singUP-loop",
+      "singUP-loop dupe",
+      "singUP-end"
+    ],
+    "characterName": "skidrsc",
+    "sectionName": "Rescript",
+    "presetId": "gh-char:rescript/characters/skidrsc.json",
+    "cameraOffsets": [
+      30,
+      -90
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,
@@ -2677,24 +2700,6 @@
       "rimFeather": 2.5,
       "rimAngle": -90,
       "ignoreBlack": true
-    },
-    "animationOrder": [
-      "idle",
-      "singDOWN",
-      "singDOWN-loop",
-      "singDOWN-end",
-      "singLEFT",
-      "singLEFT-loop",
-      "singLEFT-end",
-      "singRIGHT",
-      "singRIGHT-loop",
-      "singRIGHT-end",
-      "singUP",
-      "singUP-loop",
-      "singUP-loop dupe",
-      "singUP-end"
-    ],
-    "characterName": "SkidRSC",
-    "sectionName": "Rescript"
+    }
   }
 }

@@ -1,7 +1,6 @@
 {
   "version": 1,
-  "characterName": "PicoRSC",
-  "sectionName": "Rescript",
+  "characterName": "picorsc",
   "parts": [],
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/pico.json",
@@ -3477,7 +3476,7 @@
     "scaleX": 1,
     "scaleY": 1,
     "flipX": true,
-    "singTime": 4,
+    "singTime": 6.3,
     "frameRate": 24,
     "animationOrder": [
       "idle",
@@ -3496,7 +3495,11 @@
       "Tran"
     ],
     "presetId": "gh-char:rescript/characters/picorsc.json",
-    "characterName": "PicoRSC",
+    "characterName": "picorsc",
+    "cameraOffsets": [
+      0,
+      -90
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

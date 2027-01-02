@@ -7664,22 +7664,22 @@
     "animationSettings": {
       "Hey": {
         "prefix": "Hey",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -3,
+        "offsetY": -15,
         "fps": 24,
         "looped": false
       },
       "Looks around": {
         "prefix": "Looks around",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -4,
+        "offsetY": -17,
         "fps": 24,
         "looped": false
       },
       "singDOWN": {
         "prefix": "Down",
-        "offsetX": -5,
-        "offsetY": 0,
+        "offsetX": -11,
+        "offsetY": -48,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7696,15 +7696,15 @@
       },
       "singDOWN-miss": {
         "prefix": "DownMiss",
-        "offsetX": 2,
-        "offsetY": -2,
+        "offsetX": -26,
+        "offsetY": -38,
         "fps": 24,
         "looped": false
       },
       "singLEFT": {
         "prefix": "Left",
-        "offsetX": -10,
-        "offsetY": 0,
+        "offsetX": 4,
+        "offsetY": -26,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7721,15 +7721,15 @@
       },
       "singLEFT-miss": {
         "prefix": "LeftMiss",
-        "offsetX": -21,
-        "offsetY": 0,
+        "offsetX": 4,
+        "offsetY": -1,
         "fps": 24,
         "looped": false
       },
       "singRIGHT": {
         "prefix": "Right",
-        "offsetX": 42,
-        "offsetY": 0,
+        "offsetX": -37,
+        "offsetY": -19,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7746,15 +7746,15 @@
       },
       "singRIGHT-miss": {
         "prefix": "RightMiss",
-        "offsetX": 40,
-        "offsetY": 0,
+        "offsetX": -43,
+        "offsetY": 5,
         "fps": 24,
         "looped": false
       },
       "singUP": {
         "prefix": "Up",
-        "offsetX": 8,
-        "offsetY": 5,
+        "offsetX": -11,
+        "offsetY": 17,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7771,22 +7771,22 @@
       },
       "singUP-miss": {
         "prefix": "UpMiss",
-        "offsetX": 22,
-        "offsetY": 0,
+        "offsetX": -44,
+        "offsetY": 5,
         "fps": 24,
         "looped": false
       },
       "idle": {
         "prefix": "Idle",
-        "offsetX": 0,
-        "offsetY": 0,
+        "offsetX": -5,
+        "offsetY": -20,
         "fps": 24,
         "looped": false
       },
       "singDOWN-end": {
         "prefix": "Down",
-        "offsetX": -5,
-        "offsetY": 0,
+        "offsetX": -11,
+        "offsetY": -48,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7797,8 +7797,8 @@
       },
       "singLEFT-end": {
         "prefix": "Left",
-        "offsetX": -10,
-        "offsetY": 0,
+        "offsetX": 4,
+        "offsetY": -26,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7809,8 +7809,8 @@
       },
       "singRIGHT-end": {
         "prefix": "Right",
-        "offsetX": 42,
-        "offsetY": 0,
+        "offsetX": -37,
+        "offsetY": -19,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7821,8 +7821,8 @@
       },
       "singUP-end": {
         "prefix": "Up",
-        "offsetX": 8,
-        "offsetY": 5,
+        "offsetX": -11,
+        "offsetY": 17,
         "fps": 24,
         "looped": false,
         "indices": [
@@ -7832,13 +7832,13 @@
         ]
       }
     },
-    "previewAnimation": "idle",
+    "previewAnimation": "Hey",
     "offsetX": 0,
     "offsetY": 0,
     "scaleX": 1,
     "scaleY": 1,
     "flipX": false,
-    "singTime": 4,
+    "singTime": 5.7,
     "frameRate": 24,
     "characterName": "bfrsc",
     "sectionName": "Rescript",
@@ -7860,6 +7860,26 @@
       "Hey"
     ],
     "presetId": "gh-char:rescript/characters/bfrsc.json",
+    "usePsychOffsets": true,
+    "positionFix": true,
+    "_psychRefFrame": {
+      "x": 2343,
+      "y": 819,
+      "width": 406,
+      "height": 392,
+      "rawWidth": 392,
+      "rawHeight": 406,
+      "rotated": true,
+      "frameX": 0,
+      "frameY": -20,
+      "frameWidth": 410,
+      "frameHeight": 412,
+      "name": "Idle0000"
+    },
+    "cameraOffsets": [
+      -100,
+      60
+    ],
     "shader": {
       "deltaScale": true,
       "brightness": 0,

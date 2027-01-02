@@ -256,6 +256,9 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
           tabButtons[t.id].addEventListener('click', () => {
             if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('scroll');
             setActiveDockTab(t.id);
+            if (t.id === 'world' && typeof syncStageCamPosControls === 'function') {
+              syncStageCamPosControls();
+            }
           });
         });
 
@@ -422,6 +425,7 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
           if (focusBox) {
             focusBox.className = 'space-y-2 rounded-xl border-2 border-purple-500/50 bg-[#0b0717] p-3';
             panes.world.appendChild(focusBox);
+            if (typeof syncStageCamPosControls === 'function') syncStageCamPosControls();
           }
         }
         // Export / Import / Reset Stage Footer Card
@@ -741,8 +745,11 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
         row.addEventListener('click', (e) => {
           if (e.target.closest('button')) return;
           EditorState.selectedStageId = item.id;
-          if (item.type === 'character' && (item.role === 'opponent' || item.role === 'player')) {
-            editorCamPreview.stageTarget = item.role;
+          if (item.type === 'character') {
+            editorCamPreview.stageTarget = (item.role === 'opponent' || item.role === 'player')
+              ? item.role
+              : (item.lineId || 'center');
+            focusPreviewAndGameplayCameraOnCharacter(item.lineId || item.role || 'opponent');
           } else {
             editorCamPreview.stageTarget = 'center';
           }
@@ -2162,6 +2169,17 @@ function getDefaultStageItemShader() {
 
     function ensureStageCameraPositions(song) {
       if (!song.customStage) ensureSongStageInitialized();
+      if (!isLegacyCameraSystem(song)) {
+        if (!song.customStage.cameraMode) song.customStage.cameraMode = 'vslice';
+        if (!song.customStage.charCameraOffsets || typeof song.customStage.charCameraOffsets !== 'object') {
+          song.customStage.charCameraOffsets = {
+            opponent: { x: 150, y: -100 },
+            player: { x: -100, y: -100 },
+            gf: { x: 0, y: 0 }
+          };
+        }
+        return song.customStage.charCameraOffsets;
+      }
       if (!song.customStage.cameraPositions || typeof song.customStage.cameraPositions !== 'object') {
         song.customStage.cameraPositions = {
           opponent: { ...DEFAULT_STAGE_CAM_POSITIONS.opponent },
@@ -2172,22 +2190,173 @@ function getDefaultStageItemShader() {
       return song.customStage.cameraPositions;
     }
 
-    function syncStageCamPosControls() {
-      const target = editorCamPreview.stageTarget || 'center';
-      const cams = ensureStageCameraPositions(AppState.activeSong);
-      const pos = cams[target] || DEFAULT_STAGE_CAM_POSITIONS[target] || { x: 640, y: 360 };
+    function ensureStageCameraModeSelector() {
+      const legacyBtnRow = document.querySelector('.stage-cam-target-btn')?.parentElement;
+      const focusBox = legacyBtnRow?.parentElement || document.getElementById('stage-cam-pos-x')?.parentElement?.parentElement?.parentElement;
+      if (!focusBox || document.getElementById('stage-cam-version-wrap')) return;
 
-      document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
-        const isActive = btn.dataset.camTarget === target;
-        btn.className = isActive
-          ? 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-[#c24bff] text-white font-display text-[10px]'
-          : 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+      const versionWrap = document.createElement('div');
+      versionWrap.id = 'stage-cam-version-wrap';
+      versionWrap.className = 'space-y-1 pb-2 mb-2 border-b border-purple-500/30';
+      versionWrap.innerHTML = `
+        <label class="block text-[10px] font-bold text-amber-300">Camera System Version
+          <select id="stage-cam-version-select" class="mt-1 w-full rounded-lg border border-amber-400/60 bg-black px-2 py-1 text-xs text-white">
+            <option value="1">v1 — Legacy (Fixed Stage Coordinates + Center)</option>
+            <option value="2">v2 — Character-Relative (V-Slice / Psych Offsets)</option>
+          </select>
+        </label>
+      `;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'stage-cam-mode-wrap';
+      wrap.className = 'space-y-1.5 pb-2 mb-2 border-b border-purple-500/30';
+      wrap.innerHTML = `
+        <label class="block text-[10px] font-bold text-purple-200">Camera Offset Formula
+          <select id="stage-cam-mode-select" class="mt-1 w-full rounded-lg border border-purple-500/60 bg-black px-2 py-1 text-xs text-white">
+            <option value="vslice">V-Slice (Midpoint + Stage + Char Offset)</option>
+            <option value="psych">Psych Engine (-100/+150 Base + Inverted Player X)</option>
+          </select>
+        </label>
+        <div id="stage-cam-dynamic-targets" class="flex flex-wrap gap-1 pt-1"></div>
+      `;
+
+      if (legacyBtnRow && legacyBtnRow.parentElement === focusBox) {
+        focusBox.insertBefore(versionWrap, legacyBtnRow);
+        focusBox.insertBefore(wrap, legacyBtnRow);
+      } else {
+        focusBox.prepend(wrap);
+        focusBox.prepend(versionWrap);
+      }
+
+      document.getElementById('stage-cam-version-select').addEventListener('change', e => {
+        const song = AppState.activeSong;
+        if (!song) return;
+        ensureSongStageInitialized();
+        recordStudioHistory();
+        const nextVer = e.target.value === '2' ? 2 : 1;
+        song.cameraSystemVersion = nextVer;
+        song.isLegacyCamera = nextVer !== 2;
+        song.customStage.cameraSystemVersion = nextVer;
+        ensureStageCameraPositions(song);
+        song.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageCamPosControls();
+        renderStageEditorCanvas();
+        if (typeof syncEventControls === 'function') syncEventControls();
+        if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('confirm');
+        showToast(
+          nextVer === 2
+            ? 'Upgraded chart & stage to Camera System v2 (Character-Relative)!'
+            : 'Switched chart & stage back to Camera System v1 (Legacy).',
+          nextVer === 2 ? '#00f0ff' : '#ffe600'
+        );
       });
+
+      document.getElementById('stage-cam-mode-select').addEventListener('change', e => {
+        const song = AppState.activeSong;
+        if (!song || isLegacyCameraSystem(song)) return;
+        recordStudioHistory();
+        song.customStage.cameraMode = e.target.value === 'psych' ? 'psych' : 'vslice';
+        // When switching between V-Slice and Psych, adjust default stage offsets so character framing stays sane
+        const offsets = ensureStageCameraPositions(song);
+        if (song.customStage.cameraMode === 'psych') {
+          if (offsets.opponent?.x === 150 && offsets.opponent?.y === -100) offsets.opponent = { x: 0, y: 0 };
+          if (offsets.player?.x === -100 && offsets.player?.y === -100) offsets.player = { x: 0, y: 0 };
+        } else {
+          if (offsets.opponent?.x === 0 && offsets.opponent?.y === 0) offsets.opponent = { x: 150, y: -100 };
+          if (offsets.player?.x === 0 && offsets.player?.y === 0) offsets.player = { x: -100, y: -100 };
+        }
+        song.customStage.modified = true;
+        updateStudioCustomBadge();
+        syncStageCamPosControls();
+        renderStageEditorCanvas();
+      });
+    }
+
+    function syncStageCamPosControls() {
+      const song = AppState.activeSong;
+      const isV2 = !isLegacyCameraSystem(song);
+      ensureStageCameraModeSelector();
+
+      const verSel = document.getElementById('stage-cam-version-select');
+      if (verSel) verSel.value = isV2 ? '2' : '1';
+
+      const modeWrap = document.getElementById('stage-cam-mode-wrap');
+      const legacyBtnRow = document.querySelector('.stage-cam-target-btn')?.parentElement;
+      if (modeWrap) {
+        modeWrap.classList.toggle('hidden', !isV2);
+        modeWrap.style.display = isV2 ? '' : 'none';
+      }
+      if (legacyBtnRow) {
+        legacyBtnRow.classList.toggle('hidden', isV2);
+        legacyBtnRow.style.display = isV2 ? 'none' : '';
+      }
 
       const xInput = document.getElementById('stage-cam-pos-x');
       const yInput = document.getElementById('stage-cam-pos-y');
-      if (xInput && document.activeElement !== xInput) xInput.value = Math.round(pos.x);
-      if (yInput && document.activeElement !== yInput) yInput.value = Math.round(pos.y);
+      const xLabel = xInput?.closest('label');
+      const yLabel = yInput?.closest('label');
+
+      if (!isV2) {
+        const target = editorCamPreview.stageTarget || 'center';
+        const cams = ensureStageCameraPositions(song);
+        const pos = cams[target] || DEFAULT_STAGE_CAM_POSITIONS[target] || { x: 640, y: 360 };
+        if (xLabel && xLabel.firstChild) xLabel.firstChild.textContent = 'Camera X';
+        if (yLabel && yLabel.firstChild) yLabel.firstChild.textContent = 'Camera Y';
+
+        document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
+          const isActive = btn.dataset.camTarget === target;
+          btn.className = isActive
+            ? 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-[#c24bff] text-white font-display text-[10px]'
+            : 'stage-cam-target-btn btn-fnf py-1 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+        });
+
+        if (xInput && document.activeElement !== xInput) xInput.value = Math.round(pos.x);
+        if (yInput && document.activeElement !== yInput) yInput.value = Math.round(pos.y);
+        return;
+      }
+
+      // v2 Character-Based Camera Mode (No "Center" target)
+      const modeSel = document.getElementById('stage-cam-mode-select');
+      if (modeSel) modeSel.value = song.customStage.cameraMode === 'psych' ? 'psych' : 'vslice';
+
+      const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+      const validIds = lines.map(l => l.id);
+      if (!validIds.includes(editorCamPreview.stageTarget)) {
+        editorCamPreview.stageTarget = validIds[0] || 'opponent';
+      }
+      const target = editorCamPreview.stageTarget;
+      const offsets = ensureStageCameraPositions(song);
+      if (!offsets[target]) offsets[target] = { x: 0, y: 0 };
+
+      if (xLabel && xLabel.firstChild) xLabel.firstChild.textContent = 'Stage Cam Offset X';
+      if (yLabel && yLabel.firstChild) yLabel.firstChild.textContent = 'Stage Cam Offset Y';
+
+      const dynContainer = document.getElementById('stage-cam-dynamic-targets');
+      if (dynContainer) {
+        dynContainer.replaceChildren();
+        lines.forEach((line, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = line.id === target;
+          btn.className = isActive
+            ? 'btn-fnf flex-1 py-1 px-2 rounded-lg bg-[#c24bff] text-white font-display text-[10px]'
+            : 'btn-fnf flex-1 py-1 px-2 rounded-lg bg-slate-800 text-slate-300 font-display text-[10px]';
+          btn.textContent = typeof getStrumLineDisplayName === 'function'
+            ? getStrumLineDisplayName(line, idx).toUpperCase()
+            : line.id.toUpperCase();
+          btn.addEventListener('click', () => {
+            editorCamPreview.stageTarget = line.id;
+            editorCamPreview.stageLastTs = performance.now();
+            syncStageCamPosControls();
+            renderStageEditorCanvas();
+          });
+          dynContainer.appendChild(btn);
+        });
+      }
+
+      if (xInput && document.activeElement !== xInput) xInput.value = Math.round(offsets[target].x || 0);
+      if (yInput && document.activeElement !== yInput) yInput.value = Math.round(offsets[target].y || 0);
     }
 
     document.querySelectorAll('.stage-cam-target-btn').forEach(btn => {
@@ -2206,11 +2375,29 @@ function getDefaultStageItemShader() {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener('input', () => {
-        const target = editorCamPreview.stageTarget || 'center';
-        const cams = ensureStageCameraPositions(AppState.activeSong);
-        if (!cams[target]) cams[target] = { ...DEFAULT_STAGE_CAM_POSITIONS[target] };
+        const song = AppState.activeSong;
         const val = Number(el.value);
         if (el.value.trim() === '' || !Number.isFinite(val)) return;
+
+        if (!isLegacyCameraSystem(song)) {
+          const target = editorCamPreview.stageTarget || 'opponent';
+          const offsets = ensureStageCameraPositions(song);
+          if (!offsets[target]) offsets[target] = { x: 0, y: 0 };
+          if (id === 'stage-cam-pos-x') offsets[target].x = val;
+          else offsets[target].y = val;
+          const pt = getCharacterCameraFocusPoint(song, target);
+          editorCamPreview.stageX = pt.x;
+          editorCamPreview.stageY = pt.y;
+          editorCamPreview.stageLastTs = performance.now();
+          song.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageEditorCanvas();
+          return;
+        }
+
+        const target = editorCamPreview.stageTarget || 'center';
+        const cams = ensureStageCameraPositions(song);
+        if (!cams[target]) cams[target] = { ...DEFAULT_STAGE_CAM_POSITIONS[target] };
         if (id === 'stage-cam-pos-x') {
           cams[target].x = val;
           editorCamPreview.stageX = val;
@@ -2219,7 +2406,7 @@ function getDefaultStageItemShader() {
           editorCamPreview.stageY = val;
         }
         editorCamPreview.stageLastTs = performance.now();
-        AppState.activeSong.customStage.modified = true;
+        song.customStage.modified = true;
         updateStudioCustomBadge();
         renderStageEditorCanvas();
       });
@@ -2228,25 +2415,38 @@ function getDefaultStageItemShader() {
     const stageCamPosResetBtn = document.getElementById('btn-stage-cam-pos-reset');
     if (stageCamPosResetBtn) {
       stageCamPosResetBtn.addEventListener('click', () => {
+        const song = AppState.activeSong;
         ensureSongStageInitialized();
         recordStudioHistory();
-        AppState.activeSong.customStage.cameraPositions = {
-          opponent: { ...DEFAULT_STAGE_CAM_POSITIONS.opponent },
-          center: { ...DEFAULT_STAGE_CAM_POSITIONS.center },
-          player: { ...DEFAULT_STAGE_CAM_POSITIONS.player }
-        };
-        const target = editorCamPreview.stageTarget || 'center';
-        const resetPos = AppState.activeSong.customStage.cameraPositions[target] || DEFAULT_STAGE_CAM_POSITIONS.center;
-        editorCamPreview.stageX = resetPos.x;
-        editorCamPreview.stageY = resetPos.y;
-        editorCamPreview.stageLastTs = performance.now();
-        AppState.activeSong.customStage.modified = true;
-        updateStudioCustomBadge();
-        syncStageCamPosControls();
-        renderStageEditorCanvas();
-      });
-    }
-
+        if (!isLegacyCameraSystem(song)) {
+          const isPsych = song.customStage.cameraMode === 'psych';
+          song.customStage.charCameraOffsets = {
+            opponent: isPsych ? { x: 0, y: 0 } : { x: 150, y: -100 },
+            player: isPsych ? { x: 0, y: 0 } : { x: -100, y: -100 },
+            gf: { x: 0, y: 0 }
+          };
+          const target = editorCamPreview.stageTarget || 'opponent';
+          const pt = getCharacterCameraFocusPoint(song, target);
+          editorCamPreview.stageX = pt.x;
+editorCamPreview.stageY = pt.y;
+} else {
+song.customStage.cameraPositions = {
+opponent: { ...DEFAULT_STAGE_CAM_POSITIONS.opponent },
+center: { ...DEFAULT_STAGE_CAM_POSITIONS.center },
+player: { ...DEFAULT_STAGE_CAM_POSITIONS.player }
+};
+const target = editorCamPreview.stageTarget || 'center';
+const resetPos = song.customStage.cameraPositions[target] || DEFAULT_STAGE_CAM_POSITIONS.center;
+editorCamPreview.stageX = resetPos.x;
+editorCamPreview.stageY = resetPos.y;
+}
+editorCamPreview.stageLastTs = performance.now();
+song.customStage.modified = true;
+updateStudioCustomBadge();
+syncStageCamPosControls();
+renderStageEditorCanvas();
+});
+}
     let stageZoomEditInProgress = false;
     function setStageCameraZoom(nextZoom, syncNumberInput = true) {
       if (!AppState.activeSong.customStage || !Array.isArray(AppState.activeSong.customStage.items)) {
@@ -3040,7 +3240,11 @@ function getDefaultStageItemShader() {
       return typeof getStageCamSpeed === 'function' ? getStageCamSpeed(song) : 4;
     }
 
-    function getStageTargetCameraCenter(song, target = 'center') {
+        function getStageTargetCameraCenter(song, target = 'center') {
+      if (!isLegacyCameraSystem(song)) {
+        const fallbackId = target === 'center' ? 'opponent' : target;
+        return getCharacterCameraFocusPoint(song, fallbackId);
+      }
       const cams = song?.customStage?.cameraPositions || {};
       const key = (target === 'opponent' || target === 'player' || target === 'center') ? target : 'center';
       const pos = cams[key] || cams.center;
@@ -3048,6 +3252,7 @@ function getDefaultStageItemShader() {
       const cy = (pos && Number.isFinite(Number(pos.y))) ? Number(pos.y) : 360;
       return { x: cx, y: cy };
     }
+
 
     function stepEditorCameraBox(mode, targetX, targetY, song) {
       const now = performance.now();
@@ -3101,9 +3306,28 @@ function getDefaultStageItemShader() {
     }
 
     function getSelectedCharCameraTarget(song) {
-      const selected = EditorState.selectedCharTarget || 'opponent';
-      const norm = (selected === 'opponent' || selected === 'player') ? selected : 'center';
-      return getStageTargetCameraCenter(song, norm);
+      const selected = String(EditorState.selectedCharTarget || 'opponent');
+      const cleanId = (selected.startsWith('cov-') ? selected.slice(4) : selected) || 'opponent';
+      const base = getStageTargetCameraCenter(song, cleanId);
+
+      // Ensure custom strumline characters also apply their Char Cam Offset X/Y if getCharacterCameraFocusPoint missed them
+      if (!isLegacyCameraSystem(song) && cleanId !== 'opponent' && cleanId !== 'player') {
+        const sheet = typeof getCharacterSpriteSheet === 'function' ? getCharacterSpriteSheet(song, cleanId) : null;
+        const arr = Array.isArray(sheet?.cameraOffsets)
+          ? sheet.cameraOffsets
+          : song?.customCharacters?.cameraOffsets?.[cleanId];
+        if (Array.isArray(arr)) {
+          const stageOff = song?.customStage?.charCameraOffsets?.[cleanId];
+          const hasStageOff = stageOff && (Number(stageOff.x) !== 0 || Number(stageOff.y) !== 0);
+          if (!hasStageOff) {
+            return {
+              x: base.x + (Number(arr[0]) || 0),
+              y: base.y + (Number(arr[1]) || 0)
+            };
+          }
+        }
+      }
+      return base;
     }
 
     function drawGameplayCameraBox(ctx, canvas, scale, offsetX, offsetY, viewZoom, cameraZoom, boxX = 0, boxY = 0, boxW = 1280, boxH = 720) {
@@ -3452,16 +3676,18 @@ function getDefaultStageItemShader() {
               ? animationSettings.offsetX : baseOffsetX;
             const rawOffsetY = Number.isFinite(animationSettings && animationSettings.offsetY)
               ? animationSettings.offsetY : baseOffsetY;
-            const offsetX = usePsychOffsets ? -rawOffsetX : rawOffsetX;
-            const offsetY = usePsychOffsets ? -rawOffsetY : rawOffsetY;
             const flipScaleX = (activeSheet.flipX !== undefined ? activeSheet.flipX : sheet.flipX) ? -1 : 1;
             const sheetScaleX = Number.isFinite(activeSheet.scaleX) ? activeSheet.scaleX : (sheet.scaleX || 1);
             const sheetScaleY = Number.isFinite(activeSheet.scaleY) ? activeSheet.scaleY : (sheet.scaleY || 1);
-            const totalScaleX = (item.scaleX || 1) * sheetScaleX * flipScaleX;
+            const absScaleX = (item.scaleX || 1) * sheetScaleX;
+            const totalScaleX = absScaleX * flipScaleX;
             const totalScaleY = (item.scaleY || 1) * sheetScaleY;
+            const offsetX = usePsychOffsets ? (-rawOffsetX * absScaleX) : rawOffsetX;
+            const offsetY = usePsychOffsets ? (-rawOffsetY * totalScaleY) : rawOffsetY;
 
-            const frameWidth = Number.isFinite(frame.frameWidth) && frame.frameWidth > 0 ? frame.frameWidth : frame.width;
-            const frameHeight = Number.isFinite(frame.frameHeight) && frame.frameHeight > 0 ? frame.frameHeight : frame.height;
+            const refFrame = (usePsychOffsets && sheet._psychRefFrame) ? sheet._psychRefFrame : frame;
+            const frameWidth = Number.isFinite(refFrame.frameWidth) && refFrame.frameWidth > 0 ? refFrame.frameWidth : refFrame.width;
+            const frameHeight = Number.isFinite(refFrame.frameHeight) && refFrame.frameHeight > 0 ? refFrame.frameHeight : refFrame.height;
             const frameX = Number.isFinite(frame.frameX) ? frame.frameX : 0;
             const frameY = Number.isFinite(frame.frameY) ? frame.frameY : 0;
             const effectiveTopLeft = item.originTopLeft || (usePsychOffsets && !usePositionFix);
@@ -3696,6 +3922,13 @@ function getDefaultStageItemShader() {
             EditorState.draggingItem = it;
             EditorState.dragOffsetX = (lx - dx) - it.x;
             EditorState.dragOffsetY = (ly - dy) - it.y;
+            if (it && it.type === 'character') {
+              editorCamPreview.stageTarget = (it.role === 'opponent' || it.role === 'player')
+                ? it.role
+                : (it.lineId || 'center');
+              syncStageCamPosControls();
+              focusPreviewAndGameplayCameraOnCharacter(it.lineId || it.role || 'opponent');
+            }
           }
           renderStageLayerList();
           syncStagePropPanel();
@@ -4078,10 +4311,46 @@ function getDefaultStageItemShader() {
         '  <label class="block text-[10px] font-bold text-slate-300">Section Name',
         '    <input id="ch-meta-section-name" type="text" placeholder="e.g. Week 2" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
         '  </label>',
+        '  <label class="block text-[10px] font-bold text-cyan-300">Char Cam Offset X',
+        '    <input id="ch-meta-cam-x" type="number" step="5" value="0" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
+        '  <label class="block text-[10px] font-bold text-cyan-300">Char Cam Offset Y',
+        '    <input id="ch-meta-cam-y" type="number" step="5" value="0" class="mt-0.5 w-full rounded-lg border border-slate-700 bg-black px-2 py-1 text-xs text-white" />',
+        '  </label>',
         '</div>'
       ].join('');
 
       anchor.insertAdjacentElement('afterend', wrap);
+
+      ['ch-meta-cam-x', 'ch-meta-cam-y'].forEach((id, axis) => {
+        const inp = document.getElementById(id);
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+          const song = AppState.activeSong;
+          const target = EditorState.selectedCharTarget;
+          if (!song || !target) return;
+          const val = Number(inp.value);
+          if (inp.value.trim() === '' || !Number.isFinite(val)) return;
+          if (!charMetaEditInProgress) {
+            recordStudioHistory();
+            charMetaEditInProgress = true;
+          }
+          if (!song.customCharacters) song.customCharacters = {};
+          if (!song.customCharacters.cameraOffsets) song.customCharacters.cameraOffsets = {};
+          const cur = Array.isArray(song.customCharacters.cameraOffsets[target])
+            ? [...song.customCharacters.cameraOffsets[target]]
+            : Array.of(0, 0);
+          cur[axis] = val;
+          song.customCharacters.cameraOffsets[target] = cur;
+          const sheet = getCharacterSpriteSheet(song, target);
+          if (sheet) sheet.cameraOffsets = [...cur];
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+          scheduleStudioDraftSave();
+        });
+        inp.addEventListener('change', () => { charMetaEditInProgress = false; });
+        inp.addEventListener('blur', () => { charMetaEditInProgress = false; });
+      });
 
       [
         ['ch-meta-char-name', 'characterName'],
@@ -4134,6 +4403,13 @@ function getDefaultStageItemShader() {
           ? meta.sectionName
           : (typeof sheet.sectionName === 'string' ? sheet.sectionName : '');
       }
+      const camXInp = document.getElementById('ch-meta-cam-x');
+      const camYInp = document.getElementById('ch-meta-cam-y');
+      const rawOff = Array.isArray(sheet.cameraOffsets)
+        ? sheet.cameraOffsets
+        : (song?.customCharacters?.cameraOffsets?.[target] || [0, 0]);
+      if (camXInp && document.activeElement !== camXInp) camXInp.value = Number(rawOff[0]) || 0;
+      if (camYInp && document.activeElement !== camYInp) camYInp.value = Number(rawOff[1]) || 0;
     }
 
     let activeSpriteAnimation = '';
@@ -4656,10 +4932,60 @@ function getDefaultStageItemShader() {
         const offsetXField = makeField('Offset X', 'number', settings.offsetX, { step: '1' });
         const offsetYField = makeField('Offset Y', 'number', settings.offsetY, { step: '1' });
         const fpsField = makeField('FPS', 'number', settings.fps, { min: '1', step: '1' });
+        const resolveParentAnimationName = (childName) => {
+          const trimmed = String(childName || '').trim();
+          const dashIdx = trimmed.lastIndexOf('-');
+          const underIdx = trimmed.lastIndexOf('_');
+          const spaceIdx = trimmed.lastIndexOf(' ');
+          const splitIdx = Math.max(dashIdx, underIdx, spaceIdx);
+          if (splitIdx <= 0) return '';
+
+          const candidateBase = trimmed.slice(0, splitIdx).trim();
+          if (!candidateBase) return '';
+
+          const allAnimNames = getOrderedSpriteAnimationNames(sheet).filter(k => k !== trimmed);
+          if (allAnimNames.includes(candidateBase)) return candidateBase;
+
+          const lowerBase = candidateBase.toLowerCase();
+          return allAnimNames.find(k => k.toLowerCase() === lowerBase) || '';
+        };
+
+        const parentAnimName = resolveParentAnimationName(name);
+        const linkParentBtn = document.createElement('button');
+        linkParentBtn.type = 'button';
+        linkParentBtn.disabled = !parentAnimName;
+        linkParentBtn.title = parentAnimName
+          ? `Copy X/Y offsets from parent animation "${parentAnimName}"`
+          : 'Available when this animation ends with a suffix (e.g. -end, -loop, -alt) matching an existing parent animation';
+        linkParentBtn.className = parentAnimName
+          ? 'w-full rounded-lg border-2 border-cyan-400 bg-cyan-950/90 hover:bg-cyan-500 hover:text-black px-2.5 py-1.5 text-[11px] font-bold text-cyan-200 transition shadow-[0_0_10px_rgba(0,240,255,0.22)] cursor-pointer'
+          : 'w-full rounded-lg border border-slate-700 bg-slate-900/60 px-2.5 py-1 text-[10px] font-bold text-slate-500 cursor-not-allowed';
+        linkParentBtn.textContent = parentAnimName
+          ? `🔗 Link Offsets of Parent Animation (${parentAnimName})`
+          : '🔗 Link Offsets of Parent Animation';
+
+        linkParentBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          const targetParent = resolveParentAnimationName(name);
+          if (!targetParent) return;
+          const parentSourceSheet = resolveAnimationSourceSheet(sheet, targetParent);
+          const parentSettings = getSpriteAnimationSettings(parentSourceSheet, targetParent);
+          recordStudioHistory();
+          settings.offsetX = Number(parentSettings.offsetX) || 0;
+          settings.offsetY = Number(parentSettings.offsetY) || 0;
+          offsetXField.input.value = settings.offsetX;
+          offsetYField.input.value = settings.offsetY;
+          offsetReadout.textContent = `(${settings.offsetX}, ${settings.offsetY})`;
+          markActiveCharacterModified();
+          renderCharEditorCanvas();
+          if (typeof SoundEngine !== 'undefined') SoundEngine.playEditorSFX('confirm');
+          showToast(`Linked offsets (${settings.offsetX}, ${settings.offsetY}) from "${targetParent}"!`, '#00f0ff');
+        });
+
         const offsets = document.createElement('div');
         offsets.className = 'grid grid-cols-2 gap-2';
         offsets.append(offsetXField.label, offsetYField.label);
-        settingsDrawer.append(nameField.label, prefixPickerWrap, offsets, fpsField.label);
+        settingsDrawer.append(nameField.label, prefixPickerWrap, offsets, linkParentBtn, fpsField.label);
 
         const loopLabel = document.createElement('label');
         loopLabel.className = 'flex items-center gap-2 text-[10px] font-bold text-slate-300';
@@ -6264,9 +6590,54 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       renderSpriteAnimationList();
       renderCharEditorCanvas();
     });
+    function focusPreviewAndGameplayCameraOnCharacter(rawCharId) {
+      const song = AppState.activeSong;
+      if (!song || !rawCharId) return;
+      const cleanId = String(rawCharId).startsWith('cov-') ? String(rawCharId).slice(4) : String(rawCharId);
+      EditorState.previewFocusCharacterId = cleanId;
+
+      let targetX = 640;
+      let targetY = 360;
+      if (!isLegacyCameraSystem(song)) {
+        const id = cleanId !== 'center' ? cleanId : 'opponent';
+        const pt = getCharacterCameraFocusPoint(song, id);
+        targetX = pt.x;
+        targetY = pt.y;
+      } else {
+        const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+        const targetLine = lines.find(l => l.id === cleanId);
+        const camPositions = song?.customStage?.cameraPositions || {};
+        let key = 'center';
+        if (cleanId === 'player' || targetLine?.attachment === 'player') key = 'player';
+        else if (cleanId === 'opponent' || targetLine?.attachment === 'opponent') key = 'opponent';
+        const pos = camPositions[cleanId] || camPositions[key] || camPositions.center;
+        if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+          targetX = Number(pos.x);
+          targetY = Number(pos.y);
+        }
+      }
+
+      if (typeof GameState !== 'undefined') {
+        GameState.focusedCharacterId = !isLegacyCameraSystem(song) ? cleanId : null;
+        GameState.camX = targetX;
+        GameState.camY = targetY;
+        GameState.targetCamX = targetX;
+        GameState.targetCamY = targetY;
+      }
+      if (typeof CameraController !== 'undefined') {
+        CameraController.x = targetX;
+        CameraController.y = targetY;
+        CameraController.targetX = targetX;
+        CameraController.targetY = targetY;
+      }
+      if (typeof renderCharEditorCanvas === 'function' && EditorState.activeTab === 'char') {
+        renderCharEditorCanvas();
+      }
+    }
 
     function setCharEditorTarget(target) {
       EditorState.selectedCharTarget = target;
+      focusPreviewAndGameplayCameraOnCharacter(target);
       const list = getActiveCharacterShapes();
       EditorState.selectedCharShapeId = list.length > 0 ? list[list.length - 1].id : null;
       const iconTarget = document.getElementById('icon-target');
@@ -7822,7 +8193,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
       const point = getEditorCanvasPoint(e);
       const song = AppState.activeSong;
       const lines = getSongStrumLines(song);
-      const eventColumnLeft = editorCanvas.width - 56;
+      const gridScrollEl = document.getElementById('editor-grid-scroll');
+const visibleRight = Math.min(editorCanvas.width, (gridScrollEl?.scrollLeft || 0) + (gridScrollEl?.clientWidth || editorCanvas.width));
+const eventColumnLeft = Math.max(0, visibleRight - 56);
       const colW = (editorCanvas.width - 56) / (lines.length * 4);
       const curMs = MediaController.getCurrentTimeSec() * 1000;
       const playheadY = editorCanvas.height * 0.22;
@@ -8069,7 +8442,9 @@ document.getElementById('btn-char-link-sheet').addEventListener('click', async (
           const y = playheadY + (note.time - curMs) * 0.24;
           if (x >= left && x <= right && y >= top && y <= bottom && !selected.includes(note)) selected.push(note);
         });
-        const eventColumnLeft = editorCanvas.width - 56;
+        const gridScrollEl = document.getElementById('editor-grid-scroll');
+const visibleRight = Math.min(editorCanvas.width, (gridScrollEl?.scrollLeft || 0) + (gridScrollEl?.clientWidth || editorCanvas.width));
+const eventColumnLeft = Math.max(0, visibleRight - 56);
         if (right >= eventColumnLeft) {
           const selectedEvs = (song.events || []).filter(ev => {
             const y = playheadY + (ev.time - curMs) * 0.24;

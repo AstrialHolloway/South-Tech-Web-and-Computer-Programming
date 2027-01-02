@@ -1132,12 +1132,12 @@
           ? window.normalizeAnyColorToHex(hex, '#000000')
           : String(hex || '#000000');
         const clean = normalized.replace(/^#/, '');
-        if (!/^[0-9a-f]{6}$/i.test(clean)) return;
-        return [
+        if (!/^[0-9a-f]{6}$/i.test(clean)) return new Array(0, 0, 0);
+        return new Array(
           parseInt(clean.slice(0, 2), 16),
           parseInt(clean.slice(2, 4), 16),
           parseInt(clean.slice(4, 6), 16)
-        ];
+        );
       },
 
       lerpHex(hexA, hexB, t) {
@@ -1610,27 +1610,45 @@
         if (chartEv.type === 'play-sound') {
           EventSoundController.play(chartEv, song);
         } else if (chartEv.type === 'character-focus' || chartEv.type === 'camera-movement') {
-          dispatchChartEvent(chartEv, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
+          if (typeof CameraController !== 'undefined' && Array.isArray(CameraController.tweens)) {
+            CameraController.tweens = CameraController.tweens.filter(tw => tw.prop !== 'x' && tw.prop !== 'y');
+          }
           if (chartEv.allowCameraMovement !== false) {
-            const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
-            const targetLine = lines.find(l => l.id === chartEv.lineId);
-            const camPositions = song?.customStage?.cameraPositions || {};
-            let targetKey = 'center';
-            if (chartEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
-            else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
-            const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
-            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
-              const offX = Number.isFinite(Number(chartEv.camOffsetX)) ? Number(chartEv.camOffsetX) : 0;
-              const offY = Number.isFinite(Number(chartEv.camOffsetY)) ? Number(chartEv.camOffsetY) : 0;
-              GameState.targetCamX = Number(pos.x) + offX;
-              GameState.targetCamY = Number(pos.y) + offY;
-              GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
-                ? Number(chartEv.camSpeed)
-                : 1;
+            const offX = Number.isFinite(Number(chartEv.camOffsetX)) ? Number(chartEv.camOffsetX) : 0;
+            const offY = Number.isFinite(Number(chartEv.camOffsetY)) ? Number(chartEv.camOffsetY) : 0;
+            GameState.camSpeedMult = Number.isFinite(Number(chartEv.camSpeed)) && Number(chartEv.camSpeed) > 0
+              ? Number(chartEv.camSpeed)
+              : 1;
+
+            if (!isLegacyCameraSystem(song)) {
+              const targetId = chartEv.lineId && chartEv.lineId !== 'center' ? chartEv.lineId : 'opponent';
+              GameState.focusedCharacterId = targetId;
+              GameState.focusedCamOffset = { x: offX, y: offY };
+              const pos = getCharacterCameraFocusPoint(song, targetId);
+              GameState.targetCamX = pos.x + offX;
+              GameState.targetCamY = pos.y + offY;
               if (typeof CameraController !== 'undefined') {
                 CameraController.targetX = GameState.targetCamX;
                 CameraController.targetY = GameState.targetCamY;
-                CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
+                CameraController.isCenterFocus = false;
+              }
+            } else {
+              GameState.focusedCharacterId = null;
+              const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+              const targetLine = lines.find(l => l.id === chartEv.lineId);
+              const camPositions = song?.customStage?.cameraPositions || {};
+              let targetKey = 'center';
+              if (chartEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+              else if (chartEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+              const pos = camPositions[chartEv.lineId] || camPositions[targetKey] || camPositions.center;
+              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+                GameState.targetCamX = Number(pos.x) + offX;
+                GameState.targetCamY = Number(pos.y) + offY;
+                if (typeof CameraController !== 'undefined') {
+                  CameraController.targetX = GameState.targetCamX;
+                  CameraController.targetY = GameState.targetCamY;
+                  CameraController.isCenterFocus = targetKey === 'center' && !camPositions[chartEv.lineId];
+                }
               }
             }
           }
@@ -1655,6 +1673,69 @@
           if (typeof StrumlineTweenController !== 'undefined') {
             StrumlineTweenController.trigger(chartEv, song);
           }
+        } else if (chartEv.type === 'camera-position') {
+          GameState.focusedCharacterId = null;
+          if (typeof CameraController !== 'undefined') {
+            CameraController.x = GameState.camX;
+            CameraController.y = GameState.camY;
+          }
+          if (chartEv.useCharacterPos && chartEv.targetCharacterId) {
+            const ox = Number.isFinite(Number(chartEv.charOffsetX)) ? Number(chartEv.charOffsetX) : 0;
+            const oy = Number.isFinite(Number(chartEv.charOffsetY)) ? Number(chartEv.charOffsetY) : 0;
+            let resolvedX = Number(chartEv.x);
+            let resolvedY = Number(chartEv.y);
+            if (!isLegacyCameraSystem(song)) {
+              const targetId = chartEv.targetCharacterId !== 'center' ? chartEv.targetCharacterId : 'opponent';
+              const pt = getCharacterCameraFocusPoint(song, targetId);
+              resolvedX = pt.x + ox;
+              resolvedY = pt.y + oy;
+            } else {
+              const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+              const targetLine = lines.find(l => l.id === chartEv.targetCharacterId);
+              const camPositions = song?.customStage?.cameraPositions || {};
+              let key = 'center';
+              if (chartEv.targetCharacterId === 'player' || targetLine?.attachment === 'player') key = 'player';
+              else if (chartEv.targetCharacterId === 'opponent' || targetLine?.attachment === 'opponent') key = 'opponent';
+              const pos = camPositions[chartEv.targetCharacterId] || camPositions[key] || camPositions.center;
+              if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+                resolvedX = Number(pos.x) + ox;
+                resolvedY = Number(pos.y) + oy;
+              }
+            }
+            dispatchChartEvent({ ...chartEv, x: resolvedX, y: resolvedY }, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
+          } else {
+            dispatchChartEvent(chartEv, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
+          }
+          if (typeof CameraController !== 'undefined') {
+            GameState.camX = CameraController.x;
+            GameState.camY = CameraController.y;
+            GameState.targetCamX = CameraController.x;
+            GameState.targetCamY = CameraController.y;
+          }
+        } else if (false) {
+          const ox = Number.isFinite(Number(chartEv.charOffsetX)) ? Number(chartEv.charOffsetX) : 0;
+          const oy = Number.isFinite(Number(chartEv.charOffsetY)) ? Number(chartEv.charOffsetY) : 0;
+          let resolvedX = Number(chartEv.x);
+          let resolvedY = Number(chartEv.y);
+          if (!isLegacyCameraSystem(song)) {
+            const targetId = chartEv.targetCharacterId !== 'center' ? chartEv.targetCharacterId : 'opponent';
+            const pt = getCharacterCameraFocusPoint(song, targetId);
+            resolvedX = pt.x + ox;
+            resolvedY = pt.y + oy;
+          } else {
+            const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+            const targetLine = lines.find(l => l.id === chartEv.targetCharacterId);
+            const camPositions = song?.customStage?.cameraPositions || {};
+            let key = 'center';
+            if (chartEv.targetCharacterId === 'player' || targetLine?.attachment === 'player') key = 'player';
+            else if (chartEv.targetCharacterId === 'opponent' || targetLine?.attachment === 'opponent') key = 'opponent';
+            const pos = camPositions[chartEv.targetCharacterId] || camPositions[key] || camPositions.center;
+            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+              resolvedX = Number(pos.x) + ox;
+              resolvedY = Number(pos.y) + oy;
+            }
+          }
+          dispatchChartEvent({ ...chartEv, x: resolvedX, y: resolvedY }, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
         } else {
           dispatchChartEvent(chartEv, song, GameState.linePoses, nowSec, GameState.lineAltIdle);
           if (chartEv.type === 'play-animation') {
@@ -2033,11 +2114,32 @@
       };
 
       if (overlay) {
+        const customLoadCfg = typeof normalizeCustomLoadingScreen === 'function'
+          ? normalizeCustomLoadingScreen(song?.customLoadingScreen)
+          : null;
+        if (typeof applyCustomLoadingScreenLayout === 'function') {
+          applyCustomLoadingScreenLayout(song, customLoadCfg);
+        }
+        if (customLoadCfg && customLoadCfg.enabled && customLoadCfg.imageUrl) {
+          const imgEl = overlay.querySelector('img');
+          if (imgEl && !imgEl.complete) {
+            await new Promise(resolve => {
+              const done = () => resolve();
+              imgEl.addEventListener('load', done, { once: true });
+              imgEl.addEventListener('error', done, { once: true });
+              setTimeout(done, 1500);
+            });
+            if (typeof applyCustomLoadingScreenLayout === 'function') {
+              applyCustomLoadingScreenLayout(song, customLoadCfg);
+            }
+          }
+        }
         if (songLabel) songLabel.textContent = `${song.title} (${song.bpm} BPM)`;
         setProgress(5, 'Checking assets...');
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
       }
+
 
       try {
         // Yield a frame so the loading overlay renders immediately
@@ -2046,10 +2148,24 @@
         if (typeof resolveLinkedStageAndCharacters === 'function') {
           const hadModifiedStage = Boolean(song?.customStage?.modified && Array.isArray(song.customStage.items) && song.customStage.items.length > 0);
           const preservedStage = hadModifiedStage ? JSON.parse(JSON.stringify(song.customStage)) : null;
+          const hadModifiedChars = Boolean(
+            song?.customCharacters && (
+              song.customCharacters.opponentModified ||
+              song.customCharacters.playerModified ||
+              song.customCharacters.linesModified ||
+              song.customCharacters.cameraOffsets
+            )
+          );
+          const preservedChars = hadModifiedChars ? JSON.parse(JSON.stringify(song.customCharacters)) : null;
+
           setProgress(10, 'Resolving linked stage & characters...');
           await resolveLinkedStageAndCharacters(song);
+
           if (preservedStage) {
             song.customStage = preservedStage;
+          }
+          if (preservedChars) {
+            song.customCharacters = preservedChars;
           }
         }
 
@@ -2200,6 +2316,9 @@
           const audioChecks = [
             checkAudioElementReady(audioEl, song.audioUrl, 'instrumental')
           ];
+          if (song.voicesUrl) {
+            audioChecks.push(checkAudioElementReady(voicesEl, song.voicesUrl, 'voices'));
+          }
           const tracks = typeof ensureSongAudioTracks === 'function' ? ensureSongAudioTracks(song) : [];
           tracks.slice(2).forEach((track, offsetIdx) => {
             if (track && track.url && typeof getPooledExtraAudio === 'function') {
@@ -2356,6 +2475,8 @@
         const isFromEditor = AppState.activeSong && (
           AppState.activeSong.isCustomDraft ||
           AppState.activeSong.isImported ||
+          Number(AppState.activeSong.cameraSystemVersion) === 2 ||
+          Number(AppState.activeSong.customStage?.cameraSystemVersion) === 2 ||
           Boolean(AppState.activeSong.customStage && AppState.activeSong.customStage.modified) ||
           Boolean(AppState.activeSong.customCharacters && (
             AppState.activeSong.customCharacters.opponentModified ||
@@ -2378,6 +2499,10 @@
           AppState.activeSong = resolvePlayableSong(AppState.activeSong);
         }
         const song = AppState.activeSong;
+        if (song && Number(song.customStage?.cameraSystemVersion) === 2) {
+          song.cameraSystemVersion = 2;
+          song.isLegacyCamera = false;
+        }
         if (song && hadStartBlackout) song.startBlackout = true;
         if (song && preservedIntroDuration > 0 && !(Number(song.introDuration) > 0)) {
           song.introDuration = preservedIntroDuration;
@@ -2503,11 +2628,52 @@
           Number.isFinite(Number(song.initialCamPos.x)) &&
           Number.isFinite(Number(song.initialCamPos.y))
         );
-        const startCam = hasCustomStartCam
-          ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) }
-          : (song?.customStage?.cameraPositions?.center
-            || song?.customStage?.cameraPositions?.opponent
-            || song?.customStage?.cameraPositions?.player);
+        const introStartMs = -Math.max(0, Number(song?.introDuration) || 0) * 1000;
+        const initialFocusEv = Array.isArray(song?.events)
+          ? song.events.find(ev =>
+              ev &&
+              (ev.type === 'character-focus' || ev.type === 'camera-movement') &&
+              ev.allowCameraMovement !== false &&
+              (Math.abs(Number(ev.time) || 0) <= 50 || Math.abs((Number(ev.time) || 0) - introStartMs) <= 50)
+            )
+          : null;
+
+        const isV2Cam = !isLegacyCameraSystem(song);
+        const initEvOffX = initialFocusEv && Number.isFinite(Number(initialFocusEv.camOffsetX)) ? Number(initialFocusEv.camOffsetX) : 0;
+        const initEvOffY = initialFocusEv && Number.isFinite(Number(initialFocusEv.camOffsetY)) ? Number(initialFocusEv.camOffsetY) : 0;
+        const initTargetId = initialFocusEv?.lineId
+          ? (isV2Cam && initialFocusEv.lineId === 'center' ? 'opponent' : initialFocusEv.lineId)
+          : 'opponent';
+
+        GameState.focusedCharacterId = isV2Cam && (!hasCustomStartCam || initialFocusEv) ? initTargetId : null;
+        GameState.focusedCamOffset = { x: initEvOffX, y: initEvOffY };
+
+        let resolvedInitFocus = null;
+        if (initialFocusEv) {
+          if (isV2Cam) {
+            const pt = getCharacterCameraFocusPoint(song, initTargetId);
+            resolvedInitFocus = { x: pt.x + initEvOffX, y: pt.y + initEvOffY };
+          } else {
+            const lines = typeof getSongStrumLines === 'function' ? getSongStrumLines(song) : [];
+            const targetLine = lines.find(l => l.id === initialFocusEv.lineId);
+            const camPositions = song?.customStage?.cameraPositions || {};
+            let targetKey = 'center';
+            if (initialFocusEv.lineId === 'player' || targetLine?.attachment === 'player') targetKey = 'player';
+            else if (initialFocusEv.lineId === 'opponent' || targetLine?.attachment === 'opponent') targetKey = 'opponent';
+            const pos = camPositions[initialFocusEv.lineId] || camPositions[targetKey] || camPositions.center;
+            if (pos && Number.isFinite(Number(pos.x)) && Number.isFinite(Number(pos.y))) {
+              resolvedInitFocus = { x: Number(pos.x) + initEvOffX, y: Number(pos.y) + initEvOffY };
+            }
+          }
+        }
+
+        const v2StartFocus = isV2Cam ? getCharacterCameraFocusPoint(song, 'opponent') : null;
+        const startCam = resolvedInitFocus
+          || (hasCustomStartCam ? { x: Number(song.initialCamPos.x), y: Number(song.initialCamPos.y) } : null)
+          || v2StartFocus
+          || song?.customStage?.cameraPositions?.center
+          || song?.customStage?.cameraPositions?.opponent
+          || song?.customStage?.cameraPositions?.player;
         GameState.camX = Number.isFinite(Number(startCam?.x)) ? Number(startCam.x) : 640;
         GameState.camY = Number.isFinite(Number(startCam?.y)) ? Number(startCam.y) : 360;
         GameState.targetCamX = GameState.camX;
@@ -2538,13 +2704,22 @@
         CameraFlashController.reset();
         if (typeof CameraController !== 'undefined') {
           CameraController.reset(song);
-          if (hasCustomStartCam) {
-            CameraController.x = GameState.camX;
-            CameraController.y = GameState.camY;
-            CameraController.targetX = GameState.camX;
-            CameraController.targetY = GameState.camY;
-            CameraController.isCenterFocus = false;
+          const resolvedStageZoom = typeof getStageCameraZoom === 'function'
+            ? Number(getStageCameraZoom(song))
+            : Number(song?.customStage?.cameraZoom ?? song?.customStage?.defaultZoom);
+          if (Number.isFinite(resolvedStageZoom) && resolvedStageZoom > 0) {
+            CameraController.defaultZoom = resolvedStageZoom;
+            CameraController.zoom = resolvedStageZoom;
+            CameraController.targetZoom = resolvedStageZoom;
+            GameState.cameraZoom = resolvedStageZoom;
+            GameState.camZoom = resolvedStageZoom;
+            GameState.targetCamZoom = resolvedStageZoom;
           }
+          CameraController.x = GameState.camX;
+          CameraController.y = GameState.camY;
+          CameraController.targetX = GameState.camX;
+          CameraController.targetY = GameState.camY;
+          CameraController.isCenterFocus = false;
         }
         StageSubtitleController.reset();
         StageElementTweenController.reset();
@@ -2568,6 +2743,9 @@
           });
         }
 
+        if (introOffsetMs === 0) {
+          processChartEventsUpTo(song, 0, performance.now() / 1000);
+        }
         requestAnimationFrame(gameLoop);
         try {
           await playGameplayCountdown(song);
@@ -3589,6 +3767,15 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
         CameraController.tweens.some(tw => tw.prop === 'x' || tw.prop === 'y');
 
       if (hasPosTween) {
+        GameState.focusedCharacterId = null;
+      } else if (!isLegacyCameraSystem(song) && GameState.focusedCharacterId) {
+        const liveFocus = getCharacterCameraFocusPoint(song, GameState.focusedCharacterId);
+        const fOff = GameState.focusedCamOffset || { x: 0, y: 0 };
+        GameState.targetCamX = liveFocus.x + (Number(fOff.x) || 0);
+        GameState.targetCamY = liveFocus.y + (Number(fOff.y) || 0);
+      }
+
+      if (hasPosTween) {
         GameState.camX = CameraController.x;
         GameState.camY = CameraController.y;
         GameState.targetCamX = CameraController.x;
@@ -4249,7 +4436,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       }      if (typeof StageVideoController !== 'undefined' && AppState.activeSong) {
         StageVideoController.resetForSong(AppState.activeSong);
       }
-      switchScreen('editor');
+      openChartEditorWithLoading(AppState.activeSong);
     });
     document.getElementById('btn-pause-resume').addEventListener('click', resumeGameplay);
     document.getElementById('btn-pause-restart').addEventListener('click', () => {
