@@ -2,7 +2,7 @@
   "format": "FNF_EVENTS_V1",
   "title": "Blueballed",
   "bpm": 173,
-  "exportedAt": "2027-01-02T01:25:05.224Z",
+  "exportedAt": "2027-01-02T05:30:03.988Z",
   "events": [
     {
       "time": -2500,
@@ -117,7 +117,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "BF Corrupt1",
+      "stageItemIndex": 38
     },
     {
       "time": 0,
@@ -171,6 +173,13 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 2774.566,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
       "time": 2948,
       "type": "character-focus",
       "lineId": "player",
@@ -178,11 +187,32 @@
       "camSpeed": 1
     },
     {
+      "time": 5549.133,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
+      "time": 8323.699,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
       "time": 8324,
       "type": "character-focus",
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 11098.266,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
     },
     {
       "time": 13179.191,
@@ -207,6 +237,13 @@
     },
     {
       "time": 13872.832,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
+      "time": 13872.832,
       "type": "camera-zoom",
       "lineId": "opponent",
       "zoom": 1,
@@ -214,6 +251,13 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 14566.474,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
     },
     {
       "time": 14653,
@@ -236,6 +280,13 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 15953.757,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
       "time": 16647.399,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -246,12 +297,18 @@
       "mirrorIncludeHud": false
     },
     {
-      "time": 19421.965,
-      "type": "add-camera-zoom",
+      "time": 17341.04,
+      "type": "notes-burst",
       "lineId": "opponent",
-      "zoom": 0.05,
-      "duration": 0.35,
-      "ease": "quadOut"
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
+      "time": 18728.324,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
     },
     {
       "time": 19422,
@@ -259,6 +316,20 @@
       "lineId": "opponent",
       "allowCameraMovement": true,
       "camSpeed": 1
+    },
+    {
+      "time": 20115.607,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
+      "time": 21502.89,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
     },
     {
       "time": 21502.89,
@@ -279,6 +350,20 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 22890.173,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
+    },
+    {
+      "time": 24277.457,
+      "type": "notes-burst",
+      "lineId": "opponent",
+      "sets": 9,
+      "duration": 0.8
     },
     {
       "time": 24971.098,
@@ -392,7 +477,7 @@
       "mirrorIncludeHud": false,
       "mirrorLensEnabled": true,
       "mirrorZoom": 1.25,
-      "mirrorAngle": 0
+      "mirrorAngle": -26
     },
     {
       "time": 36069,
@@ -909,7 +994,8 @@
       "blend": "normal",
       "revertAllShaders": false,
       "duration": 0,
-      "changeBlend": true
+      "changeBlend": true,
+      "staticEnabled": true
     },
     {
       "time": 102659,
@@ -948,8 +1034,8 @@
       "time": 102659,
       "type": "camera-position",
       "lineId": "opponent",
-      "x": 283,
-      "y": 267,
+      "x": 433,
+      "y": 167,
       "duration": 0,
       "ease": "quadInOut",
       "useCharacterPos": true,
@@ -1064,13 +1150,13 @@
       "time": 113757,
       "type": "camera-position",
       "lineId": "opponent",
-      "x": 163,
-      "y": 267,
+      "x": 433,
+      "y": 167,
       "duration": 1.2,
       "ease": "sineInOut",
       "useCharacterPos": true,
       "targetCharacterId": "opponent",
-      "charOffsetX": 0
+      "charOffsetX": 120
     },
     {
       "time": 119306,
@@ -1131,7 +1217,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static",
+      "stageItemIndex": 18
     },
     {
       "time": 124161.85,
@@ -1389,28 +1477,13 @@
       "time": 124509,
       "type": "camera-position",
       "lineId": "opponent",
-      "x": 163,
-      "y": 267,
+      "x": 433,
+      "y": 167,
       "duration": 0.5,
       "ease": "expoIn",
       "useCharacterPos": true,
-      "targetCharacterId": "opponent"
-    },
-    {
-      "time": 124855.491,
-      "type": "character-focus",
-      "lineId": "opponent",
-      "allowCameraMovement": false,
-      "camSpeed": 1
-    },
-    {
-      "time": 124855.491,
-      "type": "play-animation",
-      "lineId": "opponent",
-      "animation": "singDOWN-alt",
-      "forced": true,
-      "revertToIdle": true,
-      "context": "NONE"
+      "targetCharacterId": "opponent",
+      "charOffsetX": 120
     },
     {
       "time": 124855.491,
@@ -1433,7 +1506,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
+      "videoTime": 0,
+      "stageItemName": "Static",
+      "stageItemIndex": 18
     },
     {
       "time": 124855.491,
@@ -1502,15 +1577,9 @@
       "videoToggleAudio": false,
       "videoRestart": false,
       "videoSetTime": false,
-      "videoTime": 0
-    },
-    {
-      "time": 124855.491,
-      "type": "add-camera-zoom",
-      "lineId": "opponent",
-      "zoom": 0.1,
-      "duration": 0.35,
-      "ease": "quadOut"
+      "videoTime": 0,
+      "stageItemName": "CarS",
+      "stageItemIndex": 21
     },
     {
       "time": 130405,
