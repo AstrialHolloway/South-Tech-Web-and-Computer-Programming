@@ -439,6 +439,11 @@ const CameraController = {
   x: 640,
   y: 360,
   zoom: 1,
+  bumpZoomOffset: 0,
+  bumpZoomStartSec: 0,
+  bumpZoomDuration: 0,
+  bumpZoomAmount: 0,
+  bumpZoomEase: null,
   mirrorZoom: 1,
   mirrorAngle: 0,
   mirrorIncludeGame: true,
@@ -531,6 +536,11 @@ const CameraController = {
       : (typeof getStageCameraZoom === 'function' ? Number(getStageCameraZoom(song)) : 1);
     const finiteZoom = Number.isFinite(rawZoom) && rawZoom > 0 ? rawZoom : 1;
     this.zoom = typeof clampStageCameraZoom === 'function' ? clampStageCameraZoom(finiteZoom) : finiteZoom;
+    this.bumpZoomOffset = 0;
+    this.bumpZoomStartSec = 0;
+    this.bumpZoomDuration = 0;
+    this.bumpZoomAmount = 0;
+    this.bumpZoomEase = null;
     this.mirrorZoom = 1;
     this.mirrorAngle = 0;
     this.mirrorIncludeGame = true;
@@ -565,6 +575,18 @@ const CameraController = {
       const easedT = tw.ease(rawT);
       this[tw.prop] = tw.start + (tw.target - tw.start) * easedT;
       if (rawT >= 1) this.tweens.splice(i, 1);
+    }
+    if (this.bumpZoomDuration > 0 && Math.abs(this.bumpZoomAmount) > 0.0001) {
+      const rawT = Math.max(0, Math.min(1, (nowSec - this.bumpZoomStartSec) / this.bumpZoomDuration));
+      const easedT = typeof this.bumpZoomEase === 'function' ? this.bumpZoomEase(rawT) : rawT;
+      this.bumpZoomOffset = this.bumpZoomAmount * (1 - easedT);
+      if (rawT >= 1) {
+        this.bumpZoomOffset = 0;
+        this.bumpZoomDuration = 0;
+        this.bumpZoomAmount = 0;
+      }
+    } else {
+      this.bumpZoomOffset = 0;
     }
   },
 
@@ -611,6 +633,12 @@ const CameraController = {
 };
 function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance === 'undefined' ? 0 : performance.now() / 1000, lineAltIdle = null) {
   if (!event) return false;
+  if (event.type === 'notes-burst') {
+    if (typeof NotesBurstEventController !== 'undefined') {
+      return NotesBurstEventController.trigger(event);
+    }
+    return false;
+  }
   if (event.type === 'saw-attack') {
     if (typeof SawAttackController !== 'undefined') {
       SawAttackController.trigger(event, song);
@@ -798,13 +826,11 @@ function dispatchChartEvent(event, song, linePoses, nowSec = typeof performance 
     if (!Number.isFinite(bump) || bump === 0) return false;
     const dur = Number.isFinite(Number(event.duration)) ? Math.max(0, Number(event.duration)) : 0.35;
     const easeName = event.ease || 'quadOut';
-    if (typeof ChartEventController !== 'undefined' && ChartEventController.camera) {
-      ChartEventController.camera.bumpZoom = bump;
-      ChartEventController.camera.bumpStartSec = nowSec;
-      ChartEventController.camera.bumpDuration = dur;
-      ChartEventController.camera.bumpEase = (typeof CameraController !== 'undefined' && CameraController.eases?.[easeName])
-        ? CameraController.eases[easeName]
-        : (t => t);
+    if (typeof CameraController !== 'undefined') {
+      CameraController.bumpZoomAmount = bump;
+      CameraController.bumpZoomStartSec = nowSec;
+      CameraController.bumpZoomDuration = dur;
+      CameraController.bumpZoomEase = CameraController.eases?.[easeName] || (t => t);
       return true;
     }
     return false;

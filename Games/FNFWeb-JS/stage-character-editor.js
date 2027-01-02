@@ -416,6 +416,49 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
             const row = inp.closest('div');
             if (row) camBox.appendChild(row);
           });
+
+          const nbWrap = document.createElement('label');
+          nbWrap.className = 'block space-y-1 text-[10px] font-bold text-purple-200 pt-1.5 border-t border-amber-400/25';
+          nbWrap.title = 'Vertical Y offset for Notes Burst events (negative values move bursts higher up)';
+          nbWrap.appendChild(document.createTextNode('Notes Burst Y Offset (- = higher)'));
+
+          const nbInp = document.createElement('input');
+          nbInp.type = 'number';
+          nbInp.id = 'st-notes-burst-y-offset';
+          nbInp.step = '10';
+          nbInp.placeholder = '0';
+          nbInp.className = 'w-full rounded-lg border border-purple-500/60 bg-black px-2 py-1 text-xs text-white';
+
+          let nbEditInProgress = false;
+          nbInp.addEventListener('input', () => {
+            ensureSongStageInitialized();
+            if (!nbEditInProgress) {
+              recordStudioHistory();
+              nbEditInProgress = true;
+            }
+            const raw = nbInp.value.trim();
+            if (raw === '' || raw === '-') return;
+            const v = parseFloat(raw);
+            if (!Number.isFinite(v)) return;
+            AppState.activeSong.customStage.notesBurstYOffset = v;
+            AppState.activeSong.customStage.modified = true;
+            updateStudioCustomBadge();
+          });
+          nbInp.addEventListener('change', () => {
+            nbEditInProgress = false;
+            ensureSongStageInitialized();
+            const v = parseFloat(nbInp.value);
+            const clean = Number.isFinite(v) ? Math.round(v) : 0;
+            nbInp.value = clean;
+            AppState.activeSong.customStage.notesBurstYOffset = clean;
+            AppState.activeSong.customStage.modified = true;
+            updateStudioCustomBadge();
+            scheduleStudioDraftSave();
+          });
+          nbInp.addEventListener('blur', () => { nbEditInProgress = false; });
+
+          nbWrap.appendChild(nbInp);
+          camBox.appendChild(nbWrap);
           panes.world.appendChild(camBox);
         }
         // Camera Focus Targets (Opponent / Center / Player) Card
@@ -890,6 +933,31 @@ function drawWithRimAndTint(targetCtx, width, height, shader, drawFn) {
       }
       const aboveVidChk = document.getElementById('st-prop-above-video');
       if (aboveVidChk) aboveVidChk.checked = Boolean(item.aboveVideoEvents);
+
+      let aboveBurstWrap = document.getElementById('st-above-note-burst-wrap');
+      if (!aboveBurstWrap && aboveVidWrap) {
+        aboveBurstWrap = document.createElement('label');
+        aboveBurstWrap.id = 'st-above-note-burst-wrap';
+        aboveBurstWrap.className = 'flex items-center gap-2 rounded-lg border border-purple-500/40 bg-purple-950/25 px-2.5 py-1.5 text-xs text-purple-200 cursor-pointer';
+        aboveBurstWrap.title = 'Render this stage element in front of Notes Burst particles';
+        const burstChk = document.createElement('input');
+        burstChk.type = 'checkbox';
+        burstChk.id = 'st-prop-above-note-burst';
+        burstChk.className = 'h-4 w-4 accent-purple-400';
+        burstChk.addEventListener('change', e => {
+          const cur = getSelectedStageItem();
+          if (!cur) return;
+          recordStudioHistory();
+          cur.aboveNoteBurst = e.target.checked;
+          AppState.activeSong.customStage.modified = true;
+          updateStudioCustomBadge();
+          renderStageEditorCanvas();
+        });
+        aboveBurstWrap.append(burstChk, document.createTextNode('Appear Above Note Burst'));
+        aboveVidWrap.insertAdjacentElement('afterend', aboveBurstWrap);
+      }
+      const aboveBurstChk = document.getElementById('st-prop-above-note-burst');
+      if (aboveBurstChk) aboveBurstChk.checked = Boolean(item.aboveNoteBurst);
 
       let aboveTopBarWrap = document.getElementById('st-above-top-bar-wrap');
       if (!aboveTopBarWrap && aboveVidWrap) {
@@ -2104,6 +2172,11 @@ function getDefaultStageItemShader() {
       if (speedInput && (forceInput || document.activeElement !== speedInput)) {
         speedInput.value = Number(speed.toFixed(2));
       }
+      const nbInp = document.getElementById('st-notes-burst-y-offset');
+      if (nbInp && (forceInput || document.activeElement !== nbInp)) {
+        const off = Number(AppState.activeSong?.customStage?.notesBurstYOffset);
+        nbInp.value = Number.isFinite(off) ? off : 0;
+      }
     }
 
     const stageCamSpeedRange = document.getElementById('stage-camera-speed-range');
@@ -2524,6 +2597,9 @@ renderStageEditorCanvas();
       if (stage.cameraSpeed !== undefined &&
           (!Number.isFinite(stage.cameraSpeed) || stage.cameraSpeed < 0.1 || stage.cameraSpeed > 50)) {
         throw new Error('cameraSpeed must be between 0.1 and 50.');
+      }
+      if (stage.notesBurstYOffset !== undefined && !Number.isFinite(Number(stage.notesBurstYOffset))) {
+        throw new Error('notesBurstYOffset must be a finite number.');
       }
       if (stage.lightningEnabled !== undefined && typeof stage.lightningEnabled !== 'boolean') {
         throw new Error('lightningEnabled must be true or false.');

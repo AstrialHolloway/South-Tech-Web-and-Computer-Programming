@@ -202,18 +202,8 @@
         const lerpRate = Math.min(1, Math.max(0, 1 - Math.exp(-camSpeed * dt)));
         const maxZoomDelta = MAX_STAGE_CAMERA_ZOOM - MIN_STAGE_CAMERA_ZOOM;
         this.camera.targetZoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.targetZoomOffset));
-        let bumpOffset = 0;
-        if (this.camera.bumpDuration > 0 && Math.abs(this.camera.bumpZoom) > 0.0001) {
-          const rawT = Math.max(0, Math.min(1, (nowSec - this.camera.bumpStartSec) / this.camera.bumpDuration));
-          const easedT = typeof this.camera.bumpEase === 'function' ? this.camera.bumpEase(rawT) : rawT;
-          bumpOffset = this.camera.bumpZoom * (1 - easedT);
-          if (rawT >= 1) {
-            this.camera.bumpZoom = 0;
-            this.camera.bumpDuration = 0;
-          }
-        }
         this.camera.zoomOffset += (this.camera.targetZoomOffset - this.camera.zoomOffset) * lerpRate;
-        this.camera.zoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.zoomOffset + bumpOffset));
+        this.camera.zoomOffset = Math.max(-maxZoomDelta, Math.min(maxZoomDelta, this.camera.zoomOffset));
         this.camera.panX += (this.camera.targetPanX - this.camera.panX) * lerpRate;
         this.camera.panY += (this.camera.targetPanY - this.camera.panY) * lerpRate;
       }

@@ -684,7 +684,139 @@
         SawAttackController.registerDodge();
       }
     });
-        const StageCoverSlideController = {
+    const NotesBurstEventController = {
+      particles: [],
+      sizes: [1, 1.3, 0.7, 0.8, 0.6, 1.5],
+      lastTickPerf: null,
+      flashElapsed: 0,
+      flashDuration: 0,
+
+      reset() {
+        this.particles = [];
+        this.lastTickPerf = null;
+        this.flashElapsed = 0;
+        this.flashDuration = 0;
+      },
+
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+
+      expoOut(t) {
+        return t >= 1 ? 1 : 1 - Math.pow(2, -10 * Math.max(0, t));
+      },
+
+      getFlashStrength() {
+        if (this.flashDuration <= 0 || this.flashElapsed >= this.flashDuration) return 0;
+        const progress = Math.max(0, Math.min(1, this.flashElapsed / this.flashDuration));
+        return Math.max(0, 1 - progress);
+      },
+
+      trigger(ev = {}) {
+        const sets = Number.isFinite(Number(ev.sets)) && Number(ev.sets) > 0 ? Math.round(Number(ev.sets)) : 9;
+        const duration = Number.isFinite(Number(ev.duration)) && Number(ev.duration) > 0 ? Number(ev.duration) : 0.8;
+        const stageYOffset = Number.isFinite(Number(AppState?.activeSong?.customStage?.notesBurstYOffset))
+          ? Number(AppState.activeSong.customStage.notesBurstYOffset)
+          : 0;
+
+        this.flashElapsed = 0;
+        this.flashDuration = duration;
+
+        for (let i = 0; i < sets; i++) {
+          const sizeBool = this.sizes[this.randInt(0, this.sizes.length - 1)];
+          for (let lane = 0; lane < 4; lane++) {
+            this.particles.push({
+              lane,
+              scale: sizeBool,
+              startX: this.randInt(-1000, 2000),
+              startY: 1100 + stageYOffset,
+              endY: this.randInt(400, 1000) + stageYOffset,
+              startAngle: 0,
+              endAngle: this.randInt(100, 360),
+              elapsed: 0,
+              duration
+            });
+          }
+        }
+        if (this.lastTickPerf === null) this.lastTickPerf = performance.now();
+        return true;
+      },
+
+      update(isPaused = false) {
+        const now = performance.now();
+        if (isPaused || (!this.particles.length && this.flashDuration <= 0)) {
+          this.lastTickPerf = now;
+          return;
+        }
+        if (this.lastTickPerf === null) {
+          this.lastTickPerf = now;
+          return;
+        }
+        const dt = Math.min(0.1, Math.max(0, (now - this.lastTickPerf) / 1000));
+        this.lastTickPerf = now;
+
+        if (this.flashDuration > 0) {
+          this.flashElapsed += dt;
+          if (this.flashElapsed >= this.flashDuration) {
+            this.flashDuration = 0;
+            this.flashElapsed = 0;
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.elapsed += dt;
+          if (p.elapsed >= p.duration) {
+            this.particles.splice(i, 1);
+          }
+        }
+      },
+
+      drawGradient(ctx, viewX, viewY, viewW, viewH) {
+        const strength = this.getFlashStrength();
+        if (strength <= 0.002) return;
+        ctx.save();
+        const grad = ctx.createLinearGradient(0, viewY + viewH, 0, viewY + viewH * 0.28);
+        grad.addColorStop(0, `rgba(62, 62, 68, ${(0.88 * strength).toFixed(3)})`);
+        grad.addColorStop(0.55, `rgba(34, 34, 38, ${(0.45 * strength).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(viewX, viewY, viewW, viewH);
+        ctx.restore();
+      },
+
+      draw(ctx, isPaused = false) {
+        this.update(isPaused);
+        if (!this.particles.length) return;
+
+        const baseNoteSize = 156;
+        const useFunkinNotes = typeof FunkinNoteSprites !== 'undefined' && FunkinNoteSprites.isEnabled();
+
+        for (let i = 0; i < this.particles.length; i++) {
+          const p = this.particles[i];
+          const rawT = Math.max(0, Math.min(1, p.elapsed / p.duration));
+          const eased = this.expoOut(rawT);
+
+          const curX = p.startX;
+          const curY = p.startY + (p.endY - p.startY) * eased;
+          const curAlpha = Math.max(0, 1 - eased);
+          const curAngleRad = ((p.startAngle + (p.endAngle - p.startAngle) * eased) * Math.PI) / 180;
+          const drawSize = baseNoteSize * p.scale;
+
+          if (curAlpha <= 0.001) continue;
+
+          ctx.save();
+          ctx.translate(curX, curY);
+          ctx.rotate(curAngleRad);
+          if (!useFunkinNotes || !FunkinNoteSprites.drawNoteOrReceptor(ctx, 0, 0, drawSize, p.lane, curAlpha, false, 'static', 0)) {
+            drawArrowShape(ctx, 0, 0, drawSize, p.lane, LANE_COLORS[p.lane], '#0b0814', curAlpha);
+          }
+          ctx.restore();
+        }
+      }
+    };
+
+    const StageCoverSlideController = {
       active: null,
       eases: {
         linear: t => t,
@@ -2699,6 +2831,7 @@
         if (typeof PixelateToBlackController !== 'undefined') PixelateToBlackController.reset();
         CinematicBlackBarsController.reset(Boolean(song && song.startBlackBars));
         if (typeof StageCoverSlideController !== 'undefined') StageCoverSlideController.reset();
+        if (typeof NotesBurstEventController !== 'undefined') NotesBurstEventController.reset();
         if (typeof ObliteratedErectWarningOverlay !== 'undefined') ObliteratedErectWarningOverlay.reset(song);
         if (typeof SpookyLightningController !== 'undefined') SpookyLightningController.reset(song);
         CameraFlashController.reset();
@@ -3351,7 +3484,8 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
             srcCanvas.width = viewW;
             srcCanvas.height = viewH;
           }
-          srcCtx.clearRect(0, 0, viewW, viewH);
+          srcCtx.fillStyle = '#000000';
+          srcCtx.fillRect(0, 0, viewW, viewH);
           srcCtx.drawImage(ctx.canvas, viewX, viewY, viewW, viewH, 0, 0, viewW, viewH);
 
           const { canvas: glCanvas, gl, prog, buf, tex, aPos, uTex, uZoom, uAngle, uAspect } = glState;
@@ -3372,6 +3506,7 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
           gl.activeTexture(gl.TEXTURE0);
           gl.bindTexture(gl.TEXTURE_2D, tex);
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCanvas);
 
           gl.uniform1i(uTex, 0);
@@ -3801,7 +3936,10 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       const zoomOffset = (typeof ChartEventController !== 'undefined' && ChartEventController.camera)
         ? (Number(ChartEventController.camera.zoomOffset) || 0)
         : 0;
-      const rawEffectiveZoom = GameState.cameraZoom + zoomOffset;
+      const bumpZoomOffset = (typeof CameraController !== 'undefined' && Number.isFinite(CameraController.bumpZoomOffset))
+        ? CameraController.bumpZoomOffset
+        : 0;
+      const rawEffectiveZoom = GameState.cameraZoom + zoomOffset + bumpZoomOffset;
       const effectiveZoom = typeof clampStageCameraZoom === 'function'
         ? clampStageCameraZoom(rawEffectiveZoom)
         : Math.max(0.2, Math.min(3, rawEffectiveZoom));
@@ -3826,11 +3964,67 @@ if (typeof StrumlineTweenController !== 'undefined') StrumlineTweenController.re
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.update === 'function') {
         EventVideoController.update(Boolean(GameState.paused || countdownMode), songTimeMs, playbackRate);
       }
+      const stageItemsList = Array.isArray(song?.customStage?.items) ? song.customStage.items : [];
+      const burstStrength = typeof NotesBurstEventController !== 'undefined' ? NotesBurstEventController.getFlashStrength() : 0;
+
+      // Temporarily boost character shaders (Hue -42°, Brightness +18%, Contrast +12%) during Notes Burst flash
+      const savedCharShaders = [];
+      if (burstStrength > 0.002) {
+        stageItemsList.forEach(it => {
+          if (!it || it.type !== 'character') return;
+          const orig = it.shader ? { ...it.shader } : null;
+          savedCharShaders.push({ item: it, orig });
+          const base = orig || {};
+          it.shader = {
+            ...base,
+            hue: (Number(base.hue) || 0) - 42 * burstStrength,
+            brightness: (Number(base.brightness) || 0) + 18 * burstStrength,
+            contrast: (Number(base.contrast) || 0) + 12 * burstStrength
+          };
+        });
+      }
+
+      // Pass 1: Elements behind Notes Burst
+      const hiddenAboveBurst = [];
+      stageItemsList.forEach(it => {
+        if (it && it.aboveNoteBurst && it.visible !== false) {
+          hiddenAboveBurst.push(it);
+          it.visible = false;
+        }
+      });
       renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo', true);
+      hiddenAboveBurst.forEach(it => { it.visible = true; });
+
+      // Pass 2: Flying Notes Burst particles
+      if (typeof NotesBurstEventController !== 'undefined') {
+        NotesBurstEventController.draw(ctx, Boolean(GameState.paused || countdownMode));
+      }
+
+      // Pass 3: Elements with "Appear Above Note Burst" checked
+      if (hiddenAboveBurst.length > 0) {
+        const hiddenBelowBurst = [];
+        stageItemsList.forEach(it => {
+          if (it && !it.aboveNoteBurst && it.visible !== false) {
+            hiddenBelowBurst.push(it);
+            it.visible = false;
+          }
+        });
+        renderSongStage(ctx, 1280, 720, song, GameState.bfPose, GameState.cpuPose, stageNowSec, GameState.linePoses, GameState.lineAltIdle, 'belowVideo', true);
+        hiddenBelowBurst.forEach(it => { it.visible = true; });
+      }
+
+      savedCharShaders.forEach(({ item, orig }) => {
+        item.shader = orig;
+      });
+
       if (typeof EventVideoController !== 'undefined' && typeof EventVideoController.draw === 'function') {
         EventVideoController.draw(ctx, 1280, 720, 'stage');
       }
       ctx.restore();
+
+      if (typeof NotesBurstEventController !== 'undefined' && NotesBurstEventController.getFlashStrength() > 0.002) {
+        NotesBurstEventController.drawGradient(ctx, 0, 0, viewW, viewH);
+      }
 
       // Cover Slide (when set to appear BELOW video events)
       if (typeof StageCoverSlideController !== 'undefined') {

@@ -1055,7 +1055,8 @@ difficultyName: s.difficultyName,        introDuration: Number(s.introDuration) 
       'change-shader',
       'icon-change',
       'strumline-editor',
-      'element-flash'
+      'element-flash',
+      'notes-burst'
     ]);
 
 
@@ -4794,6 +4795,7 @@ applyFnfIconEditorLayout();
       'change-shader': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/shader.png',
       'strumline-editor': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Strumline%20Editor.png',
       'icon-change': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Change%20defaultCamZoom.png',
+      'add-camera-zoom': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Add%20Camera%20Zoom.png',
       '__unknown__': 'https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/images/editor/charter/event-icons/Unknown.png'
     };
 
@@ -4934,6 +4936,11 @@ applyFnfIconEditorLayout();
         color: '#38bdf8',
         colorName: 'Sky Blue',
         label: 'Element Flash Fade-Out Time'
+      },
+      'notes-burst': {
+        color: '#c24bff',
+        colorName: 'Purple',
+        label: 'Notes Burst Duration (0.8s)'
       }
     };
 
@@ -5067,6 +5074,9 @@ applyFnfIconEditorLayout();
         if (Number.isFinite(durSec) && durSec > 0 && ev.ease !== 'instant') {
           segments.push({ ...EVENT_TIMELINE_META['element-flash'], durationMs: durSec * 1000 });
         }
+      } else if (ev.type === 'notes-burst') {
+        const durSec = Number.isFinite(Number(ev.duration)) && Number(ev.duration) > 0 ? Number(ev.duration) : 0.8;
+        segments.push({ ...EVENT_TIMELINE_META['notes-burst'], durationMs: durSec * 1000 });
       } else if (ev.type === 'icon-change' && ev.changeHealthbarOpacity) {
         const durSec = Number(ev.hbDuration);
         if (Number.isFinite(durSec) && durSec > 0 && ev.hbEase !== 'instant') {
@@ -5780,36 +5790,38 @@ applyFnfIconEditorLayout();
                                       ? 'Strumline Editor'
                                       : currentEvent.type === 'element-flash'
                                         ? 'Element Flash'
-                                        : 'Play Animation';
+                                        : currentEvent.type === 'notes-burst'
+                                          ? 'Notes Burst'
+                                          : 'Play Animation';
 
-      const typeSwitch = document.createElement('select');
-      typeSwitch.className = 'rounded border border-slate-600 bg-black px-1.5 py-0.5 text-[10px] text-amber-300';
-      typeSwitch.innerHTML = `
-        <option value="play-animation">Play Animation</option>
-        <option value="toggle-alt-idle">Alt Animation Toggle</option>
-        <option value="play-video">Play Video</option>
-        <option value="play-sound">Playsound</option>
-        <option value="blackout">Blackout</option>
-        <option value="pixelate-black">Pixelate to Black</option>
-        <option value="black-bars">Black Bars (Cinematic)</option>
-        <option value="cover-slide">Cover Slide</option>
-        <option value="change-shader">Change Shader</option>
-        <option value="camera-flash">Camera Flash</option>
-        <option value="camera-position">Camera Position</option>
-        <option value="camera-zoom">Camera Zoom</option>
-        <option value="add-camera-zoom">Add Camera Zoom</option>
-        <option value="character-focus">Character Focus</option>
-        <option value="subtitle">Subtitle</option>
-        <option value="stage-event">Stage Event</option>
-        <option value="saw-attack">Sawblade Attack (QT)</option>
-        <option value="icon-change">Icon Change</option>
-        <option value="strumline-editor">Strumline Editor</option>
-        <option value="element-flash">Element Flash</option>
-      `;
-      typeSwitch.value = currentEvent.type;
-      typeSwitch.addEventListener('change', () => {
+      const EVENT_TYPE_CHOICES = [
+        ['play-animation', 'Play Animation'],
+        ['toggle-alt-idle', 'Alt Animation Toggle'],
+        ['play-video', 'Play Video'],
+        ['play-sound', 'Playsound'],
+        ['blackout', 'Blackout'],
+        ['pixelate-black', 'Pixelate to Black'],
+        ['black-bars', 'Black Bars (Cinematic)'],
+        ['cover-slide', 'Cover Slide'],
+        ['change-shader', 'Change Shader'],
+        ['camera-flash', 'Camera Flash'],
+        ['camera-position', 'Camera Position'],
+        ['camera-zoom', 'Camera Zoom'],
+        ['add-camera-zoom', 'Add Camera Zoom'],
+        ['character-focus', 'Character Focus'],
+        ['subtitle', 'Subtitle'],
+        ['stage-event', 'Stage Event'],
+        ['saw-attack', 'Sawblade Attack (QT)'],
+        ['icon-change', 'Icon Change'],
+        ['strumline-editor', 'Strumline Editor'],
+        ['element-flash', 'Element Flash'],
+        ['notes-burst', 'Notes Burst']
+      ];
+
+      const applyEventTypeChange = (nextType) => {
+        if (!nextType || nextType === currentEvent.type) return;
         recordStudioHistory();
-        currentEvent.type = typeSwitch.value;
+        currentEvent.type = nextType;
         delete currentEvent.animation;
         delete currentEvent.forced;
         delete currentEvent.context;
@@ -6027,7 +6039,10 @@ applyFnfIconEditorLayout();
           currentEvent.y = 360;
           currentEvent.duration = 0.5;
           currentEvent.ease = 'quadInOut';
-                } else if (currentEvent.type === 'saw-attack') {
+                } else if (currentEvent.type === 'notes-burst') {
+          currentEvent.sets = 9;
+          currentEvent.duration = 0.8;
+        } else if (currentEvent.type === 'saw-attack') {
           currentEvent.numSawblades = 1;
         } else if (currentEvent.type === 'cover-slide') {
           currentEvent.direction = 'left';
@@ -6088,8 +6103,109 @@ applyFnfIconEditorLayout();
           currentEvent.context = 'NONE';
         }
         renderCodenameEventPopover();
+      };
+
+      const typePickerWrap = document.createElement('div');
+      typePickerWrap.className = 'relative shrink-0 max-w-[165px]';
+
+      const curChoice = EVENT_TYPE_CHOICES.find(([v]) => v === currentEvent.type) || [currentEvent.type, titleEl.textContent];
+      const curIconUrl = CODENAME_EVENT_ICONS[curChoice[0]] || CODENAME_EVENT_ICONS['__unknown__'];
+
+      const typeTrigger = document.createElement('button');
+      typeTrigger.type = 'button';
+      typeTrigger.className = 'flex w-full items-center justify-between gap-1.5 rounded-lg border-2 border-[#ff2a85]/80 bg-[#060812] px-2 py-1 text-left text-[11px] font-bold text-amber-200 hover:border-[#00f0ff]';
+      typeTrigger.innerHTML = `
+        <img src="${curIconUrl}" class="h-4 w-4 shrink-0 object-contain" style="image-rendering: pixelated;" />
+        <span class="min-w-0 flex-1 truncate">${curChoice[1]}</span>
+        <span class="shrink-0 text-[9px] text-slate-400">▼</span>
+      `;
+
+      const typeMenu = document.createElement('div');
+      typeMenu.className = 'hidden fixed z-[160] w-[248px] rounded-xl border-2 border-[#ff2a85] bg-[#080a16] p-1.5 shadow-2xl space-y-1';
+
+      const typeSearch = document.createElement('input');
+      typeSearch.type = 'search';
+      typeSearch.placeholder = 'Search events...';
+      typeSearch.className = 'w-full rounded border border-slate-600 bg-black px-2 py-1 text-xs text-white focus:border-[#00f0ff] focus:outline-none';
+      typeSearch.addEventListener('click', e => e.stopPropagation());
+
+      const typeList = document.createElement('div');
+      typeList.className = 'max-h-[240px] overflow-y-auto space-y-0.5 pr-0.5';
+
+      const menuItems = EVENT_TYPE_CHOICES.map(([val, label]) => {
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        const isSelected = val === currentEvent.type;
+        const iconUrl = CODENAME_EVENT_ICONS[val] || CODENAME_EVENT_ICONS['__unknown__'];
+        itemBtn.className = isSelected
+          ? 'flex w-full items-center gap-2 rounded-lg border border-cyan-400/70 bg-cyan-950/70 px-2 py-1.5 text-left text-xs font-bold text-cyan-200'
+          : 'flex w-full items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 text-left text-xs text-slate-200 hover:bg-slate-800/90 hover:text-white';
+        itemBtn.innerHTML = `
+          <img src="${iconUrl}" class="h-4 w-4 shrink-0 object-contain" style="image-rendering: pixelated;" />
+          <span class="truncate">${label}</span>
+        `;
+        itemBtn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          typeMenu.remove();
+          applyEventTypeChange(val);
+        });
+        typeList.appendChild(itemBtn);
+        return { el: itemBtn, key: `${label} ${val}`.toLowerCase() };
       });
-      headerRow.append(titleEl, typeSwitch);
+
+      typeSearch.addEventListener('input', () => {
+        const q = typeSearch.value.trim().toLowerCase();
+        menuItems.forEach(({ el, key }) => {
+          el.classList.toggle('hidden', Boolean(q && !key.includes(q)));
+        });
+      });
+
+      typeMenu.append(typeSearch, typeList);
+
+      const closeTypeMenu = () => {
+        typeMenu.classList.add('hidden');
+        if (typeMenu.parentElement === document.body) typeMenu.remove();
+        document.removeEventListener('mousedown', handleOutsideMenuClick, true);
+      };
+
+      const handleOutsideMenuClick = (ev) => {
+        if (!typeMenu.contains(ev.target) && !typeTrigger.contains(ev.target)) {
+          closeTypeMenu();
+        }
+      };
+
+      typeTrigger.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!typeMenu.classList.contains('hidden')) {
+          closeTypeMenu();
+          return;
+        }
+        document.body.appendChild(typeMenu);
+        typeMenu.classList.remove('hidden');
+
+        // Position aligned inside the right edge of the popover so it never overflows off-screen
+        const trigRect = typeTrigger.getBoundingClientRect();
+        const popEl = document.getElementById('codename-event-popover');
+        const popRect = popEl ? popEl.getBoundingClientRect() : trigRect;
+        const menuW = 248;
+        const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, popRect.right - menuW - 10));
+        const maxBelow = window.innerHeight - trigRect.bottom - 12;
+        const top = maxBelow >= 180
+          ? trigRect.bottom + 4
+          : Math.max(8, trigRect.top - Math.min(290, trigRect.top - 12));
+
+        typeMenu.style.left = `${Math.round(left)}px`;
+        typeMenu.style.top = `${Math.round(top)}px`;
+        typeSearch.value = '';
+        typeSearch.dispatchEvent(new Event('input'));
+        setTimeout(() => typeSearch.focus(), 0);
+        document.addEventListener('mousedown', handleOutsideMenuClick, true);
+      });
+
+      typePickerWrap.appendChild(typeTrigger);
+      headerRow.append(titleEl, typePickerWrap);
       formBody.appendChild(headerRow);
 
       const timeMoveRow = document.createElement('div');
@@ -9429,6 +9545,11 @@ scheduleStudioDraftSave();
 easeWrap.appendChild(easeSel);
 container.append(peakWrap, durWrap, easeWrap);
 formBody.appendChild(container);
+} else if (currentEvent.type === 'notes-burst') {
+  const hint = document.createElement('p');
+  hint.className = 'rounded border border-purple-500/40 bg-purple-950/30 p-2 text-[11px] text-purple-200';
+  hint.textContent = 'Spawns 9 sets of Left/Down/Up/Right notes from the bottom of the stage with random scales, Y targets (400–1000), rotations (100°–360°), and 0.8s expoOut fade.';
+  formBody.appendChild(hint);
 }scheduleStudioDraftSave();
       clampCodenameEventPopoverPosition();
     }
@@ -12118,8 +12239,102 @@ formBody.appendChild(container);
         ctx.translate(viewW / 2, viewH / 2);
         ctx.scale(stageScale * camZoom, stageScale * camZoom);
         ctx.translate(-camX, -camY);
+        let previewBurstStrength = 0;
+        const activeBurstEvents = [];
+        if (typeof NotesBurstEventController !== 'undefined') {
+          for (const ev of events) {
+            if (!ev || ev.type !== 'notes-burst') continue;
+            const elapsedSec = (curMs - Number(ev.time)) / 1000;
+            const dur = Number.isFinite(Number(ev.duration)) && Number(ev.duration) > 0 ? Number(ev.duration) : 0.8;
+            if (elapsedSec < 0 || elapsedSec >= dur) continue;
+            const progress = Math.max(0, Math.min(1, elapsedSec / dur));
+            const eased = NotesBurstEventController.expoOut(progress);
+            const strength = Math.max(0, 1 - progress);
+            if (strength > previewBurstStrength) previewBurstStrength = strength;
+            activeBurstEvents.push({ ev, eased, alpha: Math.max(0, 1 - eased) });
+          }
+        }
+
+        if (previewBurstStrength > 0.002) {
+          stageItems.forEach(it => {
+            if (!it || it.type !== 'character') return;
+            const base = it.shader || {};
+            it.shader = {
+              ...base,
+              hue: (Number(base.hue) || 0) - 42 * previewBurstStrength,
+              brightness: (Number(base.brightness) || 0) + 18 * previewBurstStrength,
+              contrast: (Number(base.contrast) || 0) + 12 * previewBurstStrength
+            };
+          });
+        }
+
+        const prevHiddenAboveBurst = [];
+        stageItems.forEach(it => {
+          if (it && it.aboveNoteBurst && it.visible !== false) {
+            prevHiddenAboveBurst.push(it);
+            it.visible = false;
+          }
+        });
         renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'belowVideo', true);
+        prevHiddenAboveBurst.forEach(it => { it.visible = true; });
+
+        if (activeBurstEvents.length > 0 && typeof NotesBurstEventController !== 'undefined') {
+          for (const { ev, eased, alpha } of activeBurstEvents) {
+            const sets = Number.isFinite(Number(ev.sets)) && Number(ev.sets) > 0 ? Math.round(Number(ev.sets)) : 9;
+            const baseSeed = Math.abs(Math.floor(Number(ev.time) || 0) * 2654435761) >>> 0;
+            const seededRand = (n, min, max) => {
+              const h = Math.imul(baseSeed ^ (n * 374761393), 668265263) >>> 0;
+              return min + (h % (max - min + 1));
+            };
+            const stageYOff = Number.isFinite(Number(song?.customStage?.notesBurstYOffset))
+              ? Number(song.customStage.notesBurstYOffset)
+              : 0;
+            for (let i = 0; i < sets; i++) {
+              const sizeBool = NotesBurstEventController.sizes[seededRand(i * 17 + 1, 0, NotesBurstEventController.sizes.length - 1)];
+              for (let lane = 0; lane < 4; lane++) {
+                const idx = i * 4 + lane;
+                const sx = seededRand(idx * 31 + 2, -1000, 2000);
+                const ey = seededRand(idx * 31 + 3, 400, 1000) + stageYOff;
+                const eAng = seededRand(idx * 31 + 4, 100, 360);
+                const cy = (1100 + stageYOff) + (ey - (1100 + stageYOff)) * eased;
+                const rad = ((eAng * eased) * Math.PI) / 180;
+                const dSize = 156 * sizeBool;
+                ctx.save();
+                ctx.translate(sx, cy);
+                ctx.rotate(rad);
+                if (typeof FunkinNoteSprites === 'undefined' || !FunkinNoteSprites.isEnabled() ||
+                    !FunkinNoteSprites.drawNoteOrReceptor(ctx, 0, 0, dSize, lane, alpha, false, 'static', 0)) {
+                  drawArrowShape(ctx, 0, 0, dSize, lane, LANE_COLORS[lane], '#0b0814', alpha);
+                }
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        if (prevHiddenAboveBurst.length > 0) {
+          const prevHiddenBelowBurst = [];
+          stageItems.forEach(it => {
+            if (it && !it.aboveNoteBurst && it.visible !== false) {
+              prevHiddenBelowBurst.push(it);
+              it.visible = false;
+            }
+          });
+          renderSongStage(ctx, 1280, 720, song, bfPose, cpuPose, safeNowSec, previewLinePoses, previewAltIdle, 'belowVideo', true);
+          prevHiddenBelowBurst.forEach(it => { it.visible = true; });
+        }
         ctx.restore();
+
+        if (previewBurstStrength > 0.002) {
+          ctx.save();
+          const grad = ctx.createLinearGradient(0, viewH, 0, viewH * 0.28);
+          grad.addColorStop(0, `rgba(62, 62, 68, ${(0.88 * previewBurstStrength).toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(34, 34, 38, ${(0.45 * previewBurstStrength).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, viewW, viewH);
+          ctx.restore();
+        }
 
         const drawPreviewCover = (cov) => {
           if (!cov || cov.progress <= 0.001) return;
