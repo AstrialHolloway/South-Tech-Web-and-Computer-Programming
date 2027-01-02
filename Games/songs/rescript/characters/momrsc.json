@@ -1,6 +1,7 @@
 {
   "version": 1,
   "characterName": "momrsc",
+  "sectionName": "Rescript",
   "parts": [],
   "icon": {
     "preset": "gh-icon:baseGame/images/Icons/mom.json",
@@ -4955,6 +4956,7 @@
       0,
       0
     ],
+    "sectionName": "Rescript",
     "shader": {
       "deltaScale": true,
       "brightness": 0,
