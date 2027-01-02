@@ -16581,6 +16581,31 @@
       "targetCharacterId": "strumline-6"
     },
     {
+      "time": 169248.555,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 170635.838,
       "type": "stage-event",
       "lineId": "opponent",
@@ -16616,6 +16641,31 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 170636,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 172023.121,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -16624,6 +16674,56 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 172023.121,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 173410.405,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 174277,
@@ -16646,6 +16746,31 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 174797.688,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 174971.098,
       "type": "character-focus",
       "lineId": "strumline-10",
@@ -16664,6 +16789,31 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 176184.971,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 177572.254,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -16674,6 +16824,31 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 177572.254,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 178959.538,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -16682,6 +16857,56 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 178959.538,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 180346.821,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 180347,
@@ -16711,6 +16936,31 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 181734.104,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 183121.387,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -16721,12 +16971,112 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 183121.387,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 184508.671,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 185895.954,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
       "time": 185896,
       "type": "character-focus",
       "lineId": "strumline-10",
       "allowCameraMovement": true,
       "camSpeed": 1,
       "camOffsetY": -40
+    },
+    {
+      "time": 187283,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 187456.647,
@@ -16747,6 +17097,56 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 188670.52,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
+    },
+    {
+      "time": 190057.803,
+      "type": "element-flash",
+      "lineId": "opponent",
+      "stageItemId": "bg-sky",
+      "stageItemName": "Main Stage Backdrop",
+      "stageItemIndex": 0,
+      "flashMultiEnabled": true,
+      "flashTargetIds": [
+        "st-image-1798435623078-41",
+        "st-image-1798435061874-586"
+      ],
+      "flashColorEnabled": true,
+      "flashColor": "#ffffff",
+      "flashRandomColorEnabled": true,
+      "flashRandomColors": [
+        "#12fa05",
+        "#f9393f",
+        "#00ffff",
+        "#c24b99"
+      ],
+      "flashOpacity": 1,
+      "duration": 0.8,
+      "ease": "linear"
     },
     {
       "time": 190058,
@@ -17100,6 +17500,42 @@
       "mirrorIncludeHud": false
     },
     {
+      "time": 194220,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 194220,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
+    },
+    {
       "time": 195606.936,
       "type": "camera-zoom",
       "lineId": "opponent",
@@ -17135,6 +17571,42 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 201156.069,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 201156.069,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 202543,
@@ -17179,6 +17651,42 @@
       "ease": "expoOut",
       "mirrorIncludeGame": true,
       "mirrorIncludeHud": false
+    },
+    {
+      "time": 208092.486,
+      "type": "stage-event",
+      "lineId": "opponent",
+      "stageItemId": "st-sprite-1798519880641-286",
+      "changeOpacity": false,
+      "opacity": 0,
+      "opacityEase": "linear",
+      "opacityTime": 1,
+      "changePosition": false,
+      "isOffset": false,
+      "newX": -325,
+      "newY": -425,
+      "positionEase": "linear",
+      "positionTime": 1,
+      "stageAnimation": "halloweem bg lightning strike instance ",
+      "stageAnimResetOnEnd": false,
+      "videoToggleLoop": false,
+      "videoToggleAudio": false,
+      "videoRestart": false,
+      "videoSetTime": false,
+      "videoTime": 0,
+      "stageItemName": "Basement",
+      "stageItemIndex": 15
+    },
+    {
+      "time": 208092.486,
+      "type": "play-sound",
+      "lineId": "opponent",
+      "soundUrl": "https://raw.githubusercontent.com/AstrialHolloway/South-Tech-Web-and-Computer-Programming/main/Games/songs/rescript/audio/sounds/thunder_2.ogg",
+      "soundName": "thunder_2.ogg",
+      "volume": 1,
+      "pitch": 1,
+      "loop": false,
+      "stopSounds": false
     },
     {
       "time": 212254.335,
